@@ -30,9 +30,14 @@ from run_native import ROOT, check, metadata, sha256
 PROFILES = ("angaria", "nanomsg")
 RECORDED_PROFILES = ("recorded-connection", "recorded-acknowledged-connection")
 PUBLIC_PROFILES = ("public-recorded", "public-acknowledged")
+# Keep historical profile populations stable; ordinary accepted sends are a
+# separately labeled workload, not an alias for removing old benchmark work.
+PUBLIC_SEND_PROFILES = ("public-send-recorded", "public-send-acknowledged")
+ALL_PUBLIC_PROFILES = (*PUBLIC_PROFILES, *PUBLIC_SEND_PROFILES)
 LOOKUP_PROFILES = (*RECORDED_PROFILES, *PUBLIC_PROFILES)
-ACKNOWLEDGED_PROFILES = ("angaria", "recorded-acknowledged-connection", "public-acknowledged")
-IDENTITY_PROFILES = ("angaria", "recorded-spsc", *LOOKUP_PROFILES)
+ACKNOWLEDGED_PROFILES = ("angaria", "recorded-acknowledged-connection", "public-acknowledged",
+                         "public-send-acknowledged")
+IDENTITY_PROFILES = ("angaria", "recorded-spsc", *LOOKUP_PROFILES, *PUBLIC_SEND_PROFILES)
 ROLES = ("producer", "consumer")
 DIMENSIONS = ("messages", "history", "payload_bytes", "interval_ns", "socket_buffer_bytes", "budget_ms")
 MAX_STDOUT = 4 * 1024 * 1024
@@ -719,7 +724,7 @@ def comparison_metadata(executable, options):
     sources["benchmarks/run_ipc_comparison.py"] = sha256(Path(__file__))
     if (ROOT / "test/public_ipc_comparison.py").is_file():
         sources["test/public_ipc_comparison.py"] = sha256(ROOT / "test/public_ipc_comparison.py")
-    if getattr(options, "angaria_profile", "angaria") in LOOKUP_PROFILES:
+    if getattr(options, "angaria_profile", "angaria") in (*LOOKUP_PROFILES, *PUBLIC_SEND_PROFILES):
         for directory in ("src", "include/angaria", "benchmarks"):
             for path in sorted((ROOT / directory).rglob("*")):
                 if path.is_file() and path.suffix in (".h", ".cpp") and " 2." not in path.name:

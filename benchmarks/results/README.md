@@ -2,7 +2,7 @@
 
 This directory keeps the reports, plots, summaries, source/build provenance and small supporting records used to review Angaria's performance. Large raw samples, compressed attempt archives and profiler dumps are retained in a separate maintainer archive. The [archive catalog](archive-catalog.json) identifies every payload removed from this checkout by original path, archive-relative path, byte count and SHA-256 hash.
 
-The first archive is **`2026-11-28-332118be2291`**, captured from repository commit **`332118be2291264b4b64dcc53212e35c4d3998fa`**. It preserves all 26 result collections, including failed attempts, scheduling outliers and unfavorable measurements. Moving the evidence does not change any published findings or original measurement manifests.
+The first archive is **`2026-11-28-332118be2291`**, captured from repository commit **`332118be2291264b4b64dcc53212e35c4d3998fa`**. It preserves all 26 original result collections, including failed attempts, scheduling outliers and unfavorable measurements. Later studies can keep their own archive catalog beside their report; the study index names its archive ID and catalog path. Moving the evidence does not change any published findings or original measurement manifests.
 
 ## Archive layout
 
@@ -20,7 +20,7 @@ The archive root is configured locally; its private NAS location is not recorded
     angaria.bundle
 ```
 
-`archive.json` and `SHA256SUMS` describe the preserved snapshot. The checked-in catalog links the omitted payloads to this archive and retains hashes for its index and Git bundle. The bundle preserves the locally available source commits referenced by benchmark manifests. Temporary CI merge identifiers that were already absent locally are not recovered by this backup; the original provenance records remain intact. It can be checked with `git bundle verify` and used to create a separate historical checkout when a study requires its recorded source or renderer.
+`archive.json` and `SHA256SUMS` describe each preserved snapshot. Its checked-in catalog links the omitted payloads to that archive and retains the index hash. The first archive also includes the Git bundle shown above; later study indexes identify their own source snapshots. That bundle preserves the locally available source commits referenced by the original benchmark manifests. Temporary CI merge identifiers that were already absent locally are not recovered by this backup; the original provenance records remain intact. It can be checked with `git bundle verify` and used to create a separate historical checkout when a study requires its recorded source or renderer.
 
 The raw archive is maintainer-managed and is not downloadable from this public repository. Reading the published reports and plots needs no archive access. Independently reconstructing their historical measurements requires the corresponding raw evidence; collecting a new study remains available through the documented benchmark commands.
 
@@ -30,7 +30,7 @@ Restore only the omitted files listed in the catalog. Keep their original relati
 
 Several historical figure scripts use their directory location and import sibling study helpers. Restore into the original `benchmarks/results/<collection>/...` layout in this checkout or a disposable worktree, then run the study's documented commands. Running the copied NAS scripts directly from another directory layout is not a universal substitute.
 
-From the repository root, set `ANGARIA_BENCHMARK_ARCHIVE` to the local archive root shown above. The following standalone command restores one collection. It stages each copy, verifies its bytes, refuses to replace a different existing file, and publishes only catalog-listed payloads. Existing matching payloads are left in place; retained reports and documentation are not copied.
+From the repository root, set `ANGARIA_BENCHMARK_ARCHIVE` to the matching local archive root shown above. The following standalone command restores one collection. An optional second argument selects a study's catalog; the default is the original cleanup catalog. A first argument naming a collection and cohort, such as `milestone-4-final-qualification/linux-x86_64/send-full`, restores just that cohort. It stages each copy, verifies its bytes, refuses to replace a different existing file, and publishes only catalog-listed payloads. Existing matching payloads are left in place; retained reports and documentation are not copied.
 
 ```sh
 export ANGARIA_BENCHMARK_ARCHIVE=/path/to/2026-11-28-332118be2291
@@ -45,7 +45,8 @@ import tempfile
 
 archive = Path(os.environ["ANGARIA_BENCHMARK_ARCHIVE"]).expanduser().resolve(strict=True)
 root = Path.cwd().resolve()
-catalog = json.loads((root / "benchmarks/results/archive-catalog.json").read_text())
+catalog_path = root / (sys.argv[2] if len(sys.argv) > 2 else "benchmarks/results/archive-catalog.json")
+catalog = json.loads(catalog_path.read_text())
 prefix = "benchmarks/results/" + sys.argv[1] + "/"
 entries = [item for item in catalog["files"] if item["path"].startswith(prefix)]
 if not entries:

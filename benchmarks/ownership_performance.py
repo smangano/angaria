@@ -25,6 +25,8 @@ import end_to_end_report as report
 ipc = qualification.ipc
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = "paired-public-ownership"
+CLOSEOUT_SUITE = "paired-public-closeout"
+PRESETS = {"ownership": SUITE, "closeout": CLOSEOUT_SUITE}
 REVISIONS = ("base", "head")
 PROFILES = qualification.PUBLIC_PROFILES
 INPUTS = ("benchmarks/ownership_performance.py", "test/test_ownership_performance.py",
@@ -58,25 +60,37 @@ print(json.dumps(result, sort_keys=True, allow_nan=False))
 '''
 
 
-def plan():
-    cases = {"saturation-64": qualification.plan(False, "public")[0]["saturation-64"]}
+def plan(preset="ownership"):
+    ipc.check(preset in PRESETS, "Unknown paired study preset")
+    names = ("saturation-64",) if preset == "ownership" else (
+        "saturation-64", "saturation-256", "saturation-1024")
+    source_cases = qualification.plan(False, "public")[0]
+    cases = {name: source_cases[name] for name in names}
     attempts = []
-    for round_index in range(6):
-        rotation = round_index % len(PROFILES)
-        profiles = PROFILES[rotation:] + PROFILES[:rotation]
-        revisions = REVISIONS if round_index % 2 == 0 else REVISIONS[::-1]
-        for profile_position, profile in enumerate(profiles):
-            for revision in revisions:
-                attempts.append(dict(attempt=len(attempts) + 1, case="saturation-64", profile=profile,
-                                     revision=revision, round=round_index + 1,
-                                     pair=round_index * len(PROFILES) + profile_position + 1,
-                                     position=(len(attempts) % 6) + 1))
+    for name in names:
+        for round_index in range(6):
+            rotation = round_index % len(PROFILES)
+            profiles = PROFILES[rotation:] + PROFILES[:rotation]
+            revisions = REVISIONS if round_index % 2 == 0 else REVISIONS[::-1]
+            for profile in profiles:
+                pair = len(attempts) // 2 + 1
+                for revision in revisions:
+                    attempts.append(dict(attempt=len(attempts) + 1, case=name, profile=profile,
+                                         revision=revision, round=round_index + 1, pair=pair,
+                                         position=(len(attempts) % 6) + 1))
     return cases, attempts
 
 
-def runner_source(commit):
+def manifest_preset(manifest):
+    suite = manifest.get("suite", SUITE)
+    ipc.check(suite in PRESETS.values(), "Unknown paired study suite")
+    return next(preset for preset, name in PRESETS.items() if name == suite)
+
+
+def runner_source(commit, preset="ownership"):
     source = qualification.frozen_source(commit)
-    for name in INPUTS:
+    names = INPUTS + ((".github/workflows/milestone-4-closeout.yml",) if preset == "closeout" else ())
+    for name in names:
         frozen = subprocess.check_output(["git", "show", commit + ":" + name], cwd=ROOT)
         ipc.check((ROOT / name).read_bytes() == frozen, "Paired study input differs from frozen HEAD: " + name)
         source["sha256"][name] = ipc.sha256(ROOT / name)
@@ -97,9 +111,9 @@ def snapshot(root, executable, directory, commit, options, phase):
 def reconstruct(output):
     output = Path(output)
     manifest = qualification.load_json((output / "manifest.json").read_text())
-    ipc.check(manifest["format"] == 1 and manifest["suite"] == SUITE and manifest["complete"] is True,
+    ipc.check(manifest["format"] == 1 and manifest["suite"] in PRESETS.values() and manifest["complete"] is True,
               "Incomplete or different paired study; all failures remain retained")
-    cases, attempts = plan()
+    cases, attempts = plan(manifest_preset(manifest))
     ipc.check(manifest["cases"] == cases and manifest["attempts"] == attempts, "Paired study case/order changed")
     expected = {"raw/attempt-%04d.tar.gz" % item["attempt"] for item in attempts}
     ipc.check(set(manifest["raw_sha256"]) == expected, "Missing or extra paired archives")
@@ -126,7 +140,8 @@ def reconstruct(output):
 
 
 def summaries(reports, manifest):
-    cases, attempts = plan()
+    preset = manifest_preset(manifest)
+    cases, attempts = plan(preset)
     ipc.check(len(reports) == len(attempts) and all(
         all(row.get(key) == value for key, value in request.items()) and row.get("status") == "complete"
         for request, row in zip(attempts, reports)), "Summary requires every successful planned BASE/HEAD pair")
@@ -136,26 +151,30 @@ def summaries(reports, manifest):
         rows.extend(dict(row, revision=revision) for row in report.summaries(selected, dict(cases=cases)))
     paired = []
     metrics = ("completed_rate", "delivery_p50", "delivery_p99", "producer_p50", "cpu_inclusive", "ack_p50", "ack_p99")
-    for profile in PROFILES:
-        for metric in metrics:
-            values = []
-            for round_number in range(1, 7):
-                pair = {row["revision"]: report.metric_values(row) for row in reports
-                        if row["profile"] == profile and row["round"] == round_number}
-                if metric not in pair["base"]:
-                    ipc.check(metric not in pair["head"], "Metric exists for only one revision")
-                    continue
-                base, head = (pair[revision][metric][0] for revision in REVISIONS)
-                values.append(dict(round=round_number, base=base, head=head, difference=head - base,
-                                   head_over_base=head / base if base else None))
-            if values:
-                differences = [value["difference"] for value in values]
-                ratios = [value["head_over_base"] for value in values]
-                paired.append(dict(profile=profile, metric=metric, pairs=values,
-                                   median_difference=statistics.median(differences),
-                                   minimum_difference=min(differences), maximum_difference=max(differences),
-                                   median_head_over_base=statistics.median(ratios) if None not in ratios else None))
-    return dict(suite=SUITE, attempts=len(reports), rows=rows, paired=paired,
+    for name in cases:
+        for profile in PROFILES:
+            for metric in metrics:
+                values = []
+                for round_number in range(1, 7):
+                    pair = {row["revision"]: report.metric_values(row) for row in reports
+                            if row["case"] == name and row["profile"] == profile and row["round"] == round_number}
+                    if metric not in pair["base"]:
+                        ipc.check(metric not in pair["head"], "Metric exists for only one revision")
+                        continue
+                    base, head = (pair[revision][metric][0] for revision in REVISIONS)
+                    values.append(dict(round=round_number, base=base, head=head, difference=head - base,
+                                       head_over_base=head / base if base else None))
+                if values:
+                    differences = [value["difference"] for value in values]
+                    ratios = [value["head_over_base"] for value in values]
+                    result = dict(profile=profile, metric=metric, pairs=values,
+                                  median_difference=statistics.median(differences),
+                                  minimum_difference=min(differences), maximum_difference=max(differences),
+                                  median_head_over_base=statistics.median(ratios) if None not in ratios else None)
+                    if preset != "ownership":
+                        result["case"] = name
+                    paired.append(result)
+    return dict(suite=PRESETS[preset], attempts=len(reports), rows=rows, paired=paired,
                 interpretation="Per-run quantiles and same-round paired differences; no pooled samples or timing exclusions")
 
 
@@ -189,12 +208,26 @@ def render(output, reports, manifest, plots=True):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    matplotlib.rcParams["svg.hashsalt"] = SUITE
+    preset = manifest_preset(manifest)
+    cases, _ = plan(preset)
+    suite = PRESETS[preset]
+    matplotlib.rcParams["svg.hashsalt"] = suite
+    figures = []
+    for name, case in cases.items():
+        basename = "latency-throughput" if preset == "ownership" else "latency-throughput-" + name
+        render_case(output, summary, manifest, name, case, basename, suite, plt)
+        figures.append(basename + ".png")
+    qualification.write_json(output / "figures.json", dict(figures=figures, attempts=len(reports),
+                                                            matplotlib=matplotlib.__version__))
+
+
+def render_case(output, summary, manifest, name, case, basename, suite, plt):
     panels = (("completed_rate", "Completed messages / second", 1000000, "Million messages / second"),
               ("delivery_p50", "Logical start to delivery p50", 1000, "Microseconds"),
               ("delivery_p99", "Logical start to delivery p99", 1000, "Microseconds"),
               ("cpu_inclusive", "Producer + consumer CPU through FINISH", 1000, "Microseconds / message"))
-    indexed = {(row["revision"], row["profile"], row["metric"]): row for row in summary["rows"]}
+    indexed = {(row["revision"], row["profile"], row["metric"]): row for row in summary["rows"]
+               if row["case"] == name}
     figure, axes = plt.subplots(2, 2, figsize=(12, 9))
     colors = dict(base="#777777", head="#168469")
     for axis, (metric, title, scale, unit) in zip(axes.flat, panels):
@@ -215,21 +248,22 @@ def render(output, reports, manifest, plots=True):
         axis.set_ylim(bottom=0)
         axis.grid(axis="y", alpha=.2)
     versions = " -> ".join(manifest["revisions"][revision]["source"]["version"] for revision in REVISIONS)
-    figure.suptitle("Paired BASE / HEAD public messaging: " + versions + "\n" + manifest["host_label"], fontsize=13)
+    title = "Paired BASE / HEAD public messaging: " + versions + "\n" + manifest["host_label"]
+    if suite == CLOSEOUT_SUITE:
+        title += "\n" + str(case["payload_bytes"]) + "-byte status-lookup workload"
+    figure.suptitle(title, fontsize=13)
     handles, labels = axes[0, 0].get_legend_handles_labels()
     figure.legend(handles, labels, loc="upper center", bbox_to_anchor=(.5, .92), ncol=2, frameon=False)
     figure.text(.5, .025,
                 "Dots: all six runs per revision/profile; center: median; whiskers: full range. Adjacent BASE/HEAD pairs alternate order.\n"
-                "64-byte messages; 16,384 measured + 4,096 warmup; history H=8,192; Angaria credit K=8. No discarded attempts.\n"
+                f"{case['payload_bytes']}-byte messages; 16,384 measured + 4,096 warmup; history H=8,192; Angaria credit K=8. No discarded attempts.\n"
                 "Angaria retains replay; nanomsg is unrecorded/unacknowledged. Finite cohorts, not an endurance test.",
                 ha="center", fontsize=9, linespacing=1.5)
     figure.subplots_adjust(top=.84, bottom=.17, hspace=.37, wspace=.27)
     for suffix in ("png", "svg"):
-        figure.savefig(output / ("latency-throughput." + suffix), dpi=160,
-                       metadata={"Software": SUITE} if suffix == "png" else {"Date": None, "Creator": SUITE})
+        figure.savefig(output / (basename + "." + suffix), dpi=160,
+                       metadata={"Software": suite} if suffix == "png" else {"Date": None, "Creator": suite})
     plt.close(figure)
-    qualification.write_json(output / "figures.json", dict(figures=["latency-throughput.png"],
-                                                            attempts=len(reports), matplotlib=matplotlib.__version__))
 
 
 def collect(options):
@@ -237,8 +271,9 @@ def collect(options):
     ipc.check(not output.exists(), "Choose a fresh output directory; previous attempts must be retained")
     output.mkdir(parents=True)
     (output / "raw").mkdir()
-    cases, attempts = plan()
-    manifest = dict(format=1, suite=SUITE, complete=False, cases=cases, attempts=attempts,
+    preset = options.preset
+    cases, attempts = plan(preset)
+    manifest = dict(format=1, suite=PRESETS[preset], complete=False, cases=cases, attempts=attempts,
                     host_label=options.host_label, revisions={}, failures=[], raw_sha256={},
                     methodology="Six rotated rounds, adjacent BASE/HEAD pairs alternating AB/BA, no timing exclusions")
     qualification.write_json(output / "manifest.json", manifest)
@@ -246,7 +281,7 @@ def collect(options):
     binaries = {revision: getattr(options, revision + "_executable").resolve(strict=True) for revision in REVISIONS}
     commits = {revision: getattr(options, revision + "_commit") for revision in REVISIONS}
     try:
-        runner = runner_source(options.head_commit)
+        runner = runner_source(options.head_commit, preset)
         manifest["runner_source"] = runner
         for revision in REVISIONS:
             directory = output / revision
@@ -271,7 +306,7 @@ def collect(options):
             directory.mkdir()
             revision = request["revision"]
             artifact = "raw/attempt-%04d.tar.gz" % request["attempt"]
-            print(f"{request['attempt']}/{len(attempts)} {revision} {request['profile']}", flush=True)
+            print(f"{request['attempt']}/{len(attempts)} {request['case']} {revision} {request['profile']}", flush=True)
             try:
                 result = qualification.execute(binaries[revision], request["profile"], cases[request["case"]], directory,
                     manifest["revisions"][revision]["source"]["version"], options.timeout, options.start_lead_ms)
@@ -285,7 +320,7 @@ def collect(options):
             stream.write(json.dumps(dict(request, artifact=artifact, **result), sort_keys=True, allow_nan=False) + "\n")
             stream.flush()
             qualification.write_json(output / "manifest.json", manifest)
-    ipc.check(runner_source(options.head_commit) == runner, "HEAD collection inputs changed during measurements")
+    ipc.check(runner_source(options.head_commit, preset) == runner, "HEAD collection inputs changed during measurements")
     for revision in REVISIONS:
         retained = manifest["revisions"][revision]
         ipc.check(snapshot(roots[revision], binaries[revision], output / revision, commits[revision], options, "freeze")
@@ -310,6 +345,8 @@ def main():
         collecting.add_argument("--" + revision + "-executable", type=Path, required=True)
         collecting.add_argument("--" + revision + "-commit", required=True)
     collecting.add_argument("--output", type=Path, required=True)
+    collecting.add_argument("--preset", choices=tuple(PRESETS), default="ownership",
+                            help="ownership: original 64-byte control; closeout: 64/256/1,024-byte controls")
     collecting.add_argument("--host-label", required=True)
     collecting.add_argument("--timeout", type=int, default=90)
     collecting.add_argument("--start-lead-ms", type=int, default=100)

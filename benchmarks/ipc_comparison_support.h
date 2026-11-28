@@ -90,7 +90,9 @@ namespace angaria::benchmarks::ipc
     RecordedConnection,
     RecordedAcknowledgedConnection,
     PublicRecorded,
-    PublicAcknowledged
+    PublicAcknowledged,
+    PublicSendRecorded,
+    PublicSendAcknowledged
   };
 
   enum class Role
@@ -105,7 +107,9 @@ namespace angaria::benchmarks::ipc
     return profile == Profile::RecordedConnection ? "recorded-connection" :
            profile == Profile::RecordedAcknowledgedConnection ? "recorded-acknowledged-connection" :
            profile == Profile::PublicRecorded ? "public-recorded" :
-           profile == Profile::PublicAcknowledged ? "public-acknowledged" : "nanomsg";
+           profile == Profile::PublicAcknowledged ? "public-acknowledged" :
+           profile == Profile::PublicSendRecorded ? "public-send-recorded" :
+           profile == Profile::PublicSendAcknowledged ? "public-send-acknowledged" : "nanomsg";
   }
 
   inline bool is_recorded(Profile profile)
@@ -115,12 +119,48 @@ namespace angaria::benchmarks::ipc
 
   inline bool is_acknowledged(Profile profile)
   {
-    return profile == Profile::RecordedAcknowledgedConnection || profile == Profile::PublicAcknowledged;
+    return profile == Profile::RecordedAcknowledgedConnection || profile == Profile::PublicAcknowledged ||
+           profile == Profile::PublicSendAcknowledged;
   }
 
   inline bool is_public(Profile profile)
   {
-    return profile == Profile::PublicRecorded || profile == Profile::PublicAcknowledged;
+    return profile == Profile::PublicRecorded || profile == Profile::PublicAcknowledged ||
+           profile == Profile::PublicSendRecorded || profile == Profile::PublicSendAcknowledged;
+  }
+
+  inline bool is_public_send(Profile profile)
+  {
+    return profile == Profile::PublicSendRecorded || profile == Profile::PublicSendAcknowledged;
+  }
+
+  inline bool is_uncertain_public_send(const PublicationReport& report)
+  {
+    // Output-buffer and argument failures do not make a send's acceptance
+    // uncertain. Resolve only the API's actual uncertain/I/O outcome category.
+    return report._status == PublicationStatus::OutcomeUnknown &&
+        (report._error == ErrorCode::None || report._error == ErrorCode::OutcomeUnknown ||
+         report._error == ErrorCode::IoError);
+  }
+
+  struct PublicSendResolution
+  {
+    PublicationReport _report;
+    bool _lookedUp{};
+    bool _uncertain{};
+  };
+
+  template <typename Lookup>
+  PublicSendResolution settle_public_send(Profile profile, const PublicationReport& sent, Lookup&& lookup)
+  {
+    const auto uncertain = is_uncertain_public_send(sent);
+    const auto accepted = sent._error == ErrorCode::None && sent._status == PublicationStatus::Accepted;
+    const auto needsLookup = is_public_send(profile) ? uncertain : is_public(profile) && accepted;
+    if (!needsLookup)
+    {
+      return {sent, false, false};
+    }
+    return {std::forward<Lookup>(lookup)(), true, uncertain};
   }
 
   inline std::string_view role_name(Role role)
@@ -178,12 +218,15 @@ namespace angaria::benchmarks::ipc
       {
         require(!haveProfile && (argument == "nanomsg" || argument == "recorded-connection" ||
                                  argument == "recorded-acknowledged-connection" || argument == "public-recorded" ||
-                                 argument == "public-acknowledged"),
-                "Expected --profile nanomsg|recorded-connection|recorded-acknowledged-connection|public-recorded|public-acknowledged");
+                                 argument == "public-acknowledged" || argument == "public-send-recorded" ||
+                                 argument == "public-send-acknowledged"),
+                "Expected --profile nanomsg|recorded-connection|recorded-acknowledged-connection|public-recorded|public-acknowledged|public-send-recorded|public-send-acknowledged");
         options._profile = argument == "recorded-connection" ? Profile::RecordedConnection :
                            argument == "recorded-acknowledged-connection" ? Profile::RecordedAcknowledgedConnection :
                            argument == "public-recorded" ? Profile::PublicRecorded :
-                           argument == "public-acknowledged" ? Profile::PublicAcknowledged : Profile::Nanomsg;
+                           argument == "public-acknowledged" ? Profile::PublicAcknowledged :
+                           argument == "public-send-recorded" ? Profile::PublicSendRecorded :
+                           argument == "public-send-acknowledged" ? Profile::PublicSendAcknowledged : Profile::Nanomsg;
         haveProfile = true;
       }
       else if (flag == "--role")

@@ -12,6 +12,7 @@
 #include <initializer_list>
 #include <limits>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -59,7 +60,8 @@ namespace
   {
     // Current public admission has distinct evidence labels. Historical runs
     // retain their source commit; aliases must not silently select a new engine.
-    for (const auto* profile : {"public-recorded", "public-acknowledged"})
+    for (const auto* profile : {"public-recorded", "public-acknowledged",
+                                "public-send-recorded", "public-send-acknowledged"})
     {
       const auto options = parse_options({"--qualification", "1"}, profile);
       EXPECT_TRUE(ipc::is_public(options._profile));
@@ -69,6 +71,115 @@ namespace
     }
     EXPECT_THROW((void)parse_options({"--qualification", "1"}, "angaria"), BenchmarkFailure);
     EXPECT_THROW((void)parse_options({"--qualification", "1"}, "recorded-spsc"), BenchmarkFailure);
+  }
+
+  TEST(IpcComparisonQualification, OrdinaryAcceptedSendAvoidsStatusWhileHistoricalWorkloadKeepsIt)
+  {
+    // This is the actual benchmark adapter's guarded callback boundary, using
+    // a known successful API report. The new workload must not call status;
+    // the historical workload must still include exactly that extra lookup.
+    angaria::PublicationReport accepted;
+    accepted._status = angaria::PublicationStatus::Accepted;
+    accepted._error = angaria::ErrorCode::None;
+    for (const auto* name : {"public-recorded", "public-acknowledged",
+                             "public-send-recorded", "public-send-acknowledged"})
+    {
+      const auto profile = parse_options({"--qualification", "1"}, name)._profile;
+      unsigned lookups{};
+      const auto result = ipc::settle_public_send(profile, accepted,
+          [&]
+          {
+            ++lookups;
+            return accepted;
+          });
+      EXPECT_EQ(lookups, ipc::is_public_send(profile) ? 0u : 1u);
+      EXPECT_EQ(result._lookedUp, !ipc::is_public_send(profile));
+      EXPECT_FALSE(result._uncertain);
+      EXPECT_EQ(result._report._status, angaria::PublicationStatus::Accepted);
+      EXPECT_EQ(ipc::is_acknowledged(profile), std::string_view{name}.ends_with("acknowledged"));
+    }
+  }
+
+  TEST(IpcComparisonQualification, OrdinaryUncertainSendResolvesTheSameReportBeforeCompletion)
+  {
+    // A simulated uncertain send uses the same retained publication identity
+    // in the status callback. A resolved error/absence remains an error; it
+    // cannot be treated as acceptance or create a replacement ID.
+    angaria::PublicationId publication;
+    publication._sequence = 17;
+    publication._producer._incarnation = 3;
+    std::array<angaria::DestinationOutcome, 1> destinations;
+    destinations[0]._queue = angaria::QueueId{1};
+    destinations[0]._status = angaria::DestinationStatus::Accepted;
+    destinations[0]._reason = angaria::ErrorCode::None;
+    destinations[0]._queueSequence = 9;
+    angaria::PublicationReport accepted{publication, angaria::PublicationStatus::Accepted,
+        4, destinations, 1, angaria::ErrorCode::None};
+    for (const auto* name : {"public-send-recorded", "public-send-acknowledged"})
+    {
+      const auto profile = parse_options({"--qualification", "1"}, name)._profile;
+      for (const auto code : {angaria::ErrorCode::OutcomeUnknown, angaria::ErrorCode::IoError})
+      {
+        const angaria::PublicationReport uncertain{publication, angaria::PublicationStatus::OutcomeUnknown,
+            0, {}, 0, code};
+        unsigned lookups{};
+        const auto resolved = ipc::settle_public_send(profile, uncertain,
+            [&]
+            {
+              ++lookups;
+              EXPECT_EQ(uncertain._publication, publication);
+              return accepted;
+            });
+        EXPECT_EQ(lookups, 1u);
+        EXPECT_TRUE(resolved._lookedUp);
+        EXPECT_TRUE(resolved._uncertain);
+        EXPECT_NO_THROW(angaria::benchmarks::check_report(resolved._report, publication, angaria::QueueId{1}));
+        EXPECT_EQ(resolved._report._destinations.front()._queueSequence, 9u);
+
+        const auto absent = ipc::settle_public_send(profile, uncertain,
+            [&]
+            {
+              return angaria::PublicationReport{publication, angaria::PublicationStatus::Rejected,
+                  4, {}, 0, angaria::ErrorCode::None};
+            });
+        EXPECT_THROW(angaria::benchmarks::check_report(absent._report, publication, angaria::QueueId{1}),
+                     BenchmarkFailure);
+        EXPECT_THROW((void)ipc::settle_public_send(profile, uncertain,
+            []() -> angaria::PublicationReport
+            {
+              throw BenchmarkFailure{angaria::Error{angaria::ErrorCode::IoError, "failed status", "fixture"}};
+            }), BenchmarkFailure);
+      }
+    }
+  }
+
+  TEST(IpcComparisonQualification, CreditRejectionAndInvalidBuffersNeverTriggerStatusResolution)
+  {
+    // QueueFull is known backpressure, and an undersized output buffer is a
+    // caller failure. Neither justifies adding a lookup to a normal send or
+    // masking that failure with another accepted publication's status.
+    for (const auto* name : {"public-recorded", "public-acknowledged",
+                             "public-send-recorded", "public-send-acknowledged"})
+    {
+      const auto profile = parse_options({"--qualification", "1"}, name)._profile;
+      for (const auto code : {angaria::ErrorCode::QueueFull, angaria::ErrorCode::OutputBufferTooSmall})
+      {
+        const angaria::PublicationReport sent{{}, code == angaria::ErrorCode::QueueFull ?
+            angaria::PublicationStatus::Rejected : angaria::PublicationStatus::OutcomeUnknown,
+            0, {}, 1, code};
+        unsigned lookups{};
+        const auto result = ipc::settle_public_send(profile, sent,
+            [&]
+            {
+              ++lookups;
+              return sent;
+            });
+        EXPECT_EQ(lookups, 0u);
+        EXPECT_FALSE(result._lookedUp);
+        EXPECT_FALSE(result._uncertain);
+        EXPECT_EQ(result._report._error, code);
+      }
+    }
   }
 
   TEST(IpcComparisonQualification, ConsumerWorkAndPauseHaveExplicitMeasuredBounds)

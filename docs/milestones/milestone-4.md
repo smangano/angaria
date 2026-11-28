@@ -8,7 +8,7 @@ The focused [helper consolidation](../helper-audit.md) after step 4.3 uses **`0.
 
 ## Current status and remaining closeout
 
-The producer-owned runtime is implemented through step **4.38**, framework **0.4.40**, including public admission and fork-aware ownership. Step **4.39**, framework **0.4.41**, supplies the [current completion review](milestone-4-current-completion.md) and [milestone-5 review plan](milestone-5.md). It changes documentation and framework version only. Final current-candidate performance qualification and the separate integration PR remain pending.
+The producer-owned runtime is implemented through step **4.38**, framework **0.4.40**, including public admission and fork-aware ownership. Step **4.39**, framework **0.4.41**, supplies the [current completion review](milestone-4-current-completion.md) and [milestone-5 review plan](milestone-5.md). It changes documentation and framework version only. Step **4.40**, framework **0.4.42**, completes [final current-candidate qualification](../../benchmarks/results/milestone-4-final-qualification/README.md). The separate integration PR remains pending.
 
 The original format-2 transport, allowed-loss implementation and compatibility discussion below are historical development records. Public admission in step 4.37 removed that engine; [current admission](../public-runtime-admission.md) admits format 3.0 only. Configured loss is explicitly scheduled for milestone 5.6. Use the current completion review's [integration gate](milestone-4-current-completion.md#integration-gate) instead of the historical 0.4.13 audit to decide readiness for `main`.
 
@@ -57,7 +57,7 @@ A separate **0.4.7** [public interface review](../public-interface.md), branch `
 | 4.37 | `milestone-4-37` | Admit the public producer-owned runtime. | Integrate fixed setup, shared Task logs, exact schemas, public replay and TOML acknowledgment; remove the superseded engine and qualify actual public calls. |
 | 4.38 | `milestone-4-38` | Remove repeated messaging PID queries. | Preserve fork/Thread/parent rejection, require zero direct Linux hot PID calls, and retain matched public latency/throughput evidence. |
 | 4.39 | `milestone-4-39` | Review current completion and the next milestone. | Record implemented/deferred boundaries, the Linux-first final qualification gate and the seven Source Queue Set steps; make no new speedup claim. |
-| 4.40 (planned) | `milestone-4-40` | Qualify the final current public runtime. | Complete the current audit's matrix, matched controls, additional ordinary-send workload, Mac checks and external retention before the integration review. |
+| 4.40 | `milestone-4-40` | Qualify the final current public runtime. | Complete the current audit's matrix, matched controls, additional ordinary-send workload, Mac checks and external retention before the integration review. |
 
 
 Split a step further if needed to keep its PR reviewable. Each implementation PR includes focused teaching tests, appropriate native crash/I/O checks, and primer updates. Existing lessons remain runnable; new examples use delivery methods only after those methods are implemented.
@@ -269,4 +269,12 @@ The [current completion review](milestone-4-current-completion.md) separates the
 
 The [milestone-5 plan](milestone-5.md) defines seven review steps: multi-input contract; strict priority/round robin; multi-input progress/recovery; proportional budgets; weighted random; allowed loss; and the public example/primer/qualification. Step 5.1 reviews precise scheduling and loss/credit rules before implementation. Waiting policies stay in milestone 7, and log rotation/retention/reclamation stay in milestone 8.
 
-Step 4.40 is the planned next qualification PR; any required runtime fix gets its own measured review step. Allocate versions when those PRs are created. Integration into `main` remains a separate PR on its own tested final commit; milestone 5 starts only from that integrated main.
+Step 4.40 supplies the completed qualification below; it requires no runtime fix. Allocate versions when further PRs are created. Integration into `main` remains a separate PR on its own tested final commit; milestone 5 starts only from that integrated main.
+
+## Step 4.40 — final public-runtime qualification (0.4.42)
+
+The [methodology](../milestone-4-final-qualification.md) and [final report](../../benchmarks/results/milestone-4-final-qualification/README.md) qualify measured candidate `ba8d97d48af8333139a94b8874efa99447913b6f`. Each performance host completes 108 matched three-payload BASE/HEAD controls and two distinct 207-attempt full matrices. Linux ARM64 and hosted macOS ARM64 each add 24 correctness attempts; a separately planned unchanged-source local Mac repeat adds 108. All **1,200** attempts complete and reconstruct, with raw hashes independently audited.
+
+Ordinary-send profiles skip status lookup after known acceptance and preserve same-ID uncertainty resolution; the historical workload stays unchanged. The harness change is not a transport optimization. Linux paired throughput improves at all payloads in both modes, while larger-payload latency, credit-dependent queueing and Spin CPU limits remain explicit. Mac throughput is mixed; the initial 256-byte tail increase does not reproduce in the separate confirmation, and both cohorts plus far-tail outliers remain visible.
+
+All raw captures and full logs are verified in archive `2026-11-28-ba8d97d48af8`; Git retains compact reports, plots, provenance and the [restore catalog](../../benchmarks/results/milestone-4-final-qualification/archive-catalog.json). The 753-entry local suite, normal native CI and on-demand qualification pass. The primer retains eighteen runnable public-API lessons, with benchmark interpretation updated. Milestone integration, its next version and its own final-head CI remain separate work.

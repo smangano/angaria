@@ -1,0 +1,66 @@
+[
+  [
+    "paired",
+    [
+      "/Users/smangano/anaconda3/bin/python3",
+      "-B",
+      "benchmarks/ownership_performance.py",
+      "collect",
+      "--preset",
+      "closeout",
+      "--base-root",
+      "/private/tmp/angaria-owner-baseline",
+      "--base-executable",
+      "/private/tmp/angaria-owner-base-build/angaria_ipc_comparison",
+      "--head-executable",
+      "/private/tmp/angaria-public-admission-build/angaria_ipc_comparison",
+      "--base-commit",
+      "ee200f06d2f757bfeb6cd7cddbe1b03eb328714b",
+      "--head-commit",
+      "ba8d97d48af8333139a94b8874efa99447913b6f",
+      "--output",
+      "/private/tmp/angaria-closeout-ba8d97d/macos-m4/paired",
+      "--host-label",
+      "Local Apple M4 macOS ARM64; final same-host three-payload BASE/HEAD status-lookup controls",
+      "--no-plots"
+    ]
+  ],
+  [
+    "status-full",
+    [
+      "/Users/smangano/anaconda3/bin/python3",
+      "-B",
+      "benchmarks/run_end_to_end.py",
+      "collect",
+      "/private/tmp/angaria-public-admission-build/angaria_ipc_comparison",
+      "--runtime",
+      "public",
+      "--output",
+      "/private/tmp/angaria-closeout-ba8d97d/macos-m4/status-full",
+      "--source-commit",
+      "ba8d97d48af8333139a94b8874efa99447913b6f",
+      "--host-label",
+      "Local Apple M4 macOS ARM64; final public qualification",
+      "--no-plots"
+    ]
+  ],
+  [
+    "send-full",
+    [
+      "/Users/smangano/anaconda3/bin/python3",
+      "-B",
+      "benchmarks/run_end_to_end.py",
+      "collect",
+      "/private/tmp/angaria-public-admission-build/angaria_ipc_comparison",
+      "--runtime",
+      "public-send",
+      "--output",
+      "/private/tmp/angaria-closeout-ba8d97d/macos-m4/send-full",
+      "--source-commit",
+      "ba8d97d48af8333139a94b8874efa99447913b6f",
+      "--host-label",
+      "Local Apple M4 macOS ARM64; final public-send qualification",
+      "--no-plots"
+    ]
+  ]
+]

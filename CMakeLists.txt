@@ -270,6 +270,10 @@ if(BUILD_TESTING)
       COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/public_ipc_comparison.py"
               "$<TARGET_FILE:angaria_ipc_comparison>")
     set_tests_properties(ipc_comparison_smoke PROPERTIES TIMEOUT 120)
+    add_test(NAME ipc_public_send_smoke
+      COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/public_ipc_comparison.py"
+              "$<TARGET_FILE:angaria_ipc_comparison>" --runtime public-send)
+    set_tests_properties(ipc_public_send_smoke PROPERTIES TIMEOUT 120)
 
   endif()
 

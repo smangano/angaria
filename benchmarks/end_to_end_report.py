@@ -20,7 +20,8 @@ from producer_log_append_study import load_json, require, write_json
 
 
 PROFILES = ("recorded-connection", "recorded-acknowledged-connection", "nanomsg",
-            "angaria", "recorded-spsc", "public-recorded", "public-acknowledged")
+            "angaria", "recorded-spsc", "public-recorded", "public-acknowledged",
+            "public-send-recorded", "public-send-acknowledged")
 LABELS = {
     "recorded-connection": "Angaria: recorded / unacknowledged",
     "recorded-acknowledged-connection": "Angaria: recorded / acknowledged",
@@ -29,8 +30,11 @@ LABELS = {
     "recorded-spsc": "Legacy current-log SPSC experiment",
     "public-recorded": "Public Angaria: recorded / unacknowledged",
     "public-acknowledged": "Public Angaria: recorded / acknowledged",
+    "public-send-recorded": "Public ordinary send: recorded / unacknowledged",
+    "public-send-acknowledged": "Public ordinary send: recorded / acknowledged",
 }
-COLORS = dict(zip(PROFILES, ("#168469", "#356eab", "#cc702d", "#9a568f", "#777777", "#168469", "#356eab")))
+COLORS = dict(zip(PROFILES, ("#168469", "#356eab", "#cc702d", "#9a568f", "#777777", "#168469", "#356eab",
+                           "#168469", "#356eab")))
 
 # Keys name reconstructed values, never a percentile pooled across processes or
 # attempts. An absent ACK or insufficient tail sample stays absent in the plot.
@@ -265,7 +269,7 @@ def plot_group(output, manifest, cases, rows, panels, filename, title):
     footer = ("Dots: every run; center: median; whiskers: full run range. Latency dots are each run's nearest-rank quantile.\n" +
               counts + ". Cases and quantiles are never pooled. H: prior history/traffic; K: Angaria ring slots.\n" +
               "ACK only for acknowledged modes. Angaria retains replay; nanomsg is unrecorded/unacknowledged. Finite logs; no endless-stream claim.\n" +
-              "Completed rate includes final verification, producer send/lookup and selected consumer ACK. No timing outliers removed.")
+              "Completed rate includes final verification, the profile's producer send/status boundary and selected consumer ACK. No timing outliers removed.")
     figure.text(.5, .025, footer, ha="center", va="bottom", fontsize=8.5, linespacing=1.5)
     figure.subplots_adjust(top=.77 if len(labels) > 3 else .80, bottom=.24 if many_cases else .20,
                            hspace=.62 if many_cases else .43, wspace=.29)
