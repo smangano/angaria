@@ -183,7 +183,9 @@ namespace
     if (ipc::is_public(options._profile))
     {
       result += ",\"runtime_surface\":\"Session/Task/QueueWriter/SourceQueueSet\""
-                ",\"producer_path_scope\":\"public ID issuance, send retries and publication_status\""
+                ",\"producer_path_scope\":" + ipc::json_string(ipc::is_public_send(options._profile) ?
+                    "public ID issuance and send retries; publication_status only for uncertain outcomes" :
+                    "public ID issuance, send retries and publication_status") +
                 ",\"lookup_observation_category\":\"send\""
                 ",\"file_byte_scope\":\"all reserved public messaging resources; catalog reported separately\"";
     }
@@ -454,7 +456,7 @@ namespace
     {
       // Public registration, activation and history are complete before the
       // independent measured roles attach. No private catalog is constructed
-      // for either public profile, including its producer-log reservation.
+      // for each public profile, including its producer-log reservation.
       SessionOptions configuration;
       configuration._name = "IPC comparison";
       configuration._applicationVersion = "1";
@@ -885,6 +887,33 @@ namespace
       }
     }
 
+    ipc::PublicSendResolution settle_public(Sample& sample, PublicationId publication,
+        const PublicationReport& sent, std::span<DestinationOutcome> destinations)
+    {
+      return ipc::settle_public_send(_options._profile, sent,
+          [&]
+          {
+            if (ipc::is_public_send(_options._profile))
+            {
+              ++_publicStatusLookups;
+              ++_uncertainSendOutcomes;
+              if (_used > _options._warmupMessages)
+              {
+                ++_measuredPublicStatusLookups;
+                ++_measuredUncertainSendOutcomes;
+              }
+            }
+            sample._lookupStart = ipc::monotonic_ns();
+            const auto outcome = ipc::observe_operation(_observations[1], _options._collection,
+                [&]
+                {
+                  return _public->_task->publication_status(publication, destinations);
+                });
+            sample._lookupEnd = ipc::monotonic_ns();
+            return outcome;
+          });
+    }
+
     void produce_public(Sample& sample, std::uint64_t deadline)
     {
       sample._idStart = ipc::monotonic_ns();
@@ -917,25 +946,41 @@ namespace
         if (sent._error == ErrorCode::None && sent._status == PublicationStatus::Accepted)
         {
           check_report(sent, publication, _public->_queue);
-          require(sent._destinations.front()._queueSequence == sample._sequence,
-                  "Public send omitted its accepted Queue sequence");
+          require(sent._topologyRevision != 0 && sent._destinations.front()._queueSequence == sample._sequence,
+                  "Public send omitted its accepted topology or Queue sequence");
           sample._sendEnd = end;
           sample._successfulSendStart = start;
           sample._accepted = true;
           ++_accepted;
-          sample._lookupStart = ipc::monotonic_ns();
-          const auto outcome = ipc::observe_operation(_observations[1], _options._collection,
-              [&]
-              {
-                return _public->_task->publication_status(publication, destinations);
-              });
-          sample._lookupEnd = ipc::monotonic_ns();
-          check_report(outcome, publication, _public->_queue);
-          require(sent._topologyRevision != 0 && outcome._topologyRevision == sent._topologyRevision,
-                  "Public acceptance lookup changed the accepted topology revision");
-          require(outcome._destinations.front()._queueSequence == sample._sequence,
-                  "Public lookup changed its accepted Queue sequence");
+          const auto resolved = settle_public(sample, publication, sent, destinations);
+          if (resolved._lookedUp)
+          {
+            check_report(resolved._report, publication, _public->_queue);
+            require(sent._topologyRevision != 0 && resolved._report._topologyRevision == sent._topologyRevision,
+                    "Public acceptance lookup changed the accepted topology revision");
+            require(resolved._report._destinations.front()._queueSequence == sample._sequence,
+                    "Public lookup changed its accepted Queue sequence");
+            sample._lookupFound = true;
+          }
+          return;
+        }
+        if (ipc::is_public_send(_options._profile) && ipc::is_uncertain_public_send(sent))
+        {
+          // Retain the same issued ID. A resolved acceptance completes this
+          // message; a failed, unresolved or proven-absent lookup ends the
+          // attempt rather than issuing another ID against a failed endpoint.
+          sample._sendEnd = end;
+          sample._successfulSendStart = start;
+          const auto resolved = settle_public(sample, publication, sent, destinations);
+          require(resolved._lookedUp && resolved._uncertain,
+                  "Uncertain public send omitted its same-ID status resolution");
+          check_report(resolved._report, publication, _public->_queue);
+          require(resolved._report._topologyRevision != 0 &&
+                      resolved._report._destinations.front()._queueSequence == sample._sequence,
+                  "Uncertain public send resolved to a different Queue acceptance");
           sample._lookupFound = true;
+          sample._accepted = true;
+          ++_accepted;
           return;
         }
         const auto creditFull = sent._error == ErrorCode::QueueFull ||
@@ -1327,9 +1372,17 @@ namespace
         }
         if (_public)
         {
-          require(sample._lookupFound && sample._lookupStart >= sample._sendEnd &&
-                      sample._lookupEnd >= sample._lookupStart,
-                  "Public acceptance status lookup is missing or outside its send boundary");
+          if (ipc::is_public_send(_options._profile) && !sample._lookupFound)
+          {
+            require(sample._lookupStart == 0 && sample._lookupEnd == 0,
+                    "Known accepted ordinary send unexpectedly recorded a status lookup");
+          }
+          else
+          {
+            require(sample._lookupFound && sample._lookupStart >= sample._sendEnd &&
+                        sample._lookupEnd >= sample._lookupStart,
+                    "Public acceptance status lookup is missing or outside its send boundary");
+          }
         }
         if (_recorded)
         {
@@ -1432,6 +1485,13 @@ namespace
                                                            "producer.samples.bin" : "consumer.samples.bin")
              << ",\"sample_stride\":" << (_options._role == ipc::Role::Producer ? 64 : 72)
              << ",\"sample_count\":" << _used << ",\"sample_format\":1";
+      if (ipc::is_public_send(_options._profile))
+      {
+        output << ",\"total_publication_status_lookups\":" << _publicStatusLookups
+               << ",\"measured_publication_status_lookups\":" << _measuredPublicStatusLookups
+               << ",\"total_uncertain_send_outcomes\":" << _uncertainSendOutcomes
+               << ",\"measured_uncertain_send_outcomes\":" << _measuredUncertainSendOutcomes;
+      }
       for (const auto measured : {false, true})
       {
         std::uint64_t sendAttempts{};
@@ -1570,6 +1630,10 @@ namespace
     std::uint64_t _verified{};
     std::uint64_t _acknowledged{};
     std::uint64_t _unexpectedMessages{};
+    std::uint64_t _publicStatusLookups{};
+    std::uint64_t _measuredPublicStatusLookups{};
+    std::uint64_t _uncertainSendOutcomes{};
+    std::uint64_t _measuredUncertainSendOutcomes{};
     std::uint64_t _dataStart{};
     std::uint64_t _dataEnd{};
     std::uint64_t _cpuStart{};

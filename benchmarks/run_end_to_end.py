@@ -27,6 +27,7 @@ from recorded_connection_study import build_snapshot, source_snapshot
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("recorded-connection", "recorded-acknowledged-connection", "nanomsg")
 PUBLIC_PROFILES = (*ipc.PUBLIC_PROFILES, "nanomsg")
+PUBLIC_SEND_PROFILES = (*ipc.PUBLIC_SEND_PROFILES, "nanomsg")
 CONTROLS = (*PROFILES, "angaria", "recorded-spsc")
 FLAGS = ("qualification", "warmup_messages", "processing_delay_ns", "pause_at", "pause_ns", "pacing_spin")
 SCRIPT_INPUTS = ("benchmarks/run_end_to_end.py", "benchmarks/end_to_end_validation.py",
@@ -52,8 +53,9 @@ def load_json(text):
 
 def plan(smoke=False, runtime="private"):
     """Balanced orders are fixed before measurements; counts never pooled."""
-    ipc.check(runtime in ("private", "public"), "Unknown qualification runtime")
-    profiles = PUBLIC_PROFILES if runtime == "public" else PROFILES
+    ipc.check(runtime in ("private", "public", "public-send"), "Unknown qualification runtime")
+    profiles = {"private": PROFILES, "public": PUBLIC_PROFILES,
+                "public-send": PUBLIC_SEND_PROFILES}[runtime]
     base = dict(messages=20480, warmup_messages=4096, history=8192, payload_bytes=64,
                 interval_ns=0, socket_buffer_bytes=131072, budget_ms=60000, ring_slots=8,
                 qualification=1, processing_delay_ns=0, pause_at=0, pause_ns=0,
@@ -80,7 +82,7 @@ def plan(smoke=False, runtime="private"):
         orders.extend(("long-64", list(profiles[i:] + profiles[:i])) for i in range(3))
     # Superseded public engines stay reproducible from pinned historical source;
     # admission does not maintain a second engine merely to run old controls.
-    for history in (() if runtime == "public" else (0, 128)):
+    for history in (() if runtime != "private" else (0, 128)):
         name = "short-control-H" + str(history)
         cases[name] = dict(base, messages=16, warmup_messages=0, history=history)
         rotations = range(1) if smoke else range(len(CONTROLS))
@@ -308,8 +310,8 @@ def collect(options):
     (output / "raw").mkdir()
     source = frozen_source(options.source_commit)
     files, build = build_snapshot(executable, output)
-    ipc.check(options.runtime == "public", "Historical engines must be measured from their pinned source")
-    profiles = PUBLIC_PROFILES if options.runtime == "public" else PROFILES
+    ipc.check(options.runtime in ("public", "public-send"), "Historical engines must be measured from their pinned source")
+    profiles = PUBLIC_SEND_PROFILES if options.runtime == "public-send" else PUBLIC_PROFILES
     metadata_options = SimpleNamespace(host_label=options.host_label, smoke=options.smoke,
                                       timeout=options.timeout, repetitions=6, angaria_profile=profiles[0])
     host, _, _ = ipc.comparison_metadata(executable, metadata_options)
@@ -360,8 +362,8 @@ def main():
     collecting.add_argument("--source-commit", required=True)
     collecting.add_argument("--host-label", required=True)
     collecting.add_argument("--smoke", action="store_true")
-    collecting.add_argument("--runtime", choices=("public",), default="public",
-                            help="Public admission uses public API profiles and omits obsolete legacy controls")
+    collecting.add_argument("--runtime", choices=("public", "public-send"), default="public",
+                            help="public retains status lookup per send; public-send resolves status only for uncertain sends")
     collecting.add_argument("--no-plots", action="store_true")
     collecting.add_argument("--timeout", type=int, default=90)
     collecting.add_argument("--start-lead-ms", type=int, default=100)

@@ -66,7 +66,7 @@ class EndToEndValidation(unittest.TestCase):
 
     def report(self, role):
         producer = role == "producer"
-        recorded = self.profile in ipc.LOOKUP_PROFILES
+        recorded = self.profile in (*ipc.LOOKUP_PROFILES, *ipc.PUBLIC_SEND_PROFILES)
         nanomsg = self.profile == "nanomsg"
         n, w = self.case["messages"], self.case["warmup_messages"]
         first = self.sent[w][2] if producer else self.received[w][3]
@@ -122,10 +122,14 @@ class EndToEndValidation(unittest.TestCase):
                           file_byte_scope=("reserved producer log, owner, connection and progress; catalog reported separately"
                                            if self.profile in ipc.ACKNOWLEDGED_PROFILES else
                                            "reserved producer log, owner and connection; catalog reported separately"))
-        if self.profile in ipc.PUBLIC_PROFILES:
+        if self.profile in ipc.ALL_PUBLIC_PROFILES:
             result.update(runtime_surface="Session/Task/QueueWriter/SourceQueueSet",
                           producer_path_scope="public ID issuance, send retries and publication_status",
                           file_byte_scope="all reserved public messaging resources; catalog reported separately")
+        if self.profile in ipc.PUBLIC_SEND_PROFILES:
+            result["producer_path_scope"] = "public ID issuance and send retries; publication_status only for uncertain outcomes"
+            result.update({prefix + key: 0 for prefix in ("total_", "measured_")
+                           for key in ("publication_status_lookups", "uncertain_send_outcomes")})
         return result
 
     def write(self):
@@ -164,7 +168,7 @@ class EndToEndValidation(unittest.TestCase):
         self.reject()
 
     def test_each_profile_has_its_real_ack_and_identity_boundary(self):
-        for profile in (*ipc.LOOKUP_PROFILES, "nanomsg", "angaria", "recorded-spsc"):
+        for profile in (*ipc.LOOKUP_PROFILES, *ipc.PUBLIC_SEND_PROFILES, "nanomsg", "angaria", "recorded-spsc"):
             with self.subTest(profile=profile):
                 self.profile = profile
                 self.prepare()
@@ -183,6 +187,79 @@ class EndToEndValidation(unittest.TestCase):
         self.sent[-1][4] = 0
         self.write()
         self.reject()
+
+    def test_ordinary_public_send_is_a_separate_no_lookup_workload(self):
+        # Known acceptance needs no status call. Both modes still retain exact
+        # identities, resources, payload verification and their real ACK edge.
+        for profile in ipc.PUBLIC_SEND_PROFILES:
+            with self.subTest(profile=profile):
+                self.profile = profile
+                self.prepare()
+                result = self.validate()
+                self.assertTrue(all(row[4] == 0 for row in self.sent))
+                self.assertEqual(result["metrics"]["logical_producer_path_ns"]["p50_ns"], 100)
+                self.assertEqual(result["counters"]["producer"]["total_publication_status_lookups"], 0)
+                self.assertEqual(result["counters"]["consumer"]["measured_uncertain_send_outcomes"], 0)
+                for role in self.reports:
+                    self.assertGreater(self.reports[role]["catalog_bytes_before"], 0)
+                del self.reports["producer"]["runtime_surface"]
+                self.reject()
+                self.prepare()
+                self.reports["producer"]["producer_path_scope"] = "public ID issuance, send retries and publication_status"
+                self.reject()
+
+    def test_ordinary_uncertainty_resolution_is_in_completion_and_all_population_counts(self):
+        self.profile = "public-send-acknowledged"
+        self.prepare()
+        # A warmup lookup is checked but excluded from measured counters. A
+        # final uncertain send resolves after consumer ACK; completion must
+        # include that actual status return rather than stop at send/receive.
+        self.sent[0][4] = self.sent[0][3] + 10
+        self.sent[-1][4] = self.sent[-1][2] + 350
+        self.reports["producer"] = self.report("producer")
+        for key in ("publication_status_lookups", "uncertain_send_outcomes"):
+            self.reports["producer"]["total_" + key] = 2
+            self.reports["producer"]["measured_" + key] = 1
+        self.write()
+        result = self.validate()
+        self.assertEqual(result["windows"]["measured_end_ns"], self.sent[-1][4])
+        self.assertEqual(result["counters"]["producer"]["total_publication_status_lookups"], 2)
+        self.assertEqual(result["counters"]["producer"]["measured_publication_status_lookups"], 1)
+        # Excluded warmup evidence cannot be omitted from the total counters.
+        for key in ("publication_status_lookups", "uncertain_send_outcomes"):
+            self.reports["producer"]["total_" + key] = 1
+        self.reject()
+
+    def test_ordinary_status_claims_must_match_raw_timestamps_and_uncertain_sends(self):
+        self.profile = "public-send-recorded"
+        for damage in ("hidden-lookup", "invented-count", "no-uncertainty", "consumer-lookup", "missing-counter"):
+            with self.subTest(damage=damage):
+                self.prepare()
+                producer, consumer = self.reports["producer"], self.reports["consumer"]
+                if damage == "hidden-lookup":
+                    self.sent[0][4] = self.sent[0][3] + 10
+                    self.write()
+                elif damage == "invented-count":
+                    producer["total_publication_status_lookups"] = producer["total_uncertain_send_outcomes"] = 1
+                elif damage == "no-uncertainty":
+                    producer["total_publication_status_lookups"] = 1
+                elif damage == "consumer-lookup":
+                    consumer["total_publication_status_lookups"] = consumer["total_uncertain_send_outcomes"] = 1
+                else:
+                    del producer["measured_publication_status_lookups"]
+                self.reject()
+
+    def test_ordinary_modes_do_not_weaken_the_processing_boundary(self):
+        for profile in ipc.PUBLIC_SEND_PROFILES:
+            with self.subTest(profile=profile):
+                self.profile = profile
+                self.prepare()
+                if profile in ipc.ACKNOWLEDGED_PROFILES:
+                    self.received[-1][5] = 0
+                else:
+                    self.received[-1][5] = self.received[-1][4] + 10
+                self.write()
+                self.reject()
 
     def test_truncated_extra_and_header_mismatch_are_rejected(self):
         path = self.directory / "consumer.samples.bin"

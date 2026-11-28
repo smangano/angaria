@@ -14,7 +14,8 @@ import sys
 
 sys.dont_write_bytecode = True
 from run_ipc_comparison import (ACKNOWLEDGED_PROFILES, IDENTITY_PROFILES,
-                                RECORDED_PROFILES, PUBLIC_PROFILES, LOOKUP_PROFILES, check, common_identity,
+                                RECORDED_PROFILES, ALL_PUBLIC_PROFILES, PUBLIC_SEND_PROFILES,
+                                LOOKUP_PROFILES, check, common_identity,
                                 integer, payload_hash, sha256)
 
 
@@ -24,6 +25,7 @@ HEADER = struct.Struct("<8sQ")
 ROW = {"producer": struct.Struct("<8Q"), "consumer": struct.Struct("<9Q")}
 MAX_U64 = (1 << 64) - 1
 COUNTERS = ("send_attempts", "receive_attempts", "backpressure_count", "credit_waits", "receive_timeouts")
+ORDINARY_COUNTERS = ("publication_status_lookups", "uncertain_send_outcomes")
 RESOURCE_COUNTERS = ("cpu_user_ns", "cpu_system_ns", "minor_faults", "major_faults")
 
 
@@ -157,12 +159,14 @@ def _report(report, role, profile, case, t0, expected_version, dependency):
                        "completed": 0 if is_producer else case["messages"], "unexpected_messages": 0}
     for key, expected in expected_counts.items():
         check(type(report.get(key)) is int and report[key] == expected, "Wrong exact completion count: " + key)
-    if profile in LOOKUP_PROFILES:
-        public = profile in PUBLIC_PROFILES
-        expected_path = ("public ID issuance, send retries and publication_status" if public else
+    if profile in (*LOOKUP_PROFILES, *PUBLIC_SEND_PROFILES):
+        public = profile in ALL_PUBLIC_PROFILES
+        expected_path = ("public ID issuance and send retries; publication_status only for uncertain outcomes"
+                         if profile in PUBLIC_SEND_PROFILES else
+                         "public ID issuance, send retries and publication_status" if public else
                          "ID issuance, try_send retries and ordinary lookup")
         check(report.get("producer_path_scope") == expected_path and
-              report.get("lookup_observation_category") == "send", "Recorded producer omitted ordinary outcome lookup")
+              report.get("lookup_observation_category") == "send", "Recorded producer changed its accepted-status workload")
         expected_scope = ("all reserved public messaging resources; catalog reported separately" if public else
                           "reserved producer log, owner, connection and progress; catalog reported separately"
                           if profile in ACKNOWLEDGED_PROFILES else
@@ -175,6 +179,18 @@ def _report(report, role, profile, case, t0, expected_version, dependency):
               0 < report["catalog_bytes_before"] == report["catalog_bytes_after"],
               "Reserved recorded resources or sealed catalog changed during communication")
         check(0 < report["log_limit_bytes"] <= 512 * 1024 * 1024, "Invalid producer-log reservation")
+    if profile in PUBLIC_SEND_PROFILES:
+        for key in ORDINARY_COUNTERS:
+            total = integer(report.get("total_" + key), "total " + key)
+            measured = integer(report.get("measured_" + key), "measured " + key)
+            check(total >= measured, "Ordinary-send counter excludes its measured suffix")
+            check(total <= report["total_send_attempts"] and measured <= report["measured_send_attempts"],
+                  "Ordinary-send status resolution exceeds send attempts")
+            if not is_producer:
+                check(total == measured == 0, "Consumer reports producer status resolution")
+        for prefix in ("total_", "measured_"):
+            check(report[prefix + "publication_status_lookups"] == report[prefix + "uncertain_send_outcomes"],
+                  "Ordinary-send status lookup is not paired with an uncertain send")
     if profile == "nanomsg":
         check(report["file_bytes_before"] == report["file_bytes_after"] == report["catalog_bytes_before"] ==
               report["catalog_bytes_after"] == report["log_limit_bytes"] == report["ring_slots"] == 0,
@@ -199,7 +215,9 @@ def validate_attempt(directory, profile, case, t0, producer_report, consumer_rep
     """Return independently reconstructed per-attempt statistics, or fail closed.
 
     Completion includes both roles: consumer payload verification, producer send
-    return, ordinary recorded-ID lookup, and explicit consumer ACK where used.
+    return, the profile's accepted-status boundary, and explicit consumer ACK.
+    Ordinary successful public sends perform no unconditional status lookup;
+    any uncertain-send resolution remains inside that producer's completion.
     The warm suffix starts at its first producer logical-send timestamp. Paced
     streams additionally report schedule-to-delivery so source backlog is visible.
     """
@@ -232,6 +250,7 @@ def validate_attempt(directory, profile, case, t0, producer_report, consumer_rep
     completion = 0
     previous_producer_end = previous_consumer_end = previous_identity = incarnation = 0
     count, warmup = case["messages"], case["warmup_messages"]
+    lookup_rows = dict(total_=0, measured_=0)
     producer_rows = sample_rows(directory, "producer", producer_report, count)
     consumer_rows = sample_rows(directory, "consumer", consumer_report, count)
     for index, (sent, received) in enumerate(zip(producer_rows, consumer_rows)):
@@ -257,6 +276,13 @@ def validate_attempt(directory, profile, case, t0, producer_report, consumer_rep
         if profile in LOOKUP_PROFILES:
             check(send_end <= lookup_end <= producer_report["data_end_ns"], "Recorded outcome lookup is missing or out of order")
             producer_end = lookup_end
+        elif profile in PUBLIC_SEND_PROFILES:
+            if lookup_end:
+                check(send_end <= lookup_end <= producer_report["data_end_ns"],
+                      "Ordinary-send uncertain-status resolution is out of order")
+                lookup_rows["total_"] += 1
+                lookup_rows["measured_"] += index >= warmup
+                producer_end = lookup_end
         else:
             check(lookup_end == 0, "Profile reports an unsupported recorded outcome lookup")
         consumer_end = verified
@@ -292,6 +318,10 @@ def validate_attempt(directory, profile, case, t0, producer_report, consumer_rep
                 metrics["scheduled_to_delivery_ns"].append(arrived - scheduled)
                 if profile in ACKNOWLEDGED_PROFILES:
                     metrics["scheduled_to_acknowledgment_ns"].append(ack_end - scheduled)
+    if profile in PUBLIC_SEND_PROFILES:
+        for prefix, observed in lookup_rows.items():
+            check(producer_report[prefix + "publication_status_lookups"] == observed,
+                  "Ordinary-send lookup counters differ from raw resolution timestamps")
     # Advance both generators through their final EOF checks. zip stops after
     # the first one ends; a sidecar changed during reading must still fail.
     check(next(producer_rows, None) is None and next(consumer_rows, None) is None, "Unmatched binary sample rows")
@@ -321,6 +351,9 @@ def validate_attempt(directory, profile, case, t0, producer_report, consumer_rep
                                window_end_ns=report["measured_window_end_ns"],
                                resource_end_ns=report["measured_resource_end_ns"], peak_rss_bytes=report["peak_rss_bytes"])
         counters[role] = {prefix + key: report[prefix + key] for prefix in ("total_", "measured_") for key in COUNTERS}
+        if profile in PUBLIC_SEND_PROFILES:
+            counters[role].update({prefix + key: report[prefix + key]
+                                  for prefix in ("total_", "measured_") for key in ORDINARY_COUNTERS})
         samples[role] = dict(file=report["sample_file"], format=1, stride=ROW[role].size,
                              count=count, sha256=sha256(Path(directory) / report["sample_file"]))
     total_keys = ("active_cpu_ns", "inclusive_cpu_ns", "active_cpu_ns_per_publication", "inclusive_cpu_ns_per_publication",

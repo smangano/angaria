@@ -136,6 +136,23 @@ class EndToEndCoordinator(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             coordinator.plan(False, "unknown")
 
+    def test_ordinary_send_plan_preserves_case_population_and_balanced_order(self):
+        # Compare the workload dimensions and complete predeclared schedule,
+        # not timing values. Removing a status call must not change payloads,
+        # warmup, credit, sample population or the historical profile labels.
+        self.assertEqual(coordinator.PUBLIC_PROFILES,
+                         ("public-recorded", "public-acknowledged", "nanomsg"))
+        names = {"public-recorded": "public-send-recorded",
+                 "public-acknowledged": "public-send-acknowledged", "nanomsg": "nanomsg"}
+        for smoke, expected in ((False, (12, 207)), (True, (4, 12))):
+            with self.subTest(smoke=smoke):
+                old_cases, old_attempts = coordinator.plan(smoke, "public")
+                cases, attempts = coordinator.plan(smoke, "public-send")
+                self.assertEqual((len(cases), len(attempts)), expected)
+                self.assertEqual(cases, old_cases)
+                self.assertEqual(attempts, [dict(item, profile=names[item["profile"]]) for item in old_attempts])
+                self.assertEqual({row["profile"] for row in attempts}, set(coordinator.PUBLIC_SEND_PROFILES))
+
     def test_duplicate_and_nonfinite_json_evidence_is_rejected(self):
         for encoded in ('{"x":1,"x":2}', '{"x":NaN}', '{"x":Infinity}'):
             with self.subTest(encoded=encoded):

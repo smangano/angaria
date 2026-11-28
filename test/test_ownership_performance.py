@@ -30,8 +30,8 @@ def measurement(request):
 
 
 class OwnershipPerformance(unittest.TestCase):
-    def reports(self):
-        return [dict(request, **measurement(request)) for request in study.plan()[1]]
+    def reports(self, preset="ownership"):
+        return [dict(request, **measurement(request)) for request in study.plan(preset)[1]]
 
     def test_every_profile_revision_occupies_all_six_positions_and_balances_ab_ba(self):
         cases, attempts = study.plan()
@@ -69,6 +69,63 @@ class OwnershipPerformance(unittest.TestCase):
         self.assertEqual((row["runs"], row["median"], row["minimum"], row["maximum"]), (6, 350, 1, 600))
         self.assertEqual(len(row["attempt_values"]), 6)
 
+    def test_closeout_keeps_adjacent_balanced_pairs_for_every_payload(self):
+        cases, attempts = study.plan("closeout")
+        self.assertEqual({name: case["payload_bytes"] for name, case in cases.items()},
+                         {"saturation-64": 64, "saturation-256": 256, "saturation-1024": 1024})
+        self.assertEqual(cases["saturation-64"], study.plan()[0]["saturation-64"])
+        self.assertEqual([row["attempt"] for row in attempts], list(range(1, 109)))
+        positions = Counter((row["case"], row["profile"], row["revision"], row["position"])
+                            for row in attempts)
+        self.assertEqual(positions, Counter({(case, p, r, position): 1 for case in cases
+                                            for p in study.PROFILES for r in study.REVISIONS
+                                            for position in range(1, 7)}))
+        orders = Counter()
+        for number in range(1, 55):
+            pair = [row for row in attempts if row["pair"] == number]
+            self.assertEqual(len(pair), 2)
+            for field in ("case", "profile", "round"):
+                self.assertEqual(pair[0][field], pair[1][field])
+            self.assertEqual(pair[1]["attempt"], pair[0]["attempt"] + 1)
+            orders[pair[0]["case"], pair[0]["profile"], tuple(row["revision"] for row in pair)] += 1
+        self.assertEqual(orders, Counter({(case, p, order): 3 for case in cases for p in study.PROFILES
+                                         for order in (("base", "head"), ("head", "base"))}))
+
+    def test_closeout_summary_does_not_pair_or_pool_different_payloads(self):
+        reports = self.reports("closeout")
+        # Different HEAD effects make a cross-payload last-row-wins bug visible.
+        factors = {"saturation-64": 1, "saturation-256": 1.5, "saturation-1024": 2}
+        for row in reports:
+            if row["revision"] == "head":
+                row["rates"]["measured_completed_per_second"] *= factors[row["case"]]
+        summary = study.summaries(reports, dict(suite=study.CLOSEOUT_SUITE))
+        self.assertEqual((summary["suite"], summary["attempts"]), (study.CLOSEOUT_SUITE, 108))
+        ratios = {row["case"]: row for row in summary["paired"]
+                  if row["profile"] == "public-recorded" and row["metric"] == "completed_rate"}
+        for case, factor in factors.items():
+            self.assertEqual(ratios[case]["median_head_over_base"], 2 * factor)
+            self.assertEqual([row["round"] for row in ratios[case]["pairs"]], list(range(1, 7)))
+        corrupted = deepcopy(reports)
+        corrupted[36]["case"] = "saturation-64"
+        with self.assertRaisesRegex(RuntimeError, "every successful planned BASE/HEAD pair"):
+            study.summaries(corrupted, dict(suite=study.CLOSEOUT_SUITE))
+
+    def test_closeout_does_not_accept_a_relabelled_or_resized_plan(self):
+        cases, attempts = study.plan("closeout")
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            manifest = dict(format=1, suite=study.CLOSEOUT_SUITE, complete=True,
+                            cases=cases, attempts=attempts)
+            changed = deepcopy(manifest)
+            changed["suite"] = study.SUITE
+            resized = deepcopy(manifest)
+            resized["cases"]["saturation-256"]["payload_bytes"] = 64
+            for invalid in (changed, resized):
+                with self.subTest(suite=invalid["suite"]):
+                    study.qualification.write_json(output / "manifest.json", invalid)
+                    with self.assertRaisesRegex(RuntimeError, "case/order changed"):
+                        study.reconstruct(output)
+
     def test_missing_failed_or_reordered_attempt_prevents_an_improvement_summary(self):
         reports = self.reports()
         failed = deepcopy(reports)
@@ -89,13 +146,19 @@ class OwnershipPerformance(unittest.TestCase):
         self.assertEqual(len(row["pairs"]), 6)
 
     def test_reconstruction_routes_each_archive_to_its_own_frozen_framework_version(self):
+        self.check_reconstruction_versions("ownership", "0.4.40", 36)
+
+    def test_closeout_reconstruction_routes_versions_and_rejects_raw_tampering(self):
+        self.check_reconstruction_versions("closeout", "0.4.42", 108)
+
+    def check_reconstruction_versions(self, preset, head_version, count):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             (output / "raw").mkdir()
-            cases, attempts = study.plan()
+            cases, attempts = study.plan(preset)
             revisions = {revision: dict(source=dict(version=version))
-                         for revision, version in (("base", "0.4.39"), ("head", "0.4.40"))}
-            manifest = dict(format=1, suite=study.SUITE, complete=True, cases=cases, attempts=attempts,
+                         for revision, version in (("base", "0.4.39"), ("head", head_version))}
+            manifest = dict(format=1, suite=study.PRESETS[preset], complete=True, cases=cases, attempts=attempts,
                             revisions=revisions, dependency={}, raw_sha256={})
             reports = []
             for request in attempts:
@@ -115,7 +178,7 @@ class OwnershipPerformance(unittest.TestCase):
                 return measurement(evidence)
             with mock.patch.object(study.qualification, "validate_evidence", side_effect=validate) as validating:
                 self.assertEqual(study.reconstruct(output)[0], reports)
-                self.assertEqual(validating.call_count, 36)
+                self.assertEqual(validating.call_count, count)
                 (output / reports[0]["artifact"]).write_bytes(b"changed raw archive")
                 with self.assertRaisesRegex(RuntimeError, "identity/hash mismatch"):
                     study.reconstruct(output)

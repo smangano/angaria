@@ -1084,3 +1084,5 @@ The primer and its runnable sources are maintained together throughout the miles
 The older [v0 queue demo](../README.md#run-the-queue-demo) exercises an earlier prototype. Its delivery code and file format are separate from the Registry API taught here.
 
 The [fork-aware ownership optimization](performance-fork-aware-ownership.md) preserves the ownership rules taught here while reducing repeated checks during messaging. Applications still open their own handles and claims in each process; moving a handle does not transfer it to another process. The implementation's performance qualification uses these same public calls and retains the process/Thread and replay tests.
+
+The [final qualification study](milestone-4-final-qualification.md) measures ordinary successful sends separately from a workload that looks up every accepted ID. The application rule is the same as in the examples above: a known `Accepted` result already establishes acceptance; an uncertain outcome must be resolved using its original ID. Choosing acknowledgment-free delivery still records accepted messages for replay.
