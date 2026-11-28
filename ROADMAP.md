@@ -6,7 +6,7 @@
 
 Angaria is a C++ inter-process messaging framework built around a shared persistent Registry, Source Queue Sets, Publishing Queue Sets, and selectable policies. The target application is a small, bounded network of cooperating processes, typically ten or fewer, with Tasks representing processes or threads.
 
-The ten milestones below guide implementation. Milestone 1 is complete through [PR #7](https://github.com/smangano/angaria/pull/7), [milestone 2](docs/milestones/milestone-2.md) through its eleven reviewed steps, and [milestone 3](docs/milestones/milestone-3.md) through its six reviewed steps and integration release `0.3.7`. Milestone 4 begins native mapped message transport. Milestone 6 delivers the [five-process trading simulation](#demonstration-application) using the Registry, both Queue Set types, and recoverable mapped messages. Milestones 7 through 10 complete the synchronization, storage, field, and tooling coverage.
+The ten milestones below guide implementation. Milestone 1 is complete through [PR #7](https://github.com/smangano/angaria/pull/7), [milestone 2](docs/milestones/milestone-2.md) through its eleven reviewed steps, and [milestone 3](docs/milestones/milestone-3.md) through its six reviewed steps and integration release `0.3.7`. [Milestone 4](docs/milestones/milestone-4.md) now supplies producer-owned recording, independent point-to-point messaging, optional acknowledgments and replay through step 4.38, version `0.4.40`. Step 4.39, version `0.4.41`, records its [current completion review](docs/milestones/milestone-4-current-completion.md) and the [milestone-5 review plan](docs/milestones/milestone-5.md). Step 4.40, version `0.4.42`, completes the [final qualification](benchmarks/results/milestone-4-final-qualification/README.md); framework `0.4.43` is its milestone integration release. Milestone 6 delivers the [five-process trading simulation](#demonstration-application) using the Registry, both Queue Set types, and recoverable mapped messages. Milestones 7 through 10 complete the synchronization, storage, field, and tooling coverage.
 
 ## Living programmer primer
 
@@ -19,6 +19,21 @@ The framework uses `major.minor.build`, recorded in the root [VERSION](VERSION) 
 Milestone 2 keeps its issued versions through integration release `0.2.14`. The first milestone-3 step is `0.3.1`; its next PR uses `0.3.2`. The first milestone-4 PR starts again at `0.4.1`. Assign the next unused build number within the current milestone when opening a PR and include it in the description. Check previously assigned versions, including closed PRs, to avoid reusing a version.
 
 Tracking begins with the versioning PR at `0.2.1`; earlier PRs remain unversioned. Completion of all ten milestones produces release **`1.0.0`**, resetting the development counter. Framework versions are independent of configuration, mapped-format, message-schema, and synchronization protocol versions; those retain their own compatibility rules.
+
+## Milestone 4 closeout and milestone 5 entry
+
+The current implementation uses native format 3.0 and synchronization revision 2. The [public runtime contract](docs/public-runtime-admission.md) defines its executable profile. Earlier milestone-4 entries describe development history, including an engine that has been removed; their old allowed-loss and compatibility claims do not describe today's runtime.
+
+| Review unit | Status and exit |
+| --- | --- |
+| 4.39: current completion review and roadmap | This documentation review, framework `0.4.41`, identifies implemented behavior, remaining qualification and the seven milestone-5 steps. It makes no new performance claim. |
+| 4.40: final current-runtime qualification | Framework `0.4.42` completes [1,200 retained attempts](benchmarks/results/milestone-4-final-qualification/README.md): same-host BASE/HEAD controls, both full public workloads, native smoke and a separate Mac confirmation. Linux gains, latency/credit/CPU limits and unfavorable Mac observations remain explicit. Raw data is verified externally. |
+| Focused fixes, if qualification requires them | Give each significant repeatable regression or unexplained implementation stall its own reviewed step and appropriate performance evidence. Record known policy tradeoffs and remaining limits. |
+| Milestone-4 integration | Framework `0.4.43` integrates the qualified staging branch through the separate `milestone-4` → `main` PR. Its exact final head must pass supported-profile CI; the PR records those runs. After merge, create `milestone-5` from `main`, then `milestone-5-1` for its contract review. |
+
+Linux latency and verified completed-message throughput drive optimization acceptance. macOS remains supported with full functional qualification and measured regression coverage; a significant repeatable slowdown needs review, while modest documented tradeoffs can be acceptable. Results remain workload-specific: no universal nanomsg win or noisy hosted timing threshold is required. The current final-inline implementation now has three-payload matched controls and both complete current public matrices on Linux and the local Mac, with every attempt retained. Ordinary-send and historical-status results remain separate workloads.
+
+The performance backlog follows its owning feature: input selection and shared-stream scanning in milestone 5, waiting/notification CPU cost in milestone 7, and rotation/retention/reclamation in milestone 8. Final qualification retains higher Linux 1-KiB delivery latency than nanomsg despite higher throughput; profile the measured larger-payload cost before selecting a focused optimization. Keep reports, plots, summaries and provenance in Git, and retain raw attempts through the [external archive policy](benchmarks/results/README.md).
 
 ## Demonstration application
 
@@ -42,7 +57,7 @@ Use stable application order and execution identifiers to recognize repeated pro
 | --- | --- |
 | 2–3 | Plan the topology, schemas, workloads, and failure scenarios against the Registry and message APIs. |
 | 4 | Build the first runnable multi-process path using mapped messages and log recovery. |
-| 5 | Exercise multiple inputs and Source Queue Set selection policies. |
+| 5 | Exercise multiple inputs, Source selection policies and configured loss/gap behavior under the current recording protocol. |
 | 6 | Deliver the complete five-process application and the acceptance scenarios above. |
 | 7–10 | Extend the same application across waiting/storage policies, then add release walkthroughs and measurements. |
 
@@ -56,7 +71,7 @@ Each queue has one registered producer Task and belongs to one consumer-owned So
 
 The application coordinates sending threads that share a producer endpoint. Queue order follows the producer's serialized sends. A Source Queue Set's selection policy determines how its member queues interleave.
 
-Tasks, queues, queue sets, memberships, message definitions, fields, and pools have explicit capacity limits. Build settings and configuration provide these bounds. Milestone 1 specifies how settings bind and how attaching processes validate the effective limits. Registration within reserved capacity can support runtime topology changes if the lifecycle contract permits them.
+Tasks, queues, queue sets, memberships, message definitions, fields, and pools have explicit capacity limits. Build settings and configuration provide these bounds. Milestone 1 specifies how settings bind and how attaching processes validate the effective limits. The current admitted profile seals setup at the first valid endpoint opening or publication-ID issuance. Milestone 5 keeps that fixed topology. Runtime registration or membership changes require a separately reviewed lifecycle protocol; reserved capacity alone does not enable them.
 
 ### Configuration format
 
@@ -66,18 +81,44 @@ Milestone 1 specifies the schema and supported syntax for the selected cpptoml v
 
 ### Delivery and acceptance policies
 
+This table describes the agreed full-roadmap contract. Today's profile implements direct Queue delivery with `recover_from_log`, required acknowledgment by default and optional `none`. Configured loss returns in milestone 5; Publishing execution, all-destination acceptance and partial acceptance follow in milestone 6.
+
 | Policy | Agreed default | Configurable alternative |
 | --- | --- | --- |
-| Per-queue delivery | Lagging consumers recover unacknowledged deliveries from the retained log in queue order. | Allow delivery loss by skipping overwritten deliveries and reporting the skipped sequence range. |
+| Per-queue delivery | Lagging consumers recover available deliveries from the retained log in Queue order. | Allow delivery loss by skipping eligible stale deliveries and reporting the skipped sequence range. |
 | Per-Publishing Queue Set acceptance | Every destination accepts the publication. Rejection changes neither the queues nor the log. | Allow partial acceptance and return accepted destinations, rejected destinations, and rejection reasons. |
 
-Recovery requires recorded per-queue publication history and acknowledgment progress. Message payloads and schema versions remain immutable, and delivery progress is tracked independently for every destination.
+Recovery requires recorded per-Queue publication history and mode-specific consumer progress. Acknowledged mode additionally retains certified processing progress. Message payloads and schema versions remain immutable, and delivery progress is tracked independently for every destination.
 
 Publishing records have a persistent identity and a snapshot of their destination membership. Recovery can determine which deliveries were committed, and retries can target rejected destinations without republishing to destinations that already accepted the publication.
 
-Acceptance establishes delivery obligations. Consumers acknowledge independently. A destination configured to allow delivery loss can subsequently skip overwritten deliveries. Committed payloads remain available for inspection under the log's retention rules.
+Acceptance establishes delivery obligations. In acknowledged mode, consumers acknowledge independently; transport credit in either mode does not certify processing. A destination configured to allow delivery loss can subsequently skip eligible deliveries under its reviewed policy. Committed payloads remain available for inspection under the log's retention rules.
 
-The default recovery policy retains records needed for unacknowledged deliveries. Exhausting the configured log capacity returns a log-full result. Process-crash recovery is part of the planned implementation. Power-loss durability requires a separate contract.
+The current fixed-log profile retains all accepted records, including already acknowledged messages. Exhausting the configured log capacity returns `LogFull`; neither returned credit, processing acknowledgment nor future delivery loss alone authorizes erasing replay history. Native direct publication and delivery implement process-crash recovery; broader Publishing support follows milestone 6. Power-loss durability requires a separate contract.
+
+### Recorded messaging performance workstream
+
+The [recorded messaging performance plan](docs/recorded-unacknowledged-delivery-plan.md) has removed the Session gate and common Session transaction state from established point-to-point communication. Every accepted message remains in the replay log; processing acknowledgments become a separate choice on the same producer-owned recording architecture. The Session establishes ownership, schemas, topology and capacity during administration. Ordinary send, receive, acknowledgment/release, ID issuance and outcome lookup must operate independently of its administrative gate. Fixed fan-out uses a Publishing Queue Set and one producer-consumer Queue per destination, with incoming Queues collected by each consumer's Source Queue Set. Default all-destination acceptance and explicitly configured partial acceptance remain distinct contracts.
+
+Step **4.28**, version **0.4.30**, implements the [optional reproducible 1:1 IPC comparison](docs/nanomsg-comparison.md). Step **4.29**, version **0.4.31**, supplies [stall diagnostics and the current-log SPSC experiment](https://github.com/smangano/angaria/blob/aade0f6a0da98f2439cacd44396b67efe1f31e75/docs/stall-study.md), including [retained measurements](https://github.com/smangano/angaria/blob/aade0f6a0da98f2439cacd44396b67efe1f31e75/benchmarks/results/milestone-4-stall-study/README.md). Those diagnostic and protocol steps led to public runtime replacement in step 4.37. The bounded closeout qualification above is complete; the milestone integration release is `0.4.43`. Continue the [nanomsg comparison](docs/nanomsg-comparison-plan.md), leading with end-to-end latency and verified delivered publications per second, then fan-out latency to the slowest required consumer when supported. Compare logging, acknowledgment, admission and failure guarantees explicitly.
+
+The current-log experiment is evidence, not the final architecture: its producer still uses the Session gate and shared journal. The [step-1 protocol design](docs/independent-messaging-protocol.md) specifies producer-owned recording/replay, independent SPSC delivery and connection-scoped acknowledged progress. Producer/Queue order replaces the earlier plan's mandatory Session-wide commit order; stronger replay ordering uses a separately specified optional trace. Preserve accepted destination snapshots, bounded replay retention and borrowed-message lifetimes. Source fan-in, Publishing fan-out, notifications and reclamation remain their respective milestone 5/6/7/8 work. Before 1.0, backward compatibility is not required: replace the superseded runtime, require fresh Sessions after breaking changes, and omit old-format readers, parallel engines and migration work. Reject unsupported formats before access. Acknowledgment remains the default mode. The protocol review itself changed no runtime behavior; steps 4.31–4.37 implemented it.
+
+Step **4.31**, framework **0.4.33**, implements workstream step 2's private [producer-log headers, references and Publication codecs](docs/producer-log-format.md), with independent byte fixtures and a focused allocation/codec-latency/throughput check. Step **4.32**, framework **0.4.34**, implements workstream step 3's [producer-owned mapped append, recovery and replay](docs/producer-log.md), including actual process-crash boundaries, exclusive ownership, accepted-ID retry and focused append/replay latency and throughput checks. It enabled no public format-3 Session at that step. Step 4.33 subsequently bound the log to recorded/unacknowledged SPSC delivery with logical credit.
+
+Step **4.33**, framework **0.4.35**, implements workstream step 4's private [recorded/unacknowledged point-to-point endpoints](docs/recorded-queue.md), with logical credit, atomic descriptor hints, bounded incremental discovery and retained Message copies. Functional/process tests, deterministic hot-path guards and a full matched comparison against nanomsg qualify this layer.
+
+Step **4.34**, framework **0.4.36**, qualifies workstream step 5's [restart, catch-up and connection independence](docs/recorded-queue.md#restart-and-connection-independence). Independent processes are terminated before and after acceptance and returned credit. Accepted-ID lookup, replay and owning copies survive endpoint exit; replacement can duplicate unacknowledged delivery without returning credit twice. A held Session administrative gate, full peer connection, paused append or paused affected-stream recovery must leave another established connection usable. Focused performance checks separate cold replacement scans from replay and subsequent live messaging. Stale setup and descriptor generations reject within the fixed-resource contract; online resource replacement remains unsupported. Optional acknowledged progress followed in step 4.35, before public admission in step 4.37.
+
+Step **4.35**, framework **0.4.37**, implements workstream step 6's private [optional acknowledged progress](docs/recorded-acknowledged-progress.md). Consumer-owned selected operation images recover issuance, pins, acknowledgment, release and close without a Session transaction. Accepted message recording remains producer-owned, and transport credit is distinct from certified processing progress. Reserved receipts retain exact latest timestamps and tokens through replacement and full-log operation. Both processing modes undergo independent-connection qualification and matched nanomsg measurements with their different delivery guarantees labeled. End-to-end qualification and public admission followed in workstream steps 7 and 8.
+
+Step **4.36**, framework **0.4.38**, adds [end-to-end qualification](docs/end-to-end-qualification.md) for both private delivery modes against nanomsg on each measured host. Live warmup, longer finite streams, balanced execution order, offered load, retained history, credit pressure, consumer delays and legacy controls expose latency, completed throughput and CPU cost. Binary samples and control transcripts independently reconstruct every published run; ordinary CI checks correctness without timing thresholds. Public runtime admission followed in workstream step 8.
+
+Step **4.37**, framework **0.4.39**, implements workstream step 8's [public runtime admission](docs/public-runtime-admission.md). One producer-owned log is shared across a Task's writers and exact schemas; Process/Thread claims, frozen setup, TOML acknowledgment selection and the public Message/MessageView/Delivery interface are integrated. Established messaging acquires no Session administrative gate. Accepted Queue sequences and an acknowledged processing lower bound distinguish acceptance, credit and processing. Public `LogArchive` captures per-producer replay cuts and exports flat message captures. Native format 3.0/synchronization 2 replaces the old message engine and requires fresh Sessions. The [public performance qualification](docs/public-runtime-performance.md) includes deterministic hot-path guards and matched end-to-end latency/throughput comparisons with nanomsg. The primer now has eighteen runnable lessons. Earlier step reports below retain their historical behavior; this admission contract describes the current runtime.
+
+Step **4.38**, framework **0.4.40**, [removes repeated messaging PID queries](docs/performance-fork-aware-ownership.md) through retained fork-aware process tokens and consolidated public checks. Native claims, Thread/parent validation, early rejection before inherited locks, replay and optional acknowledgments retain their contracts. Focused Linux symbol-interception tests require zero hot `getpid()` calls; same-host baseline/head latency and throughput comparisons plus full nanomsg qualification measure the result without timing thresholds.
+
+Step **4.39**, framework **0.4.41**, updates the [current completion review](docs/milestones/milestone-4-current-completion.md), defines the remaining integration gate and supplies the [seven-step Source Queue Set plan](docs/milestones/milestone-5.md). Step **4.40**, framework **0.4.42**, completes the [current qualification](benchmarks/results/milestone-4-final-qualification/README.md) at measured source `ba8d97d`, with verified NAS retention. This later evidence is separate from the earlier planning review and historical measurements.
 
 ## 1 Core architecture and policy contracts
 
@@ -119,23 +160,35 @@ Completion requires applications to exchange several registered message types an
 
 ## 4 Two plane mapped storage
 
-- Implement the fixed-size rings of message offsets and the append-only memory-mapped payload plane.
-- Support single-producer queue ownership and allocation of shared payload storage.
-- Implement publication and commit recovery, ring wraparound, log-capacity checks, and rejection without state changes.
-- Implement recovery from the log for lagging consumers by default, plus configured delivery loss with gap reporting.
-- Make recorded publication and acknowledgment progress sufficient to reconstruct delivery after ring overwrite or endpoint replacement.
+The current runtime uses producer-owned immutable recording, per-connection logical credit and consumer-owned optional processing progress. Direct public send/receive, exact MessageHeader copies, process replacement and log replay are implemented. Established messaging takes no Session administrative gate. The [current completion review](docs/milestones/milestone-4-current-completion.md) is the integration authority; step 4.40 supplies final qualification, and `0.4.43` is the integration release. The integration PR records CI for its exact final head.
 
-Completion requires contention, wraparound, resource-exhaustion, partial-write, and producer-termination tests, plus an audit of the [stated progress guarantees](docs/concurrency.md#supported-failure-and-progress-scope). The initial protocol serializes mutation; measure allocation/commit contention alongside latency and throughput for subsequent policy comparisons.
+- Keep the ring as a bounded delivery hint over the accepted producer log, with one registered producer per Queue.
+- Reserve recording and progress resources at setup; reject exhausted capacity without a new accepted publication.
+- Qualify publication, recovery, replay, wraparound, interrupted operations and producer/consumer replacement.
+- Recover retained messages after ring reuse. Configured stale-message loss and visible gaps are explicitly scheduled in milestone 5.6 under the new protocol.
+- Keep transport credit, processing acknowledgment, retained history and borrowed-message lifetime distinct.
+
+Completion requires the supported-profile and [integration-gate evidence](docs/milestones/milestone-4-current-completion.md#integration-gate), including the current primer, failure/progress guarantees and final Linux-first performance review. Native format 3.0 rejects earlier development Sessions before recovery or mutation; there is no old-engine or migration path.
+
+### Historical implementation sequence
+
+Steps 4.1–4.29 built, qualified and optimized the earlier Session-gated engine. Step 4.8's allowed-loss support belonged to that removed engine. The [historical 0.4.13 audit](docs/milestones/milestone-4-completion.md) preserves its original findings; its format-2 compatibility table and completion claims are not current admission rules. Steps 4.30–4.38 subsequently established the independent producer-owned runtime described above. The [milestone review record](docs/milestones/milestone-4.md) retains each step's scope and evidence.
+
+The step-4.11 baseline exposed substantial preparation cost. Step **4.12**, version **0.4.14**, adds [detailed public-operation diagnostics](docs/performance-diagnostics.md), history/capacity/schema controls, and concurrent/idle-polling workloads. That baseline held integration into `main` while diagnostics, focused fixes and runtime replacement were developed; today's remaining gate is the current completion review above. The [findings](docs/performance-diagnostics-findings.md) identify repeated history validation, native metadata/mapping work, and poor idle-polling progress. No runtime optimization is bundled into the diagnostic step. Step **4.13**, version **0.4.15**, begins [measured optimization](docs/performance-prefix-reuse.md) by reusing record information already validated within an operation. Step **4.14**, version **0.4.16**, reduces native calls in those scans through [bounded mapped windows](docs/performance-prefix-windows.md). Step **4.15**, version **0.4.17**, addresses loaded polling through [local gate handoff](docs/performance-gate-handoff.md). Step **4.16**, version **0.4.18**, extends [bounded mapping reuse to runtime metadata](docs/performance-runtime-windows.md). Step **4.17**, version **0.4.19**, [reuses history validated at operation entry](docs/performance-operation-validation.md) for the first gate-held execution attempt. Step **4.18**, version **0.4.20**, [removes duplicate receive delivery validation](docs/performance-receive-validation.md) while retaining live issuance checks. Step **4.19**, version **0.4.21**, [uses the validated oldest-pending link](docs/performance-delivery-lookup.md) to remove issuance's repeated metadata search. Step **4.20**, version **0.4.22**, [removes repeated definition loading](docs/performance-definition-reuse.md) inside the same unchanged gate-held operation. Step **4.21**, version **0.4.23**, [avoids reloading Fields for payload codec construction](docs/performance-payload-preparation.md). Step **4.22**, version **0.4.24**, [reduces temporary allocations in prefix validation](docs/performance-prefix-buffers.md). Step **4.23**, version **0.4.25**, [removes duplicate pre-lock resource checks](docs/performance-gate-resources.md), retaining rejection after acquisition and explicitly qualifying delayed resource errors under contention. Step **4.24**, version **0.4.26**, adds [on-demand instruction/cache/branch profiling](docs/performance-cachegrind.md) of the serial cycle to locate CPU work before selecting another measured optimization. Step **4.25**, version **0.4.27**, [specializes one-destination uniqueness validation](docs/performance-single-destination.md) while preserving complete row checks and qualifying the change with matched profiling and ordinary measurements. Step **4.26**, version **0.4.28**, [validates journal manifests and commands without owning copies](docs/performance-manifest-validation.md) during history scans.
 
 ## 5 Source Queue Sets
 
-- Implement receive operations through consumer-owned Source Queue Sets with per-queue priorities.
-- Implement strict priority with round-robin selection among equal priorities.
-- Implement proportional-budget fairness with specified budget units and reset rules.
-- Implement weighted-random selection with defined weight semantics and reproducible tests.
-- Integrate acknowledgment, configured delivery-loss behavior, Task ownership, and consumer replacement.
+The [milestone-5 review plan](docs/milestones/milestone-5.md) divides this work into seven small PRs after milestone 4 reaches `main`:
 
-Completion requires multiple producer queues feeding a consumer, with verified per-queue ordering, selection behavior, delivery progress, and restart recovery under each selection policy.
+1. Review multi-input ownership, scheduling, Source-wide pin and recovery contracts, including the precise budget and random-state rules.
+2. Implement strict priority with round robin among equal priorities, bounded per-input state and the specialized one-input path.
+3. Qualify multi-input acknowledgment, release, transport credit and replacement/recovery across independent inputs.
+4. Implement proportional-budget fairness with the reviewed budget units and reset rules.
+5. Implement weighted-random selection with defined weights, reproducible fixtures and explicit restart-state behavior.
+6. Implement configured allowed loss, visible skipped ranges and protected in-flight messages on the current recording protocol. Loss does not erase accepted log records.
+7. Add a public-API multi-input application, update the primer and complete Linux-first correctness/performance qualification.
+
+Completion requires multiple producer Queues feeding one Source, per-Queue order, one Source-wide acknowledged pin, exact progress and replay, selection/fairness and replacement under each policy. Measure 1/2/4/8 inputs in both acknowledgment modes, with all-ready, mostly-idle and skewed inputs and shared versus distinct producer logs. Retain a matched 1:1 control and report per-input latency as well as aggregate completed throughput, CPU and recovery time. Each implementation PR runs its scope-appropriate performance check. Seeded random selection alone does not reproduce consumer execution order.
 
 ## 6 Publishing Queue Sets
 
@@ -157,15 +210,17 @@ Completion requires tests for a destination that cannot accept, rejection withou
 
 Completion requires the same Queue Set scenarios to work with both synchronization policies, including publication while a consumer transitions to sleep and endpoint replacement. Measure idle CPU usage and wakeup latency.
 
-## 8 Segmented mapping
+## 8 Segmented mapping and log retention
 
 - Implement growing queue storage with configurable segment-allocation sizes.
 - Implement segment discovery, mapping, stable references, and attachment to existing segments.
-- Define allocation locking, capacity and filesystem-exhaustion results, and recovery from interrupted segment creation.
-- Preserve the message, acknowledgment, Source Queue Set, and Publishing Queue Set contracts across storage mappings.
+- Define owner-scoped allocation locking, capacity and filesystem-exhaustion results, and recovery from interrupted segment creation or rotation.
+- Define log rotation, explicit retention and safe reclamation, including the replay availability promised after a retained range expires. Returning transport credit or acknowledging a message alone never authorizes deleting its history.
+- Protect borrowed messages, captured replay cuts, outstanding processing obligations and every required destination while segments rotate or are reclaimed.
+- Preserve the message, acknowledgment, Source Queue Set, and Publishing Queue Set contracts across storage mappings without introducing a Session gate into normal messaging.
 - Expose segment configuration and storage usage through the Registry and tools.
 
-Completion requires the Queue Set acceptance scenarios to pass through growth, resource exhaustion, and restart with both mapping policies. Measure allocation pauses, memory consumption, and throughput.
+Completion requires the Queue Set acceptance scenarios to pass through growth, rotation, retention boundaries, safe reclamation, resource exhaustion and restart with both mapping policies. Measure transition pauses, memory/storage use, latency and completed throughput. Until this work is implemented, current fixed producer logs return `LogFull`; finite-stream measurements do not establish indefinite operation.
 
 ## 9 Complete fields pools and serialization
 
@@ -189,12 +244,8 @@ Completion requires round-trip encoding, schema-driven inspection, pool-referenc
 
 Completion requires a reproducible application walkthrough, documented guarantees and configuration limits, and a release with the supported policy/platform matrix and performance results.
 
-## Existing prototype
+## Earlier prototype
 
-The completed v0 demo provides a CMake build, Linux CI, a bounded filesystem queue, one recorded integer schema, role locks, explicit acknowledgment, and process-restart tests. Its file format and runtime describe the current prototype.
-
-The build infrastructure, encoding patterns, inspector fixtures, ownership mechanisms, and failure tests provide reusable foundations for the milestones above. The shared Registry, mapped queue storage, general message API, Queue Sets, and policy implementations are planned work.
-
-The [README](README.md) documents the runnable prototype, and the [session format](docs/session-format.md) describes its existing files. The [restart walkthrough](test/restart_demo.py) exercises its process and acknowledgment behavior.
+The v0 demo and Session-gated native message engine were superseded by public runtime admission in step 4.37. Their source, tests and measurements remain reproducible from their pinned commits. The current build contains one message engine and rejects older native formats before recovery or mutation. See the [README](README.md) for current runnable programs and [mapped format](docs/mapped-format.md) for current files.
 
 [Original design wiki](https://github.com/smangano/angaria/wiki/Angaria)

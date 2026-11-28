@@ -9,6 +9,25 @@
 
 Boost and Intel TBB are permitted dependencies when warranted by the implementation.
 
+## Performance and correctness
+
+- Treat performance and correctness as equally important requirements. Consider latency, throughput, allocation, synchronization, and scaling costs throughout design and review.
+- Use Linux latency and completed-message throughput as the primary performance targets. Keep macOS correct, supported, and acceptably fast; document measured Mac tradeoffs and investigate significant repeatable regressions. Separate workload changes from implementation speedups and compare revisions on the same host.
+- Every implementation step must include either a focused performance unit test or a full matched benchmark against nanomsg, as appropriate to the change's scope. Run the selected check and report the baseline, result, expected direction and any regression in the same PR so problems are caught early. Keep focused checks for isolated costs; use end-to-end latency and verified throughput for transport/policy changes. Design-only steps specify the upcoming checks and make no measured speedup claim.
+- Assess a precaution's runtime cost against the likelihood and impact of the failure it prevents, given the supported operating conditions and assumptions.
+- After that risk assessment, a justified tradeoff may favor performance over overly defensive or overengineered precautions. Existing checks and tests are open to reassessment; their presence alone does not justify retaining a costly precaution.
+- Record the rationale, assumptions, accepted risks, and supporting measurements in the design or PR. Make any changes to documented guarantees explicit, and update affected documentation and tests accordingly.
+- Keep benchmark reports, plots, summaries, provenance and archive checksums in Git. Store bulky raw samples, compressed attempt archives and profiler dumps in the maintainer benchmark archive instead of committing them. See [benchmark archive policy and restoration](benchmarks/results/README.md).
+- Preserve every original attempt, including failures, timeouts and unfavorable results. Verify the external copy before removing tracked payloads; expiring CI artifacts are temporary transfer copies, not permanent retention.
+- Restore the recorded raw inputs before strict verification or figure regeneration. Do not replace raw-evidence checks with summary-only checks. Archiving does not authorize rewriting Git history.
+
+## Shared helpers
+
+- Reuse the focused helper headers listed in `docs/helper-audit.md` before adding a local utility. Keep related helpers together; avoid a general-purpose catch-all header.
+- Pure byte operations, arithmetic, identity checks, wire-code mappings, and result unwrapping belong in their shared inline/constexpr headers. Keep operation-specific limits, diagnostics, and ownership/recovery policy with the operation.
+- Ordinary byte helpers operate on local copies. Live mapped synchronization words still require the native atomic adapter.
+- Test plumbing may share test-only headers. Keep golden-byte construction independent of production encoders, with expected fields/codes/values explicit in each scenario.
+
 ## Documentation
 
 - Define specialized and project-specific terms at first use, or link to their canonical definition.
@@ -20,6 +39,7 @@ Boost and Intel TBB are permitted dependencies when warranted by the implementat
 - Every feature/milestone PR must review the primer. Incorporate newly implemented public behavior and update affected commands, examples, expected results, ownership/lifetime explanations, and error handling in the same PR. An unrelated change need not manufacture a primer edit.
 - Treat the compiled example sources as canonical. Keep linked explanations and snippets consistent with them; add new example targets and extend `test/primer_examples.py` when the learning sequence grows.
 - Clearly separate implemented, runnable features from planned chapters and the legacy prototype. Do not demonstrate undeveloped API methods as working examples.
+- Primer programs use public Angaria headers and calls directly. Show configuration values or an explicit TOML load, and check each fallible result before extracting its value. Do not hide these steps in generic result/configuration wrappers, macros, or private implementation helpers. Application-specific functions may return `Result<T>` or `OperationResult` and explicitly propagate an `Error`.
 - Include a primer/example update in each milestone's completion review, preserving the beginner path as advanced features are added.
 
 ## Tests as usage documentation
@@ -42,6 +62,7 @@ Configuration files use TOML. Implement TOML support with [cpptoml](https://gith
 
 ## Framework versioning
 
+- Before `1.0.0`, backward compatibility is not required. Prefer one current runtime over maintaining superseded engines, old-format readers, API adapters or migration paths. Document breaking changes and require fresh development Sessions where needed. Unsupported versions must still be rejected before access; never reinterpret old bytes under a new protocol.
 - `VERSION` is the single source of the framework's `major.minor.build` version; CMake reads it.
 - During roadmap development, major is `0` and minor is the milestone number.
 - Starting with milestone 3, reset build to `1` at each new milestone: its first step is `0.<milestone>.1`. Assign the next unused build number within that milestone once for every new PR, including fixes, documentation, and milestone integration PRs.

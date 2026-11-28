@@ -1,4 +1,5 @@
 #include "runtime_state.h"
+#include "registry_access.h"
 #include "topology_state.h"
 #include "configuration_runtime.h"
 
@@ -200,7 +201,7 @@ namespace angaria
     {
       try
       {
-        runtime_check_task(state);
+        runtime_check_messaging_owner(state);
       }
       catch (...)
       {
@@ -253,6 +254,9 @@ namespace angaria
       }
       const auto profile = runtime_value(mapped::qualify_native_profile());
       mapped::SuperblockConfiguration configuration;
+      configuration._formatMinor = mapped::delivery_format_minor;
+      configuration._requiredFeatures = mapped::journal_feature | mapped::basic_fields_feature |
+          mapped::native_delivery_feature;
       configuration._session = new_identity();
       configuration._maxLogBytes = options._maxLogBytes;
       configuration._limits = options._limits;
@@ -331,7 +335,7 @@ namespace angaria
         plan._records.push_back(mapped::JournalRecord{1, 1, 0, std::move(sessionBody), {}});
         plan._records.push_back(mapped::JournalRecord{2, 1, 0, std::move(taskBody), {}});
         plan._commands = std::move(manifest._commands);
-        runtime_value(access._journal.execute(access._guard, plan));
+        runtime_value(access.execute(plan));
       }
       auto taskState = runtime_value(attach_runtime_task(state, TaskId{1}, true, std::move(creatorLease)));
       // Prepare every owning return object before the final publication syscall.
@@ -362,6 +366,10 @@ namespace angaria
       auto state = std::make_shared<SessionState>();
       state->_directory = fs::canonical(directory);
       state->_controller = runtime_value(mapped::SessionController::open_existing(state->_directory));
+      if ((state->_controller->configuration()._requiredFeatures & mapped::native_delivery_feature) == 0)
+      {
+        runtime_fail(ErrorCode::UnsupportedPolicy, "session.features", "Public Sessions require the recorded messaging capability");
+      }
       {
         RuntimeAccess access(state);
         (void)runtime_session_definition(access);
@@ -382,10 +390,17 @@ namespace angaria
     {
       const auto requested = runtime_value(load_configuration_options(configuration));
       auto session = runtime_value(attach(requested._directory));
+      if (requested._defaults._delivery == DeliveryPolicy::AllowLoss &&
+          (session._state->_controller->configuration()._requiredFeatures & mapped::allow_loss_feature) == 0)
+      {
+        runtime_fail(ErrorCode::UnsupportedPolicy, "defaults.queue.delivery",
+                     "Allowed loss requires the Session's allowed-loss capability");
+      }
       const auto recorded = runtime_value(session.options());
       match_configuration_options(requested, recorded);
       auto registry = session.registry();
-      const auto plan = runtime_value(load_configuration(configuration, {}, &registry));
+      const auto plan = runtime_value(load_configuration(configuration, {}, &registry,
+          (session._state->_controller->configuration()._requiredFeatures & mapped::allow_loss_feature) != 0));
       // The second parse resolves references against the live Registry. Recheck
       // its settings and location if another process replaced the TOML file.
       match_configuration_options(plan._options, recorded);
@@ -451,6 +466,18 @@ namespace angaria
     return Task{std::get<std::shared_ptr<TaskState>>(std::move(result))};
   }
 
+  Result<Task> Session::attach_task(std::string_view name)
+  {
+    try
+    {
+      return attach_task(runtime_value(Registry{_state}.find_task(name)));
+    }
+    catch (...)
+    {
+      return runtime_caught_error();
+    }
+  }
+
   TaskClaim Task::claim() const
   {
     check_plain_task(_state);
@@ -472,11 +499,7 @@ namespace angaria
   {
     try
     {
-      if (_actor)
-      {
-        runtime_check_task(_actor);
-      }
-      RuntimeAccess access(_state);
+      auto access = registry_access(_state, _actor);
       for (const auto& task : runtime_tasks(access))
       {
         if (task._definition._descriptor._name == name)
@@ -496,11 +519,7 @@ namespace angaria
   {
     try
     {
-      if (_actor)
-      {
-        runtime_check_task(_actor);
-      }
-      RuntimeAccess access(_state);
+      auto access = registry_access(_state, _actor);
       return runtime_task(access, id)._definition._descriptor;
     }
     catch (...)
@@ -513,11 +532,7 @@ namespace angaria
   {
     try
     {
-      if (_actor)
-      {
-        runtime_check_task(_actor);
-      }
-      RuntimeAccess access(_state);
+      auto access = registry_access(_state, _actor);
       return runtime_task(access, id)._definition._registration;
     }
     catch (...)
@@ -530,11 +545,7 @@ namespace angaria
   {
     try
     {
-      if (_actor)
-      {
-        runtime_check_task(_actor);
-      }
-      RuntimeAccess access(_state);
+      auto access = registry_access(_state, _actor);
       return runtime_task_status(access, id);
     }
     catch (...)

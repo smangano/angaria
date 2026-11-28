@@ -1,10 +1,18 @@
 # A programmer's first guide to Angaria
 
-Angaria helps a small group of C++ programs describe how they will communicate. Its design combines a shared **Registry**, which records the participants and their connections, with queues and policies that will control message delivery.
+Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry recorded messages between those participants.
 
-This guide follows the implemented public API through **milestone 3, step 3.6**, integration release **0.3.7**. Angaria is incomplete and may change incompatibly before **1.0.0**.
+Framework **0.4.39**, milestone step **4.37**, admits the [independent messaging runtime](independent-messaging-protocol.md) through the public API. The eighteen lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) also describes future methods; its implementation table distinguishes those plans from runnable features.
 
-You can run every example in this guide today. They create persistent sessions, register definitions, build connections, claim producer and consumer endpoints, encode scalar and basic logical payloads, and exchange completed capture files across processes for generic inspection. Sending, publishing, receiving, and acknowledgment through Angaria Queues arrive in later steps. Some of those operations already have declarations in the public headers; a declaration alone does not make an operation runnable.
+Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 explicitly selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, including retained backlog and process replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture.
+
+**Register the complete catalog before starting messaging.** Register all Tasks, Fields, exact message schemas, Queues and Sources, then activate the connections. The first endpoint opening or publication-ID issuance seals that setup. Established send, receive, status lookup and acknowledgment use the producer-owned log and connection resources without acquiring the Session's administrative gate. Multiple outgoing Queues of one Task share its producer log; a message's schema identity selects its exact registered decoder.
+
+Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
+
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **3.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions after this breaking change; unsupported old formats are rejected. Configurable stale-message loss, multiple-input Source selection, Publishing fan-out, additional waits and log reclamation remain later work. Selecting an unavailable policy returns `UnsupportedPolicy`.
+
+The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
 ## A few ideas before the code
 
@@ -26,13 +34,15 @@ Angaria gives communication roles their own names and identities:
 
 A Task ID identifies a registered role inside a Session. It is different from the operating system's process ID, or PID. A restarted `Feed` process keeps the registered `Feed` Task ID but receives a new claim **incarnation**, a counter that distinguishes this attachment from its predecessors.
 
+A child created with `fork` must exec before calling Angaria, including before a fresh `Session::attach`. Launch independent applications as new executables, as the walkthrough coordinators do; inherited native library state is not a supported shortcut.
+
 For example, a feed and an order generator can each have their own queue in a risk consumer's Source Queue Set. Each queue still has one producer. Threads sharing a producer role must coordinate operations on a common queue. The [glossary](glossary.md) and [API contract](api.md) provide more detail once these ideas become familiar.
 
 ## Build the examples
 
 Use Linux or macOS with a C++20 compiler, CMake 3.20 or later, and Boost 1.70 or later. The normal test build also needs GoogleTest and Python 3.9 or later. The [README build instructions](../README.md#build-and-test) give an Ubuntu package command. CMake fetches the pinned cpptoml headers for TOML loading; see the README for the offline override.
 
-All thirteen lessons are included in milestone-3 integration release `0.3.7` on `main`. The [milestone review plan](milestones/milestone-3.md) records the six reviewed steps that added encoding, capture, and inspection to the earlier Registry lessons. Use the guide and examples from the same checkout so commands match the API you build.
+Lessons 1–13 are included in milestone-3 integration release `0.3.7` on `main`; lessons 14–17 join the milestone-4 staging branch at `0.4.8`–`0.4.12`. The [milestone review plan](milestones/milestone-3.md) records the six reviewed steps that added encoding, capture, and inspection to the earlier Registry lessons. Use the guide and examples from the same checkout so commands match the API you build.
 
 Run these commands from the repository root:
 
@@ -49,9 +59,9 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The thirteen targets are named `angaria_primer_01_session` through `angaria_primer_13_process_exchange`, matching their source filenames. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The eighteen targets are named `angaria_primer_01_session` through `angaria_primer_18_log_replay`, matching their source filenames. Lesson 17 also compiles the two role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
-Examples 1–5, 9, and 11–13 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
+Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
 ```sh
 primer_workspace=$(mktemp -d "${TMPDIR:-/tmp}/angaria-primer.XXXXXX")
@@ -82,15 +92,30 @@ options._defaults._ringCapacity = 8;
 angaria::TaskDescriptor creator;
 creator._name = "Setup";
 
-auto created = primer::value(angaria::Session::create(options, creator));
-const auto metadata = primer::value(created._session.metadata());
+auto created_result = angaria::Session::create(options, creator);
+if (const auto* error = std::get_if<angaria::Error>(&created_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto created = std::get<angaria::CreatedSession>(std::move(created_result));
+
+auto metadata_result = created._session.metadata();
+if (const auto* error = std::get_if<angaria::Error>(&metadata_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto metadata = std::get<angaria::SessionMetadata>(std::move(metadata_result));
 ```
 
 `CreatedSession` contains a Session handle and an attached creator Task handle. A **handle** is a C++ object that keeps the resources for an operation alive. Here, `created._session` gives access to the Session, and `created._creator` acts as its initial Task.
 
-The small [example support header](../examples/primer/example_support.h) supplies two helpers. Later examples reuse the configuration above through `session_options`, including the 1 MiB log limit and ring capacity of eight entries. `value` checks Angaria results so the examples stay readable.
+Each runnable program includes public Angaria headers directly. Programmatic setup spells out the application's `SessionOptions`, including the 1 MiB log limit, named capacities, and eight-entry ring. These are lesson choices, not hidden framework defaults. TOML lessons explicitly call `create_from_file` or `attach_from_file` with their documented configuration file.
 
-Most fallible operations return `Result<T>`, which is a `std::variant<T, Error>`. A variant holds one alternative at a time: either the requested value or an error. `primer::value` returns the value or throws a `std::runtime_error` containing the failure information. Each example catches exceptions at the top of `main`, prints the error, and exits unsuccessfully. A larger application can inspect the `Error` directly and choose whether to retry, ask for different settings, or stop.
+Most fallible operations return `Result<T>`, an alias for `std::variant<T, Error>`. A variant holds either the requested value or an `Error`. First use `std::get_if<angaria::Error>` to check for failure. Only then extract the value with `std::get<T>(std::move(result))`; moving is necessary for ownership handles such as Session and Task. Some programs use `std::get<0>` after the same error check: alternative zero is the successful `T`. `OperationResult` has `std::monostate` as its successful alternative and usually needs only the error check.
+
+The examples handle expected errors by comparing `ErrorCode` values. Unexpected errors propagate from application-specific functions as `Result<T>` or `OperationResult`, and `main` prints diagnostics and exits unsuccessfully. No generic helper converts Angaria errors into exceptions. Standard file and other C++ operations can still throw; their catch blocks handle those separate failures. The snippets below use main-style `return 1` branches; the linked source programs show the complete function boundaries and cleanup scopes. Later snippets with unqualified Angaria types assume a local `using namespace angaria;`, as their full programs do.
 
 The output reports the Session's name, framework version, creator Task ID, and Task capacity. For this fresh Session, `Setup` has Task ID 1 and the Task capacity is eight. The framework version comes from the built library, so later releases will print a newer value. IDs are local to a Session; do not use an ID from one Session in another.
 
@@ -165,15 +190,12 @@ New topology entities start in **Draft** state. Drafts allow setup to assemble c
 
 1. Register the Tasks, Source Queue Set, Queue, and Publishing Queue Set.
 2. Activate the Source, whose member queues must already be fully configured.
-3. Activate the Queue, which requires an Active Source and allocates its initial ring.
+3. Activate the Queue, which requires an Active Source.
 4. Activate the Publishing set, whose destination queues must be Active.
-5. Attach the owning Tasks and open their endpoints.
 
-A **ring** is bounded storage reused in a cycle. Later delivery code will use each queue's ring to reference messages in the log. At this step, activation allocates it without delivering messages.
+This lesson prints identities returned by registration and reads Source membership through the Registry. It does not open messaging endpoints before message schemas exist. A **ring** is bounded storage reused in a cycle; the runtime uses small ring descriptors alongside retained producer-log records when messaging starts.
 
-The example opens a `QueueWriter`, a `SourceQueueSet`, and a `PublishingQueueSet` and prints their identities. Opening checks both activation and ownership: a Draft entity returns `NotActive`, and another Task's endpoint returns `WrongOwner`. A Source can have one open handle per live claim; a second open returns `OwnershipBusy`.
-
-For a compact introduction, this program holds both producer and consumer roles in one OS process. A Task name does not require a separate executable. Example 6 launches the roles independently.
+After the complete schema catalog is registered, the owning Tasks can open their QueueWriter and SourceQueueSet handles, as lessons 14–17 demonstrate. Opening checks activation and ownership. The first endpoint opening seals the catalog; a Task cannot silently attach an endpoint to a changed setup afterward. Publishing delivery remains a later milestone even though its topology can already be registered and activated.
 
 ## 5. Build a bounded network and change a destination
 
@@ -200,11 +222,11 @@ After activation, the `Feed` owner removes `QuotesToAudit` from `QuoteUpdates`. 
 
 Look for `QuoteUpdates destinations: 2 -> 1` in the output.
 
-This demonstrates a live topology update. Per-publication destination snapshots will preserve earlier publications' routing when publication is implemented.
+This demonstrates a live topology update. Direct sends already retain their original destination. Future Publishing Queue Set fan-out will preserve each publication's destination snapshot when membership changes.
 
 The configuration records higher priority for orders than quotes at `RiskInputs`, plus the default strict selection, spin waiting, log recovery, and all-destination acceptance policies. These are currently validated configuration choices. The example cannot demonstrate receiving priorities, busy waiting, recovery of a message, or acceptance across destinations yet.
 
-The planned log-recovery default lets a lagging consumer find retained deliveries after its ring entries have been overwritten. An alternative will allow skipping stale deliveries while reporting the gap. All-destination acceptance will require every destination to accept a publication; configurable partial acceptance will report which destinations accepted and which rejected it. Selection will choose among available inputs, and waiting will control what a consumer does when none is ready.
+Accepted messages remain in the producer log for replay. Logical Queue capacity bounds outstanding transport credit; a full Queue rejects a new send with `QueueFull`, without recording that publication. A caller can retry the same eligible ID after a consumer returns credit. Lesson 15 demonstrates acknowledged progress, and lesson 16 demonstrates recorded, unacknowledged delivery. Publishing Queue Set acceptance remains planned: all-destination acceptance will require every destination to accept a publication, and configurable partial acceptance will report which destinations accepted and which rejected it. Multiple-input selection and additional waiting policies also follow later milestones.
 
 ## 6. Coordinate independent programs
 
@@ -214,7 +236,7 @@ Read [06_processes.cpp](../examples/primer/06_processes.cpp). This executable ha
 angaria_primer_06_processes <init|inspect|producer|consumer> <session-directory> [--hold]
 ```
 
-Only `init` creates a new directory. The other modes attach to that existing Session. `--hold` is valid for `producer` and `consumer`; it keeps endpoint handles alive until Enter or end-of-input. Without it, each mode prints its information and exits, which also makes it suitable for automated checks.
+Only `init` creates a new directory. The other modes attach to that existing Session. `--hold` is valid for `producer` and `consumer`; it keeps the Task claim alive until Enter or end-of-input. Without it, each mode prints its information and exits, which also makes it suitable for automated checks.
 
 Initialize once in your original terminal:
 
@@ -254,9 +276,9 @@ The inspector uses a read-only Registry view and claims neither Task. Attaching 
 
 Press Enter in terminal B, then run its producer command again. It now prints `READY producer incarnation=2`. The logical Task ID stays the same. Press Enter to close that replacement and the consumer in terminal A, then inspect once more from terminal C. The definitions remain available after both roles close; their attachment status now reports offline.
 
-The example intentionally lets the original Task variable close while endpoint handles remain alive. Those handles retain the claim, which explains why the second producer cannot attach until they close. Normal process termination also releases the native claim lock; recorded PID information is diagnostic rather than the authority for deciding ownership.
+Each running role keeps its Task handle alive while it prints READY and waits. That exclusive claim explains why a second producer cannot attach. This metadata-only lesson opens no messaging endpoints and does not seal the catalog. Normal process termination releases the native claim lock; recorded PID information is diagnostic rather than the authority for deciding ownership.
 
-The producer reserves a publication identity, consisting of its claim and a sequence number. Reserving an identity does not publish a message. This walkthrough demonstrates separate processes sharing the Registry and enforcing endpoint ownership; actual producer-to-consumer delivery follows later milestones.
+This walkthrough demonstrates separate processes sharing the Registry and enforcing Task ownership. Publication identity issuance begins with actual messaging in lesson 14, after the complete schema catalog is registered. Lessons 14–17 build on this setup with actual producer-to-consumer delivery.
 
 ## 7. Move setup into a TOML file
 
@@ -274,17 +296,41 @@ cp examples/primer/configuration.toml "$primer_workspace/07-configuration/settin
 
 The file says `directory = "primer-session"`. A relative Session path starts from the **configuration file's parent directory**, so this creates `$primer_workspace/07-configuration/primer-session`. It does not depend on the shell's current directory. To repeat the lesson, use a new parent directory; creation refuses an existing Session.
 
-The main API sequence is short:
+The public API sequence makes configuration loading and error handling explicit:
 
 ```cpp
 {
-  auto created = primer::value(angaria::Session::create_from_file(argv[1], argv[2]));
+  auto created_result = angaria::Session::create_from_file(argv[1], argv[2]);
+  if (const auto* error = std::get_if<angaria::Error>(&created_result))
+  {
+    std::cerr << error->_path << ": " << error->_message << '\n';
+    return 1;
+  }
+  auto created = std::get<angaria::CreatedSession>(std::move(created_result));
   auto registry = created._session.registry();
-  const auto queue = primer::value(registry.find_queue("FeedToConsumer"));
-  const auto state = primer::value(registry.state(queue));
+  auto queue_result = registry.find_queue("FeedToConsumer");
+  if (const auto* error = std::get_if<angaria::Error>(&queue_result))
+  {
+    std::cerr << error->_path << ": " << error->_message << '\n';
+    return 1;
+  }
+  auto queue = std::get<angaria::QueueId>(std::move(queue_result));
+  auto state_result = registry.state(queue);
+  if (const auto* error = std::get_if<angaria::Error>(&state_result))
+  {
+    std::cerr << error->_path << ": " << error->_message << '\n';
+    return 1;
+  }
+  auto state = std::get<angaria::EntityState>(std::move(state_result));
 } // The creator claim closes when its last owning handle closes.
 
-auto attached = primer::value(angaria::Session::attach_from_file(argv[1]));
+auto attached_result = angaria::Session::attach_from_file(argv[1]);
+if (const auto* error = std::get_if<angaria::Error>(&attached_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto attached = std::get<angaria::Session>(std::move(attached_result));
 ```
 
 The second creation argument is the name of a **Process Task declared in the file**. Here it is `Setup`. The creator uses its declared Task entry; the loader does not add a hidden extra participant. All initial registrations are attributed to that creator. Other declared Tasks start offline.
@@ -308,7 +354,7 @@ As with ordinary attachment, validation may finish interrupted recovery and writ
 
 For an ordinary mistake, change `source_set = "ConsumerInputs"` in a copy to an unknown name. The error identifies the offending key path and reference. A misspelled key, a quoted number where an integer is required, or an out-of-range priority also fails explicitly. Syntax errors include the filename and the parser's line information where available. An unsuccessful creation does not publish a partially configured Session.
 
-Known policies can still be unavailable. For example, `delivery = "allow_loss"` is part of Angaria's design but currently returns `UnsupportedPolicy`. The runnable examples use `recover_from_log`. The [configuration contract](configuration.md) lists the complete schema and the current implementation boundary.
+Known policies can still be unavailable. For example, weighted-random Source selection returns `UnsupportedPolicy` until milestone 5 implements it. `recover_from_log` is supported by this runtime. `allow_loss` is recognized as a planned policy and returns `UnsupportedPolicy`; lesson 16 instead demonstrates the supported `acknowledgment = "none"` option. The [configuration contract](configuration.md) lists the complete schema and the current implementation boundary.
 
 ## 8. Share a Registry and inspect its history
 
@@ -329,7 +375,13 @@ A **Registry revision** numbers a committed definition change. A **snapshot** co
 
 ```cpp
 auto registry = session.registry();
-auto snapshot = primer::value(registry.snapshot());
+auto snapshot_result = registry.snapshot();
+if (const auto* error = std::get_if<angaria::Error>(&snapshot_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto snapshot = std::get<angaria::RegistrySnapshot>(std::move(snapshot_result));
 for (const auto& message : snapshot._messages)
 {
   std::cout << message._descriptor._name
@@ -342,7 +394,13 @@ The copy owns its strings and lists. It remains usable after the original Regist
 `snapshot._revision` identifies the copied definitions. Passing an earlier saved revision returns the definitions from that point:
 
 ```cpp
-auto earlier = primer::value(registry.snapshot(saved_revision));
+auto earlier_result = registry.snapshot(saved_revision);
+if (const auto* error = std::get_if<angaria::Error>(&earlier_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto earlier = std::get<angaria::RegistrySnapshot>(std::move(earlier_result));
 ```
 
 Entities added later are absent, and a changed Publishing set retains its old destinations in the historical copy. `_currentRevision` reports the current committed Registry revision observed by the call. Source and destination order is preserved; the top-level entity lists use numeric identity order, with message schemas ordered by type and version.
@@ -365,12 +423,30 @@ The program registers `PriceTicks` as int64, `Quantity` as uint64, and `Instrume
 
 ```cpp
 constexpr std::uint64_t payload_limit = 64;
-auto codec = primer::value(angaria::BinaryPayloadCodec::from_registry(
-    session.registry(), quote_schema, payload_limit));
+auto codec_result = angaria::BinaryPayloadCodec::from_registry(
+    session.registry(), quote_schema, payload_limit);
+if (const auto* error = std::get_if<angaria::Error>(&codec_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto codec = std::get<angaria::BinaryPayloadCodec>(std::move(codec_result));
 const std::array<angaria::ScalarValue, 2> values{
     std::int64_t{-2}, std::uint64_t{7}};
-const auto bytes = primer::value(codec.encode(values));
-const auto decoded = primer::value(codec.decode(bytes));
+auto bytes_result = codec.encode(values);
+if (const auto* error = std::get_if<angaria::Error>(&bytes_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto bytes = std::get<std::vector<std::byte>>(std::move(bytes_result));
+auto decoded_result = codec.decode(bytes);
+if (const auto* error = std::get_if<angaria::Error>(&decoded_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto decoded = std::get<std::vector<angaria::PayloadValue>>(std::move(decoded_result));
 ```
 
 The named byte limit reserves no storage by itself. It tells the codec the largest payload this application is willing to build. This schema needs 16 bytes, so a limit of 15 fails with `CapacityExceeded` while compiling it.
@@ -440,9 +516,15 @@ Enum declarations can use TOML integers or canonical decimal strings. This prese
 The program compiles the exact `OrderSettings` schema with a 64-byte payload limit, then closes every Session, Registry, and Task handle. The owning codec retains its Field definitions and enum labels. It constructs the payload with:
 
 ```cpp
-const auto payload = primer::value(codec.encode({
+auto payload_result = codec.encode({
     true, BitFieldValue{0x8001}, EnumValue{std::uint8_t{1}},
-    FixedAsciiValue{"IBM   "}, std::int8_t{-128}}));
+    FixedAsciiValue{"IBM   "}, std::int8_t{-128}});
+if (const auto* error = std::get_if<angaria::Error>(&payload_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto payload = std::get<std::vector<std::byte>>(std::move(payload_result));
 ```
 
 Fixed ASCII has no automatic terminator, padding, trimming, or truncation. `IBM` needs three explicit spaces to fill the six-byte Field here. A NUL byte is also permitted and preserved; it does not end the Field. Larger 128- and 256-bit Fields, UTF-8 pooled strings, and additional text representations follow in milestone 9.
@@ -464,7 +546,7 @@ The 11 bytes are one Boolean byte, two flag bytes, one enum byte, six ASCII byte
 
 Field definitions remain immutable. Changing an enum mapping, width, or logical meaning requires a new Field ID and name, followed by a new message-schema version referencing it. A new message version alone cannot edit a Field used by earlier schemas. The existing base codes 0 through 25 retain their meanings; signed int8 adds code 26.
 
-New Sessions use mapped format 2.1 and advertise required logical-Field support at creation. This library also attaches to existing format-2.0 scalar Sessions, but adding logical Fields or int8 to them returns `UnsupportedPolicy`. Their format is never upgraded in place. Framework version, TOML version, and mapped-format version have separate purposes; the [logical Field contract](logical-fields.md) explains the bounds, ownership, and compatibility rules.
+Current Sessions use mapped format **3.0** and synchronization revision **2**, including the registered logical Fields described here. Older mapped formats are rejected; this pre-1.0 runtime supplies no in-place upgrade or old-format reader. Framework version, TOML configuration version and mapped-format version have separate purposes.
 
 This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope; Queue delivery follows its roadmap milestones.
 
@@ -484,25 +566,50 @@ The preparation helper creates a Session, registers the same price/quantity Fiel
 MessageHeader header;
 header._schema = schema;
 header._format = PayloadFormat::Binary;
-header._publication = primer::value(created._creator.next_publication_id());
-header._publicationTime = UtcTimestamp{std::chrono::nanoseconds{42}};
+auto publication_result = created._creator.next_publication_id();
+if (const auto* error = std::get_if<angaria::Error>(&publication_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto publication = std::get<PublicationId>(std::move(publication_result));
+header._publication = publication;
+header._publishedAt = UtcTimestamp{std::chrono::nanoseconds{42}};
 header._flags = 0x80000001u;
 header._payloadBytes = codec.payload_size();
 ```
 
 The **publication identity** contains the Session ID, producer Task ID, that Task claim's incarnation, and a producer-local sequence. `next_publication_id()` persists an issued sequence before returning it. Issuing an ID does not send a message or establish that a publication has been accepted. The record codec checks the shape of these values; it cannot prove that a claim is live or a sequence was issued by its stated Session.
 
-The timestamp is a caller-supplied count of UTC nanoseconds since the Unix epoch. This example deliberately uses 42 so its output is repeatable. It represents the record's initial publication time. Each destination can accept a delivery later, and each has its own dequeue and acknowledgment history. Those destination-specific times do not belong to this immutable header.
+The timestamp is a caller-supplied count of UTC nanoseconds since the Unix epoch. This example deliberately uses 42 so its output is repeatable. It represents the record's initial publication time. Portable record encoding 1 stores an 80-byte publication header. A received public MessageHeader also exposes optional Queue, Queue sequence, consumer, enqueue, and dequeue fields. Copying a received MessageView preserves that complete header. Encoding 1 rejects those delivery-only fields because its portable layout cannot represent them; it never silently drops them.
 
 After the helper returns, every Session, Registry, and Task handle is closed. The main function constructs a payload with price `-2` and quantity `7`, then encodes its complete record:
 
 ```cpp
 constexpr std::uint64_t record_limit = 96;
-const auto bytes = primer::value(MessageRecordCodec::encode(
-    prepared._header, payload, record_limit));
-const auto borrowed = primer::value(MessageRecordCodec::decode_view(bytes, record_limit));
-const auto values = primer::value(MessageRecordCodec::decode_binary(
-    borrowed, prepared._codec, prepared._schemaSession));
+auto bytes_result = MessageRecordCodec::encode(
+    prepared._header, payload, record_limit);
+if (const auto* error = std::get_if<angaria::Error>(&bytes_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto bytes = std::get<std::vector<std::byte>>(std::move(bytes_result));
+auto borrowed_result = MessageRecordCodec::decode_view(bytes, record_limit);
+if (const auto* error = std::get_if<angaria::Error>(&borrowed_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto borrowed = std::get<MessageRecordView>(std::move(borrowed_result));
+auto values_result = MessageRecordCodec::decode_binary(
+    borrowed, prepared._codec, prepared._schemaSession);
+if (const auto* error = std::get_if<angaria::Error>(&values_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto values = std::get<std::vector<PayloadValue>>(std::move(values_result));
 ```
 
 `record_limit` includes both header and payload. A limit of 95 rejects this record with `CapacityExceeded`. `decode_header` checks exactly the first 80 bytes and the announced total against this budget, which lets a reader check the declared size before allocating a payload buffer. Header parsing alone does not prove the payload is present; full record decoding checks the exact complete length, including rejection of extra trailing bytes.
@@ -529,7 +636,7 @@ Record encoding only: no messages were sent.
 
 `decode_view` returns a header value plus a **borrowed span** into the input record's payload bytes. Keep that input buffer alive and unchanged while using the span. `decode` instead copies the payload into an owning `MessageRecord`. The example destroys the original encoded buffer, then successfully decodes the owning record's retained payload.
 
-`retained.view().message()` provides a `MessageView` whose payload is the original 16 application bytes. This adapter borrows the owning record, so keep that record alive too. It supplies the view shape used by future transport operations; this lesson makes no Queue call. The portable 80-byte header is separate from the native arena's storage and receipt records. Recognition of JSON, XML, CSV, or Text in a record header also does not provide a serializer for those formats; typed decoding here uses the Binary payload codec.
+`retained.view().message()` provides a `MessageView` whose payload is the original 16 application bytes. This adapter borrows the owning record, so keep that record alive too. It supplies the view shape accepted by direct send in lesson 14; this lesson makes no Queue call. The portable 80-byte header is separate from the native arena's storage and receipt records. Recognition of JSON, XML, CSV, or Text in a record header also does not provide a serializer for those formats; typed decoding here uses the Binary payload codec.
 
 ## 12. Capture and inspect multiple message types
 
@@ -543,14 +650,26 @@ Read [12_capture.cpp](../examples/primer/12_capture.cpp), then run these two pro
 
 A **capture** is a saved sequence of portable message records. This example writes four records into an ordinary binary file. The application's Session directory retains the Registry definitions needed to interpret them. Keep both the capture file and that source Session directory.
 
-The first program creates a new workspace exclusively. Inside it, the program creates `session` and `capture.angcap`, registers the application Fields and message schemas, issues publication identities, and writes through `MessageCaptureWriter`:
+The first program creates a new workspace exclusively. Inside it, the program creates `session` and `capture.angcap`, registers the application Fields and message schemas, and writes through `MessageCaptureWriter`. It constructs application-chosen identities from the Task claim and the next record number in this capture:
 
 ```cpp
-auto writer = primer::value(MessageCaptureWriter::create(output, 1024, 4096));
-primer::value(writer.append(header, payload));
+auto writer_result = MessageCaptureWriter::create(output, 1024, 4096);
+if (const auto* error = std::get_if<angaria::Error>(&writer_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto writer = std::get<MessageCaptureWriter>(std::move(writer_result));
+header._publication = PublicationId{producer.claim(), writer.records_written() + 1};
+auto append_result = writer.append(header, payload);
+if (const auto* error = std::get_if<angaria::Error>(&append_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
 ```
 
-The first limit bounds one complete record; the second bounds the complete capture. The file contains the same 80-byte-header records from lesson 11, one after another. Ordinary capture writes do not have the native Session's transaction journal: an I/O failure may leave an incomplete final record. The reader reports that error instead of guessing where a later record might begin.
+The first limit bounds one complete record; the second bounds the complete capture. The file contains the same 80-byte-header records from lesson 11, one after another. These capture-local identities are not obtained from `Task::next_publication_id()`, do not establish Queue acceptance, and must not be mixed with the native producer log's issuance/deduplication namespace. Constructing them leaves Registry setup unsealed. Ordinary capture writes do not have a native transaction journal: an I/O failure may leave an incomplete final record. The reader reports that error instead of guessing where a later record might begin.
 
 The producer prints a Session identity that changes each time you make a new workspace, followed by these fixed lines:
 
@@ -596,7 +715,7 @@ Error diagnostics also escape names and paths: a saved newline appears as `\x0a`
 
 The capture is opened read-only. Obtaining its catalog uses normal native `Session::attach` and `Registry::snapshot`, which require a qualified matching native ABI and may perform recovery writes. This is not physically read-only or foreign-profile Session-file inspection. The capture contains message records, not an exported copy of every Registry definition; deleting the Session loses the catalog needed by this workflow.
 
-The application writes ordinary files after constructing records in its own memory. Capture order, repeated IDs, and successful inspection do not establish Queue publication acceptance or delivery. The next lesson extends this to independent processes and producer replacement; native Queue operations remain with their roadmap milestones.
+The application writes ordinary files after constructing records in its own memory. Capture order, repeated IDs, and successful inspection do not establish Queue publication acceptance or delivery. The next lesson extends this to independent processes and producer replacement; lessons 14–15 demonstrate the implemented native Queue APIs.
 
 ## 13. Exchange captures across processes and schema changes
 
@@ -619,7 +738,9 @@ Next, a producer attaches to `Feed` and writes Quote and Heartbeat records. Only
 | `new/capture.angcap` | v2: quantity `8`, price `-3` | 2 |
 | `restart/capture.angcap` | v1: price `-4`, quantity `9` | 3 |
 
-Each producer issues publication sequences `1` and `2` for its Quote and Heartbeat. A sequence starts again for a new incarnation. The full publication identity includes both values, so records from the terminated producer remain distinguishable from records written by its replacement.
+Each capture writer chooses record sequences `1` and `2` for its Quote and Heartbeat, using `PublicationId{feed.claim(), writer.records_written() + 1}`. These application-chosen identities preserve the actual Task incarnation, so the three completed captures remain distinguishable across replacement. They are not transport-issued IDs and must not be mixed into the native producer log's issuance/deduplication namespace.
+
+This is a metadata-evolution and portable-file lesson. It never calls `Task::next_publication_id()` or opens messaging endpoints, so the Registry remains unsealed when the updater adds Quote v2. Native messaging instead requires every schema version to be registered before the first endpoint opening or publication-ID issuance; lessons 14–18 use that setup boundary.
 
 When released, the waiting reader uses its original catalog to inspect both v1 captures. It rejects v2 with `NotFound`, because that definition was not present when the catalog was copied. Adding v2 to the Session never silently changes an existing inspector's definitions or the meaning of v1 bytes. A newly created inspector can discover the added version.
 
@@ -632,7 +753,264 @@ Finally, after every application process has exited, the script starts the gener
 
 The example reserves each workspace and phase directory exclusively. Repeating a phase returns `Conflict` and preserves its earlier capture. Use a new workspace for another complete run. The [process-exchange contract](process-exchange.md) lists the individual commands and compatibility checks.
 
-This lesson tests claim replacement after process termination on a running system. The terminated producer's file was already complete. It does not demonstrate recovery of an interrupted capture write or power-loss durability. Ordinary files carry the encoded records between these applications; native Queue send/receive and Queue Set scheduling remain future milestone work.
+This lesson tests claim replacement after process termination on a running system. The terminated producer's file was already complete. It does not demonstrate recovery of an interrupted capture write or power-loss durability. Ordinary files carry the encoded records between these applications; lessons 14–16 introduce native Queue send/receive, while multi-Queue scheduling remains milestone 5.
+
+## 14. Send directly and look up acceptance
+
+Read [14_direct_send.cpp](../examples/primer/14_direct_send.cpp), then run:
+
+```sh
+./build/angaria_primer_14_direct_send "$primer_workspace/14-direct-send"
+```
+
+This program registers a Feed producer, a Strategy consumer, and their connection. It leaves Strategy offline and sends a Quote through Angaria's own mapped Session storage. **Acceptance** means the Queue has recorded its delivery obligation under Angaria's process-recovery contract. It does not mean Strategy has received or processed the Quote.
+
+The send sequence uses the same message model as the approved public interface:
+
+```cpp
+auto writer_result = created._creator.open_writer("FeedToStrategy");
+if (const auto* error = std::get_if<angaria::Error>(&writer_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto writer = std::get<QueueWriter>(std::move(writer_result));
+MessageHeader header;
+header._schema = schema;
+header._payloadBytes = bytes.size();
+MessageView message{header, bytes};
+auto id_result = created._creator.next_publication_id();
+if (const auto* error = std::get_if<angaria::Error>(&id_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto id = std::get<PublicationId>(std::move(id_result));
+auto outcome_result = writer.send(id, message);
+if (const auto* error = std::get_if<angaria::Error>(&outcome_result))
+{
+  if (error->_code == ErrorCode::OutcomeUnknown)
+  {
+    // Retain id and resolve it with publication_status; do not issue another ID.
+    std::cerr << "OutcomeUnknown for sequence " << id._sequence << '\n';
+  }
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto outcome = std::get<PublicationOutcome>(std::move(outcome_result));
+```
+
+A **MessageView** holds its header by value and borrows the payload vector. Keep that vector alive and unchanged while sending. Angaria copies accepted bytes into its stored Publication. The explicit issued ID and Angaria's clock establish the new stored identity and publication time; the caller's input header stays unchanged. Binary bytes must match the exact registered schema, including logical Field constraints.
+
+A **PublicationOutcome** owns the destination results, so the caller need not manage a separate output buffer. The lower-level buffer-taking overload remains available. It returns a PublicationReport that borrows the supplied buffer; always check its `_error` before reading `_status`.
+
+The program then repeats the same ID and bytes. This returns the original acceptance without creating a second delivery. Trying different bytes under that ID returns Conflict. A new message needs a new issued ID. Issuing an ID alone sends nothing: looking up an unused issued ID returns Rejected with no destinations.
+
+Finally the producer's handles close, and a replacement attaches to Feed by name. Its incarnation is 2, and it can still look up the first incarnation's acceptance. Keep the original ID when a send returns OutcomeUnknown: recovery lookup resolves whether it committed. Automatically sending a new ID could create a second delivery.
+
+Expected output:
+
+```text
+Accepted quote while Strategy is offline.
+Identical repeat: accepted once.
+Different bytes with the same ID: Conflict.
+Unused issued ID: rejected, no destinations.
+Replacement Feed incarnation: 2
+Earlier incarnation's acceptance remains queryable.
+Acceptance records Queue entry; consumer processing is a later step.
+```
+
+The shared **MessageHeader** exposes publication identity/time, schema, format, flags, and payload size. It also has optional destination fields: Queue, Queue sequence, consumer claim, enqueue time, and dequeue time. A **Message** owns its bytes and header; a **MessageView** borrows bytes with the same header; a **Delivery** combines a MessageView with the token needed to acknowledge or release it. Lesson 15 uses these same types for receiving.
+
+A library-bound view can copy itself into a Message while preserving its entire header and exact decoding context. A raw header/span view like this example is outbound input without that context; its copy_message returns InvalidState. This avoids guessing which Session's same-numbered schema describes the bytes. The current portable 80-byte record stores publication fields only and rejects destination fields that it cannot represent; it does not silently drop them.
+
+## 15. Receive, release, copy, and close
+
+Read [15_receive.cpp](../examples/primer/15_receive.cpp), then run:
+
+```sh
+./build/angaria_primer_15_receive "$primer_workspace/15-receive"
+```
+
+This program sends three Quotes before Strategy attaches. Its logical Queue capacity is three, so all three fit while the consumer is offline. Receiving starts at the oldest retained message, Queue sequence 1. A **Queue sequence** records acceptance order for that connection, while a PublicationId identifies a producer's request.
+
+Open the consumer's Source once, then inspect the receive result:
+
+```cpp
+auto consumer_result = created._session.attach_task("Strategy");
+if (const auto* error = std::get_if<angaria::Error>(&consumer_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto consumer = std::get<Task>(std::move(consumer_result));
+auto inputs_result = consumer.open_source_set("StrategyInputs");
+if (const auto* error = std::get_if<angaria::Error>(&inputs_result))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+auto inputs = std::get<SourceQueueSet>(std::move(inputs_result));
+auto event = inputs.receive();
+if (const auto* error = std::get_if<Error>(&event))
+{
+  std::cerr << error->_path << ": " << error->_message << '\n';
+  return 1;
+}
+if (auto* delivery = std::get_if<Delivery>(&event))
+{
+  const auto header = delivery->_message._header;
+  auto saved_result = delivery->_message.copy_message(64);
+  if (const auto* error = std::get_if<angaria::Error>(&saved_result))
+  {
+    std::cerr << error->_path << ": " << error->_message << '\n';
+    return 1;
+  }
+  auto saved = std::get<Message>(std::move(saved_result));
+  auto acknowledgment = inputs.acknowledge(delivery->_token);
+  if (const auto* error = std::get_if<Error>(&acknowledgment))
+  {
+    // OutcomeUnknown ends the old borrow; recover before borrowing again.
+    std::cerr << error->_path << ": " << error->_message << '\n';
+    return 1;
+  }
+  // saved owns its bytes and preserves header after the borrow ends.
+}
+else if (std::holds_alternative<ReceiveTimeout>(event))
+{
+  std::cout << "No message available in this attempt.\n";
+}
+else
+{
+  std::cerr << "Unexpected delivery gap for this recovery-only example.\n";
+  return 1;
+}
+```
+
+The full program checks Error and unexpected alternatives. An acknowledged Source returns Delivery; an explicitly unacknowledged Source returns MessageView, as lesson 16 shows. ReceiveTimeout means the operation found no available message before its deadline. A receive without a timeout makes one nonblocking attempt; a positive timeout repeatedly checks until its monotonic deadline. Established receive does not acquire the Session administrative gate. Negative or overflowing timeouts are errors. DeliveryGap remains a type for later configured-loss support; that policy is currently rejected.
+
+A Delivery exposes two different things: `_message` borrows bytes, and `_token` identifies the current acknowledgment obligation. Its MessageHeader includes the original publication identity/time and destination Queue, Queue sequence, consumer claim, enqueue time, and dequeue time. The example verifies those fields instead of interpreting timestamps hidden inside the payload.
+
+A **pin** records which delivery the Source currently owns. Repeating receive before finishing that delivery returns the same token, time, and stable payload address. Application processing happens outside the mutation gate. Acknowledgment says processing completed; release says the message should be offered again. Release does not skip to the next message, and redelivery gets a new token. An old token cannot acknowledge a later issuance.
+
+The program first copies sequence 1 into an owning Message, releases its borrow, receives the same publication with a new token, and acknowledges that new token. The copy preserves the entire original header, including its earlier dequeue time. It keeps independent bytes and the exact schema context without keeping the delivery pin. Later, after every Session, Task, and endpoint handle has closed, the program still decodes PriceTicks=12345 from that copy.
+
+Next it receives sequence 2 and calls `inputs.close()` without acknowledging. Closing releases unfinished work to Pending. Reopening StrategyInputs offers sequence 2 again with a different token. The program acknowledges it, receives and acknowledges sequence 3, then gets a timeout because no messages remain pending.
+
+Expected output:
+
+```text
+Received oldest retained Queue sequence: 1
+Release redelivered the same publication with a new token.
+Closing an unacknowledged Source allows redelivery.
+Final receive: timeout.
+Saved copy after all handles close: PriceTicks=12345
+Saved header kept every delivery field.
+```
+
+Keep a borrowed payload alive only while its delivery remains in flight. Acknowledgment, release, valid Source close, or claim termination ends that view's lifetime. Move construction transfers the incoming ownership; move assignment ends the destination's old borrow. Finish application reads before those operations. A copied MessageView still borrows the same bytes; use copy_message while valid when you need independent storage.
+
+Explicit close lets you see cleanup errors. Once a valid close begins, that handle accepts only close retries. A failed close retains its reservation, preventing a second opening from bypassing unfinished cleanup. Destruction and move assignment attempt cleanup too; if it fails, the Task must settle a preallocated deferred marker before further delivery/progress. The [receive contract](native-receive.md) explains these recovery rules in detail.
+
+An accepted destination result also has optional `_queueSequence`. For an acknowledged Queue, `writer.acknowledged_sequence()` returns a committed processing lower bound. Compare that bound with the accepted sequence from the **same Queue**; PublicationId's sequence belongs to the producer and can interleave several outgoing Queues. The watermark can lag after interruption, so a smaller value means completion has not yet been observed, rather than proving failure. An unacknowledged Queue has no certified processing watermark and returns `UnsupportedPolicy` for that query. Always check the Result before reading its value.
+
+## 16. Receive recorded messages without acknowledgments
+
+Read [16_unacknowledged.cpp](../examples/primer/16_unacknowledged.cpp) and [unacknowledged.toml](../examples/primer/unacknowledged.toml), then run:
+
+```sh
+mkdir "$primer_workspace/16-unacknowledged"
+cp examples/primer/unacknowledged.toml "$primer_workspace/16-unacknowledged/settings.toml"
+./build/angaria_primer_16_unacknowledged "$primer_workspace/16-unacknowledged/settings.toml"
+```
+
+The TOML file keeps the Session default `acknowledgment = "required"`, then overrides ConsumerInputs with `acknowledgment = "none"`. It explicitly reserves producer-log bytes and publication count. The program calls `Session::create_from_file`, checks each Result and uses the same public QueueWriter, Task and SourceQueueSet types as the previous lessons.
+
+A receive from this Source returns `MessageView` directly. There is no processing token and no acknowledgment call. The view still has the same standard `MessageHeader`, including publication identity, exact schema, Queue and Queue sequence. Copy the message while its borrow is valid if the application needs it later. The program closes its Source, checks that the owning copy preserved the complete observed header and payload, then decodes that copy after all handles have closed.
+
+Expected output:
+
+```text
+Configured acknowledgment: none; accepted messages remain recorded.
+Unacknowledged receive: Queue sequence 1.
+A MessageView has no acknowledgment token.
+Owning copy preserves every header field.
+Reopening can replay the same unacknowledged publication.
+Saved copy after all handles close: PriceTicks=12345
+```
+
+Unacknowledged delivery does not certify application completion. Reopening can deliver retained messages again. The example observes that same publication after reopening rather than assuming that freeing Queue credit erased it. A Message owns bytes and its observed header; it does not acquire an acknowledgment obligation. Stale-message loss is a separate planned policy, not a consequence of choosing unacknowledged delivery.
+
+## 17. Connect Feed, Strategy, and Audit through native Queues
+
+The earlier lessons isolate one operation at a time. This application combines them into a small market monitor with three independent processes:
+
+```mermaid
+flowchart LR
+    Feed -->|Quotes| Strategy
+    Strategy -->|PriceAlerts| Audit
+```
+
+Feed sends prices and quantities. Strategy receives each Quote, compares its price with 10004 ticks, and sends a PriceAlert. Audit receives the alert and prints its own incoming publication identity together with the original Feed identity carried in the payload. Each consumer has one input Queue in its Source Queue Set. Strategy owns both a receiving Source and a different outgoing Queue.
+
+Read [17_native_pipeline.cpp](../examples/primer/17_native_pipeline.cpp), [producers.cpp](../examples/primer/native_pipeline/producers.cpp), [consumers.cpp](../examples/primer/native_pipeline/consumers.cpp), and [native-pipeline.toml](../examples/primer/native-pipeline.toml). Each role calls the public Angaria API directly, loads the explicit TOML, and checks its Results. The small roles header holds application declarations and constants; it does not hide framework setup or error handling.
+
+Run the complete walkthrough using the temporary parent directory created at the start of this guide:
+
+```sh
+python3 test/native_pipeline.py ./build/angaria_primer_17_native_pipeline \
+    examples/primer/native-pipeline.toml --workspace "$primer_workspace/17-market"
+```
+
+The `17-market` path must not exist yet. The coordinator copies the TOML file, starts real application processes, waits for their readiness messages, and retains their Session and transcripts in that workspace. The two Queues carry the messages; process pipes only coordinate the walkthrough.
+
+Feed first sends four Quotes into its sixteen-slot Queue while Strategy is offline. Those accepted messages remain recorded, and Strategy starts at Queue sequence 1. The coordinator terminates that Strategy after it borrows the first message and before it forwards anything, then replaces Feed and Strategy. Replacement Feed's publication sequence restarts in a new incarnation; Queue sequence continues. Audit and replacement Strategy then run together to process all six Quotes.
+
+Two Quote versions have the same 16-byte length but opposite Field order. Strategy selects the exact schema in the received MessageHeader, copies the full header and bytes, and decodes that owning Message. It also releases its first input, receives a new token, rejects the stale old token, forwards a known-accepted PriceAlert, and only then acknowledges the input. Audit follows the original Feed Task/incarnation/sequence and input Queue sequence through each derived alert.
+
+Sending an alert and acknowledging its input are separate commits. This walkthrough terminates Strategy before any output, so replacement has no earlier output to duplicate. A crash between output acceptance and input acknowledgment can repeat application work. The [full walkthrough](native-pipeline.md) explains that boundary, expected values, header reports, cold acceptance lookup, and manual commands for running each role yourself. The five-process trading simulation with Publishing and selection policies remains its later milestone.
+
+## 18. Replay accepted messages and export a capture
+
+Read [18_log_replay.cpp](../examples/primer/18_log_replay.cpp). It uses the public [angaria/log.h](../include/angaria/log.h) API. Begin with a fresh run of lesson 15, which accepts and acknowledges three Quotes, then inspect those accepted messages again:
+
+```sh
+./build/angaria_primer_15_receive "$primer_workspace/18-log-session"
+./build/angaria_primer_18_log_replay "$primer_workspace/18-log-session" \
+    "$primer_workspace/18-quotes.angcap"
+./build/angaria_inspect "$primer_workspace/18-log-session" \
+    "$primer_workspace/18-quotes.angcap"
+```
+
+The Session path must be fresh for the first command, and the export path must not exist. The replay program refuses an occupied file or symlink so it cannot overwrite a catalog or earlier capture. The existing inspector should print PriceTicks values 12345, 12346 and 12347 using the Session's exact Quote schema.
+
+A **log archive** is a frozen view of accepted producer records. `LogArchive::capture_live` can take that view while producers continue working, without attaching a Task or acknowledging consumer work. The archive takes a separate committed boundary for each producer. These boundaries form a **vector of cuts**: they are not one global instant across all producers.
+
+The program obtains the archive's catalog, calls `publications()` for a cursor, and repeatedly calls `read_next()`. Each result is an owning LogRecord with its Message and accepted destination context, or an empty optional at the captured end. That empty result is not a live receive timeout: later messages belong to a newer capture. Optional filters select a producer, exact schema or accepted Queue.
+
+The loop reads each message's standard publication header, compiles the exact schema from the captured catalog and decodes its payload. Accepted destination rows show Queue identities, Queue sequences and enqueue times. They do not invent consumer observations or processing receipts. Between producer streams, this API uses Task-ID order; within a producer and each Queue, it preserves accepted record order.
+
+The program also calls `rewind()`, then verifies that it reads the same first publication again. Rewind returns to the same frozen input. It does not ask live consumers to redeliver, produce a DeliveryToken, erase acknowledgments or include newer traffic.
+
+Among the output are these lines:
+
+```text
+Replayed publications: 3
+Rewind preserved the captured input
+Exported flat message capture
+```
+
+The source checks every fallible call explicitly. ArchiveLimits bound native record bytes, configured producer publication capacities and the sum of fixed producer-file reservations before mapping them. These are conservative resource limits, not exact resident-memory measurements. `archive.inspect(stream)` can also decode Field names/types/values directly, preserving the native accepted-destination summary. `_maxTextBytes` defaults to 16 MiB for all rendered units; an output-capacity error leaves only complete units. The schema inspector separately keeps its default 16 MiB catalog budget. Owning records survive cursor/archive/Session closure; an archive reading its backing files requires those files to remain in place.
+
+The exported file contains ordinary flat portable message records: publication headers and payloads. Keep its matching exact catalog for interpretation. It is not a self-contained catalog bundle, receipt snapshot or execution trace. Message replay can feed application processing code again, but the message log cannot reconstruct the exact order in which independent consumers invoked handlers. Optional execution tracing, advanced replay pacing/checkpoints and republishing remain later APIs.
+
+CTest's [log_replay_example.py](../test/log_replay_example.py) runs these same three public programs, checks their three actual accepted records and exact values, tests rewind, and verifies that occupied export paths preserve their existing files and symlinks.
+
+## What comes next
+
+The public runtime now uses producer-owned recording and independent connection progress. A Source currently receives from one Active Queue; the [milestone-5 plan](milestones/milestone-5.md) adds selection among multiple inputs, then priority, fairness and weighted-random policies, plus configured stale-message loss. These are planned chapters, not runnable features. A Task can already own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader.
+
+Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 6 adds Publishing fan-out/retry, milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. Advanced replay controls remain later work; accepted messages are already retained for replay. The [current completion review](milestones/milestone-4-current-completion.md) records completed qualification and the 0.4.43 integration release that precedes milestone 5. The eighteen lessons above continue to use only implemented public calls.
 
 ## Understand bounds and ordinary failures
 
@@ -649,22 +1027,51 @@ The log stores persistent definitions and updates. Registry entries can fit with
 | Result | What to check |
 | --- | --- |
 | `OwnershipBusy` | Another live claim owns this Task, or this claim already has the Source open. Close the relevant owners before retrying. |
-| `Conflict` | A name or identity is already registered with a different definition. Inspect it; repeating the changed registration will not edit it. |
+| `Conflict` | A name or identity is already registered with a different definition, or a publication ID was reused for different content. Inspect it; repeating the changed registration will not edit it. |
 | `SchemaConflict` | An immutable message schema disagrees with the requested definition. Register an appropriate new version. |
-| `CapacityExceeded` | A reserved entity or membership count is exhausted. Review the bounds for a new Session. |
+| `CapacityExceeded` | A reserved entity/membership count or a sequence/operation counter is exhausted. Use the error path/message to distinguish them. |
+| `QueueFull` | The connection has no transport credit. This publication was not accepted; let the consumer make progress and retry the same eligible ID. |
 | `LogFull` | The bounded log cannot hold the required append. Count capacity alone is insufficient. |
+| `IoError` | A native file operation or stored-state check failed. Inspect its path and message; an OS growth limit can fail even when the Session's byte budget has room. |
+| `OutcomeUnknown` | The caller could not establish the operation's final outcome. Keep the original publication identity or delivery-cleanup context and resolve recovery before deciding what to do next. |
+| `StaleDelivery` | A token no longer names the current borrow. An older token cannot acknowledge a new issuance or a replacement consumer's message. |
 
 Exact registration retries are useful because they preserve the existing definition without appending another copy. In contrast, repeated topology edits can consume log space. Claims and incarnation replacement use reserved state, allowing Task replacement even when append space is exhausted.
 
+Keep the Session's catalog, producer, connection, progress and lock files in place while programs use them. Administrative coordination checks protect setup and catalog operations; established messaging uses its admitted resources without that gate. Live file deletion/replacement and log rotation are outside the current supported lifecycle.
+
+### When an operation is interrupted
+
+A process can stop after Angaria commits a change but before the application sees its result. **Recovery** finishes or rolls back that interrupted operation before another participant starts new work. A failed call therefore needs more care than allocating another identity and trying again.
+
+For sending, save the `PublicationId` returned by `next_publication_id()` before calling `send`. If send returns `OutcomeUnknown`, look up that same ID with `Task::publication_status`. An Accepted result means the original message is already recorded; sending another ID would create another publication. A proven absent result lets the application decide whether to retry. An unchanged repeat under the still-current producer claim uses the original ID. A replacement producer can inspect older incarnations but must use its own current claim for new sending. If lookup itself fails, retain the ID and the error for later resolution. Lessons 14 and 16 show the public Result/Error checks for this path.
+
+For receiving, keep the `DeliveryToken` for the current borrow and acknowledge after processing completes. If a consumer dies after doing its application work but before acknowledgment commits, recovery delivery can offer that message again. Applications that must avoid repeating an external side effect need their own record of completed work, often keyed by the original publication identity. Angaria's recorded acceptance and acknowledgment are separate from a database write or another application action.
+
+After an uncertain acknowledgment or release, stop reading the earlier borrowed payload. Settle the Source through receive or explicit close/retry before borrowing again. Do not use an old token to finish a replacement's issuance. If independent storage is needed, copy the Message while its view is still valid, as lesson 15 demonstrates.
+
+`LogFull` stops a fresh producer-log append. It does not by itself prevent reserved acknowledgment, release or claim replacement; those operations have their own I/O and counter limits. Consumer replacement does not free accepted message bytes. Processing progress is consumer-owned and does not append a Session transaction for each acknowledgment.
+
+The [qualification guide](native-qualification.md) shows how tests combine ring wrap, producer/consumer death, repeated recovery, full logs, final counter values, and an actual OS refusal to grow the file. Its private crash hooks and boundary edits are test techniques. Continue using the public setup and error handling shown by the runnable lessons.
+
+## Reading performance measurements
+
+A **latency** is the time one operation takes; **throughput** is the number of completed operations per second. A **p50** is the middle latency in one run. A **p99** is a latency at or below which at least 99% of that run's messages completed; it can miss a rare but severe pause, so the retained results also include maxima and longer-stream p99.9.
+
+The [public runtime performance guide](public-runtime-performance.md) measures the same Session/Task/QueueWriter/SourceQueueSet API taught here, including ordinary identity issuance, acceptance lookup, complete payload verification and selected processing acknowledgments. It compares recorded/unacknowledged and recorded/acknowledged Angaria with nanomsg on the same host and build. Warmup and measured populations stay separate. The [earlier private qualification](../benchmarks/results/milestone-4-end-to-end/README.md) records the pre-admission baseline; historical Session-gated diagnostics remain evidence about that superseded implementation.
+
+Queue capacity affects both throughput and queued latency. A slow consumer can fill its connection, making producers wait or return QueueFull. The default spin policy consumes CPU while waiting. Tests measure CPU and VM faults as supporting evidence, while the primary results remain delivery latency, consumer ACK-return latency and completed throughput. Different machines, history, message sizes and competing Tasks can change these results.
+
+Established messaging does not acquire the Session administrative gate. A receive timeout still does not prove that no message will arrive later; a producer can accept a publication after that poll. Continue the application's receive loop as needed. A passing test or a finite benchmark does not establish a maximum latency or endless log capacity.
+
 ## How this guide will grow
 
-The learning sequence now completes milestone 3: TOML setup, independent-process Registry use, current/historical snapshots, scalar and logical payloads, and portable capture exchange with generic exact-version inspection across producer replacements. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current/historical definitions, scalar/logical payloads, public recorded messaging with both acknowledgment modes, header-preserving copies, and accepted-log replay/export with exact-schema inspection. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 4 | Run the mapped message path; explain rings, log recovery, wraparound, and bounded failures. |
 | 5 | Receive through multiple inputs, compare selection policies, and acknowledge or recover deliveries. |
 | 6 | Publish to multiple destinations, compare all-destination and partial acceptance, retry rejected destinations, and run the five-process trading simulation. |
 | 7 | Compare spinning with Linux eventfd waiting and explain wakeups and endpoint replacement. |
@@ -675,3 +1082,11 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.
 
 The older [v0 queue demo](../README.md#run-the-queue-demo) exercises an earlier prototype. Its delivery code and file format are separate from the Registry API taught here.
+
+The [fork-aware ownership optimization](performance-fork-aware-ownership.md) preserves the ownership rules taught here while reducing repeated checks during messaging. Applications still open their own handles and claims in each process; moving a handle does not transfer it to another process. The implementation's performance qualification uses these same public calls and retains the process/Thread and replay tests.
+
+The [final qualification study](milestone-4-final-qualification.md) measures ordinary successful sends separately from a workload that looks up every accepted ID. The application rule is the same as in the examples above: a known `Accepted` result already establishes acceptance; an uncertain outcome must be resolved using its original ID. Choosing acknowledgment-free delivery still records accepted messages for replay.
+
+The [completed report](../benchmarks/results/milestone-4-final-qualification/README.md) shows both throughput and latency. Sending faster can fill a Queue sooner, so higher throughput can come with longer delivery times. It also shows how increasing credit trades more pending messages for latency, and why a slow consumer can make Spin waiting use substantial CPU. These are measured configuration choices, not promises that every application or payload beats nanomsg. The examples and public message/replay guarantees are unchanged.
+
+Framework **0.4.43** brings these eighteen lessons together as the milestone-4 integration release. They teach the available one-input Source runtime, both acknowledgment modes, owning copies and accepted-message replay. The next [milestone-5 chapters](milestones/milestone-5.md) will add several input Queues and selection policies after their public APIs are implemented. Continue using the explicit configuration and error handling shown above.

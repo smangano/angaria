@@ -1,7 +1,10 @@
 #include "runtime_state.h"
 
+#include "angaria/detail/byte_operations.h"
+#include "angaria/detail/checked_arithmetic.h"
 #include "journal_validation.h"
 #include "native_atomic.h"
+#include "performance_diagnostics.h"
 
 #include <algorithm>
 #include <array>
@@ -12,9 +15,9 @@
 #include <set>
 #include <stdexcept>
 #include <system_error>
-
 #include <pthread.h>
 #include <time.h>
+
 #if defined(__linux__)
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -95,10 +98,7 @@ namespace angaria::detail
     command._payload.resize(values.size() * 8);
     for (std::size_t index = 0; index < values.size(); ++index)
     {
-      for (unsigned byte = 0; byte < 8; ++byte)
-      {
-        command._payload[index * 8 + byte] = static_cast<std::byte>(values[index] >> (byte * 8));
-      }
+      write_unsigned_le(command._payload, index * 8, values[index]);
     }
     return command;
   }
@@ -117,92 +117,75 @@ namespace angaria::detail
   }
 
   RuntimeAccess::RuntimeAccess(std::shared_ptr<SessionState> session, bool requireReady,
-                               mapped::JournalFaultInjector* injector)
-      : _session(checked_session(std::move(session))),
-        _guard(runtime_value(_session->_controller->acquire_mutation())),
-        _journal(runtime_value(mapped::MutationJournal::open(_session->_controller, _guard, injector))),
-        _snapshot(runtime_value(_journal.snapshot(_guard))),
-        _file(runtime_value(_session->_controller->file(_guard)))
+                               mapped::JournalFaultInjector* injector,
+                               RuntimeAccessReadObserver* observer)
+      : RuntimeAccess(session, runtime_value(checked_session(session)->_controller->acquire_mutation()),
+                      requireReady, injector, observer)
   {
+  }
+
+  RuntimeAccess::RuntimeAccess(std::shared_ptr<SessionState> session, mapped::MutationGuard guard,
+                               bool requireReady, mapped::JournalFaultInjector* injector,
+                               RuntimeAccessReadObserver* observer)
+      : _session(checked_session(std::move(session))),
+        _guard(std::move(guard)),
+        _journal(runtime_value(mapped::MutationJournal::open(_session->_controller, _guard, injector))),
+        _file(runtime_value(_session->_controller->file(_guard))),
+        _readObserver(observer)
+  {
+    // The journal already decodes and validates every committed envelope.
+    // Adopt those owning copies instead of reading the same history again.
+    _snapshot = runtime_value(_journal.snapshot(_guard, _recordBoundaries));
+    _wordWindow.emplace(*_file, _snapshot._fileBytes);
+    _byteWindow.emplace(*_file, _snapshot._tail);
     const auto flags = read_words(112, 1)[0];
     if ((flags & ~session_ready_flag) != 0 || (requireReady && flags != session_ready_flag))
     {
       runtime_fail(ErrorCode::IoError, "session.flags", "Session is incomplete or has unknown flags");
     }
-    index_records();
+    _validatedSnapshot = _snapshot;
+    _validatedForExecute = true;
+  }
+
+  Result<mapped::TransactionResult> RuntimeAccess::execute(const mapped::TransactionPlan& plan)
+  {
+    // Consume before owner/plan checks, allocation, recovery or execution. An
+    // error or rollback cannot leave a second reuse opportunity behind.
+    if (std::exchange(_validatedForExecute, false))
+    {
+      return _journal.execute_validated(_guard, plan, _validatedSnapshot, _recordBoundaries);
+    }
+    return _journal.execute(_guard, plan);
   }
 
   std::vector<std::uint64_t> RuntimeAccess::read_words(std::uint64_t offset, std::size_t count) const
   {
+    runtime_value(_guard.check_owner());
     if (offset % 8 != 0 || count > std::numeric_limits<std::size_t>::max() / 8 ||
         !mapped::contains_range(_snapshot._fileBytes, offset, std::uint64_t{count} * 8))
     {
       runtime_fail(ErrorCode::IoError, "runtime.words", "Atomic range exceeds the recovered file");
     }
     std::vector<std::uint64_t> result(count);
-    if (count == 0)
-    {
-      return result;
-    }
-    auto region = runtime_value(_file->map_read_write(offset, count * 8));
-    auto bytes = runtime_value(region.writable_bytes());
-    for (std::size_t index = 0; index < count; ++index)
-    {
-      result[index] = runtime_value(mapped::AtomicWord::bind(bytes, index * 8)).load_acquire();
-    }
+    runtime_value(_wordWindow->load_words(offset, result));
     return result;
   }
 
   std::vector<std::byte> RuntimeAccess::read_bytes(std::uint64_t offset, std::uint64_t length) const
   {
-    if (length > std::numeric_limits<std::size_t>::max() ||
+    runtime_value(_guard.check_owner());
+    if (!fits_size_t(length) ||
         !mapped::contains_range(_snapshot._tail, offset, length))
     {
       runtime_fail(ErrorCode::IoError, "runtime.bytes", "Immutable range exceeds committed history");
     }
+    if (_readObserver)
+    {
+      runtime_value(_readObserver->before_read(offset, length));
+    }
     std::vector<std::byte> result(static_cast<std::size_t>(length));
-    runtime_value(_file->read_exact(offset, result));
+    runtime_value(_byteWindow->copy_bytes(offset, result));
     return result;
-  }
-
-  void RuntimeAccess::index_records()
-  {
-    const auto layout = mapped::make_fixed_layout(_session->_controller->configuration()._limits);
-    if (!layout || _snapshot._tail < layout->_arenaBegin ||
-        _snapshot._tail % mapped::section_alignment != 0)
-    {
-      runtime_fail(ErrorCode::IoError, "record", "Invalid committed record arena");
-    }
-    // The journal has recovered and validated this prefix. Capture its exact
-    // boundaries once while holding the gate; definition lookups then reuse
-    // the same owning envelope copies instead of rescanning preceding records.
-    for (auto offset = layout->_arenaBegin; offset < _snapshot._tail;)
-    {
-      if (!mapped::contains_range(_snapshot._tail, offset, mapped::record_envelope_bytes))
-      {
-        runtime_fail(ErrorCode::IoError, "record", "Committed history ends inside a record envelope");
-      }
-      mapped::RecordEnvelopeBytes bytes{};
-      runtime_value(_file->read_exact(offset, std::span{bytes}.first(48)));
-      const auto readiness = read_words(offset + 48, 1)[0];
-      for (unsigned byte = 0; byte < 8; ++byte)
-      {
-        bytes[48 + byte] = static_cast<std::byte>(readiness >> (byte * 8));
-      }
-      runtime_value(_file->read_exact(offset + 56, std::span{bytes}.subspan(56)));
-      const auto envelope = runtime_value(mapped::decode_record_envelope(bytes));
-      if (envelope._readiness != 2 || envelope._generation > _snapshot._generation ||
-          envelope._totalBytes == 0 ||
-          !mapped::contains_range(_snapshot._tail, offset, envelope._totalBytes))
-      {
-        runtime_fail(ErrorCode::IoError, "record", "Reference is outside committed record history");
-      }
-      const auto body = read_bytes(offset + mapped::record_envelope_bytes,
-                                  std::min<std::uint64_t>(128, envelope._immutableBytes));
-      runtime_value(mapped::validate_journal_record(offset, envelope, body, layout->_arenaBegin));
-      _recordBoundaries.push_back(RecordBoundary{offset, envelope});
-      offset += envelope._totalBytes;
-    }
   }
 
   const mapped::RecordEnvelope& RuntimeAccess::record_envelope(std::uint64_t reference, std::uint16_t kind) const
@@ -211,12 +194,8 @@ namespace angaria::detail
     {
       runtime_fail(ErrorCode::IoError, "record.reference", "Invalid immutable record reference");
     }
-    const auto found = std::lower_bound(_recordBoundaries.begin(), _recordBoundaries.end(), reference,
-                                       [](const auto& candidate, std::uint64_t value)
-                                       {
-                                         return candidate._offset < value;
-                                       });
-    if (found == _recordBoundaries.end() || found->_offset != reference)
+    const auto* found = mapped::find_journal_record(_recordBoundaries, reference);
+    if (found == nullptr)
     {
       runtime_fail(ErrorCode::IoError, "record.reference", "Reference does not name a committed record boundary");
     }
@@ -265,19 +244,13 @@ namespace angaria::detail
   void runtime_validate_task_state(std::span<const std::uint64_t> words, TaskKind kind)
   {
     if (words.size() != 32 || (words[6] & ~std::uint64_t{7}) != 0 || words[8] > words[1] ||
-        std::any_of(words.begin() + 10, words.end(), [](auto word)
-        {
-          return word != 0;
-        }))
+        !all_zero(std::span{words}.subspan(10)))
     {
       runtime_fail(ErrorCode::IoError, "task.state", "Task state has invalid flags, retirement floor, or reserved data");
     }
     if (words[0] == 0)
     {
-      if (std::any_of(words.begin(), words.end(), [](auto word)
-          {
-            return word != 0;
-          }))
+      if (!all_zero(words))
       {
         runtime_fail(ErrorCode::IoError, "task.state", "Never-attached Task contains claim state");
       }
@@ -291,6 +264,7 @@ namespace angaria::detail
 
   std::vector<LoadedTask> runtime_tasks(RuntimeAccess& access)
   {
+    ANGARIA_DIAGNOSTIC_SCOPE(TaskCatalog);
     const auto capacity = access._session->_controller->configuration()._limits._tasks;
     const auto index = access.section_offset(mapped::SectionKind::TaskIndex);
     const auto states = access.section_offset(mapped::SectionKind::TaskState);
@@ -302,28 +276,20 @@ namespace angaria::detail
     std::set<std::uint64_t> definitions;
     for (std::size_t slot = 0; slot < capacity; ++slot)
     {
+      ANGARIA_DIAGNOSTIC_COUNT(TaskSlots, 1);
       const auto row = std::span{words}.subspan(slot * 8, 8);
       const auto state = std::span{stateWords}.subspan(slot * 32, 32);
       if (row[0] == 0)
       {
-        if (std::any_of(row.begin(), row.end(), [](auto value)
-            {
-              return value != 0;
-            }) ||
-            std::any_of(state.begin(), state.end(), [](auto value)
-            {
-              return value != 0;
-            }))
+        if (!all_zero(row) ||
+            !all_zero(state))
         {
           runtime_fail(ErrorCode::IoError, "task.index", "Empty Task index row contains data");
         }
         continue;
       }
       if (row[0] > capacity || row[1] == 0 || row[2] == 0 || row[2] > access._snapshot._revision ||
-          std::any_of(row.begin() + 3, row.end(), [](auto value)
-          {
-            return value != 0;
-          }))
+          !all_zero(std::span{row}.subspan(3)))
       {
         runtime_fail(ErrorCode::IoError, "task.index", "Task index has invalid identity, revision, or reserved data");
       }
@@ -396,6 +362,9 @@ namespace angaria::detail
   void runtime_validate_options(const SessionOptions& options, ErrorCode invalidCode)
   {
     if (!mapped::valid_log_limit(options._maxLogBytes) || !mapped::valid_capacities(options._limits) ||
+        options._producerLogBytes < 4096 + 192 || options._producerLogBytes % 64 != 0 ||
+        !mapped::valid_log_limit(options._producerLogBytes) || options._producerLogPublications == 0 ||
+        options._producerLogPublications > (options._producerLogBytes - 4096) / 192 ||
         options._limits._tasks == 0 || !mapped::make_fixed_layout(options._limits) ||
         !mapped::ring_storage_bytes(options._defaults._ringCapacity))
     {
@@ -414,12 +383,14 @@ namespace angaria::detail
          defaults._selection != SelectionPolicy::WeightedRandom) ||
         (defaults._wait != WaitPolicy::Spin && defaults._wait != WaitPolicy::EventFd) ||
         (defaults._delivery != DeliveryPolicy::RecoverFromLog && defaults._delivery != DeliveryPolicy::AllowLoss) ||
+        (defaults._acknowledgment != AcknowledgmentMode::Required && defaults._acknowledgment != AcknowledgmentMode::None) ||
         (defaults._acceptance != AcceptancePolicy::AllDestinations && defaults._acceptance != AcceptancePolicy::Partial))
     {
       runtime_fail(invalidCode, "session.defaults", "Unknown default policy code");
     }
     if (options._storage != StorageMapping::TwoPlane || defaults._selection != SelectionPolicy::Strict ||
-        defaults._wait != WaitPolicy::Spin || defaults._delivery != DeliveryPolicy::RecoverFromLog ||
+        defaults._wait != WaitPolicy::Spin ||
+        defaults._delivery != DeliveryPolicy::RecoverFromLog ||
         defaults._acceptance != AcceptancePolicy::AllDestinations)
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "session.defaults", "Requested native policy is not implemented yet");
@@ -432,6 +403,11 @@ namespace angaria::detail
     auto definition = runtime_value(mapped::decode_session_definition(access.immutable_record(reference, 1),
         reference, access._session->_controller->configuration()));
     runtime_validate_options(definition._options, ErrorCode::IoError);
+    if (definition._options._defaults._delivery == DeliveryPolicy::AllowLoss &&
+        (access._session->_controller->configuration()._requiredFeatures & mapped::allow_loss_feature) == 0)
+    {
+      runtime_fail(ErrorCode::IoError, "session.defaults.delivery", "Allowed-loss defaults require the negotiated capability");
+    }
     if (definition._policyFeatures != 0)
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "session.policy_features", "Session requires unsupported policy features");

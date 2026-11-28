@@ -1,5 +1,9 @@
 #include "topology_state.h"
 
+#include "angaria/detail/byte_operations.h"
+#include "registry_access.h"
+#include "performance_diagnostics.h"
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -18,33 +22,20 @@ namespace angaria::detail
 {
   namespace
   {
-    bool all_zero(std::span<const std::uint64_t> words)
-    {
-      return std::all_of(words.begin(), words.end(), [](auto value)
-      {
-        return value == 0;
-      });
-    }
-
-    template <typename Definition>
-    struct HistoricalDefinition
-    {
-      Definition _definition;
-      std::uint64_t _reference{};
-    };
-
     template <typename Definition>
     struct History
     {
-      std::vector<HistoricalDefinition<Definition>> _records;
+      std::vector<RetainedTopologyDefinition<Definition>> _records;
       std::map<std::uint16_t, std::size_t> _latest;
       std::map<std::uint16_t, std::uint64_t> _firstRevision;
     };
 
-    void check_policy(const mapped::QueueDefinition& definition)
+    void check_policy(RuntimeAccess& access, const mapped::QueueDefinition& definition)
     {
       const auto& descriptor = definition._descriptor;
-      if (descriptor._delivery != DeliveryPolicy::RecoverFromLog)
+      if (descriptor._delivery != DeliveryPolicy::RecoverFromLog &&
+          (descriptor._delivery != DeliveryPolicy::AllowLoss ||
+           (access._session->_controller->configuration()._requiredFeatures & mapped::allow_loss_feature) == 0))
       {
         runtime_fail(ErrorCode::UnsupportedPolicy, "queue.delivery", "Queue delivery policy is not implemented by this native profile");
       }
@@ -54,16 +45,21 @@ namespace angaria::detail
       }
     }
 
-    void check_policy(const mapped::SourceDefinition& definition)
+    void check_policy(RuntimeAccess&, const mapped::SourceDefinition& definition)
     {
       const auto& descriptor = definition._descriptor;
+      if (!descriptor._acknowledgment ||
+          (*descriptor._acknowledgment != AcknowledgmentMode::Required && *descriptor._acknowledgment != AcknowledgmentMode::None))
+      {
+        runtime_fail(ErrorCode::IoError, "source_set.acknowledgment", "Source acknowledgment mode is not resolved");
+      }
       if (descriptor._selection != SelectionPolicy::Strict || descriptor._wait != WaitPolicy::Spin)
       {
         runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Source policy is not implemented by this native profile");
       }
     }
 
-    void check_policy(const mapped::PublishingDefinition& definition)
+    void check_policy(RuntimeAccess&, const mapped::PublishingDefinition& definition)
     {
       if (definition._descriptor._acceptance != AcceptancePolicy::AllDestinations)
       {
@@ -92,6 +88,7 @@ namespace angaria::detail
            old._descriptor._owner != definition._descriptor._owner ||
            old._descriptor._selection != definition._descriptor._selection ||
            old._descriptor._wait != definition._descriptor._wait ||
+           old._descriptor._acknowledgment != definition._descriptor._acknowledgment ||
            old._descriptor._randomSeed != definition._descriptor._randomSeed))
       {
         runtime_fail(ErrorCode::IoError, "source_set.history", "An active Source changed its fixed ownership or policy");
@@ -136,7 +133,7 @@ namespace angaria::detail
         {
           runtime_fail(ErrorCode::IoError, "topology.definition", "Definition has inconsistent revision or creator");
         }
-        check_policy(definition);
+        check_policy(access, definition);
         const auto previous = history._latest.find(id);
         if (previous == history._latest.end())
         {
@@ -160,7 +157,7 @@ namespace angaria::detail
           }
         }
         history._latest[id] = history._records.size();
-        history._records.push_back(HistoricalDefinition<Definition>{std::move(definition), reference});
+        history._records.push_back(RetainedTopologyDefinition<Definition>{std::move(definition), reference});
       }
       return history;
     }
@@ -226,17 +223,22 @@ namespace angaria::detail
           }
           else
           {
-            if (state[0] != 0 || state[1] != 0 || state[2] == 0 ||
-                state[3] != latest._definition._descriptor._ringCapacity || !all_zero(state.subspan(4)))
+            if (state[2] == 0 || state[3] != latest._definition._descriptor._ringCapacity ||
+                state[0] != 0 || state[1] != 0 || !all_zero(state.subspan(4)))
             {
               runtime_fail(ErrorCode::IoError, "queue.state", "Active Queue has invalid ring geometry or unsupported delivery state");
             }
             ringReferences->emplace(latest._definition._id, state[2]);
           }
         }
-        else if (!all_zero(state))
+        else
         {
-          runtime_fail(ErrorCode::IoError, "source_set.state", "Source contains unsupported endpoint or scheduling state");
+          // Processing progress now belongs to each connection's separate
+          // consumer-owned file; administrative Source state stays zero.
+          if (!all_zero(state))
+          {
+            runtime_fail(ErrorCode::IoError, "source_set.state", "Source contains unsupported endpoint or scheduling state");
+          }
         }
         loaded.push_back(Loaded{latest._definition, latest._reference,
             indexBegin + slot * mapped::index_entry_bytes, stateBegin + slot * stateBytes, slot});
@@ -567,6 +569,8 @@ namespace angaria::detail
 
   TopologySnapshot runtime_topology(RuntimeAccess& access)
   {
+    ANGARIA_DIAGNOSTIC_SCOPE(Topology);
+    ANGARIA_DIAGNOSTIC_COUNT(TopologyBuilds, 1);
     TopologySnapshot topology;
     topology._tasks = runtime_tasks(access);
     std::map<TaskId, std::uint64_t> tasks;
@@ -578,7 +582,8 @@ namespace angaria::detail
     const auto sources = read_history<mapped::SourceDefinition>(access, 4, mapped::decode_source_definition, tasks);
     const auto publishing = read_history<mapped::PublishingDefinition>(access, 5, mapped::decode_publishing_definition, tasks);
     const auto& limits = access._session->_controller->configuration()._limits;
-    if (!access.record_references(9).empty() || !access.record_references(10).empty())
+    if (!access.record_references(9).empty() ||
+        !access.record_references(10).empty())
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "topology.delivery", "Publication and retry delivery state are not implemented by this native profile");
     }
@@ -696,39 +701,6 @@ namespace angaria
 {
   namespace
   {
-    detail::RuntimeAccess topology_access(const std::shared_ptr<detail::SessionState>& state,
-                                           const std::shared_ptr<detail::TaskState>& actor)
-    {
-      if (actor)
-      {
-        detail::runtime_check_task_owner(actor);
-      }
-      detail::RuntimeAccess access(state);
-      if (actor)
-      {
-        detail::runtime_check_task(access, actor);
-      }
-      return access;
-    }
-
-    template <typename Id, typename Loaded>
-    const Loaded& by_id(const std::vector<Loaded>& entries, Id id, const char* path)
-    {
-      if (static_cast<std::uint16_t>(id) == 0)
-      {
-        detail::runtime_fail(ErrorCode::InvalidArgument, path, "Entity identity is zero");
-      }
-      const auto found = std::find_if(entries.begin(), entries.end(), [id](const auto& entry)
-      {
-        return entry._definition._id == id;
-      });
-      if (found == entries.end())
-      {
-        detail::runtime_fail(ErrorCode::NotFound, path, "Entity is not registered with this kind");
-      }
-      return *found;
-    }
-
     template <typename Loaded>
     auto by_name(const std::vector<Loaded>& entries, std::string_view name, const char* path)
     {
@@ -748,7 +720,7 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       return by_name(detail::runtime_topology(access)._queues, name, "queue.name");
     }
     catch (...)
@@ -761,7 +733,7 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       return by_name(detail::runtime_topology(access)._sources, name, "source_set.name");
     }
     catch (...)
@@ -774,7 +746,7 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       return by_name(detail::runtime_topology(access)._publishing, name, "publishing_set.name");
     }
     catch (...)
@@ -787,9 +759,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._queues, id, "queue.id")._definition._descriptor;
+      return detail::require_registered_entity(topology._queues, id, "queue.id")._definition._descriptor;
     }
     catch (...)
     {
@@ -801,9 +773,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._sources, id, "source_set.id")._definition._descriptor;
+      return detail::require_registered_entity(topology._sources, id, "source_set.id")._definition._descriptor;
     }
     catch (...)
     {
@@ -815,9 +787,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._publishing, id, "publishing_set.id")._definition._descriptor;
+      return detail::require_registered_entity(topology._publishing, id, "publishing_set.id")._definition._descriptor;
     }
     catch (...)
     {
@@ -829,9 +801,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._sources, id, "source_set.id")._definition._members;
+      return detail::require_registered_entity(topology._sources, id, "source_set.id")._definition._members;
     }
     catch (...)
     {
@@ -843,9 +815,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._queues, id, "queue.id")._definition._registration;
+      return detail::require_registered_entity(topology._queues, id, "queue.id")._definition._registration;
     }
     catch (...)
     {
@@ -857,9 +829,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._sources, id, "source_set.id")._definition._registration;
+      return detail::require_registered_entity(topology._sources, id, "source_set.id")._definition._registration;
     }
     catch (...)
     {
@@ -871,9 +843,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._publishing, id, "publishing_set.id")._definition._registration;
+      return detail::require_registered_entity(topology._publishing, id, "publishing_set.id")._definition._registration;
     }
     catch (...)
     {
@@ -885,9 +857,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._queues, id, "queue.id")._definition._state;
+      return detail::require_registered_entity(topology._queues, id, "queue.id")._definition._state;
     }
     catch (...)
     {
@@ -899,9 +871,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._sources, id, "source_set.id")._definition._state;
+      return detail::require_registered_entity(topology._sources, id, "source_set.id")._definition._state;
     }
     catch (...)
     {
@@ -913,9 +885,9 @@ namespace angaria
   {
     try
     {
-      auto access = topology_access(_state, _actor);
+      auto access = detail::registry_access(_state, _actor);
       const auto topology = detail::runtime_topology(access);
-      return by_id(topology._publishing, id, "publishing_set.id")._definition._state;
+      return detail::require_registered_entity(topology._publishing, id, "publishing_set.id")._definition._state;
     }
     catch (...)
     {

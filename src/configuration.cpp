@@ -1,6 +1,9 @@
 #include "configuration.h"
 
 #include "angaria/detail/cpptoml.h"
+#include "angaria/detail/checked_arithmetic.h"
+#include "angaria/detail/field_representation.h"
+#include "angaria/detail/identity_helpers.h"
 #include "runtime_state.h"
 #include "schema_metadata.h"
 #include "topology_append.h"
@@ -271,43 +274,13 @@ namespace angaria::detail
            {"symbol", EFieldBase::BASE_SYMBOL}, {"string", EFieldBase::BASE_STRING}}, EFieldBase::BASE_NONE);
     }
 
-    std::uint32_t scalar_bytes(EFieldBase base)
-    {
-      switch (base)
-      {
-      case EFieldBase::BASE_CHAR:
-      case EFieldBase::BASE_BYTE:
-      case EFieldBase::BASE_INT8: return 1;
-      case EFieldBase::BASE_INT16:
-      case EFieldBase::BASE_UINT16: return 2;
-      case EFieldBase::BASE_INT32:
-      case EFieldBase::BASE_UINT32:
-      case EFieldBase::BASE_FLOAT32: return 4;
-      case EFieldBase::BASE_INT64:
-      case EFieldBase::BASE_UINT64:
-      case EFieldBase::BASE_FLOAT64: return 8;
-      default: return 0;
-      }
-    }
-
-    bool signed_integer(EFieldBase base)
-    {
-      return base == EFieldBase::BASE_INT8 || base == EFieldBase::BASE_INT16 ||
-             base == EFieldBase::BASE_INT32 || base == EFieldBase::BASE_INT64;
-    }
-
-    bool unsigned_integer(EFieldBase base)
-    {
-      return base == EFieldBase::BASE_BYTE || base == EFieldBase::BASE_UINT16 ||
-             base == EFieldBase::BASE_UINT32 || base == EFieldBase::BASE_UINT64;
-    }
-
     EnumerationNumber enumeration_value(const Table& table, EFieldBase base, const std::string& path)
     {
       const auto node = required_node(table, "value", path);
       const auto valuePath = path + ".value";
-      const auto bits = scalar_bytes(base) * 8;
-      const auto isSigned = signed_integer(base);
+      const auto bits = scalar_width(base).value_or(0) * 8;
+      const auto integer = integer_shape(base);
+      const auto isSigned = integer && integer->_signed;
       std::int64_t signedValue{};
       std::uint64_t unsignedValue{};
       if (const auto value = node->as<std::int64_t>())
@@ -401,7 +374,7 @@ namespace angaria::detail
     {
       const auto session = child_table(root, "session", "", true);
       check_keys(session, "session", {"name", "application_version", "directory", "max_log_bytes", "storage",
-                                        "segment_bytes"});
+                                        "segment_bytes", "producer_log_bytes", "producer_log_publications"});
       SessionOptions options;
       options._name = string_value(session, "name", "session");
       options._applicationVersion = string_value(session, "application_version", "session", false);
@@ -415,6 +388,10 @@ namespace angaria::detail
         options._directory = std::filesystem::absolute(file).parent_path() / options._directory;
       }
       options._maxLogBytes = unsigned_value(session, "max_log_bytes", "session", 1, mapped::max_log_bytes);
+      options._producerLogBytes = unsigned_value(session, "producer_log_bytes", "session", 4096,
+          mapped::max_log_bytes, options._producerLogBytes);
+      options._producerLogPublications = unsigned_value(session, "producer_log_publications", "session", 1,
+          mapped::max_log_bytes, options._producerLogPublications);
       options._storage = enum_value<StorageMapping>(session, "storage", "session",
           {{"two_plane", StorageMapping::TwoPlane}, {"segmented", StorageMapping::Segmented}}, StorageMapping::TwoPlane);
       if (session->contains("segment_bytes"))
@@ -482,7 +459,9 @@ namespace angaria::detail
           {{"recover_from_log", DeliveryPolicy::RecoverFromLog}, {"allow_loss", DeliveryPolicy::AllowLoss}},
           options._defaults._delivery);
       const auto source = child_table(defaults, "source_set", "defaults");
-      check_keys(source, "defaults.source_set", {"selection", "wait"});
+      check_keys(source, "defaults.source_set", {"selection", "wait", "acknowledgment"});
+      options._defaults._acknowledgment = enum_value<AcknowledgmentMode>(source, "acknowledgment", "defaults.source_set",
+          {{"required", AcknowledgmentMode::Required}, {"none", AcknowledgmentMode::None}}, options._defaults._acknowledgment);
       options._defaults._selection = enum_value<SelectionPolicy>(source, "selection", "defaults.source_set",
           {{"strict", SelectionPolicy::Strict}, {"fair", SelectionPolicy::Fair},
            {"weighted_random", SelectionPolicy::WeightedRandom}}, options._defaults._selection);
@@ -508,6 +487,10 @@ namespace angaria::detail
           {
             error._path = "session.storage";
           }
+          else if (options._defaults._delivery != DeliveryPolicy::RecoverFromLog)
+          {
+            error._path = "defaults.queue.delivery";
+          }
           else if (options._defaults._selection != SelectionPolicy::Strict)
           {
             error._path = "defaults.source_set.selection";
@@ -515,10 +498,6 @@ namespace angaria::detail
           else if (options._defaults._wait != WaitPolicy::Spin)
           {
             error._path = "defaults.source_set.wait";
-          }
-          else if (options._defaults._delivery != DeliveryPolicy::RecoverFromLog)
-          {
-            error._path = "defaults.queue.delivery";
           }
           else
           {
@@ -551,10 +530,15 @@ namespace angaria::detail
     class PlanParser
     {
     public:
-      PlanParser(Table root, SessionOptions options, const Registry* existing)
-          : _root(std::move(root)), _existing(existing)
+      PlanParser(Table root, SessionOptions options, const Registry* existing, bool allowLoss)
+          : _root(std::move(root)), _existing(existing), _allowLoss(allowLoss)
       {
         _plan._options = std::move(options);
+        if (_plan._options._defaults._delivery == DeliveryPolicy::AllowLoss && !_allowLoss)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "defaults.queue.delivery",
+                       "Allowed-loss defaults require the Session's negotiated capability");
+        }
       }
 
       ConfigurationPlan parse(std::string_view creator)
@@ -805,8 +789,7 @@ namespace angaria::detail
           (void)enumeration_value(entryTable, descriptor._base, entryPath);
           bodyBytes = add_metadata_bytes(bodyBytes, label.size());
         }
-        if (bodyBytes > std::vector<std::byte>{}.max_size() ||
-            bodyBytes > static_cast<std::uint64_t>(std::numeric_limits<std::ptrdiff_t>::max()))
+        if (bodyBytes > std::vector<std::byte>{}.max_size() || !fits_host_size(bodyBytes))
         {
           runtime_fail(ErrorCode::CapacityExceeded, path + ".enumerators",
                        "Enumeration metadata exceeds the native allocation range");
@@ -903,7 +886,7 @@ namespace angaria::detail
           check_text(fieldDoc, path + ".doc", false, false);
           descriptor._id = static_cast<FieldId>(unsigned_value(table, "id", path, 0,
                                                                  std::numeric_limits<std::uint32_t>::max()));
-          if ((static_cast<std::uint32_t>(descriptor._id) & 0xff000000u) != 0xee000000u)
+          if (!valid_field_id(descriptor._id))
           {
             invalid(path + ".id", "Field identity " + std::to_string(static_cast<std::uint32_t>(descriptor._id)) +
                     " must retain the 0xEE high byte");
@@ -931,11 +914,11 @@ namespace angaria::detail
           else if (type == "enum")
           {
             descriptor._base = field_base(table, "underlying", path);
-            if (!signed_integer(descriptor._base) && !unsigned_integer(descriptor._base))
+            if (!integer_shape(descriptor._base))
             {
               invalid(path + ".underlying", "Enum storage must be byte, int8, int16, uint16, int32, uint32, int64, or uint64");
             }
-            descriptor._size = scalar_bytes(descriptor._base);
+            descriptor._size = scalar_width(descriptor._base).value_or(0);
             descriptor._logical._kind = FieldLogicalKind::Enumeration;
             parse_enumerators(table, descriptor, path, fieldName, fieldDoc);
           }
@@ -949,7 +932,7 @@ namespace angaria::detail
           else
           {
             descriptor._base = field_base(table, "type", path);
-            descriptor._size = scalar_bytes(descriptor._base);
+            descriptor._size = scalar_width(descriptor._base).value_or(0);
           }
           descriptor._name = fieldName;
           descriptor._doc = fieldDoc;
@@ -1024,7 +1007,7 @@ namespace angaria::detail
         {
           const auto& table = tables[index];
           const auto path = indexed_path("source_sets", index);
-          check_keys(table, path, {"name", "owner", "selection", "wait", "random_seed", "doc"});
+          check_keys(table, path, {"name", "owner", "selection", "wait", "random_seed", "doc", "acknowledgment"});
           SourceQueueSetDescriptor descriptor;
           descriptor._name = string_value(table, "name", path);
           descriptor._doc = string_value(table, "doc", path, false);
@@ -1032,6 +1015,11 @@ namespace angaria::detail
           if (!_setNames.insert(descriptor._name).second)
           {
             invalid(path + ".name", "Duplicate Queue Set name '" + descriptor._name + "'");
+          }
+          if (table->contains("acknowledgment"))
+          {
+            descriptor._acknowledgment = enum_value<AcknowledgmentMode>(table, "acknowledgment", path,
+                {{"required", AcknowledgmentMode::Required}, {"none", AcknowledgmentMode::None}}, AcknowledgmentMode::Required);
           }
           if (table->contains("selection"))
           {
@@ -1071,6 +1059,7 @@ namespace angaria::detail
           // Give unsupported Source choices their actual TOML key, rather than
           // the shared validator's combined programmatic policy path.
           descriptor._selection = policy._selection;
+          descriptor._acknowledgment = policy._acknowledgment;
           descriptor._wait = policy._wait;
           const auto id = static_cast<SourceQueueSetId>(index + 1);
           _sources.emplace(descriptor._name, SourceReference{id, policy._selection});
@@ -1115,7 +1104,7 @@ namespace angaria::detail
           at_path(path, [&]
           {
             runtime_value(mapped::validate_queue_descriptor(descriptor));
-            const auto policy = resolve_queue(descriptor, _plan._options);
+            const auto policy = resolve_queue(descriptor, _plan._options, _allowLoss);
             descriptor._ringCapacity = policy._capacity;
             descriptor._delivery = policy._delivery;
           });
@@ -1184,6 +1173,7 @@ namespace angaria::detail
 
       Table _root;
       const Registry* _existing{};
+      bool _allowLoss{};
       ConfigurationPlan _plan;
       std::map<std::string, TaskReference> _tasks;
       std::map<std::string, FieldId> _fields;
@@ -1206,13 +1196,14 @@ namespace angaria::detail
   }
 
   Result<ConfigurationPlan> load_configuration(const std::filesystem::path& file,
-                                                std::string_view creator, const Registry* existing)
+                                                std::string_view creator, const Registry* existing,
+                                                bool allowLoss)
   {
     try
     {
       auto root = parse_file(file);
       auto options = parse_options(root, file);
-      return PlanParser{std::move(root), std::move(options), existing}.parse(creator);
+      return PlanParser{std::move(root), std::move(options), existing, allowLoss}.parse(creator);
     }
     catch (...)
     {

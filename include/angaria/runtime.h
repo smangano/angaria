@@ -19,12 +19,15 @@ namespace angaria
     class QueueWriterState;
     class SourceQueueSetState;
     class PublishingQueueSetState;
+    struct SourceAccess;
     struct ConfigurationPlan;
   } // namespace detail
 
   struct CreatedSession;
 
-  using ReceiveResult = std::variant<DeliveryView, DeliveryGap, ReceiveTimeout, Error>;
+  // Acknowledged Sources return Delivery; acknowledgment-free Sources return a
+  // borrowed MessageView. Both expose the same MessageHeader and owning copy.
+  using ReceiveResult = std::variant<Delivery, MessageView, DeliveryGap, ReceiveTimeout, Error>;
 
   class QueueWriter
   {
@@ -35,6 +38,12 @@ namespace angaria
     QueueWriter& operator=(const QueueWriter&) = delete;
 
     QueueId id() const;
+    // A committed processing lower bound for this Queue. It may lag after a
+    // consumer interruption; unacknowledged Sources return UnsupportedPolicy.
+    Result<std::uint64_t> acknowledged_sequence() const;
+    // Reads schema/format/payloadBytes/flags and borrowed bytes. Explicit ID
+    // and runtime clocks establish stored provenance; input header is unchanged.
+    Result<PublicationOutcome> send(PublicationId publication, MessageView message);
     PublicationReport send(PublicationId publication, MessageView message,
                            std::span<DestinationOutcome> outcomes);
 
@@ -47,8 +56,9 @@ namespace angaria
   class SourceQueueSet
   {
   public:
-    SourceQueueSet(SourceQueueSet&&) noexcept = default;
-    SourceQueueSet& operator=(SourceQueueSet&&) noexcept = default;
+    ~SourceQueueSet();
+    SourceQueueSet(SourceQueueSet&&) noexcept;
+    SourceQueueSet& operator=(SourceQueueSet&&) noexcept;
     SourceQueueSet(const SourceQueueSet&) = delete;
     SourceQueueSet& operator=(const SourceQueueSet&) = delete;
 
@@ -56,9 +66,11 @@ namespace angaria
     ReceiveResult receive(std::chrono::nanoseconds timeout = std::chrono::nanoseconds{0});
     OperationResult acknowledge(const DeliveryToken& token);
     OperationResult release(const DeliveryToken& token);
+    OperationResult close();
 
   private:
     friend class Task;
+    friend struct detail::SourceAccess;
     explicit SourceQueueSet(std::shared_ptr<detail::SourceQueueSetState> state);
     std::shared_ptr<detail::SourceQueueSetState> _state;
   };
@@ -96,9 +108,13 @@ namespace angaria
     // Open identity/ownership handles for Active entities. Handles retain this
     // Task's claim; Source openings are exclusive within the claim.
     Result<QueueWriter> open_writer(QueueId queue);
+    Result<QueueWriter> open_writer(std::string_view queue);
     Result<SourceQueueSet> open_source_set(SourceQueueSetId source);
+    Result<SourceQueueSet> open_source_set(std::string_view source);
     Result<PublishingQueueSet> open_publishing_set(PublishingQueueSetId publisher);
+    Result<PublishingQueueSet> open_publishing_set(std::string_view publisher);
     Result<PublicationId> next_publication_id();
+    Result<PublicationOutcome> publication_status(PublicationId publication);
     PublicationReport publication_status(PublicationId publication, std::span<DestinationOutcome> outcomes);
 
   private:
@@ -126,8 +142,10 @@ namespace angaria
     Result<SessionOptions> options() const;
     Registry registry() const;
     Result<Task> attach_task(TaskId task);
+    Result<Task> attach_task(std::string_view task);
 
   private:
+    friend class LogArchive;
     static Result<CreatedSession> create_configured(const SessionOptions& options,
                                                      const TaskDescriptor& creator,
                                                      const detail::ConfigurationPlan* configuration);

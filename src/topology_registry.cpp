@@ -1,4 +1,7 @@
 #include "topology_append.h"
+#include "public_runtime_storage.h"
+
+#include "registry_access.h"
 #include "topology_policy.h"
 
 #include <algorithm>
@@ -81,6 +84,7 @@ namespace angaria::detail
     {
       return left._name == right._name && left._owner == right._owner &&
              left._selection == effective._selection && left._wait == effective._wait &&
+             left._acknowledgment.value_or(AcknowledgmentMode::Required) == effective._acknowledgment &&
              left._randomSeed == right._randomSeed && left._doc == right._doc;
     }
 
@@ -99,9 +103,10 @@ namespace angaria::detail
   {
     try
     {
-      check_actor(session, actor);
+      check_registry_actor(session, actor, "Registration requires an actor-bound Registry");
       RuntimeAccess access(std::move(session), true, injector);
       runtime_check_task(access, actor);
+      runtime_require_unsealed(access);
       runtime_value(mapped::validate_source_set_descriptor(descriptor));
       const auto sessionDefinition = runtime_session_definition(access);
       const auto effective = resolve_source(descriptor, sessionDefinition._options);
@@ -135,6 +140,7 @@ namespace angaria::detail
       definition._descriptor = descriptor;
       definition._descriptor._selection = effective._selection;
       definition._descriptor._wait = effective._wait;
+      definition._descriptor._acknowledgment = effective._acknowledgment;
       definition._registration = registration(prepared);
       mapped::JournalRecord record;
       record._kind = 4;
@@ -142,7 +148,7 @@ namespace angaria::detail
       prepared._plan._records.push_back(std::move(record));
       add_index(prepared, access.section_offset(mapped::SectionKind::SourceIndex) + slot * mapped::index_entry_bytes,
                 static_cast<std::uint16_t>(id), prepared._references[0]);
-      runtime_value(access._journal.execute(access._guard, prepared._plan));
+      runtime_value(access.execute(prepared._plan));
       return id;
     }
     catch (...)
@@ -158,12 +164,14 @@ namespace angaria::detail
   {
     try
     {
-      check_actor(session, actor);
+      check_registry_actor(session, actor, "Registration requires an actor-bound Registry");
       RuntimeAccess access(std::move(session), true, injector);
       runtime_check_task(access, actor);
+      runtime_require_unsealed(access);
       runtime_value(mapped::validate_queue_descriptor(descriptor));
       const auto sessionDefinition = runtime_session_definition(access);
-      const auto effective = resolve_queue(descriptor, sessionDefinition._options);
+      const auto effective = resolve_queue(descriptor, sessionDefinition._options,
+          (access._session->_controller->configuration()._requiredFeatures & mapped::allow_loss_feature) != 0);
       const auto topology = runtime_topology(access);
       for (const auto& queue : topology._queues)
       {
@@ -252,7 +260,7 @@ namespace angaria::detail
                           priorities.at(updated._members[member]), prepared._plan._newRevision);
         }
       }
-      runtime_value(access._journal.execute(access._guard, prepared._plan));
+      runtime_value(access.execute(prepared._plan));
       return id;
     }
     catch (...)
@@ -268,9 +276,10 @@ namespace angaria::detail
   {
     try
     {
-      check_actor(session, actor);
+      check_registry_actor(session, actor, "Registration requires an actor-bound Registry");
       RuntimeAccess access(std::move(session), true, injector);
       runtime_check_task(access, actor);
+      runtime_require_unsealed(access);
       runtime_value(mapped::validate_publishing_set_descriptor(descriptor));
       const auto sessionDefinition = runtime_session_definition(access);
       const auto acceptance = resolve_publishing(descriptor, sessionDefinition._options);
@@ -346,7 +355,7 @@ namespace angaria::detail
       {
         add_membership(prepared, access, limits._sourceSets + slot, member, descriptor._destinations[member], 0, 1);
       }
-      runtime_value(access._journal.execute(access._guard, prepared._plan));
+      runtime_value(access.execute(prepared._plan));
       return id;
     }
     catch (...)

@@ -1,6 +1,8 @@
 // Binary payloads use the exact registered schema and explicit byte widths.
 // The metadata-only fixtures below are owning public Snapshot values, not raw
 // native-session edits. Golden bytes are written independently of the codec.
+#include "wire_fixture.h"
+#include "result_helpers.h"
 #include "angaria/payload.h"
 #include "angaria/runtime.h"
 
@@ -30,15 +32,7 @@ namespace
 
   const SchemaId sample_schema{static_cast<MessageType>(42), 1};
 
-  template <typename T>
-  T require_value(Result<T> result)
-  {
-    if (const auto* error = std::get_if<Error>(&result))
-    {
-      throw std::runtime_error(error->_path + ": " + error->_message);
-    }
-    return std::get<T>(std::move(result));
-  }
+  using angaria::test_support::require_value;
 
   template <typename T>
   void expect_error(const Result<T>& result, ErrorCode code, std::string_view path = {})
@@ -54,19 +48,7 @@ namespace
     }
   }
 
-  std::vector<std::byte> octets(std::initializer_list<unsigned> values)
-  {
-    std::vector<std::byte> result;
-    for (const auto value : values)
-    {
-      if (value > 255)
-      {
-        throw std::runtime_error("Invalid hand-authored golden byte");
-      }
-      result.push_back(static_cast<std::byte>(value));
-    }
-    return result;
-  }
+  using angaria::test_support::octets;
 
   FieldDescriptor field(EFieldBase base = EFieldBase::BASE_INT64, std::uint32_t size = 8,
                           std::uint32_t id = 0xee000001, std::string name = "PriceTicks")
@@ -134,6 +116,44 @@ namespace
   {
     const auto id = descriptor._id;
     return snapshot({std::move(descriptor)}, {id});
+  }
+
+  // Native send needs to admit caller-supplied bytes without building a vector
+  // of application values. Validation enforces the same logical wire rules as
+  // decode, including an error in the last Field after a valid earlier prefix.
+  TEST(BinaryPayloadTest, ValidatesWireConstraintsWithoutMaterializingApplicationValues)
+  {
+    const auto boolean = logical_field(FieldLogicalKind::Boolean, EFieldBase::BASE_BYTE, 1,
+                                         0xee000001, "Enabled");
+    const auto side = enum_field(EFieldBase::BASE_INT8, 1,
+        {{"Sell", std::int64_t{-1}}, {"Buy", std::int64_t{1}}}, 0xee000002, "Side");
+    const auto text = logical_field(FieldLogicalKind::FixedAscii, EFieldBase::BASE_CHARS, 3,
+                                      0xee000003, "Symbol");
+    const auto wire = codec(snapshot({boolean, side, text}, {boolean._id, side._id, text._id}));
+    const auto valid = octets({1, 0xff, 'A', 0, 0x7f});
+    require_value(wire.validate(valid));
+    for (const auto& invalid : {octets({2, 0xff, 'A', 0, 0x7f}),
+                              octets({1, 0, 'A', 0, 0x7f}),
+                              octets({1, 0xff, 'A', 0, 0x80}),
+                              octets({1, 0xff, 'A', 0})})
+    {
+      expect_error(wire.validate(invalid), ErrorCode::InvalidArgument);
+    }
+    EXPECT_EQ(valid, octets({1, 0xff, 'A', 0, 0x7f}));
+  }
+
+  TEST(BinaryPayloadTest, WireValidationAllowsAllOrdinaryCharAndIeeeFloatingPointBits)
+  {
+    const auto character = field(EFieldBase::BASE_CHAR, 1, 0xee000001, "Character");
+    const auto number = field(EFieldBase::BASE_FLOAT32, 4, 0xee000002, "Number");
+    auto wire = codec(snapshot({character, number}, {character._id, number._id}));
+    // A char is an uninterpreted byte; fixed ASCII is the separate restricted
+    // kind. Infinity and a NaN are valid IEEE values, not malformed payloads.
+    require_value(wire.validate(octets({0xff, 0, 0, 0x80, 0x7f})));
+    require_value(wire.validate(octets({0x80, 1, 0, 0x80, 0x7f})));
+    auto moved = std::move(wire);
+    require_value(moved.validate(octets({0x80, 1, 0, 0x80, 0x7f})));
+    expect_error(wire.validate({}), ErrorCode::InvalidState);
   }
 
   // The mixture deliberately places wide values after narrow ones. The 42

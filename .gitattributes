@@ -1,2 +1,46 @@
 assets/logos/*.png binary
 assets/logos/*.pdf binary
+
+# Retain standard CSV CRLF bytes in the recorded diagnostic artifacts.
+benchmarks/results/milestone-4-diagnostics/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-prefix-reuse/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-prefix-windows/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-gate-handoff/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-runtime-windows/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-operation-validation/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-receive-validation/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-delivery-lookup/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-definition-reuse/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-payload-preparation/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-prefix-buffers/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-gate-resources/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-cachegrind/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-cachegrind/**/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Raw Cachegrind event tables are retained verbatim; omit their generated row diffs.
+benchmarks/results/milestone-4-cachegrind/**/*.out -text -diff
+benchmarks/results/milestone-4-single-destination/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-single-destination/**/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-single-destination/**/*.out -text -diff
+benchmarks/results/milestone-4-manifest-validation/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-manifest-validation/**/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-manifest-validation/**/*.out -text -diff
+
+# Preserve Matplotlib's valid SVG path whitespace and verbatim unit-test output.
+benchmarks/results/milestone-4-producer-log-codecs/*.svg -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-producer-log-codecs/raw/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-producer-log-append/*.svg -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-producer-log-append/raw/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-producer-log-append/fault-probe/*.patch -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-producer-log-append/provenance/* -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-connection/**/*.svg -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-connection/**/provenance/* -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-connection/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-recorded-connection/**/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-restart/*.svg -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-restart/**/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-restart/**/provenance/** -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-acknowledged/**/*.svg -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-acknowledged/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+benchmarks/results/milestone-4-recorded-acknowledged/**/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-4-recorded-acknowledged/**/provenance/** -text whitespace=-blank-at-eol,-blank-at-eof

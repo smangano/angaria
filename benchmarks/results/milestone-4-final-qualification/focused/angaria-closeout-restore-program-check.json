@@ -1,0 +1,69 @@
+{
+  "program_source": "benchmarks/results/README.md",
+  "program_sha256": "052fd17432d96cc98838104a96b9b070d94b032f9a517d932f02344863b2223d",
+  "checks": [
+    {
+      "name": "default_catalog",
+      "passed": true,
+      "details": "Restores only the requested collection, preserves retained report"
+    },
+    {
+      "name": "existing_matching_noop",
+      "passed": true,
+      "details": "Existing matching payload is reverified without replacement"
+    },
+    {
+      "name": "mismatching_existing",
+      "passed": true,
+      "details": "Refuses existing mismatched bytes; existing file unchanged"
+    },
+    {
+      "name": "corrupt_existing",
+      "passed": true,
+      "details": "Refuses existing mismatched bytes; existing file unchanged"
+    },
+    {
+      "name": "corrupt_source",
+      "passed": true,
+      "details": "Rejects same-size corrupt archived input and removes staged copy"
+    },
+    {
+      "name": "study_catalog_cohort_prefix",
+      "passed": true,
+      "details": "Optional study catalog overrides default and restores only selected nested cohort"
+    },
+    {
+      "name": "missing_prefix",
+      "passed": true,
+      "details": "Rejects a prefix with no catalog payloads"
+    },
+    {
+      "name": "source_traversal",
+      "passed": true,
+      "details": "Refuses path escaping archive/checkout before publication; outside bytes unchanged"
+    },
+    {
+      "name": "absolute_source",
+      "passed": true,
+      "details": "Refuses path escaping archive/checkout before publication; outside bytes unchanged"
+    },
+    {
+      "name": "target_traversal",
+      "passed": true,
+      "details": "Refuses path escaping archive/checkout before publication; outside bytes unchanged"
+    },
+    {
+      "name": "source_symlink",
+      "passed": true,
+      "details": "Refuses path escaping archive/checkout before publication; outside bytes unchanged"
+    },
+    {
+      "name": "target_symlink",
+      "passed": true,
+      "details": "Refuses path escaping archive/checkout before publication; outside bytes unchanged"
+    }
+  ],
+  "passed": 12,
+  "failed": 0,
+  "repository_modified": false
+}

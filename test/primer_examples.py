@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Run the primer programs and their independent-process ownership walkthrough."""
 
-# These are format-2 public API examples. They configure connections and open
-# endpoints, but deliberately do not call the not-yet-implemented delivery API.
+# These are current format-3 public API examples. They configure connections and open
+# endpoints. Lesson 14 adds direct Queue acceptance and retained outcome lookup;
+# lesson 15 now receives, releases, copies, acknowledges, and closes Sources.
 import argparse
 import os
 from pathlib import Path
@@ -37,8 +38,8 @@ def command(executable, *arguments, succeeds=True):
 
 def expect_ready(process, role, incarnation):
     # Wait for the program's flushed handshake rather than guessing how long
-    # initialization takes. READY occurs after the original Task has closed:
-    # only its endpoint handles retain the role's exclusive claim at this point.
+    # initialization takes. READY occurs after the role owns its Task claim;
+    # this metadata-only lesson deliberately opens no messaging endpoints.
     expected = f"READY {role} incarnation={incarnation}".encode()
     deadline = time.monotonic() + 5
     received = b""
@@ -115,7 +116,7 @@ def process_example(executable, session):
             busy = command(executable, role, session, succeeds=False)
             check("OwnershipBusy" in busy, f"Second {role} did not report OwnershipBusy: {busy!r}")
 
-        # Closing the producer's last endpoints permits a new incarnation,
+        # Closing the producer's Task claim permits a new incarnation,
         # while the original consumer remains attached independently.
         finish(producer)
         replacement = command(executable, "producer", session)
@@ -167,10 +168,75 @@ def configuration_example(executable, fixture, workspace):
     check(log.read_bytes() == original, "TOML lesson changed an existing Session")
 
 
+def direct_send_example(executable, workspace):
+    session = workspace / "direct-send"
+    output = command(executable, session)
+    for marker in (
+        "Accepted quote while Strategy is offline.",
+        "Identical repeat: accepted once.",
+        "Different bytes with the same ID: Conflict.",
+        "Unused issued ID: rejected, no destinations.",
+        "Replacement Feed incarnation: 2",
+        "Earlier incarnation's acceptance remains queryable.",
+        "Acceptance records Queue entry; consumer processing is a later step.",
+    ):
+        check(marker in output.splitlines(), f"Direct-send lesson omitted {marker!r}: {output!r}")
+    log = session / "session.ang"
+    original = log.read_bytes()
+    retry = command(executable, session, succeeds=False)
+    check("Conflict" in retry, f"Repeated direct-send creation did not report Conflict: {retry!r}")
+    check(log.read_bytes() == original, "Direct-send lesson changed an existing Session")
+
+
+def receive_example(executable, workspace):
+    session = workspace / "receive"
+    output = command(executable, session)
+    for marker in (
+        "Received oldest retained Queue sequence: 1",
+        "Release redelivered the same publication with a new token.",
+        "Closing before acknowledgment allows redelivery.",
+        "Final receive: timeout.",
+        "Saved copy after all handles close: PriceTicks=12345",
+        "Saved header kept every delivery field.",
+    ):
+        check(marker in output.splitlines(), f"Receive lesson omitted {marker!r}: {output!r}")
+    log = session / "session.ang"
+    original = log.read_bytes()
+    retry = command(executable, session, succeeds=False)
+    check("Conflict" in retry, f"Repeated receive creation did not report Conflict: {retry!r}")
+    check(log.read_bytes() == original, "Receive lesson changed an existing Session")
+
+
+def unacknowledged_example(executable, fixture, workspace):
+    directory = workspace / "unacknowledged"
+    directory.mkdir()
+    configuration = directory / "settings.toml"
+    shutil.copyfile(fixture, configuration)
+    output = command(executable, configuration)
+    for marker in (
+        "Configured acknowledgment: none; accepted messages remain recorded.",
+        "Unacknowledged receive: Queue sequence 1.",
+        "A MessageView has no acknowledgment token.",
+        "Owning copy preserves every header field.",
+        "Reopening can replay the same unacknowledged publication.",
+        "Saved copy after all handles close: PriceTicks=12345",
+    ):
+        check(marker in output.splitlines(), f"Unacknowledged lesson omitted {marker!r}: {output!r}")
+    log = directory / "unacknowledged-session" / "session.ang"
+    original = log.read_bytes()
+    retry = command(executable, configuration, succeeds=False)
+    check("Conflict" in retry, f"Repeated unacknowledged creation did not report Conflict: {retry!r}")
+    check(log.read_bytes() == original, "Unacknowledged lesson changed an existing Session")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
     parser.add_argument("configuration", type=Path, help="lesson 7 TOML fixture")
+    parser.add_argument("direct_send", type=Path, help="lesson 14 direct-send executable")
+    parser.add_argument("receive", type=Path, help="lesson 15 receive executable")
+    parser.add_argument("unacknowledged", type=Path, help="lesson 16 unacknowledged executable")
+    parser.add_argument("unacknowledged_configuration", type=Path, help="lesson 16 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -179,10 +245,13 @@ def main():
             simple_examples(executables[:5], workspace)
             process_example(executables[5], workspace / "processes")
             configuration_example(executables[6], arguments.configuration.resolve(), workspace)
+            direct_send_example(arguments.direct_send.resolve(), workspace)
+            receive_example(arguments.receive.resolve(), workspace)
+            unacknowledged_example(arguments.unacknowledged.resolve(), arguments.unacknowledged_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("All seven primer examples passed, including process ownership, restart, and TOML configuration.")
+    print("Primer examples passed: setup, ownership, TOML, direct send, receive, copy, close, and recorded unacknowledged delivery.")
     return 0
 
 

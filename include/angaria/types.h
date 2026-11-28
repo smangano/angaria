@@ -100,15 +100,8 @@ namespace angaria
     static constexpr EFieldBase value = EFieldBase::BASE_FLOAT64;
   };
 
-  struct RegistryTask;
-  struct RegistryQueue;
-  struct RegistryQueueSet;
-  struct RegistryMessage;
-  struct RegistryMessageDef;
-  struct RegistryField;
   class Registry;
-  class Message;
-  class MessageHdr;
+  struct Message;
 
   using TID_t = uint16_t;     // Task ID
   using QID_t = uint16_t;     // Queue ID

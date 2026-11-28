@@ -3,6 +3,8 @@
 // hooks so the parent can stop at a real resource, journal, or recovery boundary.
 // Stdout carries one-byte markers followed by native u64 values on this same host.
 
+#include "process_support.h"
+#include "result_helpers.h"
 #include "angaria/runtime.h"
 #include "topology_mutations.h"
 
@@ -30,32 +32,11 @@ namespace
   namespace runtime = angaria::detail;
   namespace mapped = angaria::detail::mapped;
 
-  template <typename T>
-  T require_value(Result<T> result)
-  {
-    if (const auto* error = std::get_if<Error>(&result))
-    {
-      throw std::runtime_error(error->_path + ": " + error->_message);
-    }
-    return std::get<T>(std::move(result));
-  }
+  using angaria::test_support::require_value;
 
   void report(const void* data, std::size_t length)
   {
-    const auto* bytes = static_cast<const char*>(data);
-    while (length != 0)
-    {
-      const auto count = ::write(STDOUT_FILENO, bytes, length);
-      if (count > 0)
-      {
-        bytes += count;
-        length -= static_cast<std::size_t>(count);
-      }
-      else if (count != -1 || errno != EINTR)
-      {
-        throw std::runtime_error("activation worker report failed");
-      }
-    }
+    angaria::test_support::write_all(STDOUT_FILENO, data, length, "activation worker report failed");
   }
 
   void report(char value)
@@ -297,26 +278,6 @@ int main(int argc, char** argv)
       report(static_cast<std::uint64_t>(attribution._createdBy));
       report(attribution._revision);
       report(static_cast<std::uint64_t>(require_value(registry.source_members(SourceQueueSetId{1})).size()));
-      return 0;
-    }
-    if (mode == "hold_endpoints")
-    {
-      // Endpoint states retain the real Task claim after its original handle
-      // closes. No send/receive or delivery cleanup is being modeled here.
-      auto owner = require_value(session.attach_task(actor));
-      const auto incarnation = owner.claim()._incarnation;
-      auto writer = require_value(owner.open_writer(QueueId{1}));
-      auto source = require_value(owner.open_source_set(SourceQueueSetId{1}));
-      auto publishing = require_value(owner.open_publishing_set(PublishingQueueSetId{3}));
-      {
-        auto closing = std::move(owner);
-      }
-      report('H');
-      report(static_cast<std::uint64_t>(writer.id()));
-      report(static_cast<std::uint64_t>(source.id()));
-      report(static_cast<std::uint64_t>(publishing.id()));
-      report(incarnation);
-      wait_for_parent();
       return 0;
     }
     if (mode == "register")

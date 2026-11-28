@@ -2,8 +2,11 @@
 // live Task's Registry, then use a Session view to inspect exact identities.
 // Raw file edits below are deliberate corruption fixtures, not application APIs.
 
+#include "native_fixture.h"
+#include "result_assertions.h"
 #include "angaria/runtime.h"
 #include "native_atomic.h"
+#include "payload_runtime.h"
 #include "runtime_state.h"
 
 #include <gtest/gtest.h>
@@ -31,25 +34,9 @@ namespace
   namespace mapped = angaria::detail::mapped;
   namespace fs = std::filesystem;
 
-  template <typename T>
-  T require_value(Result<T> result)
-  {
-    if (const auto* error = std::get_if<Error>(&result))
-    {
-      throw std::runtime_error(error->_path + ": " + error->_message);
-    }
-    return std::get<T>(std::move(result));
-  }
+  using angaria::test_support::require_value;
 
-  template <typename T>
-  void expect_error(const Result<T>& result, ErrorCode code)
-  {
-    ASSERT_TRUE(std::holds_alternative<Error>(result));
-    const auto& error = std::get<Error>(result);
-    EXPECT_EQ(error._code, code) << error._message;
-    EXPECT_FALSE(error._path.empty());
-    EXPECT_FALSE(error._message.empty());
-  }
+  using angaria::test_support::expect_error;
 
   FieldDescriptor field(std::uint32_t id = 0xee000001, std::string name = "Price",
                         EFieldBase base = EFieldBase::BASE_INT64, std::uint32_t size = 8,
@@ -117,10 +104,7 @@ namespace
 
     std::shared_ptr<runtime::SessionState> state() const
     {
-      auto value = std::make_shared<runtime::SessionState>();
-      value->_directory = fs::canonical(_directory);
-      value->_controller = require_value(mapped::SessionController::open_existing(_directory));
-      return value;
+      return angaria::test_support::open_runtime_state(_directory);
     }
 
     // The gate gives this byte comparison the same observation boundary as a
@@ -142,9 +126,7 @@ namespace
 
     void set_word(std::uint64_t offset, std::uint64_t value) const
     {
-      auto file = require_value(mapped::NativeFile::open_existing(_directory / "session.ang", mapped::FileAccess::ReadWrite));
-      auto region = require_value(file.map_read_write(offset, 8));
-      require_value(mapped::AtomicWord::bind(require_value(region.writable_bytes()), 0)).store_release(value);
+      angaria::test_support::set_atomic_word(_directory, offset, value);
     }
 
     // Read deliberately corrupted images without asking the Registry to decode
@@ -198,6 +180,211 @@ namespace
     fs::path _root;
     fs::path _directory;
   };
+
+  // Private observer for logical immutable-copy requests. It counts decoded
+  // definition bodies rather than native reads or public application calls.
+  class SchemaDefinitionReads final : public runtime::RuntimeAccessReadObserver
+  {
+  public:
+    OperationResult before_read(std::uint64_t offset, std::uint64_t length) override
+    {
+      _reads.emplace_back(offset, length);
+      return std::monostate{};
+    }
+
+    std::vector<std::pair<std::uint64_t, std::uint64_t>> _reads;
+  };
+
+  TEST_F(SchemaRegistryTest, GenericSchemaLoadingChecksEachDefinitionOnce)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    TaskDescriptor registrar;
+    registrar._name = "AnotherRegistrar";
+    require_value(actor.register_task(registrar));
+    const auto price = require_value(actor.register_field(field()));
+    const auto quantity = require_value(actor.register_field(field(0xee000002, "Quantity")));
+    const auto quote = message(1, 1, "Quote", {price, quantity, price});
+    const auto heartbeat = message(2, 1, "Heartbeat");
+    require_value(actor.register_message(quote));
+    require_value(actor.register_message(heartbeat));
+    const auto before = observe();
+    SchemaDefinitionReads observer;
+    {
+      // This generic entry point loads fresh Tasks, then shares that checked
+      // catalog between Field and schema validation under the same gate.
+      runtime::RuntimeAccess access(state(), true, nullptr, &observer);
+      const auto schemas = runtime::runtime_schemas(access);
+      ASSERT_EQ(schemas.size(), 2u);
+      const auto found = std::find_if(schemas.begin(), schemas.end(), [&](const auto& schema)
+      {
+        return schema._definition._descriptor._schema == quote._schema;
+      });
+      ASSERT_NE(found, schemas.end());
+      EXPECT_EQ(found->_definition._descriptor._fields, quote._fields);
+      for (const auto kind : std::array<std::uint16_t, 3>{2, 6, 7})
+      {
+        const auto references = access.record_references(kind);
+        ASSERT_EQ(references.size(), 2u);
+        for (const auto reference : references)
+        {
+          EXPECT_EQ(std::count(observer._reads.begin(), observer._reads.end(),
+              std::pair<std::uint64_t, std::uint64_t>{reference + mapped::record_envelope_bytes,
+                  access.record_envelope(reference, kind)._immutableBytes}), 1)
+              << "Definition kind " << kind << " at " << reference;
+        }
+      }
+      // Trusted overloads reuse this complete Task catalog within the same
+      // unchanged access. They produce identical schema values without another
+      // Task-definition copy; no earlier catalog crosses an operation boundary.
+      const auto tasks = runtime::runtime_tasks(access);
+      observer._reads.clear();
+      const auto fields = runtime::runtime_fields(access, tasks);
+      const auto reused = runtime::runtime_schemas(access, fields, tasks);
+      ASSERT_EQ(reused.size(), schemas.size());
+      for (std::size_t index = 0; index < schemas.size(); ++index)
+      {
+        const auto& expected = schemas[index];
+        const auto& actual = reused[index];
+        EXPECT_EQ(actual._reference, expected._reference);
+        EXPECT_EQ(actual._indexOffset, expected._indexOffset);
+        EXPECT_EQ(actual._definition._descriptor._schema, expected._definition._descriptor._schema);
+        EXPECT_EQ(actual._definition._descriptor._name, expected._definition._descriptor._name);
+        EXPECT_EQ(actual._definition._descriptor._fields, expected._definition._descriptor._fields);
+        EXPECT_EQ(actual._definition._descriptor._doc, expected._definition._descriptor._doc);
+        EXPECT_EQ(actual._definition._registration._createdBy, expected._definition._registration._createdBy);
+        EXPECT_EQ(actual._definition._registration._createdAt, expected._definition._registration._createdAt);
+        EXPECT_EQ(actual._definition._registration._revision, expected._definition._registration._revision);
+      }
+      for (const auto& task : tasks)
+      {
+        EXPECT_EQ(std::count_if(observer._reads.begin(), observer._reads.end(), [&](const auto& read)
+        {
+          return read.first == task._reference + mapped::record_envelope_bytes;
+        }), 0);
+      }
+    }
+    EXPECT_EQ(observe(), before);
+  }
+
+  TEST_F(SchemaRegistryTest, SchemaContextReadsEachDefinitionOnceAndMatchesGenericHelpers)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    const auto price = require_value(actor.register_field(field()));
+    const auto quantity = require_value(actor.register_field(field(0xee000002, "Quantity")));
+    const auto quote = message(1, 1, "Quote", {price, quantity, price});
+    require_value(actor.register_message(quote));
+    SchemaDefinitionReads observer;
+    // Private operation plumbing: one fresh context checks the complete catalog
+    // once, including Fields that appear repeatedly in the selected schema.
+    runtime::RuntimeAccess access(state(), true, nullptr, &observer);
+    const auto context = runtime::runtime_schema_context(access, quote._schema);
+    ASSERT_EQ(context._fields.size(), 2u);
+    for (const auto kind : std::array<std::uint16_t, 3>{2, 6, 7})
+    {
+      for (const auto reference : access.record_references(kind))
+      {
+        EXPECT_EQ(std::count(observer._reads.begin(), observer._reads.end(),
+            std::pair<std::uint64_t, std::uint64_t>{reference + mapped::record_envelope_bytes,
+                access.record_envelope(reference, kind)._immutableBytes}), 1)
+            << "Definition kind " << kind << " at " << reference;
+      }
+    }
+    const auto generic_schema = runtime::runtime_schema(access, quote._schema);
+    EXPECT_EQ(context._schema._reference, generic_schema._reference);
+    EXPECT_EQ(context._schema._indexOffset, generic_schema._indexOffset);
+    EXPECT_EQ(context._schema._definition._descriptor._schema, generic_schema._definition._descriptor._schema);
+    EXPECT_EQ(context._schema._definition._descriptor._fields, generic_schema._definition._descriptor._fields);
+    EXPECT_EQ(context._schema._definition._descriptor._name, generic_schema._definition._descriptor._name);
+    EXPECT_EQ(context._schema._definition._descriptor._doc, generic_schema._definition._descriptor._doc);
+    observer._reads.clear();
+    const auto reused = runtime::runtime_payload_codec(context._schema, context._fields, 24);
+    EXPECT_TRUE(observer._reads.empty());
+    const auto generic = runtime::runtime_payload_codec(access, generic_schema, 24);
+    EXPECT_FALSE(observer._reads.empty());
+    const auto bytes = require_value(reused.encode({std::int64_t{42}, std::int64_t{7}, std::int64_t{43}}));
+    EXPECT_EQ(bytes, require_value(generic.encode({std::int64_t{42}, std::int64_t{7}, std::int64_t{43}})));
+    EXPECT_EQ(require_value(reused.decode(bytes)), require_value(generic.decode(bytes)));
+  }
+
+  TEST_F(SchemaRegistryTest, FreshSchemaContextsAndCompiledCodecsOwnTheirDefinitions)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    const auto descriptor = field();
+    const auto price = require_value(actor.register_field(descriptor));
+    const auto quote = message(1, 1, "Quote", {price});
+    require_value(actor.register_message(quote));
+    std::optional<runtime::LoadedSchemaContext> earlier;
+    const auto codec = [&]
+    {
+      // These are private owning metadata helpers, not application handles or
+      // permission to reuse checked catalog spans in another live operation.
+      runtime::RuntimeAccess access(state());
+      earlier = runtime::runtime_schema_context(access, quote._schema);
+      return runtime::runtime_payload_codec(earlier->_schema, earlier->_fields, 8);
+    }();
+    const auto quantity = require_value(actor.register_field(field(0xee000002, "Quantity")));
+    require_value(actor.register_message(message(2, 1, "Trade", {quantity})));
+    {
+      runtime::RuntimeAccess access(state());
+      const auto fresh = runtime::runtime_schema_context(access, quote._schema);
+      EXPECT_EQ(fresh._fields.size(), 2u);
+      ASSERT_EQ(earlier->_fields.size(), 1u);
+      EXPECT_EQ(earlier->_fields.front()._definition._descriptor._id, price);
+      EXPECT_EQ(earlier->_fields.front()._definition._descriptor._name, descriptor._name);
+      EXPECT_EQ(earlier->_schema._definition._descriptor._fields, quote._fields);
+    }
+    // The compiled codec keeps its own descriptors after both the original
+    // access and context are gone; later registration cannot invalidate them.
+    earlier.reset();
+    ASSERT_EQ(codec.fields().size(), 1u);
+    EXPECT_EQ(codec.fields().front()._name, descriptor._name);
+    EXPECT_EQ(codec.fields().front()._doc, descriptor._doc);
+    const auto bytes = require_value(codec.encode({std::int64_t{42}}));
+    EXPECT_EQ(std::get<std::int64_t>(require_value(codec.decode(bytes)).front()), 42);
+  }
+
+  TEST_F(SchemaRegistryTest, GenericSchemaLoadingRechecksTasksAfterEarlierInspection)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    const auto price = require_value(actor.register_field(field()));
+    require_value(actor.register_message(message(1, 1, "Quote", {price})));
+    std::uint64_t reserved{};
+    {
+      runtime::RuntimeAccess access(state());
+      ASSERT_EQ(runtime::runtime_schemas(access).size(), 1u);
+      reserved = access.section_offset(mapped::SectionKind::TaskState) + 10 * sizeof(std::uint64_t);
+    }
+    // Deliberate quiescent corruption between operations, not a supported Task
+    // update. A later generic load must inspect current Task state instead of
+    // retaining the earlier operation's valid creator catalog.
+    const auto before = read_image();
+    set_word(reserved, 1);
+    const auto evidence = read_image();
+    {
+      runtime::RuntimeAccess access(state());
+      try
+      {
+        static_cast<void>(runtime::runtime_schemas(access));
+        FAIL() << "Expected fresh Task-state validation to reject reserved data";
+      }
+      catch (const runtime::RuntimeFailure& failure)
+      {
+        EXPECT_EQ(failure._error._code, ErrorCode::IoError);
+        EXPECT_EQ(failure._error._path, "task.state");
+      }
+    }
+    EXPECT_EQ(read_image(), evidence);
+    set_word(reserved, 0);
+    EXPECT_EQ(read_image(), before);
+    {
+      runtime::RuntimeAccess access(state());
+      EXPECT_EQ(runtime::runtime_schemas(access).size(), 1u);
+    }
+  }
 
   // Start with the declared scalar widths, rather than native sizeof values.
   // IDs are application-selected full 32-bit identities: both ends of the EE
@@ -907,7 +1094,7 @@ namespace
   // The fixed layout and scalar definition bytes are shared with 2.0. Assemble
   // a predecessor-profile fixture only while all native owners are closed;
   // this is private compatibility setup, never an in-place upgrade API.
-  TEST_F(SchemaRegistryTest, LegacyScalarSessionStillAcceptsScalarsButRejectsNewRepresentations)
+  TEST_F(SchemaRegistryTest, MissingRecordedCapabilityRejectsBeforeAnyRecoveryOrRegistryWrites)
   {
     {
       auto created = create();
@@ -915,28 +1102,18 @@ namespace
     }
     {
       auto file = require_value(mapped::NativeFile::open_existing(_directory / "session.ang", mapped::FileAccess::ReadWrite));
-      const std::array<std::byte, 2> minor{};
-      const std::array<std::byte, 8> features{std::byte{1}};
-      require_value(file.write_exact(10, minor));
+      // Format 3's metadata-only framing profile is valid for codec fixtures,
+      // but cannot be admitted as an operational public Session.
+      const std::array<std::byte, 8> features{std::byte{3}};
       require_value(file.write_exact(56, features));
     }
-    auto attached = require_value(Session::attach(_directory));
-    auto owner = require_value(attached.attach_task(TaskId{1}));
-    auto registry = owner.registry();
-    const auto old = require_value(registry.find_field("Price"));
-    EXPECT_EQ(require_value(registry.register_field(field())), old);
-    require_value(registry.register_field(field(0xee000002, "Quantity", EFieldBase::BASE_UINT64, 8)));
-    auto logical = field(0xee000003, "Enabled", EFieldBase::BASE_BYTE, 1);
-    logical._logical._kind = FieldLogicalKind::Boolean;
-    const auto before = observe();
-    expect_error(registry.register_field(logical), ErrorCode::UnsupportedPolicy);
-    expect_error(registry.register_field(field(0xee000004, "Small", EFieldBase::BASE_INT8, 1)), ErrorCode::UnsupportedPolicy);
-    EXPECT_EQ(observe(), before);
-    EXPECT_EQ(state()->_controller->configuration()._formatMinor, 0u);
+    const auto before = read_image();
+    expect_error(Session::attach(_directory), ErrorCode::UnsupportedPolicy);
+    EXPECT_EQ(read_image(), before);
   }
 
-  // A Session containing required logical data cannot be relabeled as 2.0.
-  // The capable reader validates each stored Field against the recorded profile.
+  // Invalid feature masks cannot bypass the current schema/profile contract;
+  // attaching fails before any mutable access.
   TEST_F(SchemaRegistryTest, LogicalDefinitionInLegacyProfileIsRejected)
   {
     {

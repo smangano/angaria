@@ -1,8 +1,11 @@
-// Public format-2 Session examples: start with creation below, then follow
+// Public format-3 Session examples: start with creation below, then follow
 // attachment, Registry inspection, and retained Task lifetimes. Private storage
 // helpers only prepare boundary/failure fixtures; normal applications use the
 // public API in angaria/runtime.h. See docs/api.md and docs/native-storage.md.
 
+#include "wire_fixture.h"
+#include "result_assertions.h"
+#include "process_support.h"
 #include "angaria/runtime.h"
 #include "mutation_journal.h"
 #include "native_atomic.h"
@@ -56,34 +59,13 @@ namespace
   namespace fs = std::filesystem;
   using namespace std::chrono_literals;
 
-  template <typename T>
-  T require_value(Result<T> result)
-  {
-    // Test shorthand for a successful Result. Application code should inspect
-    // the Error alternative and choose its retry/reporting policy explicitly.
-    if (const auto* error = std::get_if<Error>(&result))
-    {
-      throw std::runtime_error(error->_path + ": " + error->_message);
-    }
-    return std::get<T>(std::move(result));
-  }
+  using angaria::test_support::require_value;
 
-  template <typename T>
-  void expect_error(const Result<T>& result, ErrorCode code)
-  {
-    ASSERT_TRUE(std::holds_alternative<Error>(result));
-    const auto& error = std::get<Error>(result);
-    EXPECT_EQ(error._code, code) << error._message;
-    EXPECT_FALSE(error._path.empty());
-    EXPECT_FALSE(error._message.empty());
-  }
+  using angaria::test_support::expect_error;
 
   void put_word(std::span<std::byte> bytes, std::size_t offset, std::uint64_t value)
   {
-    for (std::size_t index = 0; index != 8; ++index)
-    {
-      bytes[offset + index] = static_cast<std::byte>((value >> (8 * index)) & 0xff);
-    }
+    angaria::test_support::put_integer(bytes, offset, value);
   }
 
   class CurrentDirectory
@@ -205,23 +187,13 @@ namespace
 
     void proceed()
     {
-      const char signal = 'C';
-      ssize_t count;
-      do
-      {
-        count = ::write(_input, &signal, 1);
-      } while (count == -1 && errno == EINTR);
-      if (count != 1)
-      {
-        throw std::runtime_error("Session worker continuation failed");
-      }
+      angaria::test_support::proceed(_input, "Session worker continuation failed");
     }
 
     int finish()
     {
       release();
-      const auto status = wait_for_exit();
-      return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+      return angaria::test_support::exit_code(wait_for_exit());
     }
 
     void terminate()
@@ -240,10 +212,7 @@ namespace
   private:
     void release()
     {
-      if (_input != -1)
-      {
-        ::close(std::exchange(_input, -1));
-      }
+      angaria::test_support::close_descriptor(_input);
     }
 
     void receive_exact(void* data, std::size_t length)
@@ -281,26 +250,11 @@ namespace
 
     int wait_for_exit()
     {
-      const auto deadline = std::chrono::steady_clock::now() + 3s;
-      for (;;)
-      {
-        int status{};
-        const auto result = ::waitpid(_pid, &status, WNOHANG);
-        if (result == _pid)
-        {
-          _pid = -1;
-          return status;
-        }
-        if (result == -1 && errno != EINTR)
-        {
-          throw std::runtime_error("Session worker wait failed");
-        }
-        if (std::chrono::steady_clock::now() >= deadline)
-        {
-          throw std::runtime_error("Session worker exit deadline expired");
-        }
-        std::this_thread::sleep_for(1ms);
-      }
+      const auto status = angaria::test_support::wait_for_exit(_pid,
+          "Session worker wait failed", "Session worker exit deadline expired",
+          angaria::test_support::WaitDelay::Sleep);
+      _pid = -1;
+      return status;
     }
 
     pid_t _pid{-1};
@@ -907,7 +861,7 @@ namespace
   }
 
   // Moving a handle transfers its owner; the moved-from wrapper cannot be used.
-  // The exec worker also forks to check rejection of inherited format-2 handles.
+  // The exec worker also forks to check rejection of inherited native handles.
   // That rejection check is not permission for general library use after fork.
   TEST_F(RuntimeSessionTest, MovesAndForkRejectionPreserveNativeClaimOwnership)
   {
@@ -1013,7 +967,7 @@ namespace
   // A killed Process Task can leave recorded child attachments behind. Use 24
   // children at the exact log cap to demonstrate compact, replayable cleanup that
   // needs neither append space nor an inline journal command for every child.
-  TEST_F(RuntimeSessionTest, ReplacingADeadParentClearsManyChildrenAtTheFullLogLimit)
+  TEST_F(RuntimeSessionTest, ReplacingADeadParentInvalidatesChildLivenessWithoutRewritingHistoricalFlags)
   {
     constexpr unsigned child_count = 24;
     auto configured = options();
@@ -1046,12 +1000,19 @@ namespace
     auto parent = require_value(session.attach_task(TaskId{1}));
     EXPECT_EQ(parent.claim()._incarnation, parent_incarnation + 1);
     EXPECT_EQ(fs::file_size(_directory / "session.ang"), required);
+    // Native child leases disappeared with the process, and their retained
+    // parent incarnation does not describe the replacement. Stored attached
+    // flags alone are diagnostic history, never proof that a Thread Task lives.
+    for (unsigned child = 0; child != child_count; ++child)
+    {
+      EXPECT_FALSE(require_value(session.registry().task_status(static_cast<TaskId>(child + 2)))._attached);
+    }
     RuntimeFile access(_directory);
     const auto state = access.section(mapped::SectionKind::TaskState);
     for (unsigned child = 0; child != child_count; ++child)
     {
       const auto row = state + (child + 1) * mapped::task_state_bytes;
-      EXPECT_EQ(access.word(row + 48) & 1, 0u);
+      EXPECT_EQ(access.word(row + 48) & 1, 1u);
       EXPECT_EQ(access.word(row + 56), parent_incarnation);
     }
     const auto snapshot = require_value(access._journal.snapshot(access._guard));
@@ -1059,29 +1020,38 @@ namespace
     EXPECT_EQ(snapshot._accounted, required);
   }
 
-  // The private fixture places counters at their representable maximum, which
-  // would be impractical to reach through normal calls. Public operations must
-  // report CapacityExceeded before preparing an intent or wrapping an identity.
-  TEST_F(RuntimeSessionTest, ExhaustedIssuanceAndAttachmentCountersChangeNoStoredBytes)
+  // Publication issuance is producer-owned after admission, independent of
+  // the administrative allocation limit and gate.
+  TEST_F(RuntimeSessionTest, EstablishedPublicationIssuanceDoesNotMutateTheAdministrativeSession)
+  {
+    auto created = create();
+    const auto first = require_value(created._creator.next_publication_id());
+    const auto claim = created._creator.claim();
+    // The first issue admits the catalog. Hold the real administrative gate
+    // while subsequent IDs advance only the Task-owned producer-log issuer.
+    RuntimeFile access(_directory);
+    const auto before = access.image();
+    for (std::uint64_t sequence = 2; sequence <= 33; ++sequence)
+    {
+      const auto publication = require_value(created._creator.next_publication_id());
+      EXPECT_EQ(publication._producer, claim);
+      EXPECT_EQ(publication._sequence, sequence);
+    }
+    EXPECT_EQ(first._sequence, 1u);
+    EXPECT_EQ(access.image(), before);
+  }
+
+  // Deliberately saturate administrative incarnation/restart counters.
+  // Attachment must reject before preparing an intent or wrapping an identity.
+  TEST_F(RuntimeSessionTest, ExhaustedAttachmentCountersChangeNoStoredBytes)
   {
     auto created = create();
     auto session = std::move(created._session);
     std::uint64_t row{};
-    {
-      RuntimeFile access(_directory);
-      row = access.section(mapped::SectionKind::TaskState);
-      access.set_word(row + 8, std::numeric_limits<std::uint64_t>::max());
-    }
     std::vector<std::byte> before;
     {
       RuntimeFile access(_directory);
-      before = access.image();
-    }
-    expect_error(created._creator.next_publication_id(), ErrorCode::CapacityExceeded);
-    {
-      RuntimeFile access(_directory);
-      EXPECT_EQ(access.image(), before);
-      access.set_word(row + 8, 0);
+      row = access.section(mapped::SectionKind::TaskState);
     }
     {
       auto closing = std::move(created._creator);

@@ -1,12 +1,19 @@
 #pragma once
 
 #include "journal_format.h"
+#include "journal_validation.h"
 #include "session_controller.h"
 
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <vector>
+
+namespace angaria::detail
+{
+  class RuntimeAccess;
+}
 
 namespace angaria::detail::mapped
 {
@@ -95,9 +102,24 @@ namespace angaria::detail::mapped
                                         JournalFaultInjector* injector = nullptr);
     OperationResult recover(const MutationGuard& guard);
     Result<JournalSnapshot> snapshot(const MutationGuard& guard);
+    // Export owning framing copies from this fresh validation pass. Callers can
+    // resolve exact record boundaries without reading the prefix again. Failed
+    // validation clears the output rather than leaving stale records available.
+    Result<JournalSnapshot> snapshot(const MutationGuard& guard,
+                                      std::vector<JournalRecordRange>& records);
     Result<TransactionResult> execute(const MutationGuard& guard, const TransactionPlan& plan);
 
   private:
+    friend class angaria::detail::RuntimeAccess;
+    // RuntimeAccess alone supplies framing from its fresh validation under the
+    // same continuously held guard. It consumes that privilege before trying.
+    Result<TransactionResult> execute_validated(const MutationGuard& guard,
+                                                const TransactionPlan& plan,
+                                                const JournalSnapshot& validated,
+                                                std::span<const JournalRecordRange> records);
+    Result<TransactionResult> execute_impl(const MutationGuard& guard, const TransactionPlan& plan,
+                                           const JournalSnapshot* validated,
+                                           std::span<const JournalRecordRange> records);
     explicit MutationJournal(std::unique_ptr<MutationJournalState> state) noexcept;
     std::unique_ptr<MutationJournalState> _state;
   };

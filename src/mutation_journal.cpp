@@ -1,8 +1,14 @@
 #include "mutation_journal.h"
 
+#include "performance_diagnostics.h"
+
+#include "angaria/detail/append_layout.h"
+#include "angaria/detail/byte_operations.h"
+#include "angaria/detail/checked_arithmetic.h"
+#include "angaria/detail/error_support.h"
 #include "journal_validation.h"
+#include "mapped_read_window.h"
 #include "native_atomic.h"
-#include "task_claim_redo.h"
 
 #include <algorithm>
 #include <array>
@@ -32,16 +38,6 @@ namespace angaria::detail::mapped
       throw JournalFailure{Error{code, std::move(message), "journal"}};
     }
 
-    template <typename T>
-    T take(Result<T> result)
-    {
-      if (const auto error = std::get_if<Error>(&result))
-      {
-        throw JournalFailure{*error};
-      }
-      return std::get<T>(std::move(result));
-    }
-
     Error caught_error()
     {
       try
@@ -62,28 +58,9 @@ namespace angaria::detail::mapped
       }
     }
 
-    std::uint64_t read_u64(std::span<const std::byte> bytes, std::size_t offset)
-    {
-      std::uint64_t value{};
-      for (std::size_t index = 0; index != 8; ++index)
-      {
-        value |= std::uint64_t{std::to_integer<unsigned char>(bytes[offset + index])} << (8 * index);
-      }
-      return value;
-    }
-
-    void write_u64(std::span<std::byte> bytes, std::size_t offset, std::uint64_t value)
-    {
-      for (std::size_t index = 0; index != 8; ++index)
-      {
-        bytes[offset + index] = static_cast<std::byte>((value >> (8 * index)) & 0xff);
-      }
-    }
-
     std::size_t host_size(std::uint64_t bytes)
     {
-      if (bytes > std::numeric_limits<std::size_t>::max() ||
-          bytes > static_cast<std::uint64_t>(std::numeric_limits<std::ptrdiff_t>::max()))
+      if (!fits_host_size(bytes))
       {
         fail(ErrorCode::IoError, "Journal range exceeds the host address space");
       }
@@ -100,37 +77,115 @@ namespace angaria::detail::mapped
       return *sum;
     }
 
+    // Scan-local mappings avoid a native read/stat/map cycle for every record.
+    // A window never extends beyond the prefix being validated, so recovery can
+    // release it before shrinking an unaccepted append back to its original end.
+    class PrefixReader
+    {
+    public:
+      PrefixReader(NativeFile& file, std::uint64_t arena, std::uint64_t tail)
+          : _arena(arena), _tail(tail), _window(file, tail)
+      {
+      }
+
+      // Manifest validation and reference checks consume this view before the
+      // next read. Retain the largest buffer until this scan ends; a later read
+      // invalidates its contents even when it does not grow the allocation.
+      std::span<const std::byte> read_bytes(std::uint64_t offset, std::uint64_t length)
+      {
+        check_range(offset, length);
+        const auto count = host_size(length);
+        if (count > _scratch.size())
+        {
+          _scratch.reserve(count);
+          _scratch.resize(count);
+        }
+        const auto bytes = std::span{_scratch}.first(count);
+        copy_bytes(offset, bytes);
+        return bytes;
+      }
+
+      void copy_bytes(std::uint64_t offset, std::span<std::byte> output)
+      {
+        check_range(offset, output.size());
+        value_or_throw<JournalFailure>(_window.copy_bytes(offset, output));
+      }
+
+      std::uint64_t load_acquire(std::uint64_t offset)
+      {
+        check_range(offset, sizeof(std::uint64_t));
+        // Record readiness is eight-byte aligned. It cannot straddle a
+        // 64 KiB boundary, and still uses the live mapped atomic adapter.
+        return value_or_throw<JournalFailure>(_window.load_acquire(offset));
+      }
+
+    private:
+      void check_range(std::uint64_t offset, std::uint64_t length) const
+      {
+        if (offset < _arena || !contains_range(_tail, offset, length))
+        {
+          fail(ErrorCode::IoError, "Journal read extends beyond the committed prefix");
+        }
+      }
+
+      std::uint64_t _arena{};
+      std::uint64_t _tail{};
+      MappedReadWindow _window;
+      std::vector<std::byte> _scratch;
+    };
+
     std::vector<std::byte> read_bytes(NativeFile& file, std::uint64_t offset, std::uint64_t length)
     {
-      if (!contains_range(take(file.size()), offset, length))
+      if (!contains_range(value_or_throw<JournalFailure>(file.size()), offset, length))
       {
         fail(ErrorCode::IoError, "Journal read extends beyond the file");
       }
       std::vector<std::byte> bytes(host_size(length));
-      take(file.read_exact(offset, bytes));
+      value_or_throw<JournalFailure>(file.read_exact(offset, bytes));
       return bytes;
+    }
+
+    std::span<const std::byte> read_bytes(PrefixReader& reader, std::uint64_t offset, std::uint64_t length)
+    {
+      return reader.read_bytes(offset, length);
     }
 
     std::uint64_t load_at(NativeFile& file, std::uint64_t offset)
     {
-      auto mapping = take(file.map_read_write(offset, 8));
-      return take(AtomicWord::bind(take(mapping.writable_bytes()), 0)).load_acquire();
+      auto mapping = value_or_throw<JournalFailure>(file.map_read_write(offset, 8));
+      return value_or_throw<JournalFailure>(AtomicWord::bind(value_or_throw<JournalFailure>(mapping.writable_bytes()), 0)).load_acquire();
     }
 
     void store_at(NativeFile& file, std::uint64_t offset, std::uint64_t value)
     {
-      auto mapping = take(file.map_read_write(offset, 8));
-      take(AtomicWord::bind(take(mapping.writable_bytes()), 0)).store_release(value);
+      auto mapping = value_or_throw<JournalFailure>(file.map_read_write(offset, 8));
+      value_or_throw<JournalFailure>(AtomicWord::bind(value_or_throw<JournalFailure>(mapping.writable_bytes()), 0)).store_release(value);
     }
 
-    RecordEnvelope read_envelope(NativeFile& file, std::uint64_t offset)
+    std::uint64_t load_at(PrefixReader& reader, std::uint64_t offset)
+    {
+      return reader.load_acquire(offset);
+    }
+
+    void copy_bytes(NativeFile& file, std::uint64_t offset, std::span<std::byte> output)
+    {
+      value_or_throw<JournalFailure>(file.read_exact(offset, output));
+    }
+
+    void copy_bytes(PrefixReader& reader, std::uint64_t offset, std::span<std::byte> output)
+    {
+      reader.copy_bytes(offset, output);
+    }
+
+    template <typename Reader>
+    RecordEnvelope read_envelope(Reader& file, std::uint64_t offset)
     {
       RecordEnvelopeBytes bytes{};
       // Readiness is always atomic, including when assembling a local decoder input.
-      take(file.read_exact(offset, std::span{bytes}.first(48)));
-      write_u64(bytes, 48, load_at(file, add(offset, 48, ErrorCode::IoError)));
-      take(file.read_exact(add(offset, 56, ErrorCode::IoError), std::span{bytes}.subspan(56)));
-      return take(decode_record_envelope(bytes));
+      copy_bytes(file, offset, std::span{bytes}.first(48));
+      write_unsigned_le(bytes, 48, load_at(file, add(offset, 48, ErrorCode::IoError)));
+      copy_bytes(file, add(offset, 56, ErrorCode::IoError), std::span{bytes}.subspan(56));
+      return value_or_throw<JournalFailure>(decode_record_envelope(bytes));
     }
 
     struct PrefixRecords
@@ -148,20 +203,17 @@ namespace angaria::detail::mapped
       {
         return;
       }
-      const auto found = std::lower_bound(earlier.begin(), earlier.end(), previous,
-                                          [](const auto& candidate, std::uint64_t value)
-                                          {
-                                            return candidate._offset < value;
-                                          });
+      const auto* found = find_journal_record(earlier, previous);
       const auto kind = record._envelope._kind;
-      if (found == earlier.end() || found->_offset != previous ||
+      if (!found ||
           (found->_envelope._kind != kind && !(kind == 10 && found->_envelope._kind == 9)))
       {
         fail(code, "Record predecessor is not an earlier compatible record boundary");
       }
     }
 
-    JournalRecordRange read_range(NativeFile& file, std::uint64_t offset, std::uint64_t end,
+    template <typename Reader>
+    JournalRecordRange read_range(Reader& file, std::uint64_t offset, std::uint64_t end,
                                   std::uint64_t arena)
     {
       if (!contains_range(end, offset, record_envelope_bytes))
@@ -173,26 +225,36 @@ namespace angaria::detail::mapped
       {
         fail(ErrorCode::IoError, "Record extends beyond its allocation plan");
       }
-      const auto body = read_bytes(file, offset + record_envelope_bytes,
-                                   std::min<std::uint64_t>(128, envelope._immutableBytes));
-      return take(validate_journal_record(offset, envelope, body, arena));
+      std::array<std::byte, 144> bodyBytes{};
+      const auto length = static_cast<std::size_t>(std::min<std::uint64_t>(bodyBytes.size(), envelope._immutableBytes));
+      const auto body = std::span{bodyBytes}.first(length);
+      copy_bytes(file, offset + record_envelope_bytes, body);
+      return value_or_throw<JournalFailure>(validate_journal_record(offset, envelope, body, arena));
     }
 
-    Manifest read_manifest(NativeFile& file, const JournalRecordRange& record)
+    template <typename Reader>
+    Manifest read_manifest(Reader& file, const JournalRecordRange& record)
     {
-      return take(decode_manifest_body(read_bytes(file, record._offset + record_envelope_bytes,
-                                                  record._envelope._immutableBytes), record._offset));
+      auto manifest = value_or_throw<JournalFailure>(decode_manifest_body(read_bytes(file,
+          record._offset + record_envelope_bytes, record._envelope._immutableBytes), record._offset));
+      if (manifest._subtype != TransactionSubtype::Registry)
+      {
+        fail(ErrorCode::UnsupportedPolicy, "The Session journal contains a non-administrative transaction");
+      }
+      return manifest;
     }
 
-    void check_manifest_records(const Manifest& manifest, std::span<const JournalRecordRange> records)
+    template <typename ReferenceAt>
+    void check_manifest_records(std::size_t count, ReferenceAt&& referenceAt,
+                                  std::span<const JournalRecordRange> records)
     {
-      if (manifest._records.size() != records.size())
+      if (count != records.size())
       {
         fail(ErrorCode::IoError, "Manifest record count disagrees with the append batch");
       }
       for (std::size_t index = 0; index != records.size(); ++index)
       {
-        if (manifest._records[index] != records[index]._offset)
+        if (referenceAt(index) != records[index]._offset)
         {
           fail(ErrorCode::IoError, "Manifest references do not name the complete ordered batch");
         }
@@ -202,17 +264,21 @@ namespace angaria::detail::mapped
     PrefixRecords scan_prefix(NativeFile& file, std::uint64_t arena, std::uint64_t tail,
                                std::uint64_t generation)
     {
+      ANGARIA_DIAGNOSTIC_SCOPE(PrefixScan);
+      ANGARIA_DIAGNOSTIC_COUNT(PrefixScans, 1);
       PrefixRecords prefix;
-      if (tail < arena || tail % section_alignment != 0 || tail > take(file.size()))
+      if (tail < arena || tail % section_alignment != 0 || tail > value_or_throw<JournalFailure>(file.size()))
       {
         fail(ErrorCode::IoError, "Committed allocation tail is invalid");
       }
+      PrefixReader reader(file, arena, tail);
       std::size_t groupStart{};
       std::uint64_t groupGeneration{};
       std::uint64_t previousGeneration{};
       for (auto offset = arena; offset < tail;)
       {
-        auto record = read_range(file, offset, tail, arena);
+        ANGARIA_DIAGNOSTIC_COUNT(PrefixRecords, 1);
+        auto record = read_range(reader, offset, tail, arena);
         const auto& envelope = record._envelope;
         if (envelope._readiness != 2 || envelope._generation > generation)
         {
@@ -233,13 +299,20 @@ namespace angaria::detail::mapped
         }
         if (envelope._kind == 11)
         {
-          const auto manifest = read_manifest(file, record);
+          // This view borrows the reader's scratch only until the next read.
+          // Consume all references here; exported prefix ranges own values.
+          const auto manifest = value_or_throw<JournalFailure>(validate_manifest_body(
+              read_bytes(reader, offset + record_envelope_bytes, envelope._immutableBytes), offset));
           if (prefix._ranges.size() == groupStart || envelope._previous != prefix._manifest ||
               manifest._baseRevision != prefix._revision || manifest._newRevision != envelope._registryRevision)
           {
             fail(ErrorCode::IoError, "Committed manifest chain or Registry revision is invalid");
           }
-          check_manifest_records(manifest, std::span{prefix._ranges}.subspan(groupStart));
+          check_manifest_records(manifest._recordReferences.size() / sizeof(std::uint64_t),
+              [&](std::size_t index)
+              {
+                return read_unsigned_le<std::uint64_t>(manifest._recordReferences, index * 8);
+              }, std::span{prefix._ranges}.subspan(groupStart));
           for (const auto& member : std::span{prefix._ranges}.subspan(groupStart))
           {
             if (member._envelope._registryRevision != manifest._newRevision)
@@ -277,18 +350,18 @@ namespace angaria::detail::mapped
     {
       if (state._injector != nullptr)
       {
-        take(state._injector->checkpoint(point, index));
+        value_or_throw<JournalFailure>(state._injector->checkpoint(point, index));
       }
     }
 
     std::span<std::byte> prefix_bytes(MutationJournalState& state)
     {
-      return take(state._prefix.writable_bytes());
+      return value_or_throw<JournalFailure>(state._prefix.writable_bytes());
     }
 
     std::uint64_t prefix_word(MutationJournalState& state, std::size_t offset)
     {
-      return take(AtomicWord::bind(prefix_bytes(state), offset)).load_acquire();
+      return value_or_throw<JournalFailure>(AtomicWord::bind(prefix_bytes(state), offset)).load_acquire();
     }
 
     JournalControl control(MutationJournalState& state)
@@ -303,7 +376,7 @@ namespace angaria::detail::mapped
 
     void publish(MutationJournalState& state, JournalControl value, JournalCheckpoint point)
     {
-      take(AtomicWord::bind(prefix_bytes(state), journal_offset)).publish_control(static_cast<std::uint64_t>(value));
+      value_or_throw<JournalFailure>(AtomicWord::bind(prefix_bytes(state), journal_offset)).publish_control(static_cast<std::uint64_t>(value));
       checkpoint(state, point);
     }
 
@@ -314,7 +387,7 @@ namespace angaria::detail::mapped
                              ._accounted = prefix_word(state, 176),
                              ._revision = prefix_word(state, 80),
                              ._manifest = prefix_word(state, 96),
-                             ._fileBytes = take(file.size())};
+                             ._fileBytes = value_or_throw<JournalFailure>(file.size())};
     }
 
     FixedLayout fixed_layout(const MutationJournalState& state)
@@ -327,18 +400,29 @@ namespace angaria::detail::mapped
       return *layout;
     }
 
-    JournalSnapshot clean_snapshot(MutationJournalState& state, NativeFile& file)
+    JournalSnapshot idle_roots(MutationJournalState& state, NativeFile& file)
     {
       if (control(state) != JournalControl::Idle)
       {
         fail(ErrorCode::IoError, "Journal recovery is required");
       }
-      const auto snapshot = roots(state, file);
-      const auto records = scan_prefix(file, fixed_layout(state)._arenaBegin, snapshot._tail, snapshot._generation);
+      return roots(state, file);
+    }
+
+    JournalSnapshot clean_snapshot(MutationJournalState& state, NativeFile& file,
+                                    PrefixRecords* validated = nullptr)
+    {
+      ANGARIA_DIAGNOSTIC_SCOPE(Snapshot);
+      const auto snapshot = idle_roots(state, file);
+      auto records = scan_prefix(file, fixed_layout(state)._arenaBegin, snapshot._tail, snapshot._generation);
       if (snapshot._tail != snapshot._fileBytes || snapshot._accounted != snapshot._tail ||
           snapshot._manifest != records._manifest || snapshot._revision != records._revision)
       {
         fail(ErrorCode::IoError, "Canonical roots disagree with committed storage");
+      }
+      if (validated)
+      {
+        *validated = std::move(records);
       }
       return snapshot;
     }
@@ -348,15 +432,11 @@ namespace angaria::detail::mapped
       JournalHeaderBytes bytes{};
       const auto prefix = prefix_bytes(state);
       std::copy_n(prefix.begin() + journal_offset + 8, journal_header_bytes - 8, bytes.begin() + 8);
-      write_u64(bytes, 0, static_cast<std::uint64_t>(observed));
-      const auto header = take(decode_journal_header(bytes));
+      write_unsigned_le(bytes, 0, static_cast<std::uint64_t>(observed));
+      const auto header = value_or_throw<JournalFailure>(decode_journal_header(bytes));
       const auto unused = prefix.subspan(journal_offset + journal_header_bytes + header._inlineBytes,
                                          inline_command_bytes - header._inlineBytes);
-      if (!std::all_of(unused.begin(), unused.end(),
-                       [](std::byte value)
-                       {
-                         return value == std::byte{};
-                       }))
+      if (!all_zero(unused))
       {
         fail(ErrorCode::IoError, "Unused journal command bytes are not zero");
       }
@@ -441,52 +521,37 @@ namespace angaria::detail::mapped
       std::vector<RedoCommand> _commands;
     };
 
-    bool has_compact(std::span<const RedoCommand> commands)
+    void require_fixed_compacts(std::span<const RedoCommand> commands, JournalKind, ErrorCode code)
     {
-      return std::any_of(commands.begin(), commands.end(), [](const auto& command)
-      {
-        return command._opcode != RedoOpcode::WriteRange;
-      });
-    }
-
-    void require_fixed_compacts(std::span<const RedoCommand> commands, JournalKind kind, ErrorCode code)
-    {
-      if (kind != JournalKind::FixedState && std::any_of(commands.begin(), commands.end(), [](const auto& command)
+      if (std::any_of(commands.begin(), commands.end(), [](const auto& command)
           {
-            return command._opcode == RedoOpcode::ReleaseClaim;
+            return command._opcode != RedoOpcode::WriteRange;
           }))
       {
         fail(code == ErrorCode::InvalidArgument ? ErrorCode::UnsupportedPolicy : code,
-             "ReleaseClaim requires FixedState so Task discovery remains stable");
+             "Format 3 administrative transactions only support WriteRange");
       }
     }
 
-    void validate_domain_targets(NativeFile& file, const FixedLayout& layout,
+    void validate_domain_targets(MutationJournalState&, NativeFile&, const FixedLayout& layout,
                                  std::span<const JournalRecordRange> records,
                                  std::span<const RedoCommand> commands, JournalKind kind,
-                                 ErrorCode code = ErrorCode::IoError)
+                                 TaskId, std::uint64_t, ErrorCode code = ErrorCode::IoError)
     {
       require_fixed_compacts(commands, kind, code);
-      if (has_compact(commands))
-      {
-        const auto expanded = take(expand_task_claim_commands(file, layout, records, commands, code));
-        take(validate_redo_targets(expanded, layout, records, code));
-      }
-      else
-      {
-        take(validate_redo_targets(commands, layout, records, code));
-      }
+      value_or_throw<JournalFailure>(validate_redo_targets(commands, layout, records, code));
     }
 
     AcceptedBatch validate_accepted(MutationJournalState& state, NativeFile& file,
                                     const JournalHeader& header, const PrefixRecords& prefix)
     {
+      ANGARIA_DIAGNOSTIC_SCOPE(Materialize);
       AcceptedBatch batch;
       auto allRecords = prefix._ranges;
       if (header._kind == JournalKind::FixedState)
       {
         const auto bytes = prefix_bytes(state).subspan(journal_offset + journal_header_bytes, header._inlineBytes);
-        batch._commands = take(decode_commands(bytes));
+        batch._commands = value_or_throw<JournalFailure>(decode_commands(bytes));
       }
       else
       {
@@ -517,31 +582,32 @@ namespace angaria::detail::mapped
         {
           fail(ErrorCode::IoError, "Accepted manifest disagrees with its journal");
         }
-        check_manifest_records(manifest, std::span{batch._records}.first(batch._records.size() - 1));
+        check_manifest_records(manifest._records.size(), [&](std::size_t index)
+        {
+          return manifest._records[index];
+        }, std::span{batch._records}.first(batch._records.size() - 1));
         batch._commands = manifest._commands;
       }
       require_fixed_compacts(batch._commands, header._kind, ErrorCode::IoError);
-      if (has_compact(batch._commands))
-      {
-        batch._commands = take(expand_task_claim_commands(file, fixed_layout(state), allRecords, batch._commands));
-      }
-      take(validate_redo_targets(batch._commands, fixed_layout(state), allRecords));
+      value_or_throw<JournalFailure>(validate_redo_targets(batch._commands, fixed_layout(state), allRecords));
       return batch;
     }
 
     void apply_accepted(MutationJournalState& state, NativeFile& file, const JournalHeader& header,
                          const PrefixRecords& prefix, const AcceptedBatch& batch)
     {
+      (void)prefix;
+      ANGARIA_DIAGNOSTIC_SCOPE(CommitApply);
       std::uint64_t word{};
       for (const auto& command : batch._commands)
       {
         // Retain one checked mapping for the command, including across fault
         // checkpoints, rather than mapping and unmapping every eight-byte word.
-        auto mapping = take(file.map_read_write(command._target, command._payload.size()));
-        const auto bytes = take(mapping.writable_bytes());
+        auto mapping = value_or_throw<JournalFailure>(file.map_read_write(command._target, command._payload.size()));
+        const auto bytes = value_or_throw<JournalFailure>(mapping.writable_bytes());
         for (std::size_t offset = 0; offset < command._payload.size(); offset += 8)
         {
-          take(AtomicWord::bind(bytes, offset)).store_release(read_u64(command._payload, offset));
+          value_or_throw<JournalFailure>(AtomicWord::bind(bytes, offset)).store_release(read_unsigned_le<std::uint64_t>(command._payload, offset));
           checkpoint(state, JournalCheckpoint::RedoWord, word++);
         }
       }
@@ -557,20 +623,27 @@ namespace angaria::detail::mapped
       }};
       for (std::size_t index = 0; index != epilogue.size(); ++index)
       {
-        take(AtomicWord::bind(prefix_bytes(state), epilogue[index].first)).store_release(epilogue[index].second);
+        value_or_throw<JournalFailure>(AtomicWord::bind(prefix_bytes(state), epilogue[index].first)).store_release(epilogue[index].second);
         checkpoint(state, JournalCheckpoint::EpilogueWord, index);
       }
       publish(state, JournalControl::Applied, JournalCheckpoint::Applied);
       publish(state, JournalControl::Idle, JournalCheckpoint::Idle);
     }
 
-    void recover_journal(MutationJournalState& state, NativeFile& file)
+    // True means recovery changed or replayed journal state. A caller may not
+    // reuse validation captured before that repair, even if roots look equal.
+    bool recover_journal(MutationJournalState& state, NativeFile& file)
     {
+      ANGARIA_DIAGNOSTIC_SCOPE(Recovery);
+      ANGARIA_DIAGNOSTIC_COUNT(RecoveryChecks, 1);
       const auto observed = control(state);
       if (observed == JournalControl::Idle)
       {
-        return;
+        return false;
       }
+      // Count non-idle recovery attempts, including Prepared rollback. This is
+      // distinct from the inexpensive Idle check made by healthy operations.
+      ANGARIA_DIAGNOSTIC_COUNT(RecoveryReplays, 1);
       const auto header = read_header(state, observed);
       validate_header_context(state, header);
       const auto prefix = scan_prefix(file, fixed_layout(state)._arenaBegin, header._baseTail, header._generation - 1);
@@ -579,20 +652,22 @@ namespace angaria::detail::mapped
       {
         if (header._kind == JournalKind::Append)
         {
-          take(file.resize(header._originalFileBytes));
+          value_or_throw<JournalFailure>(file.resize(header._originalFileBytes));
         }
         else
         {
-          const auto commands = take(decode_commands(prefix_bytes(state).subspan(
+          const auto commands = value_or_throw<JournalFailure>(decode_commands(prefix_bytes(state).subspan(
               journal_offset + journal_header_bytes, header._inlineBytes)));
-          validate_domain_targets(file, fixed_layout(state), prefix._ranges, commands, header._kind);
+          validate_domain_targets(state, file, fixed_layout(state), prefix._ranges, commands, header._kind,
+                                  header._actor, header._actorIncarnation);
         }
         checkpoint(state, JournalCheckpoint::Rollback);
         publish(state, JournalControl::Idle, JournalCheckpoint::Idle);
-        return;
+        return true;
       }
       const auto batch = validate_accepted(state, file, header, prefix);
       apply_accepted(state, file, header, prefix, batch);
+      return true;
     }
 
     struct RecordImage
@@ -610,56 +685,37 @@ namespace angaria::detail::mapped
       {
         fail(ErrorCode::InvalidArgument, "Ring initialization requires complete slots");
       }
-      if (draft._kind == 9)
+      if (draft._kind == 9 || draft._kind == 10)
       {
-        const auto receipts = draft._immutable.size() >= 128 ?
-            checked_multiply(read_u64(draft._immutable, 104), 128) : std::nullopt;
-        if (!receipts || *receipts == 0 || *receipts != draft._mutable.size())
-        {
-          fail(ErrorCode::InvalidArgument, "Publication initialization must contain its complete receipt array");
-        }
-        for (std::size_t slot = 0; slot < draft._mutable.size(); slot += 128)
-        {
-          if (!std::all_of(draft._mutable.begin() + slot + 56, draft._mutable.begin() + slot + 128,
-                           [](std::byte value)
-                           {
-                             return value == std::byte{};
-                           }))
-          {
-            fail(ErrorCode::InvalidArgument, "Publication initialization sets reserved receipt bytes");
-          }
-        }
+        fail(ErrorCode::UnsupportedPolicy, "Format 3 messages belong to producer-owned logs");
       }
-      const auto immutable = checked_align(draft._immutable.size(), 8);
-      const auto bodySize = immutable ? checked_add(*immutable, draft._mutable.size()) : std::nullopt;
-      const auto required = bodySize ? checked_add(record_envelope_bytes, *bodySize) : std::nullopt;
-      const auto total = required ? checked_align(*required, 64) : std::nullopt;
-      if (!total || *total > max_log_bytes)
+      const auto layout = record_storage_layout(draft._immutable.size(), draft._mutable.size());
+      if (!layout)
       {
         fail(ErrorCode::InvalidArgument, "Proposed record size overflows");
       }
-      if (!contains_range(limit, offset, *total))
+      if (!contains_range(limit, offset, layout->_totalBytes))
       {
         fail(ErrorCode::LogFull, "Proposed record exceeds the remaining session byte budget");
       }
       RecordEnvelope envelope;
       envelope._kind = draft._kind;
       envelope._encoding = draft._encoding;
-      envelope._totalBytes = *total;
-      envelope._immutableBytes = draft._mutable.empty() ? *total - record_envelope_bytes : *immutable;
+      envelope._totalBytes = layout->_totalBytes;
+      envelope._immutableBytes = layout->_immutableBytes;
       envelope._generation = generation;
       envelope._previous = draft._previous;
       envelope._registryRevision = revision;
-      const auto encoded = take(encode_record_envelope(envelope));
+      const auto encoded = value_or_throw<JournalFailure>(encode_record_envelope(envelope));
       RecordImage image;
       image._offset = offset;
-      image._range = take(validate_journal_record(offset, envelope, draft._immutable,
+      image._range = value_or_throw<JournalFailure>(validate_journal_record(offset, envelope, draft._immutable,
                                                  arena, ErrorCode::InvalidArgument));
-      image._bytes.resize(host_size(*total));
+      image._bytes.resize(host_size(layout->_totalBytes));
       std::copy(encoded.begin(), encoded.end(), image._bytes.begin());
       std::copy(draft._immutable.begin(), draft._immutable.end(), image._bytes.begin() + record_envelope_bytes);
       std::copy(draft._mutable.begin(), draft._mutable.end(),
-                image._bytes.begin() + record_envelope_bytes + host_size(*immutable));
+                image._bytes.begin() + host_size(layout->_mutableOffset));
       return image;
     }
 
@@ -673,9 +729,29 @@ namespace angaria::detail::mapped
       TransactionResult _result;
     };
 
-    PreparedOperation preflight(MutationJournalState& state, NativeFile& file, const TransactionPlan& plan)
+    PreparedOperation preflight(MutationJournalState& state, NativeFile& file, const TransactionPlan& plan,
+                                 const JournalSnapshot* validated,
+                                 std::span<const JournalRecordRange> records)
     {
-      const auto current = clean_snapshot(state, file);
+      ANGARIA_DIAGNOSTIC_SCOPE(JournalPreflight);
+      PrefixRecords prefix;
+      JournalSnapshot current;
+      if (validated && idle_roots(state, file) == *validated)
+      {
+        // Only RuntimeAccess can offer this first-attempt proof. Its captured
+        // prefix remains immutable under the same held gate. Check live roots
+        // and physical length, but do not walk that unchanged prefix twice.
+        current = *validated;
+        prefix._ranges.assign(records.begin(), records.end());
+        prefix._manifest = validated->_manifest;
+        prefix._revision = validated->_revision;
+      }
+      else
+      {
+        // A changed state still receives full validation before stale-plan
+        // classification, preserving corruption/recovery error precedence.
+        current = clean_snapshot(state, file, &prefix);
+      }
       if (plan._base != current)
       {
         fail(ErrorCode::Conflict, "Transaction plan was captured before another completed operation");
@@ -697,6 +773,10 @@ namespace angaria::detail::mapped
       {
         fail(ErrorCode::InvalidArgument, "Unknown journal operation kind");
       }
+      if (plan._subtype != TransactionSubtype::Registry)
+      {
+        fail(ErrorCode::UnsupportedPolicy, "The Session journal only accepts administrative transactions");
+      }
       require_fixed_compacts(plan._commands, plan._kind, ErrorCode::InvalidArgument);
       std::uint64_t commandBytes{};
       for (const auto& command : plan._commands)
@@ -711,9 +791,50 @@ namespace angaria::detail::mapped
         fail(plan._kind == JournalKind::FixedState ? ErrorCode::CapacityExceeded : ErrorCode::LogFull,
              "Command stream exceeds its transaction byte budget");
       }
+      std::optional<AppendStorageLayout> appendLayout;
+      if (plan._kind == JournalKind::Append)
+      {
+        if (plan._subtype == TransactionSubtype::Registry &&
+            current._revision == std::numeric_limits<std::uint64_t>::max())
+        {
+          fail(ErrorCode::CapacityExceeded, "Registry revision is exhausted");
+        }
+        if (plan._records.empty() || plan._records.size() >= std::numeric_limits<std::uint32_t>::max())
+        {
+          fail(ErrorCode::InvalidArgument, "Append requires a representable nonempty record batch");
+        }
+        // Account for the COMPLETE batch before encoding redo or copying the first
+        // payload. A record may fit while its references/manifest/redo do not.
+        AppendLayoutPlanner planner(current._tail);
+        for (const auto& draft : plan._records)
+        {
+          if (draft._kind == 11)
+          {
+            fail(ErrorCode::InvalidArgument, "The journal owns the batch's sole final manifest");
+          }
+          const auto storage = record_storage_layout(draft._immutable.size(), draft._mutable.size());
+          if (!storage || !fits_host_size(storage->_totalBytes))
+          {
+            fail(ErrorCode::InvalidArgument, "Proposed record size exceeds addressable bounds");
+          }
+          (void)planner.add_record(draft._immutable.size(), draft._mutable.size());
+        }
+        appendLayout = planner.finish(commandBytes, state._controller->configuration()._maxLogBytes);
+        if (!appendLayout)
+        {
+          fail(ErrorCode::LogFull, "Complete append batch and manifest exceed the session byte ceiling");
+        }
+        if (!fits_host_size(appendLayout->_manifestBytes))
+        {
+          fail(ErrorCode::InvalidArgument, "Proposed manifest size exceeds addressable bounds");
+        }
+      }
       PreparedOperation operation;
-      operation._prefix = scan_prefix(file, fixed_layout(state)._arenaBegin, current._tail, current._generation);
-      operation._commands = take(encode_commands(plan._commands));
+      // These exact records were validated under the continuously held gate,
+      // either at runtime entry or by preflight's fresh scan. Only local images
+      // are built before execution begins.
+      operation._prefix = std::move(prefix);
+      operation._commands = value_or_throw<JournalFailure>(encode_commands(plan._commands));
       auto& header = operation._header;
       header._control = JournalControl::Prepared;
       header._generation = current._generation + 1;
@@ -740,23 +861,10 @@ namespace angaria::detail::mapped
       }
       else if (plan._kind == JournalKind::Append)
       {
-        if (plan._subtype == TransactionSubtype::Registry &&
-            current._revision == std::numeric_limits<std::uint64_t>::max())
-        {
-          fail(ErrorCode::CapacityExceeded, "Registry revision is exhausted");
-        }
-        if (plan._records.empty() || plan._records.size() >= std::numeric_limits<std::uint32_t>::max())
-        {
-          fail(ErrorCode::InvalidArgument, "Append requires a representable nonempty record batch");
-        }
         std::uint64_t offset = current._tail;
         const auto arena = fixed_layout(state)._arenaBegin;
         for (const auto& draft : plan._records)
         {
-          if (draft._kind == 11)
-          {
-            fail(ErrorCode::InvalidArgument, "The journal owns the batch's sole final manifest");
-          }
           auto image = make_image(draft, offset, header._generation, header._newRevision, arena,
                                    state._controller->configuration()._maxLogBytes);
           validate_previous(image._range, allRecords, ErrorCode::InvalidArgument);
@@ -776,7 +884,7 @@ namespace angaria::detail::mapped
         JournalRecord draft;
         draft._kind = 11;
         draft._previous = current._manifest;
-        draft._immutable = take(encode_manifest_body(manifest, offset));
+        draft._immutable = value_or_throw<JournalFailure>(encode_manifest_body(manifest, offset));
         auto image = make_image(draft, offset, header._generation, header._newRevision, arena,
                                  state._controller->configuration()._maxLogBytes);
         allRecords.push_back(image._range);
@@ -787,18 +895,18 @@ namespace angaria::detail::mapped
         header._firstRecord = current._tail;
         header._recordCount = static_cast<std::uint32_t>(operation._images.size() + 1);
         operation._images.push_back(std::move(image));
-        if (header._newTail > state._controller->configuration()._maxLogBytes)
+        if (offset != appendLayout->_manifestOffset || header._newTail != appendLayout->_tail)
         {
-          fail(ErrorCode::LogFull, "Complete append batch and manifest exceed the session byte ceiling");
+          fail(ErrorCode::InvalidState, "Materialized append disagrees with its complete allocation plan");
         }
       }
       else
       {
         fail(ErrorCode::InvalidArgument, "Unknown journal operation kind");
       }
-      validate_domain_targets(file, fixed_layout(state), allRecords, plan._commands,
-                              plan._kind, ErrorCode::InvalidArgument);
-      operation._headerBytes = take(encode_journal_header(header));
+      validate_domain_targets(state, file, fixed_layout(state), allRecords, plan._commands,
+                              plan._kind, plan._actor, plan._actorIncarnation, ErrorCode::InvalidArgument);
+      operation._headerBytes = value_or_throw<JournalFailure>(encode_journal_header(header));
       operation._result._generation = header._generation;
       operation._result._tail = header._newTail;
       operation._result._manifest = header._kind == JournalKind::Append ? header._manifest : current._manifest;
@@ -807,6 +915,7 @@ namespace angaria::detail::mapped
 
     void execute_prepared(MutationJournalState& state, NativeFile& file, const PreparedOperation& operation)
     {
+      ANGARIA_DIAGNOSTIC_SCOPE(JournalBody);
       std::array<std::byte, journal_bytes> bytes{};
       std::copy(operation._headerBytes.begin(), operation._headerBytes.end(), bytes.begin());
       if (operation._header._kind == JournalKind::FixedState)
@@ -822,18 +931,19 @@ namespace angaria::detail::mapped
       publish(state, JournalControl::Prepared, JournalCheckpoint::Prepared);
       if (operation._header._kind == JournalKind::Append)
       {
-        take(file.resize(operation._header._newFileBytes));
+        ANGARIA_DIAGNOSTIC_SCOPE(Materialize);
+        value_or_throw<JournalFailure>(file.resize(operation._header._newFileBytes));
         checkpoint(state, JournalCheckpoint::FileGrowth);
         // This mapping is released on every return/unwind before rollback can shrink.
-        auto mapping = take(file.map_read_write(operation._header._baseTail,
+        auto mapping = value_or_throw<JournalFailure>(file.map_read_write(operation._header._baseTail,
                                                 operation._header._newTail - operation._header._baseTail));
-        const auto appendBytes = take(mapping.writable_bytes());
+        const auto appendBytes = value_or_throw<JournalFailure>(mapping.writable_bytes());
         std::uint64_t word{};
         for (std::size_t index = 0; index != operation._images.size(); ++index)
         {
           const auto& image = operation._images[index];
           const auto start = host_size(image._offset - operation._header._baseTail);
-          auto readiness = take(AtomicWord::bind(appendBytes, start + 48));
+          auto readiness = value_or_throw<JournalFailure>(AtomicWord::bind(appendBytes, start + 48));
           readiness.store_release(0);
           for (std::size_t offset = 0; offset != image._bytes.size(); offset += 8)
           {
@@ -867,15 +977,16 @@ namespace angaria::detail::mapped
   Result<MutationJournal> MutationJournal::open(std::shared_ptr<SessionController> controller,
                                                const MutationGuard& guard, JournalFaultInjector* injector)
   {
+    ANGARIA_DIAGNOSTIC_SCOPE(JournalOpen);
     try
     {
       if (!controller)
       {
         fail(ErrorCode::InvalidArgument, "Journal requires a controller");
       }
-      auto* file = take(controller->file(guard));
+      auto* file = value_or_throw<JournalFailure>(controller->file(guard));
       auto state = std::make_unique<MutationJournalState>();
-      state->_prefix = take(file->map_read_write(0, superblock_bytes));
+      state->_prefix = value_or_throw<JournalFailure>(file->map_read_write(0, superblock_bytes));
       state->_controller = std::move(controller);
       state->_injector = injector;
       return MutationJournal(std::move(state));
@@ -894,7 +1005,7 @@ namespace angaria::detail::mapped
       {
         fail(ErrorCode::InvalidState, "Journal is moved-from");
       }
-      recover_journal(*_state, *take(_state->_controller->file(guard)));
+      recover_journal(*_state, *value_or_throw<JournalFailure>(_state->_controller->file(guard)));
       return std::monostate{};
     }
     catch (...)
@@ -905,15 +1016,26 @@ namespace angaria::detail::mapped
 
   Result<JournalSnapshot> MutationJournal::snapshot(const MutationGuard& guard)
   {
+    std::vector<JournalRecordRange> records;
+    return snapshot(guard, records);
+  }
+
+  Result<JournalSnapshot> MutationJournal::snapshot(const MutationGuard& guard,
+                                                    std::vector<JournalRecordRange>& records)
+  {
+    records.clear();
     try
     {
       if (!_state)
       {
         fail(ErrorCode::InvalidState, "Journal is moved-from");
       }
-      auto& file = *take(_state->_controller->file(guard));
+      auto& file = *value_or_throw<JournalFailure>(_state->_controller->file(guard));
       recover_journal(*_state, file);
-      return clean_snapshot(*_state, file);
+      PrefixRecords prefix;
+      const auto snapshot = clean_snapshot(*_state, file, &prefix);
+      records = std::move(prefix._ranges);
+      return snapshot;
     }
     catch (...)
     {
@@ -923,15 +1045,31 @@ namespace angaria::detail::mapped
 
   Result<TransactionResult> MutationJournal::execute(const MutationGuard& guard, const TransactionPlan& plan)
   {
+    return execute_impl(guard, plan, nullptr, {});
+  }
+
+  Result<TransactionResult> MutationJournal::execute_validated(const MutationGuard& guard,
+                                                               const TransactionPlan& plan,
+                                                               const JournalSnapshot& validated,
+                                                               std::span<const JournalRecordRange> records)
+  {
+    return execute_impl(guard, plan, &validated, records);
+  }
+
+  Result<TransactionResult> MutationJournal::execute_impl(const MutationGuard& guard,
+                                                          const TransactionPlan& plan,
+                                                          const JournalSnapshot* validated,
+                                                          std::span<const JournalRecordRange> records)
+  {
     try
     {
       if (!_state)
       {
         fail(ErrorCode::InvalidState, "Journal is moved-from");
       }
-      auto& file = *take(_state->_controller->file(guard));
-      recover_journal(*_state, file);
-      auto operation = preflight(*_state, file, plan);
+      auto& file = *value_or_throw<JournalFailure>(_state->_controller->file(guard));
+      const bool recovered = recover_journal(*_state, file);
+      auto operation = preflight(*_state, file, plan, recovered ? nullptr : validated, records);
       try
       {
         execute_prepared(*_state, file, operation);
