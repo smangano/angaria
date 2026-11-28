@@ -1,8 +1,8 @@
 # Milestone 4 current-runtime completion review
 
-Step **4.39**, framework **0.4.41**, reviews the current runtime and defines the remaining milestone-4 exit work. This is a documentation-only step: it changes no messaging code, stored format or measured performance result. The implemented runtime is the producer-owned protocol admitted in **0.4.39** and optimized in **0.4.40**, through merged [PR #71](https://github.com/smangano/angaria/pull/71).
+Step **4.39**, framework **0.4.41**, established this current-runtime review and its milestone-4 exit work. That planning step changed no messaging code, stored format or measured result. Step **4.40**, framework **0.4.42**, now supplies the [completed qualification](../../benchmarks/results/milestone-4-final-qualification/README.md) below. The implemented runtime is the producer-owned protocol admitted in **0.4.39** and optimized in **0.4.40**, through merged [PR #71](https://github.com/smangano/angaria/pull/71).
 
-**Status: final performance qualification and milestone integration are pending.** The next qualification step must measure the final candidate described below before a separate PR integrates `milestone-4` into `main`. Existing functional tests and measurements are evidence for that review; they do not mark the remaining work complete.
+**Status: final performance qualification is complete and available for review; milestone integration remains pending.** Measured candidate `ba8d97d48af8333139a94b8874efa99447913b6f` completes all 1,200 retained attempts. The report documents Linux gains, mixed latency/credit/CPU results and Mac outliers, including a separate unchanged-source confirmation. A separate PR must still integrate `milestone-4` into `main` with its own version and final-head CI.
 
 This review governs current milestone-4 exit decisions. The [0.4.13 completion audit](milestone-4-completion.md) preserves the superseded Session-gated engine's history. Its format compatibility, allowed-loss implementation and Session-wide mutation costs do not describe the current runtime. The [public runtime contract](../public-runtime-admission.md) remains the authority for implemented application behavior.
 
@@ -41,7 +41,7 @@ The supported failure scope is process interruption on a running coherent host. 
 
 ## Existing qualification and its limits
 
-The 0.4.40 implementation and archival cleanup pass **752 local Release CTest entries**, with passing [Linux x86_64 CI](https://github.com/smangano/angaria/actions/runs/46150475919) and [Linux ARM64/macOS ARM64 CI](https://github.com/smangano/angaria/actions/runs/46150475861) on PR #71's final head `34cd8e0`. Those results belong to that implementation, not to a new final-qualification run for this documentation PR or a future integration candidate.
+The 0.4.40 implementation and archival cleanup pass **752 local Release CTest entries**, with passing [Linux x86_64 CI](https://github.com/smangano/angaria/actions/runs/46150475919) and [Linux ARM64/macOS ARM64 CI](https://github.com/smangano/angaria/actions/runs/46150475861) on PR #71's final head `34cd8e0`. Those historical results belong to that implementation, not to the later final-qualification or future integration commit.
 
 Current tests cover interrupted producer append/acceptance, consumer progress and repeated recovery, full-log behavior, unchanged rejection, stale tokens/claims, retained copies and replay. Held Session-gate, paused-peer, full-peer and affected-recovery cases qualify independence of established connections under their stated ownership boundaries. They do not promise immunity from host scheduling or shared hardware pressure.
 
@@ -54,11 +54,11 @@ The initial and final Linux cohorts ran on different CPU/virtual-machine platfor
 
 All accepted messages remain replayable in both Angaria modes. Nanomsg supplies neither Angaria's replay log nor its application-processing acknowledgment. Reports must keep those contracts visible when comparing completed throughput and latency.
 
-## Final qualification plan
+## Final qualification plan and completed result
 
 Linux latency and verified completed throughput drive performance decisions. macOS remains supported and must retain acceptable performance; a large repeatable Mac slowdown warrants investigation, while negligible or modest Mac differences can accompany substantial Linux gains. Neither platform's noisy hosted timings become hard CI thresholds.
 
-The next focused step is a bounded qualification of the final public runtime, followed by a small measured fix only if the evidence identifies a blocker. It must publish the following evidence before integration:
+Step 4.40 executes the bounded plan below. The [final report](../../benchmarks/results/milestone-4-final-qualification/README.md) qualifies exact candidate `ba8d97d` with 522 Linux attempts, 522 original local Mac attempts, 48 native ARM correctness attempts and a separately planned 108-attempt Mac confirmation. No transport fix is bundled into the qualification. Its 753 local CTest entries, normal Linux/native CI and the [on-demand qualification workflow](https://github.com/smangano/angaria/actions/runs/46174049530) pass. Later report-only commits retain the measured source inputs and receive normal CI again. The following plan remains the reproducibility and review checklist:
 
 1. **Freeze the candidate and comparison inputs.** Record exact source/binary hashes, framework version, compiler/flags, dependency pin, architecture, CPU, wait policy, capacities and case plan. Build both revisions before timing. Identify the baseline in the PR before collection; do not substitute an older host's rates for a new same-host control.
 2. **Run the full public Linux workload matrix against nanomsg.** Preserve both acknowledgment modes, 64/256/1,024-byte payloads, offered load, prior history, credit variation, delayed/paused consumers and longer finite streams. The existing public plan has 207 attempts per host; changed plans must be labeled rather than silently presented as that full matrix. Pair baseline/candidate controls for the same core and selected non-core workloads when claiming a code improvement.
@@ -78,7 +78,7 @@ Known limits become a ranked backlog rather than an unlimited extension of miles
 
 | Candidate | Placement and qualification |
 | --- | --- |
-| Larger-message throughput | Recheck the final candidate, then profile copying, validation/encoding or other observed work before assigning a cause. Make a focused fix if the final evidence identifies a material blocker. |
+| Larger-message cost | Final Linux ordinary 1-KiB throughput exceeds nanomsg, while delivery p50/p99 remain higher. Mac 1-KiB throughput is lower but p99 is lower. Profile measured copying, validation/encoding or other work before assigning a cause or proposing a fix. |
 | Multi-input scanning and selection | Milestone 5 measures 1/2/4/8 inputs, readiness/load skew and shared versus distinct producer logs, while retaining the one-input fast path. |
 | Slow-consumer and idle-polling CPU | Primarily milestone 7's waiting policies; retain the current Spin tradeoff and investigate smaller changes when supported by measurements. |
 | Credit-dependent queuing latency | Document throughput/latency sensitivity as a configuration tradeoff. Greater credit is not an unconditional improvement. |
@@ -86,15 +86,15 @@ Known limits become a ranked backlog rather than an unlimited extension of miles
 
 ## Integration gate
 
-The separate qualification and integration PRs update these unchecked items with exact source IDs, results and links. This planning PR does not check them on the basis of older evidence.
+Step 4.40 supplies the checked evidence below, with the exact measured source and limits in the [report](../../benchmarks/results/milestone-4-final-qualification/README.md). These checks establish qualification evidence for review; they do not substitute for approval and final CI on the separate milestone integration PR.
 
-- [ ] Final candidate completes the public Linux matrix, matched same-host controls and additional ordinary-send workload, with every attempted run accounted for.
-- [ ] The report independently reconstructs raw measurements and distinguishes workload changes, code changes, host variation and acknowledged completion.
-- [ ] Significant repeatable regressions/internal stalls are resolved or have an explicit reviewed tradeoff; accepted Mac and storage/wait limits are documented.
-- [ ] Any runtime fix passes its focused performance check and the applicable recovery, replay, ownership and independence tests.
-- [ ] Raw evidence is verified in external storage; Git retains the report, plots, provenance, catalog/checksums and restore instructions.
-- [ ] The final supported/deferred policy table, current format/API documentation and roadmap agree, including milestone-5 allowed loss and milestone-8 retention/reclamation.
-- [ ] The primer's eighteen runnable public-API lessons, source examples and commands are reviewed against the integration candidate; planned chapters remain clearly labeled.
+- [x] Final candidate completes the public Linux matrix, matched same-host controls and additional ordinary-send workload, with every attempted run accounted for.
+- [x] The report independently reconstructs raw measurements and distinguishes workload changes, code changes, host variation and acknowledged completion.
+- [x] The report records the proposed acceptance tradeoffs for review: Linux larger-payload latency, credit-dependent queueing, Spin CPU, bounded storage and Mac tails. The initial Mac 256-byte tail increase does not reproduce in an unchanged-source confirmation; neither cohort is discarded. No unresolved repeatable implementation stall is identified by this bounded qualification.
+- [x] No runtime fix is included in step 4.40, so additional fix-specific qualification is not applicable. Existing recovery, replay, ownership and independence tests pass as part of the functional suite.
+- [x] Raw evidence is verified in external storage; Git retains the report, plots, provenance, catalog/checksums and restore instructions.
+- [x] The final supported/deferred policy table, current format/API documentation and roadmap agree, including milestone-5 allowed loss and milestone-8 retention/reclamation.
+- [x] The primer's eighteen runnable public-API lessons, source examples and commands are reviewed against the integration candidate; planned chapters remain clearly labeled.
 - [ ] The separate `milestone-4` → `main` PR passes CI on its own final commit, with macOS x86_64 run only when requested.
 - [ ] Integration receives its next unused `0.4.<build>` version when that PR is created; after merge, `milestone-5` starts from `main`, and its first reviewed step uses `0.5.1`.
 
