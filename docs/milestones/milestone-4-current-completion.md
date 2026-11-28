@@ -2,7 +2,7 @@
 
 Step **4.39**, framework **0.4.41**, established this current-runtime review and its milestone-4 exit work. That planning step changed no messaging code, stored format or measured result. Step **4.40**, framework **0.4.42**, now supplies the [completed qualification](../../benchmarks/results/milestone-4-final-qualification/README.md) below. The implemented runtime is the producer-owned protocol admitted in **0.4.39** and optimized in **0.4.40**, through merged [PR #71](https://github.com/smangano/angaria/pull/71).
 
-**Status: final performance qualification is complete and available for review; milestone integration remains pending.** Measured candidate `ba8d97d48af8333139a94b8874efa99447913b6f` completes all 1,200 retained attempts. The report documents Linux gains, mixed latency/credit/CPU results and Mac outliers, including a separate unchanged-source confirmation. A separate PR must still integrate `milestone-4` into `main` with its own version and final-head CI.
+**Status: final performance qualification is complete; framework 0.4.43 is the milestone integration release.** Measured candidate `ba8d97d48af8333139a94b8874efa99447913b6f` completes all 1,200 retained attempts. The report documents Linux gains, mixed latency/credit/CPU results and Mac outliers, including a separate unchanged-source confirmation. The `milestone-4` → `main` PR carries version `0.4.43` and records CI on its exact final head. Milestone 5 starts only after that PR is merged.
 
 This review governs current milestone-4 exit decisions. The [0.4.13 completion audit](milestone-4-completion.md) preserves the superseded Session-gated engine's history. Its format compatibility, allowed-loss implementation and Session-wide mutation costs do not describe the current runtime. The [public runtime contract](../public-runtime-admission.md) remains the authority for implemented application behavior.
 
@@ -95,7 +95,10 @@ Step 4.40 supplies the checked evidence below, with the exact measured source an
 - [x] Raw evidence is verified in external storage; Git retains the report, plots, provenance, catalog/checksums and restore instructions.
 - [x] The final supported/deferred policy table, current format/API documentation and roadmap agree, including milestone-5 allowed loss and milestone-8 retention/reclamation.
 - [x] The primer's eighteen runnable public-API lessons, source examples and commands are reviewed against the integration candidate; planned chapters remain clearly labeled.
-- [ ] The separate `milestone-4` → `main` PR passes CI on its own final commit, with macOS x86_64 run only when requested.
-- [ ] Integration receives its next unused `0.4.<build>` version when that PR is created; after merge, `milestone-5` starts from `main`, and its first reviewed step uses `0.5.1`.
+- [x] The integration release receives the next unused version, **0.4.43**, after merged step 4.40 / PR #73. Its changes beyond the qualified staging tree are version and completion documentation only.
+
+**Integration merge condition:** the separate `milestone-4` → `main` PR must pass Linux x86_64, Linux ARM64 and macOS ARM64 CI on its exact final head. macOS x86_64 runs only when requested. The PR description records the actual source ID and CI runs; this source document does not predeclare a future run successful. Local qualification includes the complete Release suite, all eighteen primer lessons, both public IPC smoke workloads and the focused performance guards. No new transport speedup is claimed, and step 4.40 retains its original measured source/version and verified NAS archive.
+
+After merge, create `milestone-5` from `main`; its first reviewed step uses **0.5.1**. Creating that branch and implementing Source selection are subsequent work.
 
 The [milestone-5 plan](milestone-5.md) is the next feature sequence after those exit checks and integration. Its first step reviews multi-input scheduling/progress contracts; this completion review does not implement them.

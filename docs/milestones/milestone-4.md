@@ -6,9 +6,9 @@ Steps 4.1 and 4.2 used framework versions **`0.4.1`** and **`0.4.2`**; step 4.3 
 
 The focused [helper consolidation](../helper-audit.md) after step 4.3 uses **`0.4.4`**, on `milestone-4-3-cleanup`, with a PR into `milestone-4`. It leaves the review-step numbering below unchanged. Steps **4.4** and **4.5** use framework versions **`0.4.5`** and **`0.4.6`** respectively.
 
-## Current status and remaining closeout
+## Current status and integration
 
-The producer-owned runtime is implemented through step **4.38**, framework **0.4.40**, including public admission and fork-aware ownership. Step **4.39**, framework **0.4.41**, supplies the [current completion review](milestone-4-current-completion.md) and [milestone-5 review plan](milestone-5.md). It changes documentation and framework version only. Step **4.40**, framework **0.4.42**, completes [final current-candidate qualification](../../benchmarks/results/milestone-4-final-qualification/README.md). The separate integration PR remains pending.
+The producer-owned runtime is implemented through step **4.38**, framework **0.4.40**, including public admission and fork-aware ownership. Step **4.39**, framework **0.4.41**, supplies the [current completion review](milestone-4-current-completion.md) and [milestone-5 review plan](milestone-5.md). It changes documentation and framework version only. Step **4.40**, framework **0.4.42**, completes [final current-candidate qualification](../../benchmarks/results/milestone-4-final-qualification/README.md). Framework **0.4.43** is the milestone integration release; its separate PR targets `main` and records final-head CI.
 
 The original format-2 transport, allowed-loss implementation and compatibility discussion below are historical development records. Public admission in step 4.37 removed that engine; [current admission](../public-runtime-admission.md) admits format 3.0 only. Configured loss is explicitly scheduled for milestone 5.6. Use the current completion review's [integration gate](milestone-4-current-completion.md#integration-gate) instead of the historical 0.4.13 audit to decide readiness for `main`.
 
@@ -278,3 +278,9 @@ The [methodology](../milestone-4-final-qualification.md) and [final report](../.
 Ordinary-send profiles skip status lookup after known acceptance and preserve same-ID uncertainty resolution; the historical workload stays unchanged. The harness change is not a transport optimization. Linux paired throughput improves at all payloads in both modes, while larger-payload latency, credit-dependent queueing and Spin CPU limits remain explicit. Mac throughput is mixed; the initial 256-byte tail increase does not reproduce in the separate confirmation, and both cohorts plus far-tail outliers remain visible.
 
 All raw captures and full logs are verified in archive `2026-11-28-ba8d97d48af8`; Git retains compact reports, plots, provenance and the [restore catalog](../../benchmarks/results/milestone-4-final-qualification/archive-catalog.json). The 753-entry local suite, normal native CI and on-demand qualification pass. The primer retains eighteen runnable public-API lessons, with benchmark interpretation updated. Milestone integration, its next version and its own final-head CI remain separate work.
+
+## Integration release — 0.4.43
+
+After merged [PR #73](https://github.com/smangano/angaria/pull/73), staging contains the qualified producer-owned public runtime. The `milestone-4` → `main` integration PR assigns **0.4.43** and updates the roadmap, completion review and primer context. It changes no runtime, format, public API, workload or collector implementation beyond the reviewed staging tree. Historical measurements remain pinned to their measured commits.
+
+The integration candidate reruns the complete local strict Release suite, including the eighteen primer lessons, both actual public IPC workloads and focused performance checks. Linux x86_64, Linux ARM64 and macOS ARM64 CI must pass on its exact final head; those links are recorded in the PR. macOS x86_64 stays request-only. The existing report retains replay/acknowledgment guarantees, finite-log and Spin limits, larger-payload latency tradeoffs and adverse Mac observations, with raw data verified on the NAS. Milestone 5 begins from integrated `main` after this PR is merged.
