@@ -206,3 +206,7 @@ The message/header model and replay direction are agreed. Current public admissi
 3. **Message replay by default, optional input tracing when needed.** This direction is agreed. The proposed recorder/replay signatures still need review. Whole-application determinism and a global cross-process execution trace are not implied.
 
 Explicit publication identities, explicit acknowledgment, exact schema versions, and separation of replay from original receipt mutation remain fundamental to the proposed design. Before 1.0, APIs/storage may change incompatibly. Review actual implemented behavior and version the change when promoting declarations; do not preserve a superseded engine merely for compatibility.
+
+## Milestone-5 selection review
+
+Framework **0.5.1** supplies the [multi-input Source contract](source-selection-contract.md). Existing public receive/result/token/header types can express its planned selection and gap behavior. It changes no implemented signature or runtime support in this PR: one-input Strict/recover-from-log remains current. Policy scheduling, shared Source progress and loss become usable only after their respective milestone-5 implementation and qualification steps.

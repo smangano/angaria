@@ -18,6 +18,8 @@ Framework **0.4.42** completes the [final qualification study](docs/milestone-4-
 
 Framework **0.4.43** is the milestone-4 integration release. The [completion review](docs/milestones/milestone-4-current-completion.md) records implemented behavior, qualification and remaining limits. This release updates version and completion documentation; the [seven-step milestone-5 plan](docs/milestones/milestone-5.md) is the next feature sequence.
 
+Framework **0.5.1** begins milestone 5 with the [multi-input Source contract](docs/source-selection-contract.md). It defines priority/fair/random selection, consumer-owned progress and future loss behavior for review. This is design work: the runnable profile below, native format 3.0 and the eighteen existing lessons are unchanged.
+
 All registration and activation must finish before the first writer, Source or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions: the current native format is **3.0**, synchronization revision **2**, and earlier native formats are rejected. The superseded Session-gated message engine and v0 prototype have been removed; their pinned source and measurements remain available in Git history.
 
 The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Multiple-input scheduling, Publishing Queue Set execution, allowed-loss delivery, notification waiting, log reclamation and other policies follow later roadmap steps. Metadata declarations for future topology do not imply those operations are implemented.

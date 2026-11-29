@@ -178,7 +178,7 @@ The step-4.11 baseline exposed substantial preparation cost. Step **4.12**, vers
 
 ## 5 Source Queue Sets
 
-The [milestone-5 review plan](docs/milestones/milestone-5.md) divides this work into seven small PRs after milestone 4 reaches `main`:
+Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74). Staging `milestone-5` starts at that integration; step **5.1**, framework **0.5.1**, supplies the [Source selection/progress contract](docs/source-selection-contract.md). It is design-only; native format 3.0 and the one-input executable profile remain current. The [milestone-5 plan](docs/milestones/milestone-5.md) divides implementation into seven review steps:
 
 1. Review multi-input ownership, scheduling, Source-wide pin and recovery contracts, including the precise budget and random-state rules.
 2. Implement strict priority with round robin among equal priorities, bounded per-input state and the specialized one-input path.

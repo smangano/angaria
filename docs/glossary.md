@@ -123,3 +123,17 @@ The [native storage contract](native-storage.md) defines file/mapping ownership,
 Historical Session-gated documents also use **terminal receipt**, **Delivery gap** and **DeferredClose** for their former allowed-loss and cleanup engine. That engine has been retired; allowed loss and its gap behavior are not admitted by the current public profile.
 
 The [concurrency and recovery contract](concurrency.md) specifies these protocols. The [mapped format](mapped-format.md) specifies their byte representations.
+
+## Planned multi-input Source terms
+
+The [step-5.1 contract](source-selection-contract.md) defines these terms for later milestone-5 implementation. They do not change the current one-input profile.
+
+| Term | Planned meaning |
+| --- | --- |
+| **Source coordinator** | One consumer owner/mutex, Source-wide acknowledged pin and scheduler, with independent per-input progress; it does not combine independently issuing consumer pins. |
+| **Readiness cut / unknown readiness** | Finite acquired tail per distinct producer used for one decision. A bounded scan that has not reached it is unknown, not proof that a Queue is empty. |
+| **Priority-group cursor** | Last selected member within one numeric priority level. Separate cursors preserve round-robin ties across higher-priority preemption. |
+| **Fair round / lazy budget epoch** | Per-input message allowance equals priority; higher eligible priorities run first. Source round and tagged input allowances permit replenishment without rewriting every input. |
+| **Protected pending head / resume anchor** | A previously issued or explicitly anchored immutable Queue message that loss may not skip, separate from the Source's one active processing pin. |
+| **Resolved-through / certified acknowledged-through** | Distinct delivery-resolution and processed-prefix positions. A gap advances resolution and never certifies that skipped messages were processed. |
+| **Pending gap notification** | A committed gap reference that can repeat after interruption until subsequent successful receive-result settlement; it is not a processing token. |

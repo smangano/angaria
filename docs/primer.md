@@ -1090,3 +1090,13 @@ The [final qualification study](milestone-4-final-qualification.md) measures ord
 The [completed report](../benchmarks/results/milestone-4-final-qualification/README.md) shows both throughput and latency. Sending faster can fill a Queue sooner, so higher throughput can come with longer delivery times. It also shows how increasing credit trades more pending messages for latency, and why a slow consumer can make Spin waiting use substantial CPU. These are measured configuration choices, not promises that every application or payload beats nanomsg. The examples and public message/replay guarantees are unchanged.
 
 Framework **0.4.43** brings these eighteen lessons together as the milestone-4 integration release. They teach the available one-input Source runtime, both acknowledgment modes, owning copies and accepted-message replay. The next [milestone-5 chapters](milestones/milestone-5.md) will add several input Queues and selection policies after their public APIs are implemented. Continue using the explicit configuration and error handling shown above.
+
+## Planned: choosing among several input Queues
+
+Step 5.1, framework **0.5.1**, reviews how one Source will choose among several producers. These are planned behaviors; the eighteen programs above still use the supported one-input runtime.
+
+Suppose Queue A has priority 2 and Queue B priority 1, and both always have messages. Strict selection keeps choosing A, so B can wait indefinitely. Fair selection gives A two messages and then B one before a new round: `A, A, B`. Weighted random gives A a 2/3 chance and B a 1/3 chance at each selection; it does not promise a particular short sequence.
+
+An acknowledged Source still has only one outstanding Delivery across all its inputs. Calling receive again repeats that Delivery until you acknowledge or release it. Releasing permits a fresh selection and does not promise that the same Queue wins next. An owning Message copy preserves its header and bytes independently of that choice.
+
+Later, explicit allowed loss can report a `DeliveryGap`, a Queue's inclusive sequence range that was skipped. Skipping is different from processing, and the accepted messages remain in the replay log. Choosing `acknowledgment = "none"` alone never enables loss. The [selection contract](source-selection-contract.md) records the detailed scheduling, restart and loss rules; runnable multi-input examples arrive with the implementation steps.
