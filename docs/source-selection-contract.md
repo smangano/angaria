@@ -233,7 +233,7 @@ Design-only 5.1 made no speedup claim. Step 5.2 qualifies current Strict/RoundRo
 | Independence | Established disjoint Sources continue while this Source is paused/full/recovering or administration is held; no global fallback gate. Shared producer owners remain explicitly coupled. |
 | Local cost | Allocation/native-call/Session-gate/PID guards, no per-message topology/history rebuild or mapping growth; count input checks, total routing records, group/row writes and reset work. Preserve direct one-input dispatch within the new engine. |
 
-The first multi-input implementation supplies basic mutation/crash checks; step 5.3 expands them rather than postponing correctness. Before enabling a policy, pin its codecs, malformed-byte cases, reset/seed behavior and teaching tests.
+The first multi-input implementation supplies basic mutation/crash checks; [step 5.3](milestones/milestone-5.md#step-53-recovery-qualification), framework **0.5.3**, expands actual process-interruption, restart and independence evidence for that same profile. Before enabling a policy, pin its codecs, malformed-byte cases, reset/seed behavior and teaching tests.
 
 Freeze integrated milestone-4 `9dd8aadf6100fe395fd13bcaaa34b0c50949e348` / **0.4.43** as the same-host one-input regression baseline for upcoming implementation measurements. Existing [0.4.42 final results](../benchmarks/results/milestone-4-final-qualification/README.md) retain their original source/hosts and are not a substitute for matched controls on a new host.
 

@@ -1,6 +1,6 @@
 # Public recorded runtime
 
-Framework **0.5.2**, milestone step **5.2**, extends the public runtime originally admitted in 0.4.39 through the [independent messaging plan](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review). Applications now use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, and `Delivery` over producer-owned recording. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
+Framework **0.5.3**, milestone step **5.3**, qualifies multi-input recovery and independence in the public runtime originally admitted in 0.4.39 through the [independent messaging plan](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review). Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, and `Delivery` over producer-owned recording. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate. Step 5.3 changes no runtime API or storage format; see its [qualification scope](milestones/milestone-5.md#step-53-recovery-qualification).
 
 ## Setup and admission
 
