@@ -20,6 +20,12 @@ PR #76's hot-path optimization encodes the canonical operation image once, direc
 
 The Source progress 2.0 layout and nominal mapped-byte copies remain unchanged. The saved work is repeated field encoding, temporary row arrays, state getters and generic one-input scheduling. The [matched qualification](../benchmarks/results/milestone-5-source-hot-path/REPORT.md) measures actual latency and throughput against both the earlier PR head and milestone 4. Public API behavior is unchanged; primer lesson 19 remains the runnable selection example.
 
+## Bounded progress operations
+
+Normal issuance, acknowledgment and release now ask the progress owner to construct their updates from its already validated Source/Input caches. Each method checks the bounded request: owner/actor/token, selected input, next sequence and capacity, protected reference, scheduling cursor and generation/issuance limits. It derives unchanged fields from owned state instead of accepting and revalidating a complete caller-supplied image. Generic cold/fixture image commits retain full validation and use the same private publication/install core.
+
+ACK and release still decode and validate the live mapped receipt before writing. This change does not cache or synthesize receipts. A prepared image accompanies an uncertain result so settlement retains its exact token and timestamp; a known precommit rejection cannot retain a new delivery pin. Ownership, selected/applied ordering, all partial-write checkpoints, terminal-generation reservation, current formats and nominal mapped-byte copies remain unchanged. Read the [reader/progress qualification](../benchmarks/results/milestone-5-reader-progress/README.md) for its measured controls.
+
 ## Source progress file 2.0
 
 This replaces progress 1.0, within native Session **4.0**, connection **4.0**, and unchanged producer-log header **3.0** / Publication encoding **1**. Earlier bindings reject before repair or mutation. Synchronization remains revision **2**, with qualified eight-byte native atomic words. Integers are little endian; explicit presence flags distinguish absent UTC events from epoch zero and negative nanosecond values.

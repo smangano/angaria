@@ -908,15 +908,34 @@ namespace angaria::detail::recorded
       return value(std::move(result));
     }
 
-    void commit(const ProgressImage& image)
+    void finish_commit(const OperationResult& result)
     {
-      const auto result = _progress.commit(image);
       if (const auto* error = std::get_if<Error>(&result))
       {
         _needsSettle = error->_code == ErrorCode::OutcomeUnknown;
         throw CodecFailure{*error};
       }
       _needsSettle = true; // Installation is not dependent-hint publication.
+    }
+
+    void commit(const ProgressImage& image)
+    {
+      finish_commit(_progress.commit(image));
+    }
+
+    const ProgressImage& finish_update(const ProgressUpdate& update)
+    {
+      if (const auto* error = std::get_if<Error>(&update._outcome);
+          error && error->_code == ErrorCode::IoError && !update._image)
+      {
+        // A bounded update rejected corrupt authoritative state before image
+        // preparation. A publication-boundary failure still has its image and
+        // keeps the preexisting borrow usable, or requires settlement.
+        _failed = true;
+      }
+      finish_commit(update._outcome);
+      require(bool(update._image), ErrorCode::InvalidState, "Successful Source update has no after-image");
+      return *update._image;
     }
 
     void repair_input(std::size_t index, const ProgressInputState& progress)
@@ -1037,24 +1056,11 @@ namespace angaria::detail::recorded
       source._dequeuedAt.reset();
     }
 
-    void require_pin(const ProgressState& source, DeliveryToken supplied) const
+    void release_pin(DeliveryToken supplied)
     {
-      require(source._pinSequence != 0 && supplied == token(source), ErrorCode::StaleDelivery,
-              "Delivery token does not identify the Source's current issuance");
-    }
-
-    void release_pin(DeliveryToken supplied, const ProgressSnapshot& snapshot)
-    {
-      require_pin(snapshot._source, supplied);
-      auto image = next_image(snapshot);
-      const auto index = static_cast<std::size_t>(image._source._pinInput);
-      image._inputIndex = index;
-      image._input = value(_progress.input(index));
-      image._receiptSequence = image._source._pinSequence;
-      image._receipt = checked_receipt(index, image._receiptSequence);
-      image._receipt._state = ProgressReceiptState::Pending;
-      clear_pin(image._source);
-      commit(image);
+      const auto update = _progress.release(supplied);
+      const auto& image = finish_update(update);
+      const auto index = static_cast<std::size_t>(image._inputIndex);
       repair_input(index, image._input);
       _needsSettle = false;
       _inputs[index]._cursor = _pinStart;
@@ -1443,14 +1449,10 @@ namespace angaria::detail::recorded
       }
       auto& input = state._inputs[*chosen];
       auto& connection = *input._connection;
-      auto progress = state._acknowledged ? value(state._progress.input(*chosen)) : ProgressInputState{};
-      const auto sequence = state._acknowledged ? progress._acknowledged + 1 : input._nextSequence;
+      const auto sequence = input._nextSequence;
       const auto& record = *input._candidate;
       const auto when = dequeuedAt ? *dequeuedAt : UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
       auto message = bound_message(connection, record, state._actor, sequence, when, input._hint);
-      require(progress._protectedSequence == 0 ||
-                  (progress._protectedSequence == sequence && progress._protectedReference == record._reference._offset),
-              ErrorCode::IoError, "Protected input head differs from its immutable accepted record");
       validating = false;
       prepared = true;
       if (!state._acknowledged)
@@ -1481,36 +1483,16 @@ namespace angaria::detail::recorded
         }
         return RecordedReceive{std::move(message)};
       }
-      require(snapshot._generation < std::numeric_limits<std::uint64_t>::max() - 1 &&
-                  snapshot._source._issuance != std::numeric_limits<std::uint64_t>::max(),
-              ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal progress generation");
-      ProgressImage image;
-      image._generation = snapshot._generation + 1;
-      image._source = snapshot._source;
-      image._source._issuance += 1;
-      image._source._pinInput = *chosen;
-      image._source._pinSequence = sequence;
-      image._source._pinIssuance = image._source._issuance;
-      image._source._dequeuedAt = when;
-      image._inputIndex = *chosen;
-      image._input = progress;
-      image._input._credit = std::max(progress._credit, sequence);
-      image._input._protectedSequence = sequence;
-      image._input._protectedReference = record._reference._offset;
-      if (state._selection == SelectionPolicy::RoundRobin)
-      {
-        image._source._roundRobinCursor = *chosen;
-      }
-      else
-      {
-        image._groupIndex = input._group;
-        image._group._lastSelectedInput = *chosen;
-      }
-      image._receiptSequence = sequence;
-      image._receipt = {ProgressReceiptState::Issued, state._actor._incarnation, image._source._issuance, when, {}};
       state._pinStart = input._candidateStart;
-      state._pinned = Delivery{std::move(message), state.token(image._source)};
-      state.commit(image);
+      const auto update = state._progress.issue(state._actor, *chosen, sequence, record._reference._offset, when);
+      const auto* updateError = std::get_if<Error>(&update._outcome);
+      if (update._image && (!updateError || updateError->_code == ErrorCode::OutcomeUnknown))
+      {
+        // Retain the exact prepared pin before propagating an uncertain result.
+        // A known precommit rejection cannot expose or retain a new delivery.
+        state._pinned = Delivery{std::move(message), state.token(update._image->_source)};
+      }
+      const auto& image = state.finish_update(update);
       input._candidate.reset();
       if (state._observer)
       {
@@ -1555,25 +1537,10 @@ namespace angaria::detail::recorded
     return state.run<std::monostate>([&]
     {
       require(state._acknowledged, ErrorCode::UnsupportedPolicy, "Source has no processing acknowledgment obligation");
-      const auto snapshot = value(state._progress.snapshot());
-      const auto& source = snapshot._source;
-      state.require_pin(source, supplied);
-      auto image = State::next_image(snapshot);
-      const auto index = static_cast<std::size_t>(source._pinInput);
-      image._inputIndex = index;
-      image._input = value(state._progress.input(index));
-      image._receiptSequence = source._pinSequence;
-      image._receipt = state.checked_receipt(index, image._receiptSequence);
-      image._receipt._state = ProgressReceiptState::Acknowledged;
       const auto when = acknowledgedAt ? *acknowledgedAt : UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
-      image._receipt._acknowledgedAt = when;
-      image._input._acknowledged = source._pinSequence;
-      image._input._resolved = source._pinSequence;
-      image._input._protectedSequence = 0;
-      image._input._protectedReference = 0;
-      image._input._lastAcknowledgedAt = when;
-      State::clear_pin(image._source);
-      state.commit(image);
+      const auto update = state._progress.acknowledge(supplied, when);
+      const auto& image = state.finish_update(update);
+      const auto index = static_cast<std::size_t>(image._inputIndex);
       if (state._observer)
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::AcknowledgmentBeforeHint));
@@ -1598,7 +1565,7 @@ namespace angaria::detail::recorded
     return _state->run<std::monostate>([&]
     {
       require(_state->_acknowledged, ErrorCode::UnsupportedPolicy, "Source has no processing token to release");
-      _state->release_pin(supplied, value(_state->_progress.snapshot()));
+      _state->release_pin(supplied);
       return std::monostate{};
     });
   }
@@ -1614,7 +1581,7 @@ namespace angaria::detail::recorded
       const auto snapshot = value(_state->_progress.snapshot());
       if (_state->_acknowledged && snapshot._source._pinSequence)
       {
-        _state->release_pin(_state->token(snapshot._source), snapshot);
+        _state->release_pin(_state->token(snapshot._source));
       }
       return std::monostate{};
     });

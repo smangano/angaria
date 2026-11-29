@@ -154,6 +154,15 @@ namespace angaria::detail::recorded
     ProgressState _source;
   };
 
+  // Bounded operations construct one after-image inside the progress owner.
+  // A prepared image accompanies OutcomeUnknown so its exact token/time can
+  // be retained for settlement. Only a successful outcome permits hint repair.
+  struct ProgressUpdate
+  {
+    std::optional<ProgressImage> _image;
+    OperationResult _outcome;
+  };
+
   enum class ProgressCheckpoint
   {
     PartialImage,
@@ -203,6 +212,10 @@ namespace angaria::detail::recorded
     Result<std::size_t> group_count() const;
     // Receipt presence never independently establishes message acceptance.
     Result<ProgressReceipt> receipt(std::size_t input, std::uint64_t sequence) const;
+    ProgressUpdate issue(TaskClaim actor, std::size_t input, std::uint64_t sequence,
+        std::uint64_t protectedReference, UtcTimestamp dequeuedAt);
+    ProgressUpdate acknowledge(DeliveryToken token, UtcTimestamp acknowledgedAt);
+    ProgressUpdate release(DeliveryToken token);
     OperationResult commit(const ProgressImage& image);
     // Settles only the selected absolute image. Hints are reconciled by the
     // coordinator, including when selected==applied after interrupted hints.

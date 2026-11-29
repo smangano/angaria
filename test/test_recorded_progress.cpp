@@ -413,6 +413,171 @@ TEST_F(RecordedProgressTest, CanonicalImageRowsInstallAcrossReleaseAcknowledgmen
                         after.begin() + static_cast<std::ptrdiff_t>(selected)));
 }
 
+TEST_F(RecordedProgressTest, BoundedUpdatesMatchFullyValidatedImagesForBothPolicies)
+{
+  add_input(3);
+  enum class Operation
+  {
+    Issue,
+    Acknowledge,
+    Release
+  };
+  for (const auto selection : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin})
+  {
+    SCOPED_TRACE(static_cast<unsigned>(selection));
+    _options._selection = selection;
+    const auto exercise = [&](bool bounded)
+    {
+      recreate();
+      auto store = require_value(recorded::ProgressStore::open(_options));
+      attach(store);
+      std::vector<std::vector<std::byte>> observations;
+      const auto apply = [&](const recorded::ProgressImage& expected, Operation operation)
+      {
+        if (bounded)
+        {
+          const TaskClaim actor{_options._session, _options._consumer, expected._source._actorIncarnation};
+          const DeliveryToken token{actor, _options._source, _options._bindings[expected._inputIndex]._queue,
+              expected._receiptSequence, expected._receipt._issuance};
+          const auto update = [&]
+          {
+            if (operation == Operation::Issue)
+            {
+              return store.issue(actor, expected._inputIndex, expected._receiptSequence,
+                  expected._input._protectedReference, *expected._source._dequeuedAt);
+            }
+            return operation == Operation::Acknowledge ? store.acknowledge(token, *expected._receipt._acknowledgedAt)
+                                                        : store.release(token);
+          }();
+          require_value(update._outcome);
+          EXPECT_TRUE(update._image);
+          if (update._image)
+          {
+            EXPECT_EQ(update._image->_generation, expected._generation);
+            EXPECT_EQ(update._image->_source, expected._source);
+            EXPECT_EQ(update._image->_inputIndex, expected._inputIndex);
+            EXPECT_EQ(update._image->_input, expected._input);
+            EXPECT_EQ(update._image->_groupIndex, expected._groupIndex);
+            EXPECT_EQ(update._image->_group, expected._group);
+            EXPECT_EQ(update._image->_receiptSequence, expected._receiptSequence);
+            EXPECT_EQ(update._image->_receipt, expected._receipt);
+          }
+        }
+        else
+        {
+          require_value(store.commit(expected));
+        }
+        auto bytes = stored_bytes();
+        const auto layout = require_value(recorded::progress_layout(_options));
+        // Recreated files have a new inode in the header. Every working row,
+        // canonical operation image and receipt after the header must match.
+        bytes.erase(bytes.begin(), bytes.begin() + static_cast<std::ptrdiff_t>(layout._sourceOffset));
+        observations.push_back(std::move(bytes));
+      };
+      apply(issue_image(store, 1, UtcTimestamp{std::chrono::nanoseconds{-7}}), Operation::Issue);
+      apply(resolve_image(store, false), Operation::Release);
+      apply(issue_image(store, 0), Operation::Issue);
+      apply(resolve_image(store, true), Operation::Acknowledge);
+      apply(issue_image(store, 1, UtcTimestamp{std::chrono::nanoseconds{13}}), Operation::Issue);
+      apply(resolve_image(store, true), Operation::Acknowledge);
+      return observations;
+    };
+    const auto generic = exercise(false);
+    EXPECT_EQ(exercise(true), generic);
+  }
+}
+
+TEST_F(RecordedProgressTest, BoundedArgumentsAndStaleTokensCannotPrepareOrMutateProgress)
+{
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  const TaskClaim actor{_options._session, _options._consumer, 7};
+  const auto rejected = [&](const recorded::ProgressUpdate& update, ErrorCode code, const std::vector<std::byte>& before)
+  {
+    expect_error(update._outcome, code);
+    EXPECT_FALSE(update._image);
+    EXPECT_EQ(stored_bytes(), before);
+  };
+  auto before = stored_bytes();
+  auto wrong = actor;
+  ++wrong._incarnation;
+  rejected(store.issue(wrong, 0, 1, 4096, UtcTimestamp{}), ErrorCode::WrongOwner, before);
+  wrong = actor;
+  ++wrong._session._low;
+  rejected(store.issue(wrong, 0, 1, 4096, UtcTimestamp{}), ErrorCode::WrongOwner, before);
+  wrong = actor;
+  wrong._task = TaskId{99};
+  rejected(store.issue(wrong, 0, 1, 4096, UtcTimestamp{}), ErrorCode::WrongOwner, before);
+  rejected(store.issue(actor, 1, 1, 4096, UtcTimestamp{}), ErrorCode::InvalidArgument, before);
+  rejected(store.issue(actor, 0, 0, 4096, UtcTimestamp{}), ErrorCode::InvalidArgument, before);
+  rejected(store.issue(actor, 0, 2, 4096, UtcTimestamp{}), ErrorCode::InvalidArgument, before);
+  rejected(store.issue(actor, 0, 1, 0, UtcTimestamp{}), ErrorCode::InvalidArgument, before);
+
+  const auto issued = store.issue(actor, 0, 1, 4096, UtcTimestamp{});
+  require_value(issued._outcome);
+  ASSERT_TRUE(issued._image);
+  const DeliveryToken token{actor, _options._source, _options._bindings[0]._queue, 1, issued._image->_source._pinIssuance};
+  before = stored_bytes();
+  rejected(store.issue(actor, 0, 1, 4096, UtcTimestamp{}), ErrorCode::InvalidState, before);
+  for (std::size_t field = 0; field != 7; ++field)
+  {
+    auto stale = token;
+    switch (field)
+    {
+      case 0: ++stale._consumer._session._low; break;
+      case 1: stale._consumer._task = TaskId{99}; break;
+      case 2: ++stale._consumer._incarnation; break;
+      case 3: stale._sourceSet = SourceQueueSetId{99}; break;
+      case 4: stale._queue = QueueId{99}; break;
+      case 5: ++stale._sequence; break;
+      case 6: ++stale._issuance; break;
+    }
+    rejected(store.acknowledge(stale, UtcTimestamp{}), ErrorCode::StaleDelivery, before);
+    rejected(store.release(stale), ErrorCode::StaleDelivery, before);
+  }
+  require_value(store.release(token)._outcome);
+  before = stored_bytes();
+  rejected(store.issue(actor, 0, 1, 8192, UtcTimestamp{}), ErrorCode::IoError, before);
+  const auto reissued = store.issue(actor, 0, 1, 4096, UtcTimestamp{});
+  require_value(reissued._outcome);
+  ASSERT_TRUE(reissued._image);
+  EXPECT_EQ(reissued._image->_source._pinIssuance, 2u);
+}
+
+TEST_F(RecordedProgressTest, BoundedResolutionValidatesTheLiveMappedReceiptBeforeAnyWrite)
+{
+  for (const bool acknowledge : {false, true})
+  {
+    for (const auto corruptedOffset : {0u, 16u, 32u, 63u})
+    {
+      SCOPED_TRACE(acknowledge);
+      SCOPED_TRACE(corruptedOffset);
+      recreate();
+      auto store = require_value(recorded::ProgressStore::open(_options));
+      attach(store);
+      const TaskClaim actor{_options._session, _options._consumer, 7};
+      const auto issued = store.issue(actor, 0, 1, 4096, UtcTimestamp{});
+      require_value(issued._outcome);
+      const DeliveryToken token{actor, _options._source, _options._bindings[0]._queue, 1, 1};
+      const auto valid = stored_bytes();
+      auto corrupt = valid;
+      const auto layout = require_value(recorded::progress_layout(_options));
+      corrupt[static_cast<std::size_t>(layout._receiptOffsets[0]) + corruptedOffset] ^= std::byte{1};
+      write_bytes(corrupt);
+      const auto failed = acknowledge ? store.acknowledge(token, UtcTimestamp{}) : store.release(token);
+      expect_error(failed._outcome, ErrorCode::IoError);
+      EXPECT_FALSE(failed._image);
+      EXPECT_EQ(stored_bytes(), corrupt);
+      write_bytes(valid);
+      const auto resolved = acknowledge ? store.acknowledge(token, UtcTimestamp{}) : store.release(token);
+      require_value(resolved._outcome);
+      ASSERT_TRUE(resolved._image);
+      EXPECT_EQ(resolved._image->_receipt._state, acknowledge ? recorded::ProgressReceiptState::Acknowledged
+                                                             : recorded::ProgressReceiptState::Pending);
+    }
+  }
+}
+
 TEST_F(RecordedProgressTest, EveryNewWorkingRowBoundarySettlesTheSelectedAbsoluteImage)
 {
   add_input(3);

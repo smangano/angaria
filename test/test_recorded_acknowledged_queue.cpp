@@ -374,6 +374,58 @@ TEST_F(RecordedAcknowledgedQueueTest, APrecommitProgressErrorPreservesItsBorrowA
   require_value(receiver.acknowledge(same._token));
 }
 
+TEST_F(RecordedAcknowledgedQueueTest, APrecommitIssueErrorCannotRetainItsPinOrDequeueTime)
+{
+  create();
+  auto sender = require_value(recorded::RecordedProducer::open(_options));
+  send(sender);
+  ArmedProgressError observer{recorded::ProgressCheckpoint::BeforeSelector};
+  auto receiver = require_value(recorded::RecordedAcknowledgedConsumer::open(_options, nullptr, &observer));
+  const auto before = require_value(receiver.progress());
+  observer._armed = true;
+  expect_error(receiver.try_receive(recorded_test_time(-23)), ErrorCode::IoError);
+  const auto unchanged = require_value(receiver.progress());
+  EXPECT_EQ(unchanged._generation, before._generation);
+  EXPECT_EQ(unchanged._source._pinSequence, 0u);
+  EXPECT_EQ(unchanged._source._issuance, 0u);
+  EXPECT_EQ(support::recorded_queue_credit(_options), 0u);
+  // The inactive image is not a delivery. Retry uses the current captured time
+  // and first issuance, rather than exposing the failed attempt's prepared pin.
+  const auto delivered = require_delivery(receiver.try_receive(recorded_test_time(777)));
+  EXPECT_EQ(delivered._message._header._dequeuedAt, recorded_test_time(777));
+  EXPECT_EQ(delivered._token._issuance, 1u);
+  require_value(receiver.acknowledge(delivered._token));
+}
+
+TEST_F(RecordedAcknowledgedQueueTest, DirectResolutionRejectsACorruptLiveReceiptWithoutNormalization)
+{
+  for (const bool acknowledge : {false, true})
+  {
+    // This is deliberate mapped-state corruption while a valid borrow exists.
+    // Neither bounded ACK nor release may replace the corrupt row with cache data.
+    support::ProducerLogDirectory directory;
+    _options = support::recorded_acknowledged_options(directory.path());
+    require_value(recorded::create_recorded_queue(_options));
+    auto sender = require_value(recorded::RecordedProducer::open(_options));
+    send(sender);
+    auto receiver = require_value(recorded::RecordedAcknowledgedConsumer::open(_options));
+    const auto delivery = require_delivery(receiver.try_receive(recorded_test_time(0)));
+    auto file = require_value(mapped::NativeFile::open_existing(
+        support::recorded_progress_path(_options), mapped::FileAccess::ReadWrite));
+    auto mapping = require_value(file.map_read_write(support::recorded_progress_layout(_options)._receiptOffsets.at(0),
+        recorded::progress_receipt_bytes));
+    auto bytes = require_value(mapping.writable_bytes());
+    angaria::detail::write_unsigned_le<std::uint64_t>(bytes, 0,
+        static_cast<std::uint64_t>(recorded::ProgressReceiptState::Pending));
+    expect_error(acknowledge ? receiver.acknowledge(delivery._token) : receiver.release(delivery._token), ErrorCode::IoError);
+    EXPECT_EQ(angaria::detail::read_unsigned_le<std::uint64_t>(bytes, 0),
+        static_cast<std::uint64_t>(recorded::ProgressReceiptState::Pending));
+    angaria::detail::write_unsigned_le<std::uint64_t>(bytes, 0,
+        static_cast<std::uint64_t>(recorded::ProgressReceiptState::Issued));
+    expect_error(receiver.try_receive(), ErrorCode::IoError);
+  }
+}
+
 TEST_F(RecordedAcknowledgedQueueTest, AnUncertainIssueSettlesToItsOriginalTokenAndCapturedTime)
 {
   create();

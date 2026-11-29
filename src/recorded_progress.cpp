@@ -659,6 +659,67 @@ namespace angaria::detail::recorded
           static_cast<std::size_t>(_layout._imagesOffset + (generation & 1) * progress_image_bytes), progress_image_bytes};
     }
 
+    ProgressReceipt checked_receipt(std::size_t input, std::uint64_t sequence) const
+    {
+      const auto receipt = decode_receipt(receipt_bytes(input, sequence));
+      const auto& source = _current._source;
+      const auto& state = _inputs[input];
+      const bool pinned = source._pinInput == input && source._pinSequence == sequence;
+      require(receipt._consumerIncarnation <= source._actorIncarnation &&
+                  (receipt._consumerIncarnation < source._actorIncarnation || receipt._issuance <= source._issuance) &&
+                  (sequence > state._acknowledged || receipt._state == ProgressReceiptState::Acknowledged) &&
+                  (sequence <= state._acknowledged || receipt._state != ProgressReceiptState::Acknowledged) &&
+                  ((receipt._state == ProgressReceiptState::Issued) == pinned),
+              ErrorCode::IoError, "Receipt differs from committed input/global pin state");
+      if (pinned)
+      {
+        require(receipt._consumerIncarnation == source._actorIncarnation && receipt._issuance == source._pinIssuance &&
+                    receipt._dequeuedAt == source._dequeuedAt,
+                ErrorCode::IoError, "Receipt differs from the committed pin");
+      }
+      return receipt;
+    }
+
+    void begin_image(ProgressImage& image) const
+    {
+      image._generation = _current._generation + 1;
+      image._source = _current._source;
+    }
+
+    void resolve_image(ProgressImage& image, DeliveryToken token, std::optional<UtcTimestamp> acknowledgedAt) const
+    {
+      require(_options._acknowledged, ErrorCode::UnsupportedPolicy, "Source has no processing acknowledgment obligation");
+      const auto& source = _current._source;
+      require(source._pinSequence != 0, ErrorCode::StaleDelivery, "Source has no current processing pin");
+      const auto index = static_cast<std::size_t>(source._pinInput);
+      const DeliveryToken expected{{_options._session, _options._consumer, source._actorIncarnation},
+          _options._source, _options._bindings[index]._queue, source._pinSequence, source._pinIssuance};
+      require(token == expected, ErrorCode::StaleDelivery, "Delivery token does not identify the Source's current issuance");
+      require(_current._generation != std::numeric_limits<std::uint64_t>::max(),
+              ErrorCode::CapacityExceeded, "Source progress generation is exhausted");
+      begin_image(image);
+      image._inputIndex = index;
+      image._input = _inputs[index];
+      image._receiptSequence = source._pinSequence;
+      // Keep live mapped-receipt inspection on every resolution. Owned Source
+      // and Input caches do not authorize normalizing a corrupt receipt row.
+      image._receipt = checked_receipt(index, source._pinSequence);
+      image._receipt._state = acknowledgedAt ? ProgressReceiptState::Acknowledged : ProgressReceiptState::Pending;
+      image._receipt._acknowledgedAt = acknowledgedAt;
+      if (acknowledgedAt)
+      {
+        image._input._acknowledged = source._pinSequence;
+        image._input._resolved = source._pinSequence;
+        image._input._protectedSequence = 0;
+        image._input._protectedReference = 0;
+        image._input._lastAcknowledgedAt = acknowledgedAt;
+      }
+      image._source._pinInput = progress_no_index;
+      image._source._pinSequence = 0;
+      image._source._pinIssuance = 0;
+      image._source._dequeuedAt.reset();
+    }
+
     void validate_transition(const ProgressImage& image) const
     {
       const auto& old = _current._source;
@@ -786,6 +847,70 @@ namespace angaria::detail::recorded
       _applied->publish_control(image._generation);
       _current = {image._generation, image._source};
       checkpoint(ProgressCheckpoint::AppliedPublished);
+    }
+
+    OperationResult publish(const ProgressImage& image)
+    {
+      bool committed{};
+      bool entered{};
+      try
+      {
+        const auto encoded = encode_image(image, _options);
+        _busy = true;
+        entered = true;
+        auto destination = image_bytes(image._generation);
+        std::copy_n(encoded.begin(), 64, destination.begin());
+        checkpoint(ProgressCheckpoint::PartialImage);
+        std::copy(encoded.begin() + 64, encoded.end(), destination.begin() + 64);
+        checkpoint(ProgressCheckpoint::ImageWritten);
+        checkpoint(ProgressCheckpoint::BeforeSelector);
+        _selector->publish_control(image._generation);
+        committed = true;
+        checkpoint(ProgressCheckpoint::SelectorPublished);
+        install(image, encoded);
+        _busy = false;
+        return std::monostate{};
+      }
+      catch (const CodecFailure& failure)
+      {
+        if (entered)
+        {
+          _busy = false;
+          _failed = _failed || committed;
+        }
+        return committed ? Error{ErrorCode::OutcomeUnknown, "Source progress committed; settle before another selection", "recorded_progress"}
+                         : failure._error;
+      }
+      catch (...)
+      {
+        if (entered)
+        {
+          _busy = false;
+          _failed = _failed || committed;
+        }
+        return Error{committed ? ErrorCode::OutcomeUnknown : ErrorCode::IoError,
+                     "Source progress did not return normally; settle before another selection", "recorded_progress"};
+      }
+    }
+
+    template <typename Function>
+    ProgressUpdate update(Function&& derive)
+    {
+      ProgressUpdate result;
+      bool prepared{};
+      result._outcome = protect<std::monostate>([&]
+      {
+        check();
+        auto& image = result._image.emplace();
+        derive(image);
+        prepared = true;
+        return value(publish(image));
+      });
+      if (!prepared)
+      {
+        result._image.reset();
+      }
+      return result;
     }
 
     void settle()
@@ -1020,30 +1145,91 @@ namespace angaria::detail::recorded
     {
       require(bool(_state), ErrorCode::InvalidState, "Source progress owner is empty or moved-from");
       _state->check();
-      const auto receipt = decode_receipt(_state->receipt_bytes(input, sequence));
+      return _state->checked_receipt(input, sequence);
+    });
+  }
+
+  ProgressUpdate ProgressStore::issue(TaskClaim actor, std::size_t input, std::uint64_t sequence,
+                                     std::uint64_t protectedReference, UtcTimestamp dequeuedAt)
+  {
+    if (!_state)
+    {
+      return {{}, Error{ErrorCode::InvalidState, "Source progress owner is empty or moved-from", "recorded_progress"}};
+    }
+    return _state->update([&](ProgressImage& image)
+    {
+      require(_state->_options._acknowledged, ErrorCode::UnsupportedPolicy, "Source has no processing acknowledgment obligation");
       const auto& source = _state->_current._source;
-      const auto& state = _state->_inputs[input];
-      const bool pinned = source._pinInput == input && source._pinSequence == sequence;
-      require(receipt._consumerIncarnation <= source._actorIncarnation &&
-                  (receipt._consumerIncarnation < source._actorIncarnation || receipt._issuance <= source._issuance) &&
-                  (sequence > state._acknowledged || receipt._state == ProgressReceiptState::Acknowledged) &&
-                  (sequence <= state._acknowledged || receipt._state != ProgressReceiptState::Acknowledged) &&
-                  ((receipt._state == ProgressReceiptState::Issued) == pinned),
-              ErrorCode::IoError, "Receipt differs from committed input/global pin state");
-      if (pinned)
+      require(actor == TaskClaim{_state->_options._session, _state->_options._consumer, source._actorIncarnation} &&
+                  actor._incarnation != 0,
+              ErrorCode::WrongOwner, "Issuing actor differs from the attached Source consumer");
+      require(source._pinSequence == 0, ErrorCode::InvalidState, "Source already has a processing pin");
+      require(input < _state->_inputs.size(), ErrorCode::InvalidArgument, "Input index exceeds Source membership");
+      require(_state->_current._generation < std::numeric_limits<std::uint64_t>::max() - 1 &&
+                  source._issuance != std::numeric_limits<std::uint64_t>::max(),
+              ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal progress generation");
+      const auto& before = _state->_inputs[input];
+      require(before._acknowledged < _state->_options._bindings[input]._publicationCapacity &&
+                  sequence == before._acknowledged + 1 && protectedReference != 0,
+              ErrorCode::InvalidArgument, "Issuance must identify the next bounded input record");
+      require(before._protectedSequence == 0 ||
+                  (before._protectedSequence == sequence && before._protectedReference == protectedReference),
+              ErrorCode::IoError, "Protected input head differs from its immutable accepted record");
+      // The owned caches were validated at open/recovery and every prior
+      // update. Copy untouched state once; these bounded assignments preserve
+      // its reserved fields, watermarks and time-presence invariants by construction.
+      _state->begin_image(image);
+      ++image._source._issuance;
+      image._source._pinInput = input;
+      image._source._pinSequence = sequence;
+      image._source._pinIssuance = image._source._issuance;
+      image._source._dequeuedAt = dequeuedAt;
+      image._inputIndex = input;
+      image._input = before;
+      image._input._credit = sequence;
+      image._input._protectedSequence = sequence;
+      image._input._protectedReference = protectedReference;
+      if (_state->_options._selection == SelectionPolicy::RoundRobin)
       {
-        require(receipt._consumerIncarnation == source._actorIncarnation && receipt._issuance == source._pinIssuance &&
-                    receipt._dequeuedAt == source._dequeuedAt,
-                ErrorCode::IoError, "Receipt differs from the committed pin");
+        image._source._roundRobinCursor = input;
       }
-      return receipt;
+      else
+      {
+        image._groupIndex = _state->_inputGroups[input];
+        image._group._lastSelectedInput = input;
+      }
+      image._receiptSequence = sequence;
+      image._receipt = {ProgressReceiptState::Issued, source._actorIncarnation,
+          image._source._issuance, dequeuedAt, {}};
+    });
+  }
+
+  ProgressUpdate ProgressStore::acknowledge(DeliveryToken token, UtcTimestamp acknowledgedAt)
+  {
+    if (!_state)
+    {
+      return {{}, Error{ErrorCode::InvalidState, "Source progress owner is empty or moved-from", "recorded_progress"}};
+    }
+    return _state->update([&](ProgressImage& image)
+    {
+      _state->resolve_image(image, token, acknowledgedAt);
+    });
+  }
+
+  ProgressUpdate ProgressStore::release(DeliveryToken token)
+  {
+    if (!_state)
+    {
+      return {{}, Error{ErrorCode::InvalidState, "Source progress owner is empty or moved-from", "recorded_progress"}};
+    }
+    return _state->update([&](ProgressImage& image)
+    {
+      _state->resolve_image(image, token, {});
     });
   }
 
   OperationResult ProgressStore::commit(const ProgressImage& image)
   {
-    bool committed{};
-    bool entered{};
     try
     {
       require(bool(_state), ErrorCode::InvalidState, "Source progress owner is empty or moved-from");
@@ -1052,43 +1238,19 @@ namespace angaria::detail::recorded
               ErrorCode::CapacityExceeded, "Source progress generation is exhausted");
       require(image._source._pinSequence == 0 || image._generation != std::numeric_limits<std::uint64_t>::max(),
               ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal resolution generation");
+      // Arbitrary fixture/cold images retain complete after-state validation.
+      // Only the bounded owned-state methods can derive an image internally.
       validate_image(image, _state->_options, _state->_layout, ErrorCode::InvalidArgument);
       _state->validate_transition(image);
-      const auto encoded = encode_image(image, _state->_options);
-      _state->_busy = true;
-      entered = true;
-      auto destination = _state->image_bytes(image._generation);
-      std::copy_n(encoded.begin(), 64, destination.begin());
-      _state->checkpoint(ProgressCheckpoint::PartialImage);
-      std::copy(encoded.begin() + 64, encoded.end(), destination.begin() + 64);
-      _state->checkpoint(ProgressCheckpoint::ImageWritten);
-      _state->checkpoint(ProgressCheckpoint::BeforeSelector);
-      _state->_selector->publish_control(image._generation);
-      committed = true;
-      _state->checkpoint(ProgressCheckpoint::SelectorPublished);
-      _state->install(image, encoded);
-      _state->_busy = false;
-      return std::monostate{};
+      return _state->publish(image);
     }
     catch (const CodecFailure& failure)
     {
-      if (entered)
-      {
-        _state->_busy = false;
-        _state->_failed = _state->_failed || committed;
-      }
-      return committed ? Error{ErrorCode::OutcomeUnknown, "Source progress committed; settle before another selection", "recorded_progress"}
-                       : failure._error;
+      return failure._error;
     }
     catch (...)
     {
-      if (entered)
-      {
-        _state->_busy = false;
-        _state->_failed = _state->_failed || committed;
-      }
-      return Error{committed ? ErrorCode::OutcomeUnknown : ErrorCode::IoError,
-                   "Source progress did not return normally; settle before another selection", "recorded_progress"};
+      return Error{ErrorCode::IoError, "Source progress did not return normally; settle before another selection", "recorded_progress"};
     }
   }
 

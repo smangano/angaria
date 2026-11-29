@@ -71,3 +71,9 @@ cmake --build build --parallel 3
 ./build/angaria_tests --gtest_filter='ProducerLogTest.*'
 ctest --test-dir build -R producer_log_append_performance --output-on-failure
 ```
+
+## Reusing acquired live cuts
+
+A finite-cut poll uses a boundary previously acquired by that reader. The reader retains its highest observed acquired boundary and rejects a supplied future integer as an invalid cut, so complete-looking uncommitted bytes cannot become delivery authority. New acquisitions validate bounds and monotonicity against both the indexed prefix and this observed watermark. Retained older cuts remain valid when another cursor indexes later records; they never expose data beyond their own boundary.
+
+Live indexing returns its just-validated record view directly to the caller, avoiding a second decode. The index retains its existing bounded metadata rather than storing full historical views. Cold open/capture still validates the complete acquired suffix; ordinal, publication, Queue continuity and malformed-prefix fencing remain checked. The opt-in `producer_tail_acquisitions` and `producer_record_decodes` counters identify actual work and compile out of ordinary IPC builds. The [qualification plan](../benchmarks/results/milestone-5-reader-progress/README.md) keeps this optimization separate from performance claims until measured.
