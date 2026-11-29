@@ -3,6 +3,7 @@
 // format, while staged interruption checks exercise partial installation.
 #include "recorded_progress.h"
 #include "producer_log_fixture.h"
+#include "performance_diagnostics.h"
 #include "result_assertions.h"
 #include "wire_fixture.h"
 
@@ -24,6 +25,7 @@ namespace
   using namespace angaria;
   namespace recorded = angaria::detail::recorded;
   namespace mapped = angaria::detail::mapped;
+  namespace diagnostics = angaria::detail::diagnostics;
   namespace support = angaria::test_support;
   using support::expect_error;
   using support::require_value;
@@ -177,6 +179,30 @@ namespace
 
     std::optional<recorded::ProgressCheckpoint> _point;
   };
+
+  recorded::ProgressUpdate resolve_with_receipt_cost(recorded::ProgressStore& store,
+      DeliveryToken token, bool acknowledge)
+  {
+    diagnostics::Sample work;
+    recorded::ProgressUpdate update;
+    {
+      diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+      update = acknowledge ? store.acknowledge(token, UtcTimestamp{}) : store.release(token);
+    }
+    if constexpr (diagnostics::instrumentation_enabled)
+    {
+      EXPECT_TRUE(work._valid);
+      EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProgressReceiptComparisons)], 1u);
+      EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProgressReceiptDecodes)], 0u);
+    }
+    return update;
+  }
+
+  DeliveryToken progress_token(const recorded::ProgressOptions& options, const recorded::ProgressImage& image)
+  {
+    return {{options._session, options._consumer, image._source._actorIncarnation}, options._source,
+        options._bindings[image._inputIndex]._queue, image._receiptSequence, image._receipt._issuance};
+  }
 }
 
 TEST_F(RecordedProgressTest, SourceMembershipHeaderAndIssuanceImageMatchIndependentBytes)
@@ -548,7 +574,7 @@ TEST_F(RecordedProgressTest, BoundedResolutionValidatesTheLiveMappedReceiptBefor
 {
   for (const bool acknowledge : {false, true})
   {
-    for (const auto corruptedOffset : {0u, 16u, 32u, 63u})
+    for (std::size_t corruptedOffset = 0; corruptedOffset != 64; ++corruptedOffset)
     {
       SCOPED_TRACE(acknowledge);
       SCOPED_TRACE(corruptedOffset);
@@ -559,6 +585,8 @@ TEST_F(RecordedProgressTest, BoundedResolutionValidatesTheLiveMappedReceiptBefor
       const auto issued = store.issue(actor, 0, 1, 4096, UtcTimestamp{});
       require_value(issued._outcome);
       const DeliveryToken token{actor, _options._source, _options._bindings[0]._queue, 1, 1};
+      // Private serialized corruption covers every state, identity, time and
+      // reserved byte. No changed byte may be normalized by ACK or release.
       const auto valid = stored_bytes();
       auto corrupt = valid;
       const auto layout = require_value(recorded::progress_layout(_options));
@@ -569,11 +597,177 @@ TEST_F(RecordedProgressTest, BoundedResolutionValidatesTheLiveMappedReceiptBefor
       EXPECT_FALSE(failed._image);
       EXPECT_EQ(stored_bytes(), corrupt);
       write_bytes(valid);
-      const auto resolved = acknowledge ? store.acknowledge(token, UtcTimestamp{}) : store.release(token);
+      const auto resolved = resolve_with_receipt_cost(store, token, acknowledge);
       require_value(resolved._outcome);
       ASSERT_TRUE(resolved._image);
       EXPECT_EQ(resolved._image->_receipt._state, acknowledge ? recorded::ProgressReceiptState::Acknowledged
                                                              : recorded::ProgressReceiptState::Pending);
+    }
+  }
+}
+
+TEST_F(RecordedProgressTest, ReceiptCacheTracksGenericUpdatesSameSlotReissueReplacementAndReopen)
+{
+  add_input(3);
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  auto issued = issue_image(store, 1, UtcTimestamp{std::chrono::nanoseconds{-7}});
+  require_value(store.commit(issued));
+  const auto oldToken = progress_token(_options, issued);
+  require_value(resolve_with_receipt_cost(store, oldToken, false)._outcome);
+
+  // Reuse the same receipt slot with a new issuance/time through the generic
+  // fixture path. The old token cannot authorize the refreshed cached bytes.
+  issued = issue_image(store, 1, UtcTimestamp{});
+  require_value(store.commit(issued));
+  const auto currentToken = progress_token(_options, issued);
+  const auto beforeStale = stored_bytes();
+  expect_error(store.acknowledge(oldToken, UtcTimestamp{})._outcome, ErrorCode::StaleDelivery);
+  expect_error(store.release(oldToken)._outcome, ErrorCode::StaleDelivery);
+  EXPECT_EQ(stored_bytes(), beforeStale);
+
+  // Generic replacement releases the predecessor pin. It must not leave the
+  // old actor's cache usable for the new actor or another selected input.
+  auto replacement = resolve_image(store, false);
+  replacement._source._actorIncarnation = 8;
+  replacement._source._issuance = 0;
+  require_value(store.commit(replacement));
+  const TaskClaim actor{_options._session, _options._consumer, 8};
+  const auto other = store.issue(actor, 0, 1, 4096, UtcTimestamp{std::chrono::nanoseconds{13}});
+  require_value(other._outcome);
+  ASSERT_TRUE(other._image);
+  require_value(resolve_with_receipt_cost(store, progress_token(_options, *other._image), true)._outcome);
+  const auto reissued = store.issue(actor, 1, 1, issued._input._protectedReference, UtcTimestamp{});
+  require_value(reissued._outcome);
+  ASSERT_TRUE(reissued._image);
+  const auto token = progress_token(_options, *reissued._image);
+  expect_error(store.release(currentToken)._outcome, ErrorCode::StaleDelivery);
+  store = {};
+
+  diagnostics::Sample cold;
+  {
+    diagnostics::Capture capture(cold, diagnostics::Collection::Counts);
+    store = require_value(recorded::ProgressStore::open(_options));
+  }
+  if constexpr (diagnostics::instrumentation_enabled)
+  {
+    // Cold attachment still fully decodes accepted progress before warming a
+    // cache. This positive control distinguishes removed work from dead hooks.
+    EXPECT_TRUE(cold._valid);
+    EXPECT_GT(cold._counters[static_cast<std::size_t>(diagnostics::Counter::ProgressReceiptDecodes)], 0u);
+  }
+  diagnostics::Sample inspection;
+  recorded::ProgressReceipt receipt;
+  {
+    diagnostics::Capture capture(inspection, diagnostics::Collection::Counts);
+    receipt = require_value(store.receipt(1, 1));
+  }
+  EXPECT_EQ(receipt._consumerIncarnation, 8u);
+  EXPECT_EQ(receipt._issuance, token._issuance);
+  EXPECT_EQ(receipt._dequeuedAt, UtcTimestamp{});
+  if constexpr (diagnostics::instrumentation_enabled)
+  {
+    EXPECT_TRUE(inspection._valid);
+    EXPECT_EQ(inspection._counters[static_cast<std::size_t>(diagnostics::Counter::ProgressReceiptDecodes)], 1u);
+    EXPECT_EQ(inspection._counters[static_cast<std::size_t>(diagnostics::Counter::ProgressReceiptComparisons)], 0u);
+  }
+  require_value(resolve_with_receipt_cost(store, token, true)._outcome);
+  EXPECT_EQ(require_value(store.input(1))._acknowledged, 1u);
+}
+
+TEST_F(RecordedProgressTest, KnownPrecommitResolutionFailuresRetainTheCurrentReceiptCache)
+{
+  for (const bool acknowledge : {false, true})
+  {
+    for (const auto point : {recorded::ProgressCheckpoint::PartialImage, recorded::ProgressCheckpoint::BeforeSelector})
+    {
+      SCOPED_TRACE(acknowledge);
+      SCOPED_TRACE(static_cast<unsigned>(point));
+      recreate();
+      ErrorAtProgress observer;
+      auto store = require_value(recorded::ProgressStore::open(_options, &observer));
+      attach(store);
+      const TaskClaim actor{_options._session, _options._consumer, 7};
+      const auto issued = store.issue(actor, 0, 1, 4096, UtcTimestamp{});
+      require_value(issued._outcome);
+      ASSERT_TRUE(issued._image);
+      const auto token = progress_token(_options, *issued._image);
+      observer._point = point;
+      const auto failed = acknowledge ? store.acknowledge(token, UtcTimestamp{}) : store.release(token);
+      expect_error(failed._outcome, ErrorCode::IoError);
+      ASSERT_TRUE(failed._image);
+      EXPECT_EQ(require_value(store.snapshot())._source._pinSequence, 1u);
+      // No recover() call: a rejected inactive image cannot invalidate the
+      // still-current pin's validated canonical receipt.
+      require_value(resolve_with_receipt_cost(store, token, acknowledge)._outcome);
+    }
+  }
+}
+
+TEST_F(RecordedProgressTest, RecoveryRefreshesReceiptCacheAfterSelectedIssueAndResolutionFailures)
+{
+  enum class Operation
+  {
+    Issue,
+    Acknowledge,
+    Release
+  };
+  for (const auto operation : {Operation::Issue, Operation::Acknowledge, Operation::Release})
+  {
+    for (const auto point : {recorded::ProgressCheckpoint::SelectorPublished,
+         recorded::ProgressCheckpoint::PartialReceipt, recorded::ProgressCheckpoint::BeforeApplied,
+         recorded::ProgressCheckpoint::AppliedPublished})
+    {
+      SCOPED_TRACE(static_cast<unsigned>(operation));
+      SCOPED_TRACE(static_cast<unsigned>(point));
+      recreate();
+      ErrorAtProgress observer;
+      auto store = require_value(recorded::ProgressStore::open(_options, &observer));
+      attach(store);
+      const TaskClaim actor{_options._session, _options._consumer, 7};
+      DeliveryToken token{actor, _options._source, _options._bindings[0]._queue, 1, 1};
+      if (operation != Operation::Issue)
+      {
+        require_value(store.issue(actor, 0, 1, 4096, UtcTimestamp{})._outcome);
+      }
+      observer._point = point;
+      const auto failed = [&]
+      {
+        if (operation == Operation::Issue)
+        {
+          return store.issue(actor, 0, 1, 4096, UtcTimestamp{});
+        }
+        return operation == Operation::Acknowledge ? store.acknowledge(token, UtcTimestamp{}) : store.release(token);
+      }();
+      expect_error(failed._outcome, ErrorCode::OutcomeUnknown);
+      ASSERT_TRUE(failed._image);
+      expect_error(store.acknowledge(token, UtcTimestamp{})._outcome, ErrorCode::IoError);
+
+      diagnostics::Sample recovery;
+      {
+        diagnostics::Capture capture(recovery, diagnostics::Collection::Counts);
+        require_value(store.recover());
+      }
+      if constexpr (diagnostics::instrumentation_enabled)
+      {
+        EXPECT_TRUE(recovery._valid);
+        EXPECT_GT(recovery._counters[static_cast<std::size_t>(diagnostics::Counter::ProgressReceiptDecodes)], 0u);
+      }
+      if (operation == Operation::Issue)
+      {
+        require_value(resolve_with_receipt_cost(store, token, true)._outcome);
+      }
+      else
+      {
+        // A selected resolution leaves no pin cache. The next issue either
+        // advances to sequence2 or reuses the released protected sequence1.
+        const auto sequence = operation == Operation::Acknowledge ? 2u : 1u;
+        const auto reference = operation == Operation::Acknowledge ? 8192u : 4096u;
+        const auto next = store.issue(actor, 0, sequence, reference, UtcTimestamp{std::chrono::nanoseconds{13}});
+        require_value(next._outcome);
+        ASSERT_TRUE(next._image);
+        require_value(resolve_with_receipt_cost(store, progress_token(_options, *next._image), true)._outcome);
+      }
     }
   }
 }

@@ -401,28 +401,36 @@ TEST_F(RecordedAcknowledgedQueueTest, DirectResolutionRejectsACorruptLiveReceipt
 {
   for (const bool acknowledge : {false, true})
   {
-    // This is deliberate mapped-state corruption while a valid borrow exists.
-    // Neither bounded ACK nor release may replace the corrupt row with cache data.
-    support::ProducerLogDirectory directory;
-    _options = support::recorded_acknowledged_options(directory.path());
-    require_value(recorded::create_recorded_queue(_options));
-    auto sender = require_value(recorded::RecordedProducer::open(_options));
-    send(sender);
-    auto receiver = require_value(recorded::RecordedAcknowledgedConsumer::open(_options));
-    const auto delivery = require_delivery(receiver.try_receive(recorded_test_time(0)));
-    auto file = require_value(mapped::NativeFile::open_existing(
-        support::recorded_progress_path(_options), mapped::FileAccess::ReadWrite));
-    auto mapping = require_value(file.map_read_write(support::recorded_progress_layout(_options)._receiptOffsets.at(0),
-        recorded::progress_receipt_bytes));
-    auto bytes = require_value(mapping.writable_bytes());
-    angaria::detail::write_unsigned_le<std::uint64_t>(bytes, 0,
-        static_cast<std::uint64_t>(recorded::ProgressReceiptState::Pending));
-    expect_error(acknowledge ? receiver.acknowledge(delivery._token) : receiver.release(delivery._token), ErrorCode::IoError);
-    EXPECT_EQ(angaria::detail::read_unsigned_le<std::uint64_t>(bytes, 0),
-        static_cast<std::uint64_t>(recorded::ProgressReceiptState::Pending));
-    angaria::detail::write_unsigned_le<std::uint64_t>(bytes, 0,
-        static_cast<std::uint64_t>(recorded::ProgressReceiptState::Issued));
-    expect_error(receiver.try_receive(), ErrorCode::IoError);
+    for (std::size_t offset = 0; offset != 64; ++offset)
+    {
+      SCOPED_TRACE(acknowledge ? "acknowledge" : "release");
+      SCOPED_TRACE(offset);
+      // Deliberate serialized corruption, including otherwise unused bytes.
+      // Source must reject before writes and keep its failed handle fenced.
+      support::ProducerLogDirectory directory;
+      _options = support::recorded_acknowledged_options(directory.path());
+      require_value(recorded::create_recorded_queue(_options));
+      auto sender = require_value(recorded::RecordedProducer::open(_options));
+      send(sender);
+      auto receiver = require_value(recorded::RecordedAcknowledgedConsumer::open(_options));
+      const auto delivery = require_delivery(receiver.try_receive(recorded_test_time(0)));
+      auto file = require_value(mapped::NativeFile::open_existing(
+          support::recorded_progress_path(_options), mapped::FileAccess::ReadWrite));
+      const auto receiptOffset = static_cast<std::size_t>(support::recorded_progress_layout(_options)._receiptOffsets.at(0));
+      auto mapping = require_value(file.map_read_write(receiptOffset, recorded::progress_receipt_bytes));
+      auto bytes = require_value(mapping.writable_bytes());
+      bytes[offset] ^= std::byte{1};
+      std::vector<std::byte> corrupted(static_cast<std::size_t>(require_value(file.size())));
+      require_value(file.read_exact(0, corrupted));
+      expect_error(acknowledge ? receiver.acknowledge(delivery._token) : receiver.release(delivery._token), ErrorCode::IoError);
+      std::vector<std::byte> after(corrupted.size());
+      require_value(file.read_exact(0, after));
+      EXPECT_EQ(after, corrupted);
+      EXPECT_EQ(support::recorded_queue_credit(_options), 1u);
+      EXPECT_EQ(require_value(sender.acknowledged_sequence()), 0u);
+      bytes[offset] ^= std::byte{1};
+      expect_error(receiver.try_receive(), ErrorCode::IoError);
+    }
   }
 }
 

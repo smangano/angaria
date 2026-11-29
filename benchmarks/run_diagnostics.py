@@ -41,7 +41,8 @@ COUNTERS = {"prefix_scans", "prefix_records", "index_scans", "indexed_records", 
             "file_stat_calls", "file_grow_calls", "gate_attempts", "gate_busy", "gate_acquisitions",
             "recovery_checks", "recovery_replays", "native_gate_holds", "native_gate_hold_ns",
             "native_gate_blocking_attempts", "native_gate_nonblocking_attempts",
-            "producer_tail_acquisitions", "producer_record_decodes"}
+            "producer_tail_acquisitions", "producer_record_decodes", "progress_receipt_decodes",
+            "progress_receipt_comparisons"}
 PHASES = {"journal_open", "recovery", "snapshot", "prefix_scan", "record_index", "task_check",
           "task_catalog", "topology", "delivery_validation", "publication_lookup", "schema_lookup",
           "codec_build", "payload_validation", "publication_plan", "journal_preflight", "journal_body",
