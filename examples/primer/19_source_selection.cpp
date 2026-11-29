@@ -1,6 +1,6 @@
 // One Feed writes Quotes and Trades into a consumer's Source. The two Queues
 // share a producer log but keep separate FIFO positions. Compare equal turns
-// with priority selection through the same public receive/acknowledge loop.
+// with Strict priority and Fair message quotas in the same receive loop.
 #include "angaria/runtime.h"
 #include "angaria/payload.h"
 
@@ -22,7 +22,7 @@ namespace
   OperationResult publish_values(Task& feed, QueueWriter& writer, const BinaryPayloadCodec& codec,
                                   SchemaId schema, std::int64_t firstValue)
   {
-    for (std::int64_t index = 0; index < 2; ++index)
+    for (std::int64_t index = 0; index < 3; ++index)
     {
       auto encoded = codec.encode({firstValue + index});
       if (const auto* error = std::get_if<Error>(&encoded))
@@ -57,7 +57,8 @@ namespace
     return std::monostate{};
   }
 
-  OperationResult run_lesson(const std::filesystem::path& directory, SelectionPolicy selection)
+  OperationResult run_lesson(const std::filesystem::path& directory, std::string_view policyName,
+                             SelectionPolicy selection)
   {
     SessionOptions options;
     options._name = "Choose among Source inputs";
@@ -103,7 +104,7 @@ namespace
       queue._name = index == 0 ? "Quotes" : "Trades";
       queue._producer = created._creator.claim()._task;
       queue._sourceSet = sourceId;
-      queue._priority = index == 0 ? 1 : 9;
+      queue._priority = index == 0 ? 1 : 2;
       queue._ringCapacity = 4;
       auto registration = registry.register_queue(queue);
       if (const auto* error = std::get_if<Error>(&registration))
@@ -178,9 +179,15 @@ namespace
       return *error;
     }
     auto source = std::get<SourceQueueSet>(std::move(openedSource));
-    std::cout << "Selection " << (selection == SelectionPolicy::RoundRobin ? "round_robin" : "strict") << ": ";
+    std::cout << "Selection " << policyName << ": ";
+    // Queue index 0 is Quotes, and 1 is Trades. Both are ready at the start.
+    const std::array roundRobin{0u, 1u, 0u, 1u, 0u, 1u};
+    const std::array strict{1u, 1u, 1u, 0u, 0u, 0u};
+    const std::array fair{1u, 1u, 0u, 1u, 0u, 0u};
+    const auto& expectedOrder = selection == SelectionPolicy::Fair ? fair :
+                                selection == SelectionPolicy::RoundRobin ? roundRobin : strict;
     std::array<std::uint64_t, 2> sequences{};
-    for (std::size_t index = 0; index < 4; ++index)
+    for (std::size_t index = 0; index < expectedOrder.size(); ++index)
     {
       auto event = source.receive(std::chrono::seconds{1});
       if (const auto* error = std::get_if<Error>(&event))
@@ -193,7 +200,7 @@ namespace
         return Error{ErrorCode::InvalidState, "Expected an acknowledged message with its Queue header", "lesson.receive"};
       }
       const auto selected = *delivery->_message._header._queue == queues[0] ? 0u : 1u;
-      const auto expected = selection == SelectionPolicy::RoundRobin ? index % 2 : (index < 2 ? 1u : 0u);
+      const auto expected = expectedOrder[index];
       if (*delivery->_message._header._queue != queues[expected] ||
           *delivery->_message._header._queueSequence != ++sequences[selected])
       {
@@ -219,7 +226,7 @@ namespace
       if (index == 0)
       {
         // Restart just the Source after one certified delivery. Its committed
-        // per-Queue prefixes and selection cursor belong to the Source, so
+        // per-Queue prefixes, selection cursors and Fair budgets are saved, so
         // reopening must continue the same expected order without replaying
         // the already acknowledged message. The Task stays attached here.
         auto closed = source.close();
@@ -244,15 +251,28 @@ namespace
 int main(int argc, char** argv)
 {
   using namespace angaria;
-  if (argc != 3 || (std::string_view{argv[2]} != "round_robin" && std::string_view{argv[2]} != "strict"))
+  const auto policyName = argc == 3 ? std::string_view{argv[2]} : std::string_view{};
+  SelectionPolicy selection{};
+  if (policyName == "round_robin")
   {
-    std::cerr << "Usage: " << argv[0] << " <new-session-directory> round_robin|strict\n";
+    selection = SelectionPolicy::RoundRobin;
+  }
+  else if (policyName == "strict")
+  {
+    selection = SelectionPolicy::Strict;
+  }
+  else if (policyName == "fair")
+  {
+    selection = SelectionPolicy::Fair;
+  }
+  else
+  {
+    std::cerr << "Usage: " << argv[0] << " <new-session-directory> round_robin|strict|fair\n";
     return 1;
   }
   try
   {
-    const auto result = run_lesson(argv[1], std::string_view{argv[2]} == "round_robin" ?
-        SelectionPolicy::RoundRobin : SelectionPolicy::Strict);
+    const auto result = run_lesson(argv[1], policyName, selection);
     if (const auto* error = std::get_if<Error>(&result))
     {
       std::cerr << (error->_code == ErrorCode::Conflict ? "Conflict: " : "")

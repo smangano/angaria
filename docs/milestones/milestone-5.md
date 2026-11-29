@@ -1,6 +1,6 @@
 # Milestone 5 Source Queue Sets
 
-This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. Step **5.2**, framework **0.5.2**, implements bounded multiple inputs with Strict and plain RoundRobin in both acknowledgment modes. Step **5.3**, framework **0.5.3**, expands interruption, restart and connection-independence qualification of that runtime. Fair, weighted random and allowed loss remain subsequent steps.
+This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. Step **5.2** implements bounded multiple inputs with Strict and plain RoundRobin. Step **5.3** expands interruption, restart and connection-independence qualification. Step **5.4** adds ranked Fair message budgets in both acknowledgment modes. Weighted random and allowed loss remain subsequent steps.
 
 Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74), integration commit `9dd8aadf6100fe395fd13bcaaa34b0c50949e348` / **0.4.43**. Staging branch `milestone-5` starts there; `milestone-5-1` carries the [step-5.1 selection/progress contract](../source-selection-contract.md) at **0.5.1**. That design-only step changed no runnable policy or native format. Branch `milestone-5-2` implements the reviewed first profile at **0.5.2**, with native 4.0 and shared Source progress 2.0. Use the step branches below for PRs targeting staging. The first milestone-5 PR uses **0.5.1**; assign later build numbers when their PRs are created under the [versioning policy](../../ROADMAP.md#versioning). Split a step if its change becomes too large to review.
 
@@ -35,7 +35,7 @@ Every implementation PR runs either a focused performance unit test or a full ma
 
 ## Step 5.1 Design decisions
 
-The [step-5.1 contract](../source-selection-contract.md) reviewed these scheduling and progress decisions. Step 5.2 implements Strict and plain RoundRobin; Fair, WeightedRandom and allowed loss remain planned:
+The [step-5.1 contract](../source-selection-contract.md) reviewed the scheduling and progress decisions below. Strict, plain RoundRobin and Fair are implemented. WeightedRandom and allowed loss remain planned.
 
 | Area | Required decision |
 | --- | --- |
@@ -134,6 +134,16 @@ Branch `milestone-5-3`, framework **0.5.3**, qualifies the existing runtime with
 
 The [connection-independence tests](../../test/test_recorded_multi_source_independence.cpp) keep unrelated established peers running while the affected multi-input Source is paused or its recovery is interrupted again, with the actual Session administrative gate held. The [public API tests](../../test/test_public_multi_source.cpp) exercise unequal per-input processing prefixes, consumer Task replacement, pending heads and acknowledgment-free replay after ring wrap. Credit is an absolute per-Queue position; replacement and old-message replay do not grant it a second time.
 
-[Lesson 19](../../examples/primer/19_source_selection.cpp) now closes and reopens its Source after the first acknowledgment, then checks that both supported policies continue in the expected order. The primer distinguishes that Source restart from replacing its owning Task.
+Step 5.3 added Source close and reopen after the first acknowledgment in [Lesson 19](../../examples/primer/19_source_selection.cpp), checking that Strict and RoundRobin resumed in the expected order. The primer distinguishes that Source restart from replacing its owning Task.
 
 Further performance optimization is deferred while feature development resumes. This step uses focused regression checks rather than another broad benchmark campaign. The independence tests report actual cold replacement time after process termination, including selected-image repair. `PublicRuntimePerformance.ResumedMultiInputMessagingKeepsColdRecoveryWorkOutOfTheHotPath` separately reports Source reopening, retained-history catch-up and resumed same-process cycles. Across 1/2/4/8 inputs, both modes, both policies and both producer layouts, the resumed path must retain the existing zero-allocation, zero-native-metadata-work and zero-Session-gate control; Linux also intercepts direct PID calls. Timing is observational, with no speedup claim or wall-clock pass threshold. Existing latency/throughput reports remain historical evidence; policy changes in subsequent steps still require their scope-appropriate checks.
+
+## Step 5.4 Fair selection
+
+Branch `milestone-5-4`, framework **0.5.4**, enables `SelectionPolicy::Fair` and `selection = "fair"` in TOML. Once each input's readiness is resolved at its producer's fixed cut, a ranked traversal finds the first eligible input and remembers the first ready input. If every ready input has spent its quota, the first ready input wins in the next round. Replenishment changes the Source round and the selected input row. Its cost is independent of the number of idle or spent rows.
+
+Required acknowledgment commits the debit, group cursor and pin together. The progress writer verifies the selected input's allowance using its retained owner state. A second readiness scan at commit would duplicate the selector's work and could observe a later producer cut. Recovery installs and validates the selected absolute state. None keeps its own budget and tie state locally. The [progress layout](../recorded-acknowledged-progress.md#source-progress-file-20) uses its existing format and reserved budget fields.
+
+Public order and restart tests, native byte fixtures and actual process interruption cover the round boundary. [Lesson 19](../../examples/primer/19_source_selection.cpp) distinguishes Fair from both existing policies and checks that required-mode reopening preserves a partially spent quota.
+
+The [Linux ARM64 study](../../benchmarks/results/milestone-5-fair-selection/REPORT.md) compares Strict and RoundRobin against staging 0.5.3 and reports Fair service shares, latency and verified throughput alongside the nanomsg transport control. The [macOS ARM64 guard report](../../benchmarks/results/milestone-5-fair-selection/MACOS-GUARDS.md) records same-process regression checks separately.

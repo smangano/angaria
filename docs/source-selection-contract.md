@@ -1,6 +1,6 @@
 # Multi-input Source Queue Set contract
 
-Step **5.1**, framework **0.5.1**, reviewed this consumer-owned selection/progress contract. Step **5.2**, framework **0.5.2**, implements multi-input Strict and plain RoundRobin, one Source owner/global pin, separate input progress and bounded finite-cut scans. The [current profile](public-runtime-admission.md#implemented-profile) uses native format 4.0, Source progress 2.0, recover-from-log and Spin in both acknowledgment modes. Fair (5.4), WeightedRandom (5.5) and AllowLoss (5.6) remain future behavior. Unsupported combinations reject before mutation.
+Step **5.1** reviewed this consumer-owned selection and progress contract. Step **5.2** implemented multi-input Strict and plain RoundRobin, one Source-wide pin, separate input progress and bounded scans through fixed producer boundaries. Step **5.4**, framework **0.5.4**, adds ranked Fair quotas. The [current profile](public-runtime-admission.md#implemented-profile) uses native format 4.0, Source progress 2.0, recover-from-log and Spin in both acknowledgment modes. WeightedRandom (5.5) and AllowLoss (5.6) remain future behavior.
 
 
 The [Wiki](https://github.com/smangano/angaria/wiki/Angaria) defines strict priority with round-robin ties, fair selection that serves higher priorities until their budgets are spent, and random selection proportional to priority. The rules below make those policies precise. Fair is not cyclic weighted service across all priority levels. The requested plain RoundRobin policy adds equal-turn selection across all inputs, independently of priority.
@@ -192,7 +192,7 @@ TOML keeps existing keys. Step 5.2 extends the selection vocabulary with `round_
 
 ### TOML review fragments and errors
 
-This is a **planned configuration fragment**, not a runnable 0.5.1 example. It assumes the named producer and consumer Tasks exist in the complete plan. It becomes admissible with Fair in step 5.4:
+This Fair configuration fragment is admissible in 0.5.4. The complete plan must also declare the named producer and consumer Tasks.
 
 ```toml
 [[source_sets]]
@@ -214,9 +214,9 @@ source_set = "work"
 priority = 1
 ```
 
-With continuously ready inputs this requests `fast, fast, slow` each fair round. To review the later random policy, change selection to `weighted_random` and add `random_seed = 0` to the Source table; probabilities are then 2/3 and 1/3 under that readiness set. Do not add `random_seed` to the Fair fragment.
+With continuously ready inputs this requests `fast, fast, slow` each Fair round. With `selection = "round_robin"`, the same input priorities give `fast, slow, fast, slow` as long as both inputs stay ready. The future WeightedRandom profile would use these priorities as weights of 2/3 and 1/3 under that readiness set.
 
-For the new policy, set `selection = "round_robin"` and omit `random_seed`; the fragment then requests `fast, slow, fast, slow` when both inputs stay ready, despite their unequal priorities. Step 5.2 recognizes and implements this string with its enum/wire support; 0.5.1 did not recognize it. Today, a complete plan requesting the already recognized Fair/WeightedRandom still returns `UnsupportedPolicy`. On an admitted future implementation, priority zero for those policies or a seed on another policy returns `InvalidArgument` from programmatic registration; malformed file settings fail with `InvalidConfiguration`. An explicit TOML seed above `INT64_MAX` is not representable by the TOML integer type. File diagnostics retain the offending key/path; failure must not silently choose Strict, clamp a weight or generate a replacement seed.
+Fair registration or reassignment rejects a priority of zero with `InvalidArgument`. Explicit `random_seed` is invalid for Fair, Strict and RoundRobin. Malformed TOML settings fail with `InvalidConfiguration` and identify the offending path. A valid configuration requesting WeightedRandom still returns `UnsupportedPolicy`.
 
 ## Required qualification
 

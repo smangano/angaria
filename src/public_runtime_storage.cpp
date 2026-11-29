@@ -1,4 +1,5 @@
 #include "public_runtime_storage.h"
+#include "source_selection_policy.h"
 
 #include "angaria/payload.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -154,11 +155,10 @@ namespace angaria::detail
     for (const auto& source : topology._sources)
     {
       const auto& definition = source._definition;
-      if ((definition._descriptor._selection != SelectionPolicy::Strict &&
-           definition._descriptor._selection != SelectionPolicy::RoundRobin) ||
+      if (!definition._descriptor._selection || !supports_source_selection(*definition._descriptor._selection) ||
           definition._descriptor._wait != WaitPolicy::Spin)
       {
-        runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Public Source admission requires Strict or RoundRobin selection and Spin waiting");
+        runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Public Source admission requires Strict, Fair or RoundRobin selection and Spin waiting");
       }
       catalog._sources.push_back({definition._id, definition._descriptor, definition._registration,
                                  definition._state, definition._members});

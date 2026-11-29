@@ -556,9 +556,9 @@ namespace
         {
           value._defaults._selection = static_cast<SelectionPolicy>(99);
         }},
-        {"fair selection", ErrorCode::UnsupportedPolicy, [](auto& value, auto&)
+        {"weighted random selection", ErrorCode::UnsupportedPolicy, [](auto& value, auto&)
         {
-          value._defaults._selection = SelectionPolicy::Fair;
+          value._defaults._selection = SelectionPolicy::WeightedRandom;
         }},
         {"eventfd", ErrorCode::UnsupportedPolicy, [](auto& value, auto&)
         {
@@ -578,6 +578,22 @@ namespace
     too_small._maxLogBytes = mapped::make_fixed_layout(too_small._limits)->_arenaBegin;
     expect_error(Session::create(too_small, creator()), ErrorCode::LogFull);
     EXPECT_TRUE(fs::is_empty(_root));
+  }
+
+  TEST_F(RuntimeSessionTest, FairDefaultIsPersistedAndInheritedBySources)
+  {
+    auto configuration = options();
+    configuration._limits.source_sets(1);
+    configuration._defaults._selection = SelectionPolicy::Fair;
+    auto created = require_value(Session::create(configuration, creator()));
+    auto registry = created._creator.registry();
+    SourceQueueSetDescriptor descriptor;
+    descriptor._name = "InheritedFair";
+    descriptor._owner = created._creator.claim()._task;
+    const auto id = require_value(registry.register_source_set(descriptor));
+    auto attached = require_value(Session::attach(configuration._directory));
+    EXPECT_EQ(require_value(attached.options())._defaults._selection, SelectionPolicy::Fair);
+    EXPECT_EQ(require_value(attached.registry().describe_source_set(id))._selection, SelectionPolicy::Fair);
   }
 
   // Creation needs a new path: existing content is never replaced, even when the

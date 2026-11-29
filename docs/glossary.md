@@ -126,7 +126,7 @@ The [concurrency and recovery contract](concurrency.md) specifies these protocol
 
 ## Multi-input Source terms
 
-The [step-5.1 contract](source-selection-contract.md) defines these terms. Step 5.2 implements Source ownership, finite readiness, RoundRobin and Strict cursors; fair/loss terms remain planned until their respective steps.
+The [Source contract](source-selection-contract.md) defines these terms. Step 5.2 implements Source ownership, finite readiness, RoundRobin and Strict cursors. Step 5.4 adds Fair rounds and allowances. Loss remains planned.
 
 | Term | Meaning and status |
 | --- | --- |

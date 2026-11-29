@@ -1,6 +1,6 @@
 # Public recorded runtime
 
-Framework **0.5.3**, milestone step **5.3**, qualifies multi-input recovery and independence in the public runtime originally admitted in 0.4.39 through the [independent messaging plan](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review). Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, and `Delivery` over producer-owned recording. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate. Step 5.3 changes no runtime API or storage format; see its [qualification scope](milestones/milestone-5.md#step-53-recovery-qualification).
+Framework **0.5.4** adds Fair selection to the public producer-owned runtime. Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, and `Delivery`. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
 
 ## Setup and admission
 
@@ -21,10 +21,10 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Delivery | `recover_from_log`; immutable accepted messages remain replayable. |
 | Processing | `required` acknowledgment by default; explicit `none` returns a `MessageView` without a processing token. |
 | Storage/wait | Two-plane native storage and Spin waiting. |
-| Selection | Plain `round_robin` ignores priorities and gives ready inputs equal turns. Default `strict` chooses the highest priority, with round robin within each priority group. |
-| Later policies | Fair/weighted-random selection, Publishing execution, partial delivery, allowed loss, alternative waits, segmentation, and reclamation remain unsupported by this admitted profile. Typed metadata can still describe later Queue Set features. |
+| Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. |
+| Later policies | Weighted-random selection, Publishing execution, partial delivery, allowed loss, alternative waits, segmentation, and reclamation remain unsupported by this admitted profile. Typed metadata can still describe later Queue Set features. |
 
-A Task can have many outgoing Queues and send multiple registered schema types or versions. There is no public one-Queue/one-schema restriction. Fair/weighted-random selection and Publishing execution retain their roadmap boundaries. The [Source contract](source-selection-contract.md) specifies current RoundRobin/Strict selection and later policies separately.
+A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and the later policies.
 
 ## Sending and acceptance
 

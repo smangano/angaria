@@ -9,6 +9,7 @@
 #include "topology_append.h"
 #include "topology_metadata.h"
 #include "topology_policy.h"
+#include "source_selection_policy.h"
 
 #include <algorithm>
 #include <array>
@@ -492,8 +493,7 @@ namespace angaria::detail
           {
             error._path = "defaults.queue.delivery";
           }
-          else if (options._defaults._selection != SelectionPolicy::Strict &&
-                   options._defaults._selection != SelectionPolicy::RoundRobin)
+          else if (!supports_source_selection(options._defaults._selection))
           {
             error._path = "defaults.source_set.selection";
           }
@@ -1053,8 +1053,7 @@ namespace angaria::detail
             if (error._code == ErrorCode::UnsupportedPolicy && error._path == path + ".policy")
             {
               error._path = path +
-                  ((descriptor._selection.value_or(_plan._options._defaults._selection) != SelectionPolicy::Strict &&
-                    descriptor._selection.value_or(_plan._options._defaults._selection) != SelectionPolicy::RoundRobin) ?
+                  (!supports_source_selection(descriptor._selection.value_or(_plan._options._defaults._selection)) ?
                    ".selection" : ".wait");
             }
             throw RuntimeFailure{std::move(error)};
@@ -1089,7 +1088,7 @@ namespace angaria::detail
           const auto source = source_reference(sourceName, path + ".source_set");
           descriptor._sourceSet = source._id;
           descriptor._priority = static_cast<std::uint8_t>(unsigned_value(table, "priority", path,
-              (source._selection == SelectionPolicy::Strict || source._selection == SelectionPolicy::RoundRobin) ?
+              valid_source_priority(source._selection, 0) ?
               0 : 1, 255, 1));
           if (table->contains("ring_capacity"))
           {

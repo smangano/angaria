@@ -1,0 +1,986 @@
+{
+  "format": "angaria-source-summary-v1",
+  "interpretation": "Per-run per-input quantiles; no pooling or timing exclusions. First-half shares are observed delivery positions with variable readiness; final shares are prescribed by the offered volumes.",
+  "rows": [
+    {
+      "attempt_values": [
+        6.709
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 0,
+      "maximum": 6.709,
+      "median": 6.709,
+      "metric": "delivery_p50_us",
+      "minimum": 6.709,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        9.041
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 0,
+      "maximum": 9.041,
+      "median": 9.041,
+      "metric": "delivery_p99_us",
+      "minimum": 9.041,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        1191188.0006421248
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 0,
+      "maximum": 1191188.0006421248,
+      "median": 1191188.0006421248,
+      "metric": "input_completed_per_second",
+      "minimum": 1191188.0006421248,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        1213437.7806222993
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 0,
+      "maximum": 1213437.7806222993,
+      "median": 1213437.7806222993,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 1213437.7806222993,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        9.292
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 0,
+      "maximum": 9.292,
+      "median": 9.292,
+      "metric": "ack_p99_us",
+      "minimum": 9.292,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        0.98203125
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 0,
+      "maximum": 0.98203125,
+      "median": 0.98203125,
+      "metric": "first_half_service_share",
+      "minimum": 0.98203125,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        15
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 0,
+      "maximum": 15,
+      "median": 15,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 15,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        6.542
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 1,
+      "maximum": 6.542,
+      "median": 6.542,
+      "metric": "delivery_p50_us",
+      "minimum": 6.542,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        429.208
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 1,
+      "maximum": 429.208,
+      "median": 429.208,
+      "metric": "delivery_p99_us",
+      "minimum": 429.208,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        242725.92592592593
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 1,
+      "maximum": 242725.92592592593,
+      "median": 242725.92592592593,
+      "metric": "input_completed_per_second",
+      "minimum": 242725.92592592593,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1213437.7806222993
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 1,
+      "maximum": 1213437.7806222993,
+      "median": 1213437.7806222993,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 1213437.7806222993,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        429.5
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 1,
+      "maximum": 429.5,
+      "median": 429.5,
+      "metric": "ack_p99_us",
+      "minimum": 429.5,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        0.01796875
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 1,
+      "maximum": 0.01796875,
+      "median": 0.01796875,
+      "metric": "first_half_service_share",
+      "minimum": 0.01796875,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        512
+      ],
+      "case": "distinct-n2-p64-k8",
+      "input": 1,
+      "maximum": 512,
+      "median": 512,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 512,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        8.0
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 0,
+      "maximum": 8.0,
+      "median": 8.0,
+      "metric": "delivery_p50_us",
+      "minimum": 8.0,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        13.208
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 0,
+      "maximum": 13.208,
+      "median": 13.208,
+      "metric": "delivery_p99_us",
+      "minimum": 13.208,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        999024.3902439025
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 0,
+      "maximum": 999024.3902439025,
+      "median": 999024.3902439025,
+      "metric": "input_completed_per_second",
+      "minimum": 999024.3902439025,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        941163.3377107789
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 0,
+      "maximum": 941163.3377107789,
+      "median": 941163.3377107789,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 941163.3377107789,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        13.5
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 0,
+      "maximum": 13.5,
+      "median": 13.5,
+      "metric": "ack_p99_us",
+      "minimum": 13.5,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        0.7272727272727273
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 0,
+      "maximum": 0.7272727272727273,
+      "median": 0.7272727272727273,
+      "metric": "first_half_service_share",
+      "minimum": 0.7272727272727273,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        30
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 0,
+      "maximum": 30,
+      "median": 30,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 30,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 4096
+    },
+    {
+      "attempt_values": [
+        67.417
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 1,
+      "maximum": 67.417,
+      "median": 67.417,
+      "metric": "delivery_p50_us",
+      "minimum": 67.417,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        930.959
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 1,
+      "maximum": 930.959,
+      "median": 930.959,
+      "metric": "delivery_p99_us",
+      "minimum": 930.959,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        85602.91832386477
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 1,
+      "maximum": 85602.91832386477,
+      "median": 85602.91832386477,
+      "metric": "input_completed_per_second",
+      "minimum": 85602.91832386477,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        941163.3377107789
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 1,
+      "maximum": 941163.3377107789,
+      "median": 941163.3377107789,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 941163.3377107789,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        931.209
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 1,
+      "maximum": 931.209,
+      "median": 931.209,
+      "metric": "ack_p99_us",
+      "minimum": 931.209,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        0.0390625
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 1,
+      "maximum": 0.0390625,
+      "median": 0.0390625,
+      "metric": "first_half_service_share",
+      "minimum": 0.0390625,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        2566
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 1,
+      "maximum": 2566,
+      "median": 2566,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 2566,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        67.292
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 2,
+      "maximum": 67.292,
+      "median": 67.292,
+      "metric": "delivery_p50_us",
+      "minimum": 67.292,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1013.959
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 2,
+      "maximum": 1013.959,
+      "median": 1013.959,
+      "metric": "delivery_p99_us",
+      "minimum": 1013.959,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        85597.25821282287
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 2,
+      "maximum": 85597.25821282287,
+      "median": 85597.25821282287,
+      "metric": "input_completed_per_second",
+      "minimum": 85597.25821282287,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        941163.3377107789
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 2,
+      "maximum": 941163.3377107789,
+      "median": 941163.3377107789,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 941163.3377107789,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1014.292
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 2,
+      "maximum": 1014.292,
+      "median": 1014.292,
+      "metric": "ack_p99_us",
+      "minimum": 1014.292,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        0.0390625
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 2,
+      "maximum": 0.0390625,
+      "median": 0.0390625,
+      "metric": "first_half_service_share",
+      "minimum": 0.0390625,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        2054
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 2,
+      "maximum": 2054,
+      "median": 2054,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 2054,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        67.5
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 3,
+      "maximum": 67.5,
+      "median": 67.5,
+      "metric": "delivery_p50_us",
+      "minimum": 67.5,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1068.791
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 3,
+      "maximum": 1068.791,
+      "median": 1068.791,
+      "metric": "delivery_p99_us",
+      "minimum": 1068.791,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        85590.99789992791
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 3,
+      "maximum": 85590.99789992791,
+      "median": 85590.99789992791,
+      "metric": "input_completed_per_second",
+      "minimum": 85590.99789992791,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        941163.3377107789
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 3,
+      "maximum": 941163.3377107789,
+      "median": 941163.3377107789,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 941163.3377107789,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1069.083
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 3,
+      "maximum": 1069.083,
+      "median": 1069.083,
+      "metric": "ack_p99_us",
+      "minimum": 1069.083,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        0.0390625
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 3,
+      "maximum": 0.0390625,
+      "median": 0.0390625,
+      "metric": "first_half_service_share",
+      "minimum": 0.0390625,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1542
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 3,
+      "maximum": 1542,
+      "median": 1542,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 1542,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        67.542
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 4,
+      "maximum": 67.542,
+      "median": 67.542,
+      "metric": "delivery_p50_us",
+      "minimum": 67.542,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1068.75
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 4,
+      "maximum": 1068.75,
+      "median": 1068.75,
+      "metric": "delivery_p99_us",
+      "minimum": 1068.75,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        85584.73850268497
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 4,
+      "maximum": 85584.73850268497,
+      "median": 85584.73850268497,
+      "metric": "input_completed_per_second",
+      "minimum": 85584.73850268497,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        941163.3377107789
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 4,
+      "maximum": 941163.3377107789,
+      "median": 941163.3377107789,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 941163.3377107789,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1069.0
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 4,
+      "maximum": 1069.0,
+      "median": 1069.0,
+      "metric": "ack_p99_us",
+      "minimum": 1069.0,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        0.038884943181818184
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 4,
+      "maximum": 0.038884943181818184,
+      "median": 0.038884943181818184,
+      "metric": "first_half_service_share",
+      "minimum": 0.038884943181818184,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1542
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 4,
+      "maximum": 1542,
+      "median": 1542,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 1542,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        67.542
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 5,
+      "maximum": 67.542,
+      "median": 67.542,
+      "metric": "delivery_p50_us",
+      "minimum": 67.542,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1068.625
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 5,
+      "maximum": 1068.625,
+      "median": 1068.625,
+      "metric": "delivery_p99_us",
+      "minimum": 1068.625,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        85578.17963678915
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 5,
+      "maximum": 85578.17963678915,
+      "median": 85578.17963678915,
+      "metric": "input_completed_per_second",
+      "minimum": 85578.17963678915,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        941163.3377107789
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 5,
+      "maximum": 941163.3377107789,
+      "median": 941163.3377107789,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 941163.3377107789,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1068.875
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 5,
+      "maximum": 1068.875,
+      "median": 1068.875,
+      "metric": "ack_p99_us",
+      "minimum": 1068.875,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        0.038884943181818184
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 5,
+      "maximum": 0.038884943181818184,
+      "median": 0.038884943181818184,
+      "metric": "first_half_service_share",
+      "minimum": 0.038884943181818184,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1030
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 5,
+      "maximum": 1030,
+      "median": 1030,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 1030,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        67.416
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 6,
+      "maximum": 67.416,
+      "median": 67.416,
+      "metric": "delivery_p50_us",
+      "minimum": 67.416,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        931.125
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 6,
+      "maximum": 931.125,
+      "median": 931.125,
+      "metric": "delivery_p99_us",
+      "minimum": 931.125,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        85571.62177610587
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 6,
+      "maximum": 85571.62177610587,
+      "median": 85571.62177610587,
+      "metric": "input_completed_per_second",
+      "minimum": 85571.62177610587,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        941163.3377107789
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 6,
+      "maximum": 941163.3377107789,
+      "median": 941163.3377107789,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 941163.3377107789,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        931.375
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 6,
+      "maximum": 931.375,
+      "median": 931.375,
+      "metric": "ack_p99_us",
+      "minimum": 931.375,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        0.038884943181818184
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 6,
+      "maximum": 0.038884943181818184,
+      "median": 0.038884943181818184,
+      "metric": "first_half_service_share",
+      "minimum": 0.038884943181818184,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        1174
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 6,
+      "maximum": 1174,
+      "median": 1174,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 1174,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        67.583
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 7,
+      "maximum": 67.583,
+      "median": 67.583,
+      "metric": "delivery_p50_us",
+      "minimum": 67.583,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        931.292
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 7,
+      "maximum": 931.292,
+      "median": 931.292,
+      "metric": "delivery_p99_us",
+      "minimum": 931.292,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        85565.36521244819
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 7,
+      "maximum": 85565.36521244819,
+      "median": 85565.36521244819,
+      "metric": "input_completed_per_second",
+      "minimum": 85565.36521244819,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        941163.3377107789
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 7,
+      "maximum": 941163.3377107789,
+      "median": 941163.3377107789,
+      "metric": "aggregate_completed_per_second",
+      "minimum": 941163.3377107789,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        931.542
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 7,
+      "maximum": 931.542,
+      "median": 931.542,
+      "metric": "ack_p99_us",
+      "minimum": 931.542,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        0.038884943181818184
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 7,
+      "maximum": 0.038884943181818184,
+      "median": 0.038884943181818184,
+      "metric": "first_half_service_share",
+      "minimum": 0.038884943181818184,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    },
+    {
+      "attempt_values": [
+        662
+      ],
+      "case": "distinct-n8-p64-k8",
+      "input": 7,
+      "maximum": 662,
+      "median": 662,
+      "metric": "maximum_other_deliveries_between_turns",
+      "minimum": 662,
+      "profile": "strict-required",
+      "runs": 1,
+      "samples_per_attempt": 1024
+    }
+  ]
+}

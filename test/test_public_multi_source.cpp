@@ -10,6 +10,7 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <utility>
 #include <variant>
 
 namespace
@@ -125,6 +126,220 @@ namespace
       expect_input(result, fixture.queues()[input], ++sequence[input]);
       complete(source, result);
     }
+  }
+
+  TEST(PublicMultiSource, FairIssuesRankedMessageQuotasAndPreservesFifoInBothModes)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      for (const bool shared : {false, true})
+      {
+        SCOPED_TRACE(::testing::Message{} << "shared=" << shared
+            << " acknowledged=" << (mode == AcknowledgmentMode::Required));
+        MultiSourceConfiguration configuration;
+        configuration._selection = SelectionPolicy::Fair;
+        configuration._acknowledgment = mode;
+        configuration._sharedProducer = shared;
+        configuration._priorities = {2, 1, 1, 2};
+        PublicMultiSourceFixture fixture(configuration);
+        // All inputs are backlogged at the start of each of three rounds.
+        // The high-priority inputs alternate until both exhaust their quotas
+        // before either low-priority input can take a turn.
+        for (std::size_t input = 0; input < 4; ++input)
+        {
+          for (std::uint64_t sequence = 1; sequence <= 3u * configuration._priorities[input]; ++sequence)
+          {
+            fixture.send_value(input, static_cast<std::int64_t>(100 * input + sequence));
+          }
+        }
+        auto source = fixture.open_source();
+        std::array<std::uint64_t, 4> sequences{};
+        for (unsigned round = 0; round < 3; ++round)
+        {
+          for (const auto input : {0u, 3u, 0u, 3u, 1u, 2u})
+          {
+            const auto result = next_result(source);
+            const auto sequence = ++sequences[input];
+            EXPECT_EQ(std::holds_alternative<Delivery>(result), mode == AcknowledgmentMode::Required);
+            EXPECT_EQ(std::holds_alternative<MessageView>(result), mode == AcknowledgmentMode::None);
+            expect_input(result, fixture.queues()[input], sequence);
+            const auto decoded = require_value(fixture.codec().decode(public_message(result)._payload));
+            EXPECT_EQ(std::get<std::int64_t>(decoded[0]), static_cast<std::int64_t>(100 * input + sequence));
+            complete(source, result);
+          }
+        }
+        EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+      }
+    }
+  }
+
+  TEST(PublicMultiSource, FairResetsOnlyWhenReadyAllowancesAreSpentAndIdleAllowanceDoesNotAccumulate)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      SCOPED_TRACE(mode == AcknowledgmentMode::Required ? "required" : "none");
+      MultiSourceConfiguration configuration;
+      configuration._selection = SelectionPolicy::Fair;
+      configuration._acknowledgment = mode;
+      configuration._priorities = {2, 1, 1};
+      PublicMultiSourceFixture fixture(configuration);
+      auto source = fixture.open_source();
+      const auto receive = [&](std::size_t input, std::uint64_t sequence)
+      {
+        const auto result = next_result(source);
+        expect_input(result, fixture.queues()[input], sequence);
+        complete(source, result);
+      };
+
+      fixture.send_value(0, 1);
+      fixture.send_value(1, 1);
+      receive(0, 1);
+      receive(1, 1);
+      // A was briefly idle and then spends its unused round-1 allowance.
+      fixture.send_value(0, 2);
+      receive(0, 2);
+      EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+      fixture.send_value(0, 3);
+      fixture.send_value(2, 1);
+      receive(2, 1); // The empty poll did not replenish A ahead of C.
+      receive(0, 3); // A is now the only ready input. B and C cannot hold round 1 open.
+
+      fixture.send_value(0, 4);
+      fixture.send_value(0, 5);
+      fixture.send_value(1, 2);
+      fixture.send_value(1, 3);
+      receive(0, 4);
+      receive(1, 2); // B gets its round-2 allowance even after missing the reset.
+      receive(0, 5);
+      receive(1, 3);
+
+      fixture.send_value(2, 2);
+      fixture.send_value(2, 3);
+      fixture.send_value(1, 4);
+      receive(2, 2);
+      // C missed round 2 and has only one turn in round 3. The equal-rank
+      // cursor carries across the reset to round 4 and gives B its next turn.
+      receive(1, 4);
+      receive(2, 3);
+      EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+    }
+  }
+
+  TEST(PublicMultiSource, FairKeepsTheTieCursorWhenTheNextRoundStarts)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::Fair;
+    configuration._priorities = {1, 1};
+    PublicMultiSourceFixture fixture(configuration);
+    fixture.send_value(1, 1);
+    fixture.send_value(1, 2);
+    auto source = fixture.open_source();
+    for (std::uint64_t sequence = 1; sequence <= 2; ++sequence)
+    {
+      const auto result = next_result(source);
+      expect_input(result, fixture.queues()[1], sequence);
+      complete(source, result);
+    }
+    fixture.send_value(0, 1);
+    fixture.send_value(0, 2);
+    fixture.send_value(1, 3);
+    // B had two consecutive turns while A was idle. A then takes the last
+    // turn of round 2. Round 3 starts after A even though both are ready.
+    const std::array<std::pair<std::size_t, std::uint64_t>, 3> expected{{{0, 1}, {1, 3}, {0, 2}}};
+    for (const auto& [input, sequence] : expected)
+    {
+      const auto result = next_result(source);
+      expect_input(result, fixture.queues()[input], sequence);
+      complete(source, result);
+    }
+  }
+
+  TEST(PublicMultiSource, FairChargesEachFreshIssuanceAndPreservesItsBudgetAcrossReplacement)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::Fair;
+    configuration._priorities = {2, 1};
+    PublicMultiSourceFixture fixture(configuration);
+    fixture.send_value(0, 11);
+    fixture.send_value(1, 22);
+    auto source = fixture.open_source();
+    const auto first = std::get<Delivery>(next_result(source));
+    expect_input(first, fixture.queues()[0], 1);
+    EXPECT_EQ(std::get<Delivery>(next_result(source))._token, first._token);
+    EXPECT_EQ(std::get<Delivery>(next_result(source))._token, first._token);
+    require_value(source.release(first._token));
+    const auto reissued = std::get<Delivery>(next_result(source));
+    expect_input(reissued, fixture.queues()[0], 1);
+    EXPECT_NE(reissued._token, first._token);
+    // Repeating the pin and releasing it spent nothing, but the actual reissue
+    // exhausted A. Closing releases the pin while preserving that debit.
+    require_value(source.close());
+    fixture.detach_receiver();
+    auto replacement = fixture.open_source();
+    for (const auto& token : {first._token, reissued._token})
+    {
+      expect_error(replacement.acknowledge(token), ErrorCode::StaleDelivery);
+    }
+    const auto other = std::get<Delivery>(next_result(replacement));
+    expect_input(other, fixture.queues()[1], 1);
+    require_value(replacement.acknowledge(other._token));
+    const auto nextRound = std::get<Delivery>(next_result(replacement));
+    expect_input(nextRound, fixture.queues()[0], 1);
+    EXPECT_EQ(nextRound._message._header._publication, first._message._header._publication);
+    require_value(replacement.acknowledge(nextRound._token));
+  }
+
+  TEST(PublicMultiSource, FairWithoutAcknowledgmentReopensWithInitialAllowanceAndReplays)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::Fair;
+    configuration._acknowledgment = AcknowledgmentMode::None;
+    configuration._priorities = {2, 1};
+    PublicMultiSourceFixture fixture(configuration);
+    fixture.send_value(0, 11);
+    fixture.send_value(0, 12);
+    fixture.send_value(1, 22);
+    auto source = fixture.open_source();
+    expect_input(next_result(source), fixture.queues()[0], 1);
+    expect_input(next_result(source), fixture.queues()[0], 2);
+    require_value(source.close());
+    fixture.detach_receiver();
+    source = fixture.open_source();
+    // A spent both turns before closing. None starts a new local scheduler
+    // and replays from the retained log with both initial turns restored.
+    expect_input(next_result(source), fixture.queues()[0], 1);
+    expect_input(next_result(source), fixture.queues()[0], 2);
+    expect_input(next_result(source), fixture.queues()[1], 1);
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+  }
+
+  TEST(PublicMultiSource, FairResolvesLowerPriorityUnknownReadinessBeforeIssuing)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::Fair;
+    configuration._sharedProducer = true;
+    configuration._priorities = {2, 1};
+    configuration._ringCapacity = 128;
+    PublicMultiSourceFixture fixture(configuration);
+    for (std::int64_t value = 0; value < 31; ++value)
+    {
+      fixture.send_value(0, value);
+    }
+    fixture.send_value(1, 100);
+    auto source = fixture.open_source();
+    // A uses one record check. B needs 32 checks of the same shared log,
+    // including A's earlier records. The aggregate 32-record probe must
+    // yield with B unresolved before Fair selects from the complete set.
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+    for (std::uint64_t sequence = 1; sequence <= 2; ++sequence)
+    {
+      const auto result = next_result(source);
+      expect_input(result, fixture.queues()[0], sequence);
+      complete(source, result);
+    }
+    const auto lower = next_result(source);
+    expect_input(lower, fixture.queues()[1], 1);
+    complete(source, lower);
   }
 
   TEST(PublicMultiSource, OnePinReleasedHeadsAndExactHeadersRemainSourceWide)
