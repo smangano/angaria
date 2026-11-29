@@ -888,9 +888,8 @@ namespace angaria::detail::recorded
               connection._source, connection._queue, source._pinSequence, source._pinIssuance};
     }
 
-    ProgressImage next_image() const
+    static ProgressImage next_image(const ProgressSnapshot& current)
     {
-      const auto current = value(_progress.snapshot());
       require(current._generation != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
               "Source progress generation is exhausted");
       ProgressImage image;
@@ -920,17 +919,11 @@ namespace angaria::detail::recorded
       _needsSettle = true; // Installation is not dependent-hint publication.
     }
 
-    void repair_input(std::size_t index)
+    void repair_input(std::size_t index, const ProgressInputState& progress)
     {
       auto& input = _inputs[index];
       auto& connection = *input._connection;
       const auto accepted = value(_readers[input._reader]._log.queue_sequence(connection._queue));
-      if (!_acknowledged)
-      {
-        connection.read_credit(accepted);
-        return;
-      }
-      const auto progress = value(_progress.input(index));
       require(progress._credit <= accepted && progress._acknowledged <= progress._credit,
               ErrorCode::IoError, "Source input progress exceeds accepted records");
       const auto credit = connection._credit->load_acquire();
@@ -949,6 +942,22 @@ namespace angaria::detail::recorded
       }
       connection._observedAcknowledged = progress._acknowledged;
       input._nextSequence = progress._acknowledged + 1;
+    }
+
+    void repair_input(std::size_t index)
+    {
+      if (_acknowledged)
+      {
+        // Cold attachment/settlement fetches the authoritative selected row.
+        // Ordinary successful commits already have that exact after-state.
+        repair_input(index, value(_progress.input(index)));
+      }
+      else
+      {
+        auto& input = _inputs[index];
+        auto& connection = *input._connection;
+        connection.read_credit(value(_readers[input._reader]._log.queue_sequence(connection._queue)));
+      }
     }
 
     void repair_all()
@@ -1034,10 +1043,10 @@ namespace angaria::detail::recorded
               "Delivery token does not identify the Source's current issuance");
     }
 
-    void release_pin(DeliveryToken supplied)
+    void release_pin(DeliveryToken supplied, const ProgressSnapshot& snapshot)
     {
-      require_pin(value(_progress.snapshot())._source, supplied);
-      auto image = next_image();
+      require_pin(snapshot._source, supplied);
+      auto image = next_image(snapshot);
       const auto index = static_cast<std::size_t>(image._source._pinInput);
       image._inputIndex = index;
       image._input = value(_progress.input(index));
@@ -1046,7 +1055,7 @@ namespace angaria::detail::recorded
       image._receipt._state = ProgressReceiptState::Pending;
       clear_pin(image._source);
       commit(image);
-      repair_input(index);
+      repair_input(index, image._input);
       _needsSettle = false;
       _inputs[index]._cursor = _pinStart;
       _inputs[index]._candidate.reset();
@@ -1078,16 +1087,49 @@ namespace angaria::detail::recorded
       _decisionActive = true;
     }
 
+    std::optional<std::size_t> choose_single()
+    {
+      auto& input = _inputs.front();
+      auto& reader = _readers[input._reader];
+      if (!_decisionActive)
+      {
+        // Keep the same finite cut across budget yields. The hint still has
+        // to precede its acquired cut, even without another input to compare.
+        input._hint = next_hint(*input._connection, input._nextSequence);
+        reader._cut = value(reader._log.committed_end());
+        _decisionActive = true;
+      }
+      if (input._candidate)
+      {
+        _decisionActive = false;
+        return 0;
+      }
+      for (std::size_t examined = 0; examined != 32; ++examined)
+      {
+        const auto before = input._cursor;
+        const auto record = value(reader._log.poll_next(input._cursor, reader._cut));
+        if (!record)
+        {
+          require(!input._hint, ErrorCode::IoError, "Recorded descriptor has no accepted record at its acquired cut");
+          _decisionActive = false;
+          return std::nullopt;
+        }
+        if (value(record->destination_at(0))._queue == input._connection->_queue)
+        {
+          input._candidate = *record;
+          input._candidateStart = before;
+          _decisionActive = false;
+          return 0;
+        }
+      }
+      return std::nullopt;
+    }
+
     // Unknown means a budget yield, never an empty input. Selection is resolved
     // only through the finite cut acquired once for this decision.
     std::optional<std::size_t> ready_choice(const ProgressState& source, bool& resolved) const
     {
       resolved = false;
-      if (_inputs.size() == 1)
-      {
-        resolved = _inputs.front()._known;
-        return resolved && !_inputs.front()._empty ? std::optional<std::size_t>{0} : std::nullopt;
-      }
       if (_selection == SelectionPolicy::RoundRobin)
       {
         const auto previous = _acknowledged ? source._roundRobinCursor : _roundRobinCursor;
@@ -1147,6 +1189,10 @@ namespace angaria::detail::recorded
 
     std::optional<std::size_t> choose(const ProgressState& source)
     {
+      if (_inputs.size() == 1)
+      {
+        return choose_single();
+      }
       begin_decision();
       bool resolved{};
       auto choice = ready_choice(source, resolved);
@@ -1290,7 +1336,7 @@ namespace angaria::detail::recorded
       if (snapshot._source._actorIncarnation != state->_actor._incarnation ||
           (state->_acknowledged && snapshot._source._pinSequence != 0))
       {
-        auto image = state->next_image();
+        auto image = State::next_image(snapshot);
         if (image._source._pinSequence != 0)
         {
           const auto index = static_cast<std::size_t>(image._source._pinInput);
@@ -1470,7 +1516,7 @@ namespace angaria::detail::recorded
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryBeforeCredit));
       }
-      state.repair_input(*chosen);
+      state.repair_input(*chosen, image._input);
       if (state._observer)
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryAfterCredit));
@@ -1509,9 +1555,10 @@ namespace angaria::detail::recorded
     return state.run<std::monostate>([&]
     {
       require(state._acknowledged, ErrorCode::UnsupportedPolicy, "Source has no processing acknowledgment obligation");
-      const auto source = value(state._progress.snapshot())._source;
+      const auto snapshot = value(state._progress.snapshot());
+      const auto& source = snapshot._source;
       state.require_pin(source, supplied);
-      auto image = state.next_image();
+      auto image = State::next_image(snapshot);
       const auto index = static_cast<std::size_t>(source._pinInput);
       image._inputIndex = index;
       image._input = value(state._progress.input(index));
@@ -1531,7 +1578,7 @@ namespace angaria::detail::recorded
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::AcknowledgmentBeforeHint));
       }
-      state.repair_input(index);
+      state.repair_input(index, image._input);
       if (state._observer)
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::AcknowledgmentAfterHint));
@@ -1551,7 +1598,7 @@ namespace angaria::detail::recorded
     return _state->run<std::monostate>([&]
     {
       require(_state->_acknowledged, ErrorCode::UnsupportedPolicy, "Source has no processing token to release");
-      _state->release_pin(supplied);
+      _state->release_pin(supplied, value(_state->_progress.snapshot()));
       return std::monostate{};
     });
   }
@@ -1564,10 +1611,10 @@ namespace angaria::detail::recorded
     }
     auto result = _state->run<std::monostate>([&]
     {
-      const auto source = value(_state->_progress.snapshot())._source;
-      if (_state->_acknowledged && source._pinSequence)
+      const auto snapshot = value(_state->_progress.snapshot());
+      if (_state->_acknowledged && snapshot._source._pinSequence)
       {
-        _state->release_pin(_state->token(source));
+        _state->release_pin(_state->token(snapshot._source), snapshot);
       }
       return std::monostate{};
     });

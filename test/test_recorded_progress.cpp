@@ -320,6 +320,99 @@ TEST_F(RecordedProgressTest, PerInputReleaseAndAcknowledgmentPreserveExplicitTim
   expect_error(store.receipt(2, 1), ErrorCode::InvalidArgument);
 }
 
+TEST_F(RecordedProgressTest, CanonicalImageRowsInstallAcrossReleaseAcknowledgmentAndReplacement)
+{
+  add_input(3);
+  const auto layout = require_value(recorded::progress_layout(_options));
+  ErrorAtProgress observer;
+  auto store = require_value(recorded::ProgressStore::open(_options, &observer));
+  const auto check_rows = [&](const recorded::ProgressImage& image)
+  {
+    SCOPED_TRACE(image._generation);
+    const auto bytes = stored_bytes();
+    const auto selected = static_cast<std::size_t>(layout._imagesOffset + (image._generation & 1) * 512);
+    const auto same_row = [&](std::size_t working, std::size_t encoded, std::size_t length)
+    {
+      EXPECT_TRUE(std::equal(bytes.begin() + static_cast<std::ptrdiff_t>(working),
+                            bytes.begin() + static_cast<std::ptrdiff_t>(working + length),
+                            bytes.begin() + static_cast<std::ptrdiff_t>(selected + encoded)));
+    };
+    const auto zero_range = [&](std::size_t offset, std::size_t length)
+    {
+      EXPECT_TRUE(std::all_of(bytes.begin() + static_cast<std::ptrdiff_t>(selected + offset),
+                             bytes.begin() + static_cast<std::ptrdiff_t>(selected + offset + length),
+                             [](auto byte)
+                             {
+                               return byte == std::byte{};
+                             }));
+    };
+    // The row ranges are independent wire offsets, not production encoders.
+    // Compare complete rows so reserved bytes cannot retain a prior operation.
+    same_row(static_cast<std::size_t>(layout._sourceOffset), 64, 128);
+    if (image._inputIndex != recorded::progress_no_index)
+    {
+      same_row(static_cast<std::size_t>(layout._inputsOffset + image._inputIndex * 128), 192, 128);
+    }
+    else
+    {
+      zero_range(192, 128);
+    }
+    if (image._groupIndex != recorded::progress_no_index)
+    {
+      same_row(static_cast<std::size_t>(layout._groupsOffset + image._groupIndex * 16), 320, 16);
+    }
+    else
+    {
+      zero_range(320, 16);
+    }
+    if (image._receiptSequence != 0)
+    {
+      same_row(static_cast<std::size_t>(layout._receiptOffsets[image._inputIndex] +
+          (image._receiptSequence - 1) * 64), 336, 64);
+    }
+    else
+    {
+      zero_range(336, 64);
+    }
+    zero_range(56, 8);
+    zero_range(400, 112);
+  };
+  const auto commit_and_check = [&](const recorded::ProgressImage& image)
+  {
+    require_value(store.commit(image));
+    check_rows(image);
+  };
+  auto attachment = next_image(store);
+  attachment._source._actorIncarnation = 7;
+  commit_and_check(attachment);
+  commit_and_check(issue_image(store, 1));
+  commit_and_check(resolve_image(store, false));
+  commit_and_check(issue_image(store, 0));
+  commit_and_check(resolve_image(store, true));
+
+  // This source-only operation reuses a slot that previously held all four
+  // rows. Omitting a row must encode zeros, not retain those earlier bytes.
+  auto replacement = next_image(store);
+  replacement._source._actorIncarnation = 8;
+  replacement._source._issuance = 0;
+  commit_and_check(replacement);
+  commit_and_check(issue_image(store, 1));
+
+  // Recovery installs the selected image bytes after a torn working input.
+  // The operation image itself must remain unchanged throughout settlement.
+  const auto acknowledged = resolve_image(store, true);
+  observer._point = recorded::ProgressCheckpoint::PartialInput;
+  expect_error(store.commit(acknowledged), ErrorCode::OutcomeUnknown);
+  const auto before = stored_bytes();
+  require_value(store.recover());
+  check_rows(acknowledged);
+  const auto after = stored_bytes();
+  const auto selected = static_cast<std::size_t>(layout._imagesOffset + (acknowledged._generation & 1) * 512);
+  EXPECT_TRUE(std::equal(before.begin() + static_cast<std::ptrdiff_t>(selected),
+                        before.begin() + static_cast<std::ptrdiff_t>(selected + 512),
+                        after.begin() + static_cast<std::ptrdiff_t>(selected)));
+}
+
 TEST_F(RecordedProgressTest, EveryNewWorkingRowBoundarySettlesTheSelectedAbsoluteImage)
 {
   add_input(3);

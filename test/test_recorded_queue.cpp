@@ -957,6 +957,69 @@ TEST(RecordedMultiInputSource, UnknownHigherInputRetainsItsFiniteCutAcrossBounde
   EXPECT_EQ(std::get<MessageView>(*high)._header._queue, QueueId{5});
 }
 
+TEST(RecordedMultiInputSource, SingletonRetainsItsFiniteCutWhileSkippingAnotherSourcesRecords)
+{
+  for (const auto selection : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin})
+  {
+    for (const bool acknowledged : {false, true})
+    {
+      SCOPED_TRACE(acknowledged ? "required" : "none");
+      SCOPED_TRACE(selection == SelectionPolicy::Strict ? "strict" : "round_robin");
+      support::ProducerLogDirectory directory;
+      const std::array<std::uint8_t, 2> priorities{1, 1};
+      const auto bindings = shared_source_options(directory.path(), selection, acknowledged, priorities, 128);
+
+      // Two singleton Sources share a producer log. Records for the other
+      // Source consume routing work but are never this Source's deliveries.
+      auto catalog = bindings._inputs.front()._catalog;
+      catalog._sources.front()._members = {QueueId{4}};
+      auto otherDefinition = catalog._sources.front();
+      otherDefinition._id = SourceQueueSetId{3};
+      otherDefinition._descriptor._name = "OtherSource";
+      otherDefinition._members = {QueueId{5}};
+      catalog._sources.push_back(otherDefinition);
+      catalog._queues.back()._descriptor._sourceSet = otherDefinition._id;
+      auto options = bindings;
+      options._inputs.resize(1);
+      options._inputs.front()._catalog = catalog;
+      auto other = bindings;
+      other._inputs = {bindings._inputs.back()};
+      other._progressPath = directory.path() / "other.progress";
+      other._inputs.front()._catalog = catalog;
+      other._inputs.front()._source = otherDefinition._id;
+      other._inputs.front()._progressPath = other._progressPath;
+      const auto& target = options._inputs.front();
+      require_value(recorded::ProducerLog::create(target._producerPaths, target._log));
+      require_value(recorded::create_recorded_source(options));
+      require_value(recorded::create_recorded_source(other));
+      auto log = std::make_shared<recorded::ProducerLog>(require_value(
+          recorded::ProducerLog::open_writer(target._producerPaths, target._log)));
+      auto sender = require_value(recorded::RecordedProducer::open_shared(target, log));
+      auto unrelated = require_value(recorded::RecordedProducer::open_shared(other._inputs.front(), log));
+      for (std::uint64_t index = 0; index != 64; ++index)
+      {
+        shared_send(unrelated, other._inputs.front(), index);
+      }
+      auto source = require_value(recorded::RecordedSource::open(options));
+
+      // The first probe saves a cut containing 64 unrelated records and uses
+      // one 32-record slice. The target is accepted only after that cut.
+      EXPECT_FALSE(require_value(source.try_receive()));
+      shared_send(sender, target, 999);
+      EXPECT_FALSE(require_value(source.try_receive())); // Finish the second slice.
+      EXPECT_FALSE(require_value(source.try_receive())); // Prove the saved cut empty.
+
+      // Only the following decision may acquire the newer tail. The same
+      // singleton path must preserve this boundary in both delivery modes.
+      const auto message = receive_source_message(source, acknowledged);
+      EXPECT_EQ(message._header._queue, target._queue);
+      EXPECT_EQ(message._header._queueSequence, 1u);
+      EXPECT_EQ(message._header._publication._sequence, 65u);
+      EXPECT_FALSE(require_value(source.try_receive()));
+    }
+  }
+}
+
 TEST(RecordedMultiInputSource, CommittedPartialRowsSettleWithoutSelectingOrRotatingTwice)
 {
   for (const auto point : {recorded::ProgressCheckpoint::SelectorPublished,

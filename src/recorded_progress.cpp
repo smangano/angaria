@@ -25,11 +25,11 @@ namespace angaria::detail::recorded
     constexpr std::uint16_t progress_synchronization = 2;
     using HeaderBytes = std::array<std::byte, progress_header_bytes>;
     using BindingBytes = std::array<std::byte, progress_binding_bytes>;
-    using StateBytes = std::array<std::byte, progress_state_bytes>;
-    using InputBytes = std::array<std::byte, progress_input_bytes>;
-    using GroupBytes = std::array<std::byte, progress_group_bytes>;
-    using ReceiptBytes = std::array<std::byte, progress_receipt_bytes>;
     using ImageBytes = std::array<std::byte, progress_image_bytes>;
+    constexpr std::size_t image_source_offset = 64;
+    constexpr std::size_t image_input_offset = 192;
+    constexpr std::size_t image_group_offset = 320;
+    constexpr std::size_t image_receipt_offset = 336;
 
     template <typename T>
     T value(Result<T> result)
@@ -281,9 +281,8 @@ namespace angaria::detail::recorded
       require(options._acknowledged || source._issuance == 0, code, "Acknowledgment-free Source contains issuance state");
     }
 
-    StateBytes encode_source(const ProgressState& source)
+    void encode_source(std::span<std::byte, progress_state_bytes> bytes, const ProgressState& source)
     {
-      StateBytes bytes{};
       write_unsigned_le<std::uint64_t>(bytes, 0, source._actorIncarnation);
       write_unsigned_le<std::uint64_t>(bytes, 8, source._issuance);
       write_unsigned_le<std::uint64_t>(bytes, 16, index_word(source._pinInput));
@@ -297,7 +296,6 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 80, index_word(source._pendingGapInput));
       write_unsigned_le<std::uint64_t>(bytes, 88, source._pendingGapEntry);
       write_unsigned_le<std::uint64_t>(bytes, 96, source._reservedGenerations);
-      return bytes;
     }
 
     ProgressState decode_source(std::span<const std::byte> bytes, const ProgressOptions& options)
@@ -344,9 +342,8 @@ namespace angaria::detail::recorded
       require(acknowledged || input == ProgressInputState{}, code, "Acknowledgment-free Source contains durable input delivery state");
     }
 
-    InputBytes encode_input(const ProgressInputState& input)
+    void encode_input(std::span<std::byte, progress_input_bytes> bytes, const ProgressInputState& input)
     {
-      InputBytes bytes{};
       write_unsigned_le<std::uint64_t>(bytes, 0, input._acknowledged);
       write_unsigned_le<std::uint64_t>(bytes, 8, input._resolved);
       write_unsigned_le<std::uint64_t>(bytes, 16, input._credit);
@@ -359,7 +356,6 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 72, input._firstLoss);
       write_unsigned_le<std::uint64_t>(bytes, 80, input._restartFloor);
       write_unsigned_le<std::uint64_t>(bytes, 88, input._gapCount);
-      return bytes;
     }
 
     ProgressInputState decode_input(std::span<const std::byte> bytes, const ProgressBinding& binding, bool acknowledged)
@@ -391,11 +387,9 @@ namespace angaria::detail::recorded
               code, "Priority-group cursor is outside its group");
     }
 
-    GroupBytes encode_group(const ProgressGroupState& group)
+    void encode_group(std::span<std::byte, progress_group_bytes> bytes, const ProgressGroupState& group)
     {
-      GroupBytes bytes{};
       write_unsigned_le<std::uint64_t>(bytes, 0, index_word(group._lastSelectedInput));
-      return bytes;
     }
 
     ProgressGroupState decode_group(std::span<const std::byte> bytes, const ProgressOptions& options,
@@ -424,16 +418,14 @@ namespace angaria::detail::recorded
       }
     }
 
-    ReceiptBytes encode_receipt(const ProgressReceipt& receipt)
+    void encode_receipt(std::span<std::byte, progress_receipt_bytes> bytes, const ProgressReceipt& receipt)
     {
-      ReceiptBytes bytes{};
       write_unsigned_le<std::uint64_t>(bytes, 0, static_cast<std::uint64_t>(receipt._state));
       write_unsigned_le<std::uint64_t>(bytes, 8, receipt._consumerIncarnation);
       write_unsigned_le<std::uint64_t>(bytes, 16, receipt._issuance);
       write_unsigned_le<std::uint64_t>(bytes, 24, (receipt._dequeuedAt ? 1u : 0u) | (receipt._acknowledgedAt ? 2u : 0u));
       write_unsigned_le<std::uint64_t>(bytes, 32, time_word(receipt._dequeuedAt));
       write_unsigned_le<std::uint64_t>(bytes, 40, time_word(receipt._acknowledgedAt));
-      return bytes;
     }
 
     ProgressReceipt decode_receipt(std::span<const std::byte> bytes)
@@ -528,6 +520,8 @@ namespace angaria::detail::recorded
 
     ImageBytes encode_image(const ProgressImage& image, const ProgressOptions& options)
     {
+      // One zeroed image supplies every canonical row, including absent rows
+      // and their reserved bytes. Encode directly into its final row slices.
       ImageBytes bytes{};
       write_unsigned_le<std::uint64_t>(bytes, 0, image._generation);
       write_unsigned_le<std::uint64_t>(bytes, 8, options._session._high);
@@ -539,14 +533,20 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 32, index_word(image._inputIndex));
       write_unsigned_le<std::uint64_t>(bytes, 40, index_word(image._groupIndex));
       write_unsigned_le<std::uint64_t>(bytes, 48, image._receiptSequence);
-      const auto source = encode_source(image._source);
-      const auto input = encode_input(image._input);
-      const auto group = encode_group(image._group);
-      const auto receipt = encode_receipt(image._receipt);
-      std::copy(source.begin(), source.end(), bytes.begin() + 64);
-      std::copy(input.begin(), input.end(), bytes.begin() + 192);
-      std::copy(group.begin(), group.end(), bytes.begin() + 320);
-      std::copy(receipt.begin(), receipt.end(), bytes.begin() + 336);
+      auto payload = std::span{bytes};
+      encode_source(payload.subspan<image_source_offset, progress_state_bytes>(), image._source);
+      if (image._inputIndex != progress_no_index)
+      {
+        encode_input(payload.subspan<image_input_offset, progress_input_bytes>(), image._input);
+      }
+      if (image._groupIndex != progress_no_index)
+      {
+        encode_group(payload.subspan<image_group_offset, progress_group_bytes>(), image._group);
+      }
+      if (image._receiptSequence != 0)
+      {
+        encode_receipt(payload.subspan<image_receipt_offset, progress_receipt_bytes>(), image._receipt);
+      }
       return bytes;
     }
 
@@ -653,6 +653,12 @@ namespace angaria::detail::recorded
           (sequence - 1) * progress_receipt_bytes), progress_receipt_bytes);
     }
 
+    std::span<std::byte, progress_image_bytes> image_bytes(std::uint64_t generation) const
+    {
+      return std::span<std::byte, progress_image_bytes>{_bytes.data() +
+          static_cast<std::size_t>(_layout._imagesOffset + (generation & 1) * progress_image_bytes), progress_image_bytes};
+    }
+
     void validate_transition(const ProgressImage& image) const
     {
       const auto& old = _current._source;
@@ -736,11 +742,14 @@ namespace angaria::detail::recorded
       }
     }
 
-    void install(const ProgressImage& image)
+    void install(const ProgressImage& image, std::span<const std::byte, progress_image_bytes> encoded)
     {
+      // Ordinary commits reuse their just-encoded image. Recovery reuses the
+      // selected mapped image after decoding and validating it under ownership.
+      // Working rows never overlap either image, including partial writes.
       if (image._receiptSequence != 0)
       {
-        const auto receipt = encode_receipt(image._receipt);
+        const auto receipt = encoded.subspan<image_receipt_offset, progress_receipt_bytes>();
         auto destination = receipt_bytes(image._inputIndex, image._receiptSequence);
         std::copy_n(receipt.begin(), 8, destination.begin());
         checkpoint(ProgressCheckpoint::PartialReceipt);
@@ -749,7 +758,7 @@ namespace angaria::detail::recorded
       checkpoint(ProgressCheckpoint::ReceiptInstalled);
       if (image._inputIndex != progress_no_index)
       {
-        const auto input = encode_input(image._input);
+        const auto input = encoded.subspan<image_input_offset, progress_input_bytes>();
         auto destination = input_bytes(image._inputIndex);
         std::copy_n(input.begin(), 24, destination.begin());
         checkpoint(ProgressCheckpoint::PartialInput);
@@ -759,7 +768,7 @@ namespace angaria::detail::recorded
       checkpoint(ProgressCheckpoint::InputInstalled);
       if (image._groupIndex != progress_no_index)
       {
-        const auto group = encode_group(image._group);
+        const auto group = encoded.subspan<image_group_offset, progress_group_bytes>();
         auto destination = group_bytes(image._groupIndex);
         std::copy_n(group.begin(), 4, destination.begin());
         checkpoint(ProgressCheckpoint::PartialGroup);
@@ -767,7 +776,7 @@ namespace angaria::detail::recorded
         _groups[image._groupIndex] = image._group;
       }
       checkpoint(ProgressCheckpoint::GroupInstalled);
-      const auto source = encode_source(image._source);
+      const auto source = encoded.subspan<image_source_offset, progress_state_bytes>();
       auto destination = _bytes.subspan(static_cast<std::size_t>(_layout._sourceOffset), progress_state_bytes);
       std::copy_n(source.begin(), 40, destination.begin());
       checkpoint(ProgressCheckpoint::PartialSource);
@@ -786,10 +795,10 @@ namespace angaria::detail::recorded
       require(applied <= selected && (selected == applied || selected - applied == 1),
               ErrorCode::IoError, "Source applied generation differs from its selector");
       std::optional<ProgressImage> image;
+      const auto encoded = image_bytes(selected);
       if (selected != 0)
       {
-        image = decode_image(_bytes.subspan(static_cast<std::size_t>(_layout._imagesOffset +
-            (selected & 1) * progress_image_bytes), progress_image_bytes), _options, _layout, selected);
+        image = decode_image(encoded, _options, _layout, selected);
       }
       // Binding an already live Task must not finish a newer Source owner's
       // operation before discovering that the caller's claim is stale.
@@ -820,7 +829,7 @@ namespace angaria::detail::recorded
       }
       if (interrupted)
       {
-        install(*image);
+        install(*image, encoded);
       }
       else
       {
@@ -1048,8 +1057,7 @@ namespace angaria::detail::recorded
       const auto encoded = encode_image(image, _state->_options);
       _state->_busy = true;
       entered = true;
-      auto destination = _state->_bytes.subspan(static_cast<std::size_t>(_state->_layout._imagesOffset +
-          (image._generation & 1) * progress_image_bytes), progress_image_bytes);
+      auto destination = _state->image_bytes(image._generation);
       std::copy_n(encoded.begin(), 64, destination.begin());
       _state->checkpoint(ProgressCheckpoint::PartialImage);
       std::copy(encoded.begin() + 64, encoded.end(), destination.begin() + 64);
@@ -1058,7 +1066,7 @@ namespace angaria::detail::recorded
       _state->_selector->publish_control(image._generation);
       committed = true;
       _state->checkpoint(ProgressCheckpoint::SelectorPublished);
-      _state->install(image);
+      _state->install(image, encoded);
       _state->_busy = false;
       return std::monostate{};
     }

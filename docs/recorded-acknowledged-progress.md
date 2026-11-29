@@ -14,6 +14,12 @@ Opening acquires the actual Source progress inode claim, validates every immutab
 
 Each input has an independent cursor and oldest candidate. Inputs sharing a producer reuse its reader and validated metadata within that Source, without sharing their delivery positions. Finite producer cuts and a total 32-record probe budget distinguish incomplete scanning from empty input. No normal operation obtains the Session gate, rebuilds topology, creates a mapping or allocates a new ledger.
 
+## Encoding and installation cost
+
+PR #76's hot-path optimization encodes the canonical operation image once, directly into its final row slices. Ordinary installation copies those encoded slices into working rows; recovery uses the selected mapped image after validating it under the retained Source claim. Both retain the same partial-write checkpoints, selector/applied ordering and reserved-zero bytes. Normal dependent-hint repair reuses the successfully committed input after-state, while attachment and uncertain outcomes reload authoritative progress.
+
+The Source progress 2.0 layout and nominal mapped-byte copies remain unchanged. The saved work is repeated field encoding, temporary row arrays, state getters and generic one-input scheduling. The [qualification plan](../benchmarks/results/milestone-5-source-hot-path/README.md) measures actual latency and throughput against both the earlier PR head and milestone 4. Public API behavior is unchanged; primer lesson 19 remains the runnable selection example.
+
 ## Source progress file 2.0
 
 This replaces progress 1.0, within native Session **4.0**, connection **4.0**, and unchanged producer-log header **3.0** / Publication encoding **1**. Earlier bindings reject before repair or mutation. Synchronization remains revision **2**, with qualified eight-byte native atomic words. Integers are little endian; explicit presence flags distinguish absent UTC events from epoch zero and negative nanosecond values.
