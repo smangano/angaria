@@ -44,6 +44,9 @@ jobs:
           test "$(uname -m)" = x86_64
           git worktree add --detach "$RUNNER_TEMP/receipt-cache-before" "$ANGARIA_BEFORE"
           git worktree add --detach "$RUNNER_TEMP/receipt-cache-m4" "$ANGARIA_MILESTONE4"
+          # Compile strict diagnostic guards first so test warnings fail before the comparison builds.
+          cmake -S . -B build/receipt-cache-guards -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror" -DBUILD_TESTING=ON -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=OFF -DANGARIA_ENABLE_DIAGNOSTICS=ON -DANGARIA_ENABLE_CACHEGRIND=OFF
+          cmake --build build/receipt-cache-guards --target angaria_tests angaria_public_runtime_performance --parallel 3
           for revision in before m4 head; do
             source="$PWD"
             if test "$revision" = before; then source="$RUNNER_TEMP/receipt-cache-before"; fi
@@ -52,8 +55,6 @@ jobs:
             cmake --build "build/receipt-cache-$revision-build" --target angaria_ipc_comparison --parallel 3
           done
           cmake --build build/receipt-cache-head-build --target angaria_source_selection_comparison --parallel 3
-          cmake -S . -B build/receipt-cache-guards -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror" -DBUILD_TESTING=ON -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=OFF -DANGARIA_ENABLE_DIAGNOSTICS=ON -DANGARIA_ENABLE_CACHEGRIND=OFF
-          cmake --build build/receipt-cache-guards --target angaria_tests angaria_public_runtime_performance --parallel 3
       - name: Qualify source evidence and actual Linux hot-path guards
         id: checks
         shell: bash

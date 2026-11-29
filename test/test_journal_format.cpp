@@ -80,7 +80,7 @@ namespace
   {
     // Independent sparse golden fixture for every nonzero byte of the header.
     mapped::JournalHeaderBytes bytes{};
-    for (const auto [offset, value] : std::array<std::pair<std::size_t, unsigned>, 21>{
+    for (const auto& [offset, value] : std::array<std::pair<std::size_t, unsigned>, 21>{
              {{0, 1}, {8, 8}, {9, 7}, {10, 6}, {11, 5}, {12, 4}, {13, 3},
               {14, 2}, {15, 1}, {16, 2}, {18, 1}, {25, 0x10}, {33, 0x10},
               {41, 0x10}, {49, 0x10}, {64, 24}, {72, 1}, {80, 9},
@@ -196,7 +196,7 @@ namespace
       invalid[offset] = std::byte{1};
       expect_error(mapped::decode_journal_header(invalid));
     }
-    for (const auto [offset, value] : {std::pair{0u, 4u}, {16u, 3u}, {18u, 2u}})
+    for (const auto& [offset, value] : {std::pair{0u, 4u}, {16u, 3u}, {18u, 2u}})
     {
       auto invalid = fixture;
       invalid[offset] = static_cast<std::byte>(value);
@@ -276,7 +276,7 @@ namespace
     const auto fixture = command_fixture();
     expect_error(mapped::decode_commands(std::span{fixture}.first(15)));
     expect_error(mapped::decode_commands(std::span{fixture}.first(23)));
-    for (const auto [offset, value] : {std::pair{0u, 9u}, {2u, 1u}, {4u, 0u}, {4u, 16u}, {8u, 1u}})
+    for (const auto& [offset, value] : {std::pair{0u, 9u}, {2u, 1u}, {4u, 0u}, {4u, 16u}, {8u, 1u}})
     {
       auto invalid = fixture;
       invalid[offset] = static_cast<std::byte>(value);
@@ -516,7 +516,7 @@ namespace
   // Keeping those rules in the wire format prevents a valid frame from describing an impossible transition.
   TEST(JournalFormat, ManifestRejectsUnknownCodesFlagsAndInvalidRevisionTransitions)
   {
-    for (const auto [offset, value] : {std::pair{0u, 4u}, {4u, 1u}, {8u, 0u}, {24u, 6u}})
+    for (const auto& [offset, value] : {std::pair{0u, 4u}, {4u, 1u}, {8u, 0u}, {24u, 6u}})
     {
       auto invalid = manifest_fixture();
       invalid[offset] = static_cast<std::byte>(value);

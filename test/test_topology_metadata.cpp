@@ -556,7 +556,7 @@ namespace
 
   TEST(TopologyMetadata, StringSlicesRemainCanonicalAndWithinTheOwningBody)
   {
-    for (const auto [offset, value] : std::array<std::pair<std::size_t, std::uint64_t>, 5>{
+    for (const auto& [offset, value] : std::array<std::pair<std::size_t, std::uint64_t>, 5>{
              std::pair{32u, 1ull}, {40u, 0ull}, {40u, std::numeric_limits<std::uint64_t>::max()},
              {48u, 8336ull}, {56u, 0ull}})
     {
