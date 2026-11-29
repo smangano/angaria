@@ -1,5 +1,7 @@
 # Multi-input Source Queue Sets: step 5.2 qualification
 
+**Pre-optimization snapshot.** The [same-PR receive/ACK optimization study](../milestone-5-source-hot-path/REPORT.md) measures the later implementation against this PR head and separately against milestone 4. The original observations below remain unchanged.
+
 Framework **0.5.2** adds Strict and plain RoundRobin fan-in with replay and optional acknowledgments. All **723 predeclared attempts** completed and were retained, including 60 correctness-only smokes. The feature has measurable costs: acknowledged one-input throughput falls on both hosts, unacknowledged one-input latency rises on Linux, and shared-log fan-in scales less well than distinct logs. This is a feature qualification with known regressions, not a universal speedup claim.
 
 Measurement source: **8d482759192d169f4c9c1cd288d6512207d943cf**. Paired baseline: **9dd8aadf6100fe395fd13bcaaa34b0c50949e348**, framework **0.4.43**. Both revisions were built before paired timing. Runtime, worker and collection logic stayed frozen. A later render-only change sets nonnegative latency bounds and records its script SHA256 in each multi-input `figures.json`; it changes no samples. Original renderer plots remain in the external archive.

@@ -18,7 +18,7 @@ Each input has an independent cursor and oldest candidate. Inputs sharing a prod
 
 PR #76's hot-path optimization encodes the canonical operation image once, directly into its final row slices. Ordinary installation copies those encoded slices into working rows; recovery uses the selected mapped image after validating it under the retained Source claim. Both retain the same partial-write checkpoints, selector/applied ordering and reserved-zero bytes. Normal dependent-hint repair reuses the successfully committed input after-state, while attachment and uncertain outcomes reload authoritative progress.
 
-The Source progress 2.0 layout and nominal mapped-byte copies remain unchanged. The saved work is repeated field encoding, temporary row arrays, state getters and generic one-input scheduling. The [qualification plan](../benchmarks/results/milestone-5-source-hot-path/README.md) measures actual latency and throughput against both the earlier PR head and milestone 4. Public API behavior is unchanged; primer lesson 19 remains the runnable selection example.
+The Source progress 2.0 layout and nominal mapped-byte copies remain unchanged. The saved work is repeated field encoding, temporary row arrays, state getters and generic one-input scheduling. The [matched qualification](../benchmarks/results/milestone-5-source-hot-path/REPORT.md) measures actual latency and throughput against both the earlier PR head and milestone 4. Public API behavior is unchanged; primer lesson 19 remains the runnable selection example.
 
 ## Source progress file 2.0
 
