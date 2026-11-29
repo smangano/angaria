@@ -10,6 +10,7 @@
 #include <array>
 #include <bit>
 #include <chrono>
+#include <cstring>
 #include <limits>
 #include <new>
 #include <span>
@@ -710,7 +711,7 @@ namespace angaria::detail::recorded
               ErrorCode::IoError, "Receipt cache differs from the current Source pin");
       const auto live = receipt_bytes(input, sequence);
       ANGARIA_DIAGNOSTIC_COUNT(ProgressReceiptComparisons, 1);
-      require(std::equal(_pinnedReceiptBytes.begin(), _pinnedReceiptBytes.end(), live.begin()),
+      require(std::memcmp(_pinnedReceiptBytes.data(), live.data(), progress_receipt_bytes) == 0,
               ErrorCode::IoError, "Live receipt bytes differ from the committed Source pin");
       // validate_image permits an active pin only with an Issued receipt whose
       // actor, issuance and dequeue time equal Source state, with no ACK time.
