@@ -80,5 +80,6 @@ namespace angaria
     SchemaId _schema;
     std::vector<FieldDescriptor> _fields;
     std::uint64_t _payloadSize{};
+    bool _hasWireConstraints{};
   };
 } // namespace angaria
