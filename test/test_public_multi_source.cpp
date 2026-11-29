@@ -39,6 +39,16 @@ namespace
     EXPECT_EQ(*message._header._queueSequence, sequence);
   }
 
+  void expect_full(PublicMultiSourceFixture& fixture, std::size_t input)
+  {
+    const auto bytes = fixture.payload(-1);
+    const auto id = require_value(fixture.producer(input).next_publication_id());
+    const auto result = require_value(fixture.writer(input).send(id, fixture.message(bytes)));
+    EXPECT_EQ(result._status, AcceptanceStatus::Rejected);
+    ASSERT_EQ(result._destinations.size(), 1u);
+    EXPECT_EQ(result._destinations.front()._reason, ErrorCode::QueueFull);
+  }
+
   TEST(PublicMultiSource, RoundRobinPreservesEveryInputFifoAndIgnoresPriorityInBothModes)
   {
     for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
@@ -220,6 +230,177 @@ namespace
         expect_error(reopened.acknowledge(std::get<Delivery>(first)._token), ErrorCode::StaleDelivery);
       }
       complete(reopened, result);
+    }
+  }
+
+  TEST(PublicMultiSource, ReplacingTheTaskPreservesUnequalPrefixesPendingHeadsAndPerInputCredit)
+  {
+    for (const auto policy : {SelectionPolicy::RoundRobin, SelectionPolicy::Strict})
+    {
+      for (const bool shared : {false, true})
+      {
+        SCOPED_TRACE(::testing::Message{} << "shared=" << shared
+            << " strict=" << (policy == SelectionPolicy::Strict));
+        MultiSourceConfiguration configuration;
+        configuration._selection = policy;
+        configuration._sharedProducer = shared;
+        configuration._priorities = {7, 7, 7};
+        configuration._ringCapacity = 1;
+        PublicMultiSourceFixture fixture(configuration);
+        std::array<PublicationId, 3> first;
+        std::array<PublicationId, 3> second;
+        for (std::size_t input = 0; input < first.size(); ++input)
+        {
+          first[input] = fixture.send_value(input, static_cast<std::int64_t>(input + 1));
+        }
+        auto source = fixture.open_source();
+        const auto processed = std::get<Delivery>(next_result(source));
+        expect_input(processed, fixture.queues()[0], 1);
+        require_value(source.acknowledge(processed._token));
+        const auto released = std::get<Delivery>(next_result(source));
+        expect_input(released, fixture.queues()[1], 1);
+        require_value(source.release(released._token));
+        const auto pinned = std::get<Delivery>(next_result(source));
+        expect_input(pinned, fixture.queues()[2], 1);
+        const auto saved = require_value(pinned._message.copy_message(64));
+
+        // Each initial issue returned that Queue's sole slot, even though
+        // only input 0 has certified processing. New sends recycle all three
+        // descriptors while the other two log-backed heads remain protected.
+        for (std::size_t input = 0; input < second.size(); ++input)
+        {
+          second[input] = fixture.send_value(input, static_cast<std::int64_t>(10 + input));
+          expect_full(fixture, input);
+          EXPECT_EQ(require_value(fixture.writer(input).acknowledged_sequence()), input == 0 ? 1u : 0u);
+        }
+        require_value(source.close());
+        fixture.detach_receiver();
+        auto replacement = fixture.open_source();
+        for (const auto& token : {released._token, pinned._token})
+        {
+          expect_error(replacement.acknowledge(token), ErrorCode::StaleDelivery);
+          expect_error(replacement.release(token), ErrorCode::StaleDelivery);
+        }
+
+        const auto next = std::get<Delivery>(next_result(replacement));
+        expect_input(next, fixture.queues()[0], 2);
+        EXPECT_EQ(next._message._header._publication, second[0]);
+        EXPECT_GT(next._token._consumer._incarnation, pinned._token._consumer._incarnation);
+        require_value(replacement.acknowledge(next._token));
+        for (const std::size_t input : {1u, 2u})
+        {
+          const auto redelivered = std::get<Delivery>(next_result(replacement));
+          expect_input(redelivered, fixture.queues()[input], 1);
+          EXPECT_EQ(redelivered._message._header._publication, first[input]);
+          const auto repeated = std::get<Delivery>(next_result(replacement));
+          EXPECT_EQ(repeated._token, redelivered._token);
+          EXPECT_EQ(repeated._message._header, redelivered._message._header);
+          // Redelivery and ACK of an already credited head must not free the
+          // newer message's slot, nor certify any other input's pending head.
+          expect_full(fixture, input);
+          require_value(replacement.acknowledge(redelivered._token));
+          expect_full(fixture, input);
+          EXPECT_EQ(require_value(fixture.writer(input).acknowledged_sequence()), 1u);
+          if (input == 1)
+          {
+            EXPECT_EQ(require_value(fixture.writer(2).acknowledged_sequence()), 0u);
+          }
+        }
+        const auto nextSecond = std::get<Delivery>(next_result(replacement));
+        expect_input(nextSecond, fixture.queues()[1], 2);
+        EXPECT_EQ(nextSecond._message._header._publication, second[1]);
+        const auto third = fixture.send_value(1, 31);
+        expect_full(fixture, 1);
+        require_value(replacement.acknowledge(nextSecond._token));
+        const auto lastSecond = std::get<Delivery>(next_result(replacement));
+        expect_input(lastSecond, fixture.queues()[2], 2);
+        EXPECT_EQ(lastSecond._message._header._publication, second[2]);
+        require_value(replacement.acknowledge(lastSecond._token));
+        const auto final = std::get<Delivery>(next_result(replacement));
+        expect_input(final, fixture.queues()[1], 3);
+        EXPECT_EQ(final._message._header._publication, third);
+        require_value(replacement.acknowledge(final._token));
+        EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(replacement.receive()));
+        EXPECT_EQ(require_value(fixture.writer(0).acknowledged_sequence()), 2u);
+        EXPECT_EQ(require_value(fixture.writer(1).acknowledged_sequence()), 3u);
+        EXPECT_EQ(require_value(fixture.writer(2).acknowledged_sequence()), 2u);
+        require_value(replacement.close());
+        EXPECT_EQ(saved._header, pinned._message._header);
+        EXPECT_EQ(std::get<std::int64_t>(require_value(saved.decode(fixture.codec()))[0]), 3);
+      }
+    }
+  }
+
+  TEST(PublicMultiSource, UnacknowledgedTaskReplacementReplaysWrappedHistoryWithoutReturningCreditTwice)
+  {
+    for (const auto policy : {SelectionPolicy::RoundRobin, SelectionPolicy::Strict})
+    {
+      for (const bool shared : {false, true})
+      {
+        SCOPED_TRACE(::testing::Message{} << "shared=" << shared
+            << " strict=" << (policy == SelectionPolicy::Strict));
+        MultiSourceConfiguration configuration;
+        configuration._selection = policy;
+        configuration._acknowledgment = AcknowledgmentMode::None;
+        configuration._sharedProducer = shared;
+        configuration._priorities = {7, 7};
+        configuration._ringCapacity = 1;
+        PublicMultiSourceFixture fixture(configuration);
+        auto source = fixture.open_source();
+        for (std::uint64_t sequence = 1; sequence <= 4; ++sequence)
+        {
+          for (std::size_t input = 0; input < 2; ++input)
+          {
+            fixture.send_value(input, static_cast<std::int64_t>(100 * input + sequence));
+          }
+          for (std::size_t input = 0; input < 2; ++input)
+          {
+            const auto result = next_result(source);
+            ASSERT_TRUE(std::holds_alternative<MessageView>(result));
+            expect_input(result, fixture.queues()[input], sequence);
+          }
+        }
+        std::array<PublicationId, 2> fifth;
+        for (std::size_t input = 0; input < 2; ++input)
+        {
+          fifth[input] = fixture.send_value(input, static_cast<std::int64_t>(100 * input + 5));
+        }
+        // Each Queue is full at accepted=5, credit=4. Two separate replacement
+        // Tasks replay sequences 1..4 from the log after their descriptors have
+        // been overwritten. Replaying old history must keep both Queues full.
+        for (unsigned replacement = 0; replacement < 2; ++replacement)
+        {
+          require_value(source.close());
+          fixture.detach_receiver();
+          source = fixture.open_source();
+          for (std::uint64_t sequence = 1; sequence <= 4; ++sequence)
+          {
+            for (std::size_t input = 0; input < 2; ++input)
+            {
+              const auto result = next_result(source);
+              ASSERT_TRUE(std::holds_alternative<MessageView>(result));
+              expect_input(result, fixture.queues()[input], sequence);
+              const auto decoded = require_value(fixture.codec().decode(public_message(result)._payload));
+              EXPECT_EQ(std::get<std::int64_t>(decoded[0]), static_cast<std::int64_t>(100 * input + sequence));
+              expect_full(fixture, input);
+            }
+          }
+        }
+        for (std::size_t input = 0; input < 2; ++input)
+        {
+          const auto result = next_result(source);
+          expect_input(result, fixture.queues()[input], 5);
+          EXPECT_EQ(public_message(result)._header._publication, fifth[input]);
+          // Only a newly consumed sequence returns the next absolute credit.
+          fixture.send_value(input, static_cast<std::int64_t>(100 * input + 6));
+          expect_full(fixture, input);
+        }
+        for (std::size_t input = 0; input < 2; ++input)
+        {
+          expect_input(next_result(source), fixture.queues()[input], 6);
+        }
+        EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+      }
     }
   }
 }

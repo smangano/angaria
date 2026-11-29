@@ -178,7 +178,7 @@ The step-4.11 baseline exposed substantial preparation cost. Step **4.12**, vers
 
 ## 5 Source Queue Sets
 
-Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74). Staging `milestone-5` starts at that integration; step **5.1**, framework **0.5.1**, supplied the [Source selection/progress contract](docs/source-selection-contract.md) without changing runtime behavior. Step **5.2**, framework **0.5.2**, implements its first multi-input profile on `milestone-5-2`. The [milestone-5 plan](docs/milestones/milestone-5.md) retains seven review steps:
+Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74). Staging `milestone-5` starts at that integration; step **5.1**, framework **0.5.1**, supplied the [Source selection/progress contract](docs/source-selection-contract.md) without changing runtime behavior. Step **5.2**, framework **0.5.2**, implements its first multi-input profile on `milestone-5-2`; step **5.3**, framework **0.5.3**, qualifies multi-input interruption, replacement and connection independence on `milestone-5-3`. The [milestone-5 plan](docs/milestones/milestone-5.md) retains seven review steps:
 
 1. Review multi-input ownership, scheduling, Source-wide pin and recovery contracts, including the precise budget and random-state rules.
 2. Implement plain RoundRobin across all ready inputs, plus strict priority with round robin among equal priorities, bounded per-input state and the specialized one-input path.
@@ -188,7 +188,7 @@ Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/
 6. Implement configured allowed loss, visible skipped ranges and protected in-flight messages on the current recording protocol. Loss does not erase accepted log records.
 7. Add a public-API multi-input application, update the primer and complete Linux-first correctness/performance qualification.
 
-Current 5.2 behavior includes one or several Active inputs, plain `round_robin` independent of priority, and default `strict` with per-priority round-robin ties. One Source coordinator holds the acknowledged pin and scheduling state, while each input retains independent FIFO/progress even when producer logs are shared. Required and acknowledgment-free modes preserve their distinct borrow/restart contracts. [Primer lesson 19](examples/primer/19_source_selection.cpp) demonstrates both supported selection policies through the public API.
+The current qualified 5.3 profile includes one or several Active inputs, plain `round_robin` independent of priority, and default `strict` with per-priority round-robin ties. One Source coordinator holds the acknowledged pin and scheduling state, while each input retains independent FIFO/progress even when producer logs are shared. Required and acknowledgment-free modes preserve their distinct borrow/restart contracts. [Primer lesson 19](examples/primer/19_source_selection.cpp) demonstrates both supported selection policies through the public API.
 
 Native **4.0** (required features **0xf**), connection **4.0** and Source progress **2.0** require fresh development Sessions. Producer-owned recording/replay and synchronization revision **2** remain; no Session administrative gate enters established messaging. Fair, weighted random and configured allowed loss remain steps 5.4, 5.5 and 5.6, with waiting and reclamation still owned by milestones 7 and 8.
 

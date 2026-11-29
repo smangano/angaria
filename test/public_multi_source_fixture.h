@@ -120,6 +120,11 @@ namespace angaria::test_support
       return require_value(_receiver->open_source_set(_source));
     }
 
+    void detach_receiver()
+    {
+      _receiver.reset();
+    }
+
     std::vector<std::byte> payload(std::int64_t value) const
     {
       return require_value(_codec->encode({value}));

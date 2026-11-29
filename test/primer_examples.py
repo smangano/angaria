@@ -238,6 +238,8 @@ def source_selection_example(executable, workspace):
         output = command(executable, session, policy)
         check("Selection " + policy + ": " + expected in output,
               f"Source selection lesson did not demonstrate {policy}: {output!r}")
+        check("Reopened Source: continued after each Queue's acknowledged prefix." in output,
+              "Source selection lesson did not complete its restart sequence")
         original = (session / "session.ang").read_bytes()
         retry = command(executable, session, policy, succeeds=False)
         check("Conflict" in retry, "Repeated selection lesson must preserve the existing Session")

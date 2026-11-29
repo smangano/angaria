@@ -269,7 +269,7 @@ namespace
     }
   }
 
-  TEST(PublicRuntimePerformance, MultiInputSelectionKeepsAllocationNativeAndGateWorkOutOfHotPath)
+  void check_multi_input_hot_work(bool reopen)
   {
     for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin})
     {
@@ -336,6 +336,38 @@ namespace
               return valid;
             };
             ASSERT_TRUE(cycle(4));
+            std::int64_t reopenNs{};
+            std::int64_t catchUpNs{};
+            if (reopen)
+            {
+              // Cold Source reconstruction is intentionally outside the hot
+              // capture. Required resumes its certified prefixes; None replays
+              // retained history, so catch-up is a separate measurement too.
+              require_value(source.close());
+              const auto reopenStart = std::chrono::steady_clock::now();
+              source = fixture.open_source();
+              const auto opened = std::chrono::steady_clock::now();
+              reopenNs = std::chrono::duration_cast<std::chrono::nanoseconds>(opened - reopenStart).count();
+              if (mode == AcknowledgmentMode::None)
+              {
+                for (std::size_t round = 0; round < 4; ++round)
+                {
+                  for (std::size_t input = 0; input < count; ++input)
+                  {
+                    const auto replay = source.receive(std::chrono::seconds{1});
+                    const auto* message = std::get_if<MessageView>(&replay);
+                    ASSERT_NE(message, nullptr);
+                    EXPECT_EQ(message->_header._queue, fixture.queues()[input]);
+                    EXPECT_EQ(message->_header._queueSequence, round + 1);
+                  }
+                }
+              }
+              ASSERT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+              catchUpNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                  std::chrono::steady_clock::now() - opened).count();
+              // Both cases now have the same accepted/consumed workload as
+              // the no-reopen control before the measured live cycles begin.
+            }
             diagnostics::Sample work;
             std::uint64_t allocations{};
             bool valid{};
@@ -374,6 +406,9 @@ namespace
                       << ",\"policy\":\"" << (policy == SelectionPolicy::Strict ? "strict" : "round_robin")
                       << "\",\"acknowledgment\":\"" << (mode == AcknowledgmentMode::Required ? "required" : "none")
                       << "\",\"shared_producer\":" << (shared ? "true" : "false")
+                      << ",\"resumed_after_reopen\":" << (reopen ? "true" : "false")
+                      << ",\"source_reopen_ns\":" << reopenNs
+                      << ",\"catch_up_ns\":" << catchUpNs
                       << ",\"completed\":" << 32 * count
                       << ",\"nanoseconds_per_publication\":" << static_cast<double>(elapsed) / (32 * count)
                       << ",\"scope\":\"same-process guard, not IPC latency; no timing threshold\"}\n";
@@ -381,6 +416,16 @@ namespace
         }
       }
     }
+  }
+
+  TEST(PublicRuntimePerformance, MultiInputSelectionKeepsAllocationNativeAndGateWorkOutOfHotPath)
+  {
+    check_multi_input_hot_work(false);
+  }
+
+  TEST(PublicRuntimePerformance, ResumedMultiInputMessagingKeepsColdRecoveryWorkOutOfTheHotPath)
+  {
+    check_multi_input_hot_work(true);
   }
 
 }

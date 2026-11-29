@@ -216,8 +216,27 @@ namespace
       {
         return *error;
       }
+      if (index == 0)
+      {
+        // Restart just the Source after one certified delivery. Its committed
+        // per-Queue prefixes and selection cursor belong to the Source, so
+        // reopening must continue the same expected order without replaying
+        // the already acknowledged message. The Task stays attached here.
+        auto closed = source.close();
+        if (const auto* error = std::get_if<Error>(&closed))
+        {
+          return *error;
+        }
+        auto reopened = consumer.open_source_set(sourceId);
+        if (const auto* error = std::get_if<Error>(&reopened))
+        {
+          return *error;
+        }
+        source = std::get<SourceQueueSet>(std::move(reopened));
+      }
     }
     std::cout << '\n';
+    std::cout << "Reopened Source: continued after each Queue's acknowledged prefix.\n";
     return source.close();
   }
 }

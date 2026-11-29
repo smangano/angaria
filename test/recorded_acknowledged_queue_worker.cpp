@@ -3,6 +3,7 @@
 #include "recorded_acknowledged_fixture.h"
 #include "recorded_queue_independence_fixture.h"
 #include "process_support.h"
+#include "recorded_progress_checkpoints.h"
 #include "session_controller.h"
 
 #include <chrono>
@@ -25,66 +26,7 @@ namespace
   namespace support = angaria::test_support;
   using support::require_value;
 
-  recorded::ProgressCheckpoint progress_point(const std::string& name)
-  {
-    if (name == "partial-image")
-    {
-      return recorded::ProgressCheckpoint::PartialImage;
-    }
-    if (name == "image")
-    {
-      return recorded::ProgressCheckpoint::ImageWritten;
-    }
-    if (name == "before-selector")
-    {
-      return recorded::ProgressCheckpoint::BeforeSelector;
-    }
-    if (name == "selector")
-    {
-      return recorded::ProgressCheckpoint::SelectorPublished;
-    }
-    if (name == "partial-receipt")
-    {
-      return recorded::ProgressCheckpoint::PartialReceipt;
-    }
-    if (name == "receipt")
-    {
-      return recorded::ProgressCheckpoint::ReceiptInstalled;
-    }
-    if (name == "partial-input")
-    {
-      return recorded::ProgressCheckpoint::PartialInput;
-    }
-    if (name == "input")
-    {
-      return recorded::ProgressCheckpoint::InputInstalled;
-    }
-    if (name == "partial-group")
-    {
-      return recorded::ProgressCheckpoint::PartialGroup;
-    }
-    if (name == "group")
-    {
-      return recorded::ProgressCheckpoint::GroupInstalled;
-    }
-    if (name == "partial-source")
-    {
-      return recorded::ProgressCheckpoint::PartialSource;
-    }
-    if (name == "source")
-    {
-      return recorded::ProgressCheckpoint::SourceInstalled;
-    }
-    if (name == "before-applied")
-    {
-      return recorded::ProgressCheckpoint::BeforeApplied;
-    }
-    if (name == "applied")
-    {
-      return recorded::ProgressCheckpoint::AppliedPublished;
-    }
-    throw std::runtime_error("Unknown progress stop boundary");
-  }
+  using support::progress_point;
 
   class PausedProgress final : public recorded::ProgressObserver
   {

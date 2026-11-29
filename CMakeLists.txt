@@ -345,6 +345,10 @@ if(BUILD_TESTING)
   target_include_directories(angaria_recorded_acknowledged_queue_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
   target_link_libraries(angaria_recorded_acknowledged_queue_worker PRIVATE angaria)
 
+  add_executable(angaria_recorded_multi_source_recovery_worker test/recorded_multi_source_recovery_worker.cpp)
+  target_include_directories(angaria_recorded_multi_source_recovery_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(angaria_recorded_multi_source_recovery_worker PRIVATE angaria)
+
   add_executable(angaria_tests
     test/test.cpp
     test/test_performance_diagnostics.cpp
@@ -360,6 +364,8 @@ if(BUILD_TESTING)
     test/test_recorded_queue_restart.cpp
     test/test_recorded_queue_independence.cpp
     test/test_recorded_acknowledged_queue.cpp
+    test/test_recorded_multi_source_recovery.cpp
+    test/test_recorded_multi_source_independence.cpp
     test/test_recorded_progress.cpp
     test/test_recorded_queue_format.cpp
     test/test_capture.cpp
@@ -412,6 +418,7 @@ if(BUILD_TESTING)
     ANGARIA_RECORDED_QUEUE_WORKER="$<TARGET_FILE:angaria_recorded_queue_worker>"
     ANGARIA_RECORDED_QUEUE_INDEPENDENCE_WORKER="$<TARGET_FILE:angaria_recorded_queue_independence_worker>"
     ANGARIA_RECORDED_ACKNOWLEDGED_QUEUE_WORKER="$<TARGET_FILE:angaria_recorded_acknowledged_queue_worker>"
+    ANGARIA_RECORDED_MULTI_SOURCE_RECOVERY_WORKER="$<TARGET_FILE:angaria_recorded_multi_source_recovery_worker>"
   )
   target_include_directories(angaria_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
   target_link_libraries(angaria_tests PRIVATE angaria GTest::gtest)
@@ -420,6 +427,7 @@ if(BUILD_TESTING)
   add_dependencies(angaria_tests angaria_recorded_queue_worker)
   add_dependencies(angaria_tests angaria_recorded_queue_independence_worker)
   add_dependencies(angaria_tests angaria_recorded_acknowledged_queue_worker)
+  add_dependencies(angaria_tests angaria_recorded_multi_source_recovery_worker)
 
   include(GoogleTest)
   gtest_discover_tests(angaria_tests NO_PRETTY_VALUES PROPERTIES TIMEOUT 10)

@@ -2,7 +2,7 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry recorded messages between those participants.
 
-Framework **0.5.2** extends the [independent messaging runtime](independent-messaging-protocol.md) with multi-input Strict and plain RoundRobin Sources. Use fresh native-format-4 Sessions; earlier development Sessions are rejected. The nineteen lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) also describes future methods; its implementation table distinguishes those plans from runnable features.
+Framework **0.5.3** qualifies restart and recovery of multi-input Strict and plain RoundRobin Sources in the [independent messaging runtime](independent-messaging-protocol.md). Use fresh native-format-4 Sessions; earlier development Sessions are rejected. The nineteen lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) also describes future methods; its implementation table distinguishes those plans from runnable features.
 
 Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 explicitly selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, including retained backlog and process replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture.
 
@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **3.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions after this breaking change; unsupported old formats are rejected. Configurable stale-message loss, multiple-input Source selection, Publishing fan-out, additional waits and log reclamation remain later work. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **4.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions after this breaking change; unsupported old formats are rejected. Fair and weighted-random selection, configurable stale-message loss, Publishing fan-out, additional waits and log reclamation remain later work. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -1021,7 +1021,9 @@ Expected output:
 
 ```text
 Selection round_robin: Quotes,Trades,Quotes,Trades
+Reopened Source: continued after each Queue's acknowledged prefix.
 Selection strict: Trades,Trades,Quotes,Quotes
+Reopened Source: continued after each Queue's acknowledged prefix.
 ```
 
 Quotes has priority 1 and Trades priority 9. Both Queues contain two messages before receiving begins. Plain `SelectionPolicy::RoundRobin` ignores those priorities and gives the ready Queues equal message turns. Default `SelectionPolicy::Strict` selects the higher priority first, using round robin only between equal priorities. Continuously ready higher-priority traffic can starve lower priorities under Strict.
@@ -1030,11 +1032,13 @@ The program sets the Source policy, acknowledgment mode, Queue priorities and ca
 
 Empty Queues are skipped. A Queue that becomes ready rejoins at its normal cyclic position; it does not accumulate missed turns. A nonblocking receive can return a timeout when bounded routing work is incomplete, so an available message may take another probe. A positive receive timeout continues probing until its deadline. These rules matter when several Queues share a log containing interleaved records.
 
-Required-mode scheduling survives close/replacement. With `acknowledgment = "none"`, scheduling resets on reopening and retained messages can replay from the beginning. Neither policy enables loss or erases accepted messages. The [Source contract](source-selection-contract.md) records the detailed rules and future Fair/random/loss extensions.
+After acknowledging the first delivery, the lesson closes and reopens the Source while keeping its Task attached. The remaining receive loop continues in the same order. Each Queue keeps its own acknowledged prefix: acknowledging a Trade does not certify a Quote. This is a Source restart; replacement of the whole consumer Task is covered by the public API tests and the process walkthrough in lesson 17.
+
+Required-mode scheduling also survives consumer replacement. An outstanding delivery is released back to its Queue, with a fresh token when it is selected again; another ready Queue can be selected first. Old tokens cannot acknowledge or release that new delivery. Transport credit already returned for the old delivery is not returned again when its message is replayed. With `acknowledgment = "none"`, scheduling resets on reopening and retained messages can replay from the beginning. Neither policy enables loss or erases accepted messages. The [Source contract](source-selection-contract.md) records the detailed rules and future Fair/random/loss extensions.
 
 ## What comes next
 
-The public runtime now uses producer-owned recording and independent connection progress. A Source receives from one or several Active Queues under RoundRobin or Strict. The [milestone-5 plan](milestones/milestone-5.md) next adds deeper restart qualification, ranked Fair budgets, weighted-random selection and configured stale-message loss. Those remaining policies are planned chapters, not runnable features. A Task can already own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader.
+The public runtime now uses producer-owned recording and independent connection progress. A Source receives from one or several Active Queues under RoundRobin or Strict, including recovery after consumer interruption. The [milestone-5 plan](milestones/milestone-5.md) next adds ranked Fair budgets, weighted-random selection and configured stale-message loss. Those remaining policies are planned chapters, not runnable features. A Task can already own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader.
 
 Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 6 adds Publishing fan-out/retry, milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. Advanced replay controls remain later work; accepted messages are already retained for replay. The [current completion review](milestones/milestone-4-current-completion.md) records completed qualification and the 0.4.43 integration release that precedes milestone 5. The nineteen lessons above use only implemented public calls.
 
