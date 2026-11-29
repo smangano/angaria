@@ -600,15 +600,6 @@ namespace angaria::detail::recorded
 
   struct ProgressStore::State
   {
-    struct PinnedReceipt
-    {
-      std::uint64_t _generation{};
-      std::uint64_t _inputIndex{};
-      std::uint64_t _sequence{};
-      ProgressReceipt _receipt;
-      ReceiptBytes _bytes;
-    };
-
     mapped::NativeClaim _claim;
     mapped::NativeFile _file;
     mapped::MappedRegion _mapping;
@@ -618,7 +609,6 @@ namespace angaria::detail::recorded
     std::optional<mapped::AtomicWord> _selector;
     std::optional<mapped::AtomicWord> _applied;
     ProgressSnapshot _current;
-    std::optional<PinnedReceipt> _pinnedReceipt;
     std::vector<ProgressInputState> _inputs;
     std::vector<ProgressGroupState> _groups;
     std::vector<std::uint64_t> _inputGroups;
@@ -628,6 +618,9 @@ namespace angaria::detail::recorded
     bool _threadBound{true};
     bool _failed{};
     bool _busy{};
+    // Append private cache storage so established hot members keep their layout.
+    ReceiptBytes _pinnedReceiptBytes;
+    std::uint64_t _pinnedReceiptGeneration{}; // Zero is invalid; active pins have a nonzero generation.
 
     void check(bool allowFailed = false) const
     {
@@ -696,35 +689,34 @@ namespace angaria::detail::recorded
     void cache_pinned_receipt(const ProgressImage& image,
                              std::span<const std::byte, progress_image_bytes> encoded)
     {
-      _pinnedReceipt.reset();
+      _pinnedReceiptGeneration = 0;
       if (image._source._pinSequence != 0)
       {
-        auto& cached = _pinnedReceipt.emplace();
-        cached._generation = image._generation;
-        cached._inputIndex = image._source._pinInput;
-        cached._sequence = image._source._pinSequence;
-        cached._receipt = image._receipt;
         const auto receipt = encoded.subspan<image_receipt_offset, progress_receipt_bytes>();
         // Expected bytes come from the validated/derived canonical operation,
         // never from a potentially corrupt live working receipt.
-        std::copy(receipt.begin(), receipt.end(), cached._bytes.begin());
+        std::copy(receipt.begin(), receipt.end(), _pinnedReceiptBytes.begin());
+        _pinnedReceiptGeneration = image._generation;
       }
     }
 
-    const ProgressReceipt& pinned_receipt(std::size_t input, std::uint64_t sequence) const
+    ProgressReceipt pinned_receipt(std::size_t input, std::uint64_t sequence) const
     {
       // The caller already checked the exact token against this Store's Source.
       // Generations never wrap; issue and actor replacement each advance one.
-      // Matching that generation and receipt row therefore also binds actor,
-      // issuance and captured time without validating those private fields again.
-      require(_pinnedReceipt && _pinnedReceipt->_generation == _current._generation &&
-                  _pinnedReceipt->_inputIndex == input && _pinnedReceipt->_sequence == sequence,
+      // Matching the privately copied image's generation binds its input,
+      // sequence, actor, issuance and time without duplicating those cached keys.
+      require(_pinnedReceiptGeneration == _current._generation,
               ErrorCode::IoError, "Receipt cache differs from the current Source pin");
       const auto live = receipt_bytes(input, sequence);
       ANGARIA_DIAGNOSTIC_COUNT(ProgressReceiptComparisons, 1);
-      require(std::equal(_pinnedReceipt->_bytes.begin(), _pinnedReceipt->_bytes.end(), live.begin()),
+      require(std::equal(_pinnedReceiptBytes.begin(), _pinnedReceiptBytes.end(), live.begin()),
               ErrorCode::IoError, "Live receipt bytes differ from the committed Source pin");
-      return _pinnedReceipt->_receipt;
+      // validate_image permits an active pin only with an Issued receipt whose
+      // actor, issuance and dequeue time equal Source state, with no ACK time.
+      // Bounded issuance constructs the same invariant; cold decode checks it.
+      const auto& source = _current._source;
+      return {ProgressReceiptState::Issued, source._actorIncarnation, source._pinIssuance, source._dequeuedAt, {}};
     }
 
     void begin_image(ProgressImage& image) const
@@ -914,7 +906,7 @@ namespace angaria::detail::recorded
         checkpoint(ProgressCheckpoint::BeforeSelector);
         _selector->publish_control(image._generation);
         committed = true;
-        _pinnedReceipt.reset();
+        _pinnedReceiptGeneration = 0;
         checkpoint(ProgressCheckpoint::SelectorPublished);
         install(image, encoded);
         _busy = false;
@@ -928,7 +920,7 @@ namespace angaria::detail::recorded
           _failed = _failed || committed;
           if (committed)
           {
-            _pinnedReceipt.reset();
+            _pinnedReceiptGeneration = 0;
           }
         }
         return committed ? Error{ErrorCode::OutcomeUnknown, "Source progress committed; settle before another selection", "recorded_progress"}
@@ -942,7 +934,7 @@ namespace angaria::detail::recorded
           _failed = _failed || committed;
           if (committed)
           {
-            _pinnedReceipt.reset();
+            _pinnedReceiptGeneration = 0;
           }
         }
         return Error{committed ? ErrorCode::OutcomeUnknown : ErrorCode::IoError,
@@ -972,7 +964,7 @@ namespace angaria::detail::recorded
 
     void settle()
     {
-      _pinnedReceipt.reset();
+      _pinnedReceiptGeneration = 0;
       const auto selected = _selector->load_acquire();
       const auto applied = _applied->load_acquire();
       require(applied <= selected && (selected == applied || selected - applied == 1),
@@ -1333,7 +1325,7 @@ namespace angaria::detail::recorded
       {
         _state->_busy = false;
         _state->_failed = true;
-        _state->_pinnedReceipt.reset();
+        _state->_pinnedReceiptGeneration = 0;
         throw;
       }
       return std::monostate{};
