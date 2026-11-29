@@ -415,13 +415,18 @@ namespace angaria
 
   BinaryPayloadCodec::BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields,
                                            std::uint64_t payloadSize)
-      : _schema(schema), _fields(std::move(fields)), _payloadSize(payloadSize)
+      : _schema(schema), _fields(std::move(fields)), _payloadSize(payloadSize),
+        _hasWireConstraints(std::any_of(_fields.begin(), _fields.end(), [](const FieldDescriptor& field)
+        {
+          return field._logical._kind != FieldLogicalKind::None && field._logical._kind != FieldLogicalKind::Bits;
+        }))
   {
   }
 
   BinaryPayloadCodec::BinaryPayloadCodec(BinaryPayloadCodec&& other) noexcept
       : _schema(std::exchange(other._schema, {})), _fields(std::move(other._fields)),
-        _payloadSize(std::exchange(other._payloadSize, 0))
+        _payloadSize(std::exchange(other._payloadSize, 0)),
+        _hasWireConstraints(std::exchange(other._hasWireConstraints, false))
   {
     other._fields.clear();
   }
@@ -445,6 +450,7 @@ namespace angaria
       _schema = std::exchange(other._schema, {});
       _fields = std::move(other._fields);
       _payloadSize = std::exchange(other._payloadSize, 0);
+      _hasWireConstraints = std::exchange(other._hasWireConstraints, false);
       other._fields.clear();
     }
     return *this;
@@ -660,6 +666,11 @@ namespace angaria
       if (payload.size() != _payloadSize)
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.size", "Payload byte count must exactly match the schema");
+      }
+      // Plain and bit fields accept every bit pattern after the exact size check.
+      if (!_hasWireConstraints)
+      {
+        return std::monostate{};
       }
       std::size_t offset{};
       for (std::size_t index = 0; index < _fields.size(); ++index)
