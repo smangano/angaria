@@ -330,7 +330,7 @@ namespace angaria::detail
         next = &require_entity(topology._sources, change._source, "queue.source_set");
         if (!valid_source_priority(*next->_definition._descriptor._selection, change._priority))
         {
-          runtime_fail(ErrorCode::InvalidArgument, "queue.priority", "Fair Source membership requires a positive priority");
+          runtime_fail(ErrorCode::InvalidArgument, "queue.priority", "Fair and WeightedRandom Sources require positive priorities");
         }
         if (oldSource != change._source && next->_definition._members.size() >=
             access._session->_controller->configuration()._limits._membershipsPerSet)

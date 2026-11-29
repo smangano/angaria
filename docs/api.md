@@ -116,7 +116,7 @@ Direct sending accepts MessageView with a registered exact Binary schema, payloa
 
 `ReceiveResult` has `Delivery`, `MessageView`, `DeliveryGap`, `ReceiveTimeout` and `Error` alternatives. Required acknowledgment, the default, returns Delivery and retains one pin until acknowledge/release/close. None returns MessageView without processing certification; its next receive attempt ends the preceding borrow. Neither returned credit nor acknowledgment erases accepted messages. A replacement unacknowledged consumer can replay them again. DeliveryGap remains vocabulary for future stale-data loss; `allow_loss` is currently UnsupportedPolicy.
 
-Zero-time receive makes one nonblocking attempt. Positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A bounded log scan can return a nonblocking timeout before readiness is resolved. A Source supports several Active inputs under Strict, Fair or RoundRobin, with one Source-wide acknowledged pin. Publishing send/retry and WeightedRandom selection remain later work.
+Zero-time receive makes one nonblocking attempt. Positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A bounded log scan can return a nonblocking timeout before readiness is resolved. A Source supports several Active inputs under Strict, Fair, RoundRobin or WeightedRandom, with one Source-wide acknowledged pin. Publishing send/retry remains later work.
 
 ## Publication outcomes and output buffers
 

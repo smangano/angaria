@@ -2,7 +2,7 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry recorded messages between those participants.
 
-Framework **0.5.4** adds Fair selection to multi-input Sources in the [independent messaging runtime](independent-messaging-protocol.md). The nineteen lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) distinguishes planned methods from runnable features.
+Framework **0.5.5** adds seeded WeightedRandom selection to multi-input Sources in the [independent messaging runtime](independent-messaging-protocol.md). The nineteen lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) distinguishes planned methods from runnable features.
 
 Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 explicitly selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, including retained backlog and process replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture.
 
@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **4.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Weighted-random selection, configurable stale-message loss, Publishing fan-out, additional waits and log reclamation remain later work. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **4.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Configurable stale-message loss, Publishing fan-out, additional waits and log reclamation remain later work. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -354,7 +354,7 @@ As with ordinary attachment, validation may finish interrupted recovery and writ
 
 For an ordinary mistake, change `source_set = "ConsumerInputs"` in a copy to an unknown name. The error identifies the offending key path and reference. A misspelled key, a quoted number where an integer is required, or an out-of-range priority also fails explicitly. Syntax errors include the filename and the parser's line information where available. An unsuccessful creation does not publish a partially configured Session.
 
-Known policies can still be unavailable. For example, weighted-random Source selection returns `UnsupportedPolicy` until step 5.5 implements it. `recover_from_log` is supported by this runtime. `allow_loss` is recognized as a planned policy and returns `UnsupportedPolicy`; lesson 16 instead demonstrates the supported `acknowledgment = "none"` option. The [configuration contract](configuration.md) lists the complete schema and the current implementation boundary.
+`recover_from_log` is supported by this runtime. `allow_loss` is a planned delivery policy and returns `UnsupportedPolicy`. Lesson 16 demonstrates `acknowledgment = "none"` with recorded delivery. The [configuration contract](configuration.md) lists the complete schema and the current implementation boundary.
 
 ## 8. Share a Registry and inspect its history
 
@@ -1016,6 +1016,7 @@ Run each policy with a fresh directory:
 build/angaria_primer_19_source_selection /tmp/angaria-round-robin round_robin
 build/angaria_primer_19_source_selection /tmp/angaria-priority strict
 build/angaria_primer_19_source_selection /tmp/angaria-fair fair
+build/angaria_primer_19_source_selection /tmp/angaria-weighted weighted_random
 ```
 
 Expected output:
@@ -1027,23 +1028,27 @@ Selection strict: Trades,Trades,Trades,Quotes,Quotes,Quotes
 Reopened Source: continued after each Queue's acknowledged prefix.
 Selection fair: Trades,Trades,Quotes,Trades,Quotes,Quotes
 Reopened Source: continued after each Queue's acknowledged prefix.
+Selection weighted_random: Trades,Quotes,Trades,Trades,Quotes,Quotes
+Reopened Source: continued after each Queue's acknowledged prefix.
 ```
 
 Quotes has priority 1 and Trades priority 2. Both Queues contain three messages before receiving begins. Plain `SelectionPolicy::RoundRobin` ignores those priorities and gives the ready Queues equal message turns. Default `SelectionPolicy::Strict` selects the higher priority first, using round robin between equal priorities. Continuously ready higher-priority traffic can starve lower priorities under Strict.
 
-`SelectionPolicy::Fair` uses priority both to rank Queues and to give each Queue an allowance of messages per **round**. Trades spends its two turns, then Quotes gets one. When ready Queues have used all their turns, a new round gives them fresh allowances. An empty Queue cannot delay a round or save up turns from older rounds. All three policies still preserve the order within each Queue.
+`SelectionPolicy::Fair` uses priority both to rank Queues and to give each Queue an allowance of messages per **round**. Trades spends its two turns, then Quotes gets one. When ready Queues have used all their turns, a new round gives them fresh allowances. An empty Queue cannot delay a round or save up turns from older rounds.
+
+`SelectionPolicy::WeightedRandom` uses each ready Queue's priority as its **weight**, or share of the total chance of being picked. When both Queues are ready, Trades has two chances out of three and Quotes has one. These are chances for each draw. A short sequence can have more or fewer Trades than its weight suggests. The example sets a **seed**, the starting value for the random number sequence, to `0` and publishes the entire backlog before receiving. That fixes the choices in this example. With live producers, differences in which Queues are ready can change the order even with the same seed. All four policies preserve order within each Queue.
 
 The program sets the Source policy, acknowledgment mode, Queue priorities and capacities explicitly. It checks every fallible public call. The receiving loop inspects `Delivery::_message._header._queue` and `_queueSequence`, decodes the value and acknowledges the exact token. The Source still has **one outstanding Delivery across all inputs**. Repeating receive returns that Delivery; releasing it permits a fresh policy choice, which can choose another Queue.
 
-Empty Queues are skipped. A Queue that becomes ready rejoins the usual selection order. A nonblocking receive can return a timeout when bounded routing work is incomplete, so an available message may take another probe. A positive receive timeout continues probing until its deadline. Fair resolves readiness for every input before choosing, so an input whose log scan is unfinished can delay the decision.
+Empty Queues are skipped. A Queue that becomes ready rejoins the usual selection order. A nonblocking receive can return a timeout when bounded routing work is incomplete, so an available message may take another probe. A positive receive timeout continues probing until its deadline. Fair and WeightedRandom resolve readiness for every input before choosing. WeightedRandom uses no draw when only one input is ready.
 
-After acknowledging the first delivery, the lesson closes and reopens the Source while keeping its Task attached. The remaining receive loop continues in the same order. In Fair mode the first Trade has already spent one turn, so the reopened Source issues just one more Trade before the first Quote. Each Queue also keeps its own acknowledged prefix. Replacement of the whole consumer Task is covered by the public API tests and the process walkthrough in lesson 17.
+After acknowledging the first delivery, the lesson closes and reopens the Source while keeping its Task attached. In Fair mode the reopened Source keeps the remaining one Trade turn before the first Quote. In WeightedRandom mode it continues with the next draw and selects a Quote. Each Queue also keeps its own acknowledged prefix. Replacement of the whole consumer Task is covered by the public API tests and the process walkthrough in lesson 17.
 
 Required-mode scheduling also survives consumer replacement. An outstanding delivery goes back to its Queue. A fresh selection can choose another Queue first, and reissuing the old message spends another Fair turn and creates a fresh token. A pinned repeat, acknowledgment or release spends no turn. Old tokens cannot finish a new delivery. Transport credit already returned for the old delivery stays returned. With `acknowledgment = "none"`, scheduling resets on reopening and retained messages can replay from the beginning. The [Source contract](source-selection-contract.md) details these rules.
 
 ## What comes next
 
-The [milestone-5 plan](milestones/milestone-5.md) next adds weighted-random selection and configured stale-message loss. A Task can already own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader.
+The [milestone-5 plan](milestones/milestone-5.md) next adds configured stale-message loss. A Task can already own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader.
 
 Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 6 adds Publishing fan-out/retry, milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. Advanced replay controls remain later work; accepted messages are already retained for replay. The [current completion review](milestones/milestone-4-current-completion.md) records completed qualification and the 0.4.43 integration release that precedes milestone 5. The nineteen lessons above use only implemented public calls.
 

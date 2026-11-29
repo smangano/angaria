@@ -51,6 +51,7 @@ namespace angaria::test_support
     if (source != options._catalog._sources.end())
     {
       progress._selection = source->_descriptor._selection.value_or(SelectionPolicy::Strict);
+      progress._effectiveSeed = source->_descriptor._randomSeed.value_or(0);
     }
     auto producer = require_value(detail::mapped::NativeFile::open_existing(
         options._producerPaths._log, detail::mapped::FileAccess::ReadOnly));

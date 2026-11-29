@@ -1,6 +1,6 @@
 # Milestone 5 Source Queue Sets
 
-This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. Step **5.2** implements bounded multiple inputs with Strict and plain RoundRobin. Step **5.3** expands interruption, restart and connection-independence qualification. Step **5.4** adds ranked Fair message budgets in both acknowledgment modes. Weighted random and allowed loss remain subsequent steps.
+This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. Step **5.2** implements Strict and plain RoundRobin. Step **5.3** expands interruption, restart and connection-independence qualification. Step **5.4** adds ranked Fair message budgets, and step **5.5** adds WeightedRandom in both acknowledgment modes. Allowed loss remains step 5.6.
 
 Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74), integration commit `9dd8aadf6100fe395fd13bcaaa34b0c50949e348` / **0.4.43**. Staging branch `milestone-5` starts there; `milestone-5-1` carries the [step-5.1 selection/progress contract](../source-selection-contract.md) at **0.5.1**. That design-only step changed no runnable policy or native format. Branch `milestone-5-2` implements the reviewed first profile at **0.5.2**, with native 4.0 and shared Source progress 2.0. Use the step branches below for PRs targeting staging. The first milestone-5 PR uses **0.5.1**; assign later build numbers when their PRs are created under the [versioning policy](../../ROADMAP.md#versioning). Split a step if its change becomes too large to review.
 
@@ -35,7 +35,7 @@ Every implementation PR runs either a focused performance unit test or a full ma
 
 ## Step 5.1 Design decisions
 
-The [step-5.1 contract](../source-selection-contract.md) reviewed the scheduling and progress decisions below. Strict, plain RoundRobin and Fair are implemented. WeightedRandom and allowed loss remain planned.
+The [step-5.1 contract](../source-selection-contract.md) reviewed the scheduling and progress decisions below. All four selection policies are implemented. Allowed loss remains planned.
 
 | Area | Required decision |
 | --- | --- |
@@ -147,3 +147,11 @@ Required acknowledgment commits the debit, group cursor and pin together. The pr
 Public order and restart tests, native byte fixtures and actual process interruption cover the round boundary. [Lesson 19](../../examples/primer/19_source_selection.cpp) distinguishes Fair from both existing policies and checks that required-mode reopening preserves a partially spent quota.
 
 The [Linux ARM64 study](../../benchmarks/results/milestone-5-fair-selection/REPORT.md) compares Strict and RoundRobin against staging 0.5.3 and reports Fair service shares, latency and verified throughput alongside the nanomsg transport control. The [macOS ARM64 guard report](../../benchmarks/results/milestone-5-fair-selection/MACOS-GUARDS.md) records same-process regression checks separately.
+
+## Step 5.5 WeightedRandom selection
+
+Branch `milestone-5-5`, framework **0.5.5**, enables `SelectionPolicy::WeightedRandom` and `selection = "weighted_random"`. The Source resolves every input at its acquired producer boundary, sums positive weights for ready inputs, then maps an unbiased SplitMix64 draw into the ready inputs in Queue-ID order. It keeps the direct single-input scan and skips the generator whenever fewer than two inputs are ready. The fixed membership and bounded priority range keep sums representable. The rejection loop has bounded expected cost.
+
+An omitted seed is generated during registration and stored with the Source definition. The initial progress binding records that seed. Required acknowledgment commits the full post-draw state with the pin, and recovery finishes the same operation after an interruption. In None mode the state is local and restarts from the recorded seed. The tests exercise independent seed and bucket vectors, full-width seeds, stable registration retry, known ready sets, approximate service shares, replay and actual process interruption. [Lesson 19](../../examples/primer/19_source_selection.cpp) uses a fixed seed and known backlog to demonstrate the next choice after reopening.
+
+The [Linux ARM64 study](../../benchmarks/results/milestone-5-weighted-selection/REPORT.md) measures the wider ready-set scan and selection under skew, checks existing policies against 0.5.4, and reports the nanomsg transport control. The [macOS ARM64 guards](../../benchmarks/results/milestone-5-weighted-selection/MACOS-GUARDS.md) use a separate same-process workload.

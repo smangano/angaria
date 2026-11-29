@@ -271,8 +271,10 @@ namespace
 
   void check_multi_input_hot_work(bool reopen)
   {
-    for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin, SelectionPolicy::Fair})
+    for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin, SelectionPolicy::Fair,
+        SelectionPolicy::WeightedRandom})
     {
+      const bool random = policy == SelectionPolicy::WeightedRandom;
       for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
       {
         for (const bool shared : {false, true})
@@ -283,9 +285,14 @@ namespace
             configuration._selection = policy;
             configuration._acknowledgment = mode;
             configuration._sharedProducer = shared;
-            // Equal quotas make this workload order identical for all three
-            // policies. In Fair, each batch exhausts the round on every input.
+            // Each batch has one message per input. Equal priorities fix
+            // the order for the other policies. WeightedRandom consumes a
+            // permutation of the same batch, using a fixed effective seed.
             configuration._priorities.assign(count, 1);
+            if (random)
+            {
+              configuration._randomSeed = 0;
+            }
             support::PublicMultiSourceFixture fixture(configuration);
             for (std::size_t input = 0; input < count; ++input)
             {
@@ -300,6 +307,7 @@ namespace
               bool valid = true;
               for (std::size_t round = 0; round < rounds; ++round)
               {
+                std::array<bool, 8> delivered{};
                 for (std::size_t input = 0; input < count; ++input)
                 {
                   const auto id = fixture.producer(input).next_publication_id();
@@ -327,8 +335,23 @@ namespace
                     return false;
                   }
                   const auto& view = delivery ? delivery->_message : *message;
-                  valid = valid && view._header._queue == fixture.queues()[input] &&
-                      view._payload.size() == bytes.size();
+                  if (random)
+                  {
+                    const auto found = std::find(fixture.queues().begin(), fixture.queues().end(),
+                        view._header._queue.value_or(QueueId::Invalid));
+                    if (found == fixture.queues().end())
+                    {
+                      return false;
+                    }
+                    const auto index = static_cast<std::size_t>(found - fixture.queues().begin());
+                    valid = valid && !delivered[index];
+                    delivered[index] = true;
+                  }
+                  else
+                  {
+                    valid = valid && view._header._queue == fixture.queues()[input];
+                  }
+                  valid = valid && view._payload.size() == bytes.size();
                   if (delivery)
                   {
                     valid = valid && std::holds_alternative<std::monostate>(source.acknowledge(delivery->_token));
@@ -352,6 +375,7 @@ namespace
               reopenNs = std::chrono::duration_cast<std::chrono::nanoseconds>(opened - reopenStart).count();
               if (mode == AcknowledgmentMode::None)
               {
+                std::array<std::uint64_t, 8> replayed{};
                 for (std::size_t round = 0; round < 4; ++round)
                 {
                   for (std::size_t input = 0; input < count; ++input)
@@ -359,8 +383,26 @@ namespace
                     const auto replay = source.receive(std::chrono::seconds{1});
                     const auto* message = std::get_if<MessageView>(&replay);
                     ASSERT_NE(message, nullptr);
-                    EXPECT_EQ(message->_header._queue, fixture.queues()[input]);
-                    EXPECT_EQ(message->_header._queueSequence, round + 1);
+                    if (random)
+                    {
+                      const auto found = std::find(fixture.queues().begin(), fixture.queues().end(),
+                          message->_header._queue.value_or(QueueId::Invalid));
+                      ASSERT_NE(found, fixture.queues().end());
+                      const auto index = static_cast<std::size_t>(found - fixture.queues().begin());
+                      EXPECT_EQ(message->_header._queueSequence, ++replayed[index]);
+                    }
+                    else
+                    {
+                      EXPECT_EQ(message->_header._queue, fixture.queues()[input]);
+                      EXPECT_EQ(message->_header._queueSequence, round + 1);
+                    }
+                  }
+                }
+                if (random)
+                {
+                  for (std::size_t input = 0; input < count; ++input)
+                  {
+                    EXPECT_EQ(replayed[input], 4u);
                   }
                 }
               }
@@ -406,7 +448,8 @@ namespace
             }
             std::cout << "MULTI_SOURCE_PERFORMANCE {\"inputs\":" << count
                       << ",\"policy\":\"" << (policy == SelectionPolicy::Strict ? "strict" :
-                          policy == SelectionPolicy::RoundRobin ? "round_robin" : "fair")
+                          policy == SelectionPolicy::RoundRobin ? "round_robin" :
+                          policy == SelectionPolicy::Fair ? "fair" : "weighted_random")
                       << "\",\"acknowledgment\":\"" << (mode == AcknowledgmentMode::Required ? "required" : "none")
                       << "\",\"shared_producer\":" << (shared ? "true" : "false")
                       << ",\"resumed_after_reopen\":" << (reopen ? "true" : "false")

@@ -342,6 +342,196 @@ namespace
     complete(source, lower);
   }
 
+  TEST(PublicMultiSource, WeightedRandomUsesCanonicalReadyIntervalsAndSkipsEmptyAndSingletonDraws)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      for (const bool shared : {false, true})
+      {
+        SCOPED_TRACE(::testing::Message{} << "shared=" << shared
+            << " acknowledged=" << (mode == AcknowledgmentMode::Required));
+        MultiSourceConfiguration configuration;
+        configuration._selection = SelectionPolicy::WeightedRandom;
+        configuration._acknowledgment = mode;
+        configuration._sharedProducer = shared;
+        configuration._priorities = {1, 2, 3};
+        configuration._randomSeed = 0;
+        PublicMultiSourceFixture fixture(configuration);
+        auto source = fixture.open_source();
+        std::array<std::uint64_t, 3> sequences{};
+        const auto receive = [&](std::size_t input)
+        {
+          const auto result = next_result(source);
+          EXPECT_EQ(std::holds_alternative<Delivery>(result), mode == AcknowledgmentMode::Required);
+          expect_input(result, fixture.queues()[input], ++sequences[input]);
+          complete(source, result);
+        };
+
+        EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+        fixture.send_value(1, 11);
+        receive(1);
+        EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+        fixture.send_value(0, 21);
+        fixture.send_value(2, 22);
+        // The first seed-zero output ends in ...dcdaf. Bucket 3 of 4 goes
+        // to input 2; empty input 1 has no interval even though it has weight.
+        receive(2);
+        receive(0);
+
+        for (std::size_t input = 0; input < 3; ++input)
+        {
+          fixture.send_value(input, 30 + static_cast<std::int64_t>(input));
+        }
+        receive(0); // Seed-zero output 2 gives bucket 0 of 6.
+        receive(2); // Output 3 gives bucket 4 of 5, with input 0 now empty.
+        receive(1);
+        fixture.send_value(0, 41);
+        fixture.send_value(2, 42);
+        receive(0); // Output 4 still gives bucket 0 of 4.
+        receive(2);
+        EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+      }
+    }
+  }
+
+  TEST(PublicMultiSource, WeightedRandomRetainsCommittedDrawsAcrossRequiredOwnerReplacement)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::WeightedRandom;
+    configuration._priorities = {1, 1};
+    configuration._randomSeed = 0;
+    PublicMultiSourceFixture fixture(configuration);
+    fixture.send_value(0, 11);
+    fixture.send_value(1, 22);
+    auto source = fixture.open_source();
+
+    // With both inputs ready, seed zero chooses B, A, then B. Repeats
+    // return the pin, and closing that owner releases B without redrawing.
+    const auto first = std::get<Delivery>(next_result(source));
+    expect_input(first, fixture.queues()[1], 1);
+    EXPECT_EQ(std::get<Delivery>(next_result(source))._token, first._token);
+    EXPECT_EQ(std::get<Delivery>(next_result(source))._token, first._token);
+    require_value(source.close());
+    fixture.detach_receiver();
+
+    auto replacement = fixture.open_source();
+    expect_error(replacement.acknowledge(first._token), ErrorCode::StaleDelivery);
+    const auto second = std::get<Delivery>(next_result(replacement));
+    expect_input(second, fixture.queues()[0], 1);
+    require_value(replacement.release(second._token));
+    const auto third = std::get<Delivery>(next_result(replacement));
+    expect_input(third, fixture.queues()[1], 1);
+    EXPECT_EQ(third._message._header._publication, first._message._header._publication);
+    EXPECT_NE(third._token, first._token);
+    complete(replacement, third);
+    const auto last = next_result(replacement);
+    expect_input(last, fixture.queues()[0], 1);
+    complete(replacement, last);
+  }
+
+  TEST(PublicMultiSource, WeightedRandomCommitsRejectedAndAcceptedDrawsTogether)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::WeightedRandom;
+    configuration._priorities = {1, 2};
+    // The first SplitMix64 state wraps to zero and produces zero, below
+    // the threshold of 1 for a total weight of 3. The next output gives
+    // bucket 1, and the output after that gives bucket 0.
+    configuration._randomSeed = 0x61c8864680b583ebULL;
+    PublicMultiSourceFixture fixture(configuration);
+    fixture.send_value(0, 11);
+    fixture.send_value(1, 21);
+    fixture.send_value(1, 22);
+    auto source = fixture.open_source();
+
+    const auto accepted = next_result(source);
+    expect_input(accepted, fixture.queues()[1], 1);
+    complete(source, accepted);
+    const auto following = next_result(source);
+    expect_input(following, fixture.queues()[0], 1);
+    complete(source, following);
+  }
+
+  TEST(PublicMultiSource, WeightedRandomNoneReplaysFromItsRecordedEffectiveSeed)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::WeightedRandom;
+    configuration._acknowledgment = AcknowledgmentMode::None;
+    configuration._priorities = {1, 1};
+    configuration._randomSeed = 0;
+    PublicMultiSourceFixture fixture(configuration);
+    fixture.send_value(0, 11);
+    fixture.send_value(1, 22);
+    auto source = fixture.open_source();
+    const auto first = next_result(source);
+    ASSERT_TRUE(std::holds_alternative<MessageView>(first));
+    expect_input(first, fixture.queues()[1], 1);
+    const auto publication = public_message(first)._header._publication;
+    require_value(source.close());
+    fixture.detach_receiver();
+
+    // Resetting to seed zero selects B again before A, even though B's
+    // producer already has its transport credit from the prior receive.
+    auto replacement = fixture.open_source();
+    const auto replay = next_result(replacement);
+    expect_input(replay, fixture.queues()[1], 1);
+    EXPECT_EQ(public_message(replay)._header._publication, publication);
+    expect_input(next_result(replacement), fixture.queues()[0], 1);
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(replacement.receive()));
+  }
+
+  TEST(PublicMultiSource, WeightedRandomHonorsTheSharedLogProbeBoundBeforeDrawing)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::WeightedRandom;
+    configuration._sharedProducer = true;
+    configuration._priorities = {1, 1};
+    configuration._randomSeed = 0;
+    configuration._ringCapacity = 128;
+    PublicMultiSourceFixture fixture(configuration);
+    for (std::int64_t value = 0; value < 31; ++value)
+    {
+      fixture.send_value(0, value);
+    }
+    fixture.send_value(1, 100);
+    auto source = fixture.open_source();
+    // One check finds A. Another 32 are needed to reach B in the same
+    // log, so the first probe yields before establishing the ready set.
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+    const auto result = next_result(source);
+    expect_input(result, fixture.queues()[1], 1);
+    complete(source, result);
+  }
+
+  TEST(PublicMultiSource, WeightedRandomProducesProportionalSharesWithBothInputsReady)
+  {
+    MultiSourceConfiguration configuration;
+    configuration._selection = SelectionPolicy::WeightedRandom;
+    configuration._acknowledgment = AcknowledgmentMode::None;
+    configuration._priorities = {1, 3};
+    configuration._randomSeed = 0;
+    configuration._publications = 1025;
+    PublicMultiSourceFixture fixture(configuration);
+    fixture.send_value(0, 1);
+    fixture.send_value(1, 1);
+    auto source = fixture.open_source();
+
+    // Refill only the input that just delivered, so every draw sees both
+    // weights. Test the aggregate share without asserting a starvation bound.
+    std::array<std::uint64_t, 2> counts{};
+    for (std::size_t sample = 0; sample < 1024; ++sample)
+    {
+      const auto result = next_result(source);
+      const auto queue = public_message(result)._header._queue;
+      ASSERT_TRUE(queue == fixture.queues()[0] || queue == fixture.queues()[1]);
+      const std::size_t input = queue == fixture.queues()[0] ? 0 : 1;
+      expect_input(result, fixture.queues()[input], ++counts[input]);
+      fixture.send_value(input, static_cast<std::int64_t>(counts[input] + 1));
+    }
+    EXPECT_GE(counts[0], 205u); // Between 20% and 30%, centered at 25%.
+    EXPECT_LE(counts[0], 307u);
+  }
+
   TEST(PublicMultiSource, OnePinReleasedHeadsAndExactHeadersRemainSourceWide)
   {
     MultiSourceConfiguration configuration;

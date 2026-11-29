@@ -10,6 +10,7 @@
 #include "native_claim.h"
 #include "native_file.h"
 #include "runtime_state.h"
+#include "source_random.h"
 #include "source_selection_policy.h"
 
 #include <algorithm>
@@ -163,9 +164,12 @@ namespace angaria::detail::recorded
                   (!queue._descriptor._delivery || *queue._descriptor._delivery == DeliveryPolicy::RecoverFromLog) &&
                   (!source._descriptor._selection || supports_source_selection(*source._descriptor._selection)) &&
                   (!source._descriptor._wait || *source._descriptor._wait == WaitPolicy::Spin),
-              ErrorCode::UnsupportedPolicy, "Recorded profile requires recover-from-log, Strict/Fair/RoundRobin and Spin");
+              ErrorCode::UnsupportedPolicy, "Recorded profile does not support the configured delivery, selection or wait policy");
       require(valid_source_priority(source._descriptor._selection.value_or(SelectionPolicy::Strict), options._priority),
-              ErrorCode::InvalidArgument, "Fair Source membership requires a positive priority");
+              ErrorCode::InvalidArgument, "Fair and WeightedRandom Sources require positive priorities");
+      require(source._descriptor._randomSeed.has_value() ==
+                  (source._descriptor._selection == SelectionPolicy::WeightedRandom),
+              ErrorCode::ConfigurationMismatch, "WeightedRandom Source binding must carry its recorded seed");
       auto bindings = options._schemaBindings;
       if (bindings.empty())
       {
@@ -489,7 +493,7 @@ namespace angaria::detail::recorded
     RecordedSourceOptions normalized_source(RecordedSourceOptions source)
     {
       require(!source._inputs.empty() && supports_source_selection(source._selection),
-              ErrorCode::UnsupportedPolicy, "Source requires inputs and Strict/Fair/RoundRobin selection");
+              ErrorCode::UnsupportedPolicy, "Source requires inputs and a supported selection policy");
       std::sort(source._inputs.begin(), source._inputs.end(), [](const auto& left, const auto& right)
       {
         return left._queue < right._queue;
@@ -532,6 +536,7 @@ namespace angaria::detail::recorded
       result._liveAbiProfile = first._log._header._liveAbiProfile;
       result._selection = source._selection;
       result._acknowledged = first._acknowledged;
+      result._effectiveSeed = selected_snapshot(first._catalog._sources, first._source)._descriptor._randomSeed.value_or(0);
       result._topologyRevision = first._catalog._revision;
       result._bindings.reserve(source._inputs.size());
       for (const auto& input : source._inputs)
@@ -849,6 +854,7 @@ namespace angaria::detail::recorded
       std::uint64_t _budgetRound{};
       std::size_t _group{};
       std::uint8_t _remainingBudget{};
+      std::uint8_t _priority{};
       bool _known{};
       bool _empty{};
     };
@@ -857,6 +863,11 @@ namespace angaria::detail::recorded
       std::uint8_t _priority{};
       ProgressGroupState _state;
       std::vector<std::size_t> _members;
+    };
+    struct SelectionAdvance
+    {
+      bool _replenishFair{};
+      std::optional<std::uint64_t> _randomAfterState;
     };
 
     // The common owner is released last, after connection claims/mappings.
@@ -869,6 +880,7 @@ namespace angaria::detail::recorded
     bool _acknowledged{};
     std::uint64_t _roundRobinCursor{progress_no_index};
     std::uint64_t _fairRound{fair_initial_round};
+    std::uint64_t _randomState{};
     std::optional<Delivery> _pinned;
     ProducerReplayCursor _pinStart;
     RecordedQueueObserver* _observer{};
@@ -1197,15 +1209,58 @@ namespace angaria::detail::recorded
       return firstReady;
     }
 
+    std::optional<std::size_t> random_choice(std::uint64_t proposedState, SelectionAdvance& advance) const
+    {
+      std::uint64_t totalWeight{};
+      std::size_t readyCount{};
+      std::size_t lastReady{};
+      // The frozen membership and positive 8-bit weights bound the sum.
+      for (std::size_t index = 0; index != _inputs.size(); ++index)
+      {
+        if (!_inputs[index]._empty)
+        {
+          totalWeight += _inputs[index]._priority;
+          ++readyCount;
+          lastReady = index;
+        }
+      }
+      if (readyCount < 2)
+      {
+        return readyCount == 0 ? std::nullopt : std::optional{lastReady};
+      }
+      auto bucket = weighted_random_bucket(proposedState, totalWeight);
+      advance._randomAfterState = proposedState;
+      // Inputs are in ascending Queue ID order. The second pass assigns
+      // consecutive intervals over the same fixed ready set as the sum.
+      for (std::size_t index = 0; index != lastReady; ++index)
+      {
+        const auto& input = _inputs[index];
+        if (!input._empty)
+        {
+          if (bucket < input._priority)
+          {
+            return index;
+          }
+          bucket -= input._priority;
+        }
+      }
+      return lastReady;
+    }
+
     // Unknown means a budget yield, never an empty input. Selection is resolved
     // only through the finite cut acquired once for this decision.
-    std::optional<std::size_t> ready_choice(const ProgressState& source, bool& resolved, bool& replenish) const
+    std::optional<std::size_t> ready_choice(const ProgressState& source, bool& resolved, SelectionAdvance& advance) const
     {
       resolved = false;
       if (_selection == SelectionPolicy::Fair)
       {
         resolved = _unresolvedInputs == 0;
-        return resolved ? fair_choice(_acknowledged ? source._fairRound : _fairRound, replenish) : std::nullopt;
+        return resolved ? fair_choice(_acknowledged ? source._fairRound : _fairRound, advance._replenishFair) : std::nullopt;
+      }
+      if (_selection == SelectionPolicy::WeightedRandom)
+      {
+        resolved = _unresolvedInputs == 0;
+        return resolved ? random_choice(_acknowledged ? source._randomState : _randomState, advance) : std::nullopt;
       }
       if (_selection == SelectionPolicy::RoundRobin)
       {
@@ -1262,20 +1317,20 @@ namespace angaria::detail::recorded
       return std::nullopt;
     }
 
-    std::optional<std::size_t> choose(const ProgressState& source, bool& replenish)
+    std::optional<std::size_t> choose(const ProgressState& source, SelectionAdvance& advance)
     {
       if (_inputs.size() == 1)
       {
         const auto chosen = choose_single();
         if (chosen && _selection == SelectionPolicy::Fair)
         {
-          replenish = allowance(*chosen, _acknowledged ? source._fairRound : _fairRound) == 0;
+          advance._replenishFair = allowance(*chosen, _acknowledged ? source._fairRound : _fairRound) == 0;
         }
         return chosen;
       }
       begin_decision();
       bool resolved{};
-      auto choice = ready_choice(source, resolved, replenish);
+      auto choice = ready_choice(source, resolved, advance);
       std::size_t examined{};
       std::size_t idleChecks{};
       while (!resolved && examined != 32)
@@ -1314,7 +1369,7 @@ namespace angaria::detail::recorded
             --_unresolvedInputs;
           }
         }
-        choice = ready_choice(source, resolved, replenish);
+        choice = ready_choice(source, resolved, advance);
       }
       if (resolved)
       {
@@ -1361,6 +1416,7 @@ namespace angaria::detail::recorded
       auto state = std::make_unique<State>();
       state->_selection = options._selection;
       state->_acknowledged = options._inputs.front()._acknowledged;
+      state->_randomState = progressOptions._effectiveSeed;
       state->_observer = observer;
       state->_inputs.reserve(options._inputs.size());
       state->_readers.reserve(options._inputs.size());
@@ -1368,6 +1424,7 @@ namespace angaria::detail::recorded
       for (const auto& binding : options._inputs)
       {
         State::Input selected;
+        selected._priority = binding._priority;
         selected._connection = open_connection(binding, true);
         selected._connection->_threadBound = !actor.has_value();
         const auto found = std::find_if(state->_readers.begin(), state->_readers.end(), [&](const auto& reader)
@@ -1436,6 +1493,11 @@ namespace angaria::detail::recorded
         if (state->_acknowledged && state->_selection == SelectionPolicy::Fair && image._source._actorIncarnation == 0)
         {
           image._source._fairRound = fair_initial_round;
+        }
+        if (state->_acknowledged && state->_selection == SelectionPolicy::WeightedRandom &&
+            image._source._actorIncarnation == 0)
+        {
+          image._source._randomState = progressOptions._effectiveSeed;
         }
         image._source._actorIncarnation = state->_actor._incarnation;
         state->commit(image);
@@ -1522,8 +1584,8 @@ namespace angaria::detail::recorded
         return RecordedReceive{*state._pinned};
       }
       validating = true;
-      bool replenish{};
-      const auto chosen = state.choose(snapshot._source, replenish);
+      State::SelectionAdvance advance;
+      const auto chosen = state.choose(snapshot._source, advance);
       if (!chosen)
       {
         return std::nullopt;
@@ -1537,7 +1599,7 @@ namespace angaria::detail::recorded
       validating = false;
       if (!state._acknowledged)
       {
-        if (replenish)
+        if (advance._replenishFair)
         {
           require(state._fairRound != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
                   "Source Fair round is exhausted");
@@ -1558,15 +1620,19 @@ namespace angaria::detail::recorded
         {
           state._roundRobinCursor = *chosen;
         }
-        else
+        else if (uses_ranked_source_selection(state._selection))
         {
           state._groups[input._group]._state._lastSelectedInput = *chosen;
           if (state._selection == SelectionPolicy::Fair)
           {
-            state._fairRound += replenish;
+            state._fairRound += advance._replenishFair;
             input._remainingBudget = static_cast<std::uint8_t>(state.allowance(*chosen, state._fairRound) - 1);
             input._budgetRound = state._fairRound;
           }
+        }
+        else if (advance._randomAfterState)
+        {
+          state._randomState = *advance._randomAfterState;
         }
         input._candidate.reset();
         if (state._observer)
@@ -1577,7 +1643,8 @@ namespace angaria::detail::recorded
       }
       prepared = true;
       state._pinStart = input._candidateStart;
-      const auto update = state._progress.issue(state._actor, *chosen, sequence, record._reference._offset, when, replenish);
+      const auto update = state._progress.issue(state._actor, *chosen, sequence, record._reference._offset, when,
+                                               advance._replenishFair, advance._randomAfterState);
       const auto* updateError = std::get_if<Error>(&update._outcome);
       if (update._image && (!updateError || updateError->_code == ErrorCode::OutcomeUnknown))
       {

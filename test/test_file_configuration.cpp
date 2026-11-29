@@ -16,6 +16,7 @@
 #include <fstream>
 #include <iterator>
 #include <limits>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -410,6 +411,60 @@ source_set = "Inputs"
     expect_creation_failure(replace_once(text, "priority = 7", "priority = 0"),
                             ErrorCode::InvalidConfiguration, "priority");
     expect_creation_failure(replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nrandom_seed = 0"),
+                            ErrorCode::InvalidConfiguration, "random_seed");
+  }
+
+  TEST_F(FileConfigurationTest, WeightedRandomTomlPersistsExplicitAndGeneratedSeeds)
+  {
+    struct SeedCase
+    {
+      const char* _name;
+      const char* _setting;
+      std::optional<std::uint64_t> _expected;
+      bool _inherited;
+    };
+    const std::array cases{
+        SeedCase{"seed-zero", "\nrandom_seed = 0", 0, true},
+        SeedCase{"seed-max", "\nrandom_seed = 9223372036854775807", std::numeric_limits<std::int64_t>::max(), false},
+        SeedCase{"seed-omitted", "", std::nullopt, false}};
+    for (const auto& test : cases)
+    {
+      SCOPED_TRACE(test._name);
+      const std::string name = test._name;
+      auto text = replace_once(complete_configuration(), "directory = \"session\"", "directory = \"" + name + "\"");
+      if (test._inherited)
+      {
+        text = replace_once(text, "selection = \"strict\"", "selection = \"weighted_random\"");
+      }
+      const std::string selection = test._inherited ? "" : "\nselection = \"weighted_random\"";
+      text = replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"" + selection + test._setting);
+      const auto file = write_configuration(text, name + ".toml");
+      auto created = require_value(Session::create_from_file(file, "Setup"));
+      auto original = created._session.registry();
+      const auto source = require_value(original.find_source_set("Inputs"));
+      const auto seed = require_value(original.describe_source_set(source))._randomSeed;
+      ASSERT_TRUE(seed);
+      if (test._expected)
+      {
+        EXPECT_EQ(seed, test._expected);
+      }
+      auto attached = require_value(Session::attach_from_file(file));
+      EXPECT_EQ(require_value(attached.options())._defaults._selection,
+          test._inherited ? SelectionPolicy::WeightedRandom : SelectionPolicy::Strict);
+      const auto stored = require_value(attached.registry().describe_source_set(source));
+      EXPECT_EQ(stored._selection, SelectionPolicy::WeightedRandom);
+      EXPECT_EQ(stored._randomSeed, seed);
+      auto receiver = require_value(attached.attach_task("Consumer"));
+      EXPECT_EQ(require_value(receiver.open_source_set(source)).id(), source);
+    }
+  }
+
+  TEST_F(FileConfigurationTest, WeightedRandomRejectsZeroWeightAndNegativeSeedBeforePublishingSession)
+  {
+    const auto text = replace_once(complete_configuration(), "selection = \"strict\"", "selection = \"weighted_random\"");
+    expect_creation_failure(replace_once(text, "priority = 7", "priority = 0"),
+                            ErrorCode::InvalidConfiguration, "priority");
+    expect_creation_failure(replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nrandom_seed = -1"),
                             ErrorCode::InvalidConfiguration, "random_seed");
   }
 
@@ -1096,7 +1151,6 @@ fields = ["Price"]
     const auto valid = complete_configuration();
     const std::array policies{
         Policy{"storage = \"two_plane\"", "storage = \"segmented\"", "storage", ErrorCode::UnsupportedPolicy},
-        Policy{"selection = \"strict\"", "selection = \"weighted_random\"", "selection", ErrorCode::UnsupportedPolicy},
         Policy{"wait = \"spin\"", "wait = \"eventfd\"", "wait", ErrorCode::UnsupportedPolicy},
         Policy{"delivery = \"recover_from_log\"", "delivery = \"allow_los\"", "delivery", ErrorCode::InvalidConfiguration},
         Policy{"acceptance = \"all_destinations\"", "acceptance = \"partial\"", "acceptance", ErrorCode::UnsupportedPolicy},

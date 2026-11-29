@@ -91,8 +91,9 @@ namespace angaria::detail::recorded
     std::optional<UtcTimestamp> _dequeuedAt;
     std::uint64_t _roundRobinCursor{progress_no_index};
     std::uint64_t _fairRound{};
-    // Reserved policy/loss state stays canonical zero until its policy exists.
+    // Authoritative only after attaching a required-mode WeightedRandom Source.
     std::uint64_t _randomState{};
+    // Loss state stays canonical zero until its policy exists.
     std::uint64_t _pendingGapInput{progress_no_index};
     std::uint64_t _pendingGapEntry{};
     std::uint64_t _reservedGenerations{};
@@ -214,8 +215,11 @@ namespace angaria::detail::recorded
     Result<ProgressReceipt> receipt(std::size_t input, std::uint64_t sequence) const;
     // A Fair coordinator requests replenishment only after resolving that no
     // ready input has allowance. The store installs the round and one debit.
+    // A WeightedRandom coordinator supplies the proposed state only after a
+    // draw. An empty proposal preserves the current state, including zero.
     ProgressUpdate issue(TaskClaim actor, std::size_t input, std::uint64_t sequence,
-        std::uint64_t protectedReference, UtcTimestamp dequeuedAt, bool replenishFair = false);
+        std::uint64_t protectedReference, UtcTimestamp dequeuedAt, bool replenishFair = false,
+        std::optional<std::uint64_t> randomAfterState = {});
     ProgressUpdate acknowledge(DeliveryToken token, UtcTimestamp acknowledgedAt);
     ProgressUpdate release(DeliveryToken token);
     OperationResult commit(const ProgressImage& image);

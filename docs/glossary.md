@@ -126,7 +126,7 @@ The [concurrency and recovery contract](concurrency.md) specifies these protocol
 
 ## Multi-input Source terms
 
-The [Source contract](source-selection-contract.md) defines these terms. Step 5.2 implements Source ownership, finite readiness, RoundRobin and Strict cursors. Step 5.4 adds Fair rounds and allowances. Loss remains planned.
+The [Source contract](source-selection-contract.md) defines these terms. Strict and RoundRobin arrived in step 5.2, Fair in 5.4, and WeightedRandom in 5.5. Loss remains planned.
 
 | Term | Meaning and status |
 | --- | --- |
@@ -135,6 +135,7 @@ The [Source contract](source-selection-contract.md) defines these terms. Step 5.
 | **Plain RoundRobin / last-selected member cursor** | Equal message turns across ready inputs in stable Queue-ID order, ignoring priority. One Source-wide cursor records the input actually issued; it advances only on fresh issuance. Implemented in step 5.2. |
 | **Priority-group cursor** | Last selected member within one numeric priority level. Separate cursors preserve round-robin ties across higher-priority preemption. |
 | **Fair round / lazy budget epoch** | Per-input message allowance equals priority; higher eligible priorities run first. Source round and tagged input allowances permit replenishment without rewriting every input. |
+| **Effective seed / random state** | The stored starting value for WeightedRandom's deterministic generator and its current position in the sequence. Required acknowledgment saves the current state with each issued message. None restarts from the effective seed on reopen. |
 | **Protected pending head / resume anchor** | A previously issued or explicitly anchored immutable Queue message that loss may not skip, separate from the Source's one active processing pin. |
 | **Resolved-through / certified acknowledged-through** | Distinct delivery-resolution and processed-prefix positions. A gap advances resolution and never certifies that skipped messages were processed. |
 | **Pending gap notification** | A committed gap reference that can repeat after interruption until subsequent successful receive-result settlement; it is not a processing token. |

@@ -77,7 +77,8 @@ int main(int argc, char** argv)
     ::alarm(20);
     const std::string policy{argv[2]};
     const auto selection = policy == "strict" ? SelectionPolicy::Strict :
-        policy == "fair" ? SelectionPolicy::Fair : SelectionPolicy::RoundRobin;
+        policy == "fair" ? SelectionPolicy::Fair :
+        policy == "weighted_random" ? SelectionPolicy::WeightedRandom : SelectionPolicy::RoundRobin;
     const bool shared = std::string{argv[3]} == "shared";
     const std::string operation{argv[4]};
     const bool none = operation == "none-before-credit" || operation == "none-after-credit";

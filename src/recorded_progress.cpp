@@ -100,9 +100,14 @@ namespace angaria::detail::recorded
     {
       require(!options._path.empty() && options._session != SessionId{} && options._consumer != TaskId::Invalid &&
                   options._source != SourceQueueSetId::Invalid && !options._bindings.empty() &&
-                  options._bindings.size() <= std::numeric_limits<std::uint16_t>::max() && options._effectiveSeed == 0,
+                  options._bindings.size() <= std::numeric_limits<std::uint16_t>::max(),
               ErrorCode::InvalidArgument, "Invalid Source progress context or membership count");
       (void)selection_word(options._selection);
+      require(options._selection == SelectionPolicy::WeightedRandom || options._effectiveSeed == 0,
+              ErrorCode::InvalidArgument, "Only WeightedRandom progress has an effective seed");
+      // Each admitted ready subset fits in a uint64_t weight sum by construction.
+      static_assert(std::numeric_limits<std::uint16_t>::max() <=
+                    std::numeric_limits<std::uint64_t>::max() / std::numeric_limits<std::uint8_t>::max());
       ProgressLayout layout;
       std::array<bool, 256> priorities{};
       QueueId previous{};
@@ -262,12 +267,19 @@ namespace angaria::detail::recorded
 
     void validate_source(const ProgressState& source, const ProgressOptions& options, ErrorCode code)
     {
-      require(source._randomState == 0 && source._pendingGapInput == progress_no_index &&
-                  source._pendingGapEntry == 0 && source._reservedGenerations == 0,
-              code, "Source progress contains unsupported future policy or gap state");
+      require(source._pendingGapInput == progress_no_index && source._pendingGapEntry == 0 &&
+                  source._reservedGenerations == 0,
+              code, "Source progress contains unsupported gap state");
       const bool fairAttached = options._acknowledged && options._selection == SelectionPolicy::Fair &&
           source._actorIncarnation != 0;
       require((source._fairRound != 0) == fairAttached, code, "Source round differs from its policy or attachment state");
+      const bool randomAttached = options._acknowledged && options._selection == SelectionPolicy::WeightedRandom &&
+          source._actorIncarnation != 0;
+      if (!randomAttached || options._bindings.size() == 1)
+      {
+        require(source._randomState == (randomAttached ? options._effectiveSeed : 0),
+                code, "Source PRNG state differs from its selection policy or attachment state");
+      }
       require(source._roundRobinCursor == progress_no_index ||
                   (options._acknowledged && options._selection == SelectionPolicy::RoundRobin &&
                    source._roundRobinCursor < options._bindings.size()),
@@ -528,6 +540,15 @@ namespace angaria::detail::recorded
         else
         {
           require(image._groupIndex == progress_no_index, code, "Fair operation rotated a priority group without issuing");
+        }
+      }
+      if (options._selection == SelectionPolicy::WeightedRandom)
+      {
+        require(image._source._actorIncarnation != 0, code, "Selected WeightedRandom image has no attached owner");
+        if (options._acknowledged && image._generation == 1)
+        {
+          require(image._source._randomState == options._effectiveSeed, code,
+                  "First WeightedRandom attachment differs from its effective seed");
         }
       }
       if (image._receiptSequence == 0)
@@ -819,8 +840,11 @@ namespace angaria::detail::recorded
       {
         const auto expectedRound = _options._acknowledged && _options._selection == SelectionPolicy::Fair &&
             old._actorIncarnation == 0 ? fair_initial_round : old._fairRound;
+        const auto expectedSeed = _options._acknowledged && _options._selection == SelectionPolicy::WeightedRandom &&
+            old._actorIncarnation == 0 ? _options._effectiveSeed : old._randomState;
         require(after._issuance == 0 && after._pinSequence == 0 &&
                     after._roundRobinCursor == old._roundRobinCursor && after._fairRound == expectedRound &&
+                    after._randomState == expectedSeed &&
                     image._groupIndex == progress_no_index &&
                     image._receiptSequence == old._pinSequence &&
                     image._inputIndex == (old._pinSequence == 0 ? progress_no_index : old._pinInput),
@@ -865,17 +889,20 @@ namespace angaria::detail::recorded
           require(after._roundRobinCursor == image._inputIndex && image._groupIndex == progress_no_index,
                   ErrorCode::InvalidArgument, "RoundRobin issuance did not advance exactly its Source cursor");
         }
-        else
+        else if (uses_ranked_source_selection(_options._selection))
         {
           require(after._roundRobinCursor == old._roundRobinCursor && image._groupIndex == _inputGroups[image._inputIndex] &&
                       image._group._lastSelectedInput == image._inputIndex,
                   ErrorCode::InvalidArgument, "Ranked issuance did not advance exactly its priority-group cursor");
         }
+        // WeightedRandom has no group or RoundRobin cursor. Its owner already
+        // checked the frozen ready set and supplied the proposed after-state.
       }
       else
       {
         require(image._inputIndex == old._pinInput && after._issuance == old._issuance &&
                     after._roundRobinCursor == old._roundRobinCursor && after._fairRound == old._fairRound &&
+                    after._randomState == old._randomState &&
                     image._groupIndex == progress_no_index &&
                     image._receiptSequence == old._pinSequence &&
                     image._receipt._consumerIncarnation == old._actorIncarnation &&
@@ -1262,7 +1289,8 @@ namespace angaria::detail::recorded
   }
 
   ProgressUpdate ProgressStore::issue(TaskClaim actor, std::size_t input, std::uint64_t sequence,
-                                     std::uint64_t protectedReference, UtcTimestamp dequeuedAt, bool replenishFair)
+                                     std::uint64_t protectedReference, UtcTimestamp dequeuedAt, bool replenishFair,
+                                     std::optional<std::uint64_t> randomAfterState)
   {
     if (!_state)
     {
@@ -1279,6 +1307,11 @@ namespace angaria::detail::recorded
       require(input < _state->_inputs.size(), ErrorCode::InvalidArgument, "Input index exceeds Source membership");
       require(!replenishFair || _state->_options._selection == SelectionPolicy::Fair, ErrorCode::InvalidArgument,
               "Only a Fair issuance can replenish a round");
+      if (randomAfterState)
+      {
+        require(_state->_options._selection == SelectionPolicy::WeightedRandom && _state->_inputs.size() > 1,
+                ErrorCode::InvalidArgument, "A random draw requires a multi-input WeightedRandom Source");
+      }
       require(_state->_current._generation < std::numeric_limits<std::uint64_t>::max() - 1 &&
                   source._issuance != std::numeric_limits<std::uint64_t>::max(),
               ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal progress generation");
@@ -1311,10 +1344,14 @@ namespace angaria::detail::recorded
       {
         image._source._roundRobinCursor = input;
       }
-      else
+      else if (uses_ranked_source_selection(_state->_options._selection))
       {
         image._groupIndex = _state->_inputGroups[input];
         image._group._lastSelectedInput = input;
+      }
+      else if (randomAfterState)
+      {
+        image._source._randomState = *randomAfterState;
       }
       image._receiptSequence = sequence;
       image._receipt = {ProgressReceiptState::Issued, source._actorIncarnation,

@@ -1,0 +1,15 @@
+case,profile,input,metric,runs,samples_per_attempt,median,minimum,maximum
+distinct-n2-p64-k8,strict-required,0,delivery_p50_us,1,4096,6.958,6.958,6.958
+distinct-n2-p64-k8,strict-required,0,delivery_p99_us,1,4096,11.666,11.666,11.666
+distinct-n2-p64-k8,strict-required,0,input_completed_per_second,1,4096,1141211.8745101579,1141211.8745101579,1141211.8745101579
+distinct-n2-p64-k8,strict-required,0,aggregate_completed_per_second,1,4096,1166475.139954234,1166475.139954234,1166475.139954234
+distinct-n2-p64-k8,strict-required,0,ack_p99_us,1,4096,12.041,12.041,12.041
+distinct-n2-p64-k8,strict-required,0,first_half_service_share,1,4096,0.98359375,0.98359375,0.98359375
+distinct-n2-p64-k8,strict-required,0,maximum_other_deliveries_between_turns,1,4096,22,22,22
+distinct-n2-p64-k8,strict-required,1,delivery_p50_us,1,1024,6.833,6.833,6.833
+distinct-n2-p64-k8,strict-required,1,delivery_p99_us,1,1024,446.75,446.75,446.75
+distinct-n2-p64-k8,strict-required,1,input_completed_per_second,1,1024,233328.25206378155,233328.25206378155,233328.25206378155
+distinct-n2-p64-k8,strict-required,1,aggregate_completed_per_second,1,1024,1166475.139954234,1166475.139954234,1166475.139954234
+distinct-n2-p64-k8,strict-required,1,ack_p99_us,1,1024,447.0,447.0,447.0
+distinct-n2-p64-k8,strict-required,1,first_half_service_share,1,1024,0.01640625,0.01640625,0.01640625
+distinct-n2-p64-k8,strict-required,1,maximum_other_deliveries_between_turns,1,1024,512,512,512

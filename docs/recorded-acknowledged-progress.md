@@ -2,7 +2,7 @@
 
 Framework **0.5.2**, step **5.2**, implements one progress owner for a whole Source Queue Set. Its inputs share one scheduling state and, with required acknowledgment, **one active Delivery pin**. Each input retains its own receipt ledger, transport credit and certified processing position. See the [public runtime](public-runtime-admission.md), [selection contract](source-selection-contract.md) and [runnable lesson 19](../examples/primer/19_source_selection.cpp).
 
-Plain RoundRobin gives ready inputs equal message turns. Strict chooses the highest ready priority. Fair, enabled in **0.5.4**, chooses the highest ready priority with allowance and replenishes when ready inputs have used their turns. Strict and Fair rotate ties using a separate cursor per priority group. All three support both acknowledgment modes, recover-from-log delivery and Spin waiting.
+Plain RoundRobin gives ready inputs equal message turns. Strict chooses the highest ready priority. Fair chooses the highest ready priority with allowance and replenishes when ready inputs have used their turns. Strict and Fair rotate ties using a separate cursor per priority group. WeightedRandom, enabled in **0.5.5**, draws among ready inputs using priorities as weights. All four support both acknowledgment modes, recover-from-log delivery and Spin waiting.
 
 **Transport credit** permits another producer send. **Acknowledgment** certifies that the application processed one exact Delivery. Neither removes immutable accepted messages or reclaims recording capacity. A Source operation image commits processing independently of producer acceptance and the Session administrative journal.
 
@@ -52,12 +52,12 @@ The first 4 KiB contains a 256-byte immutable header, atomic selected generation
 | 8 / 10 | u16 each | Progress major/minor 2/0. |
 | 12 | u32 | Control area length, 4,096. |
 | 16 / 24 | u64 each | Session identity high/low. |
-| 32 / 34 / 36 / 38 | u16 each | Consumer Task, Source, selection code (Strict 1 / Fair 2 / RoundRobin 4), acknowledgment (required 1 / none 0). |
+| 32 / 34 / 36 / 38 | u16 each | Consumer Task, Source, selection code (Strict 1 / Fair 2 / WeightedRandom 3 / RoundRobin 4), acknowledgment (required 1 / none 0). |
 | 40 / 48 | u64 each | Input count N and priority-group count G. |
 | 56 / 64 / 72 | u64 each | This file's device, inode and complete length. |
 | 80 / 88 / 96 / 104 / 112 / 120 | u64 each | Membership, Source state, input rows, group rows, image slots and receipt-area offsets. |
 | 128 / 132 / 134 | u32 / u16 / u16 | Native ABI profile, synchronization revision 2 and atomic width 8. |
-| 136 / 144 / 152 / 160 | u64 each | Features (Source 1, plus required-ACK 2), receipt count, effective seed (currently zero), topology revision. |
+| 136 / 144 / 152 / 160 | u64 each | Features (Source 1, plus required-ACK 2), receipt count, recorded effective seed (zero outside WeightedRandom), topology revision. |
 
 Other immutable header bytes are zero. A 128-byte membership row records Queue/producer IDs at 0/2, priority at 4, connection generation at 8, connection device/inode at 16/24, producer device/inode at 32/40, publication capacity at 48, receipt offset at 56 and encoded priority-group index at 64. Reserved bytes are zero. Encoded indices use zero for no index and ordinal plus one otherwise.
 
@@ -65,7 +65,7 @@ Geometry is checked before bootstrap:
 
 - Membership starts at 4,096; Source state follows N × 128 bytes.
 - Source state is 128 bytes; N input rows of 128 bytes follow.
-- G group rows occupy 16 bytes each. Strict and Fair group present priorities in descending order. RoundRobin has **G=0**.
+- G group rows occupy 16 bytes each. Strict and Fair group present priorities in descending order. RoundRobin and WeightedRandom have **G=0**.
 - Two 512-byte operation images start at the next 64-byte boundary.
 - Receipt storage starts at the next 4-KiB boundary. Required mode reserves `64 * sum(P_i)` receipt bytes, where P_i is each input producer's publication-capacity bound; None reserves no receipt rows.
 
@@ -73,7 +73,7 @@ Geometry is checked before bootstrap:
 
 ### Mutable state and images
 
-The Source row contains actor incarnation, issuance, encoded pinned input, pin sequence/issuance and dequeue presence/time at offsets **0/8/16/24/32/40/48**. The RoundRobin cursor is at **56**. The Fair round at **64** is positive once a required-mode Fair Source first attaches, starting at 1. It is zero before first attachment and under every other profile. Reserved random/gap state occupies 72 through 103. These reserved fields and the remaining bytes are zero.
+The Source row contains actor incarnation, issuance, encoded pinned input, pin sequence/issuance and dequeue presence/time at offsets **0/8/16/24/32/40/48**. The RoundRobin cursor is at **56**. The Fair round at **64** starts at 1 on the first required-mode Fair attachment. The random state at **72** starts at the immutable effective seed on the first required-mode WeightedRandom attachment. A Source configured with one input retains that seed throughout its lifetime. Outside their respective attached profiles those fields are zero. Reserved gap state and other padding are zero.
 
 An input row contains acknowledged/resolved/credit at **0/8/16**, protected pending sequence/log offset at **24/32**, Fair budget round and remaining allowance at **40/48**, last-ACK presence/time at **56/64**, and future loss fields at **72/80/88**. Budget fields are zero before the input first issues and under all profiles except required-mode Fair. A tagged row cannot be ahead of the Source round and its remaining allowance must be below its configured quota. An older tag gives the input its fresh quota for the current round. No-loss acknowledged and resolved positions agree. Credit may be one sequence ahead, with that head protected. A 16-byte group row stores its encoded last selected input at **0**, then zero padding.
 
@@ -89,7 +89,9 @@ Install the selected absolute rows and Source state, then publish applied genera
 
 **Applied means installed, not hints published.** Opening and uncertainty settlement reconcile every input's credit, acknowledgment and incarnation hints, including inputs absent from the last image. Ordinary successful operations repair only the selected input. None preserves its existing atomic credit while replaying; it never lowers that word to its empty Source input row.
 
-A fresh issue rotates the applicable cursor once and reserves a terminal-resolution generation. A Fair issue commits its single allowance debit and any round advance in the same absolute image as the pin. Readiness belongs to the finite-cut selector, so the commit rechecks the selected row and leaves all other budget rows untouched. Pin repeats, ACK and release leave scheduling unchanged. Existing pins remain resolvable when fresh issuance is exhausted. A replacement interrupted before its candidate incarnation is exposed reuses that selected candidate. Issuance, Fair rounds and protocol generations never wrap.
+A fresh issue reserves a terminal-resolution generation and commits the applicable cursor, Fair debit and round advance, or WeightedRandom after-state with the pin. The finite-cut selector alone knows the ready set. It provides the proposed random state after all draws, including rejections. The progress owner commits it without scanning again. Pin repeats, ACK and release leave scheduling unchanged. Existing pins remain resolvable when fresh issuance is exhausted. A replacement interrupted before its candidate incarnation is exposed reuses that selected candidate. Issuance, Fair rounds and protocol generations never wrap.
+
+Every 64-bit value is a valid intermediate generator state. Header binding and selected-to-installed image checks verify the seed context and detect disagreement between copies. Recovery cannot reconstruct the prior readiness decisions or infer corruption from the numerical value of a multi-input Source's advanced random state alone.
 
 ## Delivery and lifecycle
 
@@ -105,4 +107,4 @@ None returns `MessageView` without a token. The next receive attempt, including 
 
 [Source storage tests](../test/test_recorded_progress.cpp) use independent golden bytes and actual partial installation. [Transport tests](../test/test_recorded_acknowledged_queue.cpp) cover selected-image repair, real process interruption, exact tokens, full logs and counter exhaustion. [Public examples/tests](../test/test_public_multi_source.cpp) cover 1/2/4/8 inputs, shared/distinct logs, RoundRobin, priority preemption and lifecycle behavior. Focused guards require no hot allocation, Session gate, native metadata/mapping/growth work or Linux PID queries. Matched independent-process measurements report delivery latency, completed throughput and consumer ACK-return separately.
 
-Fair uses the existing selection code and reserved budget fields in Source progress 2.0. Existing Strict and RoundRobin encodings are unchanged. Releases before 0.5.4 reject the Fair policy before opening its progress for mutation. The [pre-5.2 progress-1.0 documentation](https://github.com/smangano/angaria/blob/9dd8aadf6100fe395fd13bcaaa34b0c50949e348/docs/recorded-acknowledged-progress.md) remains historical evidence.
+Fair and WeightedRandom use the existing selection codes and reserved fields in Source progress 2.0. Older releases reject those policies before opening their progress for mutation. The [pre-5.2 progress-1.0 documentation](https://github.com/smangano/angaria/blob/9dd8aadf6100fe395fd13bcaaa34b0c50949e348/docs/recorded-acknowledged-progress.md) remains historical evidence.

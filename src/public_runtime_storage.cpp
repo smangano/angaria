@@ -158,7 +158,7 @@ namespace angaria::detail
       if (!definition._descriptor._selection || !supports_source_selection(*definition._descriptor._selection) ||
           definition._descriptor._wait != WaitPolicy::Spin)
       {
-        runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Public Source admission requires Strict, Fair or RoundRobin selection and Spin waiting");
+        runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Unsupported public Source selection or wait policy");
       }
       catalog._sources.push_back({definition._id, definition._descriptor, definition._registration,
                                  definition._state, definition._members});
@@ -294,6 +294,7 @@ namespace angaria::detail
       preflight._liveAbiProfile = configuration._liveAbiProfile;
       preflight._selection = options._selection;
       preflight._acknowledged = options._inputs.front()._acknowledged;
+      preflight._effectiveSeed = source._descriptor._randomSeed.value_or(0);
       preflight._topologyRevision = catalog._revision;
       for (const auto& input : options._inputs)
       {

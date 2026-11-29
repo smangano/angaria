@@ -60,6 +60,7 @@ namespace
     std::uint64_t _actor{};
     std::uint64_t _budgetMs{60000};
     std::uint64_t _skew{1};
+    std::optional<std::uint64_t> _randomSeed;
   };
 
   bool is_nanomsg(const Options& options)
@@ -142,6 +143,10 @@ namespace
       {
         options._skew = parse_count(argument, name);
       }
+      else if (name == "--random-seed")
+      {
+        options._randomSeed = parse_count(argument, name);
+      }
       else
       {
         require(false, "Unknown Source comparison option");
@@ -151,7 +156,10 @@ namespace
     require(options._profile == "rr-none" || options._profile == "rr-required" ||
                 options._profile == "strict-none" || options._profile == "strict-required" ||
                 options._profile == "fair-none" || options._profile == "fair-required" ||
+                options._profile == "weighted-none" || options._profile == "weighted-required" ||
                 options._profile == "nanomsg", "Unknown profile");
+    require(!options._profile.starts_with("weighted-") || options._randomSeed.has_value(),
+            "WeightedRandom comparisons require an explicit seed");
     require(options._layout == "shared" || options._layout == "distinct", "Unknown producer layout");
     require(options._inputs == 1 || options._inputs == 2 || options._inputs == 4 || options._inputs == 8,
             "Use 1, 2, 4 or 8 Source inputs");
@@ -195,6 +203,10 @@ namespace
         ",\"nanomsg_commit\":" + ipc::json_string(ANGARIA_NANOMSG_COMMIT) +
         ",\"nanomsg_archive_sha256\":" + ipc::json_string(ANGARIA_NANOMSG_ARCHIVE_SHA256) +
         ",\"socket_buffer_bytes\":131072,\"row_bytes\":96,\"instrumentation_enabled\":false";
+    if (options._randomSeed)
+    {
+      line += ",\"random_seed\":" + std::to_string(*options._randomSeed);
+    }
     if (!more.empty())
     {
       line += ',' + more;
@@ -408,8 +420,18 @@ namespace
     {
       source._selection = SelectionPolicy::Fair;
     }
+    else if (options._profile.starts_with("weighted-"))
+    {
+      source._selection = SelectionPolicy::WeightedRandom;
+      source._randomSeed = options._randomSeed;
+    }
     source._acknowledgment = acknowledged(options) ? AcknowledgmentMode::Required : AcknowledgmentMode::None;
     const auto sourceId = value(registry.register_source_set(source));
+    if (source._randomSeed)
+    {
+      require(value(registry.describe_source_set(sourceId))._randomSeed == source._randomSeed,
+              "WeightedRandom effective seed differs from the measured seed");
+    }
     std::vector<QueueId> queues;
     for (std::uint64_t input = 0; input != options._inputs; ++input)
     {

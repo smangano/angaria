@@ -91,7 +91,9 @@ namespace
   {
     return {ANGARIA_RECORDED_MULTI_SOURCE_RECOVERY_WORKER, directory.string(),
         stop._selection == SelectionPolicy::Strict ? "strict" :
-            stop._selection == SelectionPolicy::Fair ? "fair" : "round_robin", stop._shared ? "shared" : "distinct",
+            stop._selection == SelectionPolicy::Fair ? "fair" :
+            stop._selection == SelectionPolicy::WeightedRandom ? "weighted_random" : "round_robin",
+        stop._shared ? "shared" : "distinct",
         operation.empty() ? stop._operation : operation, point ? point : stop._point};
   }
 
@@ -290,6 +292,57 @@ TEST(RecordedMultiSourceRecovery, FairRoundResetAndDebitSurviveInterruptionAsOne
       require_value(replacement.acknowledge(delivery._token));
     }
     EXPECT_EQ(require_value(replacement.progress())._source._fairRound, boundary._committed ? 3u : 2u);
+  }
+}
+
+TEST(RecordedMultiSourceRecovery, WeightedRandomDrawCommitsWithItsPinAcrossProcessDeath)
+{
+  struct Boundary
+  {
+    const char* _point;
+    bool _committed;
+  };
+  for (const bool shared : {false, true})
+  {
+    for (const auto boundary : {Boundary{"before-selector", false}, Boundary{"selector", true},
+        Boundary{"partial-input", true}, Boundary{"partial-source", true}})
+    {
+      SCOPED_TRACE(::testing::Message{} << boundary._point << " shared=" << shared);
+      support::ProducerLogDirectory directory;
+      const SourceStop stop{SelectionPolicy::WeightedRandom, shared, "issue", boundary._point, boundary._committed, {}};
+      const auto options = support::recovery_source_options(directory.path(), stop._selection, stop._shared);
+      auto senders = support::create_recovery_senders(options);
+      for (std::size_t input = 0; input < 2; ++input)
+      {
+        ASSERT_EQ(options._inputs[input]._priority, 1u);
+        support::send_recovery_value(senders[input], options._inputs[input], 100 * input + 1);
+        support::send_recovery_value(senders[input], options._inputs[input], 100 * input + 2);
+      }
+      support::NativeProcess child{worker(directory.path(), stop)};
+      const auto previous = advance_to_boundary(child, stop);
+      // Seed zero selects B, A, B with both inputs continuously ready.
+      // The worker acknowledged B1 and is now interrupted while issuing A1.
+      ASSERT_EQ(previous._first._queue, options._inputs[1]._queue);
+      ASSERT_EQ(previous._first._sequence, 1u);
+      child.terminate();
+      {
+        auto progress = require_value(recorded::ProgressStore::open(support::recovery_progress_options(options)));
+        const auto snapshot = require_value(progress.snapshot());
+        EXPECT_EQ(snapshot._generation, previous._generation + (boundary._committed ? 1u : 0u));
+        EXPECT_EQ(snapshot._source._randomState, boundary._committed ?
+            0x3c6ef372fe94f82aULL : 0x9e3779b97f4a7c15ULL);
+        EXPECT_EQ(snapshot._source._pinInput, boundary._committed ? 0u : recorded::progress_no_index);
+        EXPECT_EQ(require_value(progress.input(0))._acknowledged, 0u);
+        EXPECT_EQ(require_value(progress.input(1))._acknowledged, 1u);
+      }
+      auto replacement = require_value(recorded::RecordedSource::open(options));
+      const auto next = support::recovery_delivery(replacement);
+      EXPECT_EQ(next._token._queue, options._inputs[boundary._committed ? 1u : 0u]._queue);
+      EXPECT_EQ(next._token._sequence, boundary._committed ? 2u : 1u);
+      EXPECT_GT(next._token._consumer._incarnation, previous._incarnation);
+      expect_error(replacement.acknowledge(previous._first), ErrorCode::StaleDelivery);
+      require_value(replacement.acknowledge(next._token));
+    }
   }
 }
 

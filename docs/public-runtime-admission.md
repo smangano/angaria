@@ -1,6 +1,6 @@
 # Public recorded runtime
 
-Framework **0.5.4** adds Fair selection to the public producer-owned runtime. Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, and `Delivery`. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
+Framework **0.5.5** adds WeightedRandom selection to the public producer-owned runtime. Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, and `Delivery`. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
 
 ## Setup and admission
 
@@ -21,8 +21,8 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Delivery | `recover_from_log`; immutable accepted messages remain replayable. |
 | Processing | `required` acknowledgment by default; explicit `none` returns a `MessageView` without a processing token. |
 | Storage/wait | Two-plane native storage and Spin waiting. |
-| Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. |
-| Later policies | Weighted-random selection, Publishing execution, partial delivery, allowed loss, alternative waits, segmentation, and reclamation remain unsupported by this admitted profile. Typed metadata can still describe later Queue Set features. |
+| Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
+| Later policies | Publishing execution, partial delivery, allowed loss, alternative waits, segmentation, and reclamation remain unsupported by this admitted profile. Typed metadata can still describe later Queue Set features. |
 
 A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and the later policies.
 

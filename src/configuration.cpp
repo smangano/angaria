@@ -1036,7 +1036,7 @@ namespace angaria::detail
           }
           if (table->contains("random_seed"))
           {
-            descriptor._randomSeed = unsigned_value(table, "random_seed", path, 0, mapped::max_log_bytes);
+            descriptor._randomSeed = unsigned_value(table, "random_seed", path, 0, std::numeric_limits<std::int64_t>::max());
           }
           SourcePolicy policy;
           try

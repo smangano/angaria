@@ -18,6 +18,7 @@ namespace angaria::test_support
     bool _sharedProducer{};
     std::uint64_t _ringCapacity{8};
     std::uint64_t _publications{512};
+    std::optional<std::uint64_t> _randomSeed;
   };
 
   class PublicMultiSourceFixture
@@ -43,6 +44,7 @@ namespace angaria::test_support
       source._owner = _consumer;
       source._selection = _configuration._selection;
       source._acknowledgment = _configuration._acknowledgment;
+      source._randomSeed = _configuration._randomSeed;
       _source = require_value(registry.register_source_set(source));
       FieldDescriptor field;
       field._id = FieldId{0xee000001};

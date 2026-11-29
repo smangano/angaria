@@ -49,3 +49,13 @@ benchmarks/results/milestone-4-recorded-acknowledged/**/provenance/** -text whit
 benchmarks/results/milestone-5-fair-selection/**/*.svg -text whitespace=-blank-at-eol,-blank-at-eof
 benchmarks/results/milestone-5-fair-selection/**/provenance/** -text whitespace=-blank-at-eol,-blank-at-eof
 benchmarks/results/milestone-5-fair-selection/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Preserve exact generated plots, build provenance and CSV summaries for Step 5.5.
+benchmarks/results/milestone-5-weighted-selection/**/*.svg -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-5-weighted-selection/**/provenance/** -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-5-weighted-selection/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Preserve exact generated plots, build provenance and CSV summaries for Step 5.5.
+benchmarks/results/milestone-5-weighted-selection/**/*.svg -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-5-weighted-selection/**/provenance/** -text whitespace=-blank-at-eol,-blank-at-eof
+benchmarks/results/milestone-5-weighted-selection/**/*.csv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
