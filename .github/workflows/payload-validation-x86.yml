@@ -1,0 +1,54 @@
+name: Paired x86_64 payload validation study
+
+on:
+  push:
+    branches:
+      - benchmark/payload-validation-x86
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Verify baseline and platform
+        run: |
+          test "$(uname -m)" = x86_64
+          test "$(git rev-parse HEAD^)" = 9fcc5023e32fa82b50ea0de4b268192f229089b7
+          git worktree add --detach "$RUNNER_TEMP/angaria-baseline" HEAD^
+          sudo apt-get update
+          sudo apt-get install --yes libboost-dev libgtest-dev
+      - name: Build both Release executables
+        run: |
+          for variant in baseline candidate; do
+            source="$GITHUB_WORKSPACE"
+            if [ "$variant" = baseline ]; then
+              source="$RUNNER_TEMP/angaria-baseline"
+            fi
+            cmake -S "$source" -B "$RUNNER_TEMP/$variant-build" -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_CXX_FLAGS=-g -DCMAKE_C_FLAGS=-g -DBUILD_TESTING=OFF \
+              -DANGARIA_BUILD_IPC_COMPARISON=ON
+            cmake --build "$RUNNER_TEMP/$variant-build" --parallel 3 --target angaria_ipc_comparison
+          done
+      - name: Qualify candidate and run paired bursts
+        run: |
+          candidate="$RUNNER_TEMP/candidate-build/angaria_ipc_comparison"
+          python3 -B test/ipc_comparison.py "$candidate"
+          python3 -B .github/paired_ipc.py "$GITHUB_WORKSPACE" \
+            "$RUNNER_TEMP/baseline-build/angaria_ipc_comparison" "$candidate" \
+            "$RUNNER_TEMP/paired-x86" --blocks 16
+          cat "$RUNNER_TEMP/paired-x86/summary.csv"
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: paired-payload-validation-x86
+          path: |
+            ${{ runner.temp }}/paired-x86/manifest.json
+            ${{ runner.temp }}/paired-x86/reports.jsonl
+            ${{ runner.temp }}/paired-x86/summary.csv
+          retention-days: 7
