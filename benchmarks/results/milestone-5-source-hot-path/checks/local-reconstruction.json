@@ -1,0 +1,51 @@
+{
+  "cohorts": [
+    {
+      "attempts": 108,
+      "command": [
+        "python3",
+        "-B",
+        "benchmarks/ownership_performance.py",
+        "render",
+        "/private/tmp/angaria-step52-hotpath-stage/macos-m4/before"
+      ],
+      "conclusion": "success",
+      "exit_code": 0,
+      "log": "checks/macos-before-render.log",
+      "path": "macos-m4/before",
+      "sha256": "f6dd7478ae9158ae1cf4697bc6f56d7840b600212102d0d9da1c99a97159053f"
+    },
+    {
+      "attempts": 108,
+      "command": [
+        "python3",
+        "-B",
+        "benchmarks/ownership_performance.py",
+        "render",
+        "/private/tmp/angaria-step52-hotpath-stage/macos-m4/milestone4"
+      ],
+      "conclusion": "success",
+      "exit_code": 0,
+      "log": "checks/macos-milestone4-render.log",
+      "path": "macos-m4/milestone4",
+      "sha256": "f6dd7478ae9158ae1cf4697bc6f56d7840b600212102d0d9da1c99a97159053f"
+    },
+    {
+      "attempts": 120,
+      "command": [
+        "python3",
+        "-B",
+        "benchmarks/source_selection_study.py",
+        "render",
+        "/private/tmp/angaria-step52-hotpath-stage/macos-m4/multi"
+      ],
+      "conclusion": "success",
+      "exit_code": 0,
+      "log": "checks/macos-multi-render.log",
+      "path": "macos-m4/multi",
+      "sha256": "6f050cc75677d0f5afe10442587aea2cc511ec499d9e1598b5b8ff9411fd02ac"
+    }
+  ],
+  "conclusion": "success",
+  "source_commit": "4a80d4f7f5915200c951ea2570fae0e5660cf77c"
+}

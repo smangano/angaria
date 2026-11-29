@@ -5,6 +5,7 @@
 #include <mutex>
 #include <thread>
 #include <variant>
+#include <utility>
 
 namespace angaria::detail
 {
@@ -40,21 +41,13 @@ namespace angaria::detail
         {
           std::lock_guard lock(state->_mutex);
           require_active(*state);
-          if (auto* consumer = std::get_if<recorded::RecordedAcknowledgedConsumer>(&state->_consumer))
+          auto result = runtime_value(state->_consumer.try_receive());
+          if (result)
           {
-            auto delivery = runtime_value(consumer->try_receive());
-            if (delivery)
+            return std::visit([](auto&& message) -> ReceiveResult
             {
-              return std::move(*delivery);
-            }
-          }
-          else
-          {
-            auto message = runtime_value(std::get<recorded::RecordedConsumer>(state->_consumer).try_receive());
-            if (message)
-            {
-              return std::move(*message);
-            }
+              return std::forward<decltype(message)>(message);
+            }, std::move(*result));
           }
         }
         if (timeout.count() == 0 || std::chrono::steady_clock::now() >= deadline)
@@ -77,12 +70,7 @@ namespace angaria::detail
       const auto task = runtime_source_task(state);
       std::lock_guard lock(state->_mutex);
       require_active(*state);
-      const auto consumer = std::get_if<recorded::RecordedAcknowledgedConsumer>(&state->_consumer);
-      if (!consumer)
-      {
-        runtime_fail(ErrorCode::UnsupportedPolicy, "source.acknowledgment", "This Source has no acknowledgment obligation");
-      }
-      return consumer->acknowledge(token);
+      return state->_consumer.acknowledge(token);
     }
     catch (...)
     {
@@ -97,12 +85,7 @@ namespace angaria::detail
       const auto task = runtime_source_task(state);
       std::lock_guard lock(state->_mutex);
       require_active(*state);
-      auto* consumer = std::get_if<recorded::RecordedAcknowledgedConsumer>(&state->_consumer);
-      if (!consumer)
-      {
-        runtime_fail(ErrorCode::UnsupportedPolicy, "source.acknowledgment", "This Source has no processing token to release");
-      }
-      return consumer->release(token);
+      return state->_consumer.release(token);
     }
     catch (...)
     {

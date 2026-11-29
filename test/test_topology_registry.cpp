@@ -324,6 +324,37 @@ namespace
     EXPECT_EQ(observe()._claims.size(), 3u);
   }
 
+  // RoundRobin is a separate effective Source policy. Priorities remain part
+  // of the immutable Queue descriptor, even though this selector ignores them.
+  TEST_F(TopologyRegistryTest, RoundRobinRetainsZeroAndMaximumPrioritiesAndExactRetries)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    auto descriptor = source();
+    descriptor._selection = SelectionPolicy::RoundRobin;
+    descriptor._acknowledgment = AcknowledgmentMode::None;
+    const auto inputs = require_value(actor.register_source_set(descriptor));
+    const auto low = require_value(actor.register_queue(queue("Low", TaskId{1}, inputs, 0)));
+    const auto high = require_value(actor.register_queue(queue("High", TaskId{1}, inputs, 255)));
+    EXPECT_EQ(require_value(actor.describe_source_set(inputs))._selection, SelectionPolicy::RoundRobin);
+    EXPECT_EQ(require_value(actor.describe_queue(low))._priority, 0u);
+    EXPECT_EQ(require_value(actor.describe_queue(high))._priority, 255u);
+    EXPECT_EQ(require_value(actor.source_members(inputs)), (std::vector<QueueId>{low, high}));
+
+    const auto before = observe();
+    EXPECT_EQ(require_value(actor.register_source_set(descriptor)), inputs);
+    EXPECT_EQ(require_value(actor.register_queue(queue("Low", TaskId{1}, inputs, 0))), low);
+    EXPECT_EQ(observe(), before);
+
+    auto invalid = source("SeededRoundRobin");
+    invalid._selection = SelectionPolicy::RoundRobin;
+    invalid._randomSeed = 0;
+    expect_error(actor.register_source_set(invalid), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), before);
+    expect_error(actor.register_queue(queue("Low", TaskId{1}, inputs, 1)), ErrorCode::Conflict);
+    EXPECT_EQ(observe(), before);
+  }
+
   // Empty/unowned entities support staged programmatic setup. Missing ownership
   // is explicit zero, rather than an implicit assignment to the registrar.
   TEST_F(TopologyRegistryTest, UnownedAndUnassignedDefinitionsRemainExplicitDrafts)

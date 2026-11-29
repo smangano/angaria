@@ -7,6 +7,7 @@
 #include "native_atomic.h"
 #include "native_claim.h"
 #include "native_file.h"
+#include "performance_diagnostics.h"
 
 #include <algorithm>
 #include <array>
@@ -92,6 +93,7 @@ namespace angaria::detail::recorded
       std::vector<QueueProgress> _queues;
       std::vector<IndexEntry> _records;
       std::uint64_t _end{producer_header_bytes};
+      std::uint64_t _acquiredEnd{producer_header_bytes};
       bool _failed{};
     };
 
@@ -156,6 +158,7 @@ namespace angaria::detail::recorded
 
     PublicationRecordView decode_reference(const LogData& data, const LogReference& reference)
     {
+      ANGARIA_DIAGNOSTIC_COUNT(ProducerRecordDecodes, 1);
       return value(decode_publication_record(
           data._bytes.subspan(static_cast<std::size_t>(reference._offset),
                               static_cast<std::size_t>(reference._end - reference._offset)),
@@ -175,56 +178,86 @@ namespace angaria::detail::recorded
       return decode_reference(data, reference);
     }
 
-    std::uint64_t acquired_end(const LogData& data)
+    std::uint64_t acquired_end(LogData& data)
     {
       require(!data._failed, ErrorCode::IoError, "Producer log requires reopening after validation failure");
+      ANGARIA_DIAGNOSTIC_COUNT(ProducerTailAcquisitions, 1);
       const auto end = data._tail->load_acquire();
       value(validate_committed_tail(data._header, end));
-      require(end >= data._end, ErrorCode::IoError, "Producer committed tail moved backward");
+      require(end >= data._end && end >= data._acquiredEnd,
+              ErrorCode::IoError, "Producer committed tail moved backward");
+      data._acquiredEnd = end;
       return end;
     }
 
-    void refresh(LogData& data, std::size_t maxRecords = std::numeric_limits<std::size_t>::max())
+    PublicationRecordView index_next(LogData& data, std::uint64_t cut)
+    {
+      require(data._records.size() < data._header._publicationCapacity &&
+                  contains_range(cut, data._end, publication_fixed_bytes),
+              ErrorCode::IoError, "Committed prefix exceeds its count or record bounds");
+      const auto bytes = read_unsigned_le<std::uint64_t>(data._bytes, static_cast<std::size_t>(data._end + 8));
+      require(bytes >= minimum_publication_bytes && bytes % publication_alignment == 0 &&
+                  contains_range(cut, data._end, bytes),
+              ErrorCode::IoError, "Malformed record in the committed prefix");
+      const LogReference reference{data._header._session, data._header._producer, data._end, data._end + bytes};
+      auto record = decode_reference(data, reference);
+      require(record._recordOrdinal == data._records.size() + 1,
+              ErrorCode::IoError, "Committed record ordinals are not contiguous");
+      require(record.destination_count() == 1 && record._publishingSet == PublishingQueueSetId::Invalid &&
+                  record._acceptance == AcceptancePolicy::AllDestinations,
+              ErrorCode::UnsupportedPolicy, "Producer storage currently admits direct point-to-point records only");
+      if (!data._records.empty())
+      {
+        require(publication_key(data._records.back()._publication) < publication_key(record._header._publication),
+                ErrorCode::IoError, "Committed publication identities are not ordered and unique");
+      }
+      const auto destination = value(record.destination_at(0));
+      auto& queue = queue_progress(data, destination._queue, ErrorCode::IoError);
+      require(destination._status == DestinationStatus::Accepted &&
+                  destination._queueSequence == queue._sequence + 1,
+              ErrorCode::IoError, "Committed Queue sequences are not contiguous");
+      data._records.push_back(IndexEntry{record._header._publication, reference,
+                                        record._recordOrdinal, destination._queueSequence});
+      queue._sequence = destination._queueSequence;
+      data._end = reference._end;
+      return record;
+    }
+
+    void refresh(LogData& data)
     {
       try
       {
         const auto cut = acquired_end(data);
-        while (data._end != cut && maxRecords != 0)
+        while (data._end != cut)
         {
-          require(data._records.size() < data._header._publicationCapacity &&
-                      contains_range(cut, data._end, publication_fixed_bytes),
-                  ErrorCode::IoError, "Committed prefix exceeds its count or record bounds");
-          const auto bytes = read_unsigned_le<std::uint64_t>(data._bytes, static_cast<std::size_t>(data._end + 8));
-          require(bytes >= minimum_publication_bytes && bytes % publication_alignment == 0 &&
-                      contains_range(cut, data._end, bytes),
-                  ErrorCode::IoError, "Malformed record in the committed prefix");
-          const LogReference reference{data._header._session, data._header._producer, data._end, data._end + bytes};
-          const auto record = decode_reference(data, reference);
-          require(record._recordOrdinal == data._records.size() + 1,
-                  ErrorCode::IoError, "Committed record ordinals are not contiguous");
-          require(record.destination_count() == 1 && record._publishingSet == PublishingQueueSetId::Invalid &&
-                      record._acceptance == AcceptancePolicy::AllDestinations,
-                  ErrorCode::UnsupportedPolicy, "Producer storage currently admits direct point-to-point records only");
-          if (!data._records.empty())
-          {
-            require(publication_key(data._records.back()._publication) < publication_key(record._header._publication),
-                    ErrorCode::IoError, "Committed publication identities are not ordered and unique");
-          }
-          const auto destination = value(record.destination_at(0));
-          auto& queue = queue_progress(data, destination._queue, ErrorCode::IoError);
-          require(destination._status == DestinationStatus::Accepted &&
-                      destination._queueSequence == queue._sequence + 1,
-                  ErrorCode::IoError, "Committed Queue sequences are not contiguous");
-          data._records.push_back(IndexEntry{record._header._publication, reference,
-                                            record._recordOrdinal, destination._queueSequence});
-          queue._sequence = destination._queueSequence;
-          data._end = reference._end;
-          --maxRecords;
+          (void)index_next(data, cut);
         }
       }
       catch (...)
       {
         // Never salvage a malformed accepted prefix by truncating its tail.
+        data._failed = true;
+        throw;
+      }
+    }
+
+    std::optional<PublicationRecordView> refresh_one(LogData& data, std::optional<std::uint64_t> acquiredCut = {})
+    {
+      try
+      {
+        // A Source has already acquired and checked its immutable boundary.
+        // Reuse it across routing slices instead of widening it with a later
+        // live tail. Polling without a supplied cut acquires a new tail here.
+        const auto cut = acquiredCut ? *acquiredCut : acquired_end(data);
+        require(cut >= data._end, ErrorCode::IoError, "Live cut precedes the validated producer prefix");
+        if (data._end == cut)
+        {
+          return std::nullopt;
+        }
+        return index_next(data, cut);
+      }
+      catch (...)
+      {
         data._failed = true;
         throw;
       }
@@ -704,21 +737,60 @@ namespace angaria::detail::recorded
       check_cursor(cursor);
       auto& data = _state->_data;
       const bool extend = cursor._index == cursor._limit;
+      std::optional<PublicationRecordView> fresh;
       if (extend && cursor._limit == data._records.size())
       {
         // Recovery/capture deliberately validate a full prefix. Live delivery
         // instead does bounded work, independent of the pending suffix length.
-        refresh(data, 1);
+        fresh = refresh_one(data);
       }
       if (extend && cursor._limit == data._records.size())
       {
         return std::nullopt;
       }
-      auto record = decode_reference(data, data._records[cursor._index]._reference);
+      auto record = fresh ? std::move(*fresh) : decode_reference(data, data._records[cursor._index]._reference);
       if (extend)
       {
         ++cursor._limit;
         cursor._end = record._reference._end;
+      }
+      ++cursor._index;
+      return record;
+    });
+  }
+
+  Result<std::optional<PublicationRecordView>> ProducerLogReader::poll_next(ProducerReplayCursor& cursor,
+                                                                            std::uint64_t committedCut)
+  {
+    return protect<std::optional<PublicationRecordView>>([&]() -> std::optional<PublicationRecordView>
+    {
+      check_cursor(cursor);
+      auto& data = _state->_data;
+      require(committedCut >= producer_header_bytes && committedCut <= data._header._fileBytes &&
+                  committedCut % 8 == 0 && committedCut <= data._acquiredEnd,
+              ErrorCode::InvalidArgument, "Live Source cut is outside its acquired producer boundary");
+      const bool extend = cursor._index == cursor._limit;
+      if (extend && cursor._end >= committedCut)
+      {
+        require(cursor._end == committedCut, ErrorCode::InvalidArgument,
+                "Live Source cut precedes this cursor's validated position");
+        return std::nullopt;
+      }
+      std::optional<PublicationRecordView> fresh;
+      if (extend && cursor._limit == data._records.size())
+      {
+        fresh = refresh_one(data, committedCut);
+      }
+      require(cursor._index < data._records.size(), ErrorCode::IoError,
+              "Acquired Source cut has no next accepted record");
+      const auto& reference = data._records[cursor._index]._reference;
+      require(reference._end <= committedCut, ErrorCode::IoError,
+              "Acquired Source cut splits an accepted record");
+      auto record = fresh ? std::move(*fresh) : decode_reference(data, reference);
+      if (extend)
+      {
+        ++cursor._limit;
+        cursor._end = reference._end;
       }
       ++cursor._index;
       return record;

@@ -380,7 +380,7 @@ namespace angaria::detail
     }
     const auto& defaults = options._defaults;
     if ((defaults._selection != SelectionPolicy::Strict && defaults._selection != SelectionPolicy::Fair &&
-         defaults._selection != SelectionPolicy::WeightedRandom) ||
+         defaults._selection != SelectionPolicy::WeightedRandom && defaults._selection != SelectionPolicy::RoundRobin) ||
         (defaults._wait != WaitPolicy::Spin && defaults._wait != WaitPolicy::EventFd) ||
         (defaults._delivery != DeliveryPolicy::RecoverFromLog && defaults._delivery != DeliveryPolicy::AllowLoss) ||
         (defaults._acknowledgment != AcknowledgmentMode::Required && defaults._acknowledgment != AcknowledgmentMode::None) ||
@@ -388,7 +388,8 @@ namespace angaria::detail
     {
       runtime_fail(invalidCode, "session.defaults", "Unknown default policy code");
     }
-    if (options._storage != StorageMapping::TwoPlane || defaults._selection != SelectionPolicy::Strict ||
+    if (options._storage != StorageMapping::TwoPlane ||
+        (defaults._selection != SelectionPolicy::Strict && defaults._selection != SelectionPolicy::RoundRobin) ||
         defaults._wait != WaitPolicy::Spin ||
         defaults._delivery != DeliveryPolicy::RecoverFromLog ||
         defaults._acceptance != AcceptancePolicy::AllDestinations)

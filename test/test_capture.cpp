@@ -331,7 +331,7 @@ namespace
 
   TEST(CaptureTest, DeclaredBoundsFailAfterHeaderAndBeforeAnyPayloadRead)
   {
-    for (const auto limits : {std::pair{82u, 1000u}, std::pair{83u, 82u}})
+    for (const auto& limits : {std::pair{82u, 1000u}, std::pair{83u, 82u}})
     {
       ObservedReadBuffer buffer{stream_bytes(golden_record())};
       std::istream input{&buffer};

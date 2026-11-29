@@ -1,0 +1,21 @@
+{
+  "source_commit": "7e3b8baf60dd2520e19bdda3e039037cefde94c1",
+  "conclusion": "success",
+  "cohorts": [
+    {
+      "path": "macos-m4/before",
+      "attempts": 108,
+      "conclusion": "success",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "-B",
+        "benchmarks/ownership_performance.py",
+        "render",
+        "/private/tmp/angaria-reader-progress-stage/macos-m4/before"
+      ],
+      "log": "checks/macos-before-render.log",
+      "sha256": "78483da430158f99808d7cd669dab2fa0834fb60e3798ddd7c591ff887c9361a"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the primer programs and their independent-process ownership walkthrough."""
 
-# These are current format-3 public API examples. They configure connections and open
+# These are current format-4 public API examples. They configure connections and open
 # endpoints. Lesson 14 adds direct Queue acceptance and retained outcome lookup;
 # lesson 15 now receives, releases, copies, acknowledges, and closes Sources.
 import argparse
@@ -229,6 +229,22 @@ def unacknowledged_example(executable, fixture, workspace):
     check(log.read_bytes() == original, "Unacknowledged lesson changed an existing Session")
 
 
+def source_selection_example(executable, workspace):
+    # Both policies use the same application loop. Unequal priorities let the
+    # walkthrough distinguish plain equal turns from strict priority service.
+    for policy, expected in (("round_robin", "Quotes,Trades,Quotes,Trades"),
+                             ("strict", "Trades,Trades,Quotes,Quotes")):
+        session = workspace / ("selection-" + policy)
+        output = command(executable, session, policy)
+        check("Selection " + policy + ": " + expected in output,
+              f"Source selection lesson did not demonstrate {policy}: {output!r}")
+        original = (session / "session.ang").read_bytes()
+        retry = command(executable, session, policy, succeeds=False)
+        check("Conflict" in retry, "Repeated selection lesson must preserve the existing Session")
+        check((session / "session.ang").read_bytes() == original,
+              "Selection lesson changed an existing Session")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -237,6 +253,7 @@ def main():
     parser.add_argument("receive", type=Path, help="lesson 15 receive executable")
     parser.add_argument("unacknowledged", type=Path, help="lesson 16 unacknowledged executable")
     parser.add_argument("unacknowledged_configuration", type=Path, help="lesson 16 TOML fixture")
+    parser.add_argument("source_selection", type=Path, help="lesson 19 multi-input selection executable")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -248,10 +265,11 @@ def main():
             direct_send_example(arguments.direct_send.resolve(), workspace)
             receive_example(arguments.receive.resolve(), workspace)
             unacknowledged_example(arguments.unacknowledged.resolve(), arguments.unacknowledged_configuration.resolve(), workspace)
+            source_selection_example(arguments.source_selection.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed: setup, ownership, TOML, direct send, receive, copy, close, and recorded unacknowledged delivery.")
+    print("Primer examples passed: setup, ownership, TOML, direct send, receive, copy, close, recorded unacknowledged delivery, and multi-input Source selection.")
     return 0
 
 

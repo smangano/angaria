@@ -1,6 +1,7 @@
 #include "public_runtime_storage.h"
 
 #include "angaria/payload.h"
+#include "angaria/detail/checked_arithmetic.h"
 #include "topology_state.h"
 
 #include <algorithm>
@@ -71,20 +72,21 @@ namespace angaria::detail
       {
         (void)queue;
         remove_unpublished_resource(options._connectionPath);
-        if (options._acknowledged)
-        {
-          remove_unpublished_resource(options._progressPath);
-        }
+      }
+      for (const auto& [source, options] : resources._sources)
+      {
+        (void)source;
+        remove_unpublished_resource(options._progressPath);
       }
       for (const auto& [task, producer] : resources._producers)
       {
         (void)task;
         runtime_value(recorded::ProducerLog::create(producer._paths, producer._options));
       }
-      for (const auto& [queue, options] : resources._queues)
+      for (const auto& [source, options] : resources._sources)
       {
-        (void)queue;
-        runtime_value(recorded::create_recorded_connection(options));
+        (void)source;
+        runtime_value(recorded::create_recorded_source(options));
       }
     }
   } // namespace
@@ -152,10 +154,11 @@ namespace angaria::detail
     for (const auto& source : topology._sources)
     {
       const auto& definition = source._definition;
-      if (definition._descriptor._selection != SelectionPolicy::Strict || definition._descriptor._wait != WaitPolicy::Spin ||
-          definition._members.size() > 1)
+      if ((definition._descriptor._selection != SelectionPolicy::Strict &&
+           definition._descriptor._selection != SelectionPolicy::RoundRobin) ||
+          definition._descriptor._wait != WaitPolicy::Spin)
       {
-        runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Public point-to-point admission requires one input and Strict/Spin policies");
+        runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Public Source admission requires Strict or RoundRobin selection and Spin waiting");
       }
       catalog._sources.push_back({definition._id, definition._descriptor, definition._registration,
                                  definition._state, definition._members});
@@ -210,9 +213,9 @@ namespace angaria::detail
         return entry._id == queue._descriptor._sourceSet;
       });
       if (source == catalog._sources.end() || source->_state != EntityState::Active ||
-          source->_members != std::vector{queue._id})
+          std::find(source->_members.begin(), source->_members.end(), queue._id) == source->_members.end())
       {
-        runtime_fail(ErrorCode::InvalidState, "queue.source_set", "Active Queue requires its exact active single-input Source");
+        runtime_fail(ErrorCode::InvalidState, "queue.source_set", "Active Queue requires its exact Active Source membership");
       }
       const auto capacity = *queue._descriptor._ringCapacity;
       if (capacity == 0 || capacity > 65536 || capacity > session._options._producerLogPublications)
@@ -228,15 +231,84 @@ namespace angaria::detail
       options._catalog = catalog;
       options._schemaBindings = bindings;
       options._capacity = capacity;
+      options._priority = queue._descriptor._priority;
       options._topologyRevision = queue._registration._revision;
       options._acknowledged = source->_descriptor._acknowledgment.value_or(AcknowledgmentMode::Required) == AcknowledgmentMode::Required;
       const auto id = static_cast<std::uint16_t>(queue._id);
       options._connectionPath = resource_path(directory, "queue-", id, ".transport.ang");
-      if (options._acknowledged)
-      {
-        options._progressPath = resource_path(directory, "queue-", id, ".progress.ang");
-      }
+      options._progressPath = resource_path(directory, "source-",
+          static_cast<std::uint16_t>(source->_id), ".progress.ang");
       resources->_queues.emplace(queue._id, std::move(options));
+    }
+    std::uint64_t reservedBytes{};
+    const auto account = [&](std::uint64_t bytes)
+    {
+      const auto sum = checked_add(reservedBytes, bytes);
+      if (!sum || !fits_host_size(*sum))
+      {
+        runtime_fail(ErrorCode::CapacityExceeded, "session.recording_reservation",
+            "Aggregate producer, connection and Source reservation exceeds host address capacity");
+      }
+      reservedBytes = *sum;
+    };
+    for (const auto& [id, producer] : resources->_producers)
+    {
+      (void)id;
+      account(producer._options._header._fileBytes);
+      account(4096); // Conservative owner/control-file allowance.
+    }
+    for (const auto& [id, queue] : resources->_queues)
+    {
+      (void)id;
+      account(runtime_value(recorded::recorded_connection_bytes(queue)));
+    }
+    for (const auto& source : catalog._sources)
+    {
+      if (source._members.empty())
+      {
+        continue; // Draft metadata is not an operational Source endpoint.
+      }
+      recorded::RecordedSourceOptions options;
+      options._selection = source._descriptor._selection.value_or(session._options._defaults._selection);
+      options._progressPath = resource_path(directory, "source-",
+          static_cast<std::uint16_t>(source._id), ".progress.ang");
+      for (const auto queue : source._members)
+      {
+        const auto found = resources->_queues.find(queue);
+        if (found == resources->_queues.end() || found->second._source != source._id)
+        {
+          runtime_fail(ErrorCode::InvalidState, "source.members", "Source membership lacks its admitted Queue");
+        }
+        options._inputs.push_back(found->second);
+      }
+      // This immutable setup list is normalized once, never rebuilt on receive.
+      std::sort(options._inputs.begin(), options._inputs.end(), [](const auto& left, const auto& right)
+      {
+        return left._queue < right._queue;
+      });
+      recorded::ProgressOptions preflight;
+      preflight._path = options._progressPath;
+      preflight._session = configuration._session;
+      preflight._consumer = source._descriptor._owner;
+      preflight._source = source._id;
+      preflight._liveAbiProfile = configuration._liveAbiProfile;
+      preflight._selection = options._selection;
+      preflight._acknowledged = options._inputs.front()._acknowledged;
+      preflight._topologyRevision = catalog._revision;
+      for (const auto& input : options._inputs)
+      {
+        recorded::ProgressBinding binding;
+        binding._queue = input._queue;
+        binding._producer = input._log._header._producer;
+        binding._connectionGeneration = input._generation;
+        binding._publicationCapacity = input._log._header._publicationCapacity;
+        binding._priority = input._priority;
+        preflight._bindings.push_back(binding);
+      }
+      // Geometry is independent of inodes, which are bound during bootstrap.
+      // Preflight every Source before creating even the first unpublished log.
+      account(runtime_value(recorded::progress_layout(preflight))._fileBytes);
+      resources->_sources.emplace(source._id, std::move(options));
     }
     if (sealed == 0)
     {

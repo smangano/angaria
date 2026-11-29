@@ -3,6 +3,7 @@
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
+#include "angaria/detail/wire_codes.h"
 #include "message_retention.h"
 #include "native_atomic.h"
 #include "native_claim.h"
@@ -29,6 +30,8 @@ namespace angaria::detail::recorded
     constexpr std::size_t acknowledged_sequence_offset = 768;
     constexpr std::size_t slot_bytes = 64;
     constexpr std::string_view connection_magic = "ANGACONN";
+    constexpr std::uint16_t connection_format_major = 4;
+    constexpr std::uint16_t connection_format_minor = 0;
 
     std::filesystem::path progress_path(const RecordedQueueOptions& options)
     {
@@ -39,13 +42,6 @@ namespace angaria::detail::recorded
       auto path = options._connectionPath;
       path += ".progress";
       return path;
-    }
-
-    ProgressOptions progress_options(const RecordedQueueOptions& options, mapped::FileIdentity identity)
-    {
-      return {progress_path(options), options._log._header._session, options._consumer, options._source,
-              options._queue, options._generation, identity, options._log._header._publicationCapacity,
-              options._log._header._liveAbiProfile};
     }
 
     template <typename T>
@@ -113,9 +109,6 @@ namespace angaria::detail::recorded
       require(!options._connectionPath.empty() && options._connectionPath != options._producerPaths._log &&
                   options._connectionPath != options._producerPaths._owner,
               ErrorCode::InvalidArgument, "Connection path must be nonempty and separate from producer resources");
-      require(options._acknowledged || options._progressPath.empty(), ErrorCode::UnsupportedPolicy,
-              "Unacknowledged delivery has no processing progress file");
-      if (options._acknowledged)
       {
         const auto path = progress_path(options);
         require(path != options._connectionPath && path != options._producerPaths._log &&
@@ -154,7 +147,9 @@ namespace angaria::detail::recorded
       require(queue._state == EntityState::Active && source._state == EntityState::Active &&
                   queue._descriptor._producer == header._producer && queue._descriptor._sourceSet == options._source &&
                   queue._registration._revision == options._topologyRevision &&
-                  source._descriptor._owner == options._consumer && source._members == std::vector{options._queue},
+                  source._descriptor._owner == options._consumer &&
+                  std::count(source._members.begin(), source._members.end(), options._queue) == 1 &&
+                  queue._descriptor._priority == options._priority,
               ErrorCode::ConfigurationMismatch, "Queue/Source differs from the sealed active topology");
       for (const auto outgoing : options._log._queues)
       {
@@ -164,9 +159,10 @@ namespace angaria::detail::recorded
       }
       require((!queue._descriptor._ringCapacity || *queue._descriptor._ringCapacity == options._capacity) &&
                   (!queue._descriptor._delivery || *queue._descriptor._delivery == DeliveryPolicy::RecoverFromLog) &&
-                  (!source._descriptor._selection || *source._descriptor._selection == SelectionPolicy::Strict) &&
+                  (!source._descriptor._selection || *source._descriptor._selection == SelectionPolicy::Strict ||
+                   *source._descriptor._selection == SelectionPolicy::RoundRobin) &&
                   (!source._descriptor._wait || *source._descriptor._wait == WaitPolicy::Spin),
-              ErrorCode::UnsupportedPolicy, "Recorded profile requires recover-from-log, strict single-input nonblocking operation");
+              ErrorCode::UnsupportedPolicy, "Recorded profile requires recover-from-log, Strict/RoundRobin and Spin");
       auto bindings = options._schemaBindings;
       if (bindings.empty())
       {
@@ -214,8 +210,8 @@ namespace angaria::detail::recorded
         bytes[index] = static_cast<std::byte>(static_cast<unsigned char>(connection_magic[index]));
       }
       const auto& log = options._log._header;
-      write_unsigned_le<std::uint16_t>(bytes, 8, log_format_major);
-      write_unsigned_le<std::uint16_t>(bytes, 10, log_format_minor);
+      write_unsigned_le<std::uint16_t>(bytes, 8, connection_format_major);
+      write_unsigned_le<std::uint16_t>(bytes, 10, connection_format_minor);
       write_unsigned_le<std::uint32_t>(bytes, 12, connection_prefix_bytes);
       write_unsigned_le<std::uint64_t>(bytes, 16, log._session._high);
       write_unsigned_le<std::uint64_t>(bytes, 24, log._session._low);
@@ -238,7 +234,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint16_t>(bytes, 124, log_synchronization_version);
       write_unsigned_le<std::uint16_t>(bytes, 126, 8);
       write_unsigned_le<std::uint64_t>(bytes, 128, schemas.front()._codec.payload_size());
-      write_unsigned_le<std::uint64_t>(bytes, 136, options._acknowledged ? 3 : 1);
+      write_unsigned_le<std::uint64_t>(bytes, 136, options._acknowledged ? 7 : 5);
       write_unsigned_le<std::uint64_t>(bytes, 144, connection_size(options));
       write_unsigned_le<std::uint64_t>(bytes, 152, connectionIdentity._device);
       write_unsigned_le<std::uint64_t>(bytes, 160, connectionIdentity._inode);
@@ -265,6 +261,11 @@ namespace angaria::detail::recorded
         write_unsigned_le<std::uint64_t>(bytes, 184, schemas.size());
         write_unsigned_le<std::uint64_t>(bytes, 192, fingerprint);
       }
+      const auto& source = selected_snapshot(options._catalog._sources, options._source);
+      const auto selection = source._descriptor._selection.value_or(SelectionPolicy::Strict);
+      write_unsigned_le<std::uint16_t>(bytes, 200, *wire::encode(selection, wire::selection_policies));
+      write_unsigned_le<std::uint64_t>(bytes, 208, options._priority);
+      write_unsigned_le<std::uint64_t>(bytes, 216, source._members.size());
       return bytes;
     }
 
@@ -371,6 +372,8 @@ namespace angaria::detail::recorded
       connection->_file = value(mapped::NativeFile::open_existing(options._connectionPath, mapped::FileAccess::ReadWrite,
                                                                    connection_size(options)));
       const auto connectionIdentity = value(connection->_file.identity());
+      require(!connection->_claim || value(connection->_claim->identity()) == connectionIdentity,
+              ErrorCode::ConfigurationMismatch, "Claimed connection inode changed while opening");
       mapped::FileIdentity progressIdentity{};
       require(value(connection->_file.size()) == connection_size(options) && connectionIdentity != logIdentity,
               ErrorCode::ConfigurationMismatch, "Recorded connection has an invalid reservation or resource alias");
@@ -381,14 +384,13 @@ namespace angaria::detail::recorded
                 return static_cast<unsigned char>(expected) == std::to_integer<unsigned char>(stored);
               }),
               ErrorCode::IoError, "Invalid recorded connection magic");
-      require(read_unsigned_le<std::uint16_t>(actual, 8) == log_format_major &&
-                  read_unsigned_le<std::uint16_t>(actual, 10) == log_format_minor &&
+      require(read_unsigned_le<std::uint16_t>(actual, 8) == connection_format_major &&
+                  read_unsigned_le<std::uint16_t>(actual, 10) == connection_format_minor &&
                   read_unsigned_le<std::uint32_t>(actual, 120) == options._log._header._liveAbiProfile &&
                   read_unsigned_le<std::uint16_t>(actual, 124) == log_synchronization_version &&
                   read_unsigned_le<std::uint16_t>(actual, 126) == 8 &&
-                  read_unsigned_le<std::uint64_t>(actual, 136) == (options._acknowledged ? 3u : 1u),
+                  read_unsigned_le<std::uint64_t>(actual, 136) == (options._acknowledged ? 7u : 5u),
               ErrorCode::UnsupportedPolicy, "Unsupported recorded connection format, native profile or required features");
-      if (options._acknowledged)
       {
         auto progress = value(mapped::NativeFile::open_existing(progress_path(options), mapped::FileAccess::ReadOnly));
         progressIdentity = value(progress.identity());
@@ -481,32 +483,75 @@ namespace angaria::detail::recorded
       return message;
     }
 
-    struct NextQueueRecord
+    RecordedSourceOptions normalized_source(RecordedSourceOptions source)
     {
-      std::optional<PublicationRecordView> _record;
-      bool _exhausted{};
-    };
-
-    NextQueueRecord next_queue_record(ProducerLogReader& reader, ProducerReplayCursor& cursor, QueueId queue)
-    {
-      // Several outgoing Queues share one Task log. Bound each receive attempt
-      // while advancing its saved cursor past records for other destinations.
-      // The single-Queue path still examines precisely one new record.
-      for (std::size_t examined = 0; examined != 32; ++examined)
+      require(!source._inputs.empty() && (source._selection == SelectionPolicy::Strict ||
+                  source._selection == SelectionPolicy::RoundRobin),
+              ErrorCode::UnsupportedPolicy, "Source requires inputs and Strict/RoundRobin selection");
+      std::sort(source._inputs.begin(), source._inputs.end(), [](const auto& left, const auto& right)
       {
-        auto record = value(reader.poll_next(cursor));
-        if (!record)
-        {
-          return {{}, true};
-        }
-        if (value(record->destination_at(0))._queue == queue)
-        {
-          return {std::move(record), false};
-        }
+        return left._queue < right._queue;
+      });
+      if (source._progressPath.empty())
+      {
+        source._progressPath = progress_path(source._inputs.front());
       }
-      return {{}, false};
+      const auto& first = source._inputs.front();
+      const auto& declared = selected_snapshot(first._catalog._sources, first._source);
+      auto members = declared._members;
+      std::sort(members.begin(), members.end());
+      require(members.size() == source._inputs.size() &&
+                  declared._descriptor._selection.value_or(SelectionPolicy::Strict) == source._selection,
+              ErrorCode::ConfigurationMismatch, "Source does not contain its complete frozen membership/policy");
+      for (std::size_t index = 0; index != source._inputs.size(); ++index)
+      {
+        auto& input = source._inputs[index];
+        require(input._queue == members[index] && (index == 0 || input._queue != source._inputs[index - 1]._queue) &&
+                    input._source == first._source && input._consumer == first._consumer &&
+                    input._acknowledged == first._acknowledged &&
+                    input._log._header._session == first._log._header._session &&
+                    input._catalog._revision == first._catalog._revision &&
+                    (input._progressPath.empty() || input._progressPath == source._progressPath),
+                ErrorCode::ConfigurationMismatch, "Source input bindings differ from their common owner");
+        input._progressPath = source._progressPath;
+        (void)checked_options(input);
+      }
+      return source;
+    }
+
+    ProgressOptions source_progress_options(const RecordedSourceOptions& source)
+    {
+      const auto& first = source._inputs.front();
+      ProgressOptions result;
+      result._path = source._progressPath;
+      result._session = first._log._header._session;
+      result._consumer = first._consumer;
+      result._source = first._source;
+      result._liveAbiProfile = first._log._header._liveAbiProfile;
+      result._selection = source._selection;
+      result._acknowledged = first._acknowledged;
+      result._topologyRevision = first._catalog._revision;
+      result._bindings.reserve(source._inputs.size());
+      for (const auto& input : source._inputs)
+      {
+        auto connection = value(mapped::NativeFile::open_existing(input._connectionPath, mapped::FileAccess::ReadOnly));
+        auto producer = value(mapped::NativeFile::open_existing(input._producerPaths._log, mapped::FileAccess::ReadOnly));
+        result._bindings.push_back({input._queue, input._log._header._producer, input._generation,
+            value(connection.identity()), value(producer.identity()), input._log._header._publicationCapacity,
+            input._priority});
+      }
+      return result;
     }
   } // namespace
+
+  Result<std::uint64_t> recorded_connection_bytes(const RecordedQueueOptions& options)
+  {
+    return protect<std::uint64_t>([&]
+    {
+      (void)checked_options(options);
+      return connection_size(options);
+    });
+  }
 
   OperationResult create_recorded_queue(const RecordedQueueOptions& options)
   {
@@ -523,28 +568,48 @@ namespace angaria::detail::recorded
   {
     return protect<std::monostate>([&]
     {
-      const auto schemas = checked_options(options);
-      auto log = value(mapped::NativeFile::open_existing(options._producerPaths._log, mapped::FileAccess::ReadOnly));
-      auto file = value(mapped::NativeFile::create_exclusive(options._connectionPath, connection_size(options)));
-      value(file.reserve(connection_size(options)));
-      const auto connectionIdentity = value(file.identity());
-      mapped::FileIdentity progressIdentity{};
-      if (options._acknowledged)
+      const auto& declared = selected_snapshot(options._catalog._sources, options._source);
+      value(create_recorded_source({{options}, declared._descriptor._selection.value_or(SelectionPolicy::Strict),
+                                    progress_path(options)}));
+      return std::monostate{};
+    });
+  }
+
+  OperationResult create_recorded_source(const RecordedSourceOptions& input)
+  {
+    return protect<std::monostate>([&]
+    {
+      const auto source = normalized_source(input);
+      // Materialize every actual connection inode before binding the common
+      // Source file; no resource is published until the administrative seal.
+      std::vector<mapped::NativeFile> files;
+      files.reserve(source._inputs.size());
+      for (const auto& options : source._inputs)
       {
-        value(ProgressStore::create(progress_options(options, connectionIdentity)));
-        auto progress = value(mapped::NativeFile::open_existing(progress_path(options), mapped::FileAccess::ReadOnly));
-        progressIdentity = value(progress.identity());
+        auto file = value(mapped::NativeFile::create_exclusive(options._connectionPath, connection_size(options)));
+        value(file.reserve(connection_size(options)));
+        files.push_back(std::move(file));
       }
-      const auto header = connection_header(options, value(log.identity()), schemas, connectionIdentity, progressIdentity);
-      auto mapping = value(file.map_read_write(0, connection_size(options)));
-      auto bytes = value(mapping.writable_bytes());
-      std::fill(bytes.begin(), bytes.end(), std::byte{});
-      std::copy(header.begin(), header.end(), bytes.begin());
-      value(mapped::AtomicWord::bind(bytes, credit_offset)).publish_control(0);
-      value(mapped::AtomicWord::bind(bytes, consumer_incarnation_offset)).publish_control(0);
-      if (options._acknowledged)
+      value(ProgressStore::create(source_progress_options(source)));
+      auto progress = value(mapped::NativeFile::open_existing(source._progressPath, mapped::FileAccess::ReadOnly));
+      const auto progressIdentity = value(progress.identity());
+      for (std::size_t index = 0; index != source._inputs.size(); ++index)
       {
-        value(mapped::AtomicWord::bind(bytes, acknowledged_sequence_offset)).publish_control(0);
+        const auto& options = source._inputs[index];
+        auto& file = files[index];
+        auto log = value(mapped::NativeFile::open_existing(options._producerPaths._log, mapped::FileAccess::ReadOnly));
+        const auto schemas = checked_options(options);
+        const auto header = connection_header(options, value(log.identity()), schemas, value(file.identity()), progressIdentity);
+        auto mapping = value(file.map_read_write(0, connection_size(options)));
+        const auto bytes = value(mapping.writable_bytes());
+        std::fill(bytes.begin(), bytes.end(), std::byte{});
+        std::copy(header.begin(), header.end(), bytes.begin());
+        value(mapped::AtomicWord::bind(bytes, credit_offset)).publish_control(0);
+        value(mapped::AtomicWord::bind(bytes, consumer_incarnation_offset)).publish_control(0);
+        if (options._acknowledged)
+        {
+          value(mapped::AtomicWord::bind(bytes, acknowledged_sequence_offset)).publish_control(0);
+        }
       }
       return std::monostate{};
     });
@@ -762,193 +827,164 @@ namespace angaria::detail::recorded
     });
   }
 
-  struct RecordedConsumer::State
+  struct RecordedSource::State
   {
-    std::unique_ptr<Connection> _connection;
-    ProducerLogReader _reader;
-    ProducerReplayCursor _cursor;
-    TaskClaim _actor;
-    std::uint64_t _nextSequence{1};
-    RecordedQueueObserver* _observer{};
-  };
+    struct Reader
+    {
+      ProducerLogReader _log;
+      TaskId _producer{};
+      std::uint64_t _cut{};
+    };
+    struct Input
+    {
+      std::unique_ptr<Connection> _connection;
+      std::size_t _reader{};
+      ProducerReplayCursor _cursor;
+      ProducerReplayCursor _candidateStart;
+      std::optional<PublicationRecordView> _candidate;
+      std::optional<LogReference> _hint;
+      std::uint64_t _nextSequence{1};
+      std::size_t _group{};
+      bool _known{};
+      bool _empty{};
+    };
+    struct Group
+    {
+      std::uint8_t _priority{};
+      ProgressGroupState _state;
+      std::vector<std::size_t> _members;
+    };
 
-  RecordedConsumer::RecordedConsumer() noexcept = default;
-  RecordedConsumer::~RecordedConsumer() = default;
-  RecordedConsumer::RecordedConsumer(RecordedConsumer&&) noexcept = default;
-  RecordedConsumer& RecordedConsumer::operator=(RecordedConsumer&&) noexcept = default;
-  RecordedConsumer::RecordedConsumer(std::unique_ptr<State> state) noexcept : _state(std::move(state))
-  {
-  }
-
-  Result<RecordedConsumer> RecordedConsumer::open(const RecordedQueueOptions& options, RecordedQueueObserver* observer,
-                                                 std::optional<TaskClaim> actor)
-  {
-    return protect<RecordedConsumer>([&]
-    {
-      require(!options._acknowledged, ErrorCode::UnsupportedPolicy, "Binding requires an acknowledged consumer");
-      auto state = std::make_unique<State>();
-      state->_connection = open_connection(options, true);
-      state->_connection->_threadBound = !actor.has_value();
-      state->_reader = value(ProducerLogReader::open(options._producerPaths._log, options._log, !actor.has_value()));
-      state->_cursor = value(state->_reader.capture());
-      auto& connection = *state->_connection;
-      connection.read_credit(value(state->_reader.queue_sequence(connection._queue)));
-      const auto previous = connection._incarnation->load_acquire();
-      require(actor || previous != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
-              "Recorded consumer incarnation is exhausted");
-      if (actor)
-      {
-        require(actor->_session == connection._session && actor->_task == connection._consumer &&
-                    actor->_incarnation != 0 && actor->_incarnation >= previous,
-                ErrorCode::WrongOwner, "Authoritative consumer claim differs from its binding or precedes its incarnation");
-      }
-      state->_actor = actor ? *actor : TaskClaim{connection._session, connection._consumer, previous + 1};
-      state->_observer = observer;
-      connection._incarnation->publish_control(state->_actor._incarnation);
-      return RecordedConsumer(std::move(state));
-    });
-  }
-
-  Result<TaskClaim> RecordedConsumer::claim() const
-  {
-    return protect<TaskClaim>([&]
-    {
-      require(bool(_state), ErrorCode::InvalidState, "Recorded consumer is empty or moved-from");
-      _state->_connection->check_thread();
-      return _state->_actor;
-    });
-  }
-
-  Result<std::optional<MessageView>> RecordedConsumer::try_receive()
-  {
-    bool progressed{};
-    try
-    {
-      require(bool(_state), ErrorCode::InvalidState, "Recorded consumer is empty or moved-from");
-      auto& state = *_state;
-      auto& connection = *state._connection;
-      connection.check_thread();
-      OperationScope scope(connection._inOperation);
-      const auto sequence = state._nextSequence;
-      // Returned credit permits slot reuse. Replacement replay at/below that
-      // watermark must never inspect a possibly recycling descriptor body.
-      const auto hint = next_hint(connection, sequence);
-      // Load any matching stamp before acquiring the tail in poll_next: a
-      // previously acquired tail may legitimately lag a just-published hint.
-      const auto next = next_queue_record(state._reader, state._cursor, connection._queue);
-      const auto& record = next._record;
-      if (!record)
-      {
-        require(!next._exhausted || !hint, ErrorCode::IoError, "Recorded descriptor has no accepted record");
-        return std::optional<MessageView>{};
-      }
-      progressed = true;
-      auto message = bound_message(connection, *record, state._actor, sequence,
-                                    UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}}, hint);
-      if (state._observer)
-      {
-        value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryBeforeCredit));
-      }
-      ++state._nextSequence; // Bounded publication capacity prevents wrapping.
-      if (sequence > connection._observedCredit)
-      {
-        require(sequence == connection._observedCredit + 1, ErrorCode::IoError, "Recorded credit would skip a delivery");
-        connection._credit->store_release(sequence);
-        connection._observedCredit = sequence;
-      }
-      if (state._observer)
-      {
-        value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryAfterCredit));
-      }
-      return std::optional{std::move(message)};
-    }
-    catch (const CodecFailure& failure)
-    {
-      if (_state && (progressed ||
-          (failure._error._code != ErrorCode::WrongOwner && failure._error._code != ErrorCode::InvalidState)))
-      {
-        _state->_connection->_failed = true;
-      }
-      return failure._error;
-    }
-    catch (...)
-    {
-      if (_state && progressed)
-      {
-        _state->_connection->_failed = true;
-      }
-      return runtime_caught_error();
-    }
-  }
-  struct RecordedAcknowledgedConsumer::State
-  {
-    // Connection ownership outlives the progress claim and all mapped borrows.
-    std::unique_ptr<Connection> _connection;
-    ProducerLogReader _reader;
+    // The common owner is released last, after connection claims/mappings.
     ProgressStore _progress;
-    ProducerReplayCursor _cursor;
-    ProducerReplayCursor _pinStart;
+    std::vector<Reader> _readers;
+    std::vector<Input> _inputs;
+    std::vector<Group> _groups;
     TaskClaim _actor;
+    SelectionPolicy _selection{SelectionPolicy::Strict};
+    bool _acknowledged{};
+    std::uint64_t _roundRobinCursor{progress_no_index};
     std::optional<Delivery> _pinned;
+    ProducerReplayCursor _pinStart;
     RecordedQueueObserver* _observer{};
     bool _needsSettle{};
+    bool _decisionActive{};
+    bool _inOperation{};
+    bool _failed{};
+    std::size_t _nextScan{};
+
+    void check(bool allowFailed = false) const
+    {
+      _inputs.front()._connection->check_thread(allowFailed);
+      require(!_inOperation, ErrorCode::InvalidState, "Source cannot reenter an operation");
+      require(allowFailed || !_failed, ErrorCode::IoError, "Source requires reopening after validation failure");
+    }
 
     DeliveryToken token(const ProgressState& source) const
     {
-      return {{_connection->_session, _connection->_consumer, source._actorIncarnation},
-              _connection->_source, _connection->_queue, source._pinSequence, source._pinIssuance};
+      require(source._pinInput < _inputs.size(), ErrorCode::IoError, "Source pin has no input");
+      const auto& connection = *_inputs[static_cast<std::size_t>(source._pinInput)]._connection;
+      return {{connection._session, connection._consumer, source._actorIncarnation},
+              connection._source, connection._queue, source._pinSequence, source._pinIssuance};
     }
 
-    ProgressImage next_image() const
+    static ProgressImage next_image(const ProgressSnapshot& current)
     {
-      const auto current = value(_progress.snapshot());
       require(current._generation != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
-              "Acknowledged progress generation is exhausted");
-      return {current._generation + 1, current._source, 0, {}};
+              "Source progress generation is exhausted");
+      ProgressImage image;
+      image._generation = current._generation + 1;
+      image._source = current._source;
+      return image;
     }
 
-    ProgressReceipt checked_receipt(std::uint64_t sequence)
+    ProgressReceipt checked_receipt(std::size_t input, std::uint64_t sequence)
     {
-      auto result = _progress.receipt(sequence);
+      auto result = _progress.receipt(input, sequence);
       if (const auto* error = std::get_if<Error>(&result); error && error->_code == ErrorCode::IoError)
       {
-        _connection->_failed = true;
+        _failed = true;
       }
       return value(std::move(result));
     }
 
-    void commit(const ProgressImage& image)
+    void finish_commit(const OperationResult& result)
     {
-      const auto result = _progress.commit(image);
       if (const auto* error = std::get_if<Error>(&result))
       {
         _needsSettle = error->_code == ErrorCode::OutcomeUnknown;
         throw CodecFailure{*error};
       }
-      // Until dependent hints are repaired, a failed return is still uncertain.
-      _needsSettle = true;
+      _needsSettle = true; // Installation is not dependent-hint publication.
     }
 
-    void repair_hints(const ProgressState& source)
+    void commit(const ProgressImage& image)
     {
-      auto& connection = *_connection;
-      require(source._credit <= value(_reader.queue_sequence(connection._queue)) && source._acknowledged <= source._credit,
-              ErrorCode::IoError, "Processing progress exceeds accepted records");
+      finish_commit(_progress.commit(image));
+    }
+
+    const ProgressImage& finish_update(const ProgressUpdate& update)
+    {
+      if (const auto* error = std::get_if<Error>(&update._outcome);
+          error && error->_code == ErrorCode::IoError && !update._image)
+      {
+        // A bounded update rejected corrupt authoritative state before image
+        // preparation. A publication-boundary failure still has its image and
+        // keeps the preexisting borrow usable, or requires settlement.
+        _failed = true;
+      }
+      finish_commit(update._outcome);
+      require(bool(update._image), ErrorCode::InvalidState, "Successful Source update has no after-image");
+      return *update._image;
+    }
+
+    void repair_input(std::size_t index, const ProgressInputState& progress)
+    {
+      auto& input = _inputs[index];
+      auto& connection = *input._connection;
+      const auto accepted = value(_readers[input._reader]._log.queue_sequence(connection._queue));
+      require(progress._credit <= accepted && progress._acknowledged <= progress._credit,
+              ErrorCode::IoError, "Source input progress exceeds accepted records");
       const auto credit = connection._credit->load_acquire();
       const auto acknowledged = connection._acknowledgedSequence->load_acquire();
-      require(credit >= connection._observedCredit && credit <= source._credit &&
-                  acknowledged >= connection._observedAcknowledged && acknowledged <= source._acknowledged,
-              ErrorCode::IoError, "Connection hints exceed committed processing progress");
-      if (credit != source._credit)
+      require(credit >= connection._observedCredit && credit <= progress._credit &&
+                  acknowledged >= connection._observedAcknowledged && acknowledged <= progress._acknowledged,
+              ErrorCode::IoError, "Connection hints exceed committed Source input progress");
+      if (credit != progress._credit)
       {
-        connection._credit->store_release(source._credit);
+        connection._credit->store_release(progress._credit);
       }
-      connection._observedCredit = source._credit;
-      if (acknowledged != source._acknowledged)
+      connection._observedCredit = progress._credit;
+      if (acknowledged != progress._acknowledged)
       {
-        connection._acknowledgedSequence->store_release(source._acknowledged);
+        connection._acknowledgedSequence->store_release(progress._acknowledged);
       }
-      connection._observedAcknowledged = source._acknowledged;
+      connection._observedAcknowledged = progress._acknowledged;
+      input._nextSequence = progress._acknowledged + 1;
+    }
+
+    void repair_input(std::size_t index)
+    {
+      if (_acknowledged)
+      {
+        // Cold attachment/settlement fetches the authoritative selected row.
+        // Ordinary successful commits already have that exact after-state.
+        repair_input(index, value(_progress.input(index)));
+      }
+      else
+      {
+        auto& input = _inputs[index];
+        auto& connection = *input._connection;
+        connection.read_credit(value(_readers[input._reader]._log.queue_sequence(connection._queue)));
+      }
+    }
+
+    void repair_all()
+    {
+      for (std::size_t index = 0; index != _inputs.size(); ++index)
+      {
+        repair_input(index);
+      }
     }
 
     void settle()
@@ -958,24 +994,33 @@ namespace angaria::detail::recorded
         return;
       }
       value(_progress.recover());
+      repair_all();
       const auto source = value(_progress.snapshot())._source;
-      repair_hints(source);
       if (_pinned)
       {
+        const auto index = static_cast<std::size_t>(std::find_if(_inputs.begin(), _inputs.end(), [&](const auto& input)
+        {
+          return input._connection->_queue == _pinned->_token._queue;
+        }) - _inputs.begin());
+        require(index < _inputs.size(), ErrorCode::IoError, "Prepared pin has no Source membership");
+        auto& input = _inputs[index];
         if (source._pinSequence == 0)
         {
-          if (source._acknowledged < _pinned->_token._sequence)
+          if (value(_progress.input(index))._acknowledged < _pinned->_token._sequence)
           {
-            _cursor = _pinStart; // A committed release makes this record pending.
+            input._cursor = _pinStart;
           }
+          input._candidate.reset();
           _pinned.reset();
         }
         else
         {
           require(token(source) == _pinned->_token && source._dequeuedAt == _pinned->_message._header._dequeuedAt,
-                  ErrorCode::IoError, "Recovered pin differs from its prepared delivery");
+                  ErrorCode::IoError, "Recovered Source pin differs from its prepared delivery");
+          input._candidate.reset();
         }
       }
+      _decisionActive = false;
       _needsSettle = false;
     }
 
@@ -985,8 +1030,8 @@ namespace angaria::detail::recorded
       bool entered{};
       try
       {
-        _connection->check_thread();
-        OperationScope scope(_connection->_inOperation);
+        check();
+        OperationScope scope(_inOperation);
         entered = true;
         settle();
         return operation();
@@ -994,23 +1039,18 @@ namespace angaria::detail::recorded
       catch (const CodecFailure& failure)
       {
         return entered && _needsSettle ? Error{ErrorCode::OutcomeUnknown,
-            "Processing progress requires settlement before reusing its borrow", "recorded_queue"} : failure._error;
+            "Source progress requires settlement before reusing its borrow", "recorded_queue"} : failure._error;
       }
       catch (...)
       {
         return entered && _needsSettle ? Error{ErrorCode::OutcomeUnknown,
-            "Processing progress requires settlement before reusing its borrow", "recorded_queue"} : runtime_caught_error();
+            "Source progress requires settlement before reusing its borrow", "recorded_queue"} : runtime_caught_error();
       }
-    }
-
-    void require_pin(const ProgressState& source, DeliveryToken supplied) const
-    {
-      require(source._pinSequence != 0 && supplied == token(source), ErrorCode::StaleDelivery,
-              "Delivery token does not identify this Source's current issuance");
     }
 
     static void clear_pin(ProgressState& source)
     {
+      source._pinInput = progress_no_index;
       source._pinSequence = 0;
       source._pinIssuance = 0;
       source._dequeuedAt.reset();
@@ -1018,30 +1058,206 @@ namespace angaria::detail::recorded
 
     void release_pin(DeliveryToken supplied)
     {
-      require_pin(value(_progress.snapshot())._source, supplied);
-      auto image = next_image();
-      image._receiptSequence = image._source._pinSequence;
-      image._receipt = checked_receipt(image._receiptSequence);
-      image._receipt._state = ProgressReceiptState::Pending;
-      clear_pin(image._source);
-      commit(image);
-      repair_hints(image._source);
+      const auto update = _progress.release(supplied);
+      const auto& image = finish_update(update);
+      const auto index = static_cast<std::size_t>(image._inputIndex);
+      repair_input(index, image._input);
       _needsSettle = false;
-      _cursor = _pinStart;
+      _inputs[index]._cursor = _pinStart;
+      _inputs[index]._candidate.reset();
       _pinned.reset();
+      _decisionActive = false;
+    }
+
+    void begin_decision()
+    {
+      if (_decisionActive)
+      {
+        return;
+      }
+      // Descriptor stamps precede the acquired cuts: a valid later hint must
+      // not be misdiagnosed against a previously acquired older boundary.
+      for (auto& input : _inputs)
+      {
+        input._hint = next_hint(*input._connection, input._nextSequence);
+      }
+      for (auto& reader : _readers)
+      {
+        reader._cut = value(reader._log.committed_end());
+      }
+      for (auto& input : _inputs)
+      {
+        input._known = input._candidate.has_value();
+        input._empty = false;
+      }
+      _decisionActive = true;
+    }
+
+    std::optional<std::size_t> choose_single()
+    {
+      auto& input = _inputs.front();
+      auto& reader = _readers[input._reader];
+      if (!_decisionActive)
+      {
+        // Keep the same finite cut across budget yields. The hint still has
+        // to precede its acquired cut, even without another input to compare.
+        input._hint = next_hint(*input._connection, input._nextSequence);
+        reader._cut = value(reader._log.committed_end());
+        _decisionActive = true;
+      }
+      if (input._candidate)
+      {
+        _decisionActive = false;
+        return 0;
+      }
+      for (std::size_t examined = 0; examined != 32; ++examined)
+      {
+        const auto before = input._cursor;
+        const auto record = value(reader._log.poll_next(input._cursor, reader._cut));
+        if (!record)
+        {
+          require(!input._hint, ErrorCode::IoError, "Recorded descriptor has no accepted record at its acquired cut");
+          _decisionActive = false;
+          return std::nullopt;
+        }
+        if (value(record->destination_at(0))._queue == input._connection->_queue)
+        {
+          input._candidate = *record;
+          input._candidateStart = before;
+          _decisionActive = false;
+          return 0;
+        }
+      }
+      return std::nullopt;
+    }
+
+    // Unknown means a budget yield, never an empty input. Selection is resolved
+    // only through the finite cut acquired once for this decision.
+    std::optional<std::size_t> ready_choice(const ProgressState& source, bool& resolved) const
+    {
+      resolved = false;
+      if (_selection == SelectionPolicy::RoundRobin)
+      {
+        const auto previous = _acknowledged ? source._roundRobinCursor : _roundRobinCursor;
+        const auto first = previous == progress_no_index ? 0 : (static_cast<std::size_t>(previous) + 1) % _inputs.size();
+        for (std::size_t step = 0; step != _inputs.size(); ++step)
+        {
+          const auto index = (first + step) % _inputs.size();
+          if (!_inputs[index]._known)
+          {
+            return std::nullopt;
+          }
+          if (!_inputs[index]._empty)
+          {
+            resolved = true;
+            return index;
+          }
+        }
+        resolved = true;
+        return std::nullopt;
+      }
+      for (std::size_t group = 0; group != _groups.size(); ++group)
+      {
+        const auto previous = _acknowledged ? value(_progress.group(group))._lastSelectedInput
+                                             : _groups[group]._state._lastSelectedInput;
+        bool any{};
+        const auto& members = _groups[group]._members;
+        // Membership is precomputed once; a complete policy check visits each
+        // input at most once rather than searching all N inputs for every group.
+        for (const auto index : members)
+        {
+          if (!_inputs[index]._known)
+          {
+            return std::nullopt;
+          }
+          any = any || !_inputs[index]._empty;
+        }
+        if (!any)
+        {
+          continue;
+        }
+        const auto after = previous == progress_no_index ? members.begin()
+            : std::upper_bound(members.begin(), members.end(), static_cast<std::size_t>(previous));
+        const auto first = after == members.end() ? 0 : static_cast<std::size_t>(after - members.begin());
+        for (std::size_t step = 0; step != members.size(); ++step)
+        {
+          const auto index = members[(first + step) % members.size()];
+          if (!_inputs[index]._empty)
+          {
+            resolved = true;
+            return index;
+          }
+        }
+      }
+      resolved = true;
+      return std::nullopt;
+    }
+
+    std::optional<std::size_t> choose(const ProgressState& source)
+    {
+      if (_inputs.size() == 1)
+      {
+        return choose_single();
+      }
+      begin_decision();
+      bool resolved{};
+      auto choice = ready_choice(source, resolved);
+      std::size_t examined{};
+      std::size_t idleChecks{};
+      while (!resolved && examined != 32)
+      {
+        const auto index = _nextScan;
+        _nextScan = (_nextScan + 1) % _inputs.size();
+        auto& input = _inputs[index];
+        if (input._known)
+        {
+          if (++idleChecks >= _inputs.size())
+          {
+            break;
+          }
+          continue;
+        }
+        idleChecks = 0;
+        auto& reader = _readers[input._reader];
+        const auto before = input._cursor;
+        const auto record = value(reader._log.poll_next(input._cursor, reader._cut));
+        if (!record)
+        {
+          require(!input._hint, ErrorCode::IoError, "Recorded descriptor has no accepted record at its acquired cut");
+          input._known = true;
+          input._empty = true;
+        }
+        else
+        {
+          ++examined;
+          if (value(record->destination_at(0))._queue == input._connection->_queue)
+          {
+            input._candidate = *record;
+            input._candidateStart = before;
+            input._known = true;
+            input._empty = false;
+          }
+        }
+        choice = ready_choice(source, resolved);
+      }
+      if (resolved)
+      {
+        _decisionActive = false;
+      }
+      return choice;
     }
   };
 
-  RecordedAcknowledgedConsumer::RecordedAcknowledgedConsumer() noexcept = default;
-  RecordedAcknowledgedConsumer::RecordedAcknowledgedConsumer(std::unique_ptr<State> state) noexcept : _state(std::move(state))
+  RecordedSource::RecordedSource() noexcept = default;
+  RecordedSource::RecordedSource(std::unique_ptr<State> state) noexcept : _state(std::move(state))
   {
   }
-  RecordedAcknowledgedConsumer::~RecordedAcknowledgedConsumer()
+  RecordedSource::~RecordedSource()
   {
     (void)close();
   }
-  RecordedAcknowledgedConsumer::RecordedAcknowledgedConsumer(RecordedAcknowledgedConsumer&&) noexcept = default;
-  RecordedAcknowledgedConsumer& RecordedAcknowledgedConsumer::operator=(RecordedAcknowledgedConsumer&& other) noexcept
+  RecordedSource::RecordedSource(RecordedSource&&) noexcept = default;
+  RecordedSource& RecordedSource::operator=(RecordedSource&& other) noexcept
   {
     if (this != &other)
     {
@@ -1051,187 +1267,285 @@ namespace angaria::detail::recorded
     return *this;
   }
 
-  Result<RecordedAcknowledgedConsumer> RecordedAcknowledgedConsumer::open(const RecordedQueueOptions& options,
-      RecordedQueueObserver* observer, ProgressObserver* progressObserver, std::optional<TaskClaim> actor)
+  Result<RecordedSource> RecordedSource::open(const RecordedSourceOptions& input, RecordedQueueObserver* observer,
+      ProgressObserver* progressObserver, std::optional<TaskClaim> actor)
   {
-    return protect<RecordedAcknowledgedConsumer>([&]
+    return protect<RecordedSource>([&]
     {
-      require(options._acknowledged, ErrorCode::UnsupportedPolicy, "Binding has no acknowledged progress");
-      auto state = std::make_unique<State>();
-      state->_connection = open_connection(options, true);
-      auto& connection = *state->_connection;
-      state->_connection->_threadBound = !actor.has_value();
-      state->_reader = value(ProducerLogReader::open(options._producerPaths._log, options._log, !actor.has_value()));
-      state->_cursor = value(state->_reader.capture());
-      const auto previous = connection._incarnation->load_acquire();
-      require(actor || previous != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
-              "Recorded consumer incarnation is exhausted");
+      const auto options = normalized_source(input);
       if (actor)
       {
-        require(actor->_session == connection._session && actor->_task == connection._consumer &&
-                    actor->_incarnation != 0 && actor->_incarnation >= previous,
-                ErrorCode::WrongOwner, "Authoritative consumer claim differs from its binding or precedes its incarnation");
+        const auto& first = options._inputs.front();
+        require(actor->_session == first._log._header._session && actor->_task == first._consumer &&
+                    actor->_incarnation != 0,
+                ErrorCode::WrongOwner, "Consumer claim differs from the Source owner");
       }
-      state->_actor = actor ? *actor : TaskClaim{connection._session, connection._consumer, previous + 1};
+      const auto progressOptions = source_progress_options(options);
+      auto commonClaim = value(mapped::NativeClaim::acquire_existing(options._progressPath));
+      auto state = std::make_unique<State>();
+      state->_selection = options._selection;
+      state->_acknowledged = options._inputs.front()._acknowledged;
       state->_observer = observer;
-      state->_progress = value(ProgressStore::open(progress_options(options, value(connection._file.identity())),
-                                                  progressObserver, !actor.has_value()));
+      state->_inputs.reserve(options._inputs.size());
+      state->_readers.reserve(options._inputs.size());
+      std::uint64_t previous{};
+      for (const auto& binding : options._inputs)
+      {
+        State::Input selected;
+        selected._connection = open_connection(binding, true);
+        selected._connection->_threadBound = !actor.has_value();
+        const auto found = std::find_if(state->_readers.begin(), state->_readers.end(), [&](const auto& reader)
+        {
+          return reader._producer == binding._log._header._producer;
+        });
+        if (found == state->_readers.end())
+        {
+          State::Reader reader;
+          reader._producer = binding._log._header._producer;
+          reader._log = value(ProducerLogReader::open(binding._producerPaths._log, binding._log, !actor.has_value()));
+          selected._cursor = value(reader._log.capture());
+          state->_readers.push_back(std::move(reader));
+          selected._reader = state->_readers.size() - 1;
+        }
+        else
+        {
+          selected._reader = static_cast<std::size_t>(found - state->_readers.begin());
+          selected._cursor = value(found->_log.capture());
+        }
+        previous = std::max(previous, selected._connection->_incarnation->load_acquire());
+        state->_inputs.push_back(std::move(selected));
+      }
+      require(!actor || actor->_incarnation >= previous, ErrorCode::WrongOwner,
+              "Consumer claim precedes an input incarnation");
+      state->_progress = value(ProgressStore::open_claimed(progressOptions, std::move(commonClaim),
+                                                          progressObserver, !actor.has_value(), actor));
       const auto snapshot = value(state->_progress.snapshot());
+      require(actor || previous != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
+              "Source consumer incarnation is exhausted");
+      const auto& first = *state->_inputs.front()._connection;
+      if (actor)
+      {
+        require(actor->_session == first._session && actor->_task == first._consumer &&
+                    actor->_incarnation != 0 && actor->_incarnation >= previous,
+                ErrorCode::WrongOwner, "Consumer claim differs from its Source binding or incarnation");
+      }
+      state->_actor = actor ? *actor : TaskClaim{first._session, first._consumer, previous + 1};
       require(snapshot._source._actorIncarnation == previous ||
                   (snapshot._source._actorIncarnation > previous &&
-                   snapshot._source._actorIncarnation <= state->_actor._incarnation && snapshot._source._issuance == 0 &&
-                   snapshot._source._pinSequence == 0),
-              ErrorCode::IoError, "Source context differs from persisted consumer incarnation");
-      require(snapshot._source._acknowledged <= value(state->_reader.queue_sequence(connection._queue)),
-              ErrorCode::IoError, "Acknowledged watermark exceeds accepted records");
-      state->repair_hints(snapshot._source);
-      if (snapshot._source._actorIncarnation != state->_actor._incarnation || snapshot._source._pinSequence != 0)
+                   snapshot._source._actorIncarnation <= state->_actor._incarnation &&
+                   snapshot._source._issuance == 0 && snapshot._source._pinSequence == 0),
+              ErrorCode::IoError, "Source owner differs from its published input incarnation");
+      // A selected attachment whose incarnation never reached any connection
+      // hint exposed no handle. Reuse that exact candidate rather than spending
+      // another incarnation/generation on every interrupted cold attachment.
+      state->repair_all();
+      if (snapshot._source._actorIncarnation != state->_actor._incarnation ||
+          (state->_acknowledged && snapshot._source._pinSequence != 0))
       {
-        auto image = state->next_image();
-        if (image._source._pinSequence)
+        auto image = State::next_image(snapshot);
+        if (image._source._pinSequence != 0)
         {
+          const auto index = static_cast<std::size_t>(image._source._pinInput);
+          image._inputIndex = index;
+          image._input = value(state->_progress.input(index));
           image._receiptSequence = image._source._pinSequence;
-          image._receipt = state->checked_receipt(image._receiptSequence);
+          image._receipt = state->checked_receipt(index, image._receiptSequence);
           image._receipt._state = ProgressReceiptState::Pending;
+          State::clear_pin(image._source);
         }
-        State::clear_pin(image._source);
         if (image._source._actorIncarnation != state->_actor._incarnation)
         {
           image._source._issuance = 0;
         }
         image._source._actorIncarnation = state->_actor._incarnation;
         state->commit(image);
-        state->repair_hints(image._source);
+        state->repair_all();
         state->_needsSettle = false;
       }
-      // Cold positioning can walk this affected stream. Subsequent messages
-      // advance the saved cursor, never restarting at the acknowledged prefix.
-      for (std::uint64_t sequence = 1; sequence <= snapshot._source._acknowledged; ++sequence)
+      if (state->_selection == SelectionPolicy::Strict)
       {
-        auto record = value(state->_reader.next(state->_cursor));
-        while (record && value(record->destination_at(0))._queue != connection._queue)
+        const auto count = value(state->_progress.group_count());
+        state->_groups.reserve(count);
+        for (const auto& binding : options._inputs)
         {
-          record = value(state->_reader.next(state->_cursor));
+          if (std::find_if(state->_groups.begin(), state->_groups.end(), [&](const auto& group)
+              { return group._priority == binding._priority; }) == state->_groups.end())
+          {
+            state->_groups.push_back({binding._priority, {}, {}});
+          }
         }
-        require(record && value(record->destination_at(0))._queueSequence == sequence,
-                ErrorCode::IoError, "Acknowledged prefix is not present in its producer stream");
+        std::sort(state->_groups.begin(), state->_groups.end(), [](const auto& left, const auto& right)
+        {
+          return left._priority > right._priority;
+        });
+        require(state->_groups.size() == count, ErrorCode::ConfigurationMismatch, "Source priority groups differ");
       }
-      connection._incarnation->publish_control(state->_actor._incarnation);
-      return RecordedAcknowledgedConsumer(std::move(state));
+      for (std::size_t index = 0; index != state->_inputs.size(); ++index)
+      {
+        auto& selected = state->_inputs[index];
+        auto& connection = *selected._connection;
+        if (state->_selection == SelectionPolicy::Strict)
+        {
+          selected._group = static_cast<std::size_t>(std::find_if(state->_groups.begin(), state->_groups.end(), [&](const auto& group)
+          {
+            return group._priority == options._inputs[index]._priority;
+          }) - state->_groups.begin());
+          state->_groups[selected._group]._members.push_back(index);
+        }
+        if (state->_acknowledged)
+        {
+          const auto progress = value(state->_progress.input(index));
+          for (std::uint64_t sequence = 1; sequence <= progress._acknowledged; ++sequence)
+          {
+            auto record = value(state->_readers[selected._reader]._log.next(selected._cursor));
+            while (record && value(record->destination_at(0))._queue != connection._queue)
+            {
+              record = value(state->_readers[selected._reader]._log.next(selected._cursor));
+            }
+            require(record && value(record->destination_at(0))._queueSequence == sequence,
+                    ErrorCode::IoError, "Acknowledged input prefix is absent from its producer log");
+          }
+        }
+        connection._incarnation->publish_control(state->_actor._incarnation);
+      }
+      return RecordedSource(std::move(state));
     });
   }
 
-  Result<TaskClaim> RecordedAcknowledgedConsumer::claim() const
+  Result<TaskClaim> RecordedSource::claim() const
   {
     return protect<TaskClaim>([&]
     {
-      require(bool(_state), ErrorCode::InvalidState, "Acknowledged consumer is empty or closed");
-      _state->_connection->check_thread(true);
+      require(bool(_state), ErrorCode::InvalidState, "Source is empty or closed");
+      _state->check();
       return _state->_actor;
     });
   }
 
-  Result<std::optional<Delivery>> RecordedAcknowledgedConsumer::try_receive(std::optional<UtcTimestamp> dequeuedAt)
+  Result<std::optional<RecordedReceive>> RecordedSource::try_receive(std::optional<UtcTimestamp> dequeuedAt)
   {
     if (!_state)
     {
-      return Error{ErrorCode::InvalidState, "Acknowledged consumer is empty or closed", "recorded_queue"};
+      return Error{ErrorCode::InvalidState, "Source is empty or closed", "recorded_queue"};
     }
     auto& state = *_state;
     bool prepared{}, validating{};
-    ProducerReplayCursor before;
-    auto result = state.run<std::optional<Delivery>>([&]() -> std::optional<Delivery>
+    auto result = state.run<std::optional<RecordedReceive>>([&]() -> std::optional<RecordedReceive>
     {
-      const auto snapshot = value(state._progress.snapshot());
-      if (snapshot._source._pinSequence)
+      // None has no durable pin/scheduler operation after binding. Its retained
+      // actual-inode claim and endpoint ownership check suffice on this path.
+      const auto snapshot = state._acknowledged ? value(state._progress.snapshot()) : ProgressSnapshot{};
+      if (state._acknowledged && snapshot._source._pinSequence)
       {
         require(state._pinned && state._pinned->_token == state.token(snapshot._source),
-                ErrorCode::IoError, "Current pin has no bound delivery");
-        return state._pinned;
+                ErrorCode::IoError, "Current Source pin has no bound delivery");
+        return RecordedReceive{*state._pinned};
       }
-      const auto sequence = snapshot._source._acknowledged + 1;
-      before = state._cursor;
       validating = true;
-      const auto hint = next_hint(*state._connection, sequence);
-      const auto next = next_queue_record(state._reader, state._cursor, state._connection->_queue);
-      const auto& record = next._record;
-      if (!record)
+      const auto chosen = state.choose(snapshot._source);
+      if (!chosen)
       {
-        require(!next._exhausted || !hint, ErrorCode::IoError, "Recorded descriptor has no accepted record");
         return std::nullopt;
       }
+      auto& input = state._inputs[*chosen];
+      auto& connection = *input._connection;
+      const auto sequence = input._nextSequence;
+      const auto& record = *input._candidate;
+      const auto when = dequeuedAt ? *dequeuedAt : UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
+      auto message = bound_message(connection, record, state._actor, sequence, when, input._hint);
       validating = false;
       prepared = true;
-      require(snapshot._generation < std::numeric_limits<std::uint64_t>::max() - 1 &&
-                  snapshot._source._issuance != std::numeric_limits<std::uint64_t>::max(),
-              ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal progress generation");
-      ProgressImage image{snapshot._generation + 1, snapshot._source, 0, {}};
-      const auto when = dequeuedAt ? *dequeuedAt : UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
-      validating = true;
-      auto message = bound_message(*state._connection, *record, state._actor, sequence, when, hint);
-      validating = false;
-      image._source._issuance += 1;
-      image._source._pinSequence = sequence;
-      image._source._pinIssuance = image._source._issuance;
-      image._source._dequeuedAt = when;
-      image._source._credit = std::max(image._source._credit, sequence);
-      image._receiptSequence = sequence;
-      image._receipt = {ProgressReceiptState::Issued, state._actor._incarnation, image._source._issuance, when, {}};
-      state._pinStart = before;
-      state._pinned = Delivery{std::move(message), state.token(image._source)};
-      state.commit(image);
+      if (!state._acknowledged)
+      {
+        if (state._observer)
+        {
+          value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryBeforeCredit));
+        }
+        ++input._nextSequence;
+        if (sequence > connection._observedCredit)
+        {
+          require(sequence == connection._observedCredit + 1, ErrorCode::IoError, "Returned credit skips an input delivery");
+          connection._credit->store_release(sequence);
+          connection._observedCredit = sequence;
+        }
+        if (state._selection == SelectionPolicy::RoundRobin)
+        {
+          state._roundRobinCursor = *chosen;
+        }
+        else
+        {
+          state._groups[input._group]._state._lastSelectedInput = *chosen;
+        }
+        input._candidate.reset();
+        if (state._observer)
+        {
+          value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryAfterCredit));
+        }
+        return RecordedReceive{std::move(message)};
+      }
+      state._pinStart = input._candidateStart;
+      const auto update = state._progress.issue(state._actor, *chosen, sequence, record._reference._offset, when);
+      const auto* updateError = std::get_if<Error>(&update._outcome);
+      if (update._image && (!updateError || updateError->_code == ErrorCode::OutcomeUnknown))
+      {
+        // Retain the exact prepared pin before propagating an uncertain result.
+        // A known precommit rejection cannot expose or retain a new delivery.
+        state._pinned = Delivery{std::move(message), state.token(update._image->_source)};
+      }
+      const auto& image = state.finish_update(update);
+      input._candidate.reset();
       if (state._observer)
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryBeforeCredit));
       }
-      state.repair_hints(image._source);
+      state.repair_input(*chosen, image._input);
       if (state._observer)
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryAfterCredit));
       }
       state._needsSettle = false;
-      return state._pinned;
+      return RecordedReceive{*state._pinned};
     });
     if (std::holds_alternative<Error>(result))
     {
       if (validating)
       {
-        state._connection->_failed = true;
+        state._failed = true;
       }
       if (prepared && !state._needsSettle)
       {
-        state._cursor = before;
-        state._pinned.reset();
+        if (state._acknowledged)
+        {
+          state._pinned.reset();
+        }
+        else
+        {
+          state._failed = true;
+        }
       }
     }
     return result;
   }
 
-  OperationResult RecordedAcknowledgedConsumer::acknowledge(DeliveryToken supplied, std::optional<UtcTimestamp> acknowledgedAt)
+  OperationResult RecordedSource::acknowledge(DeliveryToken supplied, std::optional<UtcTimestamp> acknowledgedAt)
   {
     if (!_state)
     {
-      return Error{ErrorCode::InvalidState, "Acknowledged consumer is empty or closed", "recorded_queue"};
+      return Error{ErrorCode::InvalidState, "Source is empty or closed", "recorded_queue"};
     }
     auto& state = *_state;
     return state.run<std::monostate>([&]
     {
-      state.require_pin(value(state._progress.snapshot())._source, supplied);
-      auto image = state.next_image();
+      require(state._acknowledged, ErrorCode::UnsupportedPolicy, "Source has no processing acknowledgment obligation");
       const auto when = acknowledgedAt ? *acknowledgedAt : UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
-      image._receiptSequence = image._source._pinSequence;
-      image._receipt = state.checked_receipt(image._receiptSequence);
-      image._receipt._state = ProgressReceiptState::Acknowledged;
-      image._receipt._acknowledgedAt = when;
-      image._source._acknowledged = image._receiptSequence;
-      image._source._lastAcknowledgedAt = when;
-      State::clear_pin(image._source);
-      state.commit(image);
+      const auto update = state._progress.acknowledge(supplied, when);
+      const auto& image = state.finish_update(update);
+      const auto index = static_cast<std::size_t>(image._inputIndex);
       if (state._observer)
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::AcknowledgmentBeforeHint));
       }
-      state.repair_hints(image._source);
+      state.repair_input(index, image._input);
       if (state._observer)
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::AcknowledgmentAfterHint));
@@ -1242,20 +1556,21 @@ namespace angaria::detail::recorded
     });
   }
 
-  OperationResult RecordedAcknowledgedConsumer::release(DeliveryToken supplied)
+  OperationResult RecordedSource::release(DeliveryToken supplied)
   {
     if (!_state)
     {
-      return Error{ErrorCode::InvalidState, "Acknowledged consumer is empty or closed", "recorded_queue"};
+      return Error{ErrorCode::InvalidState, "Source is empty or closed", "recorded_queue"};
     }
     return _state->run<std::monostate>([&]
     {
+      require(_state->_acknowledged, ErrorCode::UnsupportedPolicy, "Source has no processing token to release");
       _state->release_pin(supplied);
       return std::monostate{};
     });
   }
 
-  OperationResult RecordedAcknowledgedConsumer::close()
+  OperationResult RecordedSource::close()
   {
     if (!_state)
     {
@@ -1263,42 +1578,176 @@ namespace angaria::detail::recorded
     }
     auto result = _state->run<std::monostate>([&]
     {
-      const auto source = value(_state->_progress.snapshot())._source;
-      if (source._pinSequence)
+      const auto snapshot = value(_state->_progress.snapshot());
+      if (_state->_acknowledged && snapshot._source._pinSequence)
       {
-        _state->release_pin(_state->token(source));
+        _state->release_pin(_state->token(snapshot._source));
       }
       return std::monostate{};
     });
     if (std::holds_alternative<std::monostate>(result))
     {
-      _state.reset(); // End the operation scope before releasing its mappings.
+      _state.reset();
     }
     return result;
   }
 
-  Result<ProgressSnapshot> RecordedAcknowledgedConsumer::progress() const
+  Result<ProgressSnapshot> RecordedSource::progress() const
   {
     return protect<ProgressSnapshot>([&]
     {
-      require(bool(_state), ErrorCode::InvalidState, "Acknowledged consumer is empty or closed");
-      _state->_connection->check_thread();
-      require(!_state->_needsSettle, ErrorCode::OutcomeUnknown, "Processing progress requires settlement");
+      require(bool(_state), ErrorCode::InvalidState, "Source is empty or closed");
+      _state->check();
+      require(!_state->_needsSettle, ErrorCode::OutcomeUnknown, "Source progress requires settlement");
       return value(_state->_progress.snapshot());
     });
   }
 
-  Result<ProgressReceipt> RecordedAcknowledgedConsumer::receipt(std::uint64_t sequence)
+  Result<ProgressInputState> RecordedSource::input_progress(std::size_t input) const
+  {
+    return protect<ProgressInputState>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Source is empty or closed");
+      _state->check();
+      require(!_state->_needsSettle, ErrorCode::OutcomeUnknown, "Source progress requires settlement");
+      return value(_state->_progress.input(input));
+    });
+  }
+
+  Result<ProgressReceipt> RecordedSource::receipt(std::size_t input, std::uint64_t sequence)
   {
     if (!_state)
     {
-      return Error{ErrorCode::InvalidState, "Acknowledged consumer is empty or closed", "recorded_queue"};
+      return Error{ErrorCode::InvalidState, "Source is empty or closed", "recorded_queue"};
     }
     return _state->run<ProgressReceipt>([&]
     {
-      const auto cut = sequence <= _state->_cursor.record_count() ? _state->_cursor : value(_state->_reader.capture());
-      require(sequence != 0 && sequence <= cut.record_count(), ErrorCode::NotFound, "Queue sequence is not accepted");
-      return _state->checked_receipt(sequence);
+      require(_state->_acknowledged && input < _state->_inputs.size(), ErrorCode::NotFound, "No Source receipt input");
+      auto& selected = _state->_inputs[input];
+      auto& reader = _state->_readers[selected._reader]._log;
+      if (sequence > value(reader.queue_sequence(selected._connection->_queue)))
+      {
+        (void)value(reader.capture());
+      }
+      require(sequence != 0 && sequence <= value(reader.queue_sequence(selected._connection->_queue)),
+              ErrorCode::NotFound, "Queue sequence is not accepted");
+      return _state->checked_receipt(input, sequence);
     });
+  }
+
+  // Private one-input fixtures use these facades over the same coordinator.
+  // They do not retain a second transport or old-format progress reader.
+  struct RecordedConsumer::State
+  {
+    RecordedSource _source;
+  };
+  RecordedConsumer::RecordedConsumer() noexcept = default;
+  RecordedConsumer::~RecordedConsumer() = default;
+  RecordedConsumer::RecordedConsumer(RecordedConsumer&&) noexcept = default;
+  RecordedConsumer& RecordedConsumer::operator=(RecordedConsumer&&) noexcept = default;
+  RecordedConsumer::RecordedConsumer(std::unique_ptr<State> state) noexcept : _state(std::move(state))
+  {
+  }
+  Result<RecordedConsumer> RecordedConsumer::open(const RecordedQueueOptions& options, RecordedQueueObserver* observer,
+                                                std::optional<TaskClaim> actor)
+  {
+    return protect<RecordedConsumer>([&]
+    {
+      require(!options._acknowledged, ErrorCode::UnsupportedPolicy, "Binding requires acknowledged reception");
+      auto state = std::make_unique<State>();
+      const auto& declared = selected_snapshot(options._catalog._sources, options._source);
+      state->_source = value(RecordedSource::open({{options}, declared._descriptor._selection.value_or(SelectionPolicy::Strict),
+                                                 progress_path(options)}, observer, nullptr, actor));
+      return RecordedConsumer(std::move(state));
+    });
+  }
+  Result<TaskClaim> RecordedConsumer::claim() const
+  {
+    return _state ? _state->_source.claim() : Result<TaskClaim>{Error{ErrorCode::InvalidState, "Consumer is empty", "recorded_queue"}};
+  }
+  Result<std::optional<MessageView>> RecordedConsumer::try_receive()
+  {
+    if (!_state)
+    {
+      return Error{ErrorCode::InvalidState, "Consumer is empty", "recorded_queue"};
+    }
+    auto result = _state->_source.try_receive();
+    if (const auto* error = std::get_if<Error>(&result))
+    {
+      return *error;
+    }
+    const auto& message = std::get<std::optional<RecordedReceive>>(result);
+    return message ? std::optional{std::get<MessageView>(*message)} : std::nullopt;
+  }
+
+  struct RecordedAcknowledgedConsumer::State
+  {
+    RecordedSource _source;
+  };
+  RecordedAcknowledgedConsumer::RecordedAcknowledgedConsumer() noexcept = default;
+  RecordedAcknowledgedConsumer::~RecordedAcknowledgedConsumer() = default;
+  RecordedAcknowledgedConsumer::RecordedAcknowledgedConsumer(RecordedAcknowledgedConsumer&&) noexcept = default;
+  RecordedAcknowledgedConsumer& RecordedAcknowledgedConsumer::operator=(RecordedAcknowledgedConsumer&&) noexcept = default;
+  RecordedAcknowledgedConsumer::RecordedAcknowledgedConsumer(std::unique_ptr<State> state) noexcept : _state(std::move(state))
+  {
+  }
+  Result<RecordedAcknowledgedConsumer> RecordedAcknowledgedConsumer::open(const RecordedQueueOptions& options,
+      RecordedQueueObserver* observer, ProgressObserver* progressObserver, std::optional<TaskClaim> actor)
+  {
+    return protect<RecordedAcknowledgedConsumer>([&]
+    {
+      require(options._acknowledged, ErrorCode::UnsupportedPolicy, "Binding has no acknowledged progress");
+      auto state = std::make_unique<State>();
+      const auto& declared = selected_snapshot(options._catalog._sources, options._source);
+      state->_source = value(RecordedSource::open({{options}, declared._descriptor._selection.value_or(SelectionPolicy::Strict),
+                                                 progress_path(options)}, observer, progressObserver, actor));
+      return RecordedAcknowledgedConsumer(std::move(state));
+    });
+  }
+  Result<TaskClaim> RecordedAcknowledgedConsumer::claim() const
+  {
+    return _state ? _state->_source.claim() : Result<TaskClaim>{Error{ErrorCode::InvalidState, "Consumer is empty", "recorded_queue"}};
+  }
+  Result<std::optional<Delivery>> RecordedAcknowledgedConsumer::try_receive(std::optional<UtcTimestamp> dequeuedAt)
+  {
+    if (!_state)
+    {
+      return Error{ErrorCode::InvalidState, "Consumer is empty", "recorded_queue"};
+    }
+    auto result = _state->_source.try_receive(dequeuedAt);
+    if (const auto* error = std::get_if<Error>(&result))
+    {
+      return *error;
+    }
+    const auto& delivery = std::get<std::optional<RecordedReceive>>(result);
+    return delivery ? std::optional{std::get<Delivery>(*delivery)} : std::nullopt;
+  }
+  OperationResult RecordedAcknowledgedConsumer::acknowledge(DeliveryToken token, std::optional<UtcTimestamp> acknowledgedAt)
+  {
+    return _state ? _state->_source.acknowledge(token, acknowledgedAt)
+                   : OperationResult{Error{ErrorCode::InvalidState, "Consumer is empty", "recorded_queue"}};
+  }
+  OperationResult RecordedAcknowledgedConsumer::release(DeliveryToken token)
+  {
+    return _state ? _state->_source.release(token)
+                   : OperationResult{Error{ErrorCode::InvalidState, "Consumer is empty", "recorded_queue"}};
+  }
+  OperationResult RecordedAcknowledgedConsumer::close()
+  {
+    return _state ? _state->_source.close() : OperationResult{std::monostate{}};
+  }
+  Result<RecordedConsumerProgress> RecordedAcknowledgedConsumer::progress() const
+  {
+    return protect<RecordedConsumerProgress>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Consumer is empty");
+      const auto snapshot = value(_state->_source.progress());
+      return RecordedConsumerProgress{snapshot._generation, snapshot._source, value(_state->_source.input_progress(0))};
+    });
+  }
+  Result<ProgressReceipt> RecordedAcknowledgedConsumer::receipt(std::uint64_t sequence)
+  {
+    return _state ? _state->_source.receipt(0, sequence)
+                   : Result<ProgressReceipt>{Error{ErrorCode::InvalidState, "Consumer is empty", "recorded_queue"}};
   }
 } // namespace angaria::detail::recorded

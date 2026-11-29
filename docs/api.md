@@ -2,7 +2,7 @@
 
 Framework **0.4.39**, milestone step **4.37**, admits producer-owned recorded messaging through the public API. The current native format is **3.0**, synchronization revision **2**. Require a fresh development Session for this breaking pre-1.0 change; old formats are rejected rather than migrated or interpreted by another engine.
 
-The [programmer primer](primer.md) contains eighteen runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only; a matching declaration does not imply a runtime implementation. The earlier v0 API and Session-gated messaging engine are retired.
+The [programmer primer](primer.md) contains nineteen runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only; a matching declaration does not imply a runtime implementation. The earlier v0 API and Session-gated messaging engine are retired.
 
 ## Headers
 
@@ -88,7 +88,7 @@ Malformed or ambiguous selected definitions, invalid widths, mismatched values, 
 
 ## Canonical message records
 
-Step 3.4 implements `MessageHeader`, `MessageRecord`, `MessageRecordView`, and `MessageRecordCodec`. The header owns an exact schema, payload format/byte count, full producer `PublicationId`, initial publication UTC time, and user flags. Encoding version 1 uses an explicit 80-byte little-endian header followed immediately by the payload. This portable record has no native offsets or destination receipts and has an encoding version independent of native Session format 3.0.
+Step 3.4 implements `MessageHeader`, `MessageRecord`, `MessageRecordView`, and `MessageRecordCodec`. The header owns an exact schema, payload format/byte count, full producer `PublicationId`, initial publication UTC time, and user flags. Encoding version 1 uses an explicit 80-byte little-endian header followed immediately by the payload. This portable record has no native offsets or destination receipts and has an encoding version independent of native Session format 4.0.
 
 Every header/record encode or decode requires `maxRecordBytes`, including header and payload. `encode_header` and `decode_header` operate on exactly 80 header bytes and validate the announced total before payload allocation. `encode` returns owning record bytes; `decode_view` borrows only the input payload; `decode` owns an independent header/vector. Whole-record decoding requires exactly one complete record. `encode_into` accepts the exact output span and preserves it on errors, including overlapping payload/output spans.
 
@@ -116,7 +116,7 @@ Direct sending accepts MessageView with a registered exact Binary schema, payloa
 
 `ReceiveResult` has `Delivery`, `MessageView`, `DeliveryGap`, `ReceiveTimeout` and `Error` alternatives. Required acknowledgment, the default, returns Delivery and retains one pin until acknowledge/release/close. None returns MessageView without processing certification; its next receive attempt ends the preceding borrow. Neither returned credit nor acknowledgment erases accepted messages. A replacement unacknowledged consumer can replay them again. DeliveryGap remains vocabulary for future stale-data loss; `allow_loss` is currently UnsupportedPolicy.
 
-Zero-time receive makes one nonblocking attempt; positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A timeout means this call found no delivery before its deadline; a producer can accept a message afterward. Current Source receiving requires one Active input Queue. Publishing send/retry and multiple-input selection remain later work.
+Zero-time receive makes one nonblocking attempt; positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A timeout means this call found no delivery before its deadline; a producer can accept a message afterward. Current Source receiving supports bounded multiple Active inputs under Strict or RoundRobin, with one Source-wide acknowledged pin. A bounded shared-log scan can yield a nonblocking timeout before readiness is resolved. Publishing send/retry and Fair/WeightedRandom selection remain later work.
 
 ## Publication outcomes and output buffers
 

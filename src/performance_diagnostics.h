@@ -86,6 +86,12 @@ namespace angaria::detail::diagnostics
     NativeGateHoldNs,
     NativeGateBlockingAttempts,
     NativeGateNonblockingAttempts,
+    // Reader work counts identify actual acquisitions and record decodes;
+    // ordinary IPC builds compile their call sites out entirely.
+    ProducerTailAcquisitions,
+    ProducerRecordDecodes,
+    ProgressReceiptDecodes,
+    ProgressReceiptComparisons,
     Count
   };
 
@@ -105,7 +111,9 @@ namespace angaria::detail::diagnostics
       "native_read_bytes", "native_map_calls", "native_mapped_bytes", "native_unmap_calls",
       "file_stat_calls", "file_grow_calls", "gate_attempts", "gate_busy", "gate_acquisitions",
       "recovery_checks", "recovery_replays", "native_gate_holds", "native_gate_hold_ns",
-      "native_gate_blocking_attempts", "native_gate_nonblocking_attempts"};
+      "native_gate_blocking_attempts", "native_gate_nonblocking_attempts",
+      "producer_tail_acquisitions", "producer_record_decodes", "progress_receipt_decodes",
+      "progress_receipt_comparisons"};
 
 #if defined(ANGARIA_ENABLE_DIAGNOSTICS) && ANGARIA_ENABLE_DIAGNOSTICS
   inline constexpr bool instrumentation_enabled = true;

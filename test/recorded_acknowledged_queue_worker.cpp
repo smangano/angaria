@@ -51,6 +51,22 @@ namespace
     {
       return recorded::ProgressCheckpoint::ReceiptInstalled;
     }
+    if (name == "partial-input")
+    {
+      return recorded::ProgressCheckpoint::PartialInput;
+    }
+    if (name == "input")
+    {
+      return recorded::ProgressCheckpoint::InputInstalled;
+    }
+    if (name == "partial-group")
+    {
+      return recorded::ProgressCheckpoint::PartialGroup;
+    }
+    if (name == "group")
+    {
+      return recorded::ProgressCheckpoint::GroupInstalled;
+    }
     if (name == "partial-source")
     {
       return recorded::ProgressCheckpoint::PartialSource;

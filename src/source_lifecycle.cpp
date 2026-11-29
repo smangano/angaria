@@ -29,12 +29,9 @@ namespace angaria::detail
         {
           return std::monostate{};
         }
-        if (auto* consumer = std::get_if<recorded::RecordedAcknowledgedConsumer>(&state->_consumer))
-        {
-          // Failure keeps the live handle and reservation available for retry.
-          runtime_value(consumer->close());
-        }
-        state->_consumer = recorded::RecordedConsumer{};
+        // Failure keeps the live handle and reservation available for retry.
+        runtime_value(state->_consumer.close());
+        state->_consumer = recorded::RecordedSource{};
         {
           std::lock_guard endpointLock(task->_endpointMutex);
           const auto found = task->_openSources.find(state->_id);

@@ -137,6 +137,15 @@ if(ANGARIA_BUILD_IPC_COMPARISON)
     ANGARIA_NANOMSG_COMMIT="73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a"
     ANGARIA_NANOMSG_ARCHIVE_SHA256="acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f")
 
+  add_executable(angaria_source_selection_comparison benchmarks/source_selection_comparison.cpp)
+  target_include_directories(angaria_source_selection_comparison PRIVATE src
+    "${CMAKE_CURRENT_BINARY_DIR}/generated" "${CMAKE_CURRENT_BINARY_DIR}/comparison-include")
+  target_link_libraries(angaria_source_selection_comparison PRIVATE angaria nanomsg)
+  target_compile_definitions(angaria_source_selection_comparison PRIVATE
+    ANGARIA_NANOMSG_VERSION="1.3.0"
+    ANGARIA_NANOMSG_COMMIT="73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a"
+    ANGARIA_NANOMSG_ARCHIVE_SHA256="acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f")
+
 endif()
 
 add_executable(angaria_inspect tools/inspect.cpp)
@@ -153,7 +162,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -185,7 +194,9 @@ if(BUILD_TESTING)
   target_link_libraries(angaria_recorded_admission_tests PRIVATE angaria GTest::gtest_main)
   gtest_discover_tests(angaria_recorded_admission_tests NO_PRETTY_VALUES PROPERTIES TIMEOUT 20)
 
-  add_executable(angaria_public_runtime_tests test/test_public_runtime_admission.cpp)
+  add_executable(angaria_public_runtime_tests
+    test/test_public_runtime_admission.cpp
+    test/test_public_multi_source.cpp)
   add_executable(angaria_public_runtime_consumer_worker test/public_runtime_consumer_worker.cpp)
   target_link_libraries(angaria_public_runtime_consumer_worker PRIVATE angaria)
   target_include_directories(angaria_public_runtime_tests PRIVATE src)
@@ -212,6 +223,8 @@ if(BUILD_TESTING)
 
   # These evidence checks use only Python's standard library. Keep them in
   # ordinary CI even when the optional nanomsg comparison is not built.
+  add_test(NAME source_selection_evidence
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_source_selection_study.py")
   add_test(NAME end_to_end_validation
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_end_to_end_validation.py")
   add_test(NAME end_to_end_coordinator
@@ -425,6 +438,7 @@ if(BUILD_TESTING)
             "$<TARGET_FILE:angaria_primer_15_receive>"
             "$<TARGET_FILE:angaria_primer_16_unacknowledged>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/unacknowledged.toml"
+      $<TARGET_FILE:angaria_primer_19_source_selection>
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

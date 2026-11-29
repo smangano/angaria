@@ -1,0 +1,17 @@
+{
+  "base_commit": "251f21735edea5f4e23fd22b23d4e40f8d23e6b7",
+  "cohorts": [
+    {
+      "all_raw_sha256_verified": true,
+      "manifest_sha256": "ee8c3d4896101945a7f04d429b2601f632fd9a2fe8e6b863f6f9b154a664760f",
+      "path": "linux-x86_64/before"
+    },
+    {
+      "all_raw_sha256_verified": true,
+      "manifest_sha256": "97c9449d17dbf5c5026d2cfeeb00cde593c4a2fd69be773162462e173f19694e",
+      "path": "macos-m4/before"
+    }
+  ],
+  "renderer_sha256": "389ac189835cf050ffcb0b84027423991613fdf01dbe781b299c59b44489b74f",
+  "source_commit": "4a80d4f7f5915200c951ea2570fae0e5660cf77c"
+}

@@ -1,4 +1,4 @@
-// Public format-3 Session examples: start with creation below, then follow
+// Public format-4 Session examples: start with creation below, then follow
 // attachment, Registry inspection, and retained Task lifetimes. Private storage
 // helpers only prepare boundary/failure fixtures; normal applications use the
 // public API in angaria/runtime.h. See docs/api.md and docs/native-storage.md.
