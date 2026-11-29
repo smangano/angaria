@@ -1,0 +1,207 @@
+{
+  "archive_date": "2026-11-29",
+  "baseline_commit": "1126c47c6b4182c29691ab61b6f4916e37efe9e8",
+  "ci_proofs": [
+    {
+      "file": "checks/linux-ci-run.json",
+      "required_jobs": [
+        "build-and-test"
+      ],
+      "role": "linux-ci",
+      "run_id": 46283008863,
+      "source_commit": "52cdfec7ec1be36ac7066b16c164d19c354e61f1"
+    },
+    {
+      "file": "checks/native-ci-run.json",
+      "required_jobs": [
+        "Linux ARM64",
+        "macOS ARM64"
+      ],
+      "role": "native-ci",
+      "run_id": 46283008784,
+      "source_commit": "52cdfec7ec1be36ac7066b16c164d19c354e61f1"
+    },
+    {
+      "file": "checks/qualification-run.json",
+      "required_jobs": [
+        "Linux x86_64 receipt-cache qualification",
+        "Linux ARM64 multi-input IPC correctness",
+        "macOS ARM64 multi-input IPC correctness"
+      ],
+      "role": "qualification",
+      "run_id": 46283639457,
+      "source_commit": "52cdfec7ec1be36ac7066b16c164d19c354e61f1"
+    },
+    {
+      "file": "checks/probe-1-run.json",
+      "required_jobs": [
+        "Linux x86_64 focused before/after probe"
+      ],
+      "role": "probe",
+      "run_id": 46277865129,
+      "source_commit": "427deee994014854ad18dd2e7add283ebc3fcf16"
+    },
+    {
+      "file": "checks/probe-2-run.json",
+      "required_jobs": [
+        "Linux x86_64 focused before/after probe"
+      ],
+      "role": "probe",
+      "run_id": 46278717731,
+      "source_commit": "2138a94b0cd9b76aff7988d2761ed2c6167df77d"
+    },
+    {
+      "file": "checks/probe-3-run.json",
+      "required_jobs": [
+        "Linux x86_64 focused before/after probe"
+      ],
+      "role": "probe",
+      "run_id": 46283104845,
+      "source_commit": "52cdfec7ec1be36ac7066b16c164d19c354e61f1"
+    }
+  ],
+  "format": "angaria-receipt-cache-study-v1",
+  "historical_equivalences": [
+    {
+      "path": "checks/raw/verification-production-equivalence-fd5.json",
+      "qualification_source": "fd5fe420415b2b06706181fc618cf87834c5adb6",
+      "runtime_source": "2138a94b0cd9b76aff7988d2761ed2c6167df77d"
+    }
+  ],
+  "local_reconstruction": "checks/local-reconstruction.json",
+  "milestone4_commit": "9dd8aadf6100fe395fd13bcaaa34b0c50949e348",
+  "probes": [
+    {
+      "attempts": 36,
+      "declaration": "checks/probe-1-frozen-plan.json",
+      "path": "linux-probe-1/before",
+      "preset": "ownership",
+      "proof": "checks/probe-1-run.json",
+      "source_commit": "427deee994014854ad18dd2e7add283ebc3fcf16",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 36,
+      "declaration": "checks/probe-2-frozen-plan.json",
+      "path": "linux-probe-2/before",
+      "preset": "ownership",
+      "proof": "checks/probe-2-run.json",
+      "source_commit": "2138a94b0cd9b76aff7988d2761ed2c6167df77d",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 36,
+      "declaration": "checks/probe-3-frozen-plan.json",
+      "path": "linux-probe-3/before",
+      "preset": "ownership",
+      "proof": "checks/probe-3-run.json",
+      "source_commit": "52cdfec7ec1be36ac7066b16c164d19c354e61f1",
+      "version": "0.5.2"
+    }
+  ],
+  "repo_root": "/Users/smangano/Documents/ChatGPT/C++/angaria-protocol-design",
+  "retained_cohorts": [
+    {
+      "attempts": 108,
+      "baseline_commit": "1126c47c6b4182c29691ab61b6f4916e37efe9e8",
+      "path": "retained/macos-before-2138/before",
+      "preset": "closeout",
+      "proof": "checks/raw/retained-macos-2138-proof.json",
+      "reason": "Retained separately after a test-only strict-build fix; not final performance evidence",
+      "source_commit": "2138a94b0cd9b76aff7988d2761ed2c6167df77d",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 20,
+      "path": "retained/linux-arm64-2138/multi",
+      "preset": "smoke",
+      "proof": "checks/raw/failed-qualification-1/run.json",
+      "reason": "Retained separately after a test-only strict-build fix; not final performance evidence",
+      "required_jobs": [
+        "Linux ARM64 multi-input IPC correctness"
+      ],
+      "run_id": 46279136739,
+      "source_commit": "2138a94b0cd9b76aff7988d2761ed2c6167df77d",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 20,
+      "path": "retained/macos-arm64-2138/multi",
+      "preset": "smoke",
+      "proof": "checks/raw/failed-qualification-1/run.json",
+      "reason": "Retained separately after a test-only strict-build fix; not final performance evidence",
+      "required_jobs": [
+        "macOS ARM64 multi-input IPC correctness"
+      ],
+      "run_id": 46279136739,
+      "source_commit": "2138a94b0cd9b76aff7988d2761ed2c6167df77d",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 108,
+      "baseline_commit": "1126c47c6b4182c29691ab61b6f4916e37efe9e8",
+      "path": "retained/macos-before-7350/before",
+      "preset": "closeout",
+      "proof": "checks/raw/retained-macos-7350-proof.json",
+      "reason": "Retained separately after a second verification-only strict-build fix; not final performance evidence",
+      "source_commit": "7350e158dd42eac23fbbb5770d103a35cbee30bb",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 20,
+      "path": "retained/linux-arm64-7350/multi",
+      "preset": "smoke",
+      "proof": "checks/raw/failed-qualification-2/run.json",
+      "reason": "Retained separately after a second verification-only strict-build fix; not final performance evidence",
+      "required_jobs": [
+        "Linux ARM64 multi-input IPC correctness"
+      ],
+      "run_id": 46281070623,
+      "source_commit": "7350e158dd42eac23fbbb5770d103a35cbee30bb",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 20,
+      "path": "retained/macos-arm64-7350/multi",
+      "preset": "smoke",
+      "proof": "checks/raw/failed-qualification-2/run.json",
+      "reason": "Retained separately after a second verification-only strict-build fix; not final performance evidence",
+      "required_jobs": [
+        "macOS ARM64 multi-input IPC correctness"
+      ],
+      "run_id": 46281070623,
+      "source_commit": "7350e158dd42eac23fbbb5770d103a35cbee30bb",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 20,
+      "path": "retained/linux-arm64-fd5/multi",
+      "preset": "smoke",
+      "proof": "checks/raw/canceled-qualification-3/run.json",
+      "reason": "Retained after cancellation during an incomplete Linux comparison for a separate fixed-size-comparison experiment",
+      "required_jobs": [
+        "Linux ARM64 multi-input IPC correctness"
+      ],
+      "run_id": 46282063505,
+      "source_commit": "fd5fe420415b2b06706181fc618cf87834c5adb6",
+      "version": "0.5.2"
+    },
+    {
+      "attempts": 20,
+      "path": "retained/macos-arm64-fd5/multi",
+      "preset": "smoke",
+      "proof": "checks/raw/canceled-qualification-3/run.json",
+      "reason": "Retained after cancellation during an incomplete Linux comparison for a separate fixed-size-comparison experiment",
+      "required_jobs": [
+        "macOS ARM64 multi-input IPC correctness"
+      ],
+      "run_id": 46282063505,
+      "source_commit": "fd5fe420415b2b06706181fc618cf87834c5adb6",
+      "version": "0.5.2"
+    }
+  ],
+  "source_commit": "52cdfec7ec1be36ac7066b16c164d19c354e61f1",
+  "source_root": "/private/tmp/angaria-receipt-cache-candidate-2",
+  "study": "milestone-5-receipt-cache",
+  "version": "0.5.2"
+}

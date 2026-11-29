@@ -1,0 +1,36 @@
+{
+  "source_commit": "52cdfec7ec1be36ac7066b16c164d19c354e61f1",
+  "conclusion": "success",
+  "cohorts": [
+    {
+      "path": "macos-m4/before",
+      "attempts": 108,
+      "conclusion": "success",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "-B",
+        "benchmarks/ownership_performance.py",
+        "collect",
+        "--preset",
+        "closeout",
+        "--base-root",
+        "/private/tmp/angaria-receipt-cache-before",
+        "--base-executable",
+        "/private/tmp/angaria-receipt-cache-before/build/performance/angaria_ipc_comparison",
+        "--head-executable",
+        "build/performance/angaria_ipc_comparison",
+        "--base-commit",
+        "1126c47c6b4182c29691ab61b6f4916e37efe9e8",
+        "--head-commit",
+        "52cdfec7ec1be36ac7066b16c164d19c354e61f1",
+        "--output",
+        "/private/tmp/angaria-receipt-cache-stage/macos-m4/before",
+        "--host-label",
+        "Local native Mac ARM64; matched pre-cache runtime versus explicit64-byte receipt comparison"
+      ],
+      "log": "checks/macos-before-collect-and-render.log",
+      "sha256": "e59645c978a8cd9d76ac830511a120dff834a80d293cc0ef1f156af5fa74fb90"
+    }
+  ]
+}

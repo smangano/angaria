@@ -1,5 +1,7 @@
 # Reader-cut and operation-specific progress qualification
 
+Later evidence: the [receipt-cache study](../milestone-5-receipt-cache/REPORT.md) replaces normal receipt decoding with a full live-byte comparison against a private canonical encoding. This report remains the historical qualification of `7e3b8baf60dd`; its measured values and decode behavior are unchanged.
+
 Final qualification succeeded for **691/691 attempts**. Separate screening succeeded for **36/36 attempts**. The declared populations retain **727 original attempt archives**. The 40 short ARM smoke attempts provide correctness coverage only. Screening and final confirmation remain separate populations.
 
 Framework **0.5.2**; final measured candidate **`7e3b8baf60dd2520e19bdda3e039037cefde94c1`**. Every declared probe, including failed, unfavorable or superseded attempts, remains separately retained.
