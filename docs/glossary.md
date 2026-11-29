@@ -132,6 +132,7 @@ The [step-5.1 contract](source-selection-contract.md) defines these terms for la
 | --- | --- |
 | **Source coordinator** | One consumer owner/mutex, Source-wide acknowledged pin and scheduler, with independent per-input progress; it does not combine independently issuing consumer pins. |
 | **Readiness cut / unknown readiness** | Finite acquired tail per distinct producer used for one decision. A bounded scan that has not reached it is unknown, not proof that a Queue is empty. |
+| **Plain RoundRobin / last-selected member cursor** | Equal message turns across ready inputs in stable Queue-ID order, ignoring priority. One Source-wide cursor records the input actually issued; it advances only on fresh issuance. Planned for step 5.2. |
 | **Priority-group cursor** | Last selected member within one numeric priority level. Separate cursors preserve round-robin ties across higher-priority preemption. |
 | **Fair round / lazy budget epoch** | Per-input message allowance equals priority; higher eligible priorities run first. Source round and tagged input allowances permit replenishment without rewriting every input. |
 | **Protected pending head / resume anchor** | A previously issued or explicitly anchored immutable Queue message that loss may not skip, separate from the Source's one active processing pin. |

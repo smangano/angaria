@@ -1,8 +1,8 @@
 # Multi-input Source Queue Set contract
 
-Step **5.1**, framework **0.5.1**, defines the consumer-owned selection and progress protocol for milestone 5. This is a design review, not an enabled runtime. The implemented profile remains [one input, strict selection, recover-from-log and Spin waiting](public-runtime-admission.md#implemented-profile). Multi-input Strict starts in step 5.2, Fair in 5.4, WeightedRandom in 5.5 and AllowLoss in 5.6. Unsupported combinations continue to reject before mutation until their implementation is qualified.
+Step **5.1**, framework **0.5.1**, defines the consumer-owned selection and progress protocol for milestone 5. This is a design review, not an enabled runtime. The implemented profile remains [one input, strict selection, recover-from-log and Spin waiting](public-runtime-admission.md#implemented-profile). Multi-input Strict and plain RoundRobin start in step 5.2, Fair in 5.4, WeightedRandom in 5.5 and AllowLoss in 5.6. Unsupported combinations continue to reject before mutation until their implementation is qualified.
 
-The [Wiki](https://github.com/smangano/angaria/wiki/Angaria) defines strict priority with round-robin ties, fair selection that serves higher priorities until their budgets are spent, and random selection proportional to priority. The rules below make those policies precise. Fair is not cyclic weighted service across all priority levels.
+The [Wiki](https://github.com/smangano/angaria/wiki/Angaria) defines strict priority with round-robin ties, fair selection that serves higher priorities until their budgets are spent, and random selection proportional to priority. The rules below make those policies precise. Fair is not cyclic weighted service across all priority levels. The requested plain RoundRobin policy adds equal-turn selection across all inputs, independently of priority.
 
 ## Ownership, order and public results
 
@@ -26,19 +26,29 @@ Start a decision by acquiring one finite committed-tail boundary, or **cut**, pe
 
 Each probe examines at most **32 producer records in total across the Source**, plus O(N) fixed input/policy checks, where N is frozen input count. Share scan opportunities among unresolved inputs in canonical order rather than letting one unresolved input monopolize every probe. Retain cuts, per-input cursors and oldest unselected candidates across scan-budget yields and nonblocking timeouts. Otherwise a continuously growing unrelated stream could move the horizon forever. Do not use a full-prefix `capture()` on every selection, restart scans from record zero on every poll, or decode every application's payload merely to establish readiness.
 
-Strict may decide once the highest relevant priority group and its ties are resolved; unresolved lower groups cannot change that choice. Fair and WeightedRandom resolve the complete ready set before selecting. An unknown higher contender cannot be omitted to serve a lower Queue, nor may random weights be calculated from only easy-to-discover heads. A corrupt input returns the appropriate error; it is not silently removed from the ready set.
+RoundRobin may decide once cyclic contenders before the first ready input are known empty; an earlier unknown contender must be resolved before it can be bypassed. Inputs later in that search cannot change the choice. Strict may decide once the highest relevant priority group and its ties are resolved; unresolved lower groups cannot change that choice. Fair and WeightedRandom resolve the complete ready set before selecting. An unknown higher contender cannot be omitted to serve a lower Queue, nor may random weights be calculated from only easy-to-discover heads. A corrupt input returns the appropriate error; it is not silently removed from the ready set.
 
 A scan yield may return `ReceiveTimeout` for a zero-timeout call without issuing anything. A positive-timeout receive continues bounded probes until a result/error/deadline. Once the relevant set is genuinely empty, finish that decision and acquire fresh cuts on the next probe. Tentative cuts/candidates are derived local state, not processing commitments. Replacement can rebuild them from authoritative progress. A deadline is checked between bounded probes; Spin and operating-system scheduling provide no hard real-time bound.
 
 ## Selection policies
 
-Canonical membership order is ascending numeric `QueueId`. Larger numeric priority has higher rank. Strict accepts priorities 0–255; Fair and WeightedRandom accept 1–255. Defaults remain unchanged.
+Canonical membership order is ascending numeric `QueueId`. Larger numeric priority has higher rank for Strict/Fair and supplies weight for WeightedRandom. Plain RoundRobin ignores priority. RoundRobin and Strict accept stored priority values 0–255; Fair and WeightedRandom accept 1–255. Defaults remain Strict. Step 5.2 adds the distinct `SelectionPolicy::RoundRobin` name and `round_robin` TOML value with a new appended wire code; this design PR does not add the enum/parser value or alias it to Strict.
+
+### Plain RoundRobin
+
+Use one Source-wide **last-selected member cursor**, initially before the lowest Queue ID. Search cyclically immediately after that member, skip inputs proven empty at their cuts, and issue one message from the first ready input. Set the cursor to the input actually selected, not merely the next ordinal after its old value. If an earlier cyclic input remains Unknown, continue its bounded readiness work before bypassing it. An all-empty decision leaves the cursor unchanged.
+
+With always-ready A, B and C in Queue-ID order, service is `A, B, C, A, B, C` regardless of their priorities. If A was selected and B is empty, C can be next; the following search starts after C. An input that becomes ready again rejoins at its normal cyclic position, without accumulating missed turns. Queue priorities remain recorded metadata, with no effect on this policy. RoundRobin uses neither budgets nor random state; `random_seed` is invalid for it.
+
+Advance the cursor once per fresh committed acknowledged issuance, or completed local unacknowledged issuance, including reissue after release. Pinned repetition, acknowledgment, release, gaps, empty probes and precommit failures do not advance it. A postcommit uncertain return retains its committed advance. Required mode preserves the cursor through close/replacement; None resets it before the lowest member on reopen. Keep the specialized direct one-input path.
+
+With N fixed inputs, continuing receive progress and resolved readiness, a continuously ready input waits for at most N−1 other fresh message issuances between its turns. Equal turns concern messages, not bytes or processing time. This is not a wall-clock guarantee; an application can hold a pin, and scan yields/gap notifications are not message turns.
 
 ### Strict priority and ties
 
 Choose a ready input from the highest ready priority group. Within that group, search cyclically after its last selected member; initial search starts at its lowest Queue ID. Advance only that group's cursor when a fresh message issuance commits (or the unacknowledged local issuance completes). Empty members remain in the stable membership order; probing/skipping one does not itself move the cursor.
 
-Keep a separate cursor for every present priority group, at most `min(N, 256)` rows. A single global cursor is incorrect: with A(id 1, priority 7), H(id 2, priority 8) and B(id 3, priority 7), repeatedly ready H could reset a global cursor so B always wins over A. Separate cursors produce `A, H, B, H, A` when H alternates between empty and ready. Acknowledged close/replacement preserves these cursors; unacknowledged reopen follows the reset rule below.
+Keep a separate cursor for every present priority group, at most `min(N, 256)` rows. A single global cursor is incorrect for Strict: with A(id 1, priority 7), H(id 2, priority 8) and B(id 3, priority 7), repeatedly ready H could reset a global cursor so B always wins over A. Separate cursors produce `A, H, B, H, A` when H alternates between empty and ready. Acknowledged close/replacement preserves these cursors; unacknowledged reopen follows the reset rule below.
 
 Continuously ready higher priorities may starve lower ones. Strict promises no lower-priority service share or waiting bound.
 
@@ -77,17 +87,17 @@ WeightedRandom has no deterministic starvation bound. A seed reproduces choices 
 
 | Operation/result | Scheduler effect |
 | --- | --- |
-| Fresh acknowledged issuance, including reissue after release | Commit exactly one tie rotation, fair charge/possible replenishment or random after-state with the global pin and selected input/receipt. |
+| Fresh acknowledged issuance, including reissue after release | Commit exactly one RoundRobin cursor advance, strict tie rotation, fair charge/possible replenishment or random after-state with the global pin and selected input/receipt. |
 | Successful unacknowledged message return | Advance local scheduler once; do not introduce a durable image for every ordinary message. |
 | Repeated pinned receive | Return the existing delivery; no selection, draw, budget charge or new issuance. |
-| Acknowledge or release | Resolve that token; no extra scheduling charge. Released head remains eligible/protected; next receive selects normally among inputs. |
+| Acknowledge or release | Resolve that token; no extra scheduling charge or RoundRobin cursor advance. Released head remains eligible/protected; next receive selects normally among inputs. |
 | Empty probe, scan-budget yield, timeout, validation/preparation failure before commit | No scheduling mutation; safe derived scan work can be retained. |
 | Commit followed by interrupted installation/uncertain return | Retain the committed after-state. Settle that Source before another selection; never redraw or debit again for the committed issuance. |
-| Gap notification | No message quota, tie rotation or committed random draw. Its protected resume message spends those when issued. |
+| Gap notification | No message quota, RoundRobin/tie rotation or committed random draw. Its protected resume message spends those when issued. |
 
 Required acknowledgment persists scheduling with processing progress. Close/reopen or owner replacement preserves committed policy state while releasing an old active pin to protected Pending. This prevents a restart from repeatedly granting fresh fair budgets or draws.
 
-With acknowledgment `none`, scheduling is local and resets on reopen: initial group cursors, initial fair round/allowances and the recorded effective random seed. Default recover-from-log replay still starts from the beginning and may redeliver messages. The seed is reused, not regenerated. Do not add per-message persistence to this mode merely to preserve a consumer execution schedule that its contract does not promise.
+With acknowledgment `none`, scheduling is local and resets on reopen: initial RoundRobin/group cursors, initial fair round/allowances and the recorded effective random seed. Default recover-from-log replay still starts from the beginning and may redeliver messages. The seed is reused, not regenerated. Do not add per-message persistence to this mode merely to preserve a consumer execution schedule that its contract does not promise.
 
 ## Source storage and commit protocol
 
@@ -103,9 +113,9 @@ The planned bounded blocks are:
 | --- | --- |
 | Header/control area | First 4 KiB, including immutable Source geometry/context and separate cache-line control words for selected/applied generations. |
 | Membership table | 128 bytes per input; immutable bindings, capacity, priority/group, delivery mode and extent references. |
-| Source scalar state | 128 bytes: owner/issuance, one global pin, fair round/PRNG state where authoritative, and pending gap-notification identity. |
+| Source scalar state | 128 bytes: owner/issuance, one global pin, RoundRobin cursor, fair round/PRNG state where authoritative, and pending gap-notification identity. |
 | Input working rows | 128 bytes per input: resolution, certified prefix, credit where authoritative, protected head/reference, fair epoch/allowance, loss fence and gap ledger position. |
-| Priority-group rows | 16 bytes per present priority group, holding its last selected member; group membership is immutable. |
+| Priority-group rows | 16 bytes per present Strict/Fair priority group, holding its last selected member; group membership is immutable. RoundRobin and WeightedRandom need no group rows. |
 | Two operation images | 512 bytes each; absolute Source state, one input row, one group row, at most one receipt and one gap entry, plus bounded context/target tags. Unused targets/fields are canonical zero. |
 | Processing receipts | Required mode only: 64 bytes per possible Queue sequence, with total bound `64 * sum(P_i)`, where P_i is that input producer's publication-capacity reservation. |
 | Gap ledgers | AllowLoss inputs only, once admitted in 5.6: 64 bytes per possible gap, conservatively bounded by P_i entries. Records preserve inclusive range, observed accepted boundary, anchor and captured operation/time context. Recover-from-log inputs reserve no gap ledger. |
@@ -122,7 +132,7 @@ Under the Source mutex/actual owner claims:
 
 1. Settle any previously selected operation and repair required hints before making a fresh decision. Prepare and validate the return view/token and complete after-state in local preallocated storage. Check all counters, targets and terminal-resolution capacity before mutation.
 2. Write the inactive 512-byte absolute image. Publish its generation with the existing `AtomicWord::publish_control` ordering; **selector publication is the commit point**. Preserve its stronger reuse barrier, not merely release/acquire on image reuse.
-3. Install the selected input, optional receipt/gap/group and Source after-values. Publish applied generation. Finish installation before reusing either image slot for another operation.
+3. Install the selected input, optional receipt/gap/group and Source after-values. RoundRobin updates its cursor in Source scalar state and requires no additional group-row write. Publish applied generation. Finish installation before reusing either image slot for another operation.
 4. Reconcile the affected connection's monotonic hints and return. An applied generation certifies installation, not hint publication. An interrupted committed operation returns uncertainty and is settled from its selected image; an inactive complete-looking image is never promoted.
 
 Normal operations write only the selected input and at most one group/receipt/gap row, independent of N and retained ledger size. Lazy fair epochs keep reset inside this bound. Gap ranges do not rewrite every skipped receipt; their committed ledger entry and input resolution establish Lost state for that range. Individually issued/acknowledged receipts cannot be covered by such a range.
@@ -155,7 +165,7 @@ An issued acknowledged message remains protected across release, close and repla
 
 Store one Source-wide pending gap-notification reference. The owning handle marks a returned notification locally. Until a subsequent successful receive-result commitment consumes/replaces that marker, reopening repeats that gap before selecting again; timeout or unchanged error does not consume it. This is notification settlement, not processing acknowledgment, and adds no public token. In `none` mode, the next successful message result must commit any necessary marker/selected-anchor clearing in a rare loss-settlement image; clearing another input's notification changes Source scalar state only and leaves that input's anchor intact; ordinary message delivery still has no per-message image. A gap can repeat after interruption, so applications must treat its Queue/range identity idempotently. No exact execution trace is promised.
 
-Gap notification does not spend a message budget, advance a tie cursor or commit a random draw. Committing a gap discards tentative cursor, fair-round/budget and PRNG after-state. The next fresh selection reruns from committed scheduling state against its newly resolved ready set; the gap does not reserve that input's next turn. Its protected anchor ensures no repeated loss on that input before that message. Overflow or invalid committed data returns an error rather than an invented gap.
+Gap notification does not spend a message budget, advance a RoundRobin/tie cursor or commit a random draw. Committing a gap discards tentative RoundRobin/tie cursor, fair-round/budget and PRNG after-state. The next fresh selection reruns from committed scheduling state against its newly resolved ready set; the gap does not reserve that input's next turn. Its protected anchor ensures no repeated loss on that input before that message. Overflow or invalid committed data returns an error rather than an invented gap.
 
 ### Resolution is not certification
 
@@ -170,14 +180,14 @@ Receipt/gap state and terminal-resolution resources are preallocated, so acknowl
 | Step | Newly admissible behavior after qualification | Still rejected |
 | --- | --- | --- |
 | 5.1 | None; review only, current format 3.0. | Existing unsupported multi-input, fair/random and loss combinations. |
-| 5.2 | Format-4 Source owner, one or several Strict inputs; both acknowledgment modes; Spin, Binary and recover-from-log. | Fair, WeightedRandom, AllowLoss, other waits/storage/fan-out. |
+| 5.2 | Format-4 Source owner, one or several Strict or RoundRobin inputs; both acknowledgment modes; Spin, Binary and recover-from-log. | Fair, WeightedRandom, AllowLoss, other waits/storage/fan-out. |
 | 5.3 | Expanded interruption/replacement/independence evidence for that same profile. | Same policy boundaries. |
 | 5.4 | Ranked Fair message budgets under this contract. | WeightedRandom and AllowLoss. |
 | 5.5 | WeightedRandom with recorded effective seed and specified arithmetic. | AllowLoss. |
 | 5.6 | AllowLoss and mixed-input delivery policies, explicit gaps/anchors and honest processing watermarks. | Notification waits, reclamation and Publishing execution. |
 | 5.7 | Public multi-process lesson and full supported-profile qualification. | Features assigned to later milestones. |
 
-TOML keeps existing keys and ranges. File/programmatic validation must agree; invalid seeds, priorities, zero/excess membership, unsupported combinations and resource overflow reject before creating message resources, sealing an invalid plan or repairing incompatible bytes. Frozen catalog metadata can still describe future topology; it is not operational admission. Exact schema caching and public header/copy behavior remain part of every new path.
+TOML keeps existing keys. Step 5.2 extends the selection vocabulary with `round_robin` and the priority range noted above. File/programmatic validation must agree; invalid seeds, priorities, zero/excess membership, unsupported combinations and resource overflow reject before creating message resources, sealing an invalid plan or repairing incompatible bytes. Frozen catalog metadata can still describe future topology; it is not operational admission. Exact schema caching and public header/copy behavior remain part of every new path.
 
 ### TOML review fragments and errors
 
@@ -205,7 +215,7 @@ priority = 1
 
 With continuously ready inputs this requests `fast, fast, slow` each fair round. To review the later random policy, change selection to `weighted_random` and add `random_seed = 0` to the Source table; probabilities are then 2/3 and 1/3 under that readiness set. Do not add `random_seed` to the Fair fragment.
 
-Today, a complete plan requesting Fair/WeightedRandom still returns `UnsupportedPolicy`. On an admitted future implementation, priority zero for those policies or a seed on another policy returns `InvalidArgument` from programmatic registration; malformed file settings fail with `InvalidConfiguration`. An explicit TOML seed above `INT64_MAX` is not representable by the TOML integer type. File diagnostics retain the offending key/path; failure must not silently choose Strict, clamp a weight or generate a replacement seed.
+For the new policy, set `selection = "round_robin"` and omit `random_seed`; the fragment then requests `fast, slow, fast, slow` when both inputs stay ready, despite their unequal priorities. This new string is not recognized in 0.5.1 and currently returns `InvalidConfiguration`; step 5.2 adds its enum/parser/wire support together with the runtime. Today, a complete plan requesting the already recognized Fair/WeightedRandom still returns `UnsupportedPolicy`. On an admitted future implementation, priority zero for those policies or a seed on another policy returns `InvalidArgument` from programmatic registration; malformed file settings fail with `InvalidConfiguration`. An explicit TOML seed above `INT64_MAX` is not representable by the TOML integer type. File diagnostics retain the offending key/path; failure must not silently choose Strict, clamp a weight or generate a replacement seed.
 
 ## Required qualification
 
@@ -213,7 +223,7 @@ Design-only 5.1 claims no speedup and needs no new timed study. Its version/buil
 
 | Area | Required evidence |
 | --- | --- |
-| Selection | Explicit Strict priority/FIFO/tie examples, including A/H/B preemption; Fair ranked quotas, idle return/reset and lazy epochs; deterministic weighted intervals, seed vectors, rejected draws and singleton no-draw. State exact readiness for golden cases. |
+| Selection | Plain RoundRobin equal turns despite unequal priorities, all-empty polls, empty/rejoining members, actual selected cursor, earlier unknown contenders, pinned repetition, release/reissue, committed uncertainty, restart and singleton fast path; explicit Strict priority/FIFO/tie examples, including A/H/B preemption; Fair ranked quotas, idle return/reset and lazy epochs; deterministic weighted intervals, seed vectors, rejected draws and singleton no-draw. State exact readiness for golden cases. |
 | Shared streams | Interleaved records for different Queues on one producer, independent cursors, oldest-candidate retention, finite-cut continuation under a continuously growing stream, unknown versus empty and total 32-record probe bound. |
 | Processing | One Source-wide pin across all inputs; released protected heads on several inputs; exact stale/foreign tokens; no duplicate credit; separate per-input acknowledgments, owning copies and borrow invalidation. |
 | Interruption | Stop before/after image, selector, partial Source/input/group/receipt/gap installation, applied and every hint. Reuse alternating slots, recover repeatedly and repair all-input hints even when already applied. An uncertain committed issuance charges once; a committed ACK never becomes redelivery. |
@@ -226,6 +236,6 @@ The first multi-input implementation supplies basic mutation/crash checks; step 
 
 Freeze integrated milestone-4 `9dd8aadf6100fe395fd13bcaaa34b0c50949e348` / **0.4.43** as the same-host one-input regression baseline for upcoming implementation measurements. Existing [0.4.42 final results](../benchmarks/results/milestone-4-final-qualification/README.md) retain their original source/hosts and are not a substitute for matched controls on a new host.
 
-Measure 1/2/4/8 inputs, shared and distinct producer logs, all-ready/mostly-idle/skew/bursts, both acknowledgment modes, policy/weight combinations and delayed consumers. Lead with completed aggregate throughput and **per-input** latency/service share; aggregate rates can hide starvation. Keep delivery, consumer ACK-return, skipped ranges, scheduled lateness and cold recovery separate. Compare compatible one-input cases with pinned nanomsg and label multi-input/buffering/recording differences. Linux drives acceptance; retain Mac regression coverage and every unfavorable attempt. No hosted timing thresholds or new hard latency promise are introduced.
+Measure 1/2/4/8 inputs, shared and distinct producer logs, all-ready/mostly-idle/skew/bursts, both acknowledgment modes, plain RoundRobin/priority/weight combinations and delayed consumers. Lead with completed aggregate throughput and **per-input** latency/service share; aggregate rates can hide starvation. Keep delivery, consumer ACK-return, skipped ranges, scheduled lateness and cold recovery separate. Compare compatible one-input cases with pinned nanomsg and label multi-input/buffering/recording differences. Linux drives acceptance; retain Mac regression coverage and every unfavorable attempt. No hosted timing thresholds or new hard latency promise are introduced.
 
 Store future raw benchmark data on the NAS with hash-verified catalogs before publishing compact results, following the [archive policy](../benchmarks/results/README.md). The [milestone plan](milestones/milestone-5.md) owns the step sequence; the [primer](primer.md) adds runnable multi-input examples only when those APIs work.

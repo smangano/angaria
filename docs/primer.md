@@ -1095,7 +1095,7 @@ Framework **0.4.43** brings these eighteen lessons together as the milestone-4 i
 
 Step 5.1, framework **0.5.1**, reviews how one Source will choose among several producers. These are planned behaviors; the eighteen programs above still use the supported one-input runtime.
 
-Suppose Queue A has priority 2 and Queue B priority 1, and both always have messages. Strict selection keeps choosing A, so B can wait indefinitely. Fair selection gives A two messages and then B one before a new round: `A, A, B`. Weighted random gives A a 2/3 chance and B a 1/3 chance at each selection; it does not promise a particular short sequence.
+Suppose Queue A has priority 2 and Queue B priority 1, and both always have messages. Plain round robin ignores those priorities and alternates `A, B, A, B`. Strict selection keeps choosing A, so B can wait indefinitely. Fair selection gives A two messages and then B one before a new round: `A, A, B`. Weighted random gives A a 2/3 chance and B a 1/3 chance at each selection; it does not promise a particular short sequence.
 
 An acknowledged Source still has only one outstanding Delivery across all its inputs. Calling receive again repeats that Delivery until you acknowledge or release it. Releasing permits a fresh selection and does not promise that the same Queue wins next. An owning Message copy preserves its header and bytes independently of that choice.
 
