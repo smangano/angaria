@@ -271,7 +271,7 @@ namespace
 
   void check_multi_input_hot_work(bool reopen)
   {
-    for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin})
+    for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin, SelectionPolicy::Fair})
     {
       for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
       {
@@ -283,6 +283,8 @@ namespace
             configuration._selection = policy;
             configuration._acknowledgment = mode;
             configuration._sharedProducer = shared;
+            // Equal quotas make this workload order identical for all three
+            // policies. In Fair, each batch exhausts the round on every input.
             configuration._priorities.assign(count, 1);
             support::PublicMultiSourceFixture fixture(configuration);
             for (std::size_t input = 0; input < count; ++input)
@@ -403,7 +405,8 @@ namespace
               EXPECT_EQ(work._counters[static_cast<std::size_t>(counter)], 0u);
             }
             std::cout << "MULTI_SOURCE_PERFORMANCE {\"inputs\":" << count
-                      << ",\"policy\":\"" << (policy == SelectionPolicy::Strict ? "strict" : "round_robin")
+                      << ",\"policy\":\"" << (policy == SelectionPolicy::Strict ? "strict" :
+                          policy == SelectionPolicy::RoundRobin ? "round_robin" : "fair")
                       << "\",\"acknowledgment\":\"" << (mode == AcknowledgmentMode::Required ? "required" : "none")
                       << "\",\"shared_producer\":" << (shared ? "true" : "false")
                       << ",\"resumed_after_reopen\":" << (reopen ? "true" : "false")

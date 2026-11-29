@@ -2,6 +2,7 @@
 #include "public_runtime_storage.h"
 
 #include "registry_access.h"
+#include "source_selection_policy.h"
 #include "topology_policy.h"
 
 #include <algorithm>
@@ -198,6 +199,10 @@ namespace angaria::detail
           runtime_fail(ErrorCode::NotFound, "queue.source_set", "Source Queue Set is not registered");
         }
         source = &*found;
+        if (!valid_source_priority(*source->_definition._descriptor._selection, descriptor._priority))
+        {
+          runtime_fail(ErrorCode::InvalidArgument, "queue.priority", "Fair Source membership requires a positive priority");
+        }
         if (source->_definition._state == EntityState::Active && descriptor._producer == TaskId::Invalid)
         {
           runtime_fail(ErrorCode::InvalidState, "queue.producer", "An active Source requires fully owned member Queues");

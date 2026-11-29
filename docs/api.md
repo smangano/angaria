@@ -56,7 +56,7 @@ These defaults apply to new programmatic sessions. TOML capacity keys remain req
 
 ## Registration and activation
 
-Register the complete catalog of Tasks, Fields, exact message schemas, Queues and Queue Sets before starting messaging. Source and Publishing metadata may describe later roadmap topologies; current receiving selects one Active Queue, and Publishing delivery is unsupported. Activate complete connections in dependency order. Before messaging starts, supported Registry APIs can finish draft setup and edit permitted metadata.
+Register the complete catalog of Tasks, Fields, exact message schemas, Queues and Queue Sets before starting messaging. A Source can receive from several Active Queues. Publishing delivery is planned for milestone 6. Activate complete connections in dependency order. Before messaging starts, supported Registry APIs can finish draft setup and edit permitted metadata.
 
 The first successful endpoint opening or publication-ID issuance seals an authoritative, checked catalog. New registrations and topology edits then fail rather than changing established bindings or schema caches. Exact unchanged registration retries remain idempotent. All supported registered exact Binary schemas are cached; MessageHeader selects the required decoder. A Task's outgoing QueueWriter handles share one producer-log owner and issuance/recovery state.
 
@@ -116,7 +116,7 @@ Direct sending accepts MessageView with a registered exact Binary schema, payloa
 
 `ReceiveResult` has `Delivery`, `MessageView`, `DeliveryGap`, `ReceiveTimeout` and `Error` alternatives. Required acknowledgment, the default, returns Delivery and retains one pin until acknowledge/release/close. None returns MessageView without processing certification; its next receive attempt ends the preceding borrow. Neither returned credit nor acknowledgment erases accepted messages. A replacement unacknowledged consumer can replay them again. DeliveryGap remains vocabulary for future stale-data loss; `allow_loss` is currently UnsupportedPolicy.
 
-Zero-time receive makes one nonblocking attempt; positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A timeout means this call found no delivery before its deadline; a producer can accept a message afterward. Current Source receiving supports bounded multiple Active inputs under Strict or RoundRobin, with one Source-wide acknowledged pin. A bounded shared-log scan can yield a nonblocking timeout before readiness is resolved. Publishing send/retry and Fair/WeightedRandom selection remain later work.
+Zero-time receive makes one nonblocking attempt. Positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A bounded log scan can return a nonblocking timeout before readiness is resolved. A Source supports several Active inputs under Strict, Fair or RoundRobin, with one Source-wide acknowledged pin. Publishing send/retry and WeightedRandom selection remain later work.
 
 ## Publication outcomes and output buffers
 

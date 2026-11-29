@@ -3,8 +3,11 @@
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
+#include "angaria/detail/wire_codes.h"
+#include "fair_budget.h"
 #include "native_atomic.h"
 #include "performance_diagnostics.h"
+#include "source_selection_policy.h"
 
 #include <algorithm>
 #include <array>
@@ -89,9 +92,8 @@ namespace angaria::detail::recorded
 
     std::uint16_t selection_word(SelectionPolicy selection)
     {
-      require(selection == SelectionPolicy::Strict || selection == SelectionPolicy::RoundRobin,
-              ErrorCode::UnsupportedPolicy, "Source progress supports Strict and RoundRobin only");
-      return selection == SelectionPolicy::Strict ? 1 : 4;
+      require(supports_source_selection(selection), ErrorCode::UnsupportedPolicy, "Unsupported Source progress selection policy");
+      return *wire::encode(selection, wire::selection_policies);
     }
 
     ProgressLayout checked_layout(const ProgressOptions& options)
@@ -109,10 +111,12 @@ namespace angaria::detail::recorded
         require(binding._queue != QueueId::Invalid && binding._producer != TaskId::Invalid &&
                     binding._queue > previous && binding._connectionGeneration != 0 && binding._publicationCapacity != 0,
                 ErrorCode::InvalidArgument, "Source inputs must be ordered unique Queues with bounded reservations");
+        require(valid_source_priority(options._selection, binding._priority), ErrorCode::InvalidArgument,
+                "Source input priority is invalid for its selection policy");
         previous = binding._queue;
         priorities[binding._priority] = true;
       }
-      if (options._selection == SelectionPolicy::Strict)
+      if (uses_ranked_source_selection(options._selection))
       {
         for (std::size_t priority = priorities.size(); priority != 0; --priority)
         {
@@ -169,7 +173,7 @@ namespace angaria::detail::recorded
 
     std::uint64_t group_index(const ProgressOptions& options, const ProgressLayout& layout, std::size_t input)
     {
-      if (options._selection != SelectionPolicy::Strict)
+      if (!uses_ranked_source_selection(options._selection))
       {
         return progress_no_index;
       }
@@ -258,9 +262,12 @@ namespace angaria::detail::recorded
 
     void validate_source(const ProgressState& source, const ProgressOptions& options, ErrorCode code)
     {
-      require(source._fairRound == 0 && source._randomState == 0 && source._pendingGapInput == progress_no_index &&
+      require(source._randomState == 0 && source._pendingGapInput == progress_no_index &&
                   source._pendingGapEntry == 0 && source._reservedGenerations == 0,
               code, "Source progress contains unsupported future policy or gap state");
+      const bool fairAttached = options._acknowledged && options._selection == SelectionPolicy::Fair &&
+          source._actorIncarnation != 0;
+      require((source._fairRound != 0) == fairAttached, code, "Source round differs from its policy or attachment state");
       require(source._roundRobinCursor == progress_no_index ||
                   (options._acknowledged && options._selection == SelectionPolicy::RoundRobin &&
                    source._roundRobinCursor < options._bindings.size()),
@@ -322,11 +329,15 @@ namespace angaria::detail::recorded
       return source;
     }
 
-    void validate_input(const ProgressInputState& input, const ProgressBinding& binding, bool acknowledged, ErrorCode code)
+    void validate_input(const ProgressInputState& input, const ProgressBinding& binding, bool acknowledged,
+                        std::uint64_t fairRound, ErrorCode code)
     {
-      require(input._budgetRound == 0 && input._remainingBudget == 0 && input._firstLoss == 0 &&
-                  input._restartFloor == 0 && input._gapCount == 0,
-              code, "Input progress contains unsupported budget or loss state");
+      require(input._firstLoss == 0 && input._restartFloor == 0 && input._gapCount == 0,
+              code, "Input progress contains unsupported loss state");
+      require(input._budgetRound <= fairRound &&
+                  (input._budgetRound == 0 ? input._remainingBudget == 0 : input._remainingBudget < binding._priority) &&
+                  (fairRound == 0 || (input._budgetRound != 0) == (input._credit != 0)),
+              code, "Input budget has an invalid round or remaining allowance");
       require(input._acknowledged <= binding._publicationCapacity && input._resolved == input._acknowledged &&
                   input._credit >= input._acknowledged && input._credit <= binding._publicationCapacity &&
                   input._credit - input._acknowledged <= 1 &&
@@ -361,7 +372,8 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 88, input._gapCount);
     }
 
-    ProgressInputState decode_input(std::span<const std::byte> bytes, const ProgressBinding& binding, bool acknowledged)
+    ProgressInputState decode_input(std::span<const std::byte> bytes, const ProgressBinding& binding, bool acknowledged,
+                                    std::uint64_t fairRound)
     {
       const auto flags = read_unsigned_le<std::uint64_t>(bytes, 56);
       require(flags <= 1 && all_zero(bytes.subspan(96)), ErrorCode::IoError, "Invalid input working-state encoding");
@@ -377,7 +389,7 @@ namespace angaria::detail::recorded
       input._firstLoss = read_unsigned_le<std::uint64_t>(bytes, 72);
       input._restartFloor = read_unsigned_le<std::uint64_t>(bytes, 80);
       input._gapCount = read_unsigned_le<std::uint64_t>(bytes, 88);
-      validate_input(input, binding, acknowledged, ErrorCode::IoError);
+      validate_input(input, binding, acknowledged, fairRound, ErrorCode::IoError);
       return input;
     }
 
@@ -453,6 +465,22 @@ namespace angaria::detail::recorded
               code, "Global Source pin differs from its selected input head");
     }
 
+    void debit_fair_budget(ProgressState& source, ProgressInputState& input, std::uint8_t priority, bool replenish)
+    {
+      auto allowance = fair_allowance(source._fairRound, input._budgetRound, input._remainingBudget, priority);
+      require(replenish == (allowance == 0), ErrorCode::InvalidArgument,
+              "Fair issuance must replenish precisely when its chosen input has no allowance");
+      if (replenish)
+      {
+        require(source._fairRound != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
+                "Fair Source round is exhausted");
+        ++source._fairRound;
+        allowance = priority;
+      }
+      input._budgetRound = source._fairRound;
+      input._remainingBudget = allowance - 1;
+    }
+
     void validate_image(const ProgressImage& image, const ProgressOptions& options, const ProgressLayout& layout, ErrorCode code)
     {
       require(image._generation != 0, code, "Progress operation generation is zero");
@@ -470,7 +498,8 @@ namespace angaria::detail::recorded
       else
       {
         require(options._acknowledged, code, "Acknowledgment-free operation changes an input row");
-        validate_input(image._input, options._bindings[image._inputIndex], options._acknowledged, code);
+        validate_input(image._input, options._bindings[image._inputIndex], options._acknowledged,
+                       image._source._fairRound, code);
       }
       if (image._groupIndex == progress_no_index)
       {
@@ -486,6 +515,20 @@ namespace angaria::detail::recorded
                 "Selected pin leaves no terminal resolution generation");
         require(image._source._pinInput == image._inputIndex, code, "Pinned image omits its selected input");
         validate_pin(image._source, image._input, code);
+      }
+      if (options._selection == SelectionPolicy::Fair)
+      {
+        require(image._source._actorIncarnation != 0, code, "Selected Fair image has no attached owner");
+        if (image._source._pinSequence != 0)
+        {
+          require(image._input._budgetRound == image._source._fairRound && image._groupIndex != progress_no_index &&
+                      image._group._lastSelectedInput == image._inputIndex,
+                  code, "Fair issuance lacks its selected round debit or group cursor");
+        }
+        else
+        {
+          require(image._groupIndex == progress_no_index, code, "Fair operation rotated a priority group without issuing");
+        }
       }
       if (image._receiptSequence == 0)
       {
@@ -574,7 +617,8 @@ namespace angaria::detail::recorded
       image._receiptSequence = read_unsigned_le<std::uint64_t>(bytes, 48);
       if (image._inputIndex != progress_no_index)
       {
-        image._input = decode_input(bytes.subspan(192, progress_input_bytes), options._bindings[image._inputIndex], options._acknowledged);
+        image._input = decode_input(bytes.subspan(192, progress_input_bytes), options._bindings[image._inputIndex],
+                                    options._acknowledged, image._source._fairRound);
       }
       else
       {
@@ -773,8 +817,11 @@ namespace angaria::detail::recorded
       require(replacement || issue || resolve, ErrorCode::InvalidArgument, "Source operation does not attach, issue or resolve");
       if (replacement)
       {
+        const auto expectedRound = _options._acknowledged && _options._selection == SelectionPolicy::Fair &&
+            old._actorIncarnation == 0 ? fair_initial_round : old._fairRound;
         require(after._issuance == 0 && after._pinSequence == 0 &&
-                    after._roundRobinCursor == old._roundRobinCursor && image._groupIndex == progress_no_index &&
+                    after._roundRobinCursor == old._roundRobinCursor && after._fairRound == expectedRound &&
+                    image._groupIndex == progress_no_index &&
                     image._receiptSequence == old._pinSequence &&
                     image._inputIndex == (old._pinSequence == 0 ? progress_no_index : old._pinInput),
                 ErrorCode::InvalidArgument, "Source replacement changes scheduling or omits predecessor release");
@@ -802,6 +849,14 @@ namespace angaria::detail::recorded
         expected._credit = after._pinSequence;
         expected._protectedSequence = after._pinSequence;
         expected._protectedReference = image._input._protectedReference;
+        if (_options._selection == SelectionPolicy::Fair)
+        {
+          auto expectedSource = old;
+          debit_fair_budget(expectedSource, expected, _options._bindings[image._inputIndex]._priority,
+                           after._fairRound != old._fairRound);
+          require(after._fairRound == expectedSource._fairRound, ErrorCode::InvalidArgument,
+                  "Fair issuance did not preserve or advance its round by one");
+        }
         require(image._input == expected && (beforeInput._protectedSequence == 0 ||
                     beforeInput._protectedReference == image._input._protectedReference),
                 ErrorCode::InvalidArgument, "Issuance changed unrelated input state or the protected reference");
@@ -814,13 +869,14 @@ namespace angaria::detail::recorded
         {
           require(after._roundRobinCursor == old._roundRobinCursor && image._groupIndex == _inputGroups[image._inputIndex] &&
                       image._group._lastSelectedInput == image._inputIndex,
-                  ErrorCode::InvalidArgument, "Strict issuance did not advance exactly its priority-group cursor");
+                  ErrorCode::InvalidArgument, "Ranked issuance did not advance exactly its priority-group cursor");
         }
       }
       else
       {
         require(image._inputIndex == old._pinInput && after._issuance == old._issuance &&
-                    after._roundRobinCursor == old._roundRobinCursor && image._groupIndex == progress_no_index &&
+                    after._roundRobinCursor == old._roundRobinCursor && after._fairRound == old._fairRound &&
+                    image._groupIndex == progress_no_index &&
                     image._receiptSequence == old._pinSequence &&
                     image._receipt._consumerIncarnation == old._actorIncarnation &&
                     image._receipt._issuance == old._pinIssuance && image._receipt._dequeuedAt == old._dequeuedAt,
@@ -984,10 +1040,11 @@ namespace angaria::detail::recorded
                 ErrorCode::WrongOwner, "Source progress belongs to a newer consumer incarnation");
       }
       const bool interrupted = applied != selected;
+      const auto fairRound = image ? image->_source._fairRound : 0;
       for (std::size_t index = 0; index != _inputs.size(); ++index)
       {
         _inputs[index] = interrupted && image->_inputIndex == index ? image->_input :
-            decode_input(input_bytes(index), _options._bindings[index], _options._acknowledged);
+            decode_input(input_bytes(index), _options._bindings[index], _options._acknowledged, fairRound);
       }
       for (std::size_t index = 0; index != _groups.size(); ++index)
       {
@@ -1205,7 +1262,7 @@ namespace angaria::detail::recorded
   }
 
   ProgressUpdate ProgressStore::issue(TaskClaim actor, std::size_t input, std::uint64_t sequence,
-                                     std::uint64_t protectedReference, UtcTimestamp dequeuedAt)
+                                     std::uint64_t protectedReference, UtcTimestamp dequeuedAt, bool replenishFair)
   {
     if (!_state)
     {
@@ -1220,6 +1277,8 @@ namespace angaria::detail::recorded
               ErrorCode::WrongOwner, "Issuing actor differs from the attached Source consumer");
       require(source._pinSequence == 0, ErrorCode::InvalidState, "Source already has a processing pin");
       require(input < _state->_inputs.size(), ErrorCode::InvalidArgument, "Input index exceeds Source membership");
+      require(!replenishFair || _state->_options._selection == SelectionPolicy::Fair, ErrorCode::InvalidArgument,
+              "Only a Fair issuance can replenish a round");
       require(_state->_current._generation < std::numeric_limits<std::uint64_t>::max() - 1 &&
                   source._issuance != std::numeric_limits<std::uint64_t>::max(),
               ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal progress generation");
@@ -1244,6 +1303,10 @@ namespace angaria::detail::recorded
       image._input._credit = sequence;
       image._input._protectedSequence = sequence;
       image._input._protectedReference = protectedReference;
+      if (_state->_options._selection == SelectionPolicy::Fair)
+      {
+        debit_fair_budget(image._source, image._input, _state->_options._bindings[input]._priority, replenishFair);
+      }
       if (_state->_options._selection == SelectionPolicy::RoundRobin)
       {
         image._source._roundRobinCursor = input;

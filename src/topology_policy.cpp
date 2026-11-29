@@ -1,6 +1,7 @@
 #include "topology_policy.h"
 
 #include "runtime_state.h"
+#include "source_selection_policy.h"
 
 namespace angaria::detail
 {
@@ -34,7 +35,7 @@ namespace angaria::detail
     {
       runtime_fail(ErrorCode::InvalidArgument, "source_set.random_seed", "A random seed requires weighted-random selection");
     }
-    if ((selection != SelectionPolicy::Strict && selection != SelectionPolicy::RoundRobin) || wait != WaitPolicy::Spin)
+    if (!supports_source_selection(selection) || wait != WaitPolicy::Spin)
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Source policy is not implemented by this native profile");
     }

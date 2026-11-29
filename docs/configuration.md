@@ -4,7 +4,7 @@ This document defines the current configuration and lifecycle contract for frame
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
-The current native profile supports two-plane storage, scalar/basic logical Binary Fields, strict single-input Sources, spin waiting and recorded delivery with required or no processing acknowledgments. Acknowledgment remains required by default. Several outgoing Queues of one Task share its producer log, and exact schemas are selected by MessageHeader. Multiple-input selection, Publishing delivery, stale-data loss, segmented storage and other recognized future choices return `UnsupportedPolicy` when requested as runtime behavior. YAML/JSON/XML converters remain milestone 10 and will produce TOML for this same cpptoml loader.
+The current native profile supports two-plane storage, scalar/basic logical Binary Fields, multi-input Sources with Strict, Fair or RoundRobin selection, Spin waiting and recorded delivery with required or no processing acknowledgments. Acknowledgment remains required by default. Several outgoing Queues of one Task share its producer log, and exact schemas are selected by MessageHeader. Publishing delivery, stale-data loss, segmented storage and other recognized future choices return `UnsupportedPolicy`. YAML/JSON/XML converters remain milestone 10 and will produce TOML for this same cpptoml loader.
 
 The example registers three process Tasks, MarketData, StrategyHost, and Risk, plus the Strategy thread Task hosted by StrategyHost. Strategy owns StrategyInputs and produces StrategyToRisk. MarketDataUpdates names the Strategy and Risk destination queues. Its capacity values illustrate a bounded configuration. The [primer's TOML lesson](primer.md#7-move-setup-into-a-toml-file) provides a smaller runnable starting point.
 
@@ -67,12 +67,12 @@ Per-entity settings override their corresponding configuration defaults.
 | --- | --- | --- |
 | `defaults.queue.ring_capacity` | `1024` | Positive integer for `two_plane` storage. |
 | `defaults.queue.delivery` | `recover_from_log` | `recover_from_log`, `allow_loss`. |
-| `defaults.source_set.selection` | `strict` | `strict`, `fair`, `weighted_random`. |
+| `defaults.source_set.selection` | `strict` | `strict`, `round_robin`, `fair`. `weighted_random` is reserved for a later step. |
 | `defaults.source_set.acknowledgment` | `required` | `required`, `none`. Both retain message recording/replay. |
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-These are the agreed defaults. The current implementation executes `two_plane`, `recover_from_log`, `strict`, `spin` and either acknowledgment mode. `allow_loss`, alternative selection/waits, segmented storage and Publishing acceptance/retry remain unsupported runtime behavior. Publishing topology may still be declared and inspected; that does not implement publishing delivery. Unsupported choices produce explicit errors rather than selecting a legacy engine. The planned eventfd wait is Linux-specific.
+The runtime executes `two_plane`, `recover_from_log`, `strict`/`fair`/`round_robin`, `spin` and either acknowledgment mode. Publishing topology may still be declared and inspected. WeightedRandom, allowed loss, segmented storage, Publishing execution and additional waits remain planned. The planned eventfd wait is Linux-specific.
 
 ## Tasks
 
@@ -95,9 +95,9 @@ Each `[[source_sets]]` entry contains the following keys.
 | `selection` | Optional override of the source selection default. |
 | `wait` | Optional override of the wait default. |
 | `acknowledgment` | Optional `required` or `none`, overriding `defaults.source_set.acknowledgment`. |
-| `random_seed` | Optional nonnegative integer for `weighted_random`. Omission generates an effective seed when the set is created and records it with policy settings. Reattachment reads the recorded seed. This key is an error for other selection policies. |
+| `random_seed` | Reserved for `weighted_random` in step 5.5. This key is an error for the three implemented policies. |
 
-Queue declarations provide membership and priority. The loader checks those relationships together. With `required`, a set owns at most one in-flight Delivery. Its owner acknowledges, releases or closes that pin before proceeding; repeated receive keeps the same token. With `none`, receive returns MessageView and no token obligation, and the next receive attempt ends the previous borrow. Both modes can copy a valid view to an owning Message with its complete observed header. Separate Sources have independent progress. Current public receiving supports one or several Active input Queues under `strict` or `round_robin`, with one Source-wide processing pin.
+Queue declarations provide membership and priority. The loader checks those relationships together. With `required`, a set owns at most one in-flight Delivery. Its owner acknowledges, releases or closes that pin before proceeding. Repeated receive keeps the same token. With `none`, receive returns MessageView without a token, and the next receive attempt ends the previous borrow. Both modes can copy a valid view to an owning Message with its complete observed header. Separate Sources have independent progress. A Source can receive from one or several Active input Queues under `strict`, `fair` or `round_robin`.
 
 Steps 2.8–2.9 implement programmatic Queue/Queue Set registration, effective policy inspection, membership discovery, draft adoption/assignment, and activation. Source and Publishing names/IDs share one namespace. Creating or moving a Queue commits its definition and inverse Source memberships together. Exact retries compare resolved values, and a Source registration retry remains idempotent after Queues join it. Drafts may be incomplete for later programmatic setup; TOML declarations require the complete references shown here. The step 2.10 loader resolves and validates them before application.
 
@@ -160,7 +160,7 @@ Session storage, entity capacities, producer-log bounds and policy defaults bind
 
 Established ID issuance, send/status, receive, acknowledge/release/close and committed-acknowledgment watermark reads operate on producer/connection resources without the Session administrative gate. Cold setup, Task claims, catalog operations and admission still use administrative coordination. A full or paused independent connection must not become a global Session messaging gate.
 
-Strict and plain round-robin selection are implemented for bounded multi-input Sources. Fair and weighted-random selection remain planned for later milestone-5 steps; defining them in a header or TOML vocabulary does not enable those runtimes. Publishing all/partial acceptance and retry follow milestone 6. Their metadata can be registered during unsealed setup, while public publishing messaging remains unsupported.
+Strict, Fair and plain round-robin selection are implemented for bounded multi-input Sources. Weighted-random selection remains planned. Publishing all/partial acceptance and retry follow milestone 6. Their metadata can be registered during unsealed setup, while public publishing messaging remains unsupported.
 
 ## Acknowledgment, credit and replay
 
@@ -182,6 +182,6 @@ The [loader tests](../test/test_file_configuration.cpp) exercise public file fac
 
 ## Planned multi-input policy semantics
 
-Step **5.1** defines the [Source selection contract](source-selection-contract.md) without enabling new settings. Higher numeric priority wins under Strict; `round_robin` ignores stored priorities and gives ready inputs equal message turns. Fair uses priority as both rank and per-round message quota; WeightedRandom uses it as weight. Existing ranges remain 0–255 for Strict and 1–255 for Fair/random. Programmatic random seeds cover `uint64_t`; TOML seeds cover 0 through `INT64_MAX`, including zero. The contract includes planned TOML fragments and error examples, and distinguishes recorded effective seeds from consumer scheduler state. Fair/random and loss admission remain unsupported until their respective steps.
+Higher numeric priority wins under Strict. `round_robin` ignores stored priorities and gives ready inputs equal message turns. `fair` uses priority as both rank and per-round message quota. The [Source selection contract](source-selection-contract.md) gives a Fair TOML fragment and describes the future WeightedRandom seed vocabulary.
 
-Framework **0.5.2** implements `selection = "round_robin"` / `SelectionPolicy::RoundRobin` with priorities 0–255 stored but ignored. It uses no budget or seed; `random_seed` is invalid. Strict remains the default and uses priorities 0–255; Fair/random require 1–255 when eventually admitted. See the [RoundRobin contract](source-selection-contract.md#plain-roundrobin) for empty-input, cursor, pin and restart behavior. Both current policies support `required` and `none` acknowledgment, `recover_from_log` and Spin waiting.
+Strict remains the default. Strict and RoundRobin accept priorities 0–255. Fair became available in **0.5.4** and requires priorities 1–255. Specify `selection = "fair"` on a Source or in `[defaults.source_set]`. All three policies reject `random_seed` and support `required` and `none` acknowledgment, `recover_from_log` and Spin waiting.

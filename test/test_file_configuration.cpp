@@ -365,6 +365,54 @@ priority = 255
                             ErrorCode::UnsupportedPolicy, "wait");
   }
 
+  TEST_F(FileConfigurationTest, FairDefaultsAndOverridesAdmitPositivePriorityMembership)
+  {
+    for (const bool inherited : {false, true})
+    {
+      auto text = complete_configuration();
+      const std::string suffix = inherited ? "fair-default" : "fair-override";
+      text = replace_once(text, "directory = \"session\"", "directory = \"" + suffix + "\"");
+      text = inherited ? replace_once(text, "selection = \"strict\"", "selection = \"fair\"") :
+          replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nselection = \"fair\"");
+      text = replace_once(text, "priority = 7", "priority = 255");
+      text += R"toml(
+[[queues]]
+name = "Other"
+producer = "Feed"
+source_set = "Inputs"
+)toml";
+      const auto file = write_configuration(text, suffix + ".toml");
+      auto created = require_value(Session::create_from_file(file, "Setup"));
+      auto attached = require_value(Session::attach_from_file(file));
+      auto registry = attached.registry();
+      const auto source = require_value(registry.find_source_set("Inputs"));
+      const auto quotes = require_value(registry.find_queue("Quotes"));
+      const auto other = require_value(registry.find_queue("Other"));
+      EXPECT_EQ(require_value(attached.options())._defaults._selection,
+                inherited ? SelectionPolicy::Fair : SelectionPolicy::Strict);
+      EXPECT_EQ(require_value(created._session.registry().describe_source_set(source))._selection, SelectionPolicy::Fair);
+      const auto descriptor = require_value(registry.describe_source_set(source));
+      EXPECT_EQ(descriptor._selection, SelectionPolicy::Fair);
+      EXPECT_FALSE(descriptor._randomSeed);
+      EXPECT_EQ(require_value(registry.source_members(source)), (std::vector<QueueId>{quotes, other}));
+      EXPECT_EQ(require_value(registry.describe_queue(quotes))._priority, 255u);
+      EXPECT_EQ(require_value(registry.describe_queue(other))._priority, 1u);
+
+      // Exercise operational admission after reading the persisted TOML plan.
+      auto receiver = require_value(attached.attach_task("Consumer"));
+      EXPECT_EQ(require_value(receiver.open_source_set(source)).id(), source);
+    }
+  }
+
+  TEST_F(FileConfigurationTest, FairRejectsZeroPriorityAndSeedBeforePublishingSession)
+  {
+    const auto text = replace_once(complete_configuration(), "selection = \"strict\"", "selection = \"fair\"");
+    expect_creation_failure(replace_once(text, "priority = 7", "priority = 0"),
+                            ErrorCode::InvalidConfiguration, "priority");
+    expect_creation_failure(replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nrandom_seed = 0"),
+                            ErrorCode::InvalidConfiguration, "random_seed");
+  }
+
   // Registration and activation are separate operations in the programmatic
   // API. A complete initial file performs both before publishing the Session.
   TEST_F(FileConfigurationTest, RecordingReservationsAndAcknowledgmentModesAreExplicitAndPersistent)
@@ -1048,7 +1096,6 @@ fields = ["Price"]
     const auto valid = complete_configuration();
     const std::array policies{
         Policy{"storage = \"two_plane\"", "storage = \"segmented\"", "storage", ErrorCode::UnsupportedPolicy},
-        Policy{"selection = \"strict\"", "selection = \"fair\"", "selection", ErrorCode::UnsupportedPolicy},
         Policy{"selection = \"strict\"", "selection = \"weighted_random\"", "selection", ErrorCode::UnsupportedPolicy},
         Policy{"wait = \"spin\"", "wait = \"eventfd\"", "wait", ErrorCode::UnsupportedPolicy},
         Policy{"delivery = \"recover_from_log\"", "delivery = \"allow_los\"", "delivery", ErrorCode::InvalidConfiguration},

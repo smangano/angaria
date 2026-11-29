@@ -75,7 +75,9 @@ int main(int argc, char** argv)
       throw std::runtime_error("usage: multi_source_worker directory selection layout operation checkpoint [sessionHigh sessionLow]");
     }
     ::alarm(20);
-    const auto selection = std::string{argv[2]} == "strict" ? SelectionPolicy::Strict : SelectionPolicy::RoundRobin;
+    const std::string policy{argv[2]};
+    const auto selection = policy == "strict" ? SelectionPolicy::Strict :
+        policy == "fair" ? SelectionPolicy::Fair : SelectionPolicy::RoundRobin;
     const bool shared = std::string{argv[3]} == "shared";
     const std::string operation{argv[4]};
     const bool none = operation == "none-before-credit" || operation == "none-after-credit";
@@ -120,13 +122,19 @@ int main(int argc, char** argv)
       existing = support::recovery_delivery(source);
       support::report('D');
       support::report(&existing->_token, sizeof(existing->_token));
+      if (operation == "fair-reset")
+      {
+        // Both inputs have a one-message quota and a second message ready.
+        // Complete both first-round turns, then stop during the reset issuance.
+        require_value(source.acknowledge(existing->_token, support::recorded_test_time(-29)));
+      }
     }
     support::report('P');
     support::report(require_value(source.progress())._generation);
     support::wait_for_parent();
     progress._armed = !hint;
     queue._armed = hint;
-    if (operation == "issue" || operation == "credit" || operation == "credit-after")
+    if (operation == "issue" || operation == "credit" || operation == "credit-after" || operation == "fair-reset")
     {
       (void)support::recovery_delivery(source);
     }

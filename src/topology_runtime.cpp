@@ -3,6 +3,7 @@
 #include "angaria/detail/byte_operations.h"
 #include "registry_access.h"
 #include "performance_diagnostics.h"
+#include "source_selection_policy.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -53,7 +54,7 @@ namespace angaria::detail
       {
         runtime_fail(ErrorCode::IoError, "source_set.acknowledgment", "Source acknowledgment mode is not resolved");
       }
-      if ((descriptor._selection != SelectionPolicy::Strict && descriptor._selection != SelectionPolicy::RoundRobin) ||
+      if (!descriptor._selection || !supports_source_selection(*descriptor._selection) ||
           descriptor._wait != WaitPolicy::Spin)
       {
         runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Source policy is not implemented by this native profile");
@@ -452,6 +453,7 @@ namespace angaria::detail
           {
             const auto& queue = effective_definition(effectiveQueues, member, "source_set.members");
             if (queue._descriptor._sourceSet != id ||
+                !valid_source_priority(*definition->_descriptor._selection, queue._descriptor._priority) ||
                 (definition->_state == EntityState::Active && queue._descriptor._producer == TaskId::Invalid))
             {
               runtime_fail(ErrorCode::IoError, "source_set.members", "Historical Source membership or active Queue completeness is inconsistent");
@@ -478,6 +480,7 @@ namespace angaria::detail
           {
             const auto& source = effective_definition(effectiveSources, sourceId, "queue.source_set");
             if (!members.at(&source).contains(id) ||
+                !valid_source_priority(*source._descriptor._selection, definition->_descriptor._priority) ||
                 (source._state == EntityState::Active && definition->_descriptor._producer == TaskId::Invalid) ||
                 (definition->_state == EntityState::Active && source._state != EntityState::Active))
             {
@@ -628,6 +631,7 @@ namespace angaria::detail
       {
         const auto found = queueIds.find(id);
         if (found == queueIds.end() || found->second->_definition._descriptor._sourceSet != source._definition._id ||
+            !valid_source_priority(*source._definition._descriptor._selection, found->second->_definition._descriptor._priority) ||
             !assignments.emplace(id, source._definition._id).second)
         {
           runtime_fail(ErrorCode::IoError, "source_set.members", "Source membership references a Queue assigned elsewhere");

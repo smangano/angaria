@@ -18,6 +18,7 @@
 #include <filesystem>
 #include <limits>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace
@@ -93,9 +94,13 @@ namespace
       return image;
     }
 
-    static void attach(recorded::ProgressStore& store, std::uint64_t actor = 7)
+    void attach(recorded::ProgressStore& store, std::uint64_t actor = 7) const
     {
       auto image = next_image(store);
+      if (image._source._actorIncarnation == 0 && _options._selection == SelectionPolicy::Fair && _options._acknowledged)
+      {
+        image._source._fairRound = 1;
+      }
       image._source._actorIncarnation = actor;
       image._source._issuance = 0;
       require_value(store.commit(image));
@@ -312,6 +317,138 @@ TEST_F(RecordedProgressTest, SourceMembershipHeaderAndIssuanceImageMatchIndepend
   EXPECT_EQ(stored_bytes(), expected);
 }
 
+TEST_F(RecordedProgressTest, FairReplenishmentEncodesTheNewRoundAndOnlyOneDebit)
+{
+  _options._selection = SelectionPolicy::Fair;
+  _options._bindings[0]._priority = 2;
+  add_input(1);
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  EXPECT_EQ(require_value(store.snapshot())._source._fairRound, 1u);
+  const TaskClaim actor{_options._session, _options._consumer, 7};
+  for (std::size_t index = 0; index != 2; ++index)
+  {
+    const auto issued = store.issue(actor, index, 1, 4096 + index * 128, UtcTimestamp{});
+    require_value(issued._outcome);
+    ASSERT_TRUE(issued._image);
+    require_value(store.acknowledge(progress_token(_options, *issued._image), UtcTimestamp{})._outcome);
+  }
+
+  // Model an idle first input with one remaining turn. A replenish requested
+  // by the selector spends a turn from the new round on the sole ready input.
+  const auto before = stored_bytes();
+  const auto issued = store.issue(actor, 1, 2, 4352, UtcTimestamp{}, true);
+  require_value(issued._outcome);
+  ASSERT_TRUE(issued._image);
+  EXPECT_EQ(require_value(store.snapshot())._source._fairRound, 2u);
+  EXPECT_EQ(require_value(store.input(0))._budgetRound, 1u);
+  EXPECT_EQ(require_value(store.input(0))._remainingBudget, 1u);
+  EXPECT_EQ(require_value(store.input(1))._budgetRound, 2u);
+  EXPECT_EQ(require_value(store.input(1))._remainingBudget, 0u);
+
+  // Two member rows, two ranked groups and even generation 6 put the changed
+  // fields at these independently calculated format-2 byte offsets.
+  constexpr std::size_t source = 4352;
+  constexpr std::size_t inputs = 4480;
+  constexpr std::size_t groups = 4736;
+  constexpr std::size_t image = 4800;
+  const auto after = stored_bytes();
+  EXPECT_EQ(after[36], std::byte{2}); // Fair policy word.
+  EXPECT_EQ(after[37], std::byte{0});
+  EXPECT_TRUE(std::equal(before.begin() + inputs, before.begin() + inputs + 128, after.begin() + inputs));
+  EXPECT_TRUE(std::equal(before.begin() + groups, before.begin() + groups + 16, after.begin() + groups));
+  std::array<std::byte, 8> round{};
+  put_integer(round, 0, 2);
+  for (const auto offset : {source + 64, inputs + 128 + 40, image + 64 + 64, image + 192 + 40})
+  {
+    EXPECT_TRUE(std::equal(round.begin(), round.end(), after.begin() + static_cast<std::ptrdiff_t>(offset)));
+  }
+  EXPECT_EQ(after[image + 28], std::byte{2});
+  EXPECT_EQ(after[image + 40], std::byte{2}); // Group index plus one.
+  EXPECT_EQ(after[image + 320], std::byte{2}); // Member index plus one.
+
+  require_value(store.release(progress_token(_options, *issued._image))._outcome);
+  attach(store, 8);
+  EXPECT_EQ(require_value(store.snapshot())._source._fairRound, 2u);
+  EXPECT_EQ(require_value(store.input(1))._remainingBudget, 0u);
+  EXPECT_EQ(require_value(store.group(1))._lastSelectedInput, 1u);
+
+  // When the idle input returns, its old allowance is discarded. It starts
+  // with its configured two turns and spends the first in the current round.
+  const TaskClaim successor{_options._session, _options._consumer, 8};
+  require_value(store.issue(successor, 0, 2, 4096, UtcTimestamp{})._outcome);
+  EXPECT_EQ(require_value(store.input(0))._budgetRound, 2u);
+  EXPECT_EQ(require_value(store.input(0))._remainingBudget, 1u);
+}
+
+TEST_F(RecordedProgressTest, FairRejectsMalformedRoundAndBudgetBeforeRecoveryWrites)
+{
+  _options._selection = SelectionPolicy::Fair;
+  add_input(3);
+  ErrorAtProgress observer;
+  {
+    auto store = require_value(recorded::ProgressStore::open(_options, &observer));
+    attach(store);
+    const TaskClaim actor{_options._session, _options._consumer, 7};
+    observer._point = recorded::ProgressCheckpoint::PartialInput;
+    expect_error(store.issue(actor, 1, 1, 4096, UtcTimestamp{})._outcome, ErrorCode::OutcomeUnknown);
+  }
+  const auto original = stored_bytes();
+  // The selected image is generation 2. Try a missing Source round, a future
+  // input round, a row without its mandatory debit and an unrelated bad row.
+  constexpr std::size_t image = 4800;
+  constexpr std::size_t inputs = 4480;
+  const std::array<std::pair<std::size_t, std::uint64_t>, 4> invalidFields{{
+      {image + 64 + 64, 0}, {image + 192 + 40, 2}, {image + 192 + 48, 3}, {inputs + 40, 2}}};
+  for (const auto& [offset, word] : invalidFields)
+  {
+    SCOPED_TRACE(offset);
+    auto changed = original;
+    put_integer(changed, offset, word);
+    write_bytes(changed);
+    expect_error(recorded::ProgressStore::open(_options), ErrorCode::IoError);
+    EXPECT_EQ(stored_bytes(), changed);
+  }
+  write_bytes(original);
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  EXPECT_EQ(require_value(store.snapshot())._source._pinInput, 1u);
+  EXPECT_EQ(require_value(store.input(1))._remainingBudget, 2u);
+}
+
+TEST_F(RecordedProgressTest, FairRoundExhaustionCannotSpendOrMutateProgress)
+{
+  _options._selection = SelectionPolicy::Fair;
+  recreate();
+  const TaskClaim actor{_options._session, _options._consumer, 7};
+  {
+    auto store = require_value(recorded::ProgressStore::open(_options));
+    attach(store);
+    const auto before = stored_bytes();
+    expect_error(store.issue(actor, 0, 1, 4096, UtcTimestamp{}, true)._outcome, ErrorCode::InvalidArgument);
+    EXPECT_EQ(stored_bytes(), before);
+    const auto issued = store.issue(actor, 0, 1, 4096, UtcTimestamp{});
+    require_value(issued._outcome);
+    ASSERT_TRUE(issued._image);
+    require_value(store.release(progress_token(_options, *issued._image))._outcome);
+    expect_error(store.issue(actor, 0, 1, 4096, UtcTimestamp{})._outcome, ErrorCode::InvalidArgument);
+  }
+
+  // Inject an exhausted round into the current source/input rows and the
+  // selected release image. The only ready input has no remaining allowance.
+  const auto maximum = std::numeric_limits<std::uint64_t>::max();
+  auto before = stored_bytes();
+  put_integer(before, 4224 + 64, maximum);
+  put_integer(before, 4352 + 40, maximum);
+  put_integer(before, 4544 + 512 + 64 + 64, maximum);
+  put_integer(before, 4544 + 512 + 192 + 40, maximum);
+  write_bytes(before);
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  const auto exhausted = store.issue(actor, 0, 1, 4096, UtcTimestamp{}, true);
+  expect_error(exhausted._outcome, ErrorCode::CapacityExceeded);
+  EXPECT_FALSE(exhausted._image);
+  EXPECT_EQ(stored_bytes(), before);
+}
+
 TEST_F(RecordedProgressTest, PerInputReleaseAndAcknowledgmentPreserveExplicitTimePresence)
 {
   add_input(3);
@@ -439,7 +576,7 @@ TEST_F(RecordedProgressTest, CanonicalImageRowsInstallAcrossReleaseAcknowledgmen
                         after.begin() + static_cast<std::ptrdiff_t>(selected)));
 }
 
-TEST_F(RecordedProgressTest, BoundedUpdatesMatchFullyValidatedImagesForBothPolicies)
+TEST_F(RecordedProgressTest, BoundedUpdatesMatchFullyValidatedImagesForAllAdmittedPolicies)
 {
   add_input(3);
   enum class Operation
@@ -448,7 +585,7 @@ TEST_F(RecordedProgressTest, BoundedUpdatesMatchFullyValidatedImagesForBothPolic
     Acknowledge,
     Release
   };
-  for (const auto selection : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin})
+  for (const auto selection : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin, SelectionPolicy::Fair})
   {
     SCOPED_TRACE(static_cast<unsigned>(selection));
     _options._selection = selection;
@@ -500,11 +637,21 @@ TEST_F(RecordedProgressTest, BoundedUpdatesMatchFullyValidatedImagesForBothPolic
         bytes.erase(bytes.begin(), bytes.begin() + static_cast<std::ptrdiff_t>(layout._sourceOffset));
         observations.push_back(std::move(bytes));
       };
-      apply(issue_image(store, 1, UtcTimestamp{std::chrono::nanoseconds{-7}}), Operation::Issue);
+      const auto make_issue = [&](std::size_t index, std::uint64_t remaining, UtcTimestamp time)
+      {
+        auto image = issue_image(store, index, time);
+        if (selection == SelectionPolicy::Fair)
+        {
+          image._input._budgetRound = 1;
+          image._input._remainingBudget = remaining;
+        }
+        return image;
+      };
+      apply(make_issue(1, 2, UtcTimestamp{std::chrono::nanoseconds{-7}}), Operation::Issue);
       apply(resolve_image(store, false), Operation::Release);
-      apply(issue_image(store, 0), Operation::Issue);
+      apply(make_issue(0, 0, UtcTimestamp{}), Operation::Issue);
       apply(resolve_image(store, true), Operation::Acknowledge);
-      apply(issue_image(store, 1, UtcTimestamp{std::chrono::nanoseconds{13}}), Operation::Issue);
+      apply(make_issue(1, 1, UtcTimestamp{std::chrono::nanoseconds{13}}), Operation::Issue);
       apply(resolve_image(store, true), Operation::Acknowledge);
       return observations;
     };
@@ -855,6 +1002,18 @@ TEST_F(RecordedProgressTest, NoneReservesOnlyControlAndNeverCommitsSchedulerOrDe
   invalid._source._roundRobinCursor = 1;
   expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
   EXPECT_EQ(require_value(store.snapshot())._generation, 1u);
+
+  store = recorded::ProgressStore{};
+  _options._selection = SelectionPolicy::Fair;
+  recreate();
+  store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  EXPECT_EQ(require_value(store.snapshot())._source._fairRound, 0u);
+  invalid = next_image(store);
+  invalid._source._actorIncarnation = 8;
+  invalid._source._fairRound = 1;
+  expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
+  EXPECT_EQ(require_value(store.snapshot())._generation, 1u);
 }
 
 TEST_F(RecordedProgressTest, GeometryCanBePreflightedWithoutFilesAndRejectsAggregateOverflow)
@@ -873,6 +1032,12 @@ TEST_F(RecordedProgressTest, GeometryCanBePreflightedWithoutFilesAndRejectsAggre
   preflight = _options;
   preflight._effectiveSeed = 1;
   expect_error(recorded::progress_layout(preflight), ErrorCode::InvalidArgument);
+  preflight = _options;
+  preflight._selection = SelectionPolicy::Fair;
+  preflight._bindings[0]._priority = 0;
+  expect_error(recorded::progress_layout(preflight), ErrorCode::InvalidArgument);
+  preflight._selection = SelectionPolicy::WeightedRandom;
+  expect_error(recorded::progress_layout(preflight), ErrorCode::UnsupportedPolicy);
 }
 
 TEST_F(RecordedProgressTest, UnsupportedOrMismatchedMembershipRejectsWithoutWrites)

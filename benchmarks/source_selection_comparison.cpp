@@ -59,6 +59,7 @@ namespace
     std::uint64_t _ringSlots{8};
     std::uint64_t _actor{};
     std::uint64_t _budgetMs{60000};
+    std::uint64_t _skew{1};
   };
 
   bool is_nanomsg(const Options& options)
@@ -68,7 +69,17 @@ namespace
 
   bool acknowledged(const Options& options)
   {
-    return options._profile == "rr-required" || options._profile == "strict-required";
+    return options._profile.ends_with("-required");
+  }
+
+  std::uint64_t measured_messages(const Options& options, std::uint64_t input)
+  {
+    return input == 0 ? options._messages : 1 + (options._messages - 1) / options._skew;
+  }
+
+  std::uint64_t measurement_total(const Options& options)
+  {
+    return options._messages + (options._inputs - 1) * measured_messages(options, 1);
   }
 
   Options parse_options(int argc, char** argv)
@@ -127,6 +138,10 @@ namespace
       {
         options._budgetMs = parse_count(argument, name);
       }
+      else if (name == "--skew")
+      {
+        options._skew = parse_count(argument, name);
+      }
       else
       {
         require(false, "Unknown Source comparison option");
@@ -135,6 +150,7 @@ namespace
     require(options._role == "setup" || options._role == "producer" || options._role == "consumer", "Unknown role");
     require(options._profile == "rr-none" || options._profile == "rr-required" ||
                 options._profile == "strict-none" || options._profile == "strict-required" ||
+                options._profile == "fair-none" || options._profile == "fair-required" ||
                 options._profile == "nanomsg", "Unknown profile");
     require(options._layout == "shared" || options._layout == "distinct", "Unknown producer layout");
     require(options._inputs == 1 || options._inputs == 2 || options._inputs == 4 || options._inputs == 8,
@@ -142,7 +158,8 @@ namespace
     require(options._messages > 0 && options._messages <= 262144 && options._warmup <= 65536 &&
                 options._payloadBytes >= 64 && options._payloadBytes <= 4096 && options._payloadBytes % 8 == 0 &&
                 options._ringSlots > 0 && options._ringSlots <= 65536 && options._budgetMs > 0 &&
-                options._budgetMs <= 600000 && !options._directory.empty(), "Invalid finite comparison bounds");
+                options._budgetMs <= 600000 && options._skew > 0 && options._skew <= 255 &&
+                !options._directory.empty(), "Invalid finite comparison bounds");
     require(options._actor < options._inputs && (options._layout != "shared" || options._actor == 0),
             "Actor does not own this producer layout");
     require(options._role == "setup" || !options._output.empty(), "A worker requires a raw sidecar path");
@@ -167,7 +184,8 @@ namespace
         ",\"inputs\":" + std::to_string(options._inputs) + ",\"actor\":" + std::to_string(options._actor) +
         ",\"messages\":" + std::to_string(options._messages) + ",\"warmup\":" + std::to_string(options._warmup) +
         ",\"payload_bytes\":" + std::to_string(options._payloadBytes) + ",\"ring_slots\":" + std::to_string(options._ringSlots) +
-        ",\"budget_ms\":" + std::to_string(options._budgetMs) + ",\"pid\":" + std::to_string(::getpid()) +
+        ",\"budget_ms\":" + std::to_string(options._budgetMs) + ",\"skew\":" + std::to_string(options._skew) +
+        ",\"pid\":" + std::to_string(::getpid()) +
         ",\"version\":" + ipc::json_string(detail::framework_version) +
         ",\"clock\":\"CLOCK_MONOTONIC\",\"clock_resolution_ns\":" + std::to_string(ipc::clock_resolution_ns()) +
         ",\"session_high\":" + std::to_string(session._high) + ",\"session_low\":" + std::to_string(session._low) +
@@ -345,8 +363,8 @@ namespace
       return;
     }
     const auto producers = options._layout == "shared" ? 1 : options._inputs;
-    const auto perProducer = ipc::checked_multiply(options._warmup + options._messages,
-        options._layout == "shared" ? options._inputs : 1);
+    const auto perProducer = options._layout == "shared"
+        ? options._warmup * options._inputs + measurement_total(options) : options._warmup + options._messages;
     // The immutable recording reserve includes every warmup and measured
     // publication, including all N writers sharing one producer stream.
     const auto recordBytes = ((160 + options._payloadBytes + 63) / 64) * 64;
@@ -381,7 +399,15 @@ namespace
     SourceQueueSetDescriptor source;
     source._name = "Inputs";
     source._owner = consumer;
-    source._selection = options._profile.starts_with("rr-") ? SelectionPolicy::RoundRobin : SelectionPolicy::Strict;
+    source._selection = SelectionPolicy::Strict;
+    if (options._profile.starts_with("rr-"))
+    {
+      source._selection = SelectionPolicy::RoundRobin;
+    }
+    else if (options._profile.starts_with("fair-"))
+    {
+      source._selection = SelectionPolicy::Fair;
+    }
     source._acknowledgment = acknowledged(options) ? AcknowledgmentMode::Required : AcknowledgmentMode::None;
     const auto sourceId = value(registry.register_source_set(source));
     std::vector<QueueId> queues;
@@ -391,7 +417,7 @@ namespace
       queue._name = queue_name(input);
       queue._producer = producersIds[options._layout == "shared" ? 0 : input];
       queue._sourceSet = sourceId;
-      queue._priority = 1;
+      queue._priority = static_cast<std::uint8_t>(input == 0 ? options._skew : 1);
       queues.push_back(value(registry.register_queue(queue)));
     }
     FieldDescriptor word;
@@ -437,7 +463,9 @@ namespace
   void produce(const Options& options)
   {
     const auto assigned = options._layout == "shared" ? options._inputs : 1;
-    Rows rows{options._output, assigned * (options._warmup + options._messages)};
+    const auto measured = options._layout == "shared"
+        ? measurement_total(options) : measured_messages(options, options._actor);
+    Rows rows{options._output, assigned * options._warmup + measured};
     std::optional<Session> session;
     std::optional<Task> task;
     std::vector<std::unique_ptr<Socket>> sockets;
@@ -554,17 +582,32 @@ namespace
     const auto resources = ipc::process_resources();
     const auto started = ipc::monotonic_ns();
     deadline = ipc::deadline_ns(t0, options._budgetMs);
-    for (std::uint64_t sequence = options._warmup + 1; sequence <= options._warmup + options._messages; ++sequence)
+    if (options._layout == "shared")
     {
-      for (std::uint64_t slot = 0; slot != assigned; ++slot)
+      for (std::uint64_t offset = 0; offset != options._messages; ++offset)
       {
-        send(options._layout == "shared" ? slot : options._actor, slot, sequence, deadline);
+        send(0, 0, options._warmup + offset + 1, deadline);
+        if (offset % options._skew == 0)
+        {
+          const auto sequence = options._warmup + offset / options._skew + 1;
+          for (std::uint64_t slot = 1; slot != assigned; ++slot)
+          {
+            send(slot, slot, sequence, deadline);
+          }
+        }
+      }
+    }
+    else
+    {
+      for (std::uint64_t offset = 0; offset != measured; ++offset)
+      {
+        send(options._actor, 0, options._warmup + offset + 1, deadline);
       }
     }
     const auto ended = ipc::monotonic_ns();
     const auto used = ipc::resource_difference(ipc::process_resources(), resources);
     event(options, "DONE", identity, claim,
-        resource_fields(used, started, ended, t0, assigned * options._messages, 0));
+        resource_fields(used, started, ended, t0, measured, 0));
     // NN_LINGER=0 must not discard accepted buffered messages before the
     // consumer confirms its complete suffix. This barrier is outside timing.
     require(ipc::read_command()._cmd == "FINISH", "Expected FINISH after all roles completed");
@@ -573,7 +616,8 @@ namespace
 
   void consume(const Options& options)
   {
-    Rows rows{options._output, options._inputs * (options._warmup + options._messages)};
+    const auto measured = measurement_total(options);
+    Rows rows{options._output, options._inputs * options._warmup + measured};
     std::optional<Session> session;
     std::optional<Task> task;
     std::optional<SourceQueueSet> source;
@@ -716,23 +760,22 @@ namespace
     const auto resources = ipc::process_resources();
     const auto started = ipc::monotonic_ns();
     deadline = ipc::deadline_ns(t0, options._budgetMs);
-    for (std::uint64_t count = 0; count != options._inputs * options._messages; ++count)
+    for (std::uint64_t count = 0; count != measured; ++count)
     {
       receive(deadline);
     }
     const auto ended = ipc::monotonic_ns();
     const auto used = ipc::resource_difference(ipc::process_resources(), resources);
-    for (const auto count : received)
+    for (std::uint64_t input = 0; input != options._inputs; ++input)
     {
-      require(count == options._warmup + options._messages, "A measured input did not finish");
+      require(received[input] == options._warmup + measured_messages(options, input), "A measured input did not finish");
     }
     if (source)
     {
       value(source->close());
     }
     event(options, "DONE", identity, claim,
-        resource_fields(used, started, ended, t0, options._inputs * options._messages,
-                        acknowledged(options) ? options._inputs * options._messages : 0));
+        resource_fields(used, started, ended, t0, measured, acknowledged(options) ? measured : 0));
     require(ipc::read_command()._cmd == "FINISH", "Expected FINISH after all roles completed");
     rows.flush();
   }

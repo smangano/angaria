@@ -556,8 +556,6 @@ namespace
     auto actor = created._creator.registry();
     const auto before = observe();
     auto descriptor = source();
-    descriptor._selection = SelectionPolicy::Fair;
-    expect_error(actor.register_source_set(descriptor), ErrorCode::UnsupportedPolicy);
     descriptor._selection = SelectionPolicy::WeightedRandom;
     descriptor._randomSeed = 17;
     expect_error(actor.register_source_set(descriptor), ErrorCode::UnsupportedPolicy);
@@ -603,6 +601,34 @@ namespace
     descriptor._name = "AnotherInvalidSeed";
     expect_error(actor.register_source_set(descriptor), ErrorCode::InvalidArgument);
     EXPECT_EQ(observe(), registered);
+  }
+
+  TEST_F(TopologyRegistryTest, FairMembershipRequiresPositivePriorityAndDisallowsSeed)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    auto descriptor = source();
+    descriptor._selection = SelectionPolicy::Fair;
+    descriptor._randomSeed = 0;
+    const auto empty = observe();
+    expect_error(actor.register_source_set(descriptor), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), empty);
+
+    descriptor._randomSeed.reset();
+    const auto inputs = require_value(actor.register_source_set(descriptor));
+    const auto draft = require_value(actor.register_queue(queue("Draft", TaskId{1}, SourceQueueSetId::Invalid, 0)));
+    const auto before = observe();
+    expect_error(actor.register_queue(queue("Zero", TaskId{1}, inputs, 0)), ErrorCode::InvalidArgument);
+    expect_error(actor.assign_source(draft, inputs, 0), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), before);
+
+    // An unbound Draft can keep a zero priority until the actor assigns it
+    // to a Fair Source with an explicit, positive message quota.
+    require_value(actor.assign_source(draft, inputs, 1));
+    const auto high = require_value(actor.register_queue(queue("High", TaskId{1}, inputs, 255)));
+    EXPECT_EQ(require_value(actor.source_members(inputs)), (std::vector<QueueId>{draft, high}));
+    EXPECT_EQ(require_value(actor.describe_queue(draft))._priority, 1u);
+    EXPECT_EQ(require_value(actor.describe_queue(high))._priority, 255u);
   }
 
   // Registry names use length-delimited UTF-8 rather than legacy NAMELEN arrays.

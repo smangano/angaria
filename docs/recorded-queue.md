@@ -1,6 +1,6 @@
 # Recorded point-to-point delivery
 
-**Current status — 0.5.2:** public connections use connection format 4.0 and one progress-2.0 file per Source, including None mode. `RecordedSource` is the single engine for one or several Strict/RoundRobin inputs; private single-input facade classes delegate to it. Shared producer logs and exact schemas remain supported. See [public runtime admission](public-runtime-admission.md), [Source selection](source-selection-contract.md), and [progress/recovery](recorded-acknowledged-progress.md).
+**Current status — 0.5.4.** Public connections use connection format 4.0 and one progress-2.0 file per Source, including None mode. `RecordedSource` handles one or several inputs under Strict, Fair or RoundRobin. Private single-input facade classes delegate to it. See [public runtime admission](public-runtime-admission.md), [Source selection](source-selection-contract.md), and [progress/recovery](recorded-acknowledged-progress.md).
 
 Connection header version bytes 8/10 are 4/0, independent of unchanged producer-log header 3.0. Features at 136 are 5 for Source-coordinated None and 7 for required ACK. Both bind Source progress device/inode at 168/176. Selection code (Strict 1 / RoundRobin 4), Queue priority and Source member count occupy 200 (u16), 208 (u64) and 216 (u64). All-schema count/fingerprint remain at 184/192. Credit/incarnation/ACK atomics remain at 256/512/768; descriptor slots start at 4096 with stride 64. Reserved bytes are zero and exact catalog/inode context is validated before ownership mutation.
 

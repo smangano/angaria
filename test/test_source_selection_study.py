@@ -31,8 +31,13 @@ def raw_file(path, rows):
     path.write_bytes(b"ANGASRC1" + struct.pack("<Q", len(rows)) + b"".join(struct.pack("<12Q", *row) for row in rows))
 
 
-def fixture(directory, profile="rr-required", layout="distinct"):
+def fixture(directory, profile="rr-required", layout="distinct", skew=None):
     case = dict(inputs=2, layout=layout, messages=2, warmup=1, payload_bytes=64, ring_slots=8, budget_ms=60000)
+    if skew is not None:
+        case["skew"] = skew
+    # With a 4:1 measured offer ratio, two messages on input 0 and one
+    # rounded-up message on input 1 exercise differing raw stream lengths.
+    measured = (2, 1) if skew == 4 else (2, 2)
     request = dict(attempt=1, case="fixture", profile=profile, round=1, position=1)
     public, ack = profile != "nanomsg", profile.endswith("required")
     names = ["consumer", *["producer-" + str(i) for i in range(2 if layout == "distinct" else 1)]]
@@ -49,8 +54,8 @@ def fixture(directory, profile="rr-required", layout="distinct"):
                      instrumentation_enabled=False, **DEPENDENCY)
         if stage == "DONE":
             value.update(phase_start_ns=1010, phase_end_ns=10000, t0_ns=1000,
-                         measured_count=4 if role == "consumer" or layout == "shared" else 2,
-                         acknowledgments=4 if role == "consumer" and ack else 0,
+                         measured_count=sum(measured) if role == "consumer" or layout == "shared" else measured[actor],
+                         acknowledgments=sum(measured) if role == "consumer" and ack else 0,
                          user_ns=1000, system_ns=100, minor_faults=0, major_faults=0)
         return value
     actors["setup"] = event("setup", "SETUP")
@@ -100,6 +105,8 @@ def fixture(directory, profile="rr-required", layout="distinct"):
     consumer_rows = []
     for sequence in (1, 2, 3):
         for index in range(2):
+            if sequence > 1 + measured[index]:
+                continue
             logical = 100 + index * 10 if sequence == 1 else 1100 + (sequence - 2) * 200 + index * 20
             name = "producer-" + str(index if layout == "distinct" else 0)
             publication = (len(producer_rows[name]) + 1) if public else 0
@@ -140,6 +147,20 @@ class SourceStudyEvidence(unittest.TestCase):
                     self.assertEqual(report["per_input"][0]["delivery"]["p99_ns"], 100)
                     self.assertEqual(report["per_input"][1]["delivery"]["count"], 2)
                     self.assertAlmostEqual(report["completed_per_second"], 4e9 / 9000)
+
+    def test_fair_skew_retains_exact_input_counts_and_first_half_service(self):
+        for layout in study.LAYOUTS:
+            for profile in study.FAIR_PROFILES:
+                with self.subTest(layout=layout, profile=profile), tempfile.TemporaryDirectory() as temporary:
+                    directory = Path(temporary)
+                    request, case = fixture(directory, profile, layout, skew=4)
+                    report = study.validate_attempt(directory, request, case, "0.5.2", DEPENDENCY)
+                    self.assertEqual((report["accepted"], report["delivered"], report["pending"]), (3, 3, 0))
+                    self.assertEqual(report["acknowledgments"], 3 if profile.endswith("required") else 0)
+                    primary, secondary = report["per_input"]
+                    self.assertEqual([primary["delivered"], secondary["delivered"]], [2, 1])
+                    self.assertEqual([primary["first_half_service_share"], secondary["first_half_service_share"]], [1, 0])
+                    self.assertAlmostEqual(report["completed_per_second"], 3e9 / 9000)
 
     def test_raw_corruption_is_rejected(self):
         def change(field, value):
@@ -195,9 +216,14 @@ class SourceStudyEvidence(unittest.TestCase):
                 self.assertEqual({row["profile"] for row in rows}, set(study.PROFILES))
                 self.assertEqual([row["position"] for row in rows], [1, 2, 3, 4, 5])
         for bad in (dict(inputs=[True]), dict(rotations=True), dict(messages=0), dict(warmup=-1),
-                    dict(payload_bytes=65), dict(layouts=["distinct", "distinct"]), dict(ring_slots=0)):
+                    dict(payload_bytes=65), dict(layouts=["distinct", "distinct"]), dict(ring_slots=0),
+                    dict(skew=True), dict(skew=256), dict(profiles=[]), dict(profiles=["fair-required"] * 2)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 study.plan(**bad)
+
+        _, attempts = study.plan(inputs=[2], layouts=["distinct"], rotations=2,
+                                 profiles=["fair-none", "nanomsg"], skew=4)
+        self.assertEqual([row["profile"] for row in attempts], ["fair-none", "nanomsg", "nanomsg", "fair-none"])
 
     def test_control_coordinator_handles_fresh_workers_and_rejects_extra_output(self):
         script = """import json, os, sys

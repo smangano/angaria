@@ -90,7 +90,8 @@ namespace
       const std::string& operation = {}, const char* point = nullptr)
   {
     return {ANGARIA_RECORDED_MULTI_SOURCE_RECOVERY_WORKER, directory.string(),
-        stop._selection == SelectionPolicy::Strict ? "strict" : "round_robin", stop._shared ? "shared" : "distinct",
+        stop._selection == SelectionPolicy::Strict ? "strict" :
+            stop._selection == SelectionPolicy::Fair ? "fair" : "round_robin", stop._shared ? "shared" : "distinct",
         operation.empty() ? stop._operation : operation, point ? point : stop._point};
   }
 
@@ -229,6 +230,68 @@ INSTANTIATE_TEST_SUITE_P(RealMultiInputStops, RecordedMultiSourceDeath, testing:
     {
       return info.param._name;
     });
+
+TEST(RecordedMultiSourceRecovery, FairRoundResetAndDebitSurviveInterruptionAsOneIssuance)
+{
+  struct Boundary
+  {
+    const char* _point;
+    bool _committed;
+  };
+  for (const auto boundary : {Boundary{"before-selector", false}, Boundary{"selector", true},
+      Boundary{"partial-input", true}, Boundary{"partial-group", true}, Boundary{"partial-source", true}})
+  {
+    SCOPED_TRACE(boundary._point);
+    support::ProducerLogDirectory directory;
+    const SourceStop stop{SelectionPolicy::Fair, true, "fair-reset", boundary._point, boundary._committed, {}};
+    const auto options = support::recovery_source_options(directory.path(), stop._selection, stop._shared);
+    auto senders = support::create_recovery_senders(options);
+    for (std::size_t input = 0; input < 2; ++input)
+    {
+      ASSERT_EQ(options._inputs[input]._priority, 1u);
+      for (std::uint64_t sequence = 1; sequence <= 2; ++sequence)
+      {
+        support::send_recovery_value(senders[input], options._inputs[input], 100 * input + sequence);
+      }
+    }
+    support::NativeProcess child{worker(directory.path(), stop)};
+    const auto previous = advance_to_boundary(child, stop);
+    ASSERT_TRUE(previous._second);
+    EXPECT_EQ(previous._first._queue, options._inputs[0]._queue);
+    EXPECT_EQ(previous._second->_queue, options._inputs[1]._queue);
+    child.terminate();
+    {
+      // Inspect after repair and before attachment can release an old pin.
+      // The unselected input retains its old epoch even after a round reset.
+      auto progress = require_value(recorded::ProgressStore::open(support::recovery_progress_options(options)));
+      const auto snapshot = require_value(progress.snapshot());
+      const auto round = boundary._committed ? 2u : 1u;
+      EXPECT_EQ(snapshot._generation, previous._generation + (boundary._committed ? 1u : 0u));
+      EXPECT_EQ(snapshot._source._fairRound, round);
+      EXPECT_EQ(snapshot._source._pinInput, boundary._committed ? 0u : recorded::progress_no_index);
+      for (std::size_t input = 0; input < 2; ++input)
+      {
+        const auto row = require_value(progress.input(input));
+        EXPECT_EQ(row._budgetRound, input == 0 ? round : 1u);
+        EXPECT_EQ(row._remainingBudget, 0u);
+        EXPECT_EQ(row._acknowledged, 1u);
+      }
+    }
+    auto replacement = require_value(recorded::RecordedSource::open(options));
+    const std::size_t first = boundary._committed ? 1u : 0u;
+    // A committed A2 issuance spent A's new allowance even if its owner
+    // died before returning. That protected head waits while B2 gets its turn.
+    for (const auto input : {first, 1u - first})
+    {
+      const auto delivery = support::recovery_delivery(replacement);
+      EXPECT_EQ(delivery._token._queue, options._inputs[input]._queue);
+      EXPECT_EQ(delivery._token._sequence, 2u);
+      EXPECT_GT(delivery._token._consumer._incarnation, previous._incarnation);
+      require_value(replacement.acknowledge(delivery._token));
+    }
+    EXPECT_EQ(require_value(replacement.progress())._source._fairRound, boundary._committed ? 3u : 2u);
+  }
+}
 
 TEST(RecordedMultiSourceRecovery, RepeatedKilledRepairPreservesBothInputsAndRepairsHintsOutsideTheLastImage)
 {

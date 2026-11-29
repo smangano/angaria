@@ -90,8 +90,8 @@ namespace angaria::detail::recorded
     std::uint64_t _pinIssuance{};
     std::optional<UtcTimestamp> _dequeuedAt;
     std::uint64_t _roundRobinCursor{progress_no_index};
-    // Reserved policy/loss state stays canonical zero until its policy exists.
     std::uint64_t _fairRound{};
+    // Reserved policy/loss state stays canonical zero until its policy exists.
     std::uint64_t _randomState{};
     std::uint64_t _pendingGapInput{progress_no_index};
     std::uint64_t _pendingGapEntry{};
@@ -212,8 +212,10 @@ namespace angaria::detail::recorded
     Result<std::size_t> group_count() const;
     // Receipt presence never independently establishes message acceptance.
     Result<ProgressReceipt> receipt(std::size_t input, std::uint64_t sequence) const;
+    // A Fair coordinator requests replenishment only after resolving that no
+    // ready input has allowance. The store installs the round and one debit.
     ProgressUpdate issue(TaskClaim actor, std::size_t input, std::uint64_t sequence,
-        std::uint64_t protectedReference, UtcTimestamp dequeuedAt);
+        std::uint64_t protectedReference, UtcTimestamp dequeuedAt, bool replenishFair = false);
     ProgressUpdate acknowledge(DeliveryToken token, UtcTimestamp acknowledgedAt);
     ProgressUpdate release(DeliveryToken token);
     OperationResult commit(const ProgressImage& image);

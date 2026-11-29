@@ -230,10 +230,11 @@ def unacknowledged_example(executable, fixture, workspace):
 
 
 def source_selection_example(executable, workspace):
-    # Both policies use the same application loop. Unequal priorities let the
-    # walkthrough distinguish plain equal turns from strict priority service.
-    for policy, expected in (("round_robin", "Quotes,Trades,Quotes,Trades"),
-                             ("strict", "Trades,Trades,Quotes,Quotes")):
+    # Unequal priorities distinguish equal turns, strict priority and Fair
+    # quotas. Three messages per Queue make all three orders different.
+    for policy, expected in (("round_robin", "Quotes,Trades,Quotes,Trades,Quotes,Trades"),
+                             ("strict", "Trades,Trades,Trades,Quotes,Quotes,Quotes"),
+                             ("fair", "Trades,Trades,Quotes,Trades,Quotes,Quotes")):
         session = workspace / ("selection-" + policy)
         output = command(executable, session, policy)
         check("Selection " + policy + ": " + expected in output,

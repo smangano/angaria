@@ -1,4 +1,5 @@
 #include "runtime_state.h"
+#include "source_selection_policy.h"
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -389,7 +390,7 @@ namespace angaria::detail
       runtime_fail(invalidCode, "session.defaults", "Unknown default policy code");
     }
     if (options._storage != StorageMapping::TwoPlane ||
-        (defaults._selection != SelectionPolicy::Strict && defaults._selection != SelectionPolicy::RoundRobin) ||
+        !supports_source_selection(defaults._selection) ||
         defaults._wait != WaitPolicy::Spin ||
         defaults._delivery != DeliveryPolicy::RecoverFromLog ||
         defaults._acceptance != AcceptancePolicy::AllDestinations)

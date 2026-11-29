@@ -30,6 +30,7 @@ import run_ipc_comparison as ipc
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("rr-none", "rr-required", "strict-none", "strict-required", "nanomsg")
+FAIR_PROFILES = ("fair-none", "fair-required")
 LAYOUTS = ("distinct", "shared")
 MAGIC = b"ANGASRC1"
 PACKET_MAGIC = 0x414E475351534D31
@@ -45,30 +46,41 @@ def integer(value, label, minimum=0):
 
 
 def plan(inputs=(1, 2, 4, 8), layouts=LAYOUTS, rotations=3, messages=16384, warmup=4096, payload_bytes=64,
-         ring_slots=8, budget_ms=60000):
+         ring_slots=8, budget_ms=60000, profiles=PROFILES, skew=1):
     require(all(type(value) is int for value in inputs), "Noninteger input counts")
     for label, value in (("rotations", rotations), ("messages", messages), ("warmup", warmup),
-                         ("payload_bytes", payload_bytes), ("ring_slots", ring_slots), ("budget_ms", budget_ms)):
+                         ("payload_bytes", payload_bytes), ("ring_slots", ring_slots), ("budget_ms", budget_ms),
+                         ("skew", skew)):
         integer(value, label)
     require(inputs and len(inputs) == len(set(inputs)) and set(inputs) <= {1, 2, 4, 8}, "Invalid input counts")
     require(layouts and len(layouts) == len(set(layouts)) and set(layouts) <= set(LAYOUTS), "Invalid layouts")
+    require(profiles and len(profiles) == len(set(profiles)) and set(profiles) <= set(PROFILES + FAIR_PROFILES),
+            "Invalid profiles")
     require(1 <= rotations <= 10 and 1 <= messages <= 262144 and 0 <= warmup <= 65536 and
             64 <= payload_bytes <= 4096 and payload_bytes % 8 == 0 and 1 <= ring_slots <= 65536 and
-            1 <= budget_ms <= 600000, "Invalid finite study bounds")
+            1 <= budget_ms <= 600000 and 1 <= skew <= 255, "Invalid finite study bounds")
     cases, attempts = {}, []
     for layout in layouts:
         for count in inputs:
             name = f"{layout}-n{count}-p{payload_bytes}-k{ring_slots}"
             cases[name] = dict(inputs=count, layout=layout, messages=messages, warmup=warmup,
                                payload_bytes=payload_bytes, ring_slots=ring_slots, budget_ms=budget_ms)
+            if skew != 1:
+                cases[name]["skew"] = skew
     for case_index, name in enumerate(cases):
         for round_index in range(rotations):
-            offset = (case_index + round_index) % len(PROFILES)
-            order = PROFILES[offset:] + PROFILES[:offset]
+            offset = (case_index + round_index) % len(profiles)
+            order = profiles[offset:] + profiles[:offset]
             for position, profile in enumerate(order, 1):
                 attempts.append(dict(attempt=len(attempts) + 1, case=name, profile=profile,
                                      round=round_index + 1, position=position))
     return cases, attempts
+
+
+def measured_counts(case):
+    primary = case["messages"]
+    skew = case.get("skew", 1)
+    return [primary] + [(primary + skew - 1) // skew] * (case["inputs"] - 1)
 
 
 def command(binary, role, profile, case, session, output=None, actor=0):
@@ -349,7 +361,9 @@ def validate_transcripts(directory, actors, request, case):
 
 def validate_attempt(directory, request, case, version, dependency):
     actors = load_json((directory / "actors.json").read_text())
-    count, warmup, messages = case["inputs"], case["warmup"], case["messages"]
+    count, warmup = case["inputs"], case["warmup"]
+    counts = measured_counts(case)
+    total = sum(counts)
     producers = ["producer-" + str(index) for index in range(count if case["layout"] == "distinct" else 1)]
     names = {"consumer", *producers}
     require(set(actors) == {"setup", "ready", "warm", "done", "t0_ns"}, "Unknown actor metadata")
@@ -397,21 +411,22 @@ def validate_attempt(directory, request, case, version, dependency):
                     integer(event[field], field)
                 require(event["t0_ns"] == t0 and t0 <= event["phase_start_ns"] < event["phase_end_ns"],
                         "Invalid measured actor window")
-                expected = count * messages if name == "consumer" or case["layout"] == "shared" else messages
+                expected = total if name == "consumer" or case["layout"] == "shared" else counts[actor]
                 require(event["measured_count"] == expected and event["acknowledgments"] ==
-                        (count * messages if name == "consumer" and ack else 0), "Worker completion count differs")
+                        (total if name == "consumer" and ack else 0), "Worker completion count differs")
     pids = [event["pid"] for event in actors["ready"].values()]
     require(len(set(pids)) == len(pids), "Independent roles reused one process")
     produced, observed = {}, {}
     for actor_index, name in enumerate(producers):
         rows = read_samples(directory / (name + ".samples.bin"))
         assigned = set(range(count)) if case["layout"] == "shared" else {actor_index}
-        require(len(rows) == len(assigned) * (warmup + messages), "Producer raw count differs")
+        require(len(rows) == sum(warmup + counts[index] for index in assigned), "Producer raw count differs")
         next_sequence = {index: 1 for index in assigned}
         previous_publication = 0
         for row in rows:
             input_index, sequence, logical, id_end, send_end, publication, incarnation, digest, backpressure, lookups, uncertain, zero = row
-            require(input_index in assigned and sequence == next_sequence[input_index], "Producer FIFO/count differs")
+            require(input_index in assigned and sequence == next_sequence[input_index] and
+                    sequence <= warmup + counts[input_index], "Producer FIFO/count differs")
             next_sequence[input_index] += 1
             require(zero == 0 and 0 < logical <= id_end <= send_end and lookups == uncertain and lookups in (0, 1),
                     "Invalid producer timing/resolution boundary")
@@ -429,7 +444,7 @@ def validate_attempt(directory, request, case, version, dependency):
             require(key not in produced, "Duplicate producer acceptance")
             produced[key] = row
     consumers = read_samples(directory / "consumer.samples.bin")
-    require(len(consumers) == count * (warmup + messages), "Consumer raw count differs")
+    require(len(consumers) == count * warmup + total, "Consumer raw count differs")
     next_sequence = [1] * count
     for ordinal, row in enumerate(consumers, 1):
         input_index, sequence, logical, received, verified, ack_end, publication, incarnation, digest, global_ordinal, empty, zero = row
@@ -454,24 +469,28 @@ def validate_attempt(directory, request, case, version, dependency):
     end = max(event["phase_end_ns"] for event in actors["done"].values())
     cpu = sum(event["user_ns"] + event["system_ns"] for event in actors["done"].values())
     by_input = []
+    prefix = max(1, total // 2)
     for index in range(count):
         selected = [row for (input_index, _), row in measured.items() if input_index == index]
+        messages = counts[index]
         require(len(selected) == messages, "Missing measured input")
         finish = max(max(row[4], row[5], produced[(index, row[1])][4]) for row in selected)
-        entry = dict(input=index, delivered=messages, service_share=messages / (count * messages),
+        entry = dict(input=index, delivered=messages, service_share=messages / total,
                      completed_per_second=messages * 1000000000 / (finish - t0),
                      delivery=quantiles([row[3] - row[2] for row in selected]))
         if ack:
             entry["acknowledgment"] = quantiles([row[5] - row[2] for row in selected])
         # Service-position gaps expose finite-workload starvation better than
-        # the final counts, which are equal by construction.
+        # the final counts, which are prescribed by the offered volumes.
         positions = [row[9] for row in selected]
         entry["maximum_other_deliveries_between_turns"] = max((b - a - 1 for a, b in zip(positions, positions[1:])), default=0)
+        if "skew" in case:
+            entry["first_half_service_share"] = sum(position <= count * warmup + prefix for position in positions) / prefix
         by_input.append(entry)
-    return dict(request, case_values=case, status="complete", accepted=count * messages, delivered=count * messages,
-                acknowledgments=count * messages if ack else 0, pending=0, warmup_delivered=count * warmup,
-                completed_per_second=count * messages * 1000000000 / (end - t0),
-                local_window_cpu_ns_per_publication=cpu / (count * messages), per_input=by_input,
+    return dict(request, case_values=case, status="complete", accepted=total, delivered=total,
+                acknowledgments=total if ack else 0, pending=0, warmup_delivered=count * warmup,
+                completed_per_second=total * 1000000000 / (end - t0),
+                local_window_cpu_ns_per_publication=cpu / total, per_input=by_input,
                 counters=dict(publication_status_lookups=sum(row[9] for key, row in produced.items() if key[1] > warmup),
                               uncertain_outcomes=sum(row[10] for key, row in produced.items() if key[1] > warmup)),
                 local_window_resources={name: {field: event[field] for field in ("user_ns", "system_ns", "minor_faults", "major_faults")}
@@ -531,7 +550,7 @@ def reconstruct(output):
 def summary_rows(manifest, reports):
     rows = []
     for case in manifest["cases"]:
-        for profile in PROFILES:
+        for profile in manifest.get("plan_options", {}).get("profiles", PROFILES):
             selected = [report for report in reports if report["case"] == case and report["profile"] == profile]
             require(selected, "Missing case/profile")
             first = selected[0]["case_values"]
@@ -543,16 +562,24 @@ def summary_rows(manifest, reports):
                                aggregate_completed_per_second=[row["completed_per_second"] for row in selected])
                 if profile.endswith("required"):
                     metrics["ack_p99_us"] = [row["acknowledgment"]["p99_ns"] / 1000 for row in samples]
+                if "skew" in first:
+                    for metric in ("first_half_service_share", "maximum_other_deliveries_between_turns"):
+                        metrics[metric] = [row[metric] for row in samples]
                 for metric, values in metrics.items():
                     rows.append(dict(case=case, profile=profile, input=input_index, metric=metric,
-                                     runs=len(values), samples_per_attempt=first["messages"], median=statistics.median(values),
+                                     runs=len(values), samples_per_attempt=measured_counts(first)[input_index],
+                                     median=statistics.median(values),
                                      minimum=min(values), maximum=max(values), attempt_values=values))
     return rows
 
 
 def publish_summary(output, manifest, reports, compare=False):
+    interpretation = "Per-run per-input quantiles; no pooling or timing exclusions. Equal final service shares are workload counts, not proof of readiness fairness."
+    if manifest["plan_options"].get("skew", 1) != 1:
+        interpretation = ("Per-run per-input quantiles; no pooling or timing exclusions. First-half shares are observed "
+                          "delivery positions with variable readiness; final shares are prescribed by the offered volumes.")
     summary = dict(format="angaria-source-summary-v1", rows=summary_rows(manifest, reports),
-                   interpretation="Per-run per-input quantiles; no pooling or timing exclusions. Equal final service shares are workload counts, not proof of readiness fairness.")
+                   interpretation=interpretation)
     path = output / "summary.json"
     if compare:
         require(path.is_file() and load_json(path.read_text()) == summary, "Summary differs from reconstructed raw evidence")
@@ -578,14 +605,15 @@ def render(output, manifest, reports):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    colors = dict(zip(PROFILES, ("#168469", "#356eab", "#5a9d73", "#8264ac", "#cc702d")))
+    colors = dict(zip(PROFILES + FAIR_PROFILES,
+                      ("#168469", "#356eab", "#5a9d73", "#8264ac", "#cc702d", "#a13f68", "#7b5c22")))
     figures = []
     for layout in manifest["plan_options"]["layouts"]:
         for metric, title, ylabel in (("aggregate_completed_per_second", "Verified completed throughput", "Messages/second"),
                                       ("delivery_p50_us", "Per-input delivery p50", "Microseconds"),
                                       ("delivery_p99_us", "Per-input delivery p99", "Microseconds")):
             fig, ax = plt.subplots(figsize=(11, 6))
-            for profile_index, profile in enumerate(PROFILES):
+            for profile_index, profile in enumerate(manifest["plan_options"].get("profiles", PROFILES)):
                 matched = [row for row in summary["rows"] if row["metric"] == metric and row["profile"] == profile and
                            manifest["cases"][row["case"]]["layout"] == layout]
                 if metric == "aggregate_completed_per_second":
@@ -641,14 +669,24 @@ def collect(options):
                         messages=options.messages or (32 if options.smoke else 16384),
                         warmup=options.warmup if options.warmup is not None else (8 if options.smoke else 4096),
                         payload_bytes=options.payload_bytes, ring_slots=options.ring_slots, budget_ms=options.budget_ms)
+    if options.profiles is not None:
+        plan_options["profiles"] = options.profiles
+    if options.skew != 1:
+        plan_options["skew"] = options.skew
     cases, attempts = plan(**plan_options)
+    workload = "Concurrent saturated offers; actual readiness varies. Equal priority1. Both public modes record replay; nanomsg provides no recording/application ACK."
+    if options.skew != 1:
+        workload = (f"Input 0 has rank {options.skew} and offers {options.skew} times as many measured messages "
+                    "(rounding up others); other inputs have rank 1. Distinct producers start together and "
+                    "saturate independently; shared producers interleave these proportions. Actual readiness varies. "
+                    "Both public modes record replay; nanomsg provides no recording/application ACK.")
     manifest = dict(format="angaria-source-selection-v1", complete=False, source=source, build=build,
                     dependency=ipc.pinned_dependency(), host_label=options.host_label, plan_options=plan_options,
                     cases=cases, attempts=attempts, failures=[], raw_sha256={}, smoke=options.smoke,
                     started_utc=datetime.now(timezone.utc).isoformat(),
                     resource_accounting="Each role CPU/fault window ends at its own measured loop completion, excluding post-DONE nanomsg background drain; this is not full transport CPU accounting.",
-                    workload="Concurrent saturated offers; actual readiness varies. Equal priority1. Both public modes record replay; nanomsg provides no recording/application ACK.",
-                    order="Fixed cyclic profile rotations, explicitly not full five-position balance when rotations<5.",
+                    workload=workload,
+                    order="Fixed cyclic profile rotations. Fewer rotations than profiles leave positions unbalanced.",
                     collection_command=sys.argv, executable_sha256_before=sha256(binary))
     write_json(output / "manifest.json", manifest)
     reports = []
@@ -706,6 +744,10 @@ def main():
     collection.add_argument("--payload-bytes", type=int, default=64)
     collection.add_argument("--ring-slots", type=int, default=8)
     collection.add_argument("--budget-ms", type=int, default=60000)
+    collection.add_argument("--profiles", type=lambda value: value.split(","),
+                            help="Comma-separated subset of the historical, Fair, or nanomsg profiles")
+    collection.add_argument("--skew", type=int, default=1,
+                            help="Input 0 priority and offered volume ratio (1–255); other inputs have priority 1")
     collection.add_argument("--timeout", type=int, default=120)
     collection.add_argument("--start-lead-ms", type=int, default=100)
     collection.add_argument("--smoke", action="store_true")
