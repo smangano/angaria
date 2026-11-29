@@ -31,10 +31,12 @@ def raw_file(path, rows):
     path.write_bytes(b"ANGASRC1" + struct.pack("<Q", len(rows)) + b"".join(struct.pack("<12Q", *row) for row in rows))
 
 
-def fixture(directory, profile="rr-required", layout="distinct", skew=None):
+def fixture(directory, profile="rr-required", layout="distinct", skew=None, random_seed=None):
     case = dict(inputs=2, layout=layout, messages=2, warmup=1, payload_bytes=64, ring_slots=8, budget_ms=60000)
     if skew is not None:
         case["skew"] = skew
+    if random_seed is not None:
+        case["random_seed"] = random_seed
     # With a 4:1 measured offer ratio, two messages on input 0 and one
     # rounded-up message on input 1 exercise differing raw stream lengths.
     measured = (2, 1) if skew == 4 else (2, 2)
@@ -162,6 +164,18 @@ class SourceStudyEvidence(unittest.TestCase):
                     self.assertEqual([primary["first_half_service_share"], secondary["first_half_service_share"]], [1, 0])
                     self.assertAlmostEqual(report["completed_per_second"], 3e9 / 9000)
 
+    def test_weighted_profiles_pin_the_seed_in_each_retained_actor(self):
+        for profile in study.WEIGHTED_PROFILES:
+            for seed in (0, (1 << 64) - 1):
+                with self.subTest(profile=profile, seed=seed), tempfile.TemporaryDirectory() as temporary:
+                    directory = Path(temporary)
+                    request, case = fixture(directory, profile, skew=4, random_seed=seed)
+                    report = study.validate_attempt(directory, request, case, "0.5.2", DEPENDENCY)
+                    self.assertEqual(report["case_values"]["random_seed"], seed)
+                    self.assertEqual(report["acknowledgments"], 3 if profile.endswith("required") else 0)
+                    with self.assertRaisesRegex(ValueError, "Setup dimensions"):
+                        study.validate_attempt(directory, request, dict(case, random_seed=1), "0.5.2", DEPENDENCY)
+
     def test_raw_corruption_is_rejected(self):
         def change(field, value):
             def mutate(directory):
@@ -217,13 +231,19 @@ class SourceStudyEvidence(unittest.TestCase):
                 self.assertEqual([row["position"] for row in rows], [1, 2, 3, 4, 5])
         for bad in (dict(inputs=[True]), dict(rotations=True), dict(messages=0), dict(warmup=-1),
                     dict(payload_bytes=65), dict(layouts=["distinct", "distinct"]), dict(ring_slots=0),
-                    dict(skew=True), dict(skew=256), dict(profiles=[]), dict(profiles=["fair-required"] * 2)):
+                    dict(skew=True), dict(skew=256), dict(profiles=[]), dict(profiles=["fair-required"] * 2),
+                    dict(profiles=["weighted-required"]), dict(random_seed=-1),
+                    dict(random_seed=True), dict(random_seed=1 << 64)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 study.plan(**bad)
 
         _, attempts = study.plan(inputs=[2], layouts=["distinct"], rotations=2,
                                  profiles=["fair-none", "nanomsg"], skew=4)
         self.assertEqual([row["profile"] for row in attempts], ["fair-none", "nanomsg", "nanomsg", "fair-none"])
+        cases, attempts = study.plan(inputs=[2], layouts=["distinct"], rotations=1, profiles=study.WEIGHTED_PROFILES,
+                                     skew=4, random_seed=0)
+        self.assertEqual([row["profile"] for row in attempts], list(study.WEIGHTED_PROFILES))
+        self.assertEqual(next(iter(cases.values()))["random_seed"], 0)
 
     def test_control_coordinator_handles_fresh_workers_and_rejects_extra_output(self):
         script = """import json, os, sys

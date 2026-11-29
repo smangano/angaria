@@ -1,6 +1,6 @@
 # Multi-input Source Queue Set contract
 
-Step **5.1** reviewed this consumer-owned selection and progress contract. Step **5.2** implemented multi-input Strict and plain RoundRobin, one Source-wide pin, separate input progress and bounded scans through fixed producer boundaries. Step **5.4**, framework **0.5.4**, adds ranked Fair quotas. The [current profile](public-runtime-admission.md#implemented-profile) uses native format 4.0, Source progress 2.0, recover-from-log and Spin in both acknowledgment modes. WeightedRandom (5.5) and AllowLoss (5.6) remain future behavior.
+Step **5.1** reviewed this consumer-owned selection and progress contract. Steps **5.2** and **5.4** implemented Strict, plain RoundRobin and Fair. Step **5.5**, framework **0.5.5**, enables WeightedRandom. The [current profile](public-runtime-admission.md#implemented-profile) uses one Source-wide pin, separate input progress and bounded scans through fixed producer boundaries. It supports recover-from-log and Spin in both acknowledgment modes, using native format 4.0 and Source progress 2.0. AllowLoss remains step 5.6.
 
 
 The [Wiki](https://github.com/smangano/angaria/wiki/Angaria) defines strict priority with round-robin ties, fair selection that serves higher priorities until their budgets are spent, and random selection proportional to priority. The rules below make those policies precise. Fair is not cyclic weighted service across all priority levels. The requested plain RoundRobin policy adds equal-turn selection across all inputs, independently of priority.
@@ -214,9 +214,9 @@ source_set = "work"
 priority = 1
 ```
 
-With continuously ready inputs this requests `fast, fast, slow` each Fair round. With `selection = "round_robin"`, the same input priorities give `fast, slow, fast, slow` as long as both inputs stay ready. The future WeightedRandom profile would use these priorities as weights of 2/3 and 1/3 under that readiness set.
+With continuously ready inputs this requests `fast, fast, slow` each Fair round. With `selection = "round_robin"`, the same input priorities give `fast, slow, fast, slow` as long as both inputs stay ready. To use WeightedRandom, set `selection = "weighted_random"` and optionally add `random_seed = 0` to the Source table. While both inputs are ready, each draw selects `fast` with probability 2/3 and `slow` with probability 1/3.
 
-Fair registration or reassignment rejects a priority of zero with `InvalidArgument`. Explicit `random_seed` is invalid for Fair, Strict and RoundRobin. Malformed TOML settings fail with `InvalidConfiguration` and identify the offending path. A valid configuration requesting WeightedRandom still returns `UnsupportedPolicy`.
+Fair and WeightedRandom registration or reassignment reject a priority of zero with `InvalidArgument`. Explicit `random_seed` is invalid for Fair, Strict and RoundRobin. Malformed TOML settings fail with `InvalidConfiguration` and identify the offending path.
 
 ## Required qualification
 

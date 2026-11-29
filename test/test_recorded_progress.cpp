@@ -5,6 +5,7 @@
 #include "producer_log_fixture.h"
 #include "performance_diagnostics.h"
 #include "result_assertions.h"
+#include "source_random.h"
 #include "wire_fixture.h"
 
 #include <gtest/gtest.h>
@@ -101,6 +102,10 @@ namespace
       {
         image._source._fairRound = 1;
       }
+      if (image._source._actorIncarnation == 0 && _options._selection == SelectionPolicy::WeightedRandom && _options._acknowledged)
+      {
+        image._source._randomState = _options._effectiveSeed;
+      }
       image._source._actorIncarnation = actor;
       image._source._issuance = 0;
       require_value(store.commit(image));
@@ -128,7 +133,7 @@ namespace
       {
         source._roundRobinCursor = input;
       }
-      else
+      else if (_options._selection == SelectionPolicy::Strict || _options._selection == SelectionPolicy::Fair)
       {
         const auto layout = require_value(recorded::progress_layout(_options));
         const auto found = std::find(layout._groupPriorities.begin(), layout._groupPriorities.end(),
@@ -985,6 +990,156 @@ TEST_F(RecordedProgressTest, RoundRobinCursorIsSourceWideAndSurvivesReplacementW
   EXPECT_EQ(require_value(store.snapshot())._source._roundRobinCursor, 0u);
 }
 
+TEST(SourceRandomTest, SplitMixGoldenWordsAndRejectedDrawAdvanceTheProposal)
+{
+  std::uint64_t state{};
+  for (const auto expected : {0xe220a8397b1dcdafULL, 0x6e789e6aa1b965f4ULL,
+                             0x06c45d188009454fULL, 0xf88bb8a8724c81ecULL})
+  {
+    EXPECT_EQ(angaria::detail::splitmix64_next(state), expected);
+  }
+
+  // This seed's first increment wraps to zero and returns zero. With total
+  // weight 3 the threshold is 1, so the next draw chooses bucket 1.
+  state = 0x61c8864680b583ebULL;
+  EXPECT_EQ(angaria::detail::weighted_random_bucket(state, 3), 1u);
+  EXPECT_EQ(state, 0x9e3779b97f4a7c15ULL);
+}
+
+TEST_F(RecordedProgressTest, WeightedRandomIssuanceStoresZeroAsAnExplicitAfterState)
+{
+  _options._selection = SelectionPolicy::WeightedRandom;
+  _options._effectiveSeed = 0x61c8864680b583ebULL;
+  add_input(1);
+  const auto layout = require_value(recorded::progress_layout(_options));
+  EXPECT_TRUE(layout._groupPriorities.empty());
+  const auto unbound = stored_bytes();
+  EXPECT_EQ(unbound[36], std::byte{3});
+  EXPECT_EQ(unbound[37], std::byte{0});
+  std::array<std::byte, 8> seed{};
+  put_integer(seed, 0, 0x61c8864680b583ebULL);
+  EXPECT_TRUE(std::equal(seed.begin(), seed.end(), unbound.begin() + 152));
+  auto wrongSeed = _options;
+  ++wrongSeed._effectiveSeed;
+  expect_error(recorded::ProgressStore::open(wrongSeed), ErrorCode::ConfigurationMismatch);
+  EXPECT_EQ(stored_bytes(), unbound);
+
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  EXPECT_EQ(require_value(store.snapshot())._source._randomState, 0x61c8864680b583ebULL);
+  EXPECT_EQ(require_value(store.group_count()), 0u);
+  const TaskClaim actor{_options._session, _options._consumer, 7};
+  // Two ready inputs of weight 1 accept an output of zero without rejection.
+  // An engaged zero after-state must replace the prior nonzero seed.
+  const auto issued = store.issue(actor, 0, 1, 4096, UtcTimestamp{}, false, std::uint64_t{0});
+  require_value(issued._outcome);
+  ASSERT_TRUE(issued._image);
+  EXPECT_EQ(require_value(store.snapshot())._source._randomState, 0u);
+  EXPECT_EQ(require_value(store.snapshot())._source._roundRobinCursor, recorded::progress_no_index);
+  EXPECT_EQ(issued._image->_groupIndex, recorded::progress_no_index);
+  const auto bytes = stored_bytes();
+  constexpr std::size_t source = 4352;
+  constexpr std::size_t image = 4736; // No group rows for this two-input generation-2 image.
+  EXPECT_EQ(bytes[image + 28], std::byte{3});
+  const std::array<std::byte, 8> zero{};
+  for (const auto offset : {source + 72, image + 64 + 72, image + 40, image + 320})
+  {
+    EXPECT_TRUE(std::equal(zero.begin(), zero.end(), bytes.begin() + static_cast<std::ptrdiff_t>(offset)));
+  }
+
+  auto invalidResolution = resolve_image(store, false);
+  invalidResolution._source._randomState = _options._effectiveSeed;
+  expect_error(store.commit(invalidResolution), ErrorCode::InvalidArgument);
+  EXPECT_EQ(stored_bytes(), bytes);
+  require_value(store.release(progress_token(_options, *issued._image))._outcome);
+  attach(store, 8);
+  EXPECT_EQ(require_value(store.snapshot())._source._randomState, 0u);
+  EXPECT_EQ(require_value(store.input(0))._protectedSequence, 1u);
+}
+
+TEST_F(RecordedProgressTest, WeightedRandomRecoverUsesOnlyTheSelectedDrawState)
+{
+  _options._selection = SelectionPolicy::WeightedRandom;
+  add_input(1);
+  const TaskClaim actor{_options._session, _options._consumer, 7};
+  for (const auto checkpoint : {recorded::ProgressCheckpoint::BeforeSelector,
+                                recorded::ProgressCheckpoint::PartialSource})
+  {
+    SCOPED_TRACE(static_cast<unsigned>(checkpoint));
+    recreate();
+    ErrorAtProgress observer;
+    const bool committed = checkpoint == recorded::ProgressCheckpoint::PartialSource;
+    {
+      auto store = require_value(recorded::ProgressStore::open(_options, &observer));
+      attach(store);
+      // Seed-zero first output is odd, selecting the second equal-weight
+      // input. The before-selector error may leave a complete inactive image.
+      observer._point = checkpoint;
+      const auto issued = store.issue(actor, 1, 1, 4096, UtcTimestamp{}, false, 0x9e3779b97f4a7c15ULL);
+      expect_error(issued._outcome, committed ? ErrorCode::OutcomeUnknown : ErrorCode::IoError);
+    }
+    auto reopened = require_value(recorded::ProgressStore::open(_options));
+    const auto selected = require_value(reopened.snapshot());
+    EXPECT_EQ(selected._generation, committed ? 2u : 1u);
+    EXPECT_EQ(selected._source._randomState, committed ? 0x9e3779b97f4a7c15ULL : 0);
+    EXPECT_EQ(selected._source._pinSequence, committed ? 1u : 0u);
+    if (committed)
+    {
+      const DeliveryToken token{actor, _options._source, QueueId{5}, 1, 1};
+      require_value(reopened.acknowledge(token, UtcTimestamp{})._outcome);
+      EXPECT_EQ(require_value(reopened.snapshot())._source._randomState, 0x9e3779b97f4a7c15ULL);
+    }
+  }
+}
+
+TEST_F(RecordedProgressTest, WeightedRandomRejectsMalformedFirstSeedBeforeRecoveryWrites)
+{
+  _options._selection = SelectionPolicy::WeightedRandom;
+  _options._effectiveSeed = std::numeric_limits<std::uint64_t>::max();
+  add_input(1);
+  ErrorAtProgress observer;
+  {
+    auto store = require_value(recorded::ProgressStore::open(_options, &observer));
+    auto first = next_image(store);
+    first._source._actorIncarnation = 7;
+    first._source._randomState = _options._effectiveSeed;
+    observer._point = recorded::ProgressCheckpoint::PartialSource;
+    expect_error(store.commit(first), ErrorCode::OutcomeUnknown);
+  }
+  const auto original = stored_bytes();
+  auto bad = original;
+  // Generation 1 selects the second image slot. The selected initial state
+  // with a different seed fails closed before installing anything else.
+  put_integer(bad, 4736 + 512 + 64 + 72, 0);
+  write_bytes(bad);
+  expect_error(recorded::ProgressStore::open(_options), ErrorCode::IoError);
+  EXPECT_EQ(stored_bytes(), bad);
+  write_bytes(original);
+  auto recovered = require_value(recorded::ProgressStore::open(_options));
+  EXPECT_EQ(require_value(recovered.snapshot())._source._randomState, _options._effectiveSeed);
+}
+
+TEST_F(RecordedProgressTest, WeightedRandomSingleInputPreservesItsEffectiveSeed)
+{
+  _options._selection = SelectionPolicy::WeightedRandom;
+  _options._effectiveSeed = 42;
+  recreate();
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  const TaskClaim actor{_options._session, _options._consumer, 7};
+  const auto before = stored_bytes();
+  expect_error(store.issue(actor, 0, 1, 4096, UtcTimestamp{}, false, std::uint64_t{0})._outcome,
+               ErrorCode::InvalidArgument);
+  EXPECT_EQ(stored_bytes(), before);
+  const auto issued = store.issue(actor, 0, 1, 4096, UtcTimestamp{});
+  require_value(issued._outcome);
+  ASSERT_TRUE(issued._image);
+  EXPECT_EQ(require_value(store.snapshot())._source._randomState, 42u);
+  require_value(store.release(progress_token(_options, *issued._image))._outcome);
+  attach(store, 8);
+  EXPECT_EQ(require_value(store.snapshot())._source._randomState, 42u);
+}
+
 TEST_F(RecordedProgressTest, NoneReservesOnlyControlAndNeverCommitsSchedulerOrDeliveryRows)
 {
   add_input(3);
@@ -1014,6 +1169,19 @@ TEST_F(RecordedProgressTest, NoneReservesOnlyControlAndNeverCommitsSchedulerOrDe
   invalid._source._fairRound = 1;
   expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
   EXPECT_EQ(require_value(store.snapshot())._generation, 1u);
+
+  store = recorded::ProgressStore{};
+  _options._selection = SelectionPolicy::WeightedRandom;
+  _options._effectiveSeed = 42;
+  recreate();
+  store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  EXPECT_EQ(require_value(store.snapshot())._source._randomState, 0u);
+  invalid = next_image(store);
+  invalid._source._actorIncarnation = 8;
+  invalid._source._randomState = 42;
+  expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
+  EXPECT_EQ(require_value(store.snapshot())._generation, 1u);
 }
 
 TEST_F(RecordedProgressTest, GeometryCanBePreflightedWithoutFilesAndRejectsAggregateOverflow)
@@ -1037,7 +1205,7 @@ TEST_F(RecordedProgressTest, GeometryCanBePreflightedWithoutFilesAndRejectsAggre
   preflight._bindings[0]._priority = 0;
   expect_error(recorded::progress_layout(preflight), ErrorCode::InvalidArgument);
   preflight._selection = SelectionPolicy::WeightedRandom;
-  expect_error(recorded::progress_layout(preflight), ErrorCode::UnsupportedPolicy);
+  expect_error(recorded::progress_layout(preflight), ErrorCode::InvalidArgument);
 }
 
 TEST_F(RecordedProgressTest, UnsupportedOrMismatchedMembershipRejectsWithoutWrites)

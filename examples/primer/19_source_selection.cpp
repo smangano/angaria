@@ -1,6 +1,6 @@
 // One Feed writes Quotes and Trades into a consumer's Source. The two Queues
 // share a producer log but keep separate FIFO positions. Compare equal turns
-// with Strict priority and Fair message quotas in the same receive loop.
+// with Strict priority, Fair quotas and seeded random selection.
 #include "angaria/runtime.h"
 #include "angaria/payload.h"
 
@@ -91,6 +91,11 @@ namespace
     inputs._owner = workerId;
     inputs._selection = selection;
     inputs._acknowledgment = AcknowledgmentMode::Required;
+    if (selection == SelectionPolicy::WeightedRandom)
+    {
+      // Freeze the seed for this lesson so its known backlog has an exact order.
+      inputs._randomSeed = 0;
+    }
     auto registeredSource = registry.register_source_set(inputs);
     if (const auto* error = std::get_if<Error>(&registeredSource))
     {
@@ -184,8 +189,15 @@ namespace
     const std::array roundRobin{0u, 1u, 0u, 1u, 0u, 1u};
     const std::array strict{1u, 1u, 1u, 0u, 0u, 0u};
     const std::array fair{1u, 1u, 0u, 1u, 0u, 0u};
-    const auto& expectedOrder = selection == SelectionPolicy::Fair ? fair :
-                                selection == SelectionPolicy::RoundRobin ? roundRobin : strict;
+    const std::array weighted{1u, 0u, 1u, 1u, 0u, 0u};
+    auto expectedOrder = strict;
+    switch (selection)
+    {
+      case SelectionPolicy::Strict: break;
+      case SelectionPolicy::RoundRobin: expectedOrder = roundRobin; break;
+      case SelectionPolicy::Fair: expectedOrder = fair; break;
+      case SelectionPolicy::WeightedRandom: expectedOrder = weighted; break;
+    }
     std::array<std::uint64_t, 2> sequences{};
     for (std::size_t index = 0; index < expectedOrder.size(); ++index)
     {
@@ -226,9 +238,9 @@ namespace
       if (index == 0)
       {
         // Restart just the Source after one certified delivery. Its committed
-        // per-Queue prefixes, selection cursors and Fair budgets are saved, so
-        // reopening must continue the same expected order without replaying
-        // the already acknowledged message. The Task stays attached here.
+        // per-Queue prefixes and selection state are saved. Reopening must
+        // continue the expected order, including the next seeded random draw.
+        // The Task stays attached here.
         auto closed = source.close();
         if (const auto* error = std::get_if<Error>(&closed))
         {
@@ -265,9 +277,13 @@ int main(int argc, char** argv)
   {
     selection = SelectionPolicy::Fair;
   }
+  else if (policyName == "weighted_random")
+  {
+    selection = SelectionPolicy::WeightedRandom;
+  }
   else
   {
-    std::cerr << "Usage: " << argv[0] << " <new-session-directory> round_robin|strict|fair\n";
+    std::cerr << "Usage: " << argv[0] << " <new-session-directory> round_robin|strict|fair|weighted_random\n";
     return 1;
   }
   try

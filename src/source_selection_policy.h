@@ -13,7 +13,8 @@ namespace angaria::detail
 
   constexpr bool supports_source_selection(SelectionPolicy selection)
   {
-    return uses_ranked_source_selection(selection) || selection == SelectionPolicy::RoundRobin;
+    return uses_ranked_source_selection(selection) || selection == SelectionPolicy::RoundRobin ||
+           selection == SelectionPolicy::WeightedRandom;
   }
 
   constexpr bool valid_source_priority(SelectionPolicy selection, std::uint8_t priority)

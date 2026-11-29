@@ -31,6 +31,7 @@ import run_ipc_comparison as ipc
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("rr-none", "rr-required", "strict-none", "strict-required", "nanomsg")
 FAIR_PROFILES = ("fair-none", "fair-required")
+WEIGHTED_PROFILES = ("weighted-none", "weighted-required")
 LAYOUTS = ("distinct", "shared")
 MAGIC = b"ANGASRC1"
 PACKET_MAGIC = 0x414E475351534D31
@@ -46,7 +47,7 @@ def integer(value, label, minimum=0):
 
 
 def plan(inputs=(1, 2, 4, 8), layouts=LAYOUTS, rotations=3, messages=16384, warmup=4096, payload_bytes=64,
-         ring_slots=8, budget_ms=60000, profiles=PROFILES, skew=1):
+         ring_slots=8, budget_ms=60000, profiles=PROFILES, skew=1, random_seed=None):
     require(all(type(value) is int for value in inputs), "Noninteger input counts")
     for label, value in (("rotations", rotations), ("messages", messages), ("warmup", warmup),
                          ("payload_bytes", payload_bytes), ("ring_slots", ring_slots), ("budget_ms", budget_ms),
@@ -54,8 +55,13 @@ def plan(inputs=(1, 2, 4, 8), layouts=LAYOUTS, rotations=3, messages=16384, warm
         integer(value, label)
     require(inputs and len(inputs) == len(set(inputs)) and set(inputs) <= {1, 2, 4, 8}, "Invalid input counts")
     require(layouts and len(layouts) == len(set(layouts)) and set(layouts) <= set(LAYOUTS), "Invalid layouts")
-    require(profiles and len(profiles) == len(set(profiles)) and set(profiles) <= set(PROFILES + FAIR_PROFILES),
+    require(profiles and len(profiles) == len(set(profiles)) and
+            set(profiles) <= set(PROFILES + FAIR_PROFILES + WEIGHTED_PROFILES),
             "Invalid profiles")
+    if random_seed is not None:
+        require(integer(random_seed, "random seed") < 1 << 64, "Invalid random seed")
+    require(random_seed is not None or not set(profiles).intersection(WEIGHTED_PROFILES),
+            "WeightedRandom comparisons require an explicit seed")
     require(1 <= rotations <= 10 and 1 <= messages <= 262144 and 0 <= warmup <= 65536 and
             64 <= payload_bytes <= 4096 and payload_bytes % 8 == 0 and 1 <= ring_slots <= 65536 and
             1 <= budget_ms <= 600000 and 1 <= skew <= 255, "Invalid finite study bounds")
@@ -67,6 +73,8 @@ def plan(inputs=(1, 2, 4, 8), layouts=LAYOUTS, rotations=3, messages=16384, warm
                                payload_bytes=payload_bytes, ring_slots=ring_slots, budget_ms=budget_ms)
             if skew != 1:
                 cases[name]["skew"] = skew
+            if random_seed is not None:
+                cases[name]["random_seed"] = random_seed
     for case_index, name in enumerate(cases):
         for round_index in range(rotations):
             offset = (case_index + round_index) % len(profiles)
@@ -605,8 +613,9 @@ def render(output, manifest, reports):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    colors = dict(zip(PROFILES + FAIR_PROFILES,
-                      ("#168469", "#356eab", "#5a9d73", "#8264ac", "#cc702d", "#a13f68", "#7b5c22")))
+    colors = dict(zip(PROFILES + FAIR_PROFILES + WEIGHTED_PROFILES,
+                      ("#168469", "#356eab", "#5a9d73", "#8264ac", "#cc702d", "#a13f68", "#7b5c22",
+                       "#4c405d", "#246f81")))
     figures = []
     for layout in manifest["plan_options"]["layouts"]:
         for metric, title, ylabel in (("aggregate_completed_per_second", "Verified completed throughput", "Messages/second"),
@@ -673,6 +682,8 @@ def collect(options):
         plan_options["profiles"] = options.profiles
     if options.skew != 1:
         plan_options["skew"] = options.skew
+    if options.random_seed is not None:
+        plan_options["random_seed"] = options.random_seed
     cases, attempts = plan(**plan_options)
     workload = "Concurrent saturated offers; actual readiness varies. Equal priority1. Both public modes record replay; nanomsg provides no recording/application ACK."
     if options.skew != 1:
@@ -745,9 +756,11 @@ def main():
     collection.add_argument("--ring-slots", type=int, default=8)
     collection.add_argument("--budget-ms", type=int, default=60000)
     collection.add_argument("--profiles", type=lambda value: value.split(","),
-                            help="Comma-separated subset of the historical, Fair, or nanomsg profiles")
+                            help="Comma-separated subset of the Strict, RoundRobin, Fair, WeightedRandom, or nanomsg profiles")
     collection.add_argument("--skew", type=int, default=1,
                             help="Input 0 priority and offered volume ratio (1–255); other inputs have priority 1")
+    collection.add_argument("--random-seed", type=int,
+                            help="Explicit unsigned 64-bit seed required when measuring WeightedRandom")
     collection.add_argument("--timeout", type=int, default=120)
     collection.add_argument("--start-lead-ms", type=int, default=100)
     collection.add_argument("--smoke", action="store_true")

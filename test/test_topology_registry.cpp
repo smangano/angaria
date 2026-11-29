@@ -556,10 +556,6 @@ namespace
     auto actor = created._creator.registry();
     const auto before = observe();
     auto descriptor = source();
-    descriptor._selection = SelectionPolicy::WeightedRandom;
-    descriptor._randomSeed = 17;
-    expect_error(actor.register_source_set(descriptor), ErrorCode::UnsupportedPolicy);
-    descriptor = source();
     descriptor._wait = WaitPolicy::EventFd;
     expect_error(actor.register_source_set(descriptor), ErrorCode::UnsupportedPolicy);
     descriptor._wait = static_cast<WaitPolicy>(99);
@@ -629,6 +625,49 @@ namespace
     EXPECT_EQ(require_value(actor.source_members(inputs)), (std::vector<QueueId>{draft, high}));
     EXPECT_EQ(require_value(actor.describe_queue(draft))._priority, 1u);
     EXPECT_EQ(require_value(actor.describe_queue(high))._priority, 255u);
+  }
+
+  TEST_F(TopologyRegistryTest, WeightedRandomPersistsEffectiveSeedsAndRequiresPositiveWeights)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    auto descriptor = source();
+    descriptor._selection = SelectionPolicy::WeightedRandom;
+    const auto inputs = require_value(actor.register_source_set(descriptor));
+    const auto effective = require_value(actor.describe_source_set(inputs))._randomSeed;
+    ASSERT_TRUE(effective);
+    const auto registered = observe();
+    // Omitting the seed again is an exact retry of the existing Source. It
+    // reuses the recorded value even after other processes attach later.
+    EXPECT_EQ(require_value(actor.register_source_set(descriptor)), inputs);
+    descriptor._randomSeed = effective;
+    EXPECT_EQ(require_value(actor.register_source_set(descriptor)), inputs);
+    descriptor._randomSeed = *effective ^ 1;
+    expect_error(actor.register_source_set(descriptor), ErrorCode::Conflict);
+    EXPECT_EQ(observe(), registered);
+
+    descriptor._name = "SeedZero";
+    descriptor._randomSeed = 0;
+    const auto zero = require_value(actor.register_source_set(descriptor));
+    descriptor._name = "SeedMax";
+    descriptor._randomSeed = std::numeric_limits<std::uint64_t>::max();
+    const auto maximum = require_value(actor.register_source_set(descriptor));
+    auto attached = require_value(Session::attach(require_value(created._session.options())._directory));
+    auto reader = attached.registry();
+    EXPECT_EQ(require_value(reader.describe_source_set(inputs))._randomSeed, effective);
+    EXPECT_EQ(require_value(reader.describe_source_set(zero))._randomSeed, 0u);
+    EXPECT_EQ(require_value(reader.describe_source_set(maximum))._randomSeed,
+        std::numeric_limits<std::uint64_t>::max());
+
+    const auto draft = require_value(actor.register_queue(queue("Draft", TaskId{1}, SourceQueueSetId::Invalid, 0)));
+    const auto before = observe();
+    expect_error(actor.register_queue(queue("Zero", TaskId{1}, inputs, 0)), ErrorCode::InvalidArgument);
+    expect_error(actor.assign_source(draft, inputs, 0), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), before);
+    require_value(actor.assign_source(draft, inputs, 1));
+    const auto heavy = require_value(actor.register_queue(queue("Heavy", TaskId{1}, inputs, 255)));
+    EXPECT_EQ(require_value(actor.describe_queue(draft))._priority, 1u);
+    EXPECT_EQ(require_value(actor.describe_queue(heavy))._priority, 255u);
   }
 
   // Registry names use length-delimited UTF-8 rather than legacy NAMELEN arrays.

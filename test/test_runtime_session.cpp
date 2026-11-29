@@ -556,10 +556,6 @@ namespace
         {
           value._defaults._selection = static_cast<SelectionPolicy>(99);
         }},
-        {"weighted random selection", ErrorCode::UnsupportedPolicy, [](auto& value, auto&)
-        {
-          value._defaults._selection = SelectionPolicy::WeightedRandom;
-        }},
         {"eventfd", ErrorCode::UnsupportedPolicy, [](auto& value, auto&)
         {
           value._defaults._wait = WaitPolicy::EventFd;
@@ -594,6 +590,25 @@ namespace
     auto attached = require_value(Session::attach(configuration._directory));
     EXPECT_EQ(require_value(attached.options())._defaults._selection, SelectionPolicy::Fair);
     EXPECT_EQ(require_value(attached.registry().describe_source_set(id))._selection, SelectionPolicy::Fair);
+  }
+
+  TEST_F(RuntimeSessionTest, WeightedRandomDefaultInheritsAndAdmitsAnExplicitZeroSeed)
+  {
+    auto configuration = options();
+    configuration._limits.source_sets(1);
+    configuration._defaults._selection = SelectionPolicy::WeightedRandom;
+    auto created = require_value(Session::create(configuration, creator()));
+    auto registry = created._creator.registry();
+    SourceQueueSetDescriptor descriptor;
+    descriptor._name = "InheritedRandom";
+    descriptor._owner = created._creator.claim()._task;
+    descriptor._randomSeed = 0; // The omitted selection inherits the Session default.
+    const auto id = require_value(registry.register_source_set(descriptor));
+    auto attached = require_value(Session::attach(configuration._directory));
+    EXPECT_EQ(require_value(attached.options())._defaults._selection, SelectionPolicy::WeightedRandom);
+    const auto stored = require_value(attached.registry().describe_source_set(id));
+    EXPECT_EQ(stored._selection, SelectionPolicy::WeightedRandom);
+    EXPECT_EQ(stored._randomSeed, 0u);
   }
 
   // Creation needs a new path: existing content is never replaced, even when the

@@ -6,7 +6,7 @@
   <a href="assets/logos/README.md"><img src="assets/logos/A1_original_web.png" alt="Angaria — C++ messaging library" width="360"></a>
 </p>
 
-Angaria is a C++ inter-process messaging framework built around a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets, Publishing Queue Sets and selectable policies. It targets bounded cooperating processes on one machine. The [roadmap](ROADMAP.md) follows the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria); milestones 1–4 supply the implemented foundation. Milestone 5 implements bounded multi-input Source selection with Strict, Fair and RoundRobin.
+Angaria is a C++ inter-process messaging framework built around a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets, Publishing Queue Sets and selectable policies. It targets bounded cooperating processes on one machine. The [roadmap](ROADMAP.md) follows the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria); milestones 1–4 supply the implemented foundation. Milestone 5 implements bounded multi-input Source selection with Strict, Fair, RoundRobin and WeightedRandom.
 
 Framework **0.4.39** admits the independent messaging runtime through the public API. Applications can register their Tasks, schemas and connections, then send through `QueueWriter` and receive through a `SourceQueueSet` with one Active input at that release. Step 5.2 extends it to multiple inputs. Acknowledgment is enabled by default; TOML can select recorded unacknowledged delivery. Both modes retain every accepted message for inspection and replay. Established messaging uses producer/connection/consumer state without the Session administrative gate. See the [public runtime contract](docs/public-runtime-admission.md) and [latency and throughput qualification](docs/public-runtime-performance.md).
 
@@ -28,11 +28,13 @@ The subsequent [receipt-cache qualification](benchmarks/results/milestone-5-rece
 
 Framework **0.5.3** adds [multi-input recovery qualification](docs/milestones/milestone-5.md#step-53-recovery-qualification): actual interrupted issuance, acknowledgment, release and close; per-input credit repair; consumer replacement; and unrelated connection progress during recovery. [Lesson 19](examples/primer/19_source_selection.cpp) now reopens its Source during the receiving loop. This step changes no runtime API or storage format. Further optimization is deferred while feature development resumes.
 
-Framework **0.5.4** adds [Fair selection](docs/milestones/milestone-5.md#step-54-fair-selection). Each input's priority sets its rank and message allowance per round. The primer compares all three policies and demonstrates that a required-mode Source retains its remaining Fair allowance on reopen.
+Framework **0.5.4** adds [Fair selection](docs/milestones/milestone-5.md#step-54-fair-selection). Each input's priority sets its rank and message allowance per round. The primer demonstrates that a required-mode Source retains its remaining Fair allowance on reopen.
+
+Framework **0.5.5** adds [WeightedRandom selection](docs/milestones/milestone-5.md#step-55-weightedrandom-selection). Priority weights choices among the ready inputs. Required acknowledgment preserves the committed random state on reopen. The primer demonstrates this with a fixed seed and a known backlog.
 
 All registration and activation must finish before the first writer, Source or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions: the current native format is **4.0**, synchronization revision **2**, and earlier native formats are rejected. The superseded Session-gated message engine and v0 prototype have been removed; their pinned source and measurements remain available in Git history.
 
-The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Weighted-random scheduling, Publishing Queue Set execution, allowed-loss delivery, notification waiting and log reclamation follow later roadmap steps.
+The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Publishing Queue Set execution, allowed-loss delivery, notification waiting and log reclamation follow later roadmap steps.
 
 ## Build and test
 

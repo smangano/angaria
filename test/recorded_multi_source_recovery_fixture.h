@@ -19,6 +19,10 @@ namespace angaria::test_support
     auto catalog = base._catalog;
     catalog._sources.front()._descriptor._selection = selection;
     catalog._sources.front()._descriptor._acknowledgment = acknowledged ? AcknowledgmentMode::Required : AcknowledgmentMode::None;
+    if (selection == SelectionPolicy::WeightedRandom)
+    {
+      catalog._sources.front()._descriptor._randomSeed = 0;
+    }
     catalog._sources.front()._members = {QueueId{10}, QueueId{11}};
     const auto definition = catalog._queues.front();
     catalog._queues.clear();
