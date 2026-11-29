@@ -605,6 +605,12 @@ def render(output, manifest, reports):
             ax.set_ylabel(ylabel)
             ax.set_title(title + " — " + layout + " producers\n" + manifest["host_label"])
             ax.set_yscale("log" if metric == "aggregate_completed_per_second" else "symlog", **({} if metric == "aggregate_completed_per_second" else {"linthresh": 1}))
+            if metric != "aggregate_completed_per_second":
+                # Error bars autoscale before the axis transform changes. Set
+                # physical nonnegative limits explicitly so no tail is clipped.
+                maximum = max(row["maximum"] for row in summary["rows"]
+                              if row["metric"] == metric and manifest["cases"][row["case"]]["layout"] == layout)
+                ax.set_ylim(0, max(1.0, maximum * 1.4))
             ax.grid(axis="y", alpha=0.2)
             ax.legend(fontsize=9)
             fig.text(0.5, 0.02, "Dots: all attempts; bars: median/full range. Latency retains separate input populations.\nAngaria records replay; required mode adds processing ACK. Nanomsg is unrecorded/unacknowledged; buffering differs.", ha="center", fontsize=8)
@@ -614,7 +620,8 @@ def render(output, manifest, reports):
                 fig.savefig(output / name, dpi=160)
                 figures.append(name)
             plt.close(fig)
-    write_json(output / "figures.json", dict(files=figures, source_commit=manifest["source"]["commit"]))
+    write_json(output / "figures.json", dict(files=figures, source_commit=manifest["source"]["commit"],
+                                            renderer_sha256=sha256(Path(__file__))))
 
 
 def collect(options):

@@ -1,0 +1,2211 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "case": "saturation-64",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 1
+    },
+    {
+      "attempt": 2,
+      "case": "saturation-64",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "case": "saturation-64",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 1
+    },
+    {
+      "attempt": 4,
+      "case": "saturation-64",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 2
+    },
+    {
+      "attempt": 5,
+      "case": "saturation-64",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 2
+    },
+    {
+      "attempt": 6,
+      "case": "saturation-64",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 2
+    },
+    {
+      "attempt": 7,
+      "case": "saturation-64",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 3
+    },
+    {
+      "attempt": 8,
+      "case": "saturation-64",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 3
+    },
+    {
+      "attempt": 9,
+      "case": "saturation-64",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 3
+    },
+    {
+      "attempt": 10,
+      "case": "saturation-64",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 4
+    },
+    {
+      "attempt": 11,
+      "case": "saturation-64",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 4
+    },
+    {
+      "attempt": 12,
+      "case": "saturation-64",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 4
+    },
+    {
+      "attempt": 13,
+      "case": "saturation-64",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 5
+    },
+    {
+      "attempt": 14,
+      "case": "saturation-64",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 5
+    },
+    {
+      "attempt": 15,
+      "case": "saturation-64",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 5
+    },
+    {
+      "attempt": 16,
+      "case": "saturation-64",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 6
+    },
+    {
+      "attempt": 17,
+      "case": "saturation-64",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 6
+    },
+    {
+      "attempt": 18,
+      "case": "saturation-64",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 6
+    },
+    {
+      "attempt": 19,
+      "case": "saturation-256",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 7
+    },
+    {
+      "attempt": 20,
+      "case": "saturation-256",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 7
+    },
+    {
+      "attempt": 21,
+      "case": "saturation-256",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 7
+    },
+    {
+      "attempt": 22,
+      "case": "saturation-256",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 8
+    },
+    {
+      "attempt": 23,
+      "case": "saturation-256",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 8
+    },
+    {
+      "attempt": 24,
+      "case": "saturation-256",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 8
+    },
+    {
+      "attempt": 25,
+      "case": "saturation-256",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 9
+    },
+    {
+      "attempt": 26,
+      "case": "saturation-256",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 9
+    },
+    {
+      "attempt": 27,
+      "case": "saturation-256",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 9
+    },
+    {
+      "attempt": 28,
+      "case": "saturation-256",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 10
+    },
+    {
+      "attempt": 29,
+      "case": "saturation-256",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 10
+    },
+    {
+      "attempt": 30,
+      "case": "saturation-256",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 10
+    },
+    {
+      "attempt": 31,
+      "case": "saturation-256",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 11
+    },
+    {
+      "attempt": 32,
+      "case": "saturation-256",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 11
+    },
+    {
+      "attempt": 33,
+      "case": "saturation-256",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 11
+    },
+    {
+      "attempt": 34,
+      "case": "saturation-256",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 12
+    },
+    {
+      "attempt": 35,
+      "case": "saturation-256",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 12
+    },
+    {
+      "attempt": 36,
+      "case": "saturation-256",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 12
+    },
+    {
+      "attempt": 37,
+      "case": "saturation-1024",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 13
+    },
+    {
+      "attempt": 38,
+      "case": "saturation-1024",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 13
+    },
+    {
+      "attempt": 39,
+      "case": "saturation-1024",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 13
+    },
+    {
+      "attempt": 40,
+      "case": "saturation-1024",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 14
+    },
+    {
+      "attempt": 41,
+      "case": "saturation-1024",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 14
+    },
+    {
+      "attempt": 42,
+      "case": "saturation-1024",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 14
+    },
+    {
+      "attempt": 43,
+      "case": "saturation-1024",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 15
+    },
+    {
+      "attempt": 44,
+      "case": "saturation-1024",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 15
+    },
+    {
+      "attempt": 45,
+      "case": "saturation-1024",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 15
+    },
+    {
+      "attempt": 46,
+      "case": "saturation-1024",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 16
+    },
+    {
+      "attempt": 47,
+      "case": "saturation-1024",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 16
+    },
+    {
+      "attempt": 48,
+      "case": "saturation-1024",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 16
+    },
+    {
+      "attempt": 49,
+      "case": "saturation-1024",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 17
+    },
+    {
+      "attempt": 50,
+      "case": "saturation-1024",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 17
+    },
+    {
+      "attempt": 51,
+      "case": "saturation-1024",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 17
+    },
+    {
+      "attempt": 52,
+      "case": "saturation-1024",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 18
+    },
+    {
+      "attempt": 53,
+      "case": "saturation-1024",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 18
+    },
+    {
+      "attempt": 54,
+      "case": "saturation-1024",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 18
+    },
+    {
+      "attempt": 55,
+      "case": "paced-50k",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 19
+    },
+    {
+      "attempt": 56,
+      "case": "paced-50k",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 19
+    },
+    {
+      "attempt": 57,
+      "case": "paced-50k",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 19
+    },
+    {
+      "attempt": 58,
+      "case": "paced-50k",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 20
+    },
+    {
+      "attempt": 59,
+      "case": "paced-50k",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 20
+    },
+    {
+      "attempt": 60,
+      "case": "paced-50k",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 20
+    },
+    {
+      "attempt": 61,
+      "case": "paced-50k",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 21
+    },
+    {
+      "attempt": 62,
+      "case": "paced-50k",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 21
+    },
+    {
+      "attempt": 63,
+      "case": "paced-50k",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 21
+    },
+    {
+      "attempt": 64,
+      "case": "paced-50k",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 22
+    },
+    {
+      "attempt": 65,
+      "case": "paced-50k",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 22
+    },
+    {
+      "attempt": 66,
+      "case": "paced-50k",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 22
+    },
+    {
+      "attempt": 67,
+      "case": "paced-50k",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 23
+    },
+    {
+      "attempt": 68,
+      "case": "paced-50k",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 23
+    },
+    {
+      "attempt": 69,
+      "case": "paced-50k",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 23
+    },
+    {
+      "attempt": 70,
+      "case": "paced-50k",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 24
+    },
+    {
+      "attempt": 71,
+      "case": "paced-50k",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 24
+    },
+    {
+      "attempt": 72,
+      "case": "paced-50k",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 24
+    },
+    {
+      "attempt": 73,
+      "case": "paced-100k",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 25
+    },
+    {
+      "attempt": 74,
+      "case": "paced-100k",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 25
+    },
+    {
+      "attempt": 75,
+      "case": "paced-100k",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 25
+    },
+    {
+      "attempt": 76,
+      "case": "paced-100k",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 26
+    },
+    {
+      "attempt": 77,
+      "case": "paced-100k",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 26
+    },
+    {
+      "attempt": 78,
+      "case": "paced-100k",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 26
+    },
+    {
+      "attempt": 79,
+      "case": "paced-100k",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 27
+    },
+    {
+      "attempt": 80,
+      "case": "paced-100k",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 27
+    },
+    {
+      "attempt": 81,
+      "case": "paced-100k",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 27
+    },
+    {
+      "attempt": 82,
+      "case": "paced-100k",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 28
+    },
+    {
+      "attempt": 83,
+      "case": "paced-100k",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 28
+    },
+    {
+      "attempt": 84,
+      "case": "paced-100k",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 28
+    },
+    {
+      "attempt": 85,
+      "case": "paced-100k",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 29
+    },
+    {
+      "attempt": 86,
+      "case": "paced-100k",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 29
+    },
+    {
+      "attempt": 87,
+      "case": "paced-100k",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 29
+    },
+    {
+      "attempt": 88,
+      "case": "paced-100k",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 30
+    },
+    {
+      "attempt": 89,
+      "case": "paced-100k",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 30
+    },
+    {
+      "attempt": 90,
+      "case": "paced-100k",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 30
+    },
+    {
+      "attempt": 91,
+      "case": "history-0",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 31
+    },
+    {
+      "attempt": 92,
+      "case": "history-0",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 31
+    },
+    {
+      "attempt": 93,
+      "case": "history-0",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 31
+    },
+    {
+      "attempt": 94,
+      "case": "history-0",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 32
+    },
+    {
+      "attempt": 95,
+      "case": "history-0",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 32
+    },
+    {
+      "attempt": 96,
+      "case": "history-0",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 32
+    },
+    {
+      "attempt": 97,
+      "case": "history-0",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 33
+    },
+    {
+      "attempt": 98,
+      "case": "history-0",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 33
+    },
+    {
+      "attempt": 99,
+      "case": "history-0",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 33
+    },
+    {
+      "attempt": 100,
+      "case": "history-0",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 34
+    },
+    {
+      "attempt": 101,
+      "case": "history-0",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 34
+    },
+    {
+      "attempt": 102,
+      "case": "history-0",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 34
+    },
+    {
+      "attempt": 103,
+      "case": "history-0",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 35
+    },
+    {
+      "attempt": 104,
+      "case": "history-0",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 35
+    },
+    {
+      "attempt": 105,
+      "case": "history-0",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 35
+    },
+    {
+      "attempt": 106,
+      "case": "history-0",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 36
+    },
+    {
+      "attempt": 107,
+      "case": "history-0",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 36
+    },
+    {
+      "attempt": 108,
+      "case": "history-0",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 36
+    },
+    {
+      "attempt": 109,
+      "case": "history-65536",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 37
+    },
+    {
+      "attempt": 110,
+      "case": "history-65536",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 37
+    },
+    {
+      "attempt": 111,
+      "case": "history-65536",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 37
+    },
+    {
+      "attempt": 112,
+      "case": "history-65536",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 38
+    },
+    {
+      "attempt": 113,
+      "case": "history-65536",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 38
+    },
+    {
+      "attempt": 114,
+      "case": "history-65536",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 38
+    },
+    {
+      "attempt": 115,
+      "case": "history-65536",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 39
+    },
+    {
+      "attempt": 116,
+      "case": "history-65536",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 39
+    },
+    {
+      "attempt": 117,
+      "case": "history-65536",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 39
+    },
+    {
+      "attempt": 118,
+      "case": "history-65536",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 40
+    },
+    {
+      "attempt": 119,
+      "case": "history-65536",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 40
+    },
+    {
+      "attempt": 120,
+      "case": "history-65536",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 40
+    },
+    {
+      "attempt": 121,
+      "case": "history-65536",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 41
+    },
+    {
+      "attempt": 122,
+      "case": "history-65536",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 41
+    },
+    {
+      "attempt": 123,
+      "case": "history-65536",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 41
+    },
+    {
+      "attempt": 124,
+      "case": "history-65536",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 42
+    },
+    {
+      "attempt": 125,
+      "case": "history-65536",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 42
+    },
+    {
+      "attempt": 126,
+      "case": "history-65536",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 42
+    },
+    {
+      "attempt": 127,
+      "case": "credit-1",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 43
+    },
+    {
+      "attempt": 128,
+      "case": "credit-1",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 43
+    },
+    {
+      "attempt": 129,
+      "case": "credit-1",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 43
+    },
+    {
+      "attempt": 130,
+      "case": "credit-1",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 44
+    },
+    {
+      "attempt": 131,
+      "case": "credit-1",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 44
+    },
+    {
+      "attempt": 132,
+      "case": "credit-1",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 44
+    },
+    {
+      "attempt": 133,
+      "case": "credit-1",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 45
+    },
+    {
+      "attempt": 134,
+      "case": "credit-1",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 45
+    },
+    {
+      "attempt": 135,
+      "case": "credit-1",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 45
+    },
+    {
+      "attempt": 136,
+      "case": "credit-1",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 46
+    },
+    {
+      "attempt": 137,
+      "case": "credit-1",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 46
+    },
+    {
+      "attempt": 138,
+      "case": "credit-1",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 46
+    },
+    {
+      "attempt": 139,
+      "case": "credit-1",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 47
+    },
+    {
+      "attempt": 140,
+      "case": "credit-1",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 47
+    },
+    {
+      "attempt": 141,
+      "case": "credit-1",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 47
+    },
+    {
+      "attempt": 142,
+      "case": "credit-1",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 48
+    },
+    {
+      "attempt": 143,
+      "case": "credit-1",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 48
+    },
+    {
+      "attempt": 144,
+      "case": "credit-1",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 48
+    },
+    {
+      "attempt": 145,
+      "case": "credit-64",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 49
+    },
+    {
+      "attempt": 146,
+      "case": "credit-64",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 49
+    },
+    {
+      "attempt": 147,
+      "case": "credit-64",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 49
+    },
+    {
+      "attempt": 148,
+      "case": "credit-64",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 50
+    },
+    {
+      "attempt": 149,
+      "case": "credit-64",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 50
+    },
+    {
+      "attempt": 150,
+      "case": "credit-64",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 50
+    },
+    {
+      "attempt": 151,
+      "case": "credit-64",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 51
+    },
+    {
+      "attempt": 152,
+      "case": "credit-64",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 51
+    },
+    {
+      "attempt": 153,
+      "case": "credit-64",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 51
+    },
+    {
+      "attempt": 154,
+      "case": "credit-64",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 52
+    },
+    {
+      "attempt": 155,
+      "case": "credit-64",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 52
+    },
+    {
+      "attempt": 156,
+      "case": "credit-64",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 52
+    },
+    {
+      "attempt": 157,
+      "case": "credit-64",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 53
+    },
+    {
+      "attempt": 158,
+      "case": "credit-64",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 53
+    },
+    {
+      "attempt": 159,
+      "case": "credit-64",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 53
+    },
+    {
+      "attempt": 160,
+      "case": "credit-64",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 54
+    },
+    {
+      "attempt": 161,
+      "case": "credit-64",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 54
+    },
+    {
+      "attempt": 162,
+      "case": "credit-64",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 54
+    },
+    {
+      "attempt": 163,
+      "case": "slow-consumer",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 55
+    },
+    {
+      "attempt": 164,
+      "case": "slow-consumer",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 55
+    },
+    {
+      "attempt": 165,
+      "case": "slow-consumer",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 55
+    },
+    {
+      "attempt": 166,
+      "case": "slow-consumer",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 56
+    },
+    {
+      "attempt": 167,
+      "case": "slow-consumer",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 56
+    },
+    {
+      "attempt": 168,
+      "case": "slow-consumer",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 56
+    },
+    {
+      "attempt": 169,
+      "case": "slow-consumer",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 57
+    },
+    {
+      "attempt": 170,
+      "case": "slow-consumer",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 57
+    },
+    {
+      "attempt": 171,
+      "case": "slow-consumer",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 57
+    },
+    {
+      "attempt": 172,
+      "case": "slow-consumer",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 58
+    },
+    {
+      "attempt": 173,
+      "case": "slow-consumer",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 58
+    },
+    {
+      "attempt": 174,
+      "case": "slow-consumer",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 58
+    },
+    {
+      "attempt": 175,
+      "case": "slow-consumer",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 59
+    },
+    {
+      "attempt": 176,
+      "case": "slow-consumer",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 59
+    },
+    {
+      "attempt": 177,
+      "case": "slow-consumer",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 59
+    },
+    {
+      "attempt": 178,
+      "case": "slow-consumer",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 60
+    },
+    {
+      "attempt": 179,
+      "case": "slow-consumer",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 60
+    },
+    {
+      "attempt": 180,
+      "case": "slow-consumer",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 60
+    },
+    {
+      "attempt": 181,
+      "case": "paused-consumer",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 61
+    },
+    {
+      "attempt": 182,
+      "case": "paused-consumer",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 61
+    },
+    {
+      "attempt": 183,
+      "case": "paused-consumer",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 61
+    },
+    {
+      "attempt": 184,
+      "case": "paused-consumer",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 62
+    },
+    {
+      "attempt": 185,
+      "case": "paused-consumer",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 62
+    },
+    {
+      "attempt": 186,
+      "case": "paused-consumer",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 62
+    },
+    {
+      "attempt": 187,
+      "case": "paused-consumer",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 63
+    },
+    {
+      "attempt": 188,
+      "case": "paused-consumer",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 63
+    },
+    {
+      "attempt": 189,
+      "case": "paused-consumer",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 63
+    },
+    {
+      "attempt": 190,
+      "case": "paused-consumer",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 64
+    },
+    {
+      "attempt": 191,
+      "case": "paused-consumer",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 64
+    },
+    {
+      "attempt": 192,
+      "case": "paused-consumer",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 64
+    },
+    {
+      "attempt": 193,
+      "case": "paused-consumer",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 65
+    },
+    {
+      "attempt": 194,
+      "case": "paused-consumer",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 65
+    },
+    {
+      "attempt": 195,
+      "case": "paused-consumer",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 65
+    },
+    {
+      "attempt": 196,
+      "case": "paused-consumer",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 66
+    },
+    {
+      "attempt": 197,
+      "case": "paused-consumer",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 66
+    },
+    {
+      "attempt": 198,
+      "case": "paused-consumer",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 66
+    },
+    {
+      "attempt": 199,
+      "case": "long-64",
+      "position": 1,
+      "profile": "public-send-recorded",
+      "round": 67
+    },
+    {
+      "attempt": 200,
+      "case": "long-64",
+      "position": 2,
+      "profile": "public-send-acknowledged",
+      "round": 67
+    },
+    {
+      "attempt": 201,
+      "case": "long-64",
+      "position": 3,
+      "profile": "nanomsg",
+      "round": 67
+    },
+    {
+      "attempt": 202,
+      "case": "long-64",
+      "position": 1,
+      "profile": "public-send-acknowledged",
+      "round": 68
+    },
+    {
+      "attempt": 203,
+      "case": "long-64",
+      "position": 2,
+      "profile": "nanomsg",
+      "round": 68
+    },
+    {
+      "attempt": 204,
+      "case": "long-64",
+      "position": 3,
+      "profile": "public-send-recorded",
+      "round": 68
+    },
+    {
+      "attempt": 205,
+      "case": "long-64",
+      "position": 1,
+      "profile": "nanomsg",
+      "round": 69
+    },
+    {
+      "attempt": 206,
+      "case": "long-64",
+      "position": 2,
+      "profile": "public-send-recorded",
+      "round": 69
+    },
+    {
+      "attempt": 207,
+      "case": "long-64",
+      "position": 3,
+      "profile": "public-send-acknowledged",
+      "round": 69
+    }
+  ],
+  "build": {
+    "compiler": {
+      "argv": [
+        "/usr/bin/c++",
+        "--version"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "coordinator_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "executable_architecture": {
+      "argv": [
+        "file",
+        "/home/runner/work/angaria/angaria/build/source-head/angaria_ipc_comparison"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "/home/runner/work/angaria/angaria/build/source-head/angaria_ipc_comparison: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=322b75a520765b107f24c1d430af02366004d82e, for GNU/Linux 3.2.0, not stripped"
+    },
+    "hardware_optional": {
+      "argv": [
+        "lscpu"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) 6975P-C\nCPU family:                              6\nModel:                                   173\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5400.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq monitor vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd ida arat vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities\nVirtualization:                          VT-x\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               128 KiB (2 instances)\nL2 cache:                                4 MiB (2 instances)\nL3 cache:                                480 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS Not affected; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+    },
+    "host": {
+      "machine": "x86_64",
+      "node": "ip-10-0-136-69",
+      "processor": "x86_64",
+      "release": "7.0.0-1018-aws",
+      "system": "Linux",
+      "version": "#19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026"
+    },
+    "logical_cpus": 4,
+    "sha256": {
+      "CMakeCache.txt": "5f7b3295d3c55aee90a3df2e634941ea7e6669d3f08268f73a919ffb85cdd9f6",
+      "angaria-flags.make": "93b605a07aabf31dfd3709060d4f4ab5abfdd1c3f2e3f18ddc9fba5320146134",
+      "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+      "angaria.a": "6484694fd9f06ad32003080433aada12a3713c44dd59c8e8e5311bfb2d6612a9",
+      "angaria_ipc_comparison-flags.make": "72d68a2bffd0484ec281a67da3d65af7358e19d1115b65b5bb9a062b856a0cf8",
+      "angaria_ipc_comparison-link.txt": "dfded3e0fc8ffea137bdd211e08913dc987dc751024bdd663e470cdbac1537e2",
+      "executable": "dfd650f005d3319c989aa632770afe1edcbfb4a6ca01b0793931139942b75544",
+      "nanomsg.a": "85c39b24cb9a035835ae1e0aa3b9c43b8ecfbc0c3e9f7814279212e849ccd518"
+    }
+  },
+  "cases": {
+    "credit-1": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 1,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "credit-64": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 64,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "history-0": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 0,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "history-65536": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 65536,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "long-64": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 0,
+      "messages": 139264,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 8192
+    },
+    "paced-100k": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 10000,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "paced-50k": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 20000,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "paused-consumer": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 4096,
+      "pause_ns": 20000000,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "saturation-1024": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 1024,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "saturation-256": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 256,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "saturation-64": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 0,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    },
+    "slow-consumer": {
+      "budget_ms": 60000,
+      "collection": "none",
+      "history": 8192,
+      "interval_ns": 0,
+      "messages": 20480,
+      "pacing_spin": 1,
+      "pause_at": 0,
+      "pause_ns": 0,
+      "payload_bytes": 64,
+      "processing_delay_ns": 50000,
+      "qualification": 1,
+      "ring_slots": 8,
+      "scenario": "concurrent",
+      "socket_buffer_bytes": 131072,
+      "warmup_messages": 4096
+    }
+  },
+  "complete": true,
+  "completed_utc": "2026-11-29T02:56:35.585234+00:00",
+  "dependency": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "failures": [],
+  "format": 1,
+  "host": {
+    "cmake_cache": "/home/runner/work/angaria/angaria/build/source-head/CMakeCache.txt",
+    "compiler_version": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "executable": "/home/runner/work/angaria/angaria/build/source-head/angaria_ipc_comparison",
+    "executable_sha256": "dfd650f005d3319c989aa632770afe1edcbfb4a6ca01b0793931139942b75544",
+    "git_dirty": true,
+    "git_head": "8d482759192d169f4c9c1cd288d6512207d943cf",
+    "git_tracked_dirty": false,
+    "host_label": "GitHub hosted Linux x86_64; current ordinary one-input regression matrix",
+    "machine": "x86_64",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "repetitions": 6,
+    "runner_arguments": [
+      "collect",
+      "build/source-head/angaria_ipc_comparison",
+      "--runtime",
+      "public-send",
+      "--source-commit",
+      "8d482759192d169f4c9c1cd288d6512207d943cf",
+      "--output",
+      "build/source-single",
+      "--no-plots",
+      "--host-label",
+      "GitHub hosted Linux x86_64; current ordinary one-input regression matrix"
+    ],
+    "smoke": false,
+    "started_utc": "2026-11-29T02:53:40.452188+00:00",
+    "summary_method": "median of per-run quantiles; samples are not pooled",
+    "timeout_seconds": 90
+  },
+  "host_label": "GitHub hosted Linux x86_64; current ordinary one-input regression matrix",
+  "methodology": "All permutations for core cases; cyclic rotations for long and legacy controls. No discarded attempts.",
+  "raw_sha256": {
+    "raw/attempt-0001.tar.gz": "ce7690a3923b38b4db37a76af123b7d590013df0e2aecf681b056c905484a7e4",
+    "raw/attempt-0002.tar.gz": "446545befaba5886b0d97f9c4547279c7965a5a6985ac8b10eda1b1c27d50df0",
+    "raw/attempt-0003.tar.gz": "1b939f99e8bc8e8997b9fe463115c1ebd970cc218fb6d0ae619204f099497fef",
+    "raw/attempt-0004.tar.gz": "f8f65031f123bfbebb0396fec68c2a49aa07c6a3478dc66283119395f1f1a09e",
+    "raw/attempt-0005.tar.gz": "4fd291c9e59db4d125e62c664ad2962ebb724557cd66ee5d1462a69e46e45cf5",
+    "raw/attempt-0006.tar.gz": "574da0f4233bbd00f084c4e6ee5b79ac80020f51a778d9f50c9b5952ff1e6d1e",
+    "raw/attempt-0007.tar.gz": "aa678a07bc181001118fdbd9cffa1ff38501b5c42b54a07726e22ec07bd3a9f5",
+    "raw/attempt-0008.tar.gz": "8f8810780fd5d01a4712f96f3d9fca134569c0ab9cbcec9314254167de3206a2",
+    "raw/attempt-0009.tar.gz": "f5e3ea2109689bb894ff7863626b7643facdfc9a3bb07838319214c73624677f",
+    "raw/attempt-0010.tar.gz": "08293ad28aaf022421e954eb394b1e72ff4512b78dad74bf0057ceab52462ebd",
+    "raw/attempt-0011.tar.gz": "86b5c0055858995f085575e3fd1ce840050ddb2e272a9e5d07a09662bacd4f15",
+    "raw/attempt-0012.tar.gz": "fa70b40d409ac0cc55170147b793c30cb07f289aa442abca8f6de6d8d8b54c6c",
+    "raw/attempt-0013.tar.gz": "95497c1b24de250ac27f46e584cce7808684aa552efd7dbf7cffed86299a8677",
+    "raw/attempt-0014.tar.gz": "56f7a1e2eb54e83385b1f8baf0926f9a92558bdb0d8faf2437c99be5b986828e",
+    "raw/attempt-0015.tar.gz": "7fccd3fe1934e810e79d107091b6bc1dd2fd692c48c4cc469e54b6b0855dd709",
+    "raw/attempt-0016.tar.gz": "29f6e11146e4bec4d036984be25067adbe20d42571caa57977fa60ad2a236ada",
+    "raw/attempt-0017.tar.gz": "518e3feb0d15e15d5f976e265f9a01827dc87d27ff111c55b23dae1d929e2141",
+    "raw/attempt-0018.tar.gz": "27922e0f676b19f239dd762b831b2bb4a7a8e867ee5e0a7dd7a927f4e7f0636d",
+    "raw/attempt-0019.tar.gz": "2940e7a1a9a29d476f99b20e08de6c056dad175226866e8dd5d7adc8de546dcb",
+    "raw/attempt-0020.tar.gz": "d44208fbb6bc7153fdf8254532bb52a97a377c9b2d89ddf9637e3e4fb6d4f500",
+    "raw/attempt-0021.tar.gz": "2c967d08069fbe27152de3034a0fa76dee8391354236ce6b0441a867d94e031a",
+    "raw/attempt-0022.tar.gz": "98c2b2975c9c90b075d4d245151cd399724d20bd62582a4f391ccfd13851a154",
+    "raw/attempt-0023.tar.gz": "217c68cd73d2278169d5af70b3de98aeb60b8f16d96efa329742e4fd315d61af",
+    "raw/attempt-0024.tar.gz": "bf80d1a148c63b3ee2d3a5e8b26d9cd7c6e8b45f161497a066064f36dccd8b5b",
+    "raw/attempt-0025.tar.gz": "1f6f662905465667e2b4fbf50a2082123fc7da086a6ef88384bf1534886bf6f4",
+    "raw/attempt-0026.tar.gz": "db0addc23897e9f1a99ee113feaf4ea9ed69ba3f5dd7eb80ae7fbb6acdd7a492",
+    "raw/attempt-0027.tar.gz": "d847218514b9e2b0310fea9e3256da6dbfec4bf76216bfbd239bb3d03df6ab46",
+    "raw/attempt-0028.tar.gz": "9eacfaae25bccf9ef168b41fed7dbb1490a1665c36c3aa3cf9684d1922c94470",
+    "raw/attempt-0029.tar.gz": "3ec3c4c09ac965df08fdf972317c63edd822700b4d05347a653b376a112e5d3a",
+    "raw/attempt-0030.tar.gz": "a3cefa8b5ad41ea2ec3b2c3d5a452833eb904e766d2c9ed3a848db7ffeae976e",
+    "raw/attempt-0031.tar.gz": "e0776aaf60135dc636e13e74155ee4bbee161e84521a4a2333c9057cd0b9a04b",
+    "raw/attempt-0032.tar.gz": "82fb3e03eb87a9533d67e2c046cce9a55a0d5c7473b6d9e3aa83c46efaf72b9b",
+    "raw/attempt-0033.tar.gz": "4ea73fb40cb56274d6f867fd7f056ac446fca129c4a145d1ef879107816039fe",
+    "raw/attempt-0034.tar.gz": "2658a1a5e8524048ac2e8f263e1bc93d228d50e0541c2bb9a724a3734fb6e2d5",
+    "raw/attempt-0035.tar.gz": "0cb6c89bb8b99c620c33b19a4708fa4561b3d04c2c37903e5c4242c64bbd78bb",
+    "raw/attempt-0036.tar.gz": "2a76fee409a4a3ee0d3573f80df49faecf8d854ea446c185170b24c48bf3fc5d",
+    "raw/attempt-0037.tar.gz": "2e23e0783f791777f2d10a2c6168051ec4251a1288c1cdf93fa479ec3b4b3e26",
+    "raw/attempt-0038.tar.gz": "8ae0691d7da45f1408e33fba58ab00fb309a0abd84be4bdcd6afda79bf591236",
+    "raw/attempt-0039.tar.gz": "3126cd85da8500115a4b9b31817c8d17dd40b199311244dd8ce7881966b1eeac",
+    "raw/attempt-0040.tar.gz": "1f5baaac8d8ddd78f77a7be7fae29e1884e1d8d526ca6991798755bfc4dbfb5e",
+    "raw/attempt-0041.tar.gz": "f0a78d8e4932c32812cb78a05f02dc9ea3f0907661e113aa1b1a7ad6565aa9a9",
+    "raw/attempt-0042.tar.gz": "51aa048692f1b1e51ef4d8f3dd9a101372b3b44a72aad570414b221c26707dfc",
+    "raw/attempt-0043.tar.gz": "36cc023404929f3dad2b97b9e11bd982c8775df273ac941bb9fc50d1f0f1def8",
+    "raw/attempt-0044.tar.gz": "8f71e231d1562eaddf6b9d37c2fa13859a028fdde688201c249d833a5b9fe292",
+    "raw/attempt-0045.tar.gz": "f40080e61a23fe9983fb3366cd612ed05564cfe5dd80e5b92d53c65f1128a527",
+    "raw/attempt-0046.tar.gz": "180c07aeec36e29eb45e83db79501f8a432738ae4da31581ee6adab1d20477fa",
+    "raw/attempt-0047.tar.gz": "3e2f82560c7debfcc64d03b7eadb17e648b78b7f4c28904cb11bd1ea324f6e60",
+    "raw/attempt-0048.tar.gz": "a5d386f6130c59050b5df0c9fc05f60f58f27ee0c819e185b09baacb963f29b4",
+    "raw/attempt-0049.tar.gz": "1d923530eef6cb12c6be253a96343cf532055c13af70d71bdfdef723a28e59c6",
+    "raw/attempt-0050.tar.gz": "205a26197cb312b71fae6314a3c9292c3bfecd533de4c745db1b82cd205ff68d",
+    "raw/attempt-0051.tar.gz": "5927e63b042f304a8ee468d28101a1f2d58e2cba82d03185a160c907cb35b351",
+    "raw/attempt-0052.tar.gz": "1b7893fac92163cc4c0fe0483f00b754400dfeb1afaa2b47336d5ff82e28d24c",
+    "raw/attempt-0053.tar.gz": "9574aa82803b222d97ae4d95e9368b8f48559540e69e5d9f1ecbb4c180eb7b10",
+    "raw/attempt-0054.tar.gz": "9b54a6d2c98471983b313c8594483a5688123efac86d5e676ab8968a4a2cd5ae",
+    "raw/attempt-0055.tar.gz": "b6e990db6150d385b77bbc88481cebdd65f08229ad0b02a5f4b51614e341b2b3",
+    "raw/attempt-0056.tar.gz": "9c212a246de2c77b86a3f28e90f312ccaed7c7ed4444c6afea91838ad3ec385f",
+    "raw/attempt-0057.tar.gz": "e20d173f0c2af6c1c9eeda1f9fe43b2a594fb5774cb203635a5e0a13f670d0ea",
+    "raw/attempt-0058.tar.gz": "1e9412bf2411da69553e70bf6b5b557d0adbc0e69acd68f64c1f19fa0be2edfa",
+    "raw/attempt-0059.tar.gz": "e805f63a1c4c12e97891a5611f138137e7e25f09f2d84fed5915c9675bcf4d56",
+    "raw/attempt-0060.tar.gz": "f0740dd22d73b257b83313eb3f9d6e3b7b24b2ca45b427f1b45f69b2c8df686d",
+    "raw/attempt-0061.tar.gz": "3e03a12245642714c7a8db63c2257a8909c4202226dc9a1fc938460f1726bc5a",
+    "raw/attempt-0062.tar.gz": "6927de8a3d032bb5ff6e6e88b8eef486eb9d5cad2585dbfd65b274cbab8a80aa",
+    "raw/attempt-0063.tar.gz": "37e279346045b604399402604f9f0e1b69f5e9300199e3582b2613a3278ba208",
+    "raw/attempt-0064.tar.gz": "e01c242311aa1ddc7131f98fcd1bc2f35771d754fc8bfe22dbd1dbaad1b1c1a9",
+    "raw/attempt-0065.tar.gz": "3218af110075cb22096acd82a8b61cff366a2e3a71978859aca396ffe2b02bf9",
+    "raw/attempt-0066.tar.gz": "a07da2d7f1a83e0cadfa62c43d429aac3dcf138f5dff613007c1de3c4a7899b3",
+    "raw/attempt-0067.tar.gz": "f18fb128bb2516e2e4c0eef05d175c3cbbadbbaaa6d20bf456f60b0deed2e2d9",
+    "raw/attempt-0068.tar.gz": "66dd37bc0f321b22c3ac91f52522c41d299ae4b0d66af0eab471fd44cc98d073",
+    "raw/attempt-0069.tar.gz": "8bba01f3b723a863e3efec414869326501544d0db58f2d8ba96ae6bca1291e45",
+    "raw/attempt-0070.tar.gz": "a5995b44ee25ed900de2601b88d9b4d84e00f457addcf5f0577e0c54cc9dab6d",
+    "raw/attempt-0071.tar.gz": "45e33db5913e66e811b277db8d9a88893a646de906407bd8e4bc2464faf68e1e",
+    "raw/attempt-0072.tar.gz": "8550122796b409dda98d9a0125cf96a1601d05ce4c016ce82d2c6636f3fb1e67",
+    "raw/attempt-0073.tar.gz": "0a5625e4e9e19d1d89c3af66d5a56be8bac09fea517aa88a67b2b3189e548eb8",
+    "raw/attempt-0074.tar.gz": "4485050d312b67714d0757bc973b0d0092305c4e1f33496884649cb533a925cf",
+    "raw/attempt-0075.tar.gz": "e3f55ca52ff1e2ba8103186d0d3fbc19f9644d391e7c54780868a7fb5854e56f",
+    "raw/attempt-0076.tar.gz": "6ad3c554d1ba9450bf44b8614b24000c775a00951c072b1d97e4933f61378ec2",
+    "raw/attempt-0077.tar.gz": "81531875f2651f79748e2f3b21d0dff20d0f603733aaa04527de0f08fb461db5",
+    "raw/attempt-0078.tar.gz": "2029c5c7f1c8ede9e55efb5a683d8a564fa421a018c0442f836215e296dd435a",
+    "raw/attempt-0079.tar.gz": "381fea8ca1fd71fa9c6a8fea2fd2ab1cbab84c6fa877d42a9bfce67d387976bc",
+    "raw/attempt-0080.tar.gz": "11af8c550d4e406d0445428ed4dc388a3bf967764b135d19edef2e96cf8f27ce",
+    "raw/attempt-0081.tar.gz": "1725536c0355f42181824c5c87c9b53755897ddfe9f261c3ff9cf8c3a5ccb0b9",
+    "raw/attempt-0082.tar.gz": "df7a521f656f9dbf4a47dcf1c04edc4dda924cf43f3064b0c4a2765991d6a07c",
+    "raw/attempt-0083.tar.gz": "5b71c7848b946c05ee96474adfe177b1157cf26cd5eaea52407128e908d74e18",
+    "raw/attempt-0084.tar.gz": "d3804ab7cdccc9228513919c77da300858d24516bf10f93e5de2cd5e24ae54cb",
+    "raw/attempt-0085.tar.gz": "68143a95c4ec8bb954b90cafe9045d6c2156d4c2f83e4dabcc2d28fa1be9403b",
+    "raw/attempt-0086.tar.gz": "ec357247d0e857f2ea193c4bc7894d014777e43ac5e89f0d7df1aad1eec790de",
+    "raw/attempt-0087.tar.gz": "70ed9b716954780b1cafd6e138c91d1e0ccffac7bb2b447ef19430e9cfb1eaa1",
+    "raw/attempt-0088.tar.gz": "894c0a3aae0de38500738e094c192d8b6eddcf36054376649ec34a178fc190c6",
+    "raw/attempt-0089.tar.gz": "81d51679fa9a670bf6f4e1c0859311e23847150c02b8c051129f54945f2864ea",
+    "raw/attempt-0090.tar.gz": "75fb81c174c813de34560a285e20425386da43a4c1a8b9c977a4b6b72f7c5863",
+    "raw/attempt-0091.tar.gz": "680823cf6bb1eb2a8b330778677616d38d9be0ee56731c2af16db9153b9b32ef",
+    "raw/attempt-0092.tar.gz": "ee2a9b3a819736172677a5c65020f52100aa7f41cc8557896001987ddd04cd04",
+    "raw/attempt-0093.tar.gz": "6fd1e44cfafcebeaee29b6223739bff82a8028a40d97f7bcb005f2ab2dc8a80d",
+    "raw/attempt-0094.tar.gz": "73375a2a9a4f51f541f7c57a38601e274208208baf8b4da30d08116bb56fdbf7",
+    "raw/attempt-0095.tar.gz": "24e3bced5ac463e493957352ec2268f5bd08adb18ca7ec9416a564fcf265c06a",
+    "raw/attempt-0096.tar.gz": "c40b685dca77ae0ecd56cb8d17b36173e8e5ce73a9397376f90c338162fe0db2",
+    "raw/attempt-0097.tar.gz": "e10007fad2864b99589caf8e0a1b78ec5bde2e67bea4bde07428ed712b9b5ed5",
+    "raw/attempt-0098.tar.gz": "bed7db923c48c969b3aa205cc0a8145e62b5897c567685d897ce404a5a04030a",
+    "raw/attempt-0099.tar.gz": "3b1a239ba8c31eb29e5d6f17112da5556e2befd0b3b6fd33ad9f5461e69ade7d",
+    "raw/attempt-0100.tar.gz": "80cfda77cf73d9a6f1c50160a78b6c6ca57bca80603d78ae918c8a2e7fade840",
+    "raw/attempt-0101.tar.gz": "79c49cdcc883e1dcd0e2c778320f334047dd16a4fc629884b8b910bb59bc1eb8",
+    "raw/attempt-0102.tar.gz": "3104fe662eb63b4b2f5748822b98c092e2db794d3960a8b91d30f6a9459fbdc2",
+    "raw/attempt-0103.tar.gz": "a2f63089a7ceebadae4b922b8a8859beec3ea40ea0438ca145190678a679ab22",
+    "raw/attempt-0104.tar.gz": "9e985486596ea685745dda6df64bc16f9299b1b9945539a9e456f81e7e57146c",
+    "raw/attempt-0105.tar.gz": "2cb32dda299b5226bd02819990889de8b07821dd53c89d44fbc88b6808a77020",
+    "raw/attempt-0106.tar.gz": "af181472ac6527cf3e24614c53605e60424ffb5ce9abbd0ab4c00fa58bf11227",
+    "raw/attempt-0107.tar.gz": "f3c0981e5358c760730f940334a1e92f416f6826441ce819ef4b1d0cde9b5a59",
+    "raw/attempt-0108.tar.gz": "9227ef32d5849081aca22799d079bfd970306bcc33b264ed32ae01255c8b323e",
+    "raw/attempt-0109.tar.gz": "70658fd8be346f8ae63de0f796b234b5382e2a0d1b21817a1cea0e3c06d90a38",
+    "raw/attempt-0110.tar.gz": "b98351d00755e8faa9f7b01710635010c1b74ab5ec9766c9017ecb7beefc3a62",
+    "raw/attempt-0111.tar.gz": "c9807a833803f2702201963905d1956a5589c279553b74b03675839b15e61917",
+    "raw/attempt-0112.tar.gz": "029ec65fd2658b7e1f9126cfbb16ee2640dfd5e7d942522cd9e76c659710c698",
+    "raw/attempt-0113.tar.gz": "0b213f43068da8b3981493d0e12edfef4d3ec3b44375ddb5af4df151cdb3531a",
+    "raw/attempt-0114.tar.gz": "2d8e6fae5faa51c1360e48ee2d14e64fdea90be27357ea6367af3b1267b0f387",
+    "raw/attempt-0115.tar.gz": "a0fe83d5d21a763a4ff8282f47ff3caf2176918714bb72446f812796e8d53c55",
+    "raw/attempt-0116.tar.gz": "4b2401d12a610e1f946a08a5d30043d576d73eaa1bd011d4dd05e8ac7e8ef259",
+    "raw/attempt-0117.tar.gz": "f31af4fc2a8c803cc26472f06172556054b2a8f312449fede1da564a5307b6fd",
+    "raw/attempt-0118.tar.gz": "31b9b3ef11f027f36bce70d4b12c95fa05978f17188ac26fa20da81a42240382",
+    "raw/attempt-0119.tar.gz": "0c63f9ba1131b7d7ef65a42e7f5a6cba42daaadfc0c022817dae01706f3879ce",
+    "raw/attempt-0120.tar.gz": "58e0993dc652855d0b2fbaf016f18b5731959632bb2fabc88c161ebe2003dffc",
+    "raw/attempt-0121.tar.gz": "f5e98561f58ec3090da4e570da538455e5f86eac3d12a1f1f1dbfcb22782cb53",
+    "raw/attempt-0122.tar.gz": "41bc5d8cbe03ec5aa799a95218f88cf8515a824ec84d492954e07c667feed3dc",
+    "raw/attempt-0123.tar.gz": "c473709fd564e7384bbc649d0935339f40e7112940eac3291745d4de81553a53",
+    "raw/attempt-0124.tar.gz": "3ab627f91fb281f500708898ecf518a5d1fc85ee2844ef0dab568ddbd3582a16",
+    "raw/attempt-0125.tar.gz": "7c168d6d82a931c80663105efef3031d8fd066cd63e7d5fa213a8b86799603b2",
+    "raw/attempt-0126.tar.gz": "5b4df581e9b0ec32d49cf1e3e1309a210ce3efae47d9083fde44ef7f591dcfaa",
+    "raw/attempt-0127.tar.gz": "1ee38fec794339e43cb3098a392fc9bf5f034da0c484f741c3b45ea62ea1ca55",
+    "raw/attempt-0128.tar.gz": "806c8cb089b8dd7768e6f44a76884414b8f4c2d11dec3002eb65dd011ae0c525",
+    "raw/attempt-0129.tar.gz": "4f00d7ef598e2b8c93e8ed55bc526f19e76152380595186316ef98048c57666c",
+    "raw/attempt-0130.tar.gz": "39a737df9c49a1b75d96be4ea9904f7b4d78257f48f7b5496971e1c2577b6051",
+    "raw/attempt-0131.tar.gz": "3d3679e0d1a3985263cdb939d02399a63f697bf0db3a740394603ae117d73c9d",
+    "raw/attempt-0132.tar.gz": "a87f3f6e2ed932fdb4c432e9467fe3492409f70c729022afc3f1c7247026ca48",
+    "raw/attempt-0133.tar.gz": "013da8ffe04a7fe8b4143639a4a4d2c9f0784642dec19c7b777ddc13ad656563",
+    "raw/attempt-0134.tar.gz": "c85af38e5f25433c67543c3b850417c06c2493656f9190a0f3e574c66a3c1f21",
+    "raw/attempt-0135.tar.gz": "4cf6cdca9897e65ace6b2398f3dc25b90e7bff5ceaa98e428da594d2188e9e6f",
+    "raw/attempt-0136.tar.gz": "66225e6467bf62b604276de5cf8dc1eba1ca32a6b0bcbf61e139c0714587aa2a",
+    "raw/attempt-0137.tar.gz": "16801fad77e64950604fb9419b2a50f7b355f962e10007b2d86bd19f58bdd33a",
+    "raw/attempt-0138.tar.gz": "0bf6a63cde43296ac253440365be698da996553b42d305bcc261415ce23db700",
+    "raw/attempt-0139.tar.gz": "6eda9c3156b7c6208b94b4d669e24a58ec43e812ca94a558359d380cb5b92aa4",
+    "raw/attempt-0140.tar.gz": "1c76279d96f6974f2a64c333233fdf4248261576def095ab0d534be52cdabb08",
+    "raw/attempt-0141.tar.gz": "214d4fc5f74f9b317997e3f1d9b8a449df9bb96d624bf0f3d522ebb0fc185dad",
+    "raw/attempt-0142.tar.gz": "a6dba334329a82035d959255c2725b5539dfad9bbd97a59dda4b88a341c1041f",
+    "raw/attempt-0143.tar.gz": "d19c391527c5f26c36ab7b9e223af756641271bce1b2d622392423df49e7d778",
+    "raw/attempt-0144.tar.gz": "8ef6311374468ea5b740a1bcee2b62b67ab5cf160be5100af92accf0529f90aa",
+    "raw/attempt-0145.tar.gz": "09c33b9890c10c2f3719867e64cdde1e56b937072ed2b35b76a6e20445c6d9af",
+    "raw/attempt-0146.tar.gz": "a19607c25ac8971e544f61b836bf3fb7bcc73dee16ad342d67082c30d9c77dfb",
+    "raw/attempt-0147.tar.gz": "5f7df5f0c633ea19a51bfbd2b2d8e372819610fb3867614360774db32526f281",
+    "raw/attempt-0148.tar.gz": "8c5a28a8d8cc2f0c1870fdf11173954249bc1a9c6c78a04477b2e8e6eea2d91c",
+    "raw/attempt-0149.tar.gz": "8906c39b8dd81d9c7faa1508ef9063c664941bfbd146df0c00f27af18d3450a9",
+    "raw/attempt-0150.tar.gz": "f7086ee18074e19754a11621a6a24e45adabcfd875a83ef87e97e5f6b2cc09ea",
+    "raw/attempt-0151.tar.gz": "0f18c154c66f7358780ee3073713385d45d5af7f15afbbf60b5db59bbaed8977",
+    "raw/attempt-0152.tar.gz": "cc07512cc2eab2e9ddbe571a78090e3b43ce15d001f373f37f74551291082e06",
+    "raw/attempt-0153.tar.gz": "798ac61ffa03fcedf8ab111db682c5f27c5b88890c65193f81f10fdf8133f7d9",
+    "raw/attempt-0154.tar.gz": "76d48e7a2676cbbd19245a1b9d83674637e97abeb4121fec719d850c91f62e38",
+    "raw/attempt-0155.tar.gz": "ca8a2665fed074baf5f9c64dd4f4e6af50415f64803b428b675bac9492c4657e",
+    "raw/attempt-0156.tar.gz": "5d91b00fbb9578f78465d288ea7db78c132f1ce383025d5e86847646adb413fd",
+    "raw/attempt-0157.tar.gz": "95e9c009c8df924ee1164c395f9cef1c3882a2bf11771575f93f961e21c922f9",
+    "raw/attempt-0158.tar.gz": "42540198763697f3e55c1b611289677e6f700287d928f0b6576719f7823584c1",
+    "raw/attempt-0159.tar.gz": "2e800544db6af149fdc27afdccac6311ddd786159e216e8dfd66e394f2950bf0",
+    "raw/attempt-0160.tar.gz": "c6cefdeace401e062bb07298ec8a3bfb56bde953783b3cea1ecaac8db996c498",
+    "raw/attempt-0161.tar.gz": "4a998c978898cb2849215b425a81e21bda4876690c4dad68d12d46774205489a",
+    "raw/attempt-0162.tar.gz": "dcf6195bf151d0dc5005cf94b60134f53032f308b3119a62f2b8d1863ad201c1",
+    "raw/attempt-0163.tar.gz": "dedb2783d05d9c762af06a09c81b7e06105bedbf54bb49a70cdc5fd4e3c0146b",
+    "raw/attempt-0164.tar.gz": "3921e26726da2e3aa85f43a3aa182a0a3d5bf6c7c328bde01ab11af2ade46bf8",
+    "raw/attempt-0165.tar.gz": "f7375fc47992efb65a1a516362b8565072910d6f30ae09d7a6052e44460bee3f",
+    "raw/attempt-0166.tar.gz": "1a3e96ca2725cf7c349f0ad684d15b4ebddc9b4d2e60f9b7cfa5c67c31aa4a0e",
+    "raw/attempt-0167.tar.gz": "48f3c3b231487ec231e3d6f7013fa909c1d1d50015c3eeba903788dde82731b8",
+    "raw/attempt-0168.tar.gz": "7ec2ab01b5124edf7af1cf0e6543d6740b0910820af7b3db857fa5243f697ca1",
+    "raw/attempt-0169.tar.gz": "e28674bc0e682e9a38dc09c4cf2a36eaf753b25bd064736cdcce51023fc7bc71",
+    "raw/attempt-0170.tar.gz": "feda4ae0548b09a8888dd36f3bd5868e11a2898c248b2fdd08e4096ba6643f56",
+    "raw/attempt-0171.tar.gz": "9ff5fa9787773ee9eee7d4a0ccbd2dc7593f8921a87f460d69e3b67abcd1092c",
+    "raw/attempt-0172.tar.gz": "b0c6e96f6d6a6b69ac8cbc8e6fb0eb9d0ba7208982ea349f4e9c8d34c954fb24",
+    "raw/attempt-0173.tar.gz": "9e871a589b95a874dd20751b893bbd0eb320c799e43b7d5583b97382237a2e93",
+    "raw/attempt-0174.tar.gz": "82b33d6090d36fb60a9c3b95482f8593d5f5f26e2e5e73b6852b9e7e6a1df6b4",
+    "raw/attempt-0175.tar.gz": "75809ee9db9cee95aa483f806582a55ac57abf6e6c1f7b063363309362502546",
+    "raw/attempt-0176.tar.gz": "888f1ffeb913efd5498bd869b056f9006f3f42a263f1e40508c3a7fd9f6a8f1c",
+    "raw/attempt-0177.tar.gz": "15382a00215b7feffa099a01606b981808a14c1f4ce041df4345d01cc299f05f",
+    "raw/attempt-0178.tar.gz": "85a543c792aaddbfdf11974eabddcd9358cd92738cdd92220e3a47a7e99bba41",
+    "raw/attempt-0179.tar.gz": "f184965464b3f7b043bbcf0ee1085079a27df871ec84e68fc0af5fe418bb480a",
+    "raw/attempt-0180.tar.gz": "1ed61a764530a129e612f1ad5c8bde5f84f3b55f3b3710f328ca02373a9b406d",
+    "raw/attempt-0181.tar.gz": "224e944128a50528dbbf491691602d96ac3616619a29db0542aebd53eb70c479",
+    "raw/attempt-0182.tar.gz": "532014932ea3c7cfa6a3a202c7e35b27123e094793d4360a14e8835f065087a2",
+    "raw/attempt-0183.tar.gz": "75732aba478c9a6a13848a5637c0d91474e9f84294fbca4eced8568ef3389e35",
+    "raw/attempt-0184.tar.gz": "9ceed5b40b0016c65994aaf8e43930fbb22edcb676c086c0c2fd42738c03ce9f",
+    "raw/attempt-0185.tar.gz": "d6ccf2f98db5dc3970676dfec14e7a7aaa0ad8ac95df80faa1cda5a07fbde613",
+    "raw/attempt-0186.tar.gz": "5c76309d1b95579c122ca6900bb92aa81faa4d5dffffa09043c97cc7056483bb",
+    "raw/attempt-0187.tar.gz": "1475b253cadd942553b794b99ea19274e69a31f68943330a318f5f59cda0566c",
+    "raw/attempt-0188.tar.gz": "a61e8616f431d43e92d4a445c10ebcd1b56468576619a140d66d8d8a45f5f76a",
+    "raw/attempt-0189.tar.gz": "c759a1b7c577f70ce449d480e5fa4718c1f91e20d28901ab99f3e2d3e33a1609",
+    "raw/attempt-0190.tar.gz": "ad3c1d820df0a9dea641cd57367d646a2ae8308e48a27beeb5c1d24cb9b45479",
+    "raw/attempt-0191.tar.gz": "dbde31edcf16337bc8147f8c4215dac4455cab978d264163e9ffc7a611472e93",
+    "raw/attempt-0192.tar.gz": "0fc3be27561e06da28d695a9cc6be36b871c06182b42f424bc46f40bddc979d4",
+    "raw/attempt-0193.tar.gz": "383459419b5a8be762120b528f5430196d431a20cd26cb0d5a09b213e653a263",
+    "raw/attempt-0194.tar.gz": "4b43de74067dfff3daa81d95c32ac30b9d40c6d46b39a2515a3f3e167c648fa2",
+    "raw/attempt-0195.tar.gz": "d40164866a6a026a39cc12cb866769ba01b11afd7ff7965fa927542a91bccf02",
+    "raw/attempt-0196.tar.gz": "4994b543e316fae5344644e09b27f2c9f1c9c3a781bbbbd83d240d6deed8ca27",
+    "raw/attempt-0197.tar.gz": "06b31309e26341056625f53a1ed8d6b9249cded958b3c45f3745019a6930d68b",
+    "raw/attempt-0198.tar.gz": "06ac483c7b5890b6ed0edf0a1a62a0dac8db4d2047629a32354f22122cee911c",
+    "raw/attempt-0199.tar.gz": "824e5e729b5c12bc0119ba957a100165df4cbbcc8fb67e7cdcd3afbf66efe375",
+    "raw/attempt-0200.tar.gz": "8d17f837b32f315cb66148892413cd200f8605cfa8bb01bd81ef05efdfd1bcdf",
+    "raw/attempt-0201.tar.gz": "48e8466232efebc144e1f319a31a6a4f87f00f9157cb365e673471d912c90169",
+    "raw/attempt-0202.tar.gz": "f3af8da1e12cca4c04b8f24f487ba7fb7f5a10fe5eb06717b5d83672eabf7559",
+    "raw/attempt-0203.tar.gz": "5d8cba6804dadac8c2cdadfa5db23d78374069a1ac565aad3cff566499be2108",
+    "raw/attempt-0204.tar.gz": "2718b387ff156e729b1db114d814358d6cc2b5bb1bdfb2c90741f8ff7503d701",
+    "raw/attempt-0205.tar.gz": "5b69e1fe5c692f52d2dd9a5c864daab01a2bc90d22bf9325cfc25711c16e4ea6",
+    "raw/attempt-0206.tar.gz": "5269c14c0a1bd2f731cb2f1996d6ca01521a2a1892579f7dc2ac638f04d07406",
+    "raw/attempt-0207.tar.gz": "235e37c522311eeddf02b792741996c3eeb8fbea34a3e70fc547bf61e2e2ab4f"
+  },
+  "runtime": "public-send",
+  "smoke": false,
+  "source": {
+    "commit": "8d482759192d169f4c9c1cd288d6512207d943cf",
+    "sha256": {
+      "CMakeLists.txt": "c8562195116b4cc1268f15f74d113924f7f570ec2b1b60f2302ff9df80b316e0",
+      "VERSION": "26e0ab83aa1ff6bd0ae3882787a92663aa19db128e1241ffc99375fb9ca0c121",
+      "benchmarks/diagnostic_totals.h": "508851fb557b9148bb24c4f032dfa3c8eb084b71d88196a51e86a7e91b777a62",
+      "benchmarks/end_to_end_report.py": "ca50597c744d0ff40487f9c79a02985733a7caac528edf5746e091cebdb23829",
+      "benchmarks/end_to_end_validation.py": "b3a7d8288860c14d0042d19499a5c3147cce9ccb7c613f6177324b919ecf8c3b",
+      "benchmarks/ipc_comparison.cpp": "68de9eab74ed0794780450bd7546196481a15d45e71818b53b41ad5d41905c0c",
+      "benchmarks/ipc_comparison_support.h": "686cb17b760f7c9ba1b17f245aeb07c8f297347c925a7112efbb121ae0194b14",
+      "benchmarks/ipc_operation_diagnostics.h": "8feaecbaea7e6cef04f741b0d84cca003ae8a17663ef51ac02a09dcebf14993d",
+      "benchmarks/producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+      "benchmarks/recorded_connection_study.py": "e4a0933b2e0382c63a30943fa6a1598c02ed15bc9938650f66bbb007a5b7f057",
+      "benchmarks/run_end_to_end.py": "9e80e6fd3d47ff71253ea9ae733dc49ef0d668a612f8ef92f06acac8a7bfef8d",
+      "benchmarks/run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+      "benchmarks/run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+      "benchmarks/source_selection_comparison.cpp": "57dc81429997b1e52be6b4cc54b973ff35d2ed06449ccb8fbaa931d0a82b133f",
+      "examples/api_review.cpp": "a5d02bbe609944cf7469b8d28c7d28b965ed9142b824f1bae13d652ffaddaa74",
+      "examples/primer/01_session.cpp": "059f5752f8d3b828f42d891d4f15c8a7687c95ced6ced1f7cdf8050294b8f3d9",
+      "examples/primer/02_tasks.cpp": "a2983cbfc8f31275d8cbe36340019320c596b5a450648abb24e56f24b8f1f32d",
+      "examples/primer/03_schemas.cpp": "c8f134f8d350f82bd6b5e91349b660f383a3053c13eb793fae224479e3b18efa",
+      "examples/primer/04_connections.cpp": "1c84373decf23137e61afe9189e1b512c1350db8ca7c41c34980d4d093643765",
+      "examples/primer/05_fanout.cpp": "17ab3ec51005397f093ddfb7595baf5ff0b442c58731a0f565c3c0f0c0bfc47a",
+      "examples/primer/06_processes.cpp": "e44c5536c456ccdff0f43a5ffe8e3eea0ec6520e5c289dae95249e405fd3bc7b",
+      "examples/primer/07_configuration.cpp": "311103fc045228ef461864729bacddcb7ed162ebfd04cd7bc2f300ec32a952ff",
+      "examples/primer/08_registry.cpp": "cd95fbd117607f7dc24d563fa028d9979a6847c87c6f0a3d05b88a5a3f900f8a",
+      "examples/primer/09_payload.cpp": "b3bf310cf23226e3fb9f2757ed9647f775ba59eea84f4fbbc67ff40100d8187b",
+      "examples/primer/10_logical_fields.cpp": "b7d52670c8f5b1626aa86fb3280f28315bf9e1dec935e788d956a02eecfddeea",
+      "examples/primer/11_message_record.cpp": "33aea04d9a9e1c09ed611f537f371e8891b6cbe7aa83181e94a3fab09bc5b77b",
+      "examples/primer/12_capture.cpp": "7a5849110b85f10a6e4571477e9492d3f20915b906180637ab401dc6569afa1e",
+      "examples/primer/13_process_exchange.cpp": "bed6992d9224851f1fd81e892803a591980752711c47ebfe6e618702359e4b29",
+      "examples/primer/14_direct_send.cpp": "0a6d926165d30939eb42ed9f4a8f5621923f2abc955aeb22701abb0a4f6f87cf",
+      "examples/primer/15_receive.cpp": "3f43586f0a0a2efa0877cd6b6f462a41a93c53420168bf39dcefe318cedd6f0c",
+      "examples/primer/16_unacknowledged.cpp": "d7497226f6e31fa4d3937a24466a6e457ecc05b6239d72e7358f28d338a4bb57",
+      "examples/primer/17_native_pipeline.cpp": "1da36a73e5d12dd836d50e95dce041ac52bc93cfebcbce142e607ff1683af882",
+      "examples/primer/18_log_replay.cpp": "eb55f3ea62cd8b1b4d1656bcb85b45baf9f85d5fe452b82021542905c8e4e6ab",
+      "examples/primer/19_source_selection.cpp": "5f4bbab89132d0ff9c88b5c12cb8676bd2429745a28f60582aae83ef52e818a8",
+      "examples/primer/native_pipeline/consumers.cpp": "b51df67a4168e7c84a08023fb15895ec1e7e939e51bb86d8c4f39fd35b47f203",
+      "examples/primer/native_pipeline/producers.cpp": "fcc2d4aad4cde9b15117f0135fbf2f9643073298783a7c1238cbbe0971683557",
+      "examples/primer/native_pipeline/roles.h": "7e3cb8da9d33464510c9776d1f5613152c0f43c2346d5e7beaa3b1b3e23e1203",
+      "examples/trading_api.cpp": "cc9d786b6c4e2ff40410d9ec88789e20b78b345baaa62a03cddf7a19de580910",
+      "include/angaria/bip.h": "e390c9d21ce09b69078e32f9a2683b6f36421012f17e62664bfcbdc3ceb02eae",
+      "include/angaria/capture.h": "380440fc4190039f1fc7f05ba8528f445ef41cc5fe82081aa25f3df7ca795f3c",
+      "include/angaria/constants.h": "a31f28f7382ec21beedce5e82f4dfc29d411262c5d1e8db02db0d69d7689b609",
+      "include/angaria/descriptors.h": "542aeb9d025e182faee475d44499a8d766e224f38d58defb52888ab6dff14df1",
+      "include/angaria/detail/append_layout.h": "5a30240006a40c6b805fca52fd45c98382349647d6a08f89353422814547bf96",
+      "include/angaria/detail/byte_operations.h": "23d31f10895a8792a7c4fa842790302b70f97c6d174211fecd196d47ca6d67ba",
+      "include/angaria/detail/checked_arithmetic.h": "e6eca84faf3d1bf0581a7c20a004bb9efe0ee5730bc387c7ad3884d3db94e9cf",
+      "include/angaria/detail/cpptoml.h": "8ea2e0a0721fcce532e9d13e5fc8cc266698e5116a4ad437f0bdbb9a870b7a26",
+      "include/angaria/detail/error_support.h": "fede8f40ffd00f863bf022fa53c784dc7d21f8f22a981260b3fa1d5c9ccf3f4f",
+      "include/angaria/detail/field_representation.h": "b12bcb5fd56a13daae01af273963de5170b3d9e6012bbf536b7e7e581d73c6bb",
+      "include/angaria/detail/identity_helpers.h": "fa4599046c15c0a0b88c46d7c782e8083014ec9c6909e3cb0710a8bb321bdb9c",
+      "include/angaria/detail/mapped_format.h": "460cf23045bef88df63e951d1c73934de82211e4f73332c798076418f086114b",
+      "include/angaria/detail/record_layout.h": "758e42a13883c8b015c4a8397af456004af6e131f41b1d06ac060a930fae2664",
+      "include/angaria/detail/registry.h": "515f599a34fff7e83b1e7fa29fe1fd2f21f45d59889b1ca2cd3bad003b0bcb2b",
+      "include/angaria/detail/text_escaping.h": "83f09e65c1a80ce5f6d070036236afbd881d2450cdf4aa2458dc7b9e388df9e3",
+      "include/angaria/detail/wire_codes.h": "ed5d9ea4af27ec5c7608c99352b5f2295871d5f74fc2d780fe7a105e3cc013be",
+      "include/angaria/exceptions.h": "9e9e5141690c8088bf795d1d73a4085efba85ea91dc90d700f6769c58a52dcd3",
+      "include/angaria/field.h": "19ee6405a2f64cb9827c6db56e508ca5fafe650beb95e9e9cac2ece52fa6284d",
+      "include/angaria/funcs.h": "a7bd75b05f4791813d6fa4724359d406bbbd97f9d79b241032d78b96df85d91e",
+      "include/angaria/identities.h": "1a6cc4a20f4a657d54bd395b9502dd45297beba1ff17d39c3abe491a88cec4af",
+      "include/angaria/inspection.h": "258508679a7c27d398bdbe09bcdd152968430dd83a3fd2f81622681ed446dc46",
+      "include/angaria/log.h": "bfaf7210fdc71b253dadb65a92e4ce73d35e0ebd8fd0d00e64431db4c2ae9e3d",
+      "include/angaria/message.h": "80746755a7832d21d13bf24e457a128ecb3128bb923a5b5a26e16c379e7ccda2",
+      "include/angaria/message_record.h": "a298d72af62967b2119487c6cd3c1a62069d0fa7440c0f41d190b3aa1cabf8da",
+      "include/angaria/payload.h": "9fc92abd1ad26800cd480a88877bba2749be6c6696e2effa712cd02481b07c8a",
+      "include/angaria/proposed/api.h": "de84abebf298cd17a7ad340252f854d1cffd8083366ab06711e37ed9dfbed2ee",
+      "include/angaria/proposed/core.h": "bab6c5df83f920c539b35da4409e26842dd7829814ac431ecf643d6b14417509",
+      "include/angaria/proposed/log.h": "b5c62b725a1d865a19fc2566ac8d6c8f2ed60b22e1d5eca3c45bd697ca77396e",
+      "include/angaria/proposed/schema.h": "d6fbe9c4ccd242e64241b79319ac350931ac23773e3c9a26c11f66d25d50fb6a",
+      "include/angaria/registry.h": "4d5acd402d386589607db787418a6101b22b8accf0a347eba58fa179dbede2cf",
+      "include/angaria/results.h": "d434d362f5fc9975656ca3f78c5e234413ac58273229115dd24cbd89ded56120",
+      "include/angaria/runtime.h": "b5cf240abef37f74bf64d3b41399c9009f074a29e70d2eb7b6cb0acd287e7d25",
+      "include/angaria/types.h": "f29c1c3df7d87a19c2eab34ad7357f83330a024a4d88d4d9a7399880aa9b4cd5",
+      "src/build_version.h.in": "c7475708f50f1314c81e9052f73376dba4a37eb2719110779e23e127b9d6e8f3",
+      "src/capture.cpp": "f7bfd5d605823133728bc9366c97ffec73f01b8245fafc0964ca5ac27c990998",
+      "src/configuration.cpp": "56b94837d8e98fddd29eb8dea9285a28b37444a9e9f490b107d9217180d6092b",
+      "src/configuration.h": "e4bb2047297dc61230a8baf3579bc7e52ce97631b939496dba01066f494d7f5a",
+      "src/configuration_runtime.cpp": "55afe43ecc89bfa83c382d281d02dcd9078567917250168e27fbf7993efb5a9a",
+      "src/configuration_runtime.h": "d1fc462828068bb66f1f6efcc963346643e73b73ce228ca5c5fbc65ac06f0459",
+      "src/coordination_descriptor.cpp": "d58593c08d54adf22efd9fab03ff9eb0ec3a16d09c8681c39205e2fe7bdc3c6c",
+      "src/coordination_descriptor.h": "0359a82e50fe057f0aa03c6a2e287881d55d30f4de182ea3ce9df1150eebe2d4",
+      "src/definition_metadata.h": "b5342e4c1d5752761336b16585fefbf011f46b8144d3284770a004b4a8deb52c",
+      "src/endpoint_runtime.cpp": "78c669f268f31000eee6225490ccf5d6e6fa35ade3a7bd13ebff25d7e64d16a2",
+      "src/inspection.cpp": "82065c91cf7f1c6a596226d9723a92f96ddb39324673a29187f1ebb041915f24",
+      "src/journal_atomic.h": "b4a7b6ef53d99247e9a48ce71cfb902ecc15b7c24d5e2f1586431a0d48aa53c2",
+      "src/journal_format.cpp": "23dd8f0fae1c1b405d4732cc970c9e07c8990d9333719009e1286c1114ad364b",
+      "src/journal_format.h": "0b8ffd0e09a3554fd0c182353333ac4fe7260859e9ab55b0fa6dcbc8e90c567a",
+      "src/journal_validation.cpp": "943161d8abff2b499a642346f3fff98302beee80d02102cce85aaaeef264f9e5",
+      "src/journal_validation.h": "c0f0816b4500a4437c51e90b41a6b09911fc14c011b3e608ddce23eca9ec2bbb",
+      "src/log.cpp": "a09d522d89c839c409cc1f3990ba801e56a41a24f645754e4f8f2f11e75188b9",
+      "src/mapped_read_window.h": "fd6c49e731d2b46a84d33453df2935538661a73e86d322701efdc5fe86b9c9b6",
+      "src/mapped_region.cpp": "6ab27ac63d802d44c678efc15e34fe729e4bb841980028cc6a11d551f5cfa9df",
+      "src/mapped_superblock.cpp": "27308b3474394298deb37f81ed1ae303c98884ca9c4b3744bf04233bfd250bb0",
+      "src/mapped_superblock.h": "047ab0b784739b4b852947accd1567033bdab3265177db4032f931ad4f6ff62a",
+      "src/message.cpp": "86c210f4710c444ce3291e7ea2a60cc45e46f13f99cd287ccba2498cebae5604",
+      "src/message_record.cpp": "3f0390e13332458806809d7fe13c773623d3938458759cb290034721e49cc4fa",
+      "src/message_retention.h": "a7a87a0d9b3e9b77e9a3f5f4d32f1187c5ab3257ec9931580703173dfc3507dd",
+      "src/mutation_journal.cpp": "f88888ea160b25659bc971733fcde7c5c6c624fa2da2dc17249811d12fdec99e",
+      "src/mutation_journal.h": "6067611a8060cb4ea6e1ab348198607f5fe6eecf55b6b242abd77e84a8cda9e6",
+      "src/native_atomic.cpp": "7b641a8ccc1d459791e25828db283902f9b54b3b0bbd88b54f41c8f3a61c94c2",
+      "src/native_atomic.h": "10ba2cee412425e4485f672f7bd247df21d1411f2cb05bd061aca1f907c3756f",
+      "src/native_claim.cpp": "d21bf5d579ca8baa5206783eacf8256851a1bd42672c62b5f2168874034e6dfa",
+      "src/native_claim.h": "c532cb786973be88283b514920596d6c03551709d99035cca0b8396e9f228d9d",
+      "src/native_file.cpp": "c792dc2c1d9f2c9de413f5de4ec363f95dfbfc3b7139987bd67c4ea6483b31c1",
+      "src/native_file.h": "a6a2c8317caf9236445460ed71f860308855e4d9522f916ebe39f6aaf8c711fa",
+      "src/native_file_state.h": "534e0b95f8d2d2be6b33f1f77583cf761cee8b33905d0a69b00fb5d93ba4eb63",
+      "src/native_reservation.cpp": "81dda315832f594b94cbeca3a807dcff79177d68e0270de821e22a0f932f219d",
+      "src/payload.cpp": "d7460fdc92339d3fe0a15cab8941933dceab23f5313b264cb0c8483429dc11f4",
+      "src/payload_runtime.h": "4439b1dde321d23be3d9458390b18cfa50ac783b2f5d35fc0452bcb9a76ea886",
+      "src/performance_diagnostics.cpp": "9215bffad92d655e03186a56cdb3a61445c44e0fae250f04f0ef6bc70ce7aa18",
+      "src/performance_diagnostics.h": "fff0ca47c22dd76c8ebb5b4922a59fa89858417eef6777c45d3544e407b0084d",
+      "src/producer_log.cpp": "affbe3463e6bd9eda6a94b2cd1834663c1f63d68f205e6b2df6033eda24a6df7",
+      "src/producer_log.h": "d6f4e530394f7f640c4ec6995d545d5ff382319eef24921a21061eae3e077544",
+      "src/producer_log_format.cpp": "8c95bd3c7d51073eb4e007fba29f182330a3526384448a53ddd9cedece5be265",
+      "src/producer_log_format.h": "95074776a735dc0b07c779aa0dd5e43234fe986ceee55c732026bcae92d88b69",
+      "src/public_runtime.cpp": "9909295d8699ad453626603910a770ffbb2853f9e76588ee2a9a08a00831c31d",
+      "src/public_runtime.h": "05ffc46d9366917b7fb9c0d38ec7ad7bdd5ed6c59b13fa3307f7df2190bfed82",
+      "src/public_runtime_storage.cpp": "04e57a50ec9cf98968b5fb75d207b517aa46de577b2c195727957d9967d9de2a",
+      "src/public_runtime_storage.h": "b0c6a9b4f52d61c356c9d9e1bf38df244ff2db52d85f016af3f98a57f6261fa0",
+      "src/recorded_progress.cpp": "9be9e1ebe432c49906e5abf5b7893ac6d213bf6f35b2bcd8fde7b6b12059c1ec",
+      "src/recorded_progress.h": "9196b9f9c4348fd74f63c088c47ad2e454df76afc8a2818c39880f57fb7c86c0",
+      "src/recorded_queue.cpp": "746eda680f8bb05d4969e4085d4c6386be60bf551bf2df5e1fd85fe34dad2b88",
+      "src/recorded_queue.h": "5bd15b98e558e6ac876579c7795627fbd157d6d1b2f804702c161a48ed434c59",
+      "src/registry_access.h": "736cf1f9164ea80d2fa2855fac848f147848d1efc53a5184b97b47bfd4899977",
+      "src/registry_snapshot.cpp": "1d5576c86b79e71d42253cd5385b6d41fd3a91354e8b45bf5c3ee9a7225eae24",
+      "src/runtime_session.cpp": "9a85d1f351f8a6d16d6228d434a344b6a9a879ce3e164d04073b92c8f8337381",
+      "src/runtime_state.cpp": "67cca8f67a29e73940b8538f11d8d77c02e7fae99cfd189b87d436d242938213",
+      "src/runtime_state.h": "12b511031b58af922fa3100ff07a6b6dbfac02ae767be0ba603518da35adb82b",
+      "src/schema_metadata.cpp": "e1a9db3a7bc970cc0086b4098b893304d664ae55e9f0a4093dcef0eae343b57a",
+      "src/schema_metadata.h": "998c2a5fa733fe6310b011196559de0652b6619a0c40638ec9e8e5343442d2f0",
+      "src/schema_registry.cpp": "a999c1ff95efac9a927648c5497dde0e8923a90b17376d348f6c5bedc005afb3",
+      "src/schema_runtime.cpp": "8c5f77f440728d687592903dc4bdcf4fd9554e687b664979dfa578239230c59a",
+      "src/session_controller.cpp": "1c322c3c12b4a44ff8006a686ff52e9629b8385694292e8e64962178143641d9",
+      "src/session_controller.h": "f502b3ea8ca3e31d4c3e7aa5d52b28bea74f8be184dd4186cc77f02fd9dc3bb8",
+      "src/session_metadata.cpp": "b39a099bd2b12f317909c6540f185b0a88dc199eecf1c7aa674b5a235d58a143",
+      "src/session_metadata.h": "c7057a700248fd15d32c35b5af03fbc959c45128a967b33e7e9e7f3b106a431a",
+      "src/source_lifecycle.cpp": "90625f62067b56afc045196f748c2a2553d903e050b5f7efeb5bbb8a23f99979",
+      "src/source_receive.cpp": "5e8d9456f5c48049ebf808766630291a4b32ef9166b5ba07ceca990931c8141d",
+      "src/source_runtime_state.h": "c43a2993f3ffb49646e92d42ea0bff533f4d226b8ef5f7b75cb50c0e357b697f",
+      "src/task_registry.cpp": "e43bba1e39ee38a2dcd2c5e6db01a3130a2ecb461974e88577ae782954ce9f68",
+      "src/task_runtime.cpp": "05f5260c11ee074697f8ca8f4722ab3723f9d38a9d7b319579e62b2cc391b52a",
+      "src/topology_append.cpp": "225a20a0ed35270637f0475ca118f7390a07475783df18b5cd7436cf8e63ad20",
+      "src/topology_append.h": "6cb82f1ead83368533e974a4a4ffc1f6933c245839d003d350835e1e47d66ca9",
+      "src/topology_metadata.cpp": "33e9dc47946cd30db591c45aeff49bba5141ade76c36b37ea4626792de8f2899",
+      "src/topology_metadata.h": "fe005f60fbfa5d730604ee9d3786d58051d10eee8858d73b3db47dcd328bb21a",
+      "src/topology_mutations.cpp": "93793080d5a0a9734870758db492782d6cec774aa6deec1cf2f64e922b9e8d2f",
+      "src/topology_mutations.h": "7b8d797f35aba060db1c478eb1978eeb46a2414f628ddbe88e355a64c17ac9ab",
+      "src/topology_policy.cpp": "172ed23146ced083809ec342764a389076229c052e68d43a8a1f08a82e33807b",
+      "src/topology_policy.h": "aadccb53ec78888bcd62b386b4993a575a71feb63943658df519c0d512378276",
+      "src/topology_registry.cpp": "cbf46c04cd77947f3c70720e3d5bd1a869371f83cedbe6afedc943b6dc41ae99",
+      "src/topology_runtime.cpp": "608530734fa00b2466ff4c2db77f20413df2996828aa4ebb03de767d1b12d856",
+      "src/topology_state.h": "dad94e6b3c1974fca169931897efe361f34a00be18c4e9cf49b3eb3c981ad505",
+      "test/allocation_capture.h": "a5903a512d57052a3a8b786a1bf1a174a30ff525facf7091e5dfe9daba1b2864",
+      "test/capture_diagnostic_worker.cpp": "4aec168d1a340ac0068f9efd2766a19d7c17ddda4b53a842d8d94896c02b9dc4",
+      "test/getpid_capture.h": "bedef65c275dbe77e2e968edebdd88965fe30d66d797cff6b2d6ea66710f3823",
+      "test/journal_fixture.h": "6c9c8d179ec6b89f85afd1b2a52d0aba525cef13a3469adc7d477a3303a4092d",
+      "test/native_activation_worker.cpp": "7bec5adb2bb941444ab4106b69e8b5c67267356c894f02ae782bca6b91e20719",
+      "test/native_atomic_worker.cpp": "e3a22d1016ddb5751609c8ceb372441738e44718423eac688c4c7a0f9061a9e4",
+      "test/native_controller_shutdown.cpp": "d3f7d509f2785337214663f0e124c932a1de0719f50856fd450fb8a5cc3e0c59",
+      "test/native_controller_worker.cpp": "0fe0f54ec725b3696afcd1cdda62226f8f0b55f10f984252fecbf52c905fafed",
+      "test/native_fixture.h": "cadc87e519f5860e8ac0555eb09f794c2ecaba8e1566541307a475222c6730c8",
+      "test/native_journal_worker.cpp": "f4a2150bca4d4389f348e37739622d9e3fd1cd52dd70fb77105e7ab888d86313",
+      "test/native_log_budget.h": "c2cd62495b7f619acf072c55d4f136ae1b70407e61cdd057293467e45f538506",
+      "test/native_process.h": "fbe403b9b454b0dd5c993615057e25d90569565a933ba3c351a4d71714d3f03f",
+      "test/native_registration_worker.cpp": "1112581be24271d663e5cc52c2a0465ee925945e0bdaa2021e1a9772ed570fb6",
+      "test/native_registry_worker.cpp": "8ccb3429df063dac1c26d4817d82d447bc73dc18dae2ed80b49be2ec5bfd9f34",
+      "test/native_schema_worker.cpp": "2e936af3ce744500b45e478815b2bc466ea307a2ca61f92ac989b067d4bad988",
+      "test/native_session_worker.cpp": "f43c2d7c3e6782f897f3435965baa436dfce19008ca28672006c9018e36f176f",
+      "test/native_storage_startup.cpp": "96e0d6b332d2e9c5884cc4896f1c5b9e1427688b89243e92bd5684f5816b4ce7",
+      "test/native_topology_worker.cpp": "dd0b7db6f55c8c1a6bb1a82ba04662e50956265654707f6fa2d71d9f3d0c1490",
+      "test/performance_samples.h": "80bad55bdafcbe8e7aeaf17f8448b2c46de9ad169a95693bde9684218a3dbbdb",
+      "test/process_support.h": "bdddc8cf01c5fa89bbefc7d8d2401b3ff0be395ce6bf92879735640a7a71cd80",
+      "test/producer_log_fixture.h": "34bc735418ed68e1440b7a50903a00f08bebbf99ae6edacdc8279373f3d2c857",
+      "test/producer_log_worker.cpp": "21bafe3dab283e9c30913ad2c3a9fc23b793ef9e0d03ff8cefb9433dccdf8733",
+      "test/public_ipc_comparison.py": "b500ab69fcc28b44d7e5fb78516f9f0465e83b4180008a07a2f9cc0a75783b47",
+      "test/public_multi_source_fixture.h": "ef5cc3a13a4abd4f1f5b3e739bbfd3b1a357e092071692fe83e765d6f36aef8c",
+      "test/public_runtime_consumer_worker.cpp": "aa9c564e48ecadf0b8a550d652b4e5336350410b0bceb7c0d8de0a4306fb09b7",
+      "test/public_runtime_fixture.h": "a4b73c48e9af37ef6c4c1d58253524a803c00b6311782b8e9b490983c4c990d4",
+      "test/recorded_acknowledged_fixture.h": "c041b9b550a385ad3c7a2e47af2efdba7c6330cdca2dde0028f27d8e81c69d4d",
+      "test/recorded_acknowledged_queue_worker.cpp": "823a9856b75026a4ccadf16b2db7e96b703c7c1f00886dc7cec50e9b2a63f6c9",
+      "test/recorded_queue_fixture.h": "ae643d7120c709bf03066854f79feedb947eae0b3a09b839443cacd41f0c3656",
+      "test/recorded_queue_independence_fixture.h": "9c9a213866f610ffb1586e083e57dbfb92e9c34fedf403518413b09d587e58df",
+      "test/recorded_queue_independence_worker.cpp": "c38646f339c041e60e42c539816df6a51290dac1e6a2f070c6c7a5f7f122f899",
+      "test/recorded_queue_worker.cpp": "687caafde7f7bc6805c794450dc21a241525a8ba225c053380efa5566bed4f4d",
+      "test/result_assertions.h": "d7c8d4685e78a2417c3a0dc1cb00a97675cfb711ffaa2a5a65a6f85d9dcb2229",
+      "test/result_helpers.h": "4985073478a049c4e57fa8a0b7a26263f7d71aae8dd4e5020fe24bd5d1ccdaa5",
+      "test/test.cpp": "eedadcf938b8a66bbb193236a8b612656d4d55de80e47bc8bfa4d66aa34743e4",
+      "test/test_activation_recovery.cpp": "86ec35cdbc08ce37202cde5f8e9d39f517978f75faaff528d39de1f758221e3f",
+      "test/test_api_contract.cpp": "a5ea69ee130b334a007b39080847c1d063f18dc3d8b21f3f6ba6e39532b5d849",
+      "test/test_append_layout.cpp": "e570e7f997135f36b7cbcc13fba84a6266431b90b2ec550f86e5aa8ab9f77d7d",
+      "test/test_capture.cpp": "5e3354ef98023dd612f0f90a9100217b70b6443879323cc31239f8be41902c0c",
+      "test/test_configuration.cpp": "7fb0f709c9cc8b73b5f43d0a23de83109775fac6603e81a0638eb096ec5e5a66",
+      "test/test_field.cpp": "b925d95856b31ed8d2a5c0359319d55fb239f429d87a46a9021cc5343b16e53d",
+      "test/test_file_configuration.cpp": "9a81b3449db1bd670504a9e5678fe5a371822d8c91361ea11c1f9d407fff5ed3",
+      "test/test_identities.cpp": "d8cecc458890e052cc6d23c7e108c1252900829763e17d910670af5bf530d243",
+      "test/test_inspection.cpp": "54cd742c9cba60731e767daa04430ca17e0ee12ece0eca344d899a3b0e823aa5",
+      "test/test_ipc_comparison_deadlines.cpp": "7209fb06fe1fa9752fbbe5f07c19cc027eacbfaa725fd1194514809e1ca97c65",
+      "test/test_journal_bulk_redo.cpp": "b270d2891a318fe3d18d82153311467ea7a93b4bc789c05b897f578d8f93b681",
+      "test/test_journal_format.cpp": "abe0b1c5c497a2cecdad4c3116b3c5d283158efc33ef0807a9f8fd40ae52b378",
+      "test/test_journal_validation.cpp": "e461e51e022d14e28cfdabc2392cd0974700f7c9c064bde4296a4dda76b72560",
+      "test/test_log_archive.cpp": "89d6240ad2cb25c091a6d0bb39fa66877bd1a06903c069c7fca5526e38db5648",
+      "test/test_mapped_format.cpp": "b33323882dbda9caaadbf8969e01e9eeb29542918d03978aa502e4e54810ac0f",
+      "test/test_mapped_superblock.cpp": "0f3cdf4445f3963f2c21eb14156da04d6b2ea19822c4cafc4b827ff57e8c7602",
+      "test/test_message.cpp": "4ca40a19b43f154f93a22a74a1ac1e9bdf3c824ed31b44bf67dbecd774be06d2",
+      "test/test_message_record.cpp": "69df1049cfabf02961969e5e56ca134bee02c8af904bd4bb64e834841efd591c",
+      "test/test_mutation_journal.cpp": "1090a4311114897cf71175cbc804adb99c1dcc5348e395fa24fb107e51c7071e",
+      "test/test_native_atomic.cpp": "71539fa1d1a1b678dd877bbe79432b279350e316d40852d984de4adf000790b6",
+      "test/test_native_file.cpp": "2bfcefdf2c1dafa825b71087ac80f9e9b9feba43a6d80ecd36ac88adc5146c61",
+      "test/test_payload.cpp": "a467d8af9830e2ecd80c1de3395c61ca19b75f81b34c8e835608ab19d60325fc",
+      "test/test_performance_diagnostics.cpp": "fe8426252f96f19704716933fb548b93a99e774513cc4a944a2950334f2893cc",
+      "test/test_producer_log.cpp": "667f73bea67c00b1787ea48638b02ae1463a7a401a29e4c37e9e5f0be8d7cb3b",
+      "test/test_producer_log_append_performance.cpp": "755bc877760fb98cb22ac9a4275aa4c8ee2e6aee48f1c33285247957496edb5c",
+      "test/test_producer_log_format.cpp": "79fb063c1dadce1ee92d443914c0abd0d4b37905d7b22c7d4113c4018d407d1e",
+      "test/test_producer_log_performance.cpp": "69820c0c2a70326bfc3fb5bd95069be8463823fa54f54e4158fba1c8a25d1963",
+      "test/test_public_multi_source.cpp": "473fc4f6189f323696edc7077905f24b47092a47f14ad3bfd9eae540173a0a09",
+      "test/test_public_runtime_admission.cpp": "88b6b7384703421f754cdb14ec8f8807191751df8f602da7c2b8460c9aaabd11",
+      "test/test_public_runtime_performance.cpp": "543699acb304ff13c7fc138db6d7004594e9496a329a40cf8321f3cc510b9016",
+      "test/test_public_runtime_storage.cpp": "d2519b0eb1dd02a1bc5a6ee6ee32d6c10eaa5fc368e0642fbce126ac283d565a",
+      "test/test_recorded_acknowledged_performance.cpp": "e1a068b83bf9ca077ba76dbd2d9950cdd5d9ffa26c68d118f8eafa5a501a0de5",
+      "test/test_recorded_acknowledged_queue.cpp": "c8e8f67c65cbfe6f13ee38cc8466a6f40f7c6888e234221333489808c152ee80",
+      "test/test_recorded_admission.cpp": "2b4039b1b548b3714e3c9af060ce53f89e054a1386337bdb3e9f6e6cd4013a0c",
+      "test/test_recorded_progress.cpp": "c43a49af004141b2b07764ea58e81a1322f9e19bff52d5ede1ce5b9d6dabc631",
+      "test/test_recorded_queue.cpp": "81ad2be359ba199356e8e9fedfdd1042f6862c4b9de7c338a87cf0d63cdb09fd",
+      "test/test_recorded_queue_format.cpp": "5c4673207794fe459e7a42e9b0c630616ffb63b5d6cc8d959f3ec219955207b2",
+      "test/test_recorded_queue_independence.cpp": "93200c10f41d7782dd66d9534a45e0520b627e006248efc9aa2a0215e61e40d1",
+      "test/test_recorded_queue_performance.cpp": "53c9e8c0e7261c8a7631c2eeea7c2738cc8e1b632730bd049b6610a5e154b390",
+      "test/test_recorded_queue_restart.cpp": "f5237cdfa408886ab630ae865a9e53c4b2e9bff22c4167decf3fa80056f84ab1",
+      "test/test_registry_qualification.cpp": "8f679e8b27017ba6491fa0243b9d925fd44327f5c07c934d0913afa57f974973",
+      "test/test_registry_snapshot.cpp": "37d21dd9414c27f97f4d6e0ef9741e3d5db63408677308f8c7a9044e3139fea7",
+      "test/test_runtime_access.cpp": "c6753b2acd082b3adcc047062608daa24bac0b34e13a73bd2f63512359f6619a",
+      "test/test_runtime_session.cpp": "fcbbaf2d610c2cdf20e7659cf617faffd97e3fee50864a1abc61909f1babee40",
+      "test/test_schema_metadata.cpp": "1c51d5f6ac94195349fa2b0b924473fba4d9e70e38a11773f562df2ac500a86c",
+      "test/test_schema_recovery.cpp": "c42c58efe221653786c508c461752bbbf7ba08ef289f07a300435715f30da9bf",
+      "test/test_schema_registry.cpp": "0989c32e63d8e4bdc252617e94a4bdcbd48e2c82f851eb02dbd3fa36180db7c9",
+      "test/test_session_controller.cpp": "ef5750751d231ba64b2bc88b33223a8d4d7a44a7be089b961555ab66c6494b25",
+      "test/test_session_metadata.cpp": "2f1b2511e6d3e113b5dc75f1c46060103bb24d2176e0418ba29631b30297ea76",
+      "test/test_shared_helpers.cpp": "a1d6ba7e198ad6484494943d30d1221f54507336f0c4ebea4720845a1a94e89a",
+      "test/test_task_catalog_validation.cpp": "cfbe2930145c94ee2b0cb4e6833a8873bb267b8fdd75bc24e46572b81046fa66",
+      "test/test_task_registration.cpp": "12ce05f3aa31146800e82d48af61b8d683e02859816d635eb310227d346683df",
+      "test/test_task_registration_recovery.cpp": "995dde8f08380469fe33023bfb83ba12e38111f58540a6ea051de2aaee9b4971",
+      "test/test_topology_activation.cpp": "466adc0455df753a967f16547d126a3ec3cee735301730520624593747791d35",
+      "test/test_topology_metadata.cpp": "763191ffb5a30a5e2c8ec0fd65cbe14c6e71349e96a8e5627df7c904cf0d5c6b",
+      "test/test_topology_recovery.cpp": "455ee0446de75788269d2d843dbf5fa39713ee5ce7b91a2bbacc064df133d891",
+      "test/test_topology_registry.cpp": "df72debe31f216205f16179ec2e563876af1f4984c6124e1b8906975bed082ef",
+      "test/wire_fixture.h": "3971376eaf95fc8764dd06e0cf0774e32864fab41141bf13400a0ac3f730ff4b",
+      "tools/inspect.cpp": "0aba35e238397e4d0e2449806a63cf07cac1bdc79eb78f80587d13c0de17f67b"
+    },
+    "version": "0.5.2"
+  }
+}
