@@ -2,7 +2,7 @@
 
 This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. The [current public runtime](../public-runtime-admission.md) admits only one Active input; this plan does not enable multi-input receiving or an unavailable policy.
 
-Begin after milestone 4's current-runtime completion review, final performance qualification and integration into `main`. Create staging branch `milestone-5` from that integration, then use the step branches below for PRs targeting staging. The first milestone-5 PR uses **0.5.1**; assign later build numbers when their PRs are created under the [versioning policy](../../ROADMAP.md#versioning). Split a step if its change becomes too large to review.
+Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74), integration commit `9dd8aadf6100fe395fd13bcaaa34b0c50949e348` / **0.4.43**. Staging branch `milestone-5` starts there; `milestone-5-1` carries the [step-5.1 selection/progress contract](../source-selection-contract.md) at **0.5.1**. This design-only step changes no runnable policy or native format. Use the step branches below for PRs targeting staging. The first milestone-5 PR uses **0.5.1**; assign later build numbers when their PRs are created under the [versioning policy](../../ROADMAP.md#versioning). Split a step if its change becomes too large to review.
 
 The [independent messaging protocol](../independent-messaging-protocol.md) supplies the ownership and recovery foundation. The [configuration contract](../configuration.md), [public interface status](../public-interface.md) and [glossary](../glossary.md) distinguish available behavior from planned declarations. Configuration remains TOML through the common cpptoml loader.
 
@@ -24,7 +24,7 @@ Several outgoing Queues of one producer Task still share that Task's issuer, rec
 | Step | Branch | Scope | Exit evidence |
 | --- | --- | --- | --- |
 | 5.1 | `milestone-5-1` | Review multi-input ownership, selection, progress and policy semantics. | Specify the decisions below, supported combinations, capacity/layout changes and failure/performance tests before enabling a new runtime. This is design work with no measured speedup claim. |
-| 5.2 | `milestone-5-2` | Implement bounded per-input state and strict-priority selection with round-robin ties. | Public calls receive from multiple producers without reordering any input. Validate setup and unsupported combinations before mutation; qualify empty inputs, deterministic ties, one Source-wide pin and the one-input fast path. Run focused selection-cost checks and matched end-to-end measurements. |
+| 5.2 | `milestone-5-2` | Implement bounded per-input state, plain RoundRobin, and Strict selection with round-robin ties. | Public calls receive from multiple producers without reordering any input. Validate setup and unsupported combinations before mutation; qualify empty/rejoining inputs, priority-independent cyclic turns, deterministic ties, one Source-wide pin and the one-input fast path. Run focused selection-cost checks and matched end-to-end measurements. |
 | 5.3 | `milestone-5-3` | Qualify multi-input acknowledgment, release, close, restart and independence. | Actual interruption repairs committed progress and derived hints for every input. Stale tokens reject, pins redeliver correctly, credit never returns twice, and unrelated established connections remain usable. Measure recovery separately from resumed messaging. |
 | 5.4 | `milestone-5-4` | Implement proportional-budget fairness. | Implement the reviewed budget units, reset and empty-input rules with exact reference cases. Demonstrate configured service shares and bounded selection work; measure per-input latency and throughput under skewed loads. |
 | 5.5 | `milestone-5-5` | Implement weighted-random selection. | Implement reviewed weight, effective-seed, draw and restart rules. Exact fixtures verify reproducible choices under specified readiness; appropriate statistical checks cover expected shares without asserting a starvation bound that the policy does not provide. Measure selection cost and end-to-end behavior. |
@@ -33,21 +33,22 @@ Several outgoing Queues of one producer Task still share that Task's issuer, rec
 
 Every implementation PR runs either a focused performance unit test or a full matched benchmark against nanomsg, appropriate to its change. A new usable messaging path or material delivery-policy change requires end-to-end latency and verified throughput. Reuse existing meaningful controls; do not postpone all performance evidence to step 5.7.
 
-## Step 5.1 Decisions to review
+## Step 5.1 Design decisions
 
-The policy names and configuration vocabulary already exist. Detailed scheduling rules are not implied by those names. Resolve the following in the design PR before implementation:
+Strict, Fair and WeightedRandom names already exist; plain RoundRobin is a planned vocabulary extension. Detailed scheduling rules are not implied by these names. The [step-5.1 contract](../source-selection-contract.md) specifies the following decisions for review before implementation:
 
 | Area | Required decision |
 | --- | --- |
-| Strict priority | Numeric priority ordering, when readiness is sampled, tie rotation, and whether an empty input retains its rotation position. Explain that continuously ready higher-priority inputs can starve lower-priority inputs. |
-| Fair budgets | A budget's unit, its relationship to Queue priority, replenishment/reset rules, treatment of idle inputs and unused allowance, and checked arithmetic at limits. State whether fairness applies to message count, bytes or another explicit unit. |
-| Weighted random | Priority-to-weight mapping, eligible input set, effective seed, random algorithm/state, draw consumption on timeout/error, and state preservation or reset after close/replacement. Retain the recorded effective seed behavior in the configuration contract. |
-| Scheduling transitions | Which successful operations advance rotation, budgets or random state; how release/redelivery and failed/uncertain operations affect them. Repeating a pinned receive must not select again. |
-| Source progress | One authoritative Source pin/scheduler state, per-input receipt/progress rows, bounded operation images, admission reservations and interrupted hint repair. Define the normal operation cost and any reset/recovery cost separately. |
-| Allowed loss | Loss eligibility, producer admission/credit at `QueueFull`, exact gap representation, progress repair and protection of already issued messages in both acknowledgment modes. Distinguish skipped progress from certified processing watermarks. Review its storage needs before reserving the multi-input layout, then implement/qualify it in step 5.6. |
-| Configuration and admission | Valid priority/seed ranges and unsupported combinations; bounds on memberships, reserved bytes and mappings. Define required native format/features before mutable access. |
+| Plain RoundRobin | New `round_robin` policy planned in 5.2: one last-selected cursor across all inputs, equal message turns, skip proven empty inputs, resolve earlier unknown contenders and ignore stored priorities. No budgets or RNG. |
+| Strict priority | Higher numeric priority first; stable Queue-ID order and one retained tie cursor per present priority group. Finite producer-tail cuts distinguish unknown readiness from empty. Lower groups can starve. |
+| Fair budgets | Wiki-compatible ranked service: priority is rank and message quota. Serve higher ready priorities until allowance is spent; reset only when ready inputs have none. Lazy epochs discard unused old allowance without rewriting all input rows. |
+| Weighted random | Weight equals priority; specified SplitMix64/unbiased bucket selection over the resolved ready set. Persist draws only with acknowledged issuance; singleton/empty decisions consume none. Reuse the recorded effective seed; None scheduling resets on reopen. |
+| Scheduling transitions | Fresh issuance/reissuance charges once; pin repetition, ACK and release do not. Precommit failures consume nothing; committed uncertainty retains its original after-state. Gap notification does not spend message service. |
+| Source progress | One Source owner/global pin and plain RoundRobin cursor; independent input cursors and protected pending heads; fixed image updates one input/group/receipt. Reconcile every input on attachment/uncertainty, only the affected input during ordinary progress. |
+| Allowed loss | Future loss admission bypasses Queue credit but retains recording/LogFull; read immutable log records rather than recycled descriptors. Commit exact gaps with protected resume anchors, repeatable notification and a distinct processing prefix that never certifies skipped sequences. Implement in 5.6. |
+| Configuration and admission | Existing TOML/priority/seed vocabulary; checked bounded Source/member/group/image/ledger reservations. Plan native 4.0 and Source progress 2.0/connection 4.0 for step 5.2; current 0.5.1 remains format 3.0. |
 
-The current configuration contract permits strict priorities 0–255, fair/random priorities 1–255, and a recorded effective seed for weighted random. Any proposed change to that public vocabulary must be explicit in the design review and accompanying TOML/error examples.
+The current configuration contract permits strict priorities 0–255, fair/random priorities 1–255, and a recorded effective seed for weighted random. The requested RoundRobin addition explicitly extends that vocabulary in step 5.2 with `round_robin` / `SelectionPolicy::RoundRobin`; priorities 0–255 are stored but ignored. It is not a currently recognized parser value. The design review includes planned TOML/error examples.
 
 The design must distinguish ordinary empty inputs from an input that requires recovery or has failed validation. Specify the Source's error and settlement behavior; do not silently skip a corrupt input to claim progress. Preserve independently owned connections without promising that one consumer can continue a Source whose own authoritative progress is invalid.
 
@@ -66,7 +67,7 @@ At minimum, the tests demonstrate:
 - Monotonic credit and separate committed processing watermarks per input. Acknowledging one input does not certify another; repeated recovery cannot return the same transport credit twice.
 - Interruption before and after selection/progress commitment, installation and hint publication. Recovery repairs every owned input's derived credit/acknowledgment hints, including inputs absent from the last selected operation image.
 - Producer exit or pause before/after acceptance and descriptor exposure, a slow/full input, full message storage, stale claims, parent/Thread ownership and counter exhaustion. Measure affected-owner recovery separately from unrelated live messaging.
-- Honest policy behavior: strict priority's permitted starvation, exact fair-budget transitions and weighted choices under specified readiness. A seeded selector alone does not reconstruct the original availability or execution order; optional execution tracing remains separate work.
+- Honest policy behavior: RoundRobin's equal message turns, strict priority's permitted starvation, exact fair-budget transitions and weighted choices under specified readiness. A seeded selector alone does not reconstruct the original availability or execution order; optional execution tracing remains separate work.
 
 ## Allowed loss is delivery policy
 
@@ -92,7 +93,7 @@ Freeze the final milestone-4 public one-input measurement as the regression cont
 | Readiness/load | All inputs ready, mostly idle inputs, uneven producer rates, bursts and delayed consumers. Include enough lower-priority traffic to observe its latency and service share. |
 | Producer layout | Distinct producer Tasks/logs and several input Queues sharing one Task/log. Measure routing scan work rather than assuming independent per-input cursors eliminate duplicated scanning cost. |
 | Processing/delivery | Required and no acknowledgments; default recover-from-log, then supported loss cases after step 5.6. Keep transport delivery, processing completion and skipped deliveries separate. |
-| Policy | Equal and unequal priorities, proportional budgets and random weights, with exact configuration and readiness assumptions recorded. |
+| Policy | Plain RoundRobin with unequal stored priorities, Strict with equal/unequal priorities, proportional budgets and random weights, with exact configuration and readiness assumptions recorded. |
 | Resources/recovery | Capacity/full-log cases and cold recovery/catch-up, reported separately from warm messaging and selection. |
 
 Lead reports with verified aggregate throughput and **per-input** delivery latency, including the sample-supported tails. Also record per-input service shares/starvation, processing-completion latency where applicable, CPU, polling/scan work and recovery time. Aggregate throughput alone can hide a starved Queue.

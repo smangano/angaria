@@ -179,3 +179,9 @@ Syntax failures include the input filename and the parser's line diagnostic wher
 YAML, JSON, and XML conversion is defined against this configuration schema. Equivalent supported values produce equivalent effective TOML configuration. Unsupported or lossy mappings produce conversion errors. Relative-path meaning must be preserved when converted TOML is written to another directory.
 
 The [loader tests](../test/test_file_configuration.cpp) exercise public file factories, semantic failures, capacity boundaries, effective attachment settings, and preservation of existing Sessions. The parser-compatibility check also keeps the documented example within the pinned parser's syntax. Converter implementations and equivalence tests follow in milestone 10.
+
+## Planned multi-input policy semantics
+
+Step **5.1** defines the [Source selection contract](source-selection-contract.md) without enabling new settings. Higher numeric priority wins under Strict. Fair uses priority as both rank and per-round message quota; WeightedRandom uses it as weight. Existing ranges remain 0–255 for Strict and 1–255 for Fair/random. Programmatic random seeds cover `uint64_t`; TOML seeds cover 0 through `INT64_MAX`, including zero. The contract includes planned TOML fragments and error examples, and distinguishes recorded effective seeds from consumer scheduler state. Current unsupported policy/admission checks remain in force until each implementation step.
+
+The design also adds planned `selection = "round_robin"` in step 5.2: equal message turns across ready input Queues, ignoring recorded priorities (0–255), with no budgets or random seed. This string and `SelectionPolicy::RoundRobin` are not added to the parser/enum in the design-only 0.5.1 PR; the string currently fails with `InvalidConfiguration`. Strict remains the default. See the [RoundRobin contract](source-selection-contract.md#plain-roundrobin) for empty-input, cursor, pin and restart behavior.
