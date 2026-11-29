@@ -299,6 +299,72 @@ fields = ["TradingEnabled", "OrderFlags", "Side", "InstrumentCode", "Delta", "Si
     fs::path _root;
   };
 
+  // A file can choose RoundRobin globally or override Strict for one Source.
+  // Zero and 255 remain valid stored priorities; equal-turn selection belongs
+  // to the Source runtime and is not simulated by rewriting those priorities.
+  TEST_F(FileConfigurationTest, RoundRobinDefaultsAndOverridesPreserveMembershipAndAcknowledgment)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      for (const auto inherited : {true, false})
+      {
+        auto text = complete_configuration();
+        const auto suffix = std::string{mode == AcknowledgmentMode::Required ? "required" : "none"} +
+                            (inherited ? "-default" : "-override");
+        text = replace_once(text, "directory = \"session\"", "directory = \"" + suffix + "\"");
+        if (inherited)
+        {
+          text = replace_once(text, "selection = \"strict\"", "selection = \"round_robin\"");
+        }
+        else
+        {
+          text = replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nselection = \"round_robin\"");
+        }
+        text = replace_once(text, "wait = \"spin\"", std::string{"wait = \"spin\"\nacknowledgment = \""} +
+                            (mode == AcknowledgmentMode::Required ? "required" : "none") + "\"");
+        text = replace_once(text, "priority = 7", "priority = 0");
+        text += R"toml(
+[[queues]]
+name = "Other"
+producer = "Feed"
+source_set = "Inputs"
+priority = 255
+)toml";
+        const auto file = write_configuration(text, suffix + ".toml");
+        auto created = require_value(Session::create_from_file(file, "Setup"));
+        auto registry = created._session.registry();
+        const auto inputs = require_value(registry.find_source_set("Inputs"));
+        const auto quotes = require_value(registry.find_queue("Quotes"));
+        const auto other = require_value(registry.find_queue("Other"));
+        const auto descriptor = require_value(registry.describe_source_set(inputs));
+        EXPECT_EQ(descriptor._selection, SelectionPolicy::RoundRobin);
+        EXPECT_EQ(descriptor._acknowledgment, mode);
+        EXPECT_FALSE(descriptor._randomSeed);
+        EXPECT_EQ(require_value(registry.source_members(inputs)), (std::vector<QueueId>{quotes, other}));
+        EXPECT_EQ(require_value(registry.describe_queue(quotes))._priority, 0u);
+        EXPECT_EQ(require_value(registry.describe_queue(other))._priority, 255u);
+        const auto expectedDefault = inherited ? SelectionPolicy::RoundRobin : SelectionPolicy::Strict;
+        EXPECT_EQ(require_value(created._session.options())._defaults._selection, expectedDefault);
+        auto reopened = require_value(Session::attach_from_file(file));
+        EXPECT_EQ(require_value(reopened.options())._defaults._selection, expectedDefault);
+        EXPECT_EQ(require_value(reopened.registry().describe_source_set(inputs))._selection, SelectionPolicy::RoundRobin);
+      }
+    }
+  }
+
+  TEST_F(FileConfigurationTest, RoundRobinRejectsSeedAndInvalidPrioritiesWithoutPublishingSession)
+  {
+    const auto text = replace_once(complete_configuration(), "selection = \"strict\"", "selection = \"round_robin\"");
+    expect_creation_failure(replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nrandom_seed = 0"),
+                            ErrorCode::InvalidConfiguration, "random_seed");
+    expect_creation_failure(replace_once(text, "priority = 7", "priority = -1"),
+                            ErrorCode::InvalidConfiguration, "priority");
+    expect_creation_failure(replace_once(text, "priority = 7", "priority = 256"),
+                            ErrorCode::InvalidConfiguration, "priority");
+    expect_creation_failure(replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nwait = \"eventfd\""),
+                            ErrorCode::UnsupportedPolicy, "wait");
+  }
+
   // Registration and activation are separate operations in the programmatic
   // API. A complete initial file performs both before publishing the Session.
   TEST_F(FileConfigurationTest, RecordingReservationsAndAcknowledgmentModesAreExplicitAndPersistent)
@@ -983,6 +1049,7 @@ fields = ["Price"]
     const std::array policies{
         Policy{"storage = \"two_plane\"", "storage = \"segmented\"", "storage", ErrorCode::UnsupportedPolicy},
         Policy{"selection = \"strict\"", "selection = \"fair\"", "selection", ErrorCode::UnsupportedPolicy},
+        Policy{"selection = \"strict\"", "selection = \"weighted_random\"", "selection", ErrorCode::UnsupportedPolicy},
         Policy{"wait = \"spin\"", "wait = \"eventfd\"", "wait", ErrorCode::UnsupportedPolicy},
         Policy{"delivery = \"recover_from_log\"", "delivery = \"allow_los\"", "delivery", ErrorCode::InvalidConfiguration},
         Policy{"acceptance = \"all_destinations\"", "acceptance = \"partial\"", "acceptance", ErrorCode::UnsupportedPolicy},

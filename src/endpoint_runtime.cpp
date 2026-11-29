@@ -269,23 +269,12 @@ namespace angaria
     {
       detail::runtime_check_messaging_owner(_state);
       const auto resources = detail::runtime_task_resources(_state, {}, source);
-      auto found = resources->_queues.end();
-      for (auto it = resources->_queues.begin(); it != resources->_queues.end(); ++it)
+      const auto found = resources->_sources.find(source);
+      if (found == resources->_sources.end() || found->second._inputs.empty())
       {
-        if (it->second._source == source)
-        {
-          if (found != resources->_queues.end())
-          {
-            detail::runtime_fail(ErrorCode::UnsupportedPolicy, "source.members", "Multiple-input selection is a later milestone");
-          }
-          found = it;
-        }
+        detail::runtime_fail(ErrorCode::NotActive, "source.members", "Source requires admitted Active input Queues");
       }
-      if (found == resources->_queues.end())
-      {
-        detail::runtime_fail(ErrorCode::NotActive, "source.members", "Source requires one admitted Active input Queue");
-      }
-      if (found->second._consumer != _state->_claim._task)
+      if (found->second._inputs.front()._consumer != _state->_claim._task)
       {
         detail::runtime_fail(ErrorCode::WrongOwner, "source.owner", "Task does not own this Source");
       }
@@ -304,15 +293,8 @@ namespace angaria
         detail::runtime_fail(ErrorCode::OwnershipBusy, "source", "Source already has an open handle in this Task claim");
       }
       state->_registered = true;
-      if (found->second._acknowledged)
-      {
-        state->_consumer = detail::runtime_value(detail::recorded::RecordedAcknowledgedConsumer::open(
-            found->second, nullptr, nullptr, _state->_claim));
-      }
-      else
-      {
-        state->_consumer = detail::runtime_value(detail::recorded::RecordedConsumer::open(found->second, nullptr, _state->_claim));
-      }
+      state->_consumer = detail::runtime_value(detail::recorded::RecordedSource::open(
+          found->second, nullptr, nullptr, _state->_claim));
       return SourceQueueSet{std::move(state)};
     }
     catch (...)

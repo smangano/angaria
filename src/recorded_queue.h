@@ -23,10 +23,11 @@ namespace angaria::detail::recorded
   {
     ProducerLogPaths _producerPaths;
     std::filesystem::path _connectionPath;
-    // Acknowledged bindings reserve separate consumer-owned progress. Empty
-    // selects <connectionPath>.progress; unacknowledged bindings have no file.
+    // All inputs in one Source bind the same consumer-owned progress file.
+    // Empty selects <connectionPath>.progress for a one-input fixture.
     std::filesystem::path _progressPath;
     bool _acknowledged{};
+    std::uint8_t _priority{1};
     ProducerLogOptions _log;
     // Supplied by the checked, sealed catalog owner. No endpoint consults
     // Session or reconstructs this snapshot during normal communication.
@@ -43,6 +44,48 @@ namespace angaria::detail::recorded
     // definition reference. An empty list retains the private single-schema
     // fixture shorthand above, not a second public delivery engine.
     std::vector<RecordedSchemaBinding> _schemaBindings;
+  };
+
+  class RecordedQueueObserver;
+
+  struct RecordedSourceOptions
+  {
+    std::vector<RecordedQueueOptions> _inputs;
+    SelectionPolicy _selection{SelectionPolicy::Strict};
+    // Required for shared Source bootstrap; every input is bound to this path.
+    // Empty uses the first input's progress path/one-input fallback.
+    std::filesystem::path _progressPath;
+  };
+
+  using RecordedReceive = std::variant<Delivery, MessageView>;
+
+  // One owner, scheduler and processing pin for all input connections.
+  class RecordedSource
+  {
+  public:
+    RecordedSource() noexcept;
+    ~RecordedSource();
+    RecordedSource(RecordedSource&&) noexcept;
+    RecordedSource& operator=(RecordedSource&&) noexcept;
+    RecordedSource(const RecordedSource&) = delete;
+    RecordedSource& operator=(const RecordedSource&) = delete;
+
+    static Result<RecordedSource> open(const RecordedSourceOptions& options,
+        RecordedQueueObserver* observer = nullptr, ProgressObserver* progressObserver = nullptr,
+        std::optional<TaskClaim> actor = {});
+    Result<TaskClaim> claim() const;
+    Result<std::optional<RecordedReceive>> try_receive(std::optional<UtcTimestamp> dequeuedAt = {});
+    OperationResult acknowledge(DeliveryToken token, std::optional<UtcTimestamp> acknowledgedAt = {});
+    OperationResult release(DeliveryToken token);
+    OperationResult close();
+    Result<ProgressSnapshot> progress() const;
+    Result<ProgressInputState> input_progress(std::size_t input) const;
+    Result<ProgressReceipt> receipt(std::size_t input, std::uint64_t sequence);
+
+  private:
+    struct State;
+    explicit RecordedSource(std::unique_ptr<State> state) noexcept;
+    std::unique_ptr<State> _state;
   };
 
   // Known unaccepted backpressure, without allocating an Error or retiring the
@@ -81,6 +124,8 @@ namespace angaria::detail::recorded
   // create_recorded_queue is a convenience for private one-connection fixtures.
   OperationResult create_recorded_queue(const RecordedQueueOptions& options);
   OperationResult create_recorded_connection(const RecordedQueueOptions& options);
+  OperationResult create_recorded_source(const RecordedSourceOptions& options);
+  Result<std::uint64_t> recorded_connection_bytes(const RecordedQueueOptions& options);
 
   class RecordedProducer
   {
@@ -135,6 +180,13 @@ namespace angaria::detail::recorded
     std::unique_ptr<State> _state;
   };
 
+  struct RecordedConsumerProgress
+  {
+    std::uint64_t _generation{};
+    ProgressState _source;
+    ProgressInputState _input;
+  };
+
   class RecordedAcknowledgedConsumer
   {
   public:
@@ -155,7 +207,7 @@ namespace angaria::detail::recorded
     OperationResult acknowledge(DeliveryToken token, std::optional<UtcTimestamp> acknowledgedAt = {});
     OperationResult release(DeliveryToken token);
     OperationResult close();
-    Result<ProgressSnapshot> progress() const;
+    Result<RecordedConsumerProgress> progress() const;
     Result<ProgressReceipt> receipt(std::uint64_t sequence);
 
   private:

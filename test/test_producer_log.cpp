@@ -1119,3 +1119,41 @@ TEST_F(ProducerLogTest, IncrementalReplayFailureRemainsClosedAfterTheSuffixIsRep
   EXPECT_FALSE(require_value(reopened.next(repairedCut)));
   EXPECT_EQ(file_bytes(_paths._log), original);
 }
+
+TEST_F(ProducerLogTest, FiniteLivePollExcludesLaterAppendsEvenWhenAnotherCursorValidatedThem)
+{
+  create();
+  auto producer = writer();
+  auto replay = require_value(recorded::ProducerLogReader::open(_paths._log, _options));
+  auto cursor = require_value(replay.capture());
+  const auto first = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  const auto second = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload, QueueId{5})));
+  const auto finite = require_value(replay.committed_end());
+  EXPECT_EQ(finite, second._reference._end);
+  EXPECT_EQ(require_value(replay.poll_next(cursor, finite))->_reference, first._reference);
+
+  const auto later = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  // Another input/inspection cursor may populate the shared reader's cache.
+  // That never widens this in-progress Source decision's acquired boundary.
+  EXPECT_EQ(require_value(replay.capture()).record_count(), 3u);
+  EXPECT_EQ(require_value(replay.poll_next(cursor, finite))->_reference, second._reference);
+  EXPECT_FALSE(require_value(replay.poll_next(cursor, finite)));
+  EXPECT_EQ(require_value(replay.poll_next(cursor, later._reference._end))->_reference, later._reference);
+}
+
+TEST_F(ProducerLogTest, EmptyFiniteLiveCutStaysEmptyAfterAnUnrelatedCursorRefresh)
+{
+  create();
+  auto producer = writer();
+  auto replay = require_value(recorded::ProducerLogReader::open(_paths._log, _options));
+  auto cursor = require_value(replay.capture());
+  const auto emptyCut = require_value(replay.committed_end());
+  require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  EXPECT_EQ(require_value(replay.capture()).record_count(), 1u);
+  EXPECT_FALSE(require_value(replay.poll_next(cursor, emptyCut)));
+  EXPECT_TRUE(require_value(replay.poll_next(cursor, require_value(replay.committed_end()))));
+}

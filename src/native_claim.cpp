@@ -68,4 +68,14 @@ namespace angaria::detail::mapped
     }
     return std::monostate{};
   }
+
+  Result<FileIdentity> NativeClaim::identity() const
+  {
+    const auto checked = check_owner();
+    if (const auto error = std::get_if<Error>(&checked))
+    {
+      return *error;
+    }
+    return _state->_descriptor->_identity;
+  }
 } // namespace angaria::detail::mapped

@@ -221,7 +221,7 @@ namespace
       expect_error(mapped::decode_session_definition(body, record_offset, configuration()), ErrorCode::IoError);
     }
     auto body = golden_session();
-    put_integer(body, 6, 4, 2);
+    put_integer(body, 6, 5, 2);
     expect_error(mapped::decode_session_definition(body, record_offset, configuration()), ErrorCode::IoError);
     body = golden_session();
     put_integer(body, 0, 4, 2);
@@ -393,6 +393,19 @@ namespace
     body = golden_session();
     put_integer(body, 32, 8192, 8);
     expect_error(mapped::decode_session_definition(body, record_offset, header), ErrorCode::IoError);
+  }
+
+  // The appended RoundRobin code also appears in recorded Session defaults;
+  // it does not change the earlier Strict/Fair/WeightedRandom wire numbers.
+  TEST(SessionMetadata, RoundRobinDefaultsUseAppendedIndependentPolicyCode)
+  {
+    auto session = session_definition();
+    session._options._defaults._selection = SelectionPolicy::RoundRobin;
+    const auto body = require_value(mapped::encode_session_definition(session, record_offset));
+    EXPECT_EQ(body[6], std::byte{4});
+    EXPECT_EQ(body[7], std::byte{0});
+    const auto decoded = require_value(mapped::decode_session_definition(body, record_offset, configuration()));
+    EXPECT_EQ(decoded._options._defaults._selection, SelectionPolicy::RoundRobin);
   }
 
   // Reject contradictory owning values before generating bytes, including an

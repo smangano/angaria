@@ -725,6 +725,43 @@ namespace angaria::detail::recorded
     });
   }
 
+  Result<std::optional<PublicationRecordView>> ProducerLogReader::poll_next(ProducerReplayCursor& cursor,
+                                                                            std::uint64_t committedCut)
+  {
+    return protect<std::optional<PublicationRecordView>>([&]() -> std::optional<PublicationRecordView>
+    {
+      check_cursor(cursor);
+      auto& data = _state->_data;
+      require(committedCut >= producer_header_bytes && committedCut <= data._header._fileBytes &&
+                  committedCut % 8 == 0,
+              ErrorCode::InvalidArgument, "Live Source cut is outside its producer reservation");
+      const bool extend = cursor._index == cursor._limit;
+      if (extend && cursor._end >= committedCut)
+      {
+        require(cursor._end == committedCut, ErrorCode::InvalidArgument,
+                "Live Source cut precedes this cursor's validated position");
+        return std::nullopt;
+      }
+      if (extend && cursor._limit == data._records.size())
+      {
+        refresh(data, 1);
+      }
+      require(cursor._index < data._records.size(), ErrorCode::IoError,
+              "Acquired Source cut has no next accepted record");
+      const auto& reference = data._records[cursor._index]._reference;
+      require(reference._end <= committedCut, ErrorCode::IoError,
+              "Acquired Source cut splits an accepted record");
+      auto record = decode_reference(data, reference);
+      if (extend)
+      {
+        ++cursor._limit;
+        cursor._end = reference._end;
+      }
+      ++cursor._index;
+      return record;
+    });
+  }
+
   Result<PublicationRecordView> ProducerLogReader::view(const LogReference& reference) const
   {
     return protect<PublicationRecordView>([&]

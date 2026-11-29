@@ -234,7 +234,8 @@ namespace
       }
     }
     auto source = source_definition();
-    const std::array selections{SelectionPolicy::Strict, SelectionPolicy::Fair, SelectionPolicy::WeightedRandom};
+    const std::array selections{SelectionPolicy::Strict, SelectionPolicy::Fair, SelectionPolicy::WeightedRandom,
+                                SelectionPolicy::RoundRobin};
     for (std::size_t index = 0; index < selections.size(); ++index)
     {
       source._descriptor._selection = selections[index];
@@ -408,6 +409,24 @@ namespace
     EXPECT_EQ(get_integer(body, 80, 8), 0u);
     put_integer(body, 72, 8352, 8);
     expect_error(mapped::decode_publishing_definition(body, record_offset), ErrorCode::IoError);
+  }
+
+  // RoundRobin has its own appended wire code. It is not represented as
+  // Strict with equal priorities, and it cannot retain an irrelevant RNG seed.
+  TEST(TopologyMetadata, RoundRobinHasIndependentGoldenCodeAndRejectsSeed)
+  {
+    auto source = source_definition();
+    source._descriptor._selection = SelectionPolicy::RoundRobin;
+    source._descriptor._randomSeed.reset();
+    auto expected = golden_source();
+    put_integer(expected, 66, 4, 2);
+    put_integer(expected, 72, 0, 8);
+    const auto body = require_value(mapped::encode_source_definition(source, record_offset));
+    EXPECT_EQ(body, expected);
+    EXPECT_EQ(require_value(mapped::decode_source_definition(body, record_offset))._descriptor._selection,
+              SelectionPolicy::RoundRobin);
+    source._descriptor._randomSeed = 0;
+    expect_error(mapped::validate_source_set_descriptor(source._descriptor), ErrorCode::InvalidArgument);
   }
 
   TEST(TopologyMetadata, UnknownPoliciesAndIrrelevantRandomSeedsAreRejected)

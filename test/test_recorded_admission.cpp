@@ -216,7 +216,7 @@ TEST(RecordedAdmission, AuthoritativeProcessClaimsAllowSerializedCallsFromDiffer
   {
     std::rethrow_exception(failure);
   }
-  EXPECT_EQ(require_value(consumer.progress())._source._acknowledged, 1u);
+  EXPECT_EQ(require_value(consumer.progress())._input._acknowledged, 1u);
 }
 
 TEST(RecordedAdmission, TasksWithoutOutgoingQueuesCanIssueIdsWithoutPermittingAppends)

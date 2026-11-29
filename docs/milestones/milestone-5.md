@@ -1,8 +1,8 @@
 # Milestone 5 Source Queue Sets
 
-This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. The [current public runtime](../public-runtime-admission.md) admits only one Active input; this plan does not enable multi-input receiving or an unavailable policy.
+This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. Step **5.2**, framework **0.5.2**, now implements bounded multiple inputs with Strict and plain RoundRobin in both acknowledgment modes. Fair, weighted random and allowed loss remain subsequent steps.
 
-Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74), integration commit `9dd8aadf6100fe395fd13bcaaa34b0c50949e348` / **0.4.43**. Staging branch `milestone-5` starts there; `milestone-5-1` carries the [step-5.1 selection/progress contract](../source-selection-contract.md) at **0.5.1**. This design-only step changes no runnable policy or native format. Use the step branches below for PRs targeting staging. The first milestone-5 PR uses **0.5.1**; assign later build numbers when their PRs are created under the [versioning policy](../../ROADMAP.md#versioning). Split a step if its change becomes too large to review.
+Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74), integration commit `9dd8aadf6100fe395fd13bcaaa34b0c50949e348` / **0.4.43**. Staging branch `milestone-5` starts there; `milestone-5-1` carries the [step-5.1 selection/progress contract](../source-selection-contract.md) at **0.5.1**. That design-only step changed no runnable policy or native format. Branch `milestone-5-2` implements the reviewed first profile at **0.5.2**, with native 4.0 and shared Source progress 2.0. Use the step branches below for PRs targeting staging. The first milestone-5 PR uses **0.5.1**; assign later build numbers when their PRs are created under the [versioning policy](../../ROADMAP.md#versioning). Split a step if its change becomes too large to review.
 
 The [independent messaging protocol](../independent-messaging-protocol.md) supplies the ownership and recovery foundation. The [configuration contract](../configuration.md), [public interface status](../public-interface.md) and [glossary](../glossary.md) distinguish available behavior from planned declarations. Configuration remains TOML through the common cpptoml loader.
 
@@ -35,20 +35,20 @@ Every implementation PR runs either a focused performance unit test or a full ma
 
 ## Step 5.1 Design decisions
 
-Strict, Fair and WeightedRandom names already exist; plain RoundRobin is a planned vocabulary extension. Detailed scheduling rules are not implied by these names. The [step-5.1 contract](../source-selection-contract.md) specifies the following decisions for review before implementation:
+The [step-5.1 contract](../source-selection-contract.md) reviewed these scheduling and progress decisions. Step 5.2 implements Strict and plain RoundRobin; Fair, WeightedRandom and allowed loss remain planned:
 
 | Area | Required decision |
 | --- | --- |
-| Plain RoundRobin | New `round_robin` policy planned in 5.2: one last-selected cursor across all inputs, equal message turns, skip proven empty inputs, resolve earlier unknown contenders and ignore stored priorities. No budgets or RNG. |
+| Plain RoundRobin | Implemented in 5.2: `round_robin` uses one last-selected cursor across all inputs, equal message turns, skip proven empty inputs, resolve earlier unknown contenders and ignore stored priorities. No budgets or RNG. |
 | Strict priority | Higher numeric priority first; stable Queue-ID order and one retained tie cursor per present priority group. Finite producer-tail cuts distinguish unknown readiness from empty. Lower groups can starve. |
 | Fair budgets | Wiki-compatible ranked service: priority is rank and message quota. Serve higher ready priorities until allowance is spent; reset only when ready inputs have none. Lazy epochs discard unused old allowance without rewriting all input rows. |
 | Weighted random | Weight equals priority; specified SplitMix64/unbiased bucket selection over the resolved ready set. Persist draws only with acknowledged issuance; singleton/empty decisions consume none. Reuse the recorded effective seed; None scheduling resets on reopen. |
 | Scheduling transitions | Fresh issuance/reissuance charges once; pin repetition, ACK and release do not. Precommit failures consume nothing; committed uncertainty retains its original after-state. Gap notification does not spend message service. |
 | Source progress | One Source owner/global pin and plain RoundRobin cursor; independent input cursors and protected pending heads; fixed image updates one input/group/receipt. Reconcile every input on attachment/uncertainty, only the affected input during ordinary progress. |
 | Allowed loss | Future loss admission bypasses Queue credit but retains recording/LogFull; read immutable log records rather than recycled descriptors. Commit exact gaps with protected resume anchors, repeatable notification and a distinct processing prefix that never certifies skipped sequences. Implement in 5.6. |
-| Configuration and admission | Existing TOML/priority/seed vocabulary; checked bounded Source/member/group/image/ledger reservations. Plan native 4.0 and Source progress 2.0/connection 4.0 for step 5.2; current 0.5.1 remains format 3.0. |
+| Configuration and admission | Existing TOML/priority/seed vocabulary; checked bounded Source/member/group/image/ledger reservations. Step 5.2 implements native 4.0, Source progress 2.0 and connection 4.0. |
 
-The current configuration contract permits strict priorities 0–255, fair/random priorities 1–255, and a recorded effective seed for weighted random. The requested RoundRobin addition explicitly extends that vocabulary in step 5.2 with `round_robin` / `SelectionPolicy::RoundRobin`; priorities 0–255 are stored but ignored. It is not a currently recognized parser value. The design review includes planned TOML/error examples.
+The current configuration contract permits strict priorities 0–255, fair/random priorities 1–255, and a recorded effective seed for weighted random. The requested RoundRobin addition explicitly extends that vocabulary in step 5.2 with `round_robin` / `SelectionPolicy::RoundRobin`; priorities 0–255 are stored but ignored. It is implemented together with its enum/parser/wire support in 0.5.2. The design review includes planned TOML/error examples.
 
 The design must distinguish ordinary empty inputs from an input that requires recovery or has failed validation. Specify the Source's error and settlement behavior; do not silently skip a corrupt input to claim progress. Preserve independently owned connections without promising that one consumer can continue a Source whose own authoritative progress is invalid.
 
@@ -113,3 +113,9 @@ Completion requires the supported policy matrix, per-input order/progress/recove
 Publishing fan-out and the complete five-process application remain milestone 6. Additional waiting/notification policies remain milestone 7. Storage growth/rotation/reclamation remain milestone 8, advanced Fields milestone 9, and complete tools/replay/optional execution traces milestone 10. None is silently enabled by this plan.
 
 [Project roadmap](../../ROADMAP.md) · [Current public runtime](../public-runtime-admission.md) · [Independent messaging protocol](../independent-messaging-protocol.md)
+
+## Step 5.2 implementation
+
+One Source coordinator now owns all input claims, scheduling and the required-mode pin. Source progress 2.0 separates global Source state from input/group/receipt rows and commits a fixed 512-byte image. RoundRobin uses one scalar cursor and no group rows; Strict preserves a tie cursor per present priority group. Shared producer readers retain independent input cursors and finite cuts with at most 32 total record examinations per probe. Required close/replacement preserves scheduling and protected Pending heads; None keeps ordinary per-message persistence out of its path.
+
+Native Session 4.0 / features 0xf and connection 4.0 reject prior development bindings; producer-log header 3.0 / Publication encoding 1 remain unchanged. Read the [public runtime](../public-runtime-admission.md) and [progress wire format](../recorded-acknowledged-progress.md) for exact support and storage. [Lesson 19](../../examples/primer/19_source_selection.cpp) demonstrates both policies with public calls and explicit errors. Basic actual interruption, all-input hint repair, stale tokens and cost guards accompany this implementation; step 5.3 expands restart/catch-up/independence combinations. Performance evidence and CI belong to this PR's exact measured/tested commits.

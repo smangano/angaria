@@ -53,7 +53,8 @@ namespace angaria::detail
       {
         runtime_fail(ErrorCode::IoError, "source_set.acknowledgment", "Source acknowledgment mode is not resolved");
       }
-      if (descriptor._selection != SelectionPolicy::Strict || descriptor._wait != WaitPolicy::Spin)
+      if ((descriptor._selection != SelectionPolicy::Strict && descriptor._selection != SelectionPolicy::RoundRobin) ||
+          descriptor._wait != WaitPolicy::Spin)
       {
         runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Source policy is not implemented by this native profile");
       }

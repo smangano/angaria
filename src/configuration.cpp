@@ -464,7 +464,8 @@ namespace angaria::detail
           {{"required", AcknowledgmentMode::Required}, {"none", AcknowledgmentMode::None}}, options._defaults._acknowledgment);
       options._defaults._selection = enum_value<SelectionPolicy>(source, "selection", "defaults.source_set",
           {{"strict", SelectionPolicy::Strict}, {"fair", SelectionPolicy::Fair},
-           {"weighted_random", SelectionPolicy::WeightedRandom}}, options._defaults._selection);
+           {"weighted_random", SelectionPolicy::WeightedRandom}, {"round_robin", SelectionPolicy::RoundRobin}},
+          options._defaults._selection);
       options._defaults._wait = enum_value<WaitPolicy>(source, "wait", "defaults.source_set",
           {{"spin", WaitPolicy::Spin}, {"eventfd", WaitPolicy::EventFd}}, options._defaults._wait);
       const auto publishing = child_table(defaults, "publishing_set", "defaults");
@@ -491,7 +492,8 @@ namespace angaria::detail
           {
             error._path = "defaults.queue.delivery";
           }
-          else if (options._defaults._selection != SelectionPolicy::Strict)
+          else if (options._defaults._selection != SelectionPolicy::Strict &&
+                   options._defaults._selection != SelectionPolicy::RoundRobin)
           {
             error._path = "defaults.source_set.selection";
           }
@@ -1025,7 +1027,7 @@ namespace angaria::detail
           {
             descriptor._selection = enum_value<SelectionPolicy>(table, "selection", path,
                 {{"strict", SelectionPolicy::Strict}, {"fair", SelectionPolicy::Fair},
-                 {"weighted_random", SelectionPolicy::WeightedRandom}}, SelectionPolicy::Strict);
+                 {"weighted_random", SelectionPolicy::WeightedRandom}, {"round_robin", SelectionPolicy::RoundRobin}}, SelectionPolicy::Strict);
           }
           if (table->contains("wait"))
           {
@@ -1051,7 +1053,8 @@ namespace angaria::detail
             if (error._code == ErrorCode::UnsupportedPolicy && error._path == path + ".policy")
             {
               error._path = path +
-                  (descriptor._selection.value_or(_plan._options._defaults._selection) != SelectionPolicy::Strict ?
+                  ((descriptor._selection.value_or(_plan._options._defaults._selection) != SelectionPolicy::Strict &&
+                    descriptor._selection.value_or(_plan._options._defaults._selection) != SelectionPolicy::RoundRobin) ?
                    ".selection" : ".wait");
             }
             throw RuntimeFailure{std::move(error)};
@@ -1086,7 +1089,8 @@ namespace angaria::detail
           const auto source = source_reference(sourceName, path + ".source_set");
           descriptor._sourceSet = source._id;
           descriptor._priority = static_cast<std::uint8_t>(unsigned_value(table, "priority", path,
-              source._selection == SelectionPolicy::Strict ? 0 : 1, 255, 1));
+              (source._selection == SelectionPolicy::Strict || source._selection == SelectionPolicy::RoundRobin) ?
+              0 : 1, 255, 1));
           if (table->contains("ring_capacity"))
           {
             if (_plan._options._storage != StorageMapping::TwoPlane)

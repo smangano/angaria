@@ -1,6 +1,6 @@
-// Storage-only qualification for consumer-owned progress. The connection inode
-// supplies binding identity; these fixtures do not construct public Task claims
-// or move message bytes. Expected wire bytes are authored independently.
+// Consumer-owned Source storage qualification. These are private codec/commit
+// fixtures, not public Task usage: hand-authored bytes independently pin the
+// format, while staged interruption checks exercise partial installation.
 #include "recorded_progress.h"
 #include "producer_log_fixture.h"
 #include "result_assertions.h"
@@ -8,6 +8,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <chrono>
@@ -35,15 +36,35 @@ namespace
     {
       auto connection = require_value(mapped::NativeFile::create_exclusive(_directory.path() / "connection", 4096));
       require_value(connection.reserve(4096));
+      auto producer = require_value(mapped::NativeFile::create_exclusive(_directory.path() / "producer", 4096));
+      require_value(producer.reserve(4096));
       _options._path = _directory.path() / "progress";
       _options._session = {0x0102030405060708, 0x1112131415161718};
       _options._consumer = TaskId{6};
       _options._source = SourceQueueSetId{2};
-      _options._queue = QueueId{4};
-      _options._connectionGeneration = 9;
-      _options._connectionIdentity = require_value(connection.identity());
-      _options._publicationCapacity = 8;
+      _options._topologyRevision = 11;
       _options._liveAbiProfile = require_value(mapped::qualify_native_profile())._liveAbiProfile;
+      _options._bindings.push_back({QueueId{4}, TaskId{3}, 9, require_value(connection.identity()),
+          require_value(producer.identity()), 8, 1});
+      require_value(recorded::ProgressStore::create(_options));
+    }
+
+    void add_input(std::uint8_t priority = 1)
+    {
+      std::filesystem::remove(_options._path);
+      auto connection = require_value(mapped::NativeFile::create_exclusive(_directory.path() / "connection-2", 4096));
+      require_value(connection.reserve(4096));
+      auto binding = _options._bindings.front();
+      binding._queue = QueueId{5};
+      binding._connectionIdentity = require_value(connection.identity());
+      binding._priority = priority;
+      _options._bindings.push_back(binding);
+      require_value(recorded::ProgressStore::create(_options));
+    }
+
+    void recreate()
+    {
+      std::filesystem::remove(_options._path);
       require_value(recorded::ProgressStore::create(_options));
     }
 
@@ -53,6 +74,12 @@ namespace
       std::vector<std::byte> bytes(static_cast<std::size_t>(require_value(file.size())));
       require_value(file.read_exact(0, bytes));
       return bytes;
+    }
+
+    void write_bytes(std::span<const std::byte> bytes)
+    {
+      auto file = require_value(mapped::NativeFile::open_existing(_options._path, mapped::FileAccess::ReadWrite));
+      require_value(file.write_exact(0, bytes));
     }
 
     static recorded::ProgressImage next_image(recorded::ProgressStore& store)
@@ -72,17 +99,62 @@ namespace
       require_value(store.commit(image));
     }
 
-    static recorded::ProgressImage issue_image(recorded::ProgressStore& store, UtcTimestamp time)
+    recorded::ProgressImage issue_image(recorded::ProgressStore& store, std::size_t input = 0,
+                                         UtcTimestamp time = UtcTimestamp{}) const
     {
       auto image = next_image(store);
+      image._inputIndex = input;
+      image._input = require_value(store.input(input));
       auto& source = image._source;
       ++source._issuance;
-      source._pinSequence = source._acknowledged + 1;
+      source._pinInput = input;
+      source._pinSequence = image._input._acknowledged + 1;
       source._pinIssuance = source._issuance;
-      source._credit = source._pinSequence;
       source._dequeuedAt = time;
+      image._input._credit = source._pinSequence;
+      image._input._protectedSequence = source._pinSequence;
+      if (image._input._protectedReference == 0)
+      {
+        image._input._protectedReference = 4096 + input * 128;
+      }
+      if (_options._selection == SelectionPolicy::RoundRobin)
+      {
+        source._roundRobinCursor = input;
+      }
+      else
+      {
+        const auto layout = require_value(recorded::progress_layout(_options));
+        const auto found = std::find(layout._groupPriorities.begin(), layout._groupPriorities.end(),
+                                     _options._bindings[input]._priority);
+        image._groupIndex = static_cast<std::uint64_t>(found - layout._groupPriorities.begin());
+        image._group = {input};
+      }
       image._receiptSequence = source._pinSequence;
       image._receipt = {recorded::ProgressReceiptState::Issued, source._actorIncarnation, source._issuance, time, std::nullopt};
+      return image;
+    }
+
+    static recorded::ProgressImage resolve_image(recorded::ProgressStore& store, bool acknowledge)
+    {
+      auto image = next_image(store);
+      image._inputIndex = image._source._pinInput;
+      image._input = require_value(store.input(image._inputIndex));
+      image._receiptSequence = image._source._pinSequence;
+      image._receipt = require_value(store.receipt(image._inputIndex, image._receiptSequence));
+      image._receipt._state = acknowledge ? recorded::ProgressReceiptState::Acknowledged : recorded::ProgressReceiptState::Pending;
+      if (acknowledge)
+      {
+        image._input._acknowledged = image._receiptSequence;
+        image._input._resolved = image._receiptSequence;
+        image._input._protectedSequence = 0;
+        image._input._protectedReference = 0;
+        image._input._lastAcknowledgedAt = UtcTimestamp{std::chrono::nanoseconds{-9}};
+        image._receipt._acknowledgedAt = image._input._lastAcknowledgedAt;
+      }
+      image._source._pinInput = recorded::progress_no_index;
+      image._source._pinSequence = 0;
+      image._source._pinIssuance = 0;
+      image._source._dequeuedAt.reset();
       return image;
     }
 
@@ -98,7 +170,7 @@ namespace
       if (_point && *_point == point)
       {
         _point.reset();
-        return Error{ErrorCode::IoError, "Injected progress boundary error", "test"};
+        return Error{ErrorCode::IoError, "Injected Source progress boundary error", "test"};
       }
       return std::monostate{};
     }
@@ -107,187 +179,288 @@ namespace
   };
 }
 
-TEST_F(RecordedProgressTest, BootstrapHeaderAndIssuanceImageMatchIndependentBytes)
+TEST_F(RecordedProgressTest, SourceMembershipHeaderAndIssuanceImageMatchIndependentBytes)
 {
   auto file = require_value(mapped::NativeFile::open_existing(_options._path, mapped::FileAccess::ReadOnly));
   const auto identity = require_value(file.identity());
+  // One Strict input gives the following independently calculated geometry.
   std::vector<std::byte> expected(8192 + 8 * 64);
   constexpr std::array magic{'A', 'N', 'G', 'A', 'P', 'R', 'O', 'G'};
   for (std::size_t index = 0; index != magic.size(); ++index)
   {
     expected[index] = static_cast<std::byte>(magic[index]);
   }
-  put_integer(expected, 8, 1, 2);
-  put_integer(expected, 10, 0, 2);
-  put_integer(expected, 12, 8192, 4);
+  put_integer(expected, 8, 2, 2);
+  put_integer(expected, 12, 4096, 4);
   put_integer(expected, 16, 0x0102030405060708);
   put_integer(expected, 24, 0x1112131415161718);
   put_integer(expected, 32, 6, 2);
   put_integer(expected, 34, 2, 2);
-  put_integer(expected, 36, 4, 2);
-  put_integer(expected, 40, 9);
-  put_integer(expected, 48, _options._connectionIdentity._device);
-  put_integer(expected, 56, _options._connectionIdentity._inode);
-  put_integer(expected, 64, 8);
-  put_integer(expected, 72, identity._device);
-  put_integer(expected, 80, identity._inode);
-  put_integer(expected, 88, expected.size());
-  put_integer(expected, 96, _options._liveAbiProfile, 4);
-  put_integer(expected, 100, 2, 2);
-  put_integer(expected, 102, 8, 2);
-  put_integer(expected, 104, 1);
+  put_integer(expected, 36, 1, 2);
+  put_integer(expected, 38, 1, 2);
+  put_integer(expected, 40, 1);
+  put_integer(expected, 48, 1);
+  put_integer(expected, 56, identity._device);
+  put_integer(expected, 64, identity._inode);
+  put_integer(expected, 72, expected.size());
+  put_integer(expected, 80, 4096);
+  put_integer(expected, 88, 4224);
+  put_integer(expected, 96, 4352);
+  put_integer(expected, 104, 4480);
+  put_integer(expected, 112, 4544);
+  put_integer(expected, 120, 8192);
+  put_integer(expected, 128, _options._liveAbiProfile, 4);
+  put_integer(expected, 132, 2, 2);
+  put_integer(expected, 134, 8, 2);
+  put_integer(expected, 136, 3);
+  put_integer(expected, 144, 8);
+  put_integer(expected, 160, 11);
+  const auto& binding = _options._bindings.front();
+  put_integer(expected, 4096, 4, 2);
+  put_integer(expected, 4098, 3, 2);
+  put_integer(expected, 4100, 1, 1);
+  put_integer(expected, 4104, 9);
+  put_integer(expected, 4112, binding._connectionIdentity._device);
+  put_integer(expected, 4120, binding._connectionIdentity._inode);
+  put_integer(expected, 4128, binding._producerIdentity._device);
+  put_integer(expected, 4136, binding._producerIdentity._inode);
+  put_integer(expected, 4144, 8);
+  put_integer(expected, 4152, 8192);
+  put_integer(expected, 4160, 1);
   EXPECT_EQ(stored_bytes(), expected);
 
-  // Close the owner before comparing raw control bytes: no live writer races
-  // these independent file fixtures or performs a non-atomic mapped read.
   {
     auto store = require_value(recorded::ProgressStore::open(_options));
     attach(store);
-    require_value(store.commit(issue_image(store, UtcTimestamp{std::chrono::nanoseconds{-7}})));
+    require_value(store.commit(issue_image(store, 0, UtcTimestamp{std::chrono::nanoseconds{-7}})));
   }
   put_integer(expected, 256, 2);
   put_integer(expected, 512, 2);
-  std::array<std::byte, 80> attached{};
+  std::array<std::byte, 128> attached{};
   put_integer(attached, 0, 7);
   auto issued = attached;
   put_integer(issued, 8, 1);
   put_integer(issued, 16, 1);
   put_integer(issued, 24, 1);
+  put_integer(issued, 32, 1);
   put_integer(issued, 40, 1);
-  put_integer(issued, 48, 1);
-  put_integer(issued, 56, std::bit_cast<std::uint64_t>(std::int64_t{-7}));
+  put_integer(issued, 48, std::bit_cast<std::uint64_t>(std::int64_t{-7}));
+  std::array<std::byte, 128> input{};
+  put_integer(input, 16, 1);
+  put_integer(input, 24, 1);
+  put_integer(input, 32, 4096);
+  std::array<std::byte, 16> group{};
+  put_integer(group, 0, 1);
   std::array<std::byte, 64> receipt{};
   put_integer(receipt, 0, 1);
   put_integer(receipt, 8, 7);
   put_integer(receipt, 16, 1);
   put_integer(receipt, 24, 1);
   put_integer(receipt, 32, std::bit_cast<std::uint64_t>(std::int64_t{-7}));
-  std::copy(issued.begin(), issued.end(), expected.begin() + 1024);
+  std::copy(issued.begin(), issued.end(), expected.begin() + 4224);
+  std::copy(input.begin(), input.end(), expected.begin() + 4352);
+  std::copy(group.begin(), group.end(), expected.begin() + 4480);
   std::copy(receipt.begin(), receipt.end(), expected.begin() + 8192);
   for (const auto generation : {1u, 2u})
   {
-    const auto offset = 4096 + (generation % 2) * 256;
+    const auto offset = 4544 + (generation % 2) * 512;
     put_integer(expected, offset, generation);
     put_integer(expected, offset + 8, 0x0102030405060708);
     put_integer(expected, offset + 16, 0x1112131415161718);
-    put_integer(expected, offset + 24, 9);
-    put_integer(expected, offset + 32, 4, 2);
-    put_integer(expected, offset + 34, 2, 2);
-    put_integer(expected, offset + 36, 6, 2);
+    put_integer(expected, offset + 24, 2, 2);
+    put_integer(expected, offset + 26, 6, 2);
+    put_integer(expected, offset + 28, 1, 2);
+    put_integer(expected, offset + 30, 1, 2);
     const auto& source = generation == 1 ? attached : issued;
-    std::copy(source.begin(), source.end(), expected.begin() + offset + 48);
+    std::copy(source.begin(), source.end(), expected.begin() + offset + 64);
     if (generation == 2)
     {
+      put_integer(expected, offset + 32, 1);
       put_integer(expected, offset + 40, 1);
-      std::copy(receipt.begin(), receipt.end(), expected.begin() + offset + 128);
+      put_integer(expected, offset + 48, 1);
+      std::copy(input.begin(), input.end(), expected.begin() + offset + 192);
+      std::copy(group.begin(), group.end(), expected.begin() + offset + 320);
+      std::copy(receipt.begin(), receipt.end(), expected.begin() + offset + 336);
     }
   }
   EXPECT_EQ(stored_bytes(), expected);
 }
 
-TEST_F(RecordedProgressTest, ReleaseRetainsIssuanceAndAcknowledgmentPreservesExplicitTimePresence)
+TEST_F(RecordedProgressTest, PerInputReleaseAndAcknowledgmentPreserveExplicitTimePresence)
 {
+  add_input(3);
   auto store = require_value(recorded::ProgressStore::open(_options));
   attach(store);
   const UtcTimestamp firstTime{std::chrono::nanoseconds{-7}};
-  require_value(store.commit(issue_image(store, firstTime)));
-  auto release = next_image(store);
-  release._source._pinSequence = 0;
-  release._source._pinIssuance = 0;
-  release._source._dequeuedAt.reset();
-  release._receiptSequence = 1;
-  release._receipt = require_value(store.receipt(1));
-  release._receipt._state = recorded::ProgressReceiptState::Pending;
-  require_value(store.commit(release));
-  const auto pending = require_value(store.receipt(1));
+  require_value(store.commit(issue_image(store, 0, firstTime)));
+  require_value(store.commit(resolve_image(store, false)));
+  const auto pending = require_value(store.receipt(0, 1));
   EXPECT_EQ(pending._dequeuedAt, firstTime);
   EXPECT_EQ(pending._issuance, 1u);
-  EXPECT_EQ(require_value(store.snapshot())._source._credit, 1u);
+  EXPECT_EQ(require_value(store.input(0))._credit, 1u);
+  EXPECT_EQ(require_value(store.input(0))._protectedSequence, 1u);
+  EXPECT_EQ(require_value(store.input(1)), recorded::ProgressInputState{});
 
-  require_value(store.commit(issue_image(store, UtcTimestamp{})));
-  auto acknowledgment = next_image(store);
-  acknowledgment._source._pinSequence = 0;
-  acknowledgment._source._pinIssuance = 0;
-  acknowledgment._source._dequeuedAt.reset();
-  acknowledgment._source._acknowledged = 1;
-  acknowledgment._source._lastAcknowledgedAt = UtcTimestamp{std::chrono::nanoseconds{-9}};
-  acknowledgment._receiptSequence = 1;
-  acknowledgment._receipt = require_value(store.receipt(1));
-  acknowledgment._receipt._state = recorded::ProgressReceiptState::Acknowledged;
-  acknowledgment._receipt._acknowledgedAt = acknowledgment._source._lastAcknowledgedAt;
-  require_value(store.commit(acknowledgment));
-  const auto terminal = require_value(store.receipt(1));
-  EXPECT_EQ(terminal._issuance, 2u);
+  // Another input can own the sole pin without losing the released first head.
+  require_value(store.commit(issue_image(store, 1)));
+  EXPECT_EQ(require_value(store.snapshot())._source._pinInput, 1u);
+  require_value(store.commit(resolve_image(store, true)));
+  EXPECT_EQ(require_value(store.input(1))._acknowledged, 1u);
+  EXPECT_EQ(require_value(store.input(0))._acknowledged, 0u);
+  EXPECT_EQ(require_value(store.input(0))._protectedSequence, 1u);
+  require_value(store.commit(issue_image(store, 0)));
+  require_value(store.commit(resolve_image(store, true)));
+  const auto terminal = require_value(store.receipt(0, 1));
+  EXPECT_EQ(terminal._issuance, 3u);
   EXPECT_EQ(terminal._dequeuedAt, UtcTimestamp{});
   EXPECT_EQ(terminal._acknowledgedAt, UtcTimestamp{std::chrono::nanoseconds{-9}});
-  EXPECT_EQ(require_value(store.snapshot())._source._lastAcknowledgedAt, terminal._acknowledgedAt);
-  expect_error(store.receipt(0), ErrorCode::InvalidArgument);
-  expect_error(store.receipt(9), ErrorCode::InvalidArgument);
+  EXPECT_EQ(require_value(store.input(0))._lastAcknowledgedAt, terminal._acknowledgedAt);
+  expect_error(store.receipt(0, 0), ErrorCode::InvalidArgument);
+  expect_error(store.receipt(0, 9), ErrorCode::InvalidArgument);
+  expect_error(store.receipt(2, 1), ErrorCode::InvalidArgument);
 }
 
-TEST_F(RecordedProgressTest, FailedInactiveImagesDoNotCommitAndSelectedImagesSettleExactly)
+TEST_F(RecordedProgressTest, EveryNewWorkingRowBoundarySettlesTheSelectedAbsoluteImage)
 {
+  add_input(3);
   for (const auto point : {recorded::ProgressCheckpoint::PartialImage, recorded::ProgressCheckpoint::ImageWritten,
        recorded::ProgressCheckpoint::BeforeSelector, recorded::ProgressCheckpoint::SelectorPublished,
        recorded::ProgressCheckpoint::PartialReceipt, recorded::ProgressCheckpoint::ReceiptInstalled,
+       recorded::ProgressCheckpoint::PartialInput, recorded::ProgressCheckpoint::InputInstalled,
+       recorded::ProgressCheckpoint::PartialGroup, recorded::ProgressCheckpoint::GroupInstalled,
        recorded::ProgressCheckpoint::PartialSource, recorded::ProgressCheckpoint::SourceInstalled,
        recorded::ProgressCheckpoint::BeforeApplied, recorded::ProgressCheckpoint::AppliedPublished})
   {
-    std::filesystem::remove(_options._path);
-    require_value(recorded::ProgressStore::create(_options));
+    recreate();
     ErrorAtProgress observer;
     auto store = require_value(recorded::ProgressStore::open(_options, &observer));
     attach(store);
     observer._point = point;
-    const auto attempted = issue_image(store, UtcTimestamp{});
+    const auto attempted = issue_image(store, 1);
     const bool selected = point != recorded::ProgressCheckpoint::PartialImage &&
                           point != recorded::ProgressCheckpoint::ImageWritten &&
                           point != recorded::ProgressCheckpoint::BeforeSelector;
     expect_error(store.commit(attempted), selected ? ErrorCode::OutcomeUnknown : ErrorCode::IoError);
     if (selected)
     {
-      expect_error(store.snapshot(), ErrorCode::IoError);
+      expect_error(store.input(1), ErrorCode::IoError);
     }
     require_value(store.recover());
-    auto snapshot = require_value(store.snapshot());
+    const auto snapshot = require_value(store.snapshot());
     EXPECT_EQ(snapshot._generation, selected ? 2u : 1u);
-    EXPECT_EQ(snapshot._source._pinSequence, selected ? 1u : 0u);
-    const auto receipt = require_value(store.receipt(1));
-    EXPECT_EQ(receipt._state, selected ? recorded::ProgressReceiptState::Issued : recorded::ProgressReceiptState::Pending);
-    if (selected)
+    EXPECT_EQ(snapshot._source._pinInput, selected ? 1u : recorded::progress_no_index);
+    EXPECT_EQ(require_value(store.input(0)), recorded::ProgressInputState{});
+    EXPECT_EQ(require_value(store.input(1))._credit, selected ? 1u : 0u);
+    if (!selected)
     {
-      EXPECT_EQ(receipt._dequeuedAt, UtcTimestamp{});
-    }
-    else
-    {
-      // Reusing the same inactive slot materializes the entire next image;
-      // an earlier partial or complete unselected body has no authority.
       require_value(store.commit(attempted));
     }
     store = {};
     auto reopened = require_value(recorded::ProgressStore::open(_options));
-    EXPECT_EQ(require_value(reopened.snapshot())._source._pinSequence, 1u);
-    EXPECT_EQ(require_value(reopened.receipt(1))._dequeuedAt, UtcTimestamp{});
+    EXPECT_EQ(require_value(reopened.snapshot())._source._pinInput, 1u);
+    EXPECT_EQ(require_value(reopened.receipt(1, 1))._dequeuedAt, UtcTimestamp{});
+    EXPECT_EQ(require_value(reopened.group(0))._lastSelectedInput, 1u);
+    require_value(reopened.recover());
+    EXPECT_EQ(require_value(reopened.snapshot())._generation, 2u);
   }
 }
 
-TEST_F(RecordedProgressTest, UnsupportedOrMismatchedHeadersRejectWithoutWrites)
+TEST_F(RecordedProgressTest, RoundRobinCursorIsSourceWideAndSurvivesReplacementWithoutGroupRows)
+{
+  add_input(255);
+  _options._selection = SelectionPolicy::RoundRobin;
+  recreate();
+  EXPECT_TRUE(require_value(recorded::progress_layout(_options))._groupPriorities.empty());
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  EXPECT_EQ(require_value(store.group_count()), 0u);
+  require_value(store.commit(issue_image(store, 1)));
+  auto replacement = resolve_image(store, false);
+  replacement._source._actorIncarnation = 8;
+  replacement._source._issuance = 0;
+  require_value(store.commit(replacement));
+  EXPECT_EQ(require_value(store.snapshot())._source._roundRobinCursor, 1u);
+  EXPECT_EQ(require_value(store.input(1))._protectedSequence, 1u);
+  EXPECT_EQ(require_value(store.receipt(1, 1))._state, recorded::ProgressReceiptState::Pending);
+  require_value(store.commit(issue_image(store, 0)));
+  EXPECT_EQ(require_value(store.snapshot())._source._roundRobinCursor, 0u);
+}
+
+TEST_F(RecordedProgressTest, NoneReservesOnlyControlAndNeverCommitsSchedulerOrDeliveryRows)
+{
+  add_input(3);
+  _options._acknowledged = false;
+  _options._selection = SelectionPolicy::RoundRobin;
+  recreate();
+  const auto layout = require_value(recorded::progress_layout(_options));
+  EXPECT_EQ(layout._fileBytes, layout._receiptsOffset);
+  EXPECT_EQ(layout._receiptOffsets, (std::vector<std::uint64_t>{0, 0}));
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  attach(store);
+  expect_error(store.receipt(0, 1), ErrorCode::UnsupportedPolicy);
+  auto invalid = next_image(store);
+  invalid._source._actorIncarnation = 8;
+  invalid._source._roundRobinCursor = 1;
+  expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
+  EXPECT_EQ(require_value(store.snapshot())._generation, 1u);
+}
+
+TEST_F(RecordedProgressTest, GeometryCanBePreflightedWithoutFilesAndRejectsAggregateOverflow)
+{
+  auto preflight = _options;
+  preflight._bindings[0]._connectionIdentity = {};
+  preflight._bindings[0]._producerIdentity = {};
+  EXPECT_EQ(require_value(recorded::progress_layout(preflight))._fileBytes,
+            require_value(recorded::progress_layout(_options))._fileBytes);
+  expect_error(recorded::ProgressStore::open(preflight), ErrorCode::InvalidArgument);
+  preflight._bindings[0]._publicationCapacity = mapped::max_log_bytes;
+  expect_error(recorded::progress_layout(preflight), ErrorCode::CapacityExceeded);
+  preflight = _options;
+  preflight._bindings.push_back(preflight._bindings.front());
+  expect_error(recorded::progress_layout(preflight), ErrorCode::InvalidArgument);
+  preflight = _options;
+  preflight._effectiveSeed = 1;
+  expect_error(recorded::progress_layout(preflight), ErrorCode::InvalidArgument);
+}
+
+TEST_F(RecordedProgressTest, UnsupportedOrMismatchedMembershipRejectsWithoutWrites)
 {
   const auto before = stored_bytes();
   auto mismatch = _options;
-  ++mismatch._connectionGeneration;
+  ++mismatch._bindings[0]._connectionGeneration;
   expect_error(recorded::ProgressStore::open(mismatch), ErrorCode::ConfigurationMismatch);
   EXPECT_EQ(stored_bytes(), before);
-  auto file = require_value(mapped::NativeFile::open_existing(_options._path, mapped::FileAccess::ReadWrite));
   auto changed = before;
-  put_integer(changed, 8, 2, 2);
-  require_value(file.write_exact(0, changed));
+  put_integer(changed, 8, 1, 2); // The retired one-Queue progress reader is gone.
+  write_bytes(changed);
   expect_error(recorded::ProgressStore::open(_options), ErrorCode::UnsupportedPolicy);
   EXPECT_EQ(stored_bytes(), changed);
 }
 
-TEST_F(RecordedProgressTest, ActualInodeClaimAndSelfIdentityPreventDuplicateProgressOwners)
+TEST_F(RecordedProgressTest, UnusedImageAndRowBytesCannotEnableFuturePolicyOrGapState)
 {
+  const auto layout = require_value(recorded::progress_layout(_options));
+  {
+    auto store = require_value(recorded::ProgressStore::open(_options));
+    attach(store);
+  }
+  const auto original = stored_bytes();
+  auto changed = original;
+  changed[static_cast<std::size_t>(layout._imagesOffset + 512 + 400)] = std::byte{1};
+  write_bytes(changed);
+  expect_error(recorded::ProgressStore::open(_options), ErrorCode::IoError);
+  changed = original;
+  changed[static_cast<std::size_t>(layout._inputsOffset + 88)] = std::byte{1};
+  write_bytes(changed);
+  expect_error(recorded::ProgressStore::open(_options), ErrorCode::IoError);
+}
+
+TEST_F(RecordedProgressTest, ActualSourceClaimRejectsCopiedLinkedAndWrongPreclaimedInodes)
+{
+  const auto before = stored_bytes();
+  auto wrong = require_value(mapped::NativeClaim::acquire_existing(_directory.path() / "producer"));
+  expect_error(recorded::ProgressStore::open_claimed(_options, std::move(wrong)), ErrorCode::ConfigurationMismatch);
+  EXPECT_EQ(stored_bytes(), before);
   auto owner = require_value(recorded::ProgressStore::open(_options));
   expect_error(recorded::ProgressStore::open(_options), ErrorCode::OwnershipBusy);
   auto copied = _options;
@@ -300,17 +473,90 @@ TEST_F(RecordedProgressTest, ActualInodeClaimAndSelfIdentityPreventDuplicateProg
   expect_error(recorded::ProgressStore::open(linked), ErrorCode::IoError);
 }
 
-TEST_F(RecordedProgressTest, InvalidTransitionsLeaveSelectedProgressUnchanged)
+TEST_F(RecordedProgressTest, InvalidTransitionsCannotRotateOrResolveAnotherInput)
 {
+  add_input(3);
   auto store = require_value(recorded::ProgressStore::open(_options));
   attach(store);
-  auto invalid = issue_image(store, UtcTimestamp{});
+  auto invalid = issue_image(store);
   invalid._generation = 9;
   expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
-  EXPECT_EQ(require_value(store.snapshot())._generation, 1u);
-  invalid = issue_image(store, UtcTimestamp{});
-  invalid._source._credit = 2;
+  invalid = issue_image(store);
+  invalid._groupIndex = 0; // Input zero belongs to lower-priority group one.
   expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
-  EXPECT_EQ(require_value(store.receipt(1)), recorded::ProgressReceipt{});
-  require_value(store.commit(issue_image(store, UtcTimestamp{})));
+  invalid = issue_image(store);
+  invalid._input._credit = 2;
+  expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
+  EXPECT_EQ(require_value(store.snapshot())._generation, 1u);
+  require_value(store.commit(issue_image(store)));
+  invalid = resolve_image(store, true);
+  invalid._inputIndex = 1;
+  expect_error(store.commit(invalid), ErrorCode::InvalidArgument);
+  EXPECT_EQ(require_value(store.input(1))._acknowledged, 0u);
+  require_value(store.commit(resolve_image(store, true)));
+}
+
+TEST_F(RecordedProgressTest, UnchangedRowsOutsideSelectedImageAreValidatedBeforeRecoveryWrites)
+{
+  add_input(3);
+  const auto layout = require_value(recorded::progress_layout(_options));
+  ErrorAtProgress observer;
+  {
+    auto store = require_value(recorded::ProgressStore::open(_options, &observer));
+    attach(store);
+    observer._point = recorded::ProgressCheckpoint::PartialInput;
+    expect_error(store.commit(issue_image(store, 1)), ErrorCode::OutcomeUnknown);
+  }
+  auto changed = stored_bytes();
+  // The selected image repairs input one, not arbitrary corruption in input zero.
+  changed[static_cast<std::size_t>(layout._inputsOffset + 127)] = std::byte{1};
+  write_bytes(changed);
+  expect_error(recorded::ProgressStore::open(_options), ErrorCode::IoError);
+  EXPECT_EQ(stored_bytes(), changed);
+}
+
+TEST_F(RecordedProgressTest, StaleTaskCannotSettleANewerSelectedSourceOperation)
+{
+  ErrorAtProgress observer;
+  {
+    auto store = require_value(recorded::ProgressStore::open(_options, &observer));
+    attach(store);
+    auto replacement = next_image(store);
+    replacement._source._actorIncarnation = 8;
+    observer._point = recorded::ProgressCheckpoint::SelectorPublished;
+    expect_error(store.commit(replacement), ErrorCode::OutcomeUnknown);
+  }
+  const auto before = stored_bytes();
+  auto staleClaim = require_value(mapped::NativeClaim::acquire_existing(_options._path));
+  expect_error(recorded::ProgressStore::open_claimed(_options, std::move(staleClaim), nullptr, true,
+      TaskClaim{_options._session, _options._consumer, 7}), ErrorCode::WrongOwner);
+  EXPECT_EQ(stored_bytes(), before);
+
+  // A matching current Task can finish that same committed absolute image.
+  auto matchingClaim = require_value(mapped::NativeClaim::acquire_existing(_options._path));
+  auto store = require_value(recorded::ProgressStore::open_claimed(_options, std::move(matchingClaim), nullptr, true,
+      TaskClaim{_options._session, _options._consumer, 8}));
+  EXPECT_EQ(require_value(store.snapshot())._source._actorIncarnation, 8u);
+  EXPECT_EQ(require_value(store.snapshot())._generation, 2u);
+}
+
+TEST_F(RecordedProgressTest, LastFreshIssuanceCannotConsumeItsReservedTerminalGeneration)
+{
+  const auto maximum = std::numeric_limits<std::uint64_t>::max();
+  const auto layout = require_value(recorded::progress_layout(_options));
+  {
+    auto store = require_value(recorded::ProgressStore::open(_options));
+    attach(store);
+  }
+  auto changed = stored_bytes();
+  std::array<std::byte, 512> image{};
+  std::copy_n(changed.begin() + static_cast<std::ptrdiff_t>(layout._imagesOffset + 512), image.size(), image.begin());
+  put_integer(image, 0, maximum - 1);
+  std::copy(image.begin(), image.end(), changed.begin() + static_cast<std::ptrdiff_t>(layout._imagesOffset));
+  put_integer(changed, 256, maximum - 1);
+  put_integer(changed, 512, maximum - 1);
+  write_bytes(changed);
+  auto store = require_value(recorded::ProgressStore::open(_options));
+  expect_error(store.commit(issue_image(store)), ErrorCode::CapacityExceeded);
+  EXPECT_EQ(require_value(store.snapshot())._generation, maximum - 1);
 }

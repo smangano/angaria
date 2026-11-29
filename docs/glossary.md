@@ -22,7 +22,7 @@ Framework **0.4.39** admits this protocol through the public API. The [public re
 | **Admitted connection** | An Active Queue and its Source whose ownership, policies, schemas, sealed catalog and native resources meet the implemented operational profile. Metadata activation alone does not admit every described policy combination. |
 | **Sealed catalog / catalog seal** | The validated Registry/schema/topology snapshot and its persisted final Registry revision. The first valid endpoint opening or publication-ID issuance bootstraps resources and commits this seal. Later definition/topology mutation is rejected; replacing a Task changes its incarnation, not the catalog. Read-only capture requires an existing seal. |
 | **Source operation image** | A reserved consumer-owned description of one operation's absolute Source, selected Queue and receipt after-state. An atomic selector commits it; interrupted installation is replayed locally. |
-| **Receipt ledger** | Reserved consumer-owned rows retaining each accepted destination's latest issuance and acknowledgment metadata in acknowledged mode. It is separate from the immutable message log and optional execution-event trace. See the [acknowledged progress file](recorded-acknowledged-progress.md#progress-file-10). |
+| **Receipt ledger** | Reserved consumer-owned rows retaining each accepted destination's latest issuance and acknowledgment metadata in acknowledged mode. It is separate from the immutable message log and optional execution-event trace. See the [acknowledged progress file](recorded-acknowledged-progress.md#source-progress-file-20). |
 | **Source operation generation / selector** | The nonwrapping counter identifying a consumer-owned progress operation, independent of Task incarnation and connection generation. Publishing the selector commits that operation; generation parity selects one of two fixed operation images. |
 | **Applied generation** | The committed Source operation whose after-state has finished installation into the working/receipt rows. A lagging value requires replay of the selected operation. It does not certify hint publication; attachment/settlement also reconciles credit and acknowledgment hints. |
 
@@ -49,7 +49,7 @@ Framework **0.4.39** admits this protocol through the public API. The [public re
 | Term | Meaning in Angaria |
 | --- | --- |
 | **Codec** | Code that encodes process-local values into specified bytes and decodes those bytes into values. The superblock codec also validates immutable metadata and section geometry. It does not serialize native C++ object layouts. |
-| **Required capability** | A bit in the immutable superblock required-feature mask. Live binaries must understand the required format, capabilities and synchronization revision before mutable access. Current public Sessions use format **3.0**, required-feature mask **0x7** and synchronization revision **2**; earlier formats are rejected. |
+| **Required capability** | A bit in the immutable superblock required-feature mask. Live binaries must understand the required format, capabilities and synchronization revision before mutable access. Current public Sessions use format **4.0**, required-feature mask **0xf** and synchronization revision **2**; earlier formats are rejected. |
 | **Message record** | A portable 80-byte header plus application payload, defined by the [message-record contract](message-record.md). It carries a complete publication identity and exact schema context without native offsets or destination receipt state. Encoding it does not admit a publication. |
 | **Message / MessageView / Delivery** | Message owns its header, payload bytes, and bound decoding context. MessageView owns the same MessageHeader value and borrows bytes. Delivery combines a MessageView with its active acknowledgment/release token. Copying a message preserves its entire header but does not retain the delivery obligation; see the [API contract](api.md#messages-and-receive-events). |
 | **Log archive** | An owning public view of accepted publications within captured per-producer cuts and their exact schema catalog. `LogArchive::capture_live` does not attach a Task, seal setup, acknowledge processing or capture receipts/execution traces. |
@@ -124,15 +124,15 @@ Historical Session-gated documents also use **terminal receipt**, **Delivery gap
 
 The [concurrency and recovery contract](concurrency.md) specifies these protocols. The [mapped format](mapped-format.md) specifies their byte representations.
 
-## Planned multi-input Source terms
+## Multi-input Source terms
 
-The [step-5.1 contract](source-selection-contract.md) defines these terms for later milestone-5 implementation. They do not change the current one-input profile.
+The [step-5.1 contract](source-selection-contract.md) defines these terms. Step 5.2 implements Source ownership, finite readiness, RoundRobin and Strict cursors; fair/loss terms remain planned until their respective steps.
 
-| Term | Planned meaning |
+| Term | Meaning and status |
 | --- | --- |
 | **Source coordinator** | One consumer owner/mutex, Source-wide acknowledged pin and scheduler, with independent per-input progress; it does not combine independently issuing consumer pins. |
 | **Readiness cut / unknown readiness** | Finite acquired tail per distinct producer used for one decision. A bounded scan that has not reached it is unknown, not proof that a Queue is empty. |
-| **Plain RoundRobin / last-selected member cursor** | Equal message turns across ready inputs in stable Queue-ID order, ignoring priority. One Source-wide cursor records the input actually issued; it advances only on fresh issuance. Planned for step 5.2. |
+| **Plain RoundRobin / last-selected member cursor** | Equal message turns across ready inputs in stable Queue-ID order, ignoring priority. One Source-wide cursor records the input actually issued; it advances only on fresh issuance. Implemented in step 5.2. |
 | **Priority-group cursor** | Last selected member within one numeric priority level. Separate cursors preserve round-robin ties across higher-priority preemption. |
 | **Fair round / lazy budget epoch** | Per-input message allowance equals priority; higher eligible priorities run first. Source round and tagged input allowances permit replenishment without rewriting every input. |
 | **Protected pending head / resume anchor** | A previously issued or explicitly anchored immutable Queue message that loss may not skip, separate from the Source's one active processing pin. |

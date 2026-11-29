@@ -135,6 +135,12 @@ namespace
     EXPECT_EQ(wire::decode(2, wire::entity_states), EntityState::Active);
     EXPECT_EQ(wire::encode(PayloadFormat::Binary, wire::payload_formats), 1u);
     EXPECT_EQ(wire::decode(5, wire::payload_formats), PayloadFormat::Text);
+    EXPECT_EQ(wire::encode(SelectionPolicy::Strict, wire::selection_policies), 1u);
+    EXPECT_EQ(wire::encode(SelectionPolicy::Fair, wire::selection_policies), 2u);
+    EXPECT_EQ(wire::encode(SelectionPolicy::WeightedRandom, wire::selection_policies), 3u);
+    EXPECT_EQ(wire::encode(SelectionPolicy::RoundRobin, wire::selection_policies), 4u);
+    EXPECT_EQ(wire::decode(4, wire::selection_policies), SelectionPolicy::RoundRobin);
+    EXPECT_FALSE(wire::decode(5, wire::selection_policies));
     EXPECT_EQ(wire::encode(ErrorCode::None, wire::error_codes, 0), 0u);
     EXPECT_EQ(wire::decode(19, wire::error_codes, 0), ErrorCode::OutcomeUnknown);
     EXPECT_FALSE(wire::decode(0, wire::payload_formats));

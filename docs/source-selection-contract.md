@@ -1,6 +1,7 @@
 # Multi-input Source Queue Set contract
 
-Step **5.1**, framework **0.5.1**, defines the consumer-owned selection and progress protocol for milestone 5. This is a design review, not an enabled runtime. The implemented profile remains [one input, strict selection, recover-from-log and Spin waiting](public-runtime-admission.md#implemented-profile). Multi-input Strict and plain RoundRobin start in step 5.2, Fair in 5.4, WeightedRandom in 5.5 and AllowLoss in 5.6. Unsupported combinations continue to reject before mutation until their implementation is qualified.
+Step **5.1**, framework **0.5.1**, reviewed this consumer-owned selection/progress contract. Step **5.2**, framework **0.5.2**, implements multi-input Strict and plain RoundRobin, one Source owner/global pin, separate input progress and bounded finite-cut scans. The [current profile](public-runtime-admission.md#implemented-profile) uses native format 4.0, Source progress 2.0, recover-from-log and Spin in both acknowledgment modes. Fair (5.4), WeightedRandom (5.5) and AllowLoss (5.6) remain future behavior. Unsupported combinations reject before mutation.
+
 
 The [Wiki](https://github.com/smangano/angaria/wiki/Angaria) defines strict priority with round-robin ties, fair selection that serves higher priorities until their budgets are spent, and random selection proportional to priority. The rules below make those policies precise. Fair is not cyclic weighted service across all priority levels. The requested plain RoundRobin policy adds equal-turn selection across all inputs, independently of priority.
 
@@ -16,7 +17,7 @@ A **Source coordinator** is the single consumer owner of a Source's input connec
 - A released input head remains **protected pending**: it can be reissued, but not skipped by future loss policy. Several inputs can have protected pending heads while only one Source-wide delivery is active.
 - Acknowledgment-free delivery returns `MessageView`; its borrow ends at the next Source receive attempt, including timeout/error, or close. An owning copy preserves the exact observed `MessageHeader`, payload and decoding context. The existing unchanged-failure/uncertainty rules for acknowledged borrows remain in force.
 
-The public `receive`, `acknowledge`, `release`, `close`, `Delivery`, `MessageView` and `DeliveryGap` shapes suffice. This review enables no new call or status query. In particular, policy names in TOML or proposed inspection types do not imply runtime support.
+The public `receive`, `acknowledge`, `release`, `close`, `Delivery`, `MessageView` and `DeliveryGap` shapes suffice. Step 5.2 changes no public receive signature or status query. In particular, policy names in TOML or proposed inspection types do not imply runtime support.
 
 ## Finite readiness decisions
 
@@ -32,7 +33,7 @@ A scan yield may return `ReceiveTimeout` for a zero-timeout call without issuing
 
 ## Selection policies
 
-Canonical membership order is ascending numeric `QueueId`. Larger numeric priority has higher rank for Strict/Fair and supplies weight for WeightedRandom. Plain RoundRobin ignores priority. RoundRobin and Strict accept stored priority values 0–255; Fair and WeightedRandom accept 1–255. Defaults remain Strict. Step 5.2 adds the distinct `SelectionPolicy::RoundRobin` name and `round_robin` TOML value with a new appended wire code; this design PR does not add the enum/parser value or alias it to Strict.
+Canonical membership order is ascending numeric `QueueId`. Larger numeric priority has higher rank for Strict/Fair and supplies weight for WeightedRandom. Plain RoundRobin ignores priority. RoundRobin and Strict accept stored priority values 0–255; Fair and WeightedRandom accept 1–255. Defaults remain Strict. Step 5.2 adds the distinct `SelectionPolicy::RoundRobin` name and `round_robin` TOML value with appended wire code 4, preserving Strict/Fair/WeightedRandom codes 1/2/3. It is not an alias for equal-priority Strict.
 
 ### Plain RoundRobin
 
@@ -103,11 +104,11 @@ With acknowledgment `none`, scheduling is local and resets on reopen: initial Ro
 
 ### Planned layout and reservations
 
-Step 5.2 changes the native Session format to **4.0**, retaining atomic synchronization revision **2**. Add required feature **0x8**, Source-coordinated progress, to the current mask 0x7, yielding **0xf**. Use connection subformat **4.0** and Source progress subformat **2.0** for shared Source binding; producer-log **header 3.0** and Publication kind/encoding **1/1** stay unchanged. The current connection encoder shares the producer-log version constants; step 5.2 separates those constants so unchanged format-3 producer records are not relabeled as a new codec. Earlier native/binding/progress versions reject before recovery or mutable access. Replace the old scalar progress reader; introduce no old-format runtime or migration adapter. These are planned versions: step 5.1 still creates format-3 Sessions.
+Step 5.2 changes the native Session format to **4.0**, retaining atomic synchronization revision **2**. Add required feature **0x8**, Source-coordinated progress, to the current mask 0x7, yielding **0xf**. Use connection subformat **4.0** and Source progress subformat **2.0** for shared Source binding; producer-log **header 3.0** and Publication kind/encoding **1/1** stay unchanged. The current connection encoder shares the producer-log version constants; step 5.2 separates those constants so unchanged format-3 producer records are not relabeled as a new codec. Earlier native/binding/progress versions reject before recovery or mutable access. Replace the old scalar progress reader; introduce no old-format runtime or migration adapter. These are the current step-5.2 versions. Step 5.1 used format 3.0; its Sessions must be recreated.
 
 One reserved **Source progress file** binds the Source identity, owner Task, acknowledgment mode, canonical memberships/priorities, effective seed, each connection's generation/inode, producer identities/capacities and its own inode. Every input connection binds the same Source progress identity. Reserve the small Source control file in both modes; acknowledgment `none` uses no ordinary per-message progress image or receipt ledger. Its durable portion supports ownership and later loss settlement, while its scheduler stays local.
 
-The planned bounded blocks are:
+The implemented bounded blocks and reserved future fields are:
 
 | Block | Reservation and purpose |
 | --- | --- |
@@ -120,7 +121,7 @@ The planned bounded blocks are:
 | Processing receipts | Required mode only: 64 bytes per possible Queue sequence, with total bound `64 * sum(P_i)`, where P_i is that input producer's publication-capacity reservation. |
 | Gap ledgers | AllowLoss inputs only, once admitted in 5.6: 64 bytes per possible gap, conservatively bounded by P_i entries. Records preserve inclusive range, observed accepted boundary, anchor and captured operation/time context. Recover-from-log inputs reserve no gap ledger. |
 
-Thus reserve checked `align(4096 + 128N + 128 + 128N + 16G + 2*512)` control/table/image bytes, plus separately aligned receipt/gap extents as applicable. Actual field offsets, zero rules and checked codecs are fixed and independently tested in step 5.2 before mutable use. Loss-capable row fields and extent descriptors are reserved then; no loss policy is enabled early. Step 5.6 adds required feature 0x10 for admitted loss bindings, requiring reader support before interpreting those resources.
+Thus reserve checked `align(4096 + 128N + 128 + 128N + 16G + 2*512)` control/table/image bytes, plus separately aligned receipt/gap extents as applicable. The [progress-2.0 format](recorded-acknowledged-progress.md#source-progress-file-20) fixes actual offsets, alignment, zero rules and independent codec tests before mutable use. Loss-capable row fields and extent descriptors are reserved then; no loss policy is enabled early. Step 5.6 adds required feature 0x10 for admitted loss bindings, requiring reader support before interpreting those resources.
 
 N is bounded by configured memberships per set and available Queue IDs; G is at most `min(N,256)`. Validate sums/products/alignment, aggregate file bytes, publication/receipt/gap counts and mapping/address-space requirements before sealing. Several inputs sharing a producer still need independent receipt/progress capacities; state the reservation rather than assuming a shared issuer gives each input an independent P_i supply. Preopen/map resources and allocate local tables/candidate buffers once. No per-message path checks, growth or mappings are introduced. Logs remain finite; neither progress nor loss reclaims them.
 
@@ -215,11 +216,11 @@ priority = 1
 
 With continuously ready inputs this requests `fast, fast, slow` each fair round. To review the later random policy, change selection to `weighted_random` and add `random_seed = 0` to the Source table; probabilities are then 2/3 and 1/3 under that readiness set. Do not add `random_seed` to the Fair fragment.
 
-For the new policy, set `selection = "round_robin"` and omit `random_seed`; the fragment then requests `fast, slow, fast, slow` when both inputs stay ready, despite their unequal priorities. This new string is not recognized in 0.5.1 and currently returns `InvalidConfiguration`; step 5.2 adds its enum/parser/wire support together with the runtime. Today, a complete plan requesting the already recognized Fair/WeightedRandom still returns `UnsupportedPolicy`. On an admitted future implementation, priority zero for those policies or a seed on another policy returns `InvalidArgument` from programmatic registration; malformed file settings fail with `InvalidConfiguration`. An explicit TOML seed above `INT64_MAX` is not representable by the TOML integer type. File diagnostics retain the offending key/path; failure must not silently choose Strict, clamp a weight or generate a replacement seed.
+For the new policy, set `selection = "round_robin"` and omit `random_seed`; the fragment then requests `fast, slow, fast, slow` when both inputs stay ready, despite their unequal priorities. Step 5.2 recognizes and implements this string with its enum/wire support; 0.5.1 did not recognize it. Today, a complete plan requesting the already recognized Fair/WeightedRandom still returns `UnsupportedPolicy`. On an admitted future implementation, priority zero for those policies or a seed on another policy returns `InvalidArgument` from programmatic registration; malformed file settings fail with `InvalidConfiguration`. An explicit TOML seed above `INT64_MAX` is not representable by the TOML integer type. File diagnostics retain the offending key/path; failure must not silently choose Strict, clamp a weight or generate a replacement seed.
 
 ## Required qualification
 
-Design-only 5.1 claims no speedup and needs no new timed study. Its version/build, current primer and existing functional/performance guards still pass CI. Implementation steps must provide the following focused checks or matched measurements in their own PRs.
+Design-only 5.1 made no speedup claim. Step 5.2 qualifies current Strict/RoundRobin paths with public tests, actual interruption, the primer, focused cost guards and matched measurements. Implementation steps must provide the following focused checks or matched measurements in their own PRs.
 
 | Area | Required evidence |
 | --- | --- |

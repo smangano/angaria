@@ -168,6 +168,10 @@ namespace angaria::detail::recorded
     // newly committed record. Other cursor copies remain frozen. An empty
     // poll only acquires the tail; ordinary polls allocate no storage.
     Result<std::optional<PublicationRecordView>> poll_next(ProducerReplayCursor& cursor);
+    // Bounded live extension through a previously acquired immutable tail.
+    // One record at most; never exposes later publications or rescans a prefix.
+    Result<std::optional<PublicationRecordView>> poll_next(ProducerReplayCursor& cursor,
+                                                            std::uint64_t committedCut);
     Result<PublicationRecordView> view(const LogReference& reference) const;
     Result<OwnedPublicationRecord> copy_record(const LogReference& reference,
                                                std::uint64_t maxPayloadBytes) const;

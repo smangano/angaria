@@ -4,6 +4,7 @@
 #include "allocation_capture.h"
 #include "performance_diagnostics.h"
 #include "public_runtime_fixture.h"
+#include "public_multi_source_fixture.h"
 
 #if defined(ANGARIA_TEST_WRAP_GETPID)
 #include "getpid_capture.h"
@@ -267,4 +268,119 @@ namespace
       }
     }
   }
+
+  TEST(PublicRuntimePerformance, MultiInputSelectionKeepsAllocationNativeAndGateWorkOutOfHotPath)
+  {
+    for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin})
+    {
+      for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+      {
+        for (const bool shared : {false, true})
+        {
+          for (const std::size_t count : {1u, 2u, 4u, 8u})
+          {
+            support::MultiSourceConfiguration configuration;
+            configuration._selection = policy;
+            configuration._acknowledgment = mode;
+            configuration._sharedProducer = shared;
+            configuration._priorities.assign(count, 1);
+            support::PublicMultiSourceFixture fixture(configuration);
+            for (std::size_t input = 0; input < count; ++input)
+            {
+              (void)fixture.writer(input);
+            }
+            auto source = fixture.open_source();
+            const auto bytes = fixture.payload(321);
+            const auto outgoing = fixture.message(bytes);
+            const auto cycle = [&](std::size_t rounds)
+            {
+              std::array<DestinationOutcome, 1> destination;
+              bool valid = true;
+              for (std::size_t round = 0; round < rounds; ++round)
+              {
+                for (std::size_t input = 0; input < count; ++input)
+                {
+                  const auto id = fixture.producer(input).next_publication_id();
+                  const auto* publication = std::get_if<PublicationId>(&id);
+                  if (!publication)
+                  {
+                    return false;
+                  }
+                  const auto sent = fixture.writer(input).send(*publication, outgoing, destination);
+                  valid = valid && sent._status == PublicationStatus::Accepted && sent._error == ErrorCode::None;
+                }
+                for (std::size_t input = 0; input < count; ++input)
+                {
+                  auto result = source.receive();
+                  // A shared log may legitimately need several bounded
+                  // routing slices; that work is part of measured selection.
+                  for (std::size_t probe = 0; probe < 256 && std::holds_alternative<ReceiveTimeout>(result); ++probe)
+                  {
+                    result = source.receive();
+                  }
+                  const auto* delivery = std::get_if<Delivery>(&result);
+                  const auto* message = std::get_if<MessageView>(&result);
+                  if (mode == AcknowledgmentMode::Required ? delivery == nullptr : message == nullptr)
+                  {
+                    return false;
+                  }
+                  const auto& view = delivery ? delivery->_message : *message;
+                  valid = valid && view._header._queue == fixture.queues()[input] &&
+                      view._payload.size() == bytes.size();
+                  if (delivery)
+                  {
+                    valid = valid && std::holds_alternative<std::monostate>(source.acknowledge(delivery->_token));
+                  }
+                }
+              }
+              return valid;
+            };
+            ASSERT_TRUE(cycle(4));
+            diagnostics::Sample work;
+            std::uint64_t allocations{};
+            bool valid{};
+#if defined(ANGARIA_TEST_WRAP_GETPID)
+            std::uint64_t pidCalls{};
+#endif
+            const auto start = std::chrono::steady_clock::now();
+            {
+              support::AllocationCapture allocationCapture;
+              diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+#if defined(ANGARIA_TEST_WRAP_GETPID)
+              support::GetpidCapture pidCapture;
+#endif
+              valid = cycle(32);
+#if defined(ANGARIA_TEST_WRAP_GETPID)
+              pidCalls = pidCapture.stop();
+#endif
+              allocations = allocationCapture.stop();
+            }
+            const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - start).count();
+            ASSERT_TRUE(valid);
+            EXPECT_EQ(allocations, 0u);
+#if defined(ANGARIA_TEST_WRAP_GETPID)
+            EXPECT_EQ(pidCalls, 0u);
+#endif
+            for (const auto counter : {diagnostics::Counter::GateAttempts, diagnostics::Counter::GateAcquisitions,
+                diagnostics::Counter::PrefixScans, diagnostics::Counter::TopologyBuilds,
+                diagnostics::Counter::NativeReadCalls, diagnostics::Counter::NativeMapCalls,
+                diagnostics::Counter::NativeUnmapCalls, diagnostics::Counter::FileStatCalls,
+                diagnostics::Counter::FileGrowCalls})
+            {
+              EXPECT_EQ(work._counters[static_cast<std::size_t>(counter)], 0u);
+            }
+            std::cout << "MULTI_SOURCE_PERFORMANCE {\"inputs\":" << count
+                      << ",\"policy\":\"" << (policy == SelectionPolicy::Strict ? "strict" : "round_robin")
+                      << "\",\"acknowledgment\":\"" << (mode == AcknowledgmentMode::Required ? "required" : "none")
+                      << "\",\"shared_producer\":" << (shared ? "true" : "false")
+                      << ",\"completed\":" << 32 * count
+                      << ",\"nanoseconds_per_publication\":" << static_cast<double>(elapsed) / (32 * count)
+                      << ",\"scope\":\"same-process guard, not IPC latency; no timing threshold\"}\n";
+          }
+        }
+      }
+    }
+  }
+
 }

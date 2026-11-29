@@ -12,6 +12,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <memory>
+#include <stdexcept>
 #include <optional>
 #include <span>
 #include <thread>
@@ -635,10 +637,14 @@ TEST_F(RecordedQueueTest, ACopiedConnectionCannotCreateAnIndependentCreditAndCon
   auto copied = _options;
   copied._connectionPath = _directory.path() / "copied.connection";
   std::filesystem::copy_file(_options._connectionPath, copied._connectionPath);
+  std::filesystem::copy_file(std::filesystem::path{_options._connectionPath.string() + ".progress"},
+                             std::filesystem::path{copied._connectionPath.string() + ".progress"});
   const auto data = file_bytes(_options._producerPaths._log);
   const auto owner = file_bytes(_options._producerPaths._owner);
   const auto connection = file_bytes(_options._connectionPath);
   const auto alias = file_bytes(copied._connectionPath);
+  const auto source = file_bytes(std::filesystem::path{_options._connectionPath.string() + ".progress"});
+  const auto copiedSource = file_bytes(std::filesystem::path{copied._connectionPath.string() + ".progress"});
   // These native resources are bound to their physical files. Copying an
   // individual connection cannot fork its credit or ownership control plane.
   expect_error(recorded::RecordedProducer::open(copied), ErrorCode::ConfigurationMismatch);
@@ -647,6 +653,8 @@ TEST_F(RecordedQueueTest, ACopiedConnectionCannotCreateAnIndependentCreditAndCon
   EXPECT_EQ(file_bytes(_options._producerPaths._owner), owner);
   EXPECT_EQ(file_bytes(_options._connectionPath), connection);
   EXPECT_EQ(file_bytes(copied._connectionPath), alias);
+  EXPECT_EQ(file_bytes(std::filesystem::path{_options._connectionPath.string() + ".progress"}), source);
+  EXPECT_EQ(file_bytes(std::filesystem::path{copied._connectionPath.string() + ".progress"}), copiedSource);
 }
 
 TEST_F(RecordedQueueTest, AnUncertainCommittedSendResolvesAndTheSameProducerContinues)
@@ -729,5 +737,248 @@ TEST_F(RecordedQueueTest, InterruptedDeliveryClosesTheHandleAndReplacementNeverR
       EXPECT_EQ(control_word(options._connectionPath, credit_offset), sequence);
     }
     EXPECT_FALSE(require_value(replacement.try_receive()));
+  }
+}
+
+namespace
+{
+  // These fixtures exercise one real Source owner over several connections.
+  // A shared producer deliberately interleaves Queue records in one log.
+  recorded::RecordedSourceOptions shared_source_options(const std::filesystem::path& directory,
+      SelectionPolicy selection, bool acknowledged, std::span<const std::uint8_t> priorities,
+      std::uint64_t capacity = 16, std::uint64_t publications = 512)
+  {
+    auto base = support::recorded_queue_options(directory, capacity, publications);
+    auto& catalog = base._catalog;
+    catalog._sources.front()._descriptor._selection = selection;
+    catalog._sources.front()._descriptor._acknowledgment = acknowledged ? AcknowledgmentMode::Required : AcknowledgmentMode::None;
+    catalog._sources.front()._members.clear();
+    const auto queue = catalog._queues.front();
+    catalog._queues.clear();
+    base._log._queues.clear();
+    for (std::size_t index = 0; index != priorities.size(); ++index)
+    {
+      const auto id = QueueId{static_cast<std::uint16_t>(4 + index)};
+      auto member = queue;
+      member._id = id;
+      member._descriptor._name += std::to_string(index);
+      member._descriptor._priority = priorities[index];
+      catalog._queues.push_back(std::move(member));
+      catalog._sources.front()._members.push_back(id);
+      base._log._queues.push_back(id);
+    }
+    recorded::RecordedSourceOptions source;
+    source._selection = selection;
+    source._progressPath = directory / "source.progress";
+    for (std::size_t index = 0; index != priorities.size(); ++index)
+    {
+      auto options = base;
+      options._queue = QueueId{static_cast<std::uint16_t>(4 + index)};
+      options._connectionPath = directory / ("queue-" + std::to_string(index));
+      options._progressPath = source._progressPath;
+      options._acknowledged = acknowledged;
+      options._priority = priorities[index];
+      source._inputs.push_back(std::move(options));
+    }
+    return source;
+  }
+
+  std::vector<recorded::RecordedProducer> create_shared_senders(const recorded::RecordedSourceOptions& options)
+  {
+    const auto& first = options._inputs.front();
+    require_value(recorded::ProducerLog::create(first._producerPaths, first._log));
+    require_value(recorded::create_recorded_source(options));
+    auto log = std::make_shared<recorded::ProducerLog>(require_value(
+        recorded::ProducerLog::open_writer(first._producerPaths, first._log)));
+    std::vector<recorded::RecordedProducer> senders;
+    for (const auto& binding : options._inputs)
+    {
+      senders.push_back(require_value(recorded::RecordedProducer::open_shared(binding, log)));
+    }
+    return senders;
+  }
+
+  void shared_send(recorded::RecordedProducer& sender, const recorded::RecordedQueueOptions& options,
+                     std::uint64_t number)
+  {
+    const auto codec = support::recorded_queue_codec(options);
+    const auto bytes = support::recorded_queue_payload(codec, number);
+    require_recorded_send(sender.try_send(require_value(sender.next_publication_id()),
+                                         support::recorded_queue_message(options, bytes)));
+  }
+
+  Message receive_source_message(recorded::RecordedSource& source, bool acknowledged, bool resolve = true)
+  {
+    auto received = require_value(source.try_receive());
+    if (!received)
+    {
+      throw std::runtime_error("Expected a ready Source message");
+    }
+    if (!acknowledged)
+    {
+      return require_value(std::get<MessageView>(*received).copy_message(8));
+    }
+    const auto delivery = std::get<Delivery>(*received);
+    auto message = require_value(delivery._message.copy_message(8));
+    if (resolve)
+    {
+      require_value(source.acknowledge(delivery._token));
+    }
+    return message;
+  }
+
+  class SourceFailureAt final : public recorded::ProgressObserver
+  {
+  public:
+    OperationResult checkpoint(recorded::ProgressCheckpoint point) override
+    {
+      if (_armed && point == _point)
+      {
+        _armed = false;
+        return Error{ErrorCode::IoError, "Interrupted multi-input Source installation", "test"};
+      }
+      return std::monostate{};
+    }
+    bool _armed{};
+    recorded::ProgressCheckpoint _point{recorded::ProgressCheckpoint::SelectorPublished};
+  };
+}
+
+TEST(RecordedMultiInputSource, PlainRoundRobinIgnoresPrioritiesAndPreservesEachInputFifoInBothModes)
+{
+  for (const bool acknowledged : {false, true})
+  {
+    support::ProducerLogDirectory directory;
+    const std::array<std::uint8_t, 3> priorities{0, 255, 7};
+    const auto options = shared_source_options(directory.path(), SelectionPolicy::RoundRobin, acknowledged, priorities);
+    auto senders = create_shared_senders(options);
+    for (std::uint64_t sequence = 1; sequence <= 3; ++sequence)
+    {
+      for (std::size_t index = 0; index != senders.size(); ++index)
+      {
+        shared_send(senders[index], options._inputs[index], sequence * 10 + index);
+      }
+    }
+    auto source = require_value(recorded::RecordedSource::open(options));
+    const auto before = require_value(source.progress())._generation;
+    for (std::uint64_t sequence = 1; sequence <= 3; ++sequence)
+    {
+      for (std::size_t index = 0; index != senders.size(); ++index)
+      {
+        const auto message = receive_source_message(source, acknowledged);
+        EXPECT_EQ(message._header._queue, options._inputs[index]._queue);
+        EXPECT_EQ(message._header._queueSequence, sequence);
+      }
+    }
+    EXPECT_FALSE(require_value(source.try_receive()));
+    if (!acknowledged)
+    {
+      // None has no hidden per-message Source image or processing receipt.
+      EXPECT_EQ(require_value(source.progress())._generation, before);
+    }
+  }
+}
+
+TEST(RecordedMultiInputSource, StrictKeepsSeparateTieCursorsAcrossHigherPriorityPreemption)
+{
+  for (const bool acknowledged : {false, true})
+  {
+    support::ProducerLogDirectory directory;
+    const std::array<std::uint8_t, 3> priorities{7, 8, 7};
+    const auto options = shared_source_options(directory.path(), SelectionPolicy::Strict, acknowledged, priorities);
+    auto senders = create_shared_senders(options);
+    for (const auto index : {std::size_t{0}, std::size_t{2}})
+    {
+      shared_send(senders[index], options._inputs[index], 1);
+      shared_send(senders[index], options._inputs[index], 2);
+    }
+    auto source = require_value(recorded::RecordedSource::open(options));
+    EXPECT_EQ(receive_source_message(source, acknowledged)._header._queue, QueueId{4});
+    shared_send(senders[1], options._inputs[1], 9);
+    EXPECT_EQ(receive_source_message(source, acknowledged)._header._queue, QueueId{5});
+    EXPECT_EQ(receive_source_message(source, acknowledged)._header._queue, QueueId{6});
+    shared_send(senders[1], options._inputs[1], 10);
+    EXPECT_EQ(receive_source_message(source, acknowledged)._header._queue, QueueId{5});
+    EXPECT_EQ(receive_source_message(source, acknowledged)._header._queue, QueueId{4});
+  }
+}
+
+TEST(RecordedMultiInputSource, ReleasedHeadsAreProtectedWhileOnlyOneSourceWidePinIsIssued)
+{
+  support::ProducerLogDirectory directory;
+  const std::array<std::uint8_t, 2> priorities{1, 1};
+  const auto options = shared_source_options(directory.path(), SelectionPolicy::RoundRobin, true, priorities);
+  auto senders = create_shared_senders(options);
+  shared_send(senders[0], options._inputs[0], 11);
+  shared_send(senders[1], options._inputs[1], 22);
+  auto source = require_value(recorded::RecordedSource::open(options));
+  auto first = require_value(source.try_receive());
+  const auto a = std::get<Delivery>(*first);
+  EXPECT_EQ(std::get<Delivery>(*require_value(source.try_receive()))._token, a._token);
+  require_value(source.release(a._token));
+  const auto b = std::get<Delivery>(*require_value(source.try_receive()));
+  EXPECT_EQ(b._token._queue, QueueId{5});
+  require_value(source.release(b._token));
+  EXPECT_EQ(require_value(source.input_progress(0))._protectedSequence, 1u);
+  EXPECT_EQ(require_value(source.input_progress(1))._protectedSequence, 1u);
+  require_value(source.close());
+
+  auto replacement = require_value(recorded::RecordedSource::open(options));
+  const auto again = std::get<Delivery>(*require_value(replacement.try_receive()));
+  EXPECT_EQ(again._token._queue, QueueId{4});
+  EXPECT_NE(again._token, a._token);
+  expect_error(replacement.acknowledge(a._token), ErrorCode::StaleDelivery);
+  require_value(replacement.acknowledge(again._token));
+  EXPECT_EQ(require_value(senders[0].acknowledged_sequence()), 1u);
+  EXPECT_EQ(require_value(senders[1].acknowledged_sequence()), 0u);
+}
+
+TEST(RecordedMultiInputSource, UnknownHigherInputRetainsItsFiniteCutAcrossBoundedScanYields)
+{
+  support::ProducerLogDirectory directory;
+  const std::array<std::uint8_t, 2> priorities{1, 2};
+  const auto options = shared_source_options(directory.path(), SelectionPolicy::Strict, false, priorities, 256);
+  auto senders = create_shared_senders(options);
+  for (std::uint64_t index = 0; index != 64; ++index)
+  {
+    shared_send(senders[0], options._inputs[0], index);
+  }
+  shared_send(senders[1], options._inputs[1], 999);
+  auto source = require_value(recorded::RecordedSource::open(options));
+  // A low-priority candidate does not make the unresolved high input empty.
+  EXPECT_FALSE(require_value(source.try_receive()));
+  for (std::uint64_t index = 0; index != 16; ++index)
+  {
+    shared_send(senders[0], options._inputs[0], 1000 + index);
+  }
+  EXPECT_FALSE(require_value(source.try_receive()));
+  const auto high = require_value(source.try_receive());
+  ASSERT_TRUE(high);
+  EXPECT_EQ(std::get<MessageView>(*high)._header._queue, QueueId{5});
+}
+
+TEST(RecordedMultiInputSource, CommittedPartialRowsSettleWithoutSelectingOrRotatingTwice)
+{
+  for (const auto point : {recorded::ProgressCheckpoint::SelectorPublished,
+                           recorded::ProgressCheckpoint::PartialInput,
+                           recorded::ProgressCheckpoint::PartialGroup})
+  {
+    support::ProducerLogDirectory directory;
+    const std::array<std::uint8_t, 2> priorities{1, 1};
+    const auto options = shared_source_options(directory.path(), SelectionPolicy::Strict, true, priorities);
+    auto senders = create_shared_senders(options);
+    shared_send(senders[0], options._inputs[0], 11);
+    shared_send(senders[1], options._inputs[1], 22);
+    SourceFailureAt observer;
+    observer._point = point;
+    auto source = require_value(recorded::RecordedSource::open(options, nullptr, &observer));
+    observer._armed = true;
+    expect_error(source.try_receive(), ErrorCode::OutcomeUnknown);
+    const auto issued = std::get<Delivery>(*require_value(source.try_receive()));
+    EXPECT_EQ(issued._token._queue, QueueId{4});
+    const auto same = std::get<Delivery>(*require_value(source.try_receive()));
+    EXPECT_EQ(same._token, issued._token);
+    require_value(source.acknowledge(issued._token));
+    EXPECT_EQ(receive_source_message(source, true)._header._queue, QueueId{5});
   }
 }

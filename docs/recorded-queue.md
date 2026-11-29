@@ -1,6 +1,13 @@
 # Recorded point-to-point delivery
 
-**Current status — 0.4.39:** these connections now serve the public runtime. Shared Task log ownership, cached exact schemas, authoritative Process/Thread claims and TOML selection are implemented. The public profile remains fixed-topology with one Queue per Source. See [public runtime admission](public-runtime-admission.md). The earlier private-step scope descriptions below record their original qualification boundaries.
+**Current status — 0.5.2:** public connections use connection format 4.0 and one progress-2.0 file per Source, including None mode. `RecordedSource` is the single engine for one or several Strict/RoundRobin inputs; private single-input facade classes delegate to it. Shared producer logs and exact schemas remain supported. See [public runtime admission](public-runtime-admission.md), [Source selection](source-selection-contract.md), and [progress/recovery](recorded-acknowledged-progress.md).
+
+Connection header version bytes 8/10 are 4/0, independent of unchanged producer-log header 3.0. Features at 136 are 5 for Source-coordinated None and 7 for required ACK. Both bind Source progress device/inode at 168/176. Selection code (Strict 1 / RoundRobin 4), Queue priority and Source member count occupy 200 (u16), 208 (u64) and 216 (u64). All-schema count/fingerprint remain at 184/192. Credit/incarnation/ACK atomics remain at 256/512/768; descriptor slots start at 4096 with stride 64. Reserved bytes are zero and exact catalog/inode context is validated before ownership mutation.
+
+## Historical development record
+
+The remaining step-4 descriptions record the original private single-input implementation and its measurements. Their former connection/progress capability values are not current admission rules. Reproduce those studies from their pinned sources; no old-format runtime is retained.
+
 
 Framework **0.4.35**, milestone step **4.33**, implements workstream step 4 of the [independent messaging plan](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review). The private [RecordedProducer and RecordedConsumer](../src/recorded_queue.h) endpoints connect the [producer-owned log](producer-log.md) to a bounded descriptor ring. **Recorded/unacknowledged** means every accepted message remains in the log, while receiving it creates no application-processing acknowledgment obligation.
 

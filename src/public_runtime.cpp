@@ -43,9 +43,9 @@ namespace angaria::detail
           {
             runtime_fail(ErrorCode::NotActive, "source.state", "Source is not Active");
           }
-          if (selected._definition._members.size() != 1)
+          if (selected._definition._members.empty())
           {
-            runtime_fail(ErrorCode::UnsupportedPolicy, "source.members", "Point-to-point reception requires one input");
+            runtime_fail(ErrorCode::NotActive, "source.members", "Source requires at least one Active input");
           }
         }
       }

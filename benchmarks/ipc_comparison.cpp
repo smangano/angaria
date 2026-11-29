@@ -737,7 +737,7 @@ namespace
           // Setup acknowledged every retained publication. Replacement skips
           // that terminal prefix; it must not replay it as fresh work.
           const auto progress = value(_recorded->_acknowledgedConsumer->progress());
-          require(progress._source._acknowledged == _options._history && progress._source._pinSequence == 0,
+          require(progress._input._acknowledged == _options._history && progress._source._pinSequence == 0,
                   "Recorded acknowledged history did not retain its terminal prefix");
           require(!value(_recorded->_acknowledgedConsumer->try_receive()),
                   "Recorded acknowledged replacement redelivered terminal history");
