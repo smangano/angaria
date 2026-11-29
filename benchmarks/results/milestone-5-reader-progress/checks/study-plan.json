@@ -1,0 +1,64 @@
+{
+  "archive_date": "2026-11-29",
+  "baseline_commit": "84a0232ee78d0d36eb4b118a5164b16334c7c882",
+  "ci_proofs": [
+    {
+      "file": "checks/linux-ci-run.json",
+      "required_jobs": [
+        "build-and-test"
+      ],
+      "role": "linux-ci",
+      "run_id": 46270438958,
+      "source_commit": "7e3b8baf60dd2520e19bdda3e039037cefde94c1"
+    },
+    {
+      "file": "checks/native-ci-run.json",
+      "required_jobs": [
+        "Linux ARM64",
+        "macOS ARM64"
+      ],
+      "role": "native-ci",
+      "run_id": 46270438903,
+      "source_commit": "7e3b8baf60dd2520e19bdda3e039037cefde94c1"
+    },
+    {
+      "file": "checks/qualification-run.json",
+      "required_jobs": [
+        "Linux x86_64 reader/progress qualification",
+        "Linux ARM64 multi-input IPC correctness",
+        "macOS ARM64 multi-input IPC correctness"
+      ],
+      "role": "qualification",
+      "run_id": 46271172898,
+      "source_commit": "7e3b8baf60dd2520e19bdda3e039037cefde94c1"
+    },
+    {
+      "file": "checks/probe-1-run.json",
+      "required_jobs": [
+        "Linux x86_64 focused before/after probe"
+      ],
+      "role": "probe",
+      "run_id": 46270507133,
+      "source_commit": "7e3b8baf60dd2520e19bdda3e039037cefde94c1"
+    }
+  ],
+  "format": "angaria-reader-progress-study-v1",
+  "local_reconstruction": "checks/local-reconstruction.json",
+  "milestone4_commit": "9dd8aadf6100fe395fd13bcaaa34b0c50949e348",
+  "probes": [
+    {
+      "attempts": 36,
+      "declaration": "checks/probe-1-frozen-plan.json",
+      "path": "linux-probe-1/before",
+      "preset": "ownership",
+      "proof": "checks/probe-1-run.json",
+      "source_commit": "7e3b8baf60dd2520e19bdda3e039037cefde94c1",
+      "version": "0.5.2"
+    }
+  ],
+  "repo_root": "/Users/smangano/Documents/ChatGPT/C++/angaria-protocol-design",
+  "source_commit": "7e3b8baf60dd2520e19bdda3e039037cefde94c1",
+  "source_root": "/private/tmp/angaria-reader-progress-candidate",
+  "study": "milestone-5-reader-progress",
+  "version": "0.5.2"
+}

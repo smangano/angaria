@@ -1,5 +1,7 @@
 # Source receive/ACK hot-path optimization qualification
 
+Later evidence: the [reader/progress follow-up](../milestone-5-reader-progress/REPORT.md) measures two further internal optimizations against the optimized head recorded here and retains a separate milestone-4 control. This report remains the historical qualification of `4a80d4f7f591`; its measurements and cost counts are unchanged.
+
 Framework **0.5.2**; measured candidate **`4a80d4f7f5915200c951ea2570fae0e5660cf77c`**. All **919 / 919 planned attempts** completed and were authenticated, including **40 correctness-only smoke attempts**. The planned populations contain **0 recorded failures**. The matched results below keep the two controls separate: the pre-optimization multi-input implementation and milestone 4 integration. No attempt, outlier or unfavorable pair is discarded.
 
 The pre-optimization control is **`251f21735edea5f4e23fd22b23d4e40f8d23e6b7`**, also framework **0.5.2**. The independent milestone 4 control is **`9dd8aadf6100fe395fd13bcaaa34b0c50949e348`**, framework **0.4.43**. All three binaries were built before timing on each host. Same-host adjacent BASE/HEAD pairs use the unchanged historical public ID/send/status workload: 4,096 warmup plus 16,384 measured messages, H=8,192, K=8. The ordinary successful-send and multi-input populations remain separate workloads.
