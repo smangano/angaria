@@ -2,9 +2,9 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry recorded messages between those participants.
 
-Framework **0.5.7** adds configured stale-delivery loss with explicit gaps to multi-input Sources in the [independent messaging runtime](independent-messaging-protocol.md). The twenty lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) distinguishes planned methods from runnable features.
+Framework **0.5.8** completes the multi-input Source application and qualification in the [independent messaging runtime](independent-messaging-protocol.md), including all four selection policies, both acknowledgment modes and configured stale-delivery loss. The twenty lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) distinguishes planned methods from runnable features.
 
-Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 explicitly selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, including retained backlog and process replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings.
+Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 explicitly selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings.
 
 **Register the complete catalog before starting messaging.** Register all Tasks, Fields, exact message schemas, Queues and Sources, then activate the connections. The first endpoint opening or publication-ID issuance seals that setup. Established send, receive, status lookup and acknowledgment use the producer-owned log and connection resources without acquiring the Session's administrative gate. Multiple outgoing Queues of one Task share its producer log; a message's schema identity selects its exact registered decoder.
 
@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The twenty targets are named `angaria_primer_01_session` through `angaria_primer_20_allowed_loss`, matching their source filenames. Lesson 17 also compiles the two role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The twenty targets are named `angaria_primer_01_session` through `angaria_primer_20_allowed_loss`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -968,7 +968,53 @@ Feed first sends four Quotes into its sixteen-slot Queue while Strategy is offli
 
 Two Quote versions have the same 16-byte length but opposite Field order. Strategy selects the exact schema in the received MessageHeader, copies the full header and bytes, and decodes that owning Message. It also releases its first input, receives a new token, rejects the stale old token, forwards a known-accepted PriceAlert, and only then acknowledges the input. Audit follows the original Feed Task/incarnation/sequence and input Queue sequence through each derived alert.
 
-Sending an alert and acknowledging its input are separate commits. This walkthrough terminates Strategy before any output, so replacement has no earlier output to duplicate. A crash between output acceptance and input acknowledgment can repeat application work. The [full walkthrough](native-pipeline.md) explains that boundary, expected values, header reports, cold acceptance lookup, and manual commands for running each role yourself. The five-process trading simulation with Publishing and selection policies remains its later milestone.
+Sending an alert and acknowledging its input are separate commits. This walkthrough terminates Strategy before any output, so replacement has no earlier output to duplicate. A crash between output acceptance and input acknowledgment can repeat application work. The [full walkthrough](native-pipeline.md) explains that boundary, expected values, header reports, cold acceptance lookup, and manual commands for running each role yourself. The five-process trading simulation with Publishing remains a later milestone. The extension below adds multiple inputs to this existing application executable.
+
+### Extend the application to three independent feeds
+
+A **fan-in** connects several producers to one consumer. This extension gives FeedA, FeedB and FeedC separate Process Tasks and separate producer logs. Each writes its own Queue into one ConsumerInputs Source:
+
+```mermaid
+flowchart LR
+    FeedA -->|TicksA, priority 1| Consumer
+    FeedB -->|TicksB, priority 2| Consumer
+    FeedC -->|TicksC, priority 3| Consumer
+```
+
+The consumer reads a Tick containing a feed index, number and price. It checks the standard header's producer and Queue identity, copies the MessageView into an owning Message, and decodes that copy. Required mode then acknowledges the exact Delivery token. None mode returns a MessageView and supplies no processing certificate. A DeliveryGap is a skipped sequence range, not a Tick or an acknowledgment. Lessons [19](#19-choose-among-several-input-queues) and [20](#20-skip-stale-delivery-without-losing-replay) explain the selection and loss rules in smaller programs.
+
+Run one complete case, retaining its TOML, native Session and role transcripts:
+
+```sh
+python3 test/native_fan_in.py ./build/angaria_primer_17_native_pipeline \
+    examples/primer/native-fan-in.toml --policy round_robin --ack required \
+    --delivery recover_from_log --workspace "$primer_workspace/17-fan-in"
+```
+
+The workspace must be new. The runner starts three real producer processes and keeps their separate claims alive. FeedA is terminated after two accepted messages and replaced to send its third. Its publication sequence starts at one in incarnation two, while its Queue sequence continues at three. FeedB and FeedC keep running. All three Queues are ready before the consumer begins, so RoundRobin delivers A, B, C three times. Per-Queue sequences are 1, 2, 3. The Required acknowledged prefix reaches three for every Queue, and replay still contains all nine accepted messages.
+
+Choose `--policy strict`, `fair` or `weighted_random` in a fresh workspace to compare policies. For this known backlog and priorities 1/2/3, Strict selects C,C,C,B,B,B,A,A,A; Fair selects C,C,C,B,B,A,B,A,A. With seed zero, WeightedRandom selects B,A,B,C,B,C,C,A,A. The coordinator writes `random_seed = 0` only for WeightedRandom. These exact orders depend on the prepared ready set. Live producers can change readiness; a seed alone does not reproduce their execution order.
+
+Try `--ack none --delivery allow_loss` in another fresh workspace. The coordinator changes the explicit TOML to a two-message Queue window and accepts six messages per feed while the consumer is offline. Each Queue reports gap 1..4, then delivers messages 5 and 6. The runner terminates the first consumer at its unsettled gap; replacement repeats that same range. Handle that notification idempotently, meaning that seeing the same Queue/range again must not repeat an irreversible application action. Replay retains all eighteen accepted messages. With Required instead of None, the six resumed messages are acknowledged, but each conservative acknowledged prefix stays at zero because skipped work was never processed.
+
+The existing executable also exposes the roles directly. For example, the equivalent simple backlog without deliberate replacement is:
+
+```sh
+mkdir "$primer_workspace/17-manual-fan-in"
+cp examples/primer/native-fan-in.toml "$primer_workspace/17-manual-fan-in/settings.toml"
+fan_in_config="$primer_workspace/17-manual-fan-in/settings.toml"
+./build/angaria_primer_17_native_pipeline fan-in-init "$fan_in_config"
+./build/angaria_primer_17_native_pipeline fan-in-feed "$fan_in_config" A 1 3
+./build/angaria_primer_17_native_pipeline fan-in-feed "$fan_in_config" B 1 3
+./build/angaria_primer_17_native_pipeline fan-in-feed "$fan_in_config" C 1 3
+./build/angaria_primer_17_native_pipeline fan-in-consume "$fan_in_config" 9
+./build/angaria_primer_17_native_pipeline fan-in-progress "$fan_in_config" A
+./build/angaria_primer_17_native_pipeline fan-in-replay "$fan_in_config"
+```
+
+`fan-in-consume` counts messages; gap notifications do not count toward its requested total. `fan-in-progress` attaches the named producer Task to read its public watermark, so run it after that feed exits. It prints `unsupported` for None. An occupied Session is rejected by `fan-in-init`; these commands do not remove it. A recover-from-log producer stops at QueueFull rather than overwriting delivery, and any delivery mode can exhaust its finite recording reservation. This bounded program does not implement storage reclamation or online topology changes.
+
+Read [native-fan-in.toml](../examples/primer/native-fan-in.toml), [fan_in_producers.cpp](../examples/primer/native_pipeline/fan_in_producers.cpp), [fan_in_consumer.cpp](../examples/primer/native_pipeline/fan_in_consumer.cpp), and [native_fan_in.py](../test/native_fan_in.py). Application roles call the public API and check every result directly. The coordinator reuses the existing test-only process plumbing; it does not supply transport messages or private fault hooks. CTest runs `native_fan_in` with `--matrix`: all sixteen policy/acknowledgment/delivery combinations, killed consumer replacement and ordinary restart in both modes, and a full two-slot recovery Queue. After an ordinary Required consumer processes one Tick per input and exits, replacement starts at sequence two on each Queue. None supplies no such certificate and can replay from sequence one. No timing threshold is used; the focused performance guards and matched nanomsg evidence qualify cost separately.
 
 ## 18. Replay accepted messages and export a capture
 
@@ -1008,7 +1054,7 @@ CTest's [log_replay_example.py](../test/log_replay_example.py) runs these same t
 
 ## 19. Choose among several input Queues
 
-[19_source_selection.cpp](../examples/primer/19_source_selection.cpp) gives one Feed two outgoing Queues, Quotes and Trades, in a Worker's Source Queue Set. The Queues share a producer log, but each keeps its own FIFO position. This small lesson stays in one process so you can see policy behavior without coordinating several terminals. The multi-process benchmark and later milestone-5 application use independent producers.
+[19_source_selection.cpp](../examples/primer/19_source_selection.cpp) gives one Feed two outgoing Queues, Quotes and Trades, in a Worker's Source Queue Set. The Queues share a producer log, but each keeps its own FIFO position. This small lesson stays in one process so you can see policy behavior without coordinating several terminals. Lesson [17's fan-in extension](#extend-the-application-to-three-independent-feeds) uses independent producer processes.
 
 Run each policy with a fresh directory:
 
@@ -1082,9 +1128,9 @@ A Source can mix loss-enabled and recover-from-log Queues, and all four selectio
 
 ## What comes next
 
-The [milestone-5 plan](milestones/milestone-5.md) next completes the public multi-input application and milestone qualification in step 5.7. All four selection policies and configured allowed loss are implemented. A Task can already own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader.
+The [milestone-5 plan](milestones/milestone-5.md) now includes the public multi-input application and its policy/replacement qualification in step 5.7. All four selection policies and configured allowed loss are implemented. A Task can own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader. The next feature milestone adds Publishing Queue Sets for fan-out to several consumers.
 
-Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 6 adds Publishing fan-out/retry, milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. Advanced replay controls remain later work; accepted messages are already retained for replay. The [current completion review](milestones/milestone-4-current-completion.md) records completed qualification and the 0.4.43 integration release that precedes milestone 5. The twenty lessons above use only implemented public calls.
+Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 6 adds Publishing fan-out/retry, milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. Advanced replay controls remain later work; accepted messages are already retained for replay. The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public application, policy matrix and supporting evidence. The twenty lessons above use only implemented public calls.
 
 ## Understand bounds and ordinary failures
 
@@ -1146,7 +1192,6 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 5 | Add the multi-process, multi-input application and complete milestone qualification in step 5.7. |
 | 6 | Publish to multiple destinations, compare all-destination and partial acceptance, retry rejected destinations, and run the five-process trading simulation. |
 | 7 | Compare spinning with Linux eventfd waiting and explain wakeups and endpoint replacement. |
 | 8 | Grow segmented storage and handle allocation limits and restart. |
@@ -1163,4 +1208,4 @@ The [final qualification study](milestone-4-final-qualification.md) measures ord
 
 The [completed report](../benchmarks/results/milestone-4-final-qualification/README.md) shows both throughput and latency. Sending faster can fill a Queue sooner, so higher throughput can come with longer delivery times. It also shows how increasing credit trades more pending messages for latency, and why a slow consumer can make Spin waiting use substantial CPU. These are measured configuration choices, not promises that every application or payload beats nanomsg. The examples and public message/replay guarantees are unchanged.
 
-Framework **0.4.43** brings these eighteen lessons together as the milestone-4 integration release. They teach the available one-input Source runtime, both acknowledgment modes, owning copies and accepted-message replay. Lesson 19 now adds several input Queues; later [milestone-5 chapters](milestones/milestone-5.md) add the remaining policies only after their public APIs are implemented. Continue using the explicit configuration and error handling shown above.
+Framework **0.4.43** brought the first eighteen lessons together as the milestone-4 integration release. The current twenty lessons add all four multi-input selection policies, configured allowed loss and the independent-producer application. Continue using the explicit configuration and error handling shown above as later milestones add Publishing, waits and storage growth.

@@ -212,3 +212,5 @@ Explicit publication identities, explicit acknowledgment, exact schema versions,
 The [multi-input Source contract](source-selection-contract.md) defines all four selection policies in both acknowledgment modes. WeightedRandom became available in **0.5.5** through the existing descriptor and receive API. AllowLoss became available in **0.5.7** through per-Queue delivery configuration and the existing DeliveryGap result.
 
 The selection vocabulary includes `SelectionPolicy::RoundRobin` / TOML `round_robin`, implemented with its runtime in step 5.2. It provides equal message turns independent of priority with one Source-wide cursor. It is distinct from Strict's round-robin tie handling and has distinct enum/parser/wire support.
+
+Step **5.7** / framework **0.5.8** qualifies these combinations through the [multi-process example](../examples/primer/17_native_pipeline.cpp) and [completion review](milestones/milestone-5-current-completion.md), without adding public signatures. Publishing, waiting policies and advanced replay declarations remain planned as described above.

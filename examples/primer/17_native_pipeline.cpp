@@ -1,6 +1,7 @@
-// One executable, three application processes. Each role's source shows its
+// One executable, several application roles. Each role's source shows its
 // public Angaria calls directly; this file only validates the command line.
 #include "native_pipeline/roles.h"
+#include "native_pipeline/fan_in.h"
 
 #include <charconv>
 #include <cstdint>
@@ -22,6 +23,11 @@ namespace
               << "  " << executable << " strategy CONFIG COUNT [--hold-first]\n"
               << "  " << executable << " audit CONFIG COUNT\n"
               << "  " << executable << " status CONFIG Feed|Strategy INCARNATION SEQUENCE\n"
+              << "  " << executable << " fan-in-init CONFIG\n"
+              << "  " << executable << " fan-in-feed CONFIG A|B|C FIRST COUNT [--hold]\n"
+              << "  " << executable << " fan-in-consume CONFIG COUNT [--hold-first|--hold-gap]\n"
+              << "  " << executable << " fan-in-progress CONFIG A|B|C\n"
+              << "  " << executable << " fan-in-replay CONFIG\n"
               << "Quote numbers and counts must be in 1.." << native_pipeline::max_quote_number << ".\n";
   }
 
@@ -46,6 +52,49 @@ namespace
     }
     const std::string_view command{argv[1]};
     const std::filesystem::path configuration{argv[2]};
+    if (command == "fan-in-init" && argc == 3)
+    {
+      return native_pipeline::initialize_fan_in(configuration);
+    }
+    if (command == "fan-in-replay" && argc == 3)
+    {
+      return native_pipeline::replay_fan_in(configuration);
+    }
+    if ((command == "fan-in-feed" && (argc == 6 || argc == 7)) ||
+        (command == "fan-in-progress" && argc == 4))
+    {
+      const std::string_view input{argv[3]};
+      if (input != "A" && input != "B" && input != "C")
+      {
+        return invalid;
+      }
+      const auto index = static_cast<std::uint32_t>(input.front() - 'A');
+      if (command == "fan-in-progress")
+      {
+        return native_pipeline::inspect_fan_in_progress(configuration, index);
+      }
+      const auto first = positive_number(argv[4]);
+      const auto count = positive_number(argv[5]);
+      if (!first || !count || *first > native_pipeline::max_quote_number ||
+          *count > native_pipeline::max_quote_number - *first + 1 ||
+          (argc == 7 && std::string_view{argv[6]} != "--hold"))
+      {
+        return invalid;
+      }
+      return native_pipeline::publish_fan_in(configuration, index, static_cast<std::uint32_t>(*first),
+          static_cast<std::uint32_t>(*count), argc == 7);
+    }
+    if (command == "fan-in-consume" && (argc == 4 || argc == 5))
+    {
+      const auto count = positive_number(argv[3]);
+      const std::string_view hold = argc == 5 ? argv[4] : "";
+      if (!count || *count > native_pipeline::max_quote_number ||
+          (!hold.empty() && hold != "--hold-first" && hold != "--hold-gap"))
+      {
+        return invalid;
+      }
+      return native_pipeline::consume_fan_in(configuration, static_cast<std::uint32_t>(*count), hold);
+    }
     if (command == "init" && argc == 3)
     {
       return native_pipeline::initialize(configuration);

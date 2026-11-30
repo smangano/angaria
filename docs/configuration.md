@@ -1,6 +1,6 @@
 # Angaria configuration and lifecycle contract
 
-This document defines the current configuration and lifecycle contract for framework **0.5.7**, milestone step **5.6**. TOML loading and the public file-based Session factories use the same descriptor/policy validation as programmatic setup. Public messaging uses native format **5.0**, connection format **5.0**, Source progress **3.0** and synchronization revision **2**; older Sessions are rejected and development Sessions must be recreated.
+This document defines the current configuration and lifecycle contract for framework **0.5.8**, milestone step **5.7**. TOML loading and the public file-based Session factories use the same descriptor/policy validation as programmatic setup. Public messaging uses native format **5.0**, connection format **5.0**, Source progress **3.0** and synchronization revision **2**; older Sessions are rejected and development Sessions must be recreated.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
