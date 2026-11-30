@@ -372,6 +372,7 @@ if(BUILD_TESTING)
     test/test_message.cpp
     test/test_producer_log_format.cpp
     test/test_producer_log.cpp
+    test/test_producer_log_routes.cpp
     test/test_recorded_queue.cpp
     test/test_recorded_queue_restart.cpp
     test/test_recorded_queue_independence.cpp

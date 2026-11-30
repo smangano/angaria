@@ -1185,7 +1185,10 @@ namespace angaria::detail::recorded
         _randomState = *advance._randomAfterState;
       }
       input._candidate.reset();
-      _pendingNone.reset();
+      if (_hasLoss)
+      {
+        _pendingNone.reset();
+      }
       _needsSettle = false;
       return RecordedReceive{std::move(message)};
     }
@@ -1234,29 +1237,53 @@ namespace angaria::detail::recorded
     bool scan_input(Input& input)
     {
       auto& reader = _readers[input._reader];
-      if (input._loss && !input._loss->_freshnessKnown)
+      if (input._loss)
       {
         auto& loss = *input._loss;
-        const auto record = value(reader._log.poll_next(loss._tailCursor, reader._cut));
-        if (record)
+        if (!loss._freshnessKnown)
         {
-          const auto destination = value(record->destination_at(0));
-          if (destination._queue == input._connection->_queue)
+          const auto route = value(reader._log.poll_route(loss._tailCursor, reader._cut));
+          if (route)
           {
-            loss._acceptedAtCut = destination._queueSequence;
+            if (route->_queue == input._connection->_queue)
+            {
+              loss._acceptedAtCut = route->_queueSequence;
+            }
+            return true;
           }
-          return true;
+          const auto capacity = input._connection->_capacity;
+          const auto floor = loss._acceptedAtCut >= capacity ? loss._acceptedAtCut - capacity + 1 : 1;
+          loss._targetSequence = std::max(input._nextSequence, floor);
+          if (input._nextSequence < floor)
+          {
+            loss._gapFirst = input._nextSequence;
+            loss._gapLast = floor - 1;
+          }
+          loss._freshnessKnown = true;
+          return false;
         }
-        const auto capacity = input._connection->_capacity;
-        const auto floor = loss._acceptedAtCut >= capacity ? loss._acceptedAtCut - capacity + 1 : 1;
-        loss._targetSequence = std::max(input._nextSequence, floor);
-        if (input._nextSequence < floor)
+        const auto before = input._cursor;
+        const auto route = value(reader._log.poll_route(input._cursor, reader._cut));
+        if (!route)
         {
-          loss._gapFirst = input._nextSequence;
-          loss._gapLast = floor - 1;
+          input._known = true;
+          input._empty = true;
+          --_unresolvedInputs;
+          return false;
         }
-        loss._freshnessKnown = true;
-        return false;
+        if (route->_queue == input._connection->_queue && route->_queueSequence >= loss._targetSequence)
+        {
+          require(route->_queueSequence == loss._targetSequence, ErrorCode::IoError,
+                  "Loss cursor skips its accepted resume sequence");
+          // Routes refer only to validated committed boundaries. Decode the
+          // selected immutable record fully before exposing a message or gap.
+          input._candidate = value(reader._log.view(route->_reference));
+          input._candidateStart = before;
+          input._known = true;
+          input._empty = false;
+          --_unresolvedInputs;
+        }
+        return true;
       }
       const auto before = input._cursor;
       const auto record = value(reader._log.poll_next(input._cursor, reader._cut));
@@ -1271,12 +1298,6 @@ namespace angaria::detail::recorded
       const auto destination = value(record->destination_at(0));
       if (destination._queue == input._connection->_queue)
       {
-        const auto target = input._loss ? input._loss->_targetSequence : input._nextSequence;
-        if (input._loss && destination._queueSequence < target)
-        {
-          return true;
-        }
-        require(destination._queueSequence == target, ErrorCode::IoError, "Source cursor skips an accepted Queue sequence");
         input._candidate = *record;
         input._candidateStart = before;
         input._known = true;
@@ -1742,7 +1763,7 @@ namespace angaria::detail::recorded
       // None has no durable pin/scheduler operation after binding. Its retained
       // actual-inode claim and endpoint ownership check suffice on this path.
       const auto snapshot = state._acknowledged || state._hasLoss ? value(state._progress.snapshot()) : ProgressSnapshot{};
-      if (state._pendingNone)
+      if (state._hasLoss && state._pendingNone)
       {
         const auto pending = *state._pendingNone;
         if (snapshot._generation >= pending._generation)
@@ -1759,7 +1780,7 @@ namespace angaria::detail::recorded
                 ErrorCode::IoError, "Current Source pin has no bound delivery");
         return RecordedReceive{*state._pinned};
       }
-      if (snapshot._source._pendingGapInput != progress_no_index &&
+      if (state._hasLoss && snapshot._source._pendingGapInput != progress_no_index &&
           (state._returnedGapInput != snapshot._source._pendingGapInput ||
            state._returnedGapEntry != snapshot._source._pendingGapEntry))
       {

@@ -517,11 +517,14 @@ namespace
           EXPECT_EQ(allocations, 0u);
           const auto records = work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerRecordDecodes)];
           EXPECT_LE(records, 32u);
+          const auto routes = work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerRouteProbes)];
+          EXPECT_LE(routes, 32u);
           if (probe == 0 && diagnostics::instrumentation_enabled)
           {
             // The cold backlog cannot become "empty" or a gap until the
             // finite-cut freshness pass has examined the rest of its input.
-            EXPECT_EQ(records, 32u);
+            EXPECT_EQ(routes, 32u);
+            EXPECT_EQ(records, 0u); // Already validated at Source open; routing does not decode again.
             EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(*result));
           }
           for (const auto counter : {diagnostics::Counter::GateAttempts, diagnostics::Counter::PrefixScans,
