@@ -27,7 +27,7 @@ def raw_file(path, rows):
                      b"".join(struct.pack("<12Q", *row) for row in rows))
 
 
-def fixture(directory, profile="loss-required"):
+def fixture(directory, profile="loss-required", producer_start=100, consumer_start=101):
     case = dict(inputs=1, messages=3, warmup=1, payload_bytes=64, ring_slots=1,
                 consumer_delay_ms=0, budget_ms=60000)
     request = dict(attempt=1, case="fixture", profile=profile, rotation=1, position=1)
@@ -38,7 +38,7 @@ def fixture(directory, profile="loss-required"):
     done = {}
     for role, pid in (("producer", 101), ("consumer", 102)):
         records = [dict(event=event, role=role, pid=pid, version="0.5.7") for event in ("READY", "WARM", "DONE")]
-        records[-1].update(t0_ns=100, active_start_ns=100 if role == "producer" else 101,
+        records[-1].update(t0_ns=100, active_start_ns=producer_start if role == "producer" else consumer_start,
                            end_ns=150 if role == "producer" else 170, cpu_ns=10)
         done[role] = records[-1]
         (directory / (role + ".stdout.txt")).write_text("".join(json.dumps(row) + "\n" for row in records))
@@ -145,6 +145,74 @@ class LossEvidence(unittest.TestCase):
             done["consumer"]["end_ns"] = 1000
             json_file(directory / "done.json", done)
             with self.assertRaisesRegex(ValueError, "original stdout"):
+                study.validate_attempt(directory, request, case, "0.5.7")
+
+    def test_acknowledgment_cannot_finish_after_its_consumer(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            request, case, _, rows = fixture(directory)
+            rows[-1][6] = 171  # Consumer DONE is 170, even though receive was 160.
+            raw_file(directory / "consumer.bin", rows)
+            with self.assertRaisesRegex(ValueError, "acknowledgment"):
+                study.validate_attempt(directory, request, case, "0.5.7")
+
+    def test_warmup_rows_cannot_leak_across_the_measured_barrier(self):
+        for event in ("publication", "receive", "acknowledgment"):
+            with self.subTest(event=event), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                request, case, accepted, received = fixture(directory)
+                if event == "publication":
+                    accepted[0][5] = 101  # t0 is 100.
+                elif event == "receive":
+                    received[0][5:7] = [101, 102]
+                else:
+                    received[0][6] = 101
+                raw_file(directory / "producer.bin", accepted)
+                raw_file(directory / "consumer.bin", received)
+                with self.assertRaisesRegex(ValueError, "Warmup"):
+                    study.validate_attempt(directory, request, case, "0.5.7")
+
+    def test_measured_messages_and_gaps_follow_the_actual_active_start(self):
+        for actor in ("producer", "consumer"):
+            with self.subTest(actor=actor), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                # The original actor transcript is internally consistent, but
+                # one sidecar result precedes that actor's reported active phase.
+                request, case, _, _ = fixture(directory,
+                    producer_start=115 if actor == "producer" else 100,
+                    consumer_start=151 if actor == "consumer" else 101)
+                with self.assertRaisesRegex(ValueError, "active " + actor):
+                    study.validate_attempt(directory, request, case, "0.5.7")
+
+    def test_original_actor_clock_must_include_the_configured_delay(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            request, case, _, _ = fixture(directory)
+            case["consumer_delay_ms"] = 1  # Original active start is only t0 + 1 ns.
+            with self.assertRaisesRegex(ValueError, "configured delay"):
+                study.validate_attempt(directory, request, case, "0.5.7")
+
+    def test_single_actor_operations_cannot_overlap_their_prior_completion(self):
+        for actor in ("producer", "consumer"):
+            with self.subTest(actor=actor), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                request, case, accepted, received = fixture(directory)
+                if actor == "producer":
+                    accepted[1][5] = 125  # Next send starts at 120.
+                else:
+                    received[1][5] = 20  # Prior warmup ACK finishes at 21.
+                raw_file(directory / "producer.bin", accepted)
+                raw_file(directory / "consumer.bin", received)
+                with self.assertRaises(ValueError):
+                    study.validate_attempt(directory, request, case, "0.5.7")
+
+    def test_gap_anchor_must_already_have_started_acceptance(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            request, case, _, received = fixture(directory)
+            received[1][5] = 125  # Anchor publication starts at 130.
+            raw_file(directory / "consumer.bin", received)
+            with self.assertRaisesRegex(ValueError, "resume anchor"):
                 study.validate_attempt(directory, request, case, "0.5.7")
 
     def test_sidecar_truncation_and_extra_bytes_fail(self):

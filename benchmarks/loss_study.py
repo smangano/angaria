@@ -198,36 +198,46 @@ def authenticated_done(directory, version):
 
 def validate_attempt(directory, request, case, version):
     done = authenticated_done(directory, version)
+    require(done["consumer"]["active_start_ns"] >= done["consumer"]["t0_ns"] +
+            case["consumer_delay_ms"] * 1_000_000, "Consumer started before its configured delay elapsed")
     final, warmup = case["messages"] + case["warmup"], case["warmup"]
     accepted = raw_rows(directory / "producer.bin")
     received = raw_rows(directory / "consumer.bin")
     require(len(accepted) == final * case["inputs"], "Missing or extra accepted publications")
     publications = {}
     next_accepted = [1] * case["inputs"]
+    previous_send_end = 0
     for ordinal, row in enumerate(accepted, 1):
         kind, input_id, first, last, start, end, ack, publication, incarnation, payload_hash, pressure, reserved = row
         require(kind == 2 and input_id < case["inputs"] and first == last == next_accepted[input_id] and
-                0 < start <= end <= done["producer"]["end_ns"] and ack == reserved == 0 and
+                0 < start <= end <= done["producer"]["end_ns"] and start >= previous_send_end and ack == reserved == 0 and
                 publication > 0 and incarnation > 0, "Invalid accepted population/row")
         next_accepted[input_id] += 1
+        previous_send_end = end
         require(payload_hash == expected_payload_hash(case, input_id, first, start), "Accepted payload hash differs from exact bytes")
         if request["profile"] != "nanomsg":
             require(publication == ordinal and incarnation == accepted[0][8], "Native publication identity is not unique/ordered")
         publications[input_id, first] = row
         if first > warmup:
-            require(start >= done["producer"]["t0_ns"], "Measured publication precedes barrier")
+            require(start >= done["producer"]["active_start_ns"], "Measured publication precedes active producer")
+        else:
+            require(end <= done["producer"]["t0_ns"], "Warmup publication crosses measured start barrier")
     require(next_accepted == [final + 1] * case["inputs"], "Accepted Queue coverage is incomplete")
     covered, delivered, gaps = [0] * case["inputs"], [[] for _ in range(case["inputs"])], [[] for _ in range(case["inputs"])]
-    last_observed = 0
+    last_completed = 0
     next_ordinal = [1, 1]
     anchors = [None] * case["inputs"]
     for row in received:
         kind, input_id, first, last, start, observed, ack, publication, incarnation, payload_hash, ordinal, empty = row
         require(input_id < case["inputs"] and first == covered[input_id] + 1 and first <= last <= final and
-                0 < observed <= done["consumer"]["end_ns"] and observed >= last_observed,
+                0 < observed <= done["consumer"]["end_ns"] and observed >= last_completed,
                 "Invalid/missing/overlapping received Queue coverage or timestamp")
-        last_observed = observed
+        last_completed = observed
         stage = int(first > warmup)
+        if stage:
+            require(observed >= done["consumer"]["active_start_ns"], "Measured receive precedes active consumer")
+        else:
+            require(observed <= done["consumer"]["t0_ns"], "Warmup receive crosses measured start barrier")
         require(ordinal == next_ordinal[stage], "Result ordinal skipped or duplicated")
         next_ordinal[stage] += 1
         if kind == 1:
@@ -238,6 +248,8 @@ def validate_attempt(directory, request, case, version):
             require(last <= warmup or first > warmup, "Gap crosses measured start barrier")
             require(anchors[input_id] is None and last < (warmup if first <= warmup else final),
                     "Gap overwrites a protected anchor or has no accepted resume message")
+            require(publications[input_id, last + 1][4] <= observed,
+                    "Gap resume anchor had not begun acceptance before its notification")
             anchors[input_id] = last + 1
             if first > warmup:
                 gaps[input_id].append(row)
@@ -248,10 +260,12 @@ def validate_attempt(directory, request, case, version):
             producer = publications[input_id, first]
             require((start, publication, incarnation, payload_hash) == (producer[4], producer[7], producer[8], producer[9]),
                     "Delivered identity/payload differs from accepted publication")
-            require((ack >= observed) if request["profile"].endswith("-required") else ack == 0,
+            require((observed <= ack <= done["consumer"]["end_ns"]) if request["profile"].endswith("-required") else ack == 0,
                     "Processing acknowledgment timestamp/mode differs")
+            if ack:
+                last_completed = ack
+                require(stage or ack <= done["consumer"]["t0_ns"], "Warmup acknowledgment crosses measured start barrier")
             if first > warmup:
-                require(observed >= done["consumer"]["active_start_ns"], "Measured receive precedes active consumer")
                 delivered[input_id].append(row)
         covered[input_id] = last
     require(covered == [final] * case["inputs"], "Accepted publications lack exact message/gap coverage")
