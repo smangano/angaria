@@ -9,6 +9,7 @@
 #include "native_atomic.h"
 #include "native_claim.h"
 #include "native_file.h"
+#include "performance_diagnostics.h"
 #include "runtime_state.h"
 #include "source_random.h"
 #include "source_selection_policy.h"
@@ -292,7 +293,8 @@ namespace angaria::detail::recorded
           : _schemas(std::move(schemas)), _session(options._log._header._session), _producer(options._log._header._producer), _queue(options._queue), _source(options._source),
             _consumer(options._consumer),
             _topologyRevision(options._topologyRevision), _generation(options._generation),
-            _capacity(options._capacity), _delivery(options._delivery), _publicationCapacity(options._log._header._publicationCapacity)
+            _capacity(options._capacity), _publicationCapacity(options._log._header._publicationCapacity),
+            _delivery(options._delivery)
       {
       }
 
@@ -313,7 +315,6 @@ namespace angaria::detail::recorded
       std::uint64_t _topologyRevision;
       std::uint64_t _generation;
       std::uint64_t _capacity;
-      DeliveryPolicy _delivery;
       std::uint64_t _publicationCapacity;
       std::uint64_t _observedCredit{};
       std::uint64_t _observedAcknowledged{};
@@ -321,6 +322,7 @@ namespace angaria::detail::recorded
       bool _failed{};
       bool _inOperation{};
       bool _threadBound{true};
+      DeliveryPolicy _delivery; // Uses trailing padding; keep established hot-member offsets.
 
       void check_thread(bool allowFailed = false) const
       {
@@ -353,6 +355,10 @@ namespace angaria::detail::recorded
 
       std::uint64_t read_credit(std::uint64_t accepted)
       {
+        if (_claim)
+        {
+          ANGARIA_DIAGNOSTIC_COUNT(ConsumerCreditRefreshes, 1);
+        }
         const auto credit = _credit->load_acquire();
         if (credit < _observedCredit || credit > accepted || credit > _publicationCapacity)
         {
@@ -1143,7 +1149,7 @@ namespace angaria::detail::recorded
       _decisionActive = false;
     }
 
-    RecordedReceive complete_none(std::size_t index, MessageView message, const SelectionAdvance& advance)
+    RecordedReceive complete_none(std::size_t index, MessageView&& message, const SelectionAdvance& advance)
     {
       auto& input = _inputs[index];
       auto& connection = *input._connection;
@@ -1154,7 +1160,9 @@ namespace angaria::detail::recorded
       {
         value(_observer->checkpoint(RecordedQueueCheckpoint::DeliveryBeforeCredit));
       }
-      const auto credit = connection.read_credit(value(_readers[input._reader]._log.queue_sequence(connection._queue)));
+      // This Source is the sole credit writer. Binding and uncertain/gap
+      // repair refresh this cache; ordinary delivery needs no new atomic read.
+      const auto credit = connection._observedCredit;
       if (sequence > credit)
       {
         require(sequence == credit + 1, ErrorCode::IoError, "Returned credit skips an input delivery");
@@ -1765,12 +1773,12 @@ namespace angaria::detail::recorded
       const auto snapshot = state._acknowledged || state._hasLoss ? value(state._progress.snapshot()) : ProgressSnapshot{};
       if (state._hasLoss && state._pendingNone)
       {
-        const auto pending = *state._pendingNone;
+        auto pending = *state._pendingNone;
         if (snapshot._generation >= pending._generation)
         {
           prepared = true;
           state._needsSettle = true;
-          return state.complete_none(pending._input, pending._message, pending._advance);
+          return state.complete_none(pending._input, std::move(pending._message), pending._advance);
         }
         state._pendingNone.reset();
       }

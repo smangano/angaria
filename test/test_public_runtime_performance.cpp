@@ -370,7 +370,15 @@ namespace
               // retained history, so catch-up is a separate measurement too.
               require_value(source.close());
               const auto reopenStart = std::chrono::steady_clock::now();
-              source = fixture.open_source();
+              diagnostics::Sample reopening;
+              {
+                diagnostics::Capture capture(reopening, diagnostics::Collection::Counts);
+                source = fixture.open_source();
+              }
+              if (mode == AcknowledgmentMode::None && diagnostics::instrumentation_enabled)
+              {
+                EXPECT_GE(reopening._counters[static_cast<std::size_t>(diagnostics::Counter::ConsumerCreditRefreshes)], count);
+              }
               const auto opened = std::chrono::steady_clock::now();
               reopenNs = std::chrono::duration_cast<std::chrono::nanoseconds>(opened - reopenStart).count();
               if (mode == AcknowledgmentMode::None)
@@ -435,6 +443,7 @@ namespace
                 std::chrono::steady_clock::now() - start).count();
             ASSERT_TRUE(valid);
             EXPECT_EQ(allocations, 0u);
+            EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ConsumerCreditRefreshes)], 0u);
 #if defined(ANGARIA_TEST_WRAP_GETPID)
             EXPECT_EQ(pidCalls, 0u);
 #endif
