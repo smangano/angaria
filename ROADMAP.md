@@ -194,6 +194,8 @@ Native **5.0** (required features **0x1f**), connection **5.0** and Source progr
 
 Completion requires multiple producer Queues feeding one Source, per-Queue order, one Source-wide acknowledged pin, exact progress and replay, selection/fairness and replacement under each policy. Measure 1/2/4/8 inputs in both acknowledgment modes, with all-ready, mostly-idle and skewed inputs and shared versus distinct producer logs. Retain a matched 1:1 control and report per-input latency as well as aggregate completed throughput, CPU and recovery time. Each implementation PR runs its scope-appropriate performance check. Seeded random selection alone does not reproduce consumer execution order.
 
+Framework **0.5.9** is the Milestone 5 integration release. The [completion review](docs/milestones/milestone-5-current-completion.md) records the supported profile, local qualification and merge criteria. The next feature milestone adds producer-owned Publishing Queue Sets.
+
 ## 6 Publishing Queue Sets
 
 - Publish one immutable message to the destination queues referenced by a producer-owned set.

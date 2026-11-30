@@ -1,8 +1,10 @@
 # Milestone 5 current completion review
 
-**Review candidate: step 5.7, framework 0.5.8.** A **Source Queue Set** is one consumer's collection of input Queues. Milestone 5 implements choosing among those inputs while keeping each Queue's order, delivery progress and optional processing acknowledgment separate. This document describes the current runtime; the [milestone plan](milestone-5.md) retains the development sequence and historical versions.
+**Integration candidate: framework 0.5.9.** A **Source Queue Set** is one consumer's collection of input Queues. Milestone 5 implements choosing among those inputs while keeping each Queue's order, delivery progress and optional processing acknowledgment separate. The [milestone plan](milestone-5.md) retains the development sequence and historical versions.
 
-The step-5.7 changes add the public multi-process lesson and qualification. The validation record below identifies the measured source, local results and CI evidence. A separate `milestone-5` → `main` PR receives its own next unused framework build number; this review does not claim that integration has already happened.
+Step 5.7 added the public multi-process lesson and its qualification. The integration PR brings the completed staging branch into `main` under its own version. Its local qualification compares against the immediately preceding staging build and uses the prior `main` release for the common one-input workload.
+
+The [integration qualification](../../benchmarks/results/milestone-5-integration/REPORT.md) records new same-host native runs on Mac Studio and Neo for framework 0.5.9. The [archive guide](../../benchmarks/results/milestone-5-integration/ARCHIVE.md) identifies the raw evidence and exact reconstruction commands.
 
 ## Implemented profile
 
@@ -48,7 +50,7 @@ The completion application uses several independent producers and one Source con
 
 ## Performance evidence and remaining work
 
-Linux latency and verified completed-message throughput remain the primary targets. Each report preserves its own source, host, workload, denominator, unfavorable attempts and raw-restoration route. Historical measurements are not silently relabeled as a new full-matrix measurement of 0.5.8.
+Linux latency and verified completed-message throughput remain the primary targets. Each report records its source, host, workload, denominator, unfavorable attempts and raw-restoration route.
 
 | Evidence | What it establishes and what it does not |
 | --- | --- |
@@ -57,11 +59,11 @@ Linux latency and verified completed-message throughput remain the primary targe
 | [Allowed-loss qualification](../../benchmarks/results/milestone-5-allowed-loss/REPORT.md) | Live and delayed-consumer acceptance/delivery/loss populations, routing/completion tuning and same-host recover-from-log controls. The historical nanomsg two-tag workload uses one connection and doubles total work; it is not a matched independent-input scaling result. |
 | [Fixed-total matched inputs](../../benchmarks/results/milestone-5-matched-inputs/REPORT.md) | One versus two real connections with the same total message count on the local Mac and `neo`. Its 0.5.7 runtime is unchanged by the benchmark follow-up. It does not isolate selector overhead from buffering, log traversal and differing recording/acknowledgment contracts. |
 
-The latest fixed-total study finds lower Angaria throughput with a second input on both hosts. Angaria None still exceeds nanomsg's completed throughput on `neo`, while nanomsg has lower latency; nanomsg leads both measures on Mac. Those are workload/host-specific results, not a universal ranking. In particular, saturated credit windows contribute queueing latency and are not an unloaded single-message latency measurement.
+The 0.5.7 fixed-total study finds lower Angaria throughput with a second input on both hosts. Angaria None exceeds nanomsg's completed throughput on Neo, while nanomsg has lower latency. Nanomsg leads both measures on Mac in this workload. Saturated credit windows contribute queueing latency.
 
-The allowed-loss study also retains a repeatable short-burst Mac None latency regression and Linux latency concerns. The later, longer matched-input study has no matched staging-runtime control and cannot establish that those earlier regressions were fixed. Their prior investigation and retained evidence remain relevant. Additional performance tuning can be reviewed separately without rewriting the recorded comparisons or treating functional completion as a speedup.
+The 0.5.7 allowed-loss study also retains a repeatable short-burst Mac None latency regression and Linux latency concerns. The longer fixed-total study uses a different workload and tests scaling at one runtime revision. The earlier investigation and retained evidence remain relevant to future performance tuning.
 
-Remaining performance investigations include multi-input/shared-log traversal, policy/readiness costs and per-input tails under skew, credit-window queueing, and idle Spin CPU. Waiting changes belong to milestone 7; log growth/rotation belongs to milestone 8. A significant new repeatable regression in step 5.7 must still be investigated or explicitly accepted with evidence before integration.
+Remaining performance investigations include multi-input/shared-log traversal, policy/readiness costs and per-input tails under skew, credit-window queueing, and idle Spin CPU. Waiting changes belong to Milestone 7. Log growth and rotation belong to Milestone 8. Investigate or explicitly accept any new repeatable regression as part of the integration review.
 
 **Step-5.7 validation record:**
 
@@ -69,7 +71,7 @@ Remaining performance investigations include multi-input/shared-log traversal, p
 - Frozen implementation: `8182fbee6e26d050167abbfa2e44e365e738f1b7`, compared with merged staging `d7a84cb93363eae3a5e09216c0bf54e04393d606`. The runtime and public-header trees are identical; generated framework-version metadata changes from 0.5.7 to 0.5.8.
 - Strict local Mac Release (`-Wall -Wextra -Werror`, diagnostics enabled): **1,143/1,143** full-suite entries passed. The subsequently registered completion-evidence schema CTest also passed, checking nine parser cases. The public fan-in walkthrough passes all **21** scenarios.
 - The [completion cost report](../../benchmarks/results/milestone-5-completion/REPORT.md) retains the three initial Mac pairs and three separately declared confirmation pairs. Every deterministic guard passes. Clock observations are mixed, with higher None/history cycle medians retained as unresolved observations. These are same-process diagnostics, not new IPC latency/throughput measurements or a speedup claim.
-- A new `neo` run was explicitly deferred for this step after connectivity was unavailable. No new Linux performance result is claimed. The [fixed-total IPC study](../../benchmarks/results/milestone-5-matched-inputs/REPORT.md) remains the latest Mac/Linux comparison, with the same runtime/header source trees and its original version, workloads and limitations.
+- A new Neo run was deferred for step 5.7 when connectivity was unavailable. The [0.5.7 fixed-total IPC study](../../benchmarks/results/milestone-5-matched-inputs/REPORT.md) was the Mac/Linux comparison available to that review. The 0.5.9 integration runs are recorded separately above.
 - Implementation-head CI passes [Linux x86_64 and the matched adapter smoke](https://github.com/smangano/angaria/actions/runs/46411096303), plus [Linux ARM64 and macOS ARM64](https://github.com/smangano/angaria/actions/runs/46411096189). Final report-head CI is recorded in [step PR 84's checks](https://github.com/smangano/angaria/pull/84/checks). macOS x86_64 remains request-only.
 - New raw guard observations, source/build provenance, all preflights and confirmation attempts follow the [completion archive catalog and restoration guide](../../benchmarks/results/milestone-5-completion/ARCHIVE.md). Historical archives remain intact. Compact summaries do not substitute for restoring and reconstructing the raw evidence.
 
@@ -84,4 +86,4 @@ Remaining performance investigations include multi-input/shared-log traversal, p
 | Generalized inspection, replay bundles and traces | Milestone 10: complete tooling, portable catalog/progress bundles, converters and optional execution tracing. Current message replay preserves accepted records, not an exact consumer execution schedule. |
 | Live topology mutation | The current Registry is sealed at messaging admission. Reserved capacity does not authorize runtime registration or membership edits; those require a separately reviewed lifecycle protocol. |
 
-The supported-profile table, roadmap, public API documentation, TOML examples and primer were reviewed together. Review the validation record, performance tradeoffs and raw evidence before opening the separate milestone integration PR. Approval and passing CI on that integration head remain separate from completing step 5.7.
+The integration review covers the supported profile, roadmap, public API documentation, TOML examples and the twenty runnable primer lessons. The merge gate requires the integration PR's final head to pass Linux x86_64, Linux ARM64 and macOS ARM64 CI and receive maintainer approval. macOS x86_64 is request-only.

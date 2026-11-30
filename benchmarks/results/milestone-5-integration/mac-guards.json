@@ -1,0 +1,3956 @@
+{
+  "host": "Mac-Studio",
+  "multi": [
+    {
+      "baseline": {
+        "maximum": 667.969,
+        "median": 666.688,
+        "minimum": 639.344,
+        "values": [
+          666.688,
+          667.969,
+          639.344
+        ]
+      },
+      "candidate": {
+        "maximum": 705.719,
+        "median": 674.469,
+        "minimum": 664.062,
+        "values": [
+          664.062,
+          674.469,
+          705.719
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 1.1671126523951303
+    },
+    {
+      "baseline": {
+        "maximum": 873.688,
+        "median": 806.641,
+        "minimum": 704.422,
+        "values": [
+          806.641,
+          873.688,
+          704.422
+        ]
+      },
+      "candidate": {
+        "maximum": 868.5,
+        "median": 796.234,
+        "minimum": 705.734,
+        "values": [
+          868.5,
+          705.734,
+          796.234
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -1.290165017647249
+    },
+    {
+      "baseline": {
+        "maximum": 901.695,
+        "median": 864.906,
+        "minimum": 805.344,
+        "values": [
+          864.906,
+          805.344,
+          901.695
+        ]
+      },
+      "candidate": {
+        "maximum": 855.469,
+        "median": 816.734,
+        "minimum": 795.25,
+        "values": [
+          795.25,
+          855.469,
+          816.734
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -5.569622594825319
+    },
+    {
+      "baseline": {
+        "maximum": 1026.21,
+        "median": 944.336,
+        "minimum": 938.152,
+        "values": [
+          938.152,
+          1026.21,
+          944.336
+        ]
+      },
+      "candidate": {
+        "maximum": 1013.35,
+        "median": 1010.74,
+        "minimum": 918.129,
+        "values": [
+          1013.35,
+          918.129,
+          1010.74
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 7.031819183002663
+    },
+    {
+      "baseline": {
+        "maximum": 662.75,
+        "median": 626.281,
+        "minimum": 617.188,
+        "values": [
+          626.281,
+          662.75,
+          617.188
+        ]
+      },
+      "candidate": {
+        "maximum": 636.719,
+        "median": 635.438,
+        "minimum": 609.375,
+        "values": [
+          609.375,
+          636.719,
+          635.438
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.4621232322232336
+    },
+    {
+      "baseline": {
+        "maximum": 1246.09,
+        "median": 1245.44,
+        "minimum": 1146.48,
+        "values": [
+          1146.48,
+          1246.09,
+          1245.44
+        ]
+      },
+      "candidate": {
+        "maximum": 1257.16,
+        "median": 1250.66,
+        "minimum": 1230.47,
+        "values": [
+          1230.47,
+          1257.16,
+          1250.66
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 0.4191289825282718
+    },
+    {
+      "baseline": {
+        "maximum": 1326.5,
+        "median": 1259.77,
+        "minimum": 1245.77,
+        "values": [
+          1326.5,
+          1245.77,
+          1259.77
+        ]
+      },
+      "candidate": {
+        "maximum": 1245.12,
+        "median": 1237.96,
+        "minimum": 1211.26,
+        "values": [
+          1245.12,
+          1237.96,
+          1211.26
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -1.7312684061376205
+    },
+    {
+      "baseline": {
+        "maximum": 2051.59,
+        "median": 1985.19,
+        "minimum": 1839.68,
+        "values": [
+          1839.68,
+          1985.19,
+          2051.59
+        ]
+      },
+      "candidate": {
+        "maximum": 6366.37,
+        "median": 1964.68,
+        "minimum": 1848.63,
+        "values": [
+          1848.63,
+          1964.68,
+          6366.37
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -1.0331504792992052
+    },
+    {
+      "baseline": {
+        "maximum": 466.156,
+        "median": 414.062,
+        "minimum": 399.75,
+        "values": [
+          466.156,
+          399.75,
+          414.062
+        ]
+      },
+      "candidate": {
+        "maximum": 429.688,
+        "median": 424.5,
+        "minimum": 417.969,
+        "values": [
+          417.969,
+          424.5,
+          429.688
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 2.5208785157778246
+    },
+    {
+      "baseline": {
+        "maximum": 474.609,
+        "median": 457.031,
+        "minimum": 449.219,
+        "values": [
+          457.031,
+          449.219,
+          474.609
+        ]
+      },
+      "candidate": {
+        "maximum": 477.219,
+        "median": 466.141,
+        "minimum": 451.172,
+        "values": [
+          466.141,
+          451.172,
+          477.219
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 1.9933002356514073
+    },
+    {
+      "baseline": {
+        "maximum": 586.914,
+        "median": 539.391,
+        "minimum": 527.992,
+        "values": [
+          586.914,
+          527.992,
+          539.391
+        ]
+      },
+      "candidate": {
+        "maximum": 577.148,
+        "median": 522.781,
+        "minimum": 521.484,
+        "values": [
+          577.148,
+          522.781,
+          521.484
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -3.079398803465394
+    },
+    {
+      "baseline": {
+        "maximum": 647.621,
+        "median": 640.301,
+        "minimum": 639.977,
+        "values": [
+          647.621,
+          639.977,
+          640.301
+        ]
+      },
+      "candidate": {
+        "maximum": 634.766,
+        "median": 633.625,
+        "minimum": 631.836,
+        "values": [
+          634.766,
+          631.836,
+          633.625
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -1.04263463589781
+    },
+    {
+      "baseline": {
+        "maximum": 419.281,
+        "median": 416.688,
+        "minimum": 398.438,
+        "values": [
+          416.688,
+          398.438,
+          419.281
+        ]
+      },
+      "candidate": {
+        "maximum": 473.969,
+        "median": 414.062,
+        "minimum": 411.438,
+        "values": [
+          411.438,
+          473.969,
+          414.062
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -0.630207733364041
+    },
+    {
+      "baseline": {
+        "maximum": 1201.17,
+        "median": 1078.12,
+        "minimum": 962.234,
+        "values": [
+          1201.17,
+          962.234,
+          1078.12
+        ]
+      },
+      "candidate": {
+        "maximum": 1056.64,
+        "median": 1054.69,
+        "minimum": 1005.22,
+        "values": [
+          1005.22,
+          1054.69,
+          1056.64
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -2.1732274700404286
+    },
+    {
+      "baseline": {
+        "maximum": 1119.14,
+        "median": 1112.3,
+        "minimum": 1012.05,
+        "values": [
+          1112.3,
+          1119.14,
+          1012.05
+        ]
+      },
+      "candidate": {
+        "maximum": 1013.02,
+        "median": 993.492,
+        "minimum": 991.859,
+        "values": [
+          991.859,
+          993.492,
+          1013.02
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -10.681291018610084
+    },
+    {
+      "baseline": {
+        "maximum": 1740.56,
+        "median": 1629.23,
+        "minimum": 1548.5,
+        "values": [
+          1740.56,
+          1548.5,
+          1629.23
+        ]
+      },
+      "candidate": {
+        "maximum": 1722.66,
+        "median": 1687.18,
+        "minimum": 1673.83,
+        "values": [
+          1673.83,
+          1722.66,
+          1687.18
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "strict",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 3.5568949749268164
+    },
+    {
+      "baseline": {
+        "maximum": 684.906,
+        "median": 634.125,
+        "minimum": 614.594,
+        "values": [
+          634.125,
+          684.906,
+          614.594
+        ]
+      },
+      "candidate": {
+        "maximum": 707.031,
+        "median": 643.25,
+        "minimum": 627.625,
+        "values": [
+          627.625,
+          643.25,
+          707.031
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 1.4389907352651221
+    },
+    {
+      "baseline": {
+        "maximum": 789.719,
+        "median": 789.062,
+        "minimum": 655.594,
+        "values": [
+          789.719,
+          655.594,
+          789.062
+        ]
+      },
+      "candidate": {
+        "maximum": 796.875,
+        "median": 761.078,
+        "minimum": 661.453,
+        "values": [
+          796.875,
+          761.078,
+          661.453
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -3.546489375993278
+    },
+    {
+      "baseline": {
+        "maximum": 728.844,
+        "median": 695.633,
+        "minimum": 694.992,
+        "values": [
+          728.844,
+          694.992,
+          695.633
+        ]
+      },
+      "candidate": {
+        "maximum": 723.312,
+        "median": 693.031,
+        "minimum": 677.734,
+        "values": [
+          677.734,
+          723.312,
+          693.031
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.37404780969276796
+    },
+    {
+      "baseline": {
+        "maximum": 800.293,
+        "median": 775.227,
+        "minimum": 746.582,
+        "values": [
+          746.582,
+          800.293,
+          775.227
+        ]
+      },
+      "candidate": {
+        "maximum": 757.812,
+        "median": 757.812,
+        "minimum": 744.469,
+        "values": [
+          744.469,
+          757.812,
+          757.812
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -2.2464387850268275
+    },
+    {
+      "baseline": {
+        "maximum": 647.156,
+        "median": 613.281,
+        "minimum": 606.75,
+        "values": [
+          613.281,
+          606.75,
+          647.156
+        ]
+      },
+      "candidate": {
+        "maximum": 660.156,
+        "median": 627.594,
+        "minimum": 610.688,
+        "values": [
+          627.594,
+          660.156,
+          610.688
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 2.333840441820323
+    },
+    {
+      "baseline": {
+        "maximum": 1365.89,
+        "median": 1243.48,
+        "minimum": 1130.2,
+        "values": [
+          1243.48,
+          1130.2,
+          1365.89
+        ]
+      },
+      "candidate": {
+        "maximum": 1430.33,
+        "median": 1192.72,
+        "minimum": 1090.5,
+        "values": [
+          1430.33,
+          1090.5,
+          1192.72
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -4.082092192878051
+    },
+    {
+      "baseline": {
+        "maximum": 1243.49,
+        "median": 1200.52,
+        "minimum": 1199.54,
+        "values": [
+          1200.52,
+          1199.54,
+          1243.49
+        ]
+      },
+      "candidate": {
+        "maximum": 1208.98,
+        "median": 1134.44,
+        "minimum": 1114.91,
+        "values": [
+          1134.44,
+          1208.98,
+          1114.91
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -5.504281478026185
+    },
+    {
+      "baseline": {
+        "maximum": 1692.87,
+        "median": 1603.03,
+        "minimum": 1549.8,
+        "values": [
+          1603.03,
+          1549.8,
+          1692.87
+        ]
+      },
+      "candidate": {
+        "maximum": 1509.11,
+        "median": 1493.16,
+        "minimum": 1468.75,
+        "values": [
+          1468.75,
+          1493.16,
+          1509.11
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -6.853895435518975
+    },
+    {
+      "baseline": {
+        "maximum": 419.281,
+        "median": 416.656,
+        "minimum": 415.375,
+        "values": [
+          415.375,
+          419.281,
+          416.656
+        ]
+      },
+      "candidate": {
+        "maximum": 429.688,
+        "median": 428.375,
+        "minimum": 427.094,
+        "values": [
+          429.688,
+          428.375,
+          427.094
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 2.8126320033792895
+    },
+    {
+      "baseline": {
+        "maximum": 438.812,
+        "median": 436.203,
+        "minimum": 432.281,
+        "values": [
+          432.281,
+          436.203,
+          438.812
+        ]
+      },
+      "candidate": {
+        "maximum": 508.469,
+        "median": 442.047,
+        "minimum": 438.156,
+        "values": [
+          438.156,
+          508.469,
+          442.047
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 1.3397431929629278
+    },
+    {
+      "baseline": {
+        "maximum": 474.609,
+        "median": 471.352,
+        "minimum": 458.328,
+        "values": [
+          474.609,
+          471.352,
+          458.328
+        ]
+      },
+      "candidate": {
+        "maximum": 547.852,
+        "median": 477.867,
+        "minimum": 472.984,
+        "values": [
+          547.852,
+          477.867,
+          472.984
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 1.3821941988153341
+    },
+    {
+      "baseline": {
+        "maximum": 539.062,
+        "median": 538.086,
+        "minimum": 519.531,
+        "values": [
+          538.086,
+          519.531,
+          539.062
+        ]
+      },
+      "candidate": {
+        "maximum": 522.785,
+        "median": 517.254,
+        "minimum": 516.438,
+        "values": [
+          517.254,
+          522.785,
+          516.438
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -3.871500094780389
+    },
+    {
+      "baseline": {
+        "maximum": 506.5,
+        "median": 419.25,
+        "minimum": 408.844,
+        "values": [
+          506.5,
+          408.844,
+          419.25
+        ]
+      },
+      "candidate": {
+        "maximum": 434.906,
+        "median": 425.781,
+        "minimum": 419.25,
+        "values": [
+          419.25,
+          434.906,
+          425.781
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.5577817531305937
+    },
+    {
+      "baseline": {
+        "maximum": 955.734,
+        "median": 936.203,
+        "minimum": 907.547,
+        "values": [
+          936.203,
+          907.547,
+          955.734
+        ]
+      },
+      "candidate": {
+        "maximum": 1018.22,
+        "median": 998.047,
+        "minimum": 960.297,
+        "values": [
+          998.047,
+          1018.22,
+          960.297
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 6.605832282101209
+    },
+    {
+      "baseline": {
+        "maximum": 998.047,
+        "median": 965.172,
+        "minimum": 927.086,
+        "values": [
+          927.086,
+          965.172,
+          998.047
+        ]
+      },
+      "candidate": {
+        "maximum": 931.32,
+        "median": 916.344,
+        "minimum": 913.406,
+        "values": [
+          913.406,
+          916.344,
+          931.32
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -5.05899466623565
+    },
+    {
+      "baseline": {
+        "maximum": 1476.73,
+        "median": 1401.37,
+        "minimum": 1278.48,
+        "values": [
+          1401.37,
+          1278.48,
+          1476.73
+        ]
+      },
+      "candidate": {
+        "maximum": 1393.39,
+        "median": 1283.53,
+        "minimum": 1279.3,
+        "values": [
+          1283.53,
+          1393.39,
+          1279.3
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "round_robin",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -8.40891413402598
+    },
+    {
+      "baseline": {
+        "maximum": 653.656,
+        "median": 648.438,
+        "minimum": 640.625,
+        "values": [
+          648.438,
+          653.656,
+          640.625
+        ]
+      },
+      "candidate": {
+        "maximum": 785.156,
+        "median": 678.375,
+        "minimum": 647.156,
+        "values": [
+          647.156,
+          678.375,
+          785.156
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 4.616786801513784
+    },
+    {
+      "baseline": {
+        "maximum": 876.297,
+        "median": 798.828,
+        "minimum": 719.406,
+        "values": [
+          798.828,
+          876.297,
+          719.406
+        ]
+      },
+      "candidate": {
+        "maximum": 871.094,
+        "median": 847.016,
+        "minimum": 710.938,
+        "values": [
+          710.938,
+          847.016,
+          871.094
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 6.032337374253283
+    },
+    {
+      "baseline": {
+        "maximum": 859.047,
+        "median": 854.164,
+        "minimum": 768.555,
+        "values": [
+          854.164,
+          859.047,
+          768.555
+        ]
+      },
+      "candidate": {
+        "maximum": 852.859,
+        "median": 791.664,
+        "minimum": 783.203,
+        "values": [
+          783.203,
+          852.859,
+          791.664
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -7.317096014348534
+    },
+    {
+      "baseline": {
+        "maximum": 1012.86,
+        "median": 973.961,
+        "minimum": 917.645,
+        "values": [
+          1012.86,
+          973.961,
+          917.645
+        ]
+      },
+      "candidate": {
+        "maximum": 991.047,
+        "median": 980.797,
+        "minimum": 921.551,
+        "values": [
+          980.797,
+          921.551,
+          991.047
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.7018761531519147
+    },
+    {
+      "baseline": {
+        "maximum": 696.625,
+        "median": 641.938,
+        "minimum": 632.812,
+        "values": [
+          641.938,
+          696.625,
+          632.812
+        ]
+      },
+      "candidate": {
+        "maximum": 665.344,
+        "median": 654.969,
+        "minimum": 639.312,
+        "values": [
+          654.969,
+          639.312,
+          665.344
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 2.029946817293893
+    },
+    {
+      "baseline": {
+        "maximum": 1409.5,
+        "median": 1318.36,
+        "minimum": 1157.56,
+        "values": [
+          1157.56,
+          1318.36,
+          1409.5
+        ]
+      },
+      "candidate": {
+        "maximum": 1314.45,
+        "median": 1295.58,
+        "minimum": 1246.09,
+        "values": [
+          1295.58,
+          1246.09,
+          1314.45
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -1.7279043660305193
+    },
+    {
+      "baseline": {
+        "maximum": 1305.66,
+        "median": 1291.34,
+        "minimum": 1208.98,
+        "values": [
+          1305.66,
+          1291.34,
+          1208.98
+        ]
+      },
+      "candidate": {
+        "maximum": 1307.29,
+        "median": 1274.41,
+        "minimum": 1201.49,
+        "values": [
+          1307.29,
+          1274.41,
+          1201.49
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -1.3110412439791053
+    },
+    {
+      "baseline": {
+        "maximum": 1930.34,
+        "median": 1823.08,
+        "minimum": 1773.44,
+        "values": [
+          1773.44,
+          1823.08,
+          1930.34
+        ]
+      },
+      "candidate": {
+        "maximum": 1833.82,
+        "median": 1737.79,
+        "minimum": 1708.82,
+        "values": [
+          1708.82,
+          1833.82,
+          1737.79
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -4.678346534436228
+    },
+    {
+      "baseline": {
+        "maximum": 437.5,
+        "median": 424.5,
+        "minimum": 412.75,
+        "values": [
+          424.5,
+          437.5,
+          412.75
+        ]
+      },
+      "candidate": {
+        "maximum": 472.656,
+        "median": 431,
+        "minimum": 416.688,
+        "values": [
+          472.656,
+          416.688,
+          431
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 1.531213191990588
+    },
+    {
+      "baseline": {
+        "maximum": 468.109,
+        "median": 458.984,
+        "minimum": 445.312,
+        "values": [
+          458.984,
+          445.312,
+          468.109
+        ]
+      },
+      "candidate": {
+        "maximum": 477.219,
+        "median": 458.328,
+        "minimum": 451.828,
+        "values": [
+          477.219,
+          451.828,
+          458.328
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.14292437209140196
+    },
+    {
+      "baseline": {
+        "maximum": 537.109,
+        "median": 536.789,
+        "minimum": 524.414,
+        "values": [
+          524.414,
+          537.109,
+          536.789
+        ]
+      },
+      "candidate": {
+        "maximum": 540.039,
+        "median": 533.203,
+        "minimum": 526.367,
+        "values": [
+          533.203,
+          540.039,
+          526.367
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.6680464763622274
+    },
+    {
+      "baseline": {
+        "maximum": 749.188,
+        "median": 652.672,
+        "minimum": 644.695,
+        "values": [
+          749.188,
+          644.695,
+          652.672
+        ]
+      },
+      "candidate": {
+        "maximum": 721.352,
+        "median": 642.09,
+        "minimum": 636.395,
+        "values": [
+          721.352,
+          642.09,
+          636.395
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -1.6213350656991588
+    },
+    {
+      "baseline": {
+        "maximum": 479.188,
+        "median": 429.688,
+        "minimum": 402.344,
+        "values": [
+          402.344,
+          429.688,
+          479.188
+        ]
+      },
+      "candidate": {
+        "maximum": 528.625,
+        "median": 434.906,
+        "minimum": 424.5,
+        "values": [
+          434.906,
+          528.625,
+          424.5
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.2143694960064177
+    },
+    {
+      "baseline": {
+        "maximum": 1051.44,
+        "median": 1028.66,
+        "minimum": 932.938,
+        "values": [
+          1028.66,
+          932.938,
+          1051.44
+        ]
+      },
+      "candidate": {
+        "maximum": 1024.09,
+        "median": 999.344,
+        "minimum": 994.797,
+        "values": [
+          1024.09,
+          999.344,
+          994.797
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -2.849921256780674
+    },
+    {
+      "baseline": {
+        "maximum": 1133.14,
+        "median": 1085.94,
+        "minimum": 1040.37,
+        "values": [
+          1040.37,
+          1133.14,
+          1085.94
+        ]
+      },
+      "candidate": {
+        "maximum": 1089.52,
+        "median": 1033.2,
+        "minimum": 958.008,
+        "values": [
+          1089.52,
+          1033.2,
+          958.008
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -4.856621912812864
+    },
+    {
+      "baseline": {
+        "maximum": 1597.01,
+        "median": 1574.06,
+        "minimum": 1515.79,
+        "values": [
+          1515.79,
+          1574.06,
+          1597.01
+        ]
+      },
+      "candidate": {
+        "maximum": 1587.4,
+        "median": 1578.29,
+        "minimum": 1522.95,
+        "values": [
+          1522.95,
+          1578.29,
+          1587.4
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "fair",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 0.2687318145432771
+    },
+    {
+      "baseline": {
+        "maximum": 766.906,
+        "median": 648.438,
+        "minimum": 630.219,
+        "values": [
+          766.906,
+          630.219,
+          648.438
+        ]
+      },
+      "candidate": {
+        "maximum": 718.75,
+        "median": 648.438,
+        "minimum": 638.031,
+        "values": [
+          718.75,
+          638.031,
+          648.438
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.0
+    },
+    {
+      "baseline": {
+        "maximum": 848.312,
+        "median": 844.391,
+        "minimum": 822.266,
+        "values": [
+          848.312,
+          844.391,
+          822.266
+        ]
+      },
+      "candidate": {
+        "maximum": 843.094,
+        "median": 753.906,
+        "minimum": 684.891,
+        "values": [
+          684.891,
+          843.094,
+          753.906
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -10.716007157821439
+    },
+    {
+      "baseline": {
+        "maximum": 855.141,
+        "median": 850.258,
+        "minimum": 780.93,
+        "values": [
+          850.258,
+          780.93,
+          855.141
+        ]
+      },
+      "candidate": {
+        "maximum": 841.797,
+        "median": 793.945,
+        "minimum": 774.414,
+        "values": [
+          841.797,
+          793.945,
+          774.414
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -6.62304853350395
+    },
+    {
+      "baseline": {
+        "maximum": 1017.91,
+        "median": 958.168,
+        "minimum": 949.383,
+        "values": [
+          958.168,
+          949.383,
+          1017.91
+        ]
+      },
+      "candidate": {
+        "maximum": 1040.86,
+        "median": 1009.12,
+        "minimum": 930.012,
+        "values": [
+          1040.86,
+          930.012,
+          1009.12
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 5.317647844636841
+    },
+    {
+      "baseline": {
+        "maximum": 759.125,
+        "median": 634.094,
+        "minimum": 625,
+        "values": [
+          634.094,
+          625,
+          759.125
+        ]
+      },
+      "candidate": {
+        "maximum": 658.844,
+        "median": 639.312,
+        "minimum": 628.906,
+        "values": [
+          658.844,
+          639.312,
+          628.906
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 0.8229063829652938
+    },
+    {
+      "baseline": {
+        "maximum": 1291.67,
+        "median": 1248.7,
+        "minimum": 1139.97,
+        "values": [
+          1248.7,
+          1291.67,
+          1139.97
+        ]
+      },
+      "candidate": {
+        "maximum": 1187.5,
+        "median": 1149.09,
+        "minimum": 1146.48,
+        "values": [
+          1146.48,
+          1187.5,
+          1149.09
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -7.977096180027243
+    },
+    {
+      "baseline": {
+        "maximum": 1314.12,
+        "median": 1271.16,
+        "minimum": 1187.5,
+        "values": [
+          1314.12,
+          1271.16,
+          1187.5
+        ]
+      },
+      "candidate": {
+        "maximum": 1322.27,
+        "median": 1185.22,
+        "minimum": 1176.43,
+        "values": [
+          1185.22,
+          1322.27,
+          1176.43
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -6.760753957015641
+    },
+    {
+      "baseline": {
+        "maximum": 1828.45,
+        "median": 1804.2,
+        "minimum": 1761.23,
+        "values": [
+          1804.2,
+          1828.45,
+          1761.23
+        ]
+      },
+      "candidate": {
+        "maximum": 1972.98,
+        "median": 1892.74,
+        "minimum": 1740.72,
+        "values": [
+          1740.72,
+          1972.98,
+          1892.74
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 4.90743819975612
+    },
+    {
+      "baseline": {
+        "maximum": 462.25,
+        "median": 432.281,
+        "minimum": 407.562,
+        "values": [
+          462.25,
+          432.281,
+          407.562
+        ]
+      },
+      "candidate": {
+        "maximum": 484.375,
+        "median": 415.375,
+        "minimum": 412.75,
+        "values": [
+          412.75,
+          415.375,
+          484.375
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -3.9108820420050816
+    },
+    {
+      "baseline": {
+        "maximum": 458.984,
+        "median": 454.438,
+        "minimum": 453.781,
+        "values": [
+          454.438,
+          458.984,
+          453.781
+        ]
+      },
+      "candidate": {
+        "maximum": 474.609,
+        "median": 463.547,
+        "minimum": 449.875,
+        "values": [
+          463.547,
+          474.609,
+          449.875
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 2.0044538528908307
+    },
+    {
+      "baseline": {
+        "maximum": 562.18,
+        "median": 558.266,
+        "minimum": 554.688,
+        "values": [
+          554.688,
+          562.18,
+          558.266
+        ]
+      },
+      "candidate": {
+        "maximum": 619.789,
+        "median": 555.016,
+        "minimum": 541.664,
+        "values": [
+          619.789,
+          555.016,
+          541.664
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.5821597589679484
+    },
+    {
+      "baseline": {
+        "maximum": 803.711,
+        "median": 727.539,
+        "minimum": 712.562,
+        "values": [
+          727.539,
+          712.562,
+          803.711
+        ]
+      },
+      "candidate": {
+        "maximum": 812.664,
+        "median": 709.145,
+        "minimum": 701.66,
+        "values": [
+          812.664,
+          701.66,
+          709.145
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -2.5282493447086662
+    },
+    {
+      "baseline": {
+        "maximum": 485.656,
+        "median": 427.094,
+        "minimum": 417.969,
+        "values": [
+          427.094,
+          485.656,
+          417.969
+        ]
+      },
+      "candidate": {
+        "maximum": 473.969,
+        "median": 419.281,
+        "minimum": 414.062,
+        "values": [
+          473.969,
+          419.281,
+          414.062
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -1.8293396769797687
+    },
+    {
+      "baseline": {
+        "maximum": 1144.53,
+        "median": 1020.84,
+        "minimum": 938.156,
+        "values": [
+          938.156,
+          1020.84,
+          1144.53
+        ]
+      },
+      "candidate": {
+        "maximum": 1053.39,
+        "median": 1009.12,
+        "minimum": 945.969,
+        "values": [
+          1053.39,
+          1009.12,
+          945.969
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -1.148074135026056
+    },
+    {
+      "baseline": {
+        "maximum": 1077.48,
+        "median": 1057.62,
+        "minimum": 1046.88,
+        "values": [
+          1077.48,
+          1057.62,
+          1046.88
+        ]
+      },
+      "candidate": {
+        "maximum": 1088.22,
+        "median": 1054.04,
+        "minimum": 1041.99,
+        "values": [
+          1054.04,
+          1041.99,
+          1088.22
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -0.3384958680811567
+    },
+    {
+      "baseline": {
+        "maximum": 1662.92,
+        "median": 1632.48,
+        "minimum": 1613.93,
+        "values": [
+          1613.93,
+          1632.48,
+          1662.92
+        ]
+      },
+      "candidate": {
+        "maximum": 6892.09,
+        "median": 1654.79,
+        "minimum": 1577.48,
+        "values": [
+          1577.48,
+          6892.09,
+          1654.79
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "weighted_random",
+        "resumed_after_reopen": false,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.3666323630304733
+    },
+    {
+      "baseline": {
+        "maximum": 720.062,
+        "median": 658.875,
+        "minimum": 653.656,
+        "values": [
+          653.656,
+          720.062,
+          658.875
+        ]
+      },
+      "candidate": {
+        "maximum": 678.375,
+        "median": 656.25,
+        "minimum": 635.406,
+        "values": [
+          678.375,
+          656.25,
+          635.406
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.3984063745019917
+    },
+    {
+      "baseline": {
+        "maximum": 873.688,
+        "median": 755.203,
+        "minimum": 735.016,
+        "values": [
+          735.016,
+          873.688,
+          755.203
+        ]
+      },
+      "candidate": {
+        "maximum": 816.406,
+        "median": 727.219,
+        "minimum": 717.453,
+        "values": [
+          816.406,
+          717.453,
+          727.219
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -3.705493754659328
+    },
+    {
+      "baseline": {
+        "maximum": 872.398,
+        "median": 789.062,
+        "minimum": 767.898,
+        "values": [
+          789.062,
+          872.398,
+          767.898
+        ]
+      },
+      "candidate": {
+        "maximum": 819.992,
+        "median": 812.172,
+        "minimum": 790.367,
+        "values": [
+          812.172,
+          819.992,
+          790.367
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 2.928793935077345
+    },
+    {
+      "baseline": {
+        "maximum": 1001.3,
+        "median": 936.848,
+        "minimum": 916.18,
+        "values": [
+          936.848,
+          1001.3,
+          916.18
+        ]
+      },
+      "candidate": {
+        "maximum": 976.402,
+        "median": 928.059,
+        "minimum": 923.504,
+        "values": [
+          923.504,
+          976.402,
+          928.059
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.9381457824535033
+    },
+    {
+      "baseline": {
+        "maximum": 684.906,
+        "median": 667.969,
+        "minimum": 644.531,
+        "values": [
+          644.531,
+          667.969,
+          684.906
+        ]
+      },
+      "candidate": {
+        "maximum": 687.5,
+        "median": 677.062,
+        "minimum": 673.188,
+        "values": [
+          687.5,
+          677.062,
+          673.188
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.3612907185812428
+    },
+    {
+      "baseline": {
+        "maximum": 1292.97,
+        "median": 1253.91,
+        "minimum": 1223.31,
+        "values": [
+          1292.97,
+          1223.31,
+          1253.91
+        ]
+      },
+      "candidate": {
+        "maximum": 1317.06,
+        "median": 1276.03,
+        "minimum": 1213.55,
+        "values": [
+          1276.03,
+          1213.55,
+          1317.06
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.7640819516552053
+    },
+    {
+      "baseline": {
+        "maximum": 1393.88,
+        "median": 1364.26,
+        "minimum": 1268.23,
+        "values": [
+          1268.23,
+          1364.26,
+          1393.88
+        ]
+      },
+      "candidate": {
+        "maximum": 1387.7,
+        "median": 1376.95,
+        "minimum": 1375,
+        "values": [
+          1375,
+          1376.95,
+          1387.7
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 0.9301746001495248
+    },
+    {
+      "baseline": {
+        "maximum": 2014.16,
+        "median": 1873.05,
+        "minimum": 1869.79,
+        "values": [
+          1869.79,
+          2014.16,
+          1873.05
+        ]
+      },
+      "candidate": {
+        "maximum": 7539.71,
+        "median": 2141.76,
+        "minimum": 1997.07,
+        "values": [
+          1997.07,
+          7539.71,
+          2141.76
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 14.34611996476336
+    },
+    {
+      "baseline": {
+        "maximum": 493.469,
+        "median": 436.219,
+        "minimum": 420.562,
+        "values": [
+          436.219,
+          420.562,
+          493.469
+        ]
+      },
+      "candidate": {
+        "maximum": 442.719,
+        "median": 432.312,
+        "minimum": 401.031,
+        "values": [
+          432.312,
+          442.719,
+          401.031
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.8956510376668558
+    },
+    {
+      "baseline": {
+        "maximum": 485.672,
+        "median": 480.469,
+        "minimum": 472.656,
+        "values": [
+          480.469,
+          472.656,
+          485.672
+        ]
+      },
+      "candidate": {
+        "maximum": 522.781,
+        "median": 477.203,
+        "minimum": 474.609,
+        "values": [
+          477.203,
+          522.781,
+          474.609
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.6797524918361053
+    },
+    {
+      "baseline": {
+        "maximum": 537.438,
+        "median": 531.57,
+        "minimum": 530.922,
+        "values": [
+          530.922,
+          531.57,
+          537.438
+        ]
+      },
+      "candidate": {
+        "maximum": 535.812,
+        "median": 532.227,
+        "minimum": 520.18,
+        "values": [
+          520.18,
+          532.227,
+          535.812
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.12359613973698114
+    },
+    {
+      "baseline": {
+        "maximum": 656.25,
+        "median": 653.809,
+        "minimum": 646.32,
+        "values": [
+          656.25,
+          653.809,
+          646.32
+        ]
+      },
+      "candidate": {
+        "maximum": 646.484,
+        "median": 642.414,
+        "minimum": 640.465,
+        "values": [
+          642.414,
+          646.484,
+          640.465
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -1.7428637415514259
+    },
+    {
+      "baseline": {
+        "maximum": 446.594,
+        "median": 438.812,
+        "minimum": 403.625,
+        "values": [
+          438.812,
+          446.594,
+          403.625
+        ]
+      },
+      "candidate": {
+        "maximum": 429.688,
+        "median": 421.875,
+        "minimum": 412.75,
+        "values": [
+          429.688,
+          421.875,
+          412.75
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -3.859739478409896
+    },
+    {
+      "baseline": {
+        "maximum": 1070.97,
+        "median": 967.453,
+        "minimum": 944.656,
+        "values": [
+          944.656,
+          967.453,
+          1070.97
+        ]
+      },
+      "candidate": {
+        "maximum": 979.156,
+        "median": 972.656,
+        "minimum": 957.031,
+        "values": [
+          972.656,
+          957.031,
+          979.156
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 0.5378039036521676
+    },
+    {
+      "baseline": {
+        "maximum": 4079.1,
+        "median": 1044.59,
+        "minimum": 1027.99,
+        "values": [
+          1027.99,
+          4079.1,
+          1044.59
+        ]
+      },
+      "candidate": {
+        "maximum": 1092.77,
+        "median": 1037.76,
+        "minimum": 1029.95,
+        "values": [
+          1092.77,
+          1029.95,
+          1037.76
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -0.6538450492537651
+    },
+    {
+      "baseline": {
+        "maximum": 1710.29,
+        "median": 1687.34,
+        "minimum": 1652.67,
+        "values": [
+          1710.29,
+          1687.34,
+          1652.67
+        ]
+      },
+      "candidate": {
+        "maximum": 1681.64,
+        "median": 1674.16,
+        "minimum": 1509.6,
+        "values": [
+          1509.6,
+          1681.64,
+          1674.16
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "strict",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -0.781111097941134
+    },
+    {
+      "baseline": {
+        "maximum": 627.594,
+        "median": 622.406,
+        "minimum": 615.906,
+        "values": [
+          615.906,
+          627.594,
+          622.406
+        ]
+      },
+      "candidate": {
+        "maximum": 652.344,
+        "median": 639.312,
+        "minimum": 625,
+        "values": [
+          652.344,
+          639.312,
+          625
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 2.716233455333028
+    },
+    {
+      "baseline": {
+        "maximum": 738.938,
+        "median": 708.984,
+        "minimum": 694.656,
+        "values": [
+          738.938,
+          694.656,
+          708.984
+        ]
+      },
+      "candidate": {
+        "maximum": 721.359,
+        "median": 712.234,
+        "minimum": 676.438,
+        "values": [
+          712.234,
+          721.359,
+          676.438
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.4584024463175407
+    },
+    {
+      "baseline": {
+        "maximum": 737.633,
+        "median": 702.469,
+        "minimum": 694.336,
+        "values": [
+          694.336,
+          702.469,
+          737.633
+        ]
+      },
+      "candidate": {
+        "maximum": 695.641,
+        "median": 695.312,
+        "minimum": 685.219,
+        "values": [
+          695.312,
+          685.219,
+          695.641
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -1.0188349948538677
+    },
+    {
+      "baseline": {
+        "maximum": 845.379,
+        "median": 757.812,
+        "minimum": 757.648,
+        "values": [
+          757.812,
+          845.379,
+          757.648
+        ]
+      },
+      "candidate": {
+        "maximum": 759.602,
+        "median": 756.348,
+        "minimum": 752.93,
+        "values": [
+          752.93,
+          756.348,
+          759.602
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.19318775633007101
+    },
+    {
+      "baseline": {
+        "maximum": 750,
+        "median": 636.719,
+        "minimum": 632.812,
+        "values": [
+          636.719,
+          632.812,
+          750
+        ]
+      },
+      "candidate": {
+        "maximum": 682.312,
+        "median": 636.719,
+        "minimum": 634.094,
+        "values": [
+          636.719,
+          682.312,
+          634.094
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 0.0
+    },
+    {
+      "baseline": {
+        "maximum": 1204.42,
+        "median": 1192.06,
+        "minimum": 1163.42,
+        "values": [
+          1192.06,
+          1204.42,
+          1163.42
+        ]
+      },
+      "candidate": {
+        "maximum": 1278.66,
+        "median": 1209.62,
+        "minimum": 1069,
+        "values": [
+          1278.66,
+          1209.62,
+          1069
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.473080214083189
+    },
+    {
+      "baseline": {
+        "maximum": 1315.76,
+        "median": 1273.77,
+        "minimum": 1190.76,
+        "values": [
+          1315.76,
+          1273.77,
+          1190.76
+        ]
+      },
+      "candidate": {
+        "maximum": 1238.28,
+        "median": 1223.96,
+        "minimum": 1146.48,
+        "values": [
+          1146.48,
+          1223.96,
+          1238.28
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -3.910439090259621
+    },
+    {
+      "baseline": {
+        "maximum": 1679.85,
+        "median": 1648.76,
+        "minimum": 1512.21,
+        "values": [
+          1512.21,
+          1679.85,
+          1648.76
+        ]
+      },
+      "candidate": {
+        "maximum": 1540.04,
+        "median": 1531.09,
+        "minimum": 1488.77,
+        "values": [
+          1488.77,
+          1540.04,
+          1531.09
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -7.136878623935572
+    },
+    {
+      "baseline": {
+        "maximum": 415.375,
+        "median": 415.375,
+        "minimum": 410.156,
+        "values": [
+          410.156,
+          415.375,
+          415.375
+        ]
+      },
+      "candidate": {
+        "maximum": 484.375,
+        "median": 425.781,
+        "minimum": 408.844,
+        "values": [
+          408.844,
+          484.375,
+          425.781
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 2.505206139031002
+    },
+    {
+      "baseline": {
+        "maximum": 451.828,
+        "median": 444.656,
+        "minimum": 442.047,
+        "values": [
+          444.656,
+          442.047,
+          451.828
+        ]
+      },
+      "candidate": {
+        "maximum": 453.766,
+        "median": 442.062,
+        "minimum": 440.109,
+        "values": [
+          440.109,
+          442.062,
+          453.766
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.5833723147781633
+    },
+    {
+      "baseline": {
+        "maximum": 473.953,
+        "median": 470.047,
+        "minimum": 463.867,
+        "values": [
+          470.047,
+          473.953,
+          463.867
+        ]
+      },
+      "candidate": {
+        "maximum": 545.57,
+        "median": 495.773,
+        "minimum": 478.516,
+        "values": [
+          495.773,
+          478.516,
+          545.57
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 5.473069714305168
+    },
+    {
+      "baseline": {
+        "maximum": 531.414,
+        "median": 529.621,
+        "minimum": 512.859,
+        "values": [
+          529.621,
+          531.414,
+          512.859
+        ]
+      },
+      "candidate": {
+        "maximum": 564.293,
+        "median": 530.762,
+        "minimum": 517.906,
+        "values": [
+          530.762,
+          564.293,
+          517.906
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.21543707670201862
+    },
+    {
+      "baseline": {
+        "maximum": 423.188,
+        "median": 416.688,
+        "minimum": 416.656,
+        "values": [
+          416.656,
+          423.188,
+          416.688
+        ]
+      },
+      "candidate": {
+        "maximum": 483.094,
+        "median": 433.594,
+        "minimum": 411.469,
+        "values": [
+          411.469,
+          483.094,
+          433.594
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 4.0572322697078
+    },
+    {
+      "baseline": {
+        "maximum": 986.984,
+        "median": 983.719,
+        "minimum": 927.734,
+        "values": [
+          983.719,
+          986.984,
+          927.734
+        ]
+      },
+      "candidate": {
+        "maximum": 1040.36,
+        "median": 982.422,
+        "minimum": 917.328,
+        "values": [
+          917.328,
+          1040.36,
+          982.422
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -0.13184659440348412
+    },
+    {
+      "baseline": {
+        "maximum": 1017.91,
+        "median": 1009.77,
+        "minimum": 999.672,
+        "values": [
+          1009.77,
+          999.672,
+          1017.91
+        ]
+      },
+      "candidate": {
+        "maximum": 975.258,
+        "median": 956.703,
+        "minimum": 879.227,
+        "values": [
+          956.703,
+          975.258,
+          879.227
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -5.255355179892451
+    },
+    {
+      "baseline": {
+        "maximum": 3341.47,
+        "median": 1331.54,
+        "minimum": 1303.06,
+        "values": [
+          1331.54,
+          3341.47,
+          1303.06
+        ]
+      },
+      "candidate": {
+        "maximum": 1375.65,
+        "median": 1288.73,
+        "minimum": 1255.53,
+        "values": [
+          1288.73,
+          1375.65,
+          1255.53
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "round_robin",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -3.215074274899732
+    },
+    {
+      "baseline": {
+        "maximum": 730.469,
+        "median": 673.188,
+        "minimum": 666.656,
+        "values": [
+          730.469,
+          673.188,
+          666.656
+        ]
+      },
+      "candidate": {
+        "maximum": 687.5,
+        "median": 669.281,
+        "minimum": 645.844,
+        "values": [
+          669.281,
+          687.5,
+          645.844
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.5803727933355929
+    },
+    {
+      "baseline": {
+        "maximum": 738.922,
+        "median": 736.984,
+        "minimum": 725.25,
+        "values": [
+          725.25,
+          736.984,
+          738.922
+        ]
+      },
+      "candidate": {
+        "maximum": 810.547,
+        "median": 742.188,
+        "minimum": 733.078,
+        "values": [
+          742.188,
+          810.547,
+          733.078
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.7061211640958298
+    },
+    {
+      "baseline": {
+        "maximum": 801.758,
+        "median": 801.102,
+        "minimum": 782.875,
+        "values": [
+          801.758,
+          801.102,
+          782.875
+        ]
+      },
+      "candidate": {
+        "maximum": 805.664,
+        "median": 800.453,
+        "minimum": 796.875,
+        "values": [
+          796.875,
+          805.664,
+          800.453
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.08101340403594559
+    },
+    {
+      "baseline": {
+        "maximum": 947.914,
+        "median": 929.035,
+        "minimum": 911.457,
+        "values": [
+          947.914,
+          929.035,
+          911.457
+        ]
+      },
+      "candidate": {
+        "maximum": 951.984,
+        "median": 921.387,
+        "minimum": 909.508,
+        "values": [
+          951.984,
+          921.387,
+          909.508
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.8232197925804763
+    },
+    {
+      "baseline": {
+        "maximum": 738.281,
+        "median": 680.969,
+        "minimum": 657.531,
+        "values": [
+          738.281,
+          680.969,
+          657.531
+        ]
+      },
+      "candidate": {
+        "maximum": 666.688,
+        "median": 658.844,
+        "minimum": 649.719,
+        "values": [
+          658.844,
+          649.719,
+          666.688
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -3.2490465792128553
+    },
+    {
+      "baseline": {
+        "maximum": 1365.23,
+        "median": 1257.16,
+        "minimum": 1251.95,
+        "values": [
+          1251.95,
+          1257.16,
+          1365.23
+        ]
+      },
+      "candidate": {
+        "maximum": 1315.09,
+        "median": 1234.38,
+        "minimum": 1181.64,
+        "values": [
+          1315.09,
+          1234.38,
+          1181.64
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -1.8120207451716497
+    },
+    {
+      "baseline": {
+        "maximum": 1367.19,
+        "median": 1347.01,
+        "minimum": 1257.48,
+        "values": [
+          1347.01,
+          1367.19,
+          1257.48
+        ]
+      },
+      "candidate": {
+        "maximum": 1341.48,
+        "median": 1299.8,
+        "minimum": 1259.44,
+        "values": [
+          1341.48,
+          1299.8,
+          1259.44
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -3.5047995189345316
+    },
+    {
+      "baseline": {
+        "maximum": 7248.21,
+        "median": 1873.86,
+        "minimum": 1810.38,
+        "values": [
+          7248.21,
+          1810.38,
+          1873.86
+        ]
+      },
+      "candidate": {
+        "maximum": 8028.16,
+        "median": 1851.89,
+        "minimum": 1775.06,
+        "values": [
+          1851.89,
+          8028.16,
+          1775.06
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -1.1724461806111308
+    },
+    {
+      "baseline": {
+        "maximum": 425.781,
+        "median": 423.188,
+        "minimum": 412.781,
+        "values": [
+          412.781,
+          423.188,
+          425.781
+        ]
+      },
+      "candidate": {
+        "maximum": 484.375,
+        "median": 462.25,
+        "minimum": 428.406,
+        "values": [
+          484.375,
+          462.25,
+          428.406
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 9.230412960669977
+    },
+    {
+      "baseline": {
+        "maximum": 488.922,
+        "median": 481.766,
+        "minimum": 470.047,
+        "values": [
+          481.766,
+          488.922,
+          470.047
+        ]
+      },
+      "candidate": {
+        "maximum": 464.188,
+        "median": 458.344,
+        "minimum": 454.422,
+        "values": [
+          458.344,
+          464.188,
+          454.422
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -4.861696342207633
+    },
+    {
+      "baseline": {
+        "maximum": 538.414,
+        "median": 535.156,
+        "minimum": 533.531,
+        "values": [
+          535.156,
+          533.531,
+          538.414
+        ]
+      },
+      "candidate": {
+        "maximum": 541.344,
+        "median": 537.758,
+        "minimum": 530.594,
+        "values": [
+          537.758,
+          541.344,
+          530.594
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.48621336582233
+    },
+    {
+      "baseline": {
+        "maximum": 654.133,
+        "median": 643.719,
+        "minimum": 643.555,
+        "values": [
+          654.133,
+          643.719,
+          643.555
+        ]
+      },
+      "candidate": {
+        "maximum": 647.297,
+        "median": 646.16,
+        "minimum": 640.625,
+        "values": [
+          647.297,
+          646.16,
+          640.625
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.37920272665556976
+    },
+    {
+      "baseline": {
+        "maximum": 441.406,
+        "median": 431,
+        "minimum": 423.156,
+        "values": [
+          431,
+          423.156,
+          441.406
+        ]
+      },
+      "candidate": {
+        "maximum": 438.812,
+        "median": 415.375,
+        "minimum": 414.062,
+        "values": [
+          414.062,
+          438.812,
+          415.375
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -3.625290023201855
+    },
+    {
+      "baseline": {
+        "maximum": 1092.44,
+        "median": 967.438,
+        "minimum": 951.812,
+        "values": [
+          967.438,
+          951.812,
+          1092.44
+        ]
+      },
+      "candidate": {
+        "maximum": 1016.92,
+        "median": 988.281,
+        "minimum": 915.375,
+        "values": [
+          915.375,
+          988.281,
+          1016.92
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 2.1544533086357953
+    },
+    {
+      "baseline": {
+        "maximum": 1126.95,
+        "median": 1082.35,
+        "minimum": 1055.66,
+        "values": [
+          1055.66,
+          1082.35,
+          1126.95
+        ]
+      },
+      "candidate": {
+        "maximum": 1056.31,
+        "median": 1033.2,
+        "minimum": 1000.98,
+        "values": [
+          1000.98,
+          1033.2,
+          1056.31
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -4.54104494849169
+    },
+    {
+      "baseline": {
+        "maximum": 1640.95,
+        "median": 1558.11,
+        "minimum": 1485.52,
+        "values": [
+          1485.52,
+          1640.95,
+          1558.11
+        ]
+      },
+      "candidate": {
+        "maximum": 1599.12,
+        "median": 1587.73,
+        "minimum": 1489.42,
+        "values": [
+          1489.42,
+          1587.73,
+          1599.12
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "fair",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.9010211089075968
+    },
+    {
+      "baseline": {
+        "maximum": 756.531,
+        "median": 631.531,
+        "minimum": 622.406,
+        "values": [
+          631.531,
+          622.406,
+          756.531
+        ]
+      },
+      "candidate": {
+        "maximum": 634.094,
+        "median": 626.312,
+        "minimum": 621.094,
+        "values": [
+          621.094,
+          634.094,
+          626.312
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.8264044045343644
+    },
+    {
+      "baseline": {
+        "maximum": 761.719,
+        "median": 714.844,
+        "minimum": 701.172,
+        "values": [
+          714.844,
+          701.172,
+          761.719
+        ]
+      },
+      "candidate": {
+        "maximum": 787.109,
+        "median": 750,
+        "minimum": 703.125,
+        "values": [
+          750,
+          787.109,
+          703.125
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 4.917996094252719
+    },
+    {
+      "baseline": {
+        "maximum": 794.273,
+        "median": 793.617,
+        "minimum": 780.93,
+        "values": [
+          780.93,
+          794.273,
+          793.617
+        ]
+      },
+      "candidate": {
+        "maximum": 798.828,
+        "median": 792.32,
+        "minimum": 781.25,
+        "values": [
+          798.828,
+          792.32,
+          781.25
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -0.16342895880505637
+    },
+    {
+      "baseline": {
+        "maximum": 1027.34,
+        "median": 980.793,
+        "minimum": 939.781,
+        "values": [
+          939.781,
+          980.793,
+          1027.34
+        ]
+      },
+      "candidate": {
+        "maximum": 947.754,
+        "median": 945.473,
+        "minimum": 926.598,
+        "values": [
+          926.598,
+          947.754,
+          945.473
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -3.601167626604196
+    },
+    {
+      "baseline": {
+        "maximum": 658.875,
+        "median": 649.75,
+        "minimum": 634.125,
+        "values": [
+          634.125,
+          658.875,
+          649.75
+        ]
+      },
+      "candidate": {
+        "maximum": 675.781,
+        "median": 647.125,
+        "minimum": 634.125,
+        "values": [
+          647.125,
+          675.781,
+          634.125
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 1,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -0.4040015390534779
+    },
+    {
+      "baseline": {
+        "maximum": 1339.84,
+        "median": 1242.19,
+        "minimum": 1175.78,
+        "values": [
+          1242.19,
+          1175.78,
+          1339.84
+        ]
+      },
+      "candidate": {
+        "maximum": 1339.84,
+        "median": 1302.73,
+        "minimum": 1279.3,
+        "values": [
+          1339.84,
+          1302.73,
+          1279.3
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 2,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 4.873650568753574
+    },
+    {
+      "baseline": {
+        "maximum": 1357.75,
+        "median": 1283.2,
+        "minimum": 1253.26,
+        "values": [
+          1283.2,
+          1357.75,
+          1253.26
+        ]
+      },
+      "candidate": {
+        "maximum": 1364.26,
+        "median": 1351.88,
+        "minimum": 1302.41,
+        "values": [
+          1302.41,
+          1364.26,
+          1351.88
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 4,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 5.3522443890274385
+    },
+    {
+      "baseline": {
+        "maximum": 1981.61,
+        "median": 1958.98,
+        "minimum": 1787.27,
+        "values": [
+          1981.61,
+          1958.98,
+          1787.27
+        ]
+      },
+      "candidate": {
+        "maximum": 10641.8,
+        "median": 1918.29,
+        "minimum": 1905.92,
+        "values": [
+          1918.29,
+          1905.92,
+          10641.8
+        ]
+      },
+      "case": {
+        "acknowledgment": "required",
+        "inputs": 8,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -2.077101348661037
+    },
+    {
+      "baseline": {
+        "maximum": 415.375,
+        "median": 410.156,
+        "minimum": 401.031,
+        "values": [
+          415.375,
+          401.031,
+          410.156
+        ]
+      },
+      "candidate": {
+        "maximum": 460.938,
+        "median": 427.094,
+        "minimum": 423.156,
+        "values": [
+          423.156,
+          460.938,
+          427.094
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 4.129648231404626
+    },
+    {
+      "baseline": {
+        "maximum": 489.594,
+        "median": 479.172,
+        "minimum": 458.328,
+        "values": [
+          489.594,
+          458.328,
+          479.172
+        ]
+      },
+      "candidate": {
+        "maximum": 491.531,
+        "median": 466.797,
+        "minimum": 459.641,
+        "values": [
+          459.641,
+          466.797,
+          491.531
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": -2.5825799504144653
+    },
+    {
+      "baseline": {
+        "maximum": 561.844,
+        "median": 557.945,
+        "minimum": 552.086,
+        "values": [
+          557.945,
+          561.844,
+          552.086
+        ]
+      },
+      "candidate": {
+        "maximum": 583.984,
+        "median": 567.383,
+        "minimum": 552.734,
+        "values": [
+          567.383,
+          583.984,
+          552.734
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 1.6915645807382473
+    },
+    {
+      "baseline": {
+        "maximum": 826.824,
+        "median": 736.977,
+        "minimum": 722.98,
+        "values": [
+          736.977,
+          722.98,
+          826.824
+        ]
+      },
+      "candidate": {
+        "maximum": 787.762,
+        "median": 742.352,
+        "minimum": 706.383,
+        "values": [
+          706.383,
+          742.352,
+          787.762
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": false
+      },
+      "cycle_cost_change_percent": 0.7293307660890314
+    },
+    {
+      "baseline": {
+        "maximum": 576.812,
+        "median": 471.344,
+        "minimum": 434.906,
+        "values": [
+          576.812,
+          434.906,
+          471.344
+        ]
+      },
+      "candidate": {
+        "maximum": 451.812,
+        "median": 440.094,
+        "minimum": 433.594,
+        "values": [
+          433.594,
+          440.094,
+          451.812
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 1,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -6.62997725652602
+    },
+    {
+      "baseline": {
+        "maximum": 1136.06,
+        "median": 1019.53,
+        "minimum": 980.469,
+        "values": [
+          1019.53,
+          1136.06,
+          980.469
+        ]
+      },
+      "candidate": {
+        "maximum": 1047.53,
+        "median": 1039.7,
+        "minimum": 989.578,
+        "values": [
+          1039.7,
+          989.578,
+          1047.53
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 2,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": 1.9783625788353465
+    },
+    {
+      "baseline": {
+        "maximum": 1096.68,
+        "median": 1095.05,
+        "minimum": 992.516,
+        "values": [
+          1095.05,
+          1096.68,
+          992.516
+        ]
+      },
+      "candidate": {
+        "maximum": 1071.62,
+        "median": 1064.45,
+        "minimum": 986,
+        "values": [
+          1071.62,
+          986,
+          1064.45
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 4,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -2.794392950093594
+    },
+    {
+      "baseline": {
+        "maximum": 1772.95,
+        "median": 1716.31,
+        "minimum": 1651.7,
+        "values": [
+          1716.31,
+          1772.95,
+          1651.7
+        ]
+      },
+      "candidate": {
+        "maximum": 4429.04,
+        "median": 1676.11,
+        "minimum": 1621.58,
+        "values": [
+          1621.58,
+          4429.04,
+          1676.11
+        ]
+      },
+      "case": {
+        "acknowledgment": "none",
+        "inputs": 8,
+        "policy": "weighted_random",
+        "resumed_after_reopen": true,
+        "shared_producer": true
+      },
+      "cycle_cost_change_percent": -2.342234211768268
+    }
+  ],
+  "public": [
+    {
+      "baseline": {
+        "maximum": 665.688,
+        "median": 642.902,
+        "minimum": 629.719,
+        "values": [
+          642.902,
+          629.719,
+          665.688
+        ]
+      },
+      "candidate": {
+        "maximum": 685.707,
+        "median": 684.57,
+        "minimum": 643.555,
+        "values": [
+          685.707,
+          684.57,
+          643.555
+        ]
+      },
+      "case": {
+        "mode": "none",
+        "prior_history": 0
+      },
+      "cycle_cost_change_percent": 6.48123664259872
+    },
+    {
+      "baseline": {
+        "maximum": 743.488,
+        "median": 697.43,
+        "minimum": 656.09,
+        "values": [
+          743.488,
+          697.43,
+          656.09
+        ]
+      },
+      "candidate": {
+        "maximum": 675.941,
+        "median": 668.129,
+        "minimum": 661.621,
+        "values": [
+          675.941,
+          668.129,
+          661.621
+        ]
+      },
+      "case": {
+        "mode": "none",
+        "prior_history": 128
+      },
+      "cycle_cost_change_percent": -4.201281849074445
+    },
+    {
+      "baseline": {
+        "maximum": 991.863,
+        "median": 981.773,
+        "minimum": 966.797,
+        "values": [
+          991.863,
+          981.773,
+          966.797
+        ]
+      },
+      "candidate": {
+        "maximum": 996.258,
+        "median": 948.566,
+        "minimum": 944.66,
+        "values": [
+          944.66,
+          996.258,
+          948.566
+        ]
+      },
+      "case": {
+        "mode": "required",
+        "prior_history": 0
+      },
+      "cycle_cost_change_percent": -3.3823500951849383
+    },
+    {
+      "baseline": {
+        "maximum": 970.055,
+        "median": 925.945,
+        "minimum": 911.949,
+        "values": [
+          925.945,
+          911.949,
+          970.055
+        ]
+      },
+      "candidate": {
+        "maximum": 936.523,
+        "median": 915.039,
+        "minimum": 881.512,
+        "values": [
+          915.039,
+          936.523,
+          881.512
+        ]
+      },
+      "case": {
+        "mode": "required",
+        "prior_history": 128
+      },
+      "cycle_cost_change_percent": -1.1778237368310296
+    }
+  ],
+  "scope": "Diagnostic same-process cycle costs; not IPC latency or throughput; no timing threshold"
+}

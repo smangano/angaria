@@ -1,0 +1,1409 @@
+{
+  "original_manifest_sha256": "5bc9a5949569c8f81651f542c79f1ebb626dc21241c8247f950a1c8c783218ac",
+  "original_reports_sha256": "a2f057073dcef1d8552fd559a76d78371104043cb024093074a08635c5f91fbd",
+  "pairs": [
+    {
+      "prefault": {
+        "artifact": "raw/attempt-0004.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0004.tar.gz",
+          "delivery_p99_us": 70.0,
+          "earliest_tail_index_zero_based": 128,
+          "largest_measured_delivery_gap": {
+            "gap_us": 155.0,
+            "next_measured_index_zero_based": 12272,
+            "next_sequence": 24561,
+            "previous_ack_us": 1.0,
+            "previous_returned_depth_proxy": 1
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 9.0,
+            "next_measured_index_zero_based": 9264,
+            "next_sequence": 21553,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 65.0,
+          "revision": "head",
+          "round": 1,
+          "tail_in_first_2048": 150,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 65.0,
+          "tail_median_send_return_to_delivery_us": 70.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 21553,
+          "previous_ack_to_delivery_us": 9.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 9.0,
+          "receipt_offset_bytes": 1387520
+        },
+        "largest_occupied_gap_index": 9264,
+        "largest_occupied_gap_is_on_boundary": false,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 2.0,
+          "median_us": 1.0
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 9.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 64,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "round": 1,
+      "stock": {
+        "artifact": "raw/attempt-0003.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0003.tar.gz",
+          "delivery_p99_us": 197.0,
+          "earliest_tail_index_zero_based": 496,
+          "largest_measured_delivery_gap": {
+            "gap_us": 148.0,
+            "next_measured_index_zero_based": 4592,
+            "next_sequence": 16881,
+            "previous_ack_us": 1.0,
+            "previous_returned_depth_proxy": 1
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 147.0,
+            "next_measured_index_zero_based": 3968,
+            "next_sequence": 16257,
+            "previous_ack_us": 1.0,
+            "previous_returned_depth_proxy": 64
+          },
+          "median_returned_depth_proxy": 64.0,
+          "revision": "base",
+          "round": 1,
+          "tail_in_first_2048": 67,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 65.0,
+          "tail_median_send_return_to_delivery_us": 204.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 64,
+          "next_sequence": 16257,
+          "previous_ack_to_delivery_us": 146.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 147.0,
+          "receipt_offset_bytes": 1048576
+        },
+        "largest_occupied_gap_index": 3968,
+        "largest_occupied_gap_is_on_boundary": true,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 146.0,
+          "median_us": 136.5
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 6.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 139.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 140.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 64,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 146.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 147.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 127.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 127.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 125.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 126.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 135.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 135.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 138.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 138.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 64,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 140.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 141.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 24.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 24.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      }
+    },
+    {
+      "prefault": {
+        "artifact": "raw/attempt-0023.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0023.tar.gz",
+          "delivery_p99_us": 63.0,
+          "earliest_tail_index_zero_based": 170,
+          "largest_measured_delivery_gap": {
+            "gap_us": 159.0,
+            "next_measured_index_zero_based": 9712,
+            "next_sequence": 22001,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 1
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 9.0,
+            "next_measured_index_zero_based": 11158,
+            "next_sequence": 23447,
+            "previous_ack_us": 1.0,
+            "previous_returned_depth_proxy": 64
+          },
+          "median_returned_depth_proxy": 65.0,
+          "revision": "head",
+          "round": 2,
+          "tail_in_first_2048": 102,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 64.0,
+          "tail_median_send_return_to_delivery_us": 63.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 64,
+          "next_sequence": 23447,
+          "previous_ack_to_delivery_us": 8.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 9.0,
+          "receipt_offset_bytes": 1508736
+        },
+        "largest_occupied_gap_index": 11158,
+        "largest_occupied_gap_is_on_boundary": false,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 2.0,
+          "median_us": 1.0
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 8.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 64,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 64,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "round": 2,
+      "stock": {
+        "artifact": "raw/attempt-0024.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0024.tar.gz",
+          "delivery_p99_us": 96.0,
+          "earliest_tail_index_zero_based": 1008,
+          "largest_measured_delivery_gap": {
+            "gap_us": 149.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 149.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 64.0,
+          "revision": "base",
+          "round": 2,
+          "tail_in_first_2048": 67,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 64.0,
+          "tail_median_send_return_to_delivery_us": 97.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 149.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 149.0,
+          "receipt_offset_bytes": 917504
+        },
+        "largest_occupied_gap_index": 1920,
+        "largest_occupied_gap_is_on_boundary": true,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 149.0,
+          "median_us": 32.5
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 11.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 149.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 149.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 30.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 30.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 64,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 37.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 38.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 35.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 35.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 31.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 31.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 64,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 32.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 33.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 33.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 33.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 29.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 29.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      }
+    },
+    {
+      "prefault": {
+        "artifact": "raw/attempt-0026.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0026.tar.gz",
+          "delivery_p99_us": 70.0,
+          "earliest_tail_index_zero_based": 112,
+          "largest_measured_delivery_gap": {
+            "gap_us": 141.0,
+            "next_measured_index_zero_based": 1008,
+            "next_sequence": 13297,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 1
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 5.0,
+            "next_measured_index_zero_based": 1990,
+            "next_sequence": 14279,
+            "previous_ack_us": 1.0,
+            "previous_returned_depth_proxy": 43
+          },
+          "median_returned_depth_proxy": 65.0,
+          "revision": "head",
+          "round": 3,
+          "tail_in_first_2048": 147,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 64.0,
+          "tail_median_send_return_to_delivery_us": 70.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 43,
+          "next_sequence": 14279,
+          "previous_ack_to_delivery_us": 4.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 5.0,
+          "receipt_offset_bytes": 921984
+        },
+        "largest_occupied_gap_index": 1990,
+        "largest_occupied_gap_is_on_boundary": false,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 2.0,
+          "median_us": 1.5
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 4.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 64,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "round": 3,
+      "stock": {
+        "artifact": "raw/attempt-0025.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0025.tar.gz",
+          "delivery_p99_us": 95.0,
+          "earliest_tail_index_zero_based": 1008,
+          "largest_measured_delivery_gap": {
+            "gap_us": 146.0,
+            "next_measured_index_zero_based": 9200,
+            "next_sequence": 21489,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 1
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 132.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 64.0,
+          "revision": "base",
+          "round": 3,
+          "tail_in_first_2048": 67,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 64.0,
+          "tail_median_send_return_to_delivery_us": 100.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 132.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 132.0,
+          "receipt_offset_bytes": 917504
+        },
+        "largest_occupied_gap_index": 1920,
+        "largest_occupied_gap_is_on_boundary": true,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 132.0,
+          "median_us": 33.0
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 11.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 132.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 132.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 33.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 33.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 30.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 31.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 64,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 33.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 34.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 64,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 27.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 28.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 64,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 43.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 44.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 64,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 35.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 36.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 28.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 29.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      }
+    },
+    {
+      "prefault": {
+        "artifact": "raw/attempt-0043.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0043.tar.gz",
+          "delivery_p99_us": 66.0,
+          "earliest_tail_index_zero_based": 170,
+          "largest_measured_delivery_gap": {
+            "gap_us": 165.0,
+            "next_measured_index_zero_based": 14832,
+            "next_sequence": 27121,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 1
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 6.0,
+            "next_measured_index_zero_based": 12418,
+            "next_sequence": 24707,
+            "previous_ack_us": 6.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 65.0,
+          "revision": "head",
+          "round": 4,
+          "tail_in_first_2048": 15,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 64.0,
+          "tail_median_send_return_to_delivery_us": 67.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 24707,
+          "previous_ack_to_delivery_us": 0.0,
+          "previous_delivery_to_ack_us": 6.0,
+          "previous_delivery_to_delivery_us": 6.0,
+          "receipt_offset_bytes": 1589376
+        },
+        "largest_occupied_gap_index": 12418,
+        "largest_occupied_gap_is_on_boundary": false,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 2.0,
+          "median_us": 1.0
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 3.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 64,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 64,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "round": 4,
+      "stock": {
+        "artifact": "raw/attempt-0044.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0044.tar.gz",
+          "delivery_p99_us": 241.0,
+          "earliest_tail_index_zero_based": 1920,
+          "largest_measured_delivery_gap": {
+            "gap_us": 199.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 199.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 64.0,
+          "revision": "base",
+          "round": 4,
+          "tail_in_first_2048": 65,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 65.0,
+          "tail_median_send_return_to_delivery_us": 252.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 199.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 199.0,
+          "receipt_offset_bytes": 917504
+        },
+        "largest_occupied_gap_index": 1920,
+        "largest_occupied_gap_is_on_boundary": true,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 199.0,
+          "median_us": 106.0
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 4.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 199.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 199.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 196.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 196.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 184.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 184.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 177.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 177.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 33.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 33.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 29.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 30.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 35.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 35.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 30.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 30.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      }
+    },
+    {
+      "prefault": {
+        "artifact": "raw/attempt-0054.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0054.tar.gz",
+          "delivery_p99_us": 65.0,
+          "earliest_tail_index_zero_based": 112,
+          "largest_measured_delivery_gap": {
+            "gap_us": 105.0,
+            "next_measured_index_zero_based": 13296,
+            "next_sequence": 25585,
+            "previous_ack_us": 1.0,
+            "previous_returned_depth_proxy": 1
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 10.0,
+            "next_measured_index_zero_based": 1904,
+            "next_sequence": 14193,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 64.0,
+          "revision": "head",
+          "round": 5,
+          "tail_in_first_2048": 135,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 64.0,
+          "tail_median_send_return_to_delivery_us": 66.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 14193,
+          "previous_ack_to_delivery_us": 10.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 10.0,
+          "receipt_offset_bytes": 916480
+        },
+        "largest_occupied_gap_index": 1904,
+        "largest_occupied_gap_is_on_boundary": false,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 2.0,
+          "median_us": 1.0
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 10.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 64,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 64,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "round": 5,
+      "stock": {
+        "artifact": "raw/attempt-0053.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0053.tar.gz",
+          "delivery_p99_us": 97.0,
+          "earliest_tail_index_zero_based": 1008,
+          "largest_measured_delivery_gap": {
+            "gap_us": 199.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 199.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 65.0,
+          "revision": "base",
+          "round": 5,
+          "tail_in_first_2048": 67,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 64.0,
+          "tail_median_send_return_to_delivery_us": 104.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 199.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 199.0,
+          "receipt_offset_bytes": 917504
+        },
+        "largest_occupied_gap_index": 1920,
+        "largest_occupied_gap_is_on_boundary": true,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 199.0,
+          "median_us": 30.5
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 7.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 199.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 199.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 38.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 39.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 33.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 33.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 64,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 29.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 30.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 28.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 28.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 31.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 31.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 30.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 31.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 64,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 22.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 23.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      }
+    },
+    {
+      "prefault": {
+        "artifact": "raw/attempt-0069.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0069.tar.gz",
+          "delivery_p99_us": 80.0,
+          "earliest_tail_index_zero_based": 390,
+          "largest_measured_delivery_gap": {
+            "gap_us": 224.0,
+            "next_measured_index_zero_based": 12272,
+            "next_sequence": 24561,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 1
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 17.0,
+            "next_measured_index_zero_based": 4773,
+            "next_sequence": 17062,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 64.0,
+          "revision": "head",
+          "round": 6,
+          "tail_in_first_2048": 33,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 64.0,
+          "tail_median_send_return_to_delivery_us": 81.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 17062,
+          "previous_ack_to_delivery_us": 17.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 17.0,
+          "receipt_offset_bytes": 1100096
+        },
+        "largest_occupied_gap_index": 4773,
+        "largest_occupied_gap_is_on_boundary": false,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 2.0,
+          "median_us": 2.0
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 17.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 64,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 58,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "round": 6,
+      "stock": {
+        "artifact": "raw/attempt-0070.tar.gz",
+        "delivery": {
+          "artifact": "raw/attempt-0070.tar.gz",
+          "delivery_p99_us": 183.0,
+          "earliest_tail_index_zero_based": 496,
+          "largest_measured_delivery_gap": {
+            "gap_us": 189.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "largest_measured_delivery_gap_with_proxy_at_least_32": {
+            "gap_us": 189.0,
+            "next_measured_index_zero_based": 1920,
+            "next_sequence": 14209,
+            "previous_ack_us": 0.0,
+            "previous_returned_depth_proxy": 65
+          },
+          "median_returned_depth_proxy": 64.0,
+          "revision": "base",
+          "round": 6,
+          "tail_in_first_2048": 66,
+          "tail_median_delivery_to_ack_return_us": 0.0,
+          "tail_median_logical_to_send_return_us": 1.0,
+          "tail_median_returned_depth_proxy": 65.0,
+          "tail_median_send_return_to_delivery_us": 243.0,
+          "tail_messages": 164
+        },
+        "largest_occupied_gap": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 189.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 189.0,
+          "receipt_offset_bytes": 917504
+        },
+        "largest_occupied_gap_index": 1920,
+        "largest_occupied_gap_is_on_boundary": true,
+        "occupied_boundary_ack_to_delivery": {
+          "maximum_us": 189.0,
+          "median_us": 34.0
+        },
+        "occupied_nonboundary_ack_to_delivery": {
+          "maximum_us": 12.0,
+          "median_us": 1.0
+        },
+        "phases": {
+          "1920": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 189.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 189.0,
+            "receipt_offset_bytes": 917504
+          },
+          "3968": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 184.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 184.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "6016": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 123.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 123.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "8064": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 37.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 37.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "10112": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 29.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 29.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "12160": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 31.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 31.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "14208": {
+            "depth_proxy": 64,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 28.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 29.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "16256": {
+            "depth_proxy": 64,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 28.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 29.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      }
+    }
+  ],
+  "scope": "Occupied means at least 32 returned sends not covered by earlier consumer arrivals. The gap from prior ACK return to next delivery return includes any scheduling wait. A receipt offset is a byte offset within the mapped single-input ledger, not a direct page-fault sample.",
+  "source": {
+    "base": "d5a0325465213be6bb9ecccd94a39fd2da298567",
+    "head": "c75c87f461e8cdd7ec7eb6ff469baca08b9ca2f7"
+  }
+}

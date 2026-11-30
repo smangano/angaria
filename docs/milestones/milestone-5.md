@@ -172,4 +172,8 @@ The [local qualification report](../../benchmarks/results/milestone-5-allowed-lo
 
 Branch `milestone-5-7`, framework **0.5.8**, completes the multi-process example and the [milestone completion review](milestone-5-current-completion.md). Independent producer Tasks feed one consumer-owned Source through public calls. The example keeps selection, per-Queue FIFO, processing acknowledgment, explicit gaps, replacement and immutable replay distinct. Cross-product qualification exercises supported policy, acknowledgment, delivery and producer-layout combinations.
 
-The framework runtime and storage formats are unchanged. Scope-appropriate performance qualification uses same-host staging/candidate cost guards on the local Mac and `neo`, retaining the [matched long-run nanomsg comparison](../../benchmarks/results/milestone-5-matched-inputs/REPORT.md) as the latest IPC evidence. The completion review records measured limits and deferred optimization rather than claiming a new speedup. A separate reviewed PR integrates milestone 5 into `main`.
+Step 5.7 kept the framework runtime and storage formats and qualified it with staging/candidate cost guards on the local Mac. The [completion review](milestone-5-current-completion.md) records the historical Linux deferral and the [0.5.7 long-run nanomsg comparison](../../benchmarks/results/milestone-5-matched-inputs/REPORT.md).
+
+## Integration release
+
+Framework **0.5.9** integrates Milestone 5 from `milestone-5` into `main`. The [completion review](milestone-5-current-completion.md) records the release qualification on Mac Studio and Neo and the final CI requirements. Published requirements for Session admission follow the format versions described above.
