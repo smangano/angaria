@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <type_traits>
 #include <vector>
 
 namespace angaria::detail::recorded
@@ -45,6 +46,17 @@ namespace angaria::detail::recorded
     std::uint64_t _recordOrdinal{};
     std::uint64_t _queueSequence{};
     bool _duplicate{};
+  };
+
+  // Routing-only projection of an already validated immutable publication.
+  // It does not provide a message view; selected delivery validates view(ref).
+  struct ProducerRoute
+  {
+    LogReference _reference;
+    QueueId _queue{};
+    std::uint64_t _queueSequence{};
+
+    bool operator==(const ProducerRoute&) const = default;
   };
 
   enum class ProducerLogCheckpoint
@@ -174,6 +186,13 @@ namespace angaria::detail::recorded
     // rescans a prefix. A supplied integer cannot establish new commitment.
     Result<std::optional<PublicationRecordView>> poll_next(ProducerReplayCursor& cursor,
                                                             std::uint64_t committedCut);
+    // Uses the same cursor/cut validation and bounded indexing as poll_next.
+    // A newly committed record is fully validated before returning its route.
+    // Cached routing relies on accepted bytes remaining immutable in the held
+    // log inode; external edits to committed bytes are unsupported. The chosen
+    // message must still pass view(reference) before exposure to an application.
+    Result<std::optional<ProducerRoute>> poll_route(ProducerReplayCursor& cursor,
+                                                    std::uint64_t committedCut);
     Result<PublicationRecordView> view(const LogReference& reference) const;
     Result<OwnedPublicationRecord> copy_record(const LogReference& reference,
                                                std::uint64_t maxPayloadBytes) const;
@@ -187,6 +206,9 @@ namespace angaria::detail::recorded
     struct State;
     explicit ProducerLogReader(std::unique_ptr<State> state) noexcept;
     void check_cursor(const ProducerReplayCursor& cursor) const;
+    template <bool Decode>
+    Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> poll_at(
+        ProducerReplayCursor& cursor, std::uint64_t committedCut);
     std::unique_ptr<State> _state;
   };
 } // namespace angaria::detail::recorded

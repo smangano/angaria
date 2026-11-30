@@ -759,10 +759,12 @@ namespace angaria::detail::recorded
     });
   }
 
-  Result<std::optional<PublicationRecordView>> ProducerLogReader::poll_next(ProducerReplayCursor& cursor,
-                                                                            std::uint64_t committedCut)
+  template <bool Decode>
+  Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> ProducerLogReader::poll_at(
+      ProducerReplayCursor& cursor, std::uint64_t committedCut)
   {
-    return protect<std::optional<PublicationRecordView>>([&]() -> std::optional<PublicationRecordView>
+    using Record = std::conditional_t<Decode, PublicationRecordView, ProducerRoute>;
+    return protect<std::optional<Record>>([&]() -> std::optional<Record>
     {
       check_cursor(cursor);
       auto& data = _state->_data;
@@ -779,14 +781,37 @@ namespace angaria::detail::recorded
       std::optional<PublicationRecordView> fresh;
       if (extend && cursor._limit == data._records.size())
       {
-        fresh = refresh_one(data, committedCut);
+        if constexpr (Decode)
+        {
+          fresh = refresh_one(data, committedCut);
+        }
+        else
+        {
+          (void)refresh_one(data, committedCut);
+        }
       }
       require(cursor._index < data._records.size(), ErrorCode::IoError,
               "Acquired Source cut has no next accepted record");
       const auto& reference = data._records[cursor._index]._reference;
       require(reference._end <= committedCut, ErrorCode::IoError,
               "Acquired Source cut splits an accepted record");
-      auto record = fresh ? std::move(*fresh) : decode_reference(data, reference);
+      auto record = [&]() -> Record
+      {
+        if constexpr (Decode)
+        {
+          return fresh ? std::move(*fresh) : decode_reference(data, reference);
+        }
+        else
+        {
+          ANGARIA_DIAGNOSTIC_COUNT(ProducerRouteProbes, 1);
+          // Indexing validated exactly one Accepted destination and retained
+          // this inode's mapping. Accepted bytes are immutable; inspecting its
+          // Queue word need not repeat the complete publication decoder.
+          const auto queue = QueueId{read_unsigned_le<std::uint16_t>(data._bytes,
+              static_cast<std::size_t>(reference._offset + publication_fixed_bytes))};
+          return {reference, queue, data._records[cursor._index]._queueSequence};
+        }
+      }();
       if (extend)
       {
         ++cursor._limit;
@@ -795,6 +820,18 @@ namespace angaria::detail::recorded
       ++cursor._index;
       return record;
     });
+  }
+
+  Result<std::optional<PublicationRecordView>> ProducerLogReader::poll_next(ProducerReplayCursor& cursor,
+                                                                            std::uint64_t committedCut)
+  {
+    return poll_at<true>(cursor, committedCut);
+  }
+
+  Result<std::optional<ProducerRoute>> ProducerLogReader::poll_route(ProducerReplayCursor& cursor,
+                                                                    std::uint64_t committedCut)
+  {
+    return poll_at<false>(cursor, committedCut);
   }
 
   Result<PublicationRecordView> ProducerLogReader::view(const LogReference& reference) const

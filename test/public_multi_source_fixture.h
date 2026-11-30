@@ -19,6 +19,7 @@ namespace angaria::test_support
     std::uint64_t _ringCapacity{8};
     std::uint64_t _publications{512};
     std::optional<std::uint64_t> _randomSeed;
+    std::vector<DeliveryPolicy> _deliveries;
   };
 
   class PublicMultiSourceFixture
@@ -72,6 +73,10 @@ namespace angaria::test_support
         queue._sourceSet = _source;
         queue._priority = _configuration._priorities[index];
         queue._ringCapacity = _configuration._ringCapacity;
+        if (!_configuration._deliveries.empty())
+        {
+          queue._delivery = _configuration._deliveries.at(index);
+        }
         _queues.push_back(require_value(registry.register_queue(queue)));
       }
       require_value(registry.activate_source_set(_source));

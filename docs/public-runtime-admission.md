@@ -1,6 +1,6 @@
 # Public recorded runtime
 
-Framework **0.5.5** adds WeightedRandom selection to the public producer-owned runtime. Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, and `Delivery`. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
+Framework **0.5.7**, milestone step **5.6**, adds configured allowed loss to the public producer-owned runtime. Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, `Delivery`, and `DeliveryGap`. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
 
 ## Setup and admission
 
@@ -18,11 +18,11 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Schemas | All registered supported exact Binary schemas cached at opening; selection uses `MessageHeader::_schema`. |
 | Tasks | Process Tasks and Thread Tasks with their live parent Process claims. Handles retain the required claims. |
 | Source inputs | One or several Active input Queues per Source, bounded by configured memberships; independent cursors and one shared progress owner. |
-| Delivery | `recover_from_log`; immutable accepted messages remain replayable. |
+| Delivery | Default `recover_from_log` preserves every delivery. Configured `allow_loss` skips stale, unprotected sequences through explicit `DeliveryGap` results; both keep every accepted message replayable. |
 | Processing | `required` acknowledgment by default; explicit `none` returns a `MessageView` without a processing token. |
 | Storage/wait | Two-plane native storage and Spin waiting. |
 | Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
-| Later policies | Publishing execution, partial delivery, allowed loss, alternative waits, segmentation, and reclamation remain unsupported by this admitted profile. Typed metadata can still describe later Queue Set features. |
+| Later policies | Publishing execution, partial delivery, alternative waits, segmentation, and reclamation remain unsupported by this admitted profile. Typed metadata can still describe later Queue Set features. |
 
 A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and the later policies.
 
@@ -46,6 +46,18 @@ Transport credit is returned at receipt, independently of processing acknowledgm
 
 A positive receive timeout spins until a message, error, or its deadline. An empty attempt returns `ReceiveTimeout`; a shared producer stream can require several bounded scans to pass records addressed to other Queues. A selection decision freezes one committed-tail cut per distinct producer; a probe examines at most 32 records across the Source. Unknown readiness is not silently treated as empty. Incomplete decisions/candidates survive scan yields, so new appends cannot move their horizon forever. Negative/unrepresentable timeouts reject explicitly. Event notification waits remain a later milestone.
 
+## Configured allowed loss
+
+Set a Queue's `delivery = "allow_loss"` in TOML, or `QueueDescriptor::_delivery = DeliveryPolicy::AllowLoss` through the Registry. A Source may mix loss-enabled and default recover-from-log Queues under any implemented selection policy and either acknowledgment mode. On a loss-enabled Queue, ring capacity K is a freshness window. Sending bypasses Queue credit, retains normal recording and can still reject `LogFull`; the producer never chooses the consumer's gaps.
+
+At a fixed producer cut, the consumer discovers that Queue's last accepted sequence A. Unprotected sequences older than `max(1, A - K + 1)` can be skipped. It returns an exact `DeliveryGap{queue, first, last}` and protects the next message as a resume anchor. Loss reads immutable log records; neither side publishes or reads reused ring descriptors for this binding. Both tail discovery and anchor positioning share the Source's 32-record probe bound; incomplete freshness is Unknown, not empty.
+
+A gap spends no selection turn, Fair budget or random draw. A Source can report it again after reopening until a later successful receive-result commit settles its notification. Applications handle the Queue/range identity idempotently. A protected anchor or issued Required delivery survives newer arrivals, release and replacement; it cannot be skipped before its required delivery/resolution. Other inputs can still win their normal policy turns.
+
+Skipped work is resolved delivery, never certified processing. Required mode can acknowledge later exact tokens, but `acknowledged_sequence()` remains a conservative contiguous processed prefix and cannot cross the first skipped sequence. None returns no processing token. Its committed loss floor survives reopening; subsequent unacknowledged deliveries can replay from that floor. Default recover-from-log plus None still replays from the beginning. No accepted log bytes are removed by any of these operations.
+
+Progress images, gap rows and follow-up generation reservations are bounded and preallocated, including in None mode. Ordinary None delivery remains free of per-message progress images; it commits an image only to record a gap or settle a pending loss notification/anchor. Storage format details and interruption behavior are in the [Source progress contract](recorded-acknowledged-progress.md), and [lesson 20](../examples/primer/20_allowed_loss.cpp) is a runnable public example.
+
 ## Lifecycle and the critical path
 
 Attachment and binding validate native resources, ownership, parent claims, versions, and the sealed catalog. Established operations check their retained local PID/Thread ownership before taking local mutexes; the producer data owner and consumer progress owner retain native lifetime claims. The Task's producer mutex serializes its own issuer/writers, and each Source has its own operation mutex. They do not serialize other Tasks or disjoint connections.
@@ -68,12 +80,12 @@ Public teaching tests qualify both modes, shared Task logs, exact schema version
 
 The focused public performance test measures ID/send/status/receive/selected-ACK cycles and guards buffered operations against allocation, Session gate acquisition, metadata reconstruction, mapping, native reads/stats, and file growth. Ordinary CI reports its timings without a wall-clock pass threshold. The [public performance comparison](public-runtime-performance.md) uses actual public Session/Task/endpoints in independent processes against nanomsg. Its latency/throughput figures are separate from same-process unit costs and from the prior private-binding baseline.
 
-Native public Sessions use **format 4.0**, required-feature mask **0xf**, and synchronization revision **2**. Use matching programs/libraries and fresh Sessions. Earlier formats, the former Session-gated engine, and the v0 integer demo are not alternate public runtimes. Historical experiments and measurements are reproduced from their pinned revisions.
+Native public Sessions use **format 5.0**, required-feature mask **0x1f**, and synchronization revision **2**. Use matching programs/libraries and fresh Sessions. Earlier formats, the former Session-gated engine, and the v0 integer demo are not alternate public runtimes. Historical experiments and measurements are reproduced from their pinned revisions.
 
 ## Source progress and scheduling lifetime
 
-All inputs bind one Source progress-2.0 file. Required mode commits a single global pin and the selected input/priority-group/receipt after-state in a fixed image; opening and uncertain settlement repair all input hints. Ordinary progress touches only the affected input. RoundRobin stores its last selected member in Source state; Strict retains a cursor per present priority group, so higher-priority preemption does not reset lower ties.
+All inputs bind one Source progress-3.0 file. Required mode commits a single global pin and the selected input/priority-group/receipt after-state in a fixed image; opening and uncertain settlement repair all input hints. Ordinary progress touches only the affected input. RoundRobin stores its last selected member in Source state; Strict retains a cursor per present priority group, so higher-priority preemption does not reset lower ties.
 
-Required-mode scheduling survives close/replacement; None scheduling resets on reopen and retains replay-from-beginning behavior without per-message progress images. Neither mode enables loss or reclaims recorded bytes. See the [wire/recovery contract](recorded-acknowledged-progress.md) and [lesson 19](../examples/primer/19_source_selection.cpp).
+Required-mode scheduling survives close/replacement; None scheduling resets on reopen and uses no ordinary per-message progress images. Recover-from-log replays from the beginning; AllowLoss resumes at its committed loss floor. Neither acknowledgment mode alone enables loss or reclaims recorded bytes. See the [wire/recovery contract](recorded-acknowledged-progress.md) and [lesson 19](../examples/primer/19_source_selection.cpp).
 
 The [current Source performance study](../benchmarks/results/milestone-5-source-selection/REPORT.md) qualifies 1/2/4/8 inputs and retains one-input regressions explicitly. The report identifies differences in recording, acknowledgment and buffering semantics and gives workload-specific latency and throughput.

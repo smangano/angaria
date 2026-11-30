@@ -1,8 +1,8 @@
 # Public C++ API contract
 
-Framework **0.4.39**, milestone step **4.37**, admits producer-owned recorded messaging through the public API. The current native format is **3.0**, synchronization revision **2**. Require a fresh development Session for this breaking pre-1.0 change; old formats are rejected rather than migrated or interpreted by another engine.
+Framework **0.5.7**, milestone step **5.6**, supports producer-owned recorded messaging and configured allowed loss through the public API. The current native format is **5.0**, connection format **5.0**, Source progress format **3.0** and synchronization revision **2**. Require a fresh development Session for this breaking pre-1.0 change; old formats are rejected rather than migrated or interpreted by another engine.
 
-The [programmer primer](primer.md) contains nineteen runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only; a matching declaration does not imply a runtime implementation. The earlier v0 API and Session-gated messaging engine are retired.
+The [programmer primer](primer.md) contains twenty runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only; a matching declaration does not imply a runtime implementation. The earlier v0 API and Session-gated messaging engine are retired.
 
 ## Headers
 
@@ -88,7 +88,7 @@ Malformed or ambiguous selected definitions, invalid widths, mismatched values, 
 
 ## Canonical message records
 
-Step 3.4 implements `MessageHeader`, `MessageRecord`, `MessageRecordView`, and `MessageRecordCodec`. The header owns an exact schema, payload format/byte count, full producer `PublicationId`, initial publication UTC time, and user flags. Encoding version 1 uses an explicit 80-byte little-endian header followed immediately by the payload. This portable record has no native offsets or destination receipts and has an encoding version independent of native Session format 4.0.
+Step 3.4 implements `MessageHeader`, `MessageRecord`, `MessageRecordView`, and `MessageRecordCodec`. The header owns an exact schema, payload format/byte count, full producer `PublicationId`, initial publication UTC time, and user flags. Encoding version 1 uses an explicit 80-byte little-endian header followed immediately by the payload. This portable record has no native offsets or destination receipts and has an encoding version independent of native Session format 5.0.
 
 Every header/record encode or decode requires `maxRecordBytes`, including header and payload. `encode_header` and `decode_header` operate on exactly 80 header bytes and validate the announced total before payload allocation. `encode` returns owning record bytes; `decode_view` borrows only the input payload; `decode` owns an independent header/vector. Whole-record decoding requires exactly one complete record. `encode_into` accepts the exact output span and preserves it on errors, including overlapping payload/output spans.
 
@@ -114,7 +114,7 @@ Step 3.6's [process qualification](process-exchange.md) uses these same APIs in 
 
 Direct sending accepts MessageView with a registered exact Binary schema, payload byte count and flags. The explicit PublicationId and runtime clocks establish stored provenance; sending leaves the caller's input header unchanged. A valid received view has the same MessageHeader model, adding its observed Queue/consumer/time context. `copy_message(maxBytes)` preserves that observed header and owns independent bytes; it does not manufacture a token or advance processing.
 
-`ReceiveResult` has `Delivery`, `MessageView`, `DeliveryGap`, `ReceiveTimeout` and `Error` alternatives. Required acknowledgment, the default, returns Delivery and retains one pin until acknowledge/release/close. None returns MessageView without processing certification; its next receive attempt ends the preceding borrow. Neither returned credit nor acknowledgment erases accepted messages. A replacement unacknowledged consumer can replay them again. DeliveryGap remains vocabulary for future stale-data loss; `allow_loss` is currently UnsupportedPolicy.
+`ReceiveResult` has `Delivery`, `MessageView`, `DeliveryGap`, `ReceiveTimeout` and `Error` alternatives. Required acknowledgment, the default, returns Delivery and retains one pin until acknowledge/release/close. None returns MessageView without processing certification; its next receive attempt ends the preceding borrow. Neither returned credit nor acknowledgment erases accepted messages. A replacement unacknowledged consumer can replay them again. `allow_loss` inputs return an exact DeliveryGap for skipped stale sequences, preserving their accepted log records. A gap does not certify processing; the conservative acknowledged prefix cannot cross it. Gap notifications can repeat after reopening. See [configured allowed loss](public-runtime-admission.md#configured-allowed-loss).
 
 Zero-time receive makes one nonblocking attempt. Positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A bounded log scan can return a nonblocking timeout before readiness is resolved. A Source supports several Active inputs under Strict, Fair, RoundRobin or WeightedRandom, with one Source-wide acknowledged pin. Publishing send/retry remains later work.
 

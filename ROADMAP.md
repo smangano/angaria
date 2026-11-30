@@ -22,7 +22,7 @@ Tracking begins with the versioning PR at `0.2.1`; earlier PRs remain unversione
 
 ## Milestone 4 closeout and milestone 5 entry
 
-Milestone 4 qualified native format 3.0 and synchronization revision 2. Step 5.2 now uses **native format 4.0**, connection format **4.0** and shared Source progress **2.0**, retaining synchronization revision **2** and unchanged producer-log header **3.0**/Publication encoding **1**. Use fresh development Sessions; no earlier native-format runtime is retained. The [public runtime contract](docs/public-runtime-admission.md) defines its executable profile. Earlier milestone-4 entries describe development history, including an engine that has been removed; their old allowed-loss and compatibility claims do not describe today's runtime.
+Milestone 4 qualified native format 3.0 and synchronization revision 2. Step 5.2 introduced native format 4.0, connection format 4.0 and shared Source progress 2.0. Step 5.6 now uses **native format 5.0**, connection format **5.0** and Source progress **3.0**, retaining synchronization revision **2** and unchanged producer-log header **3.0**/Publication encoding **1**. Use fresh development Sessions; no earlier native-format runtime is retained. The [public runtime contract](docs/public-runtime-admission.md) defines its executable profile. Earlier milestone-4 entries describe development history, including an engine that has been removed; their old allowed-loss and compatibility claims do not describe today's runtime.
 
 | Review unit | Status and exit |
 | --- | --- |
@@ -190,7 +190,7 @@ Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/
 
 The 5.5 profile includes one or several Active inputs under `round_robin`, `strict`, `fair` or `weighted_random`. One Source coordinator holds the acknowledged pin and scheduling state, while each input retains independent FIFO and progress even when producer logs are shared. Required and acknowledgment-free modes preserve their distinct borrow and restart contracts. [Primer lesson 19](examples/primer/19_source_selection.cpp) demonstrates all four policies through the public API.
 
-Native **4.0** (required features **0xf**), connection **4.0** and Source progress **2.0** remain current. Earlier native formats require fresh development Sessions. Producer-owned recording/replay and synchronization revision **2** remain in place. Configured allowed loss remains step 5.6, with waiting and reclamation owned by milestones 7 and 8.
+Native **5.0** (required features **0x1f**), connection **5.0** and Source progress **3.0** are current after step 5.6 / framework **0.5.7**. Earlier native formats require fresh development Sessions. Producer-owned recording/replay and synchronization revision **2** remain in place. Configured allowed loss is implemented in step 5.6; waiting and reclamation remain owned by milestones 7 and 8.
 
 Completion requires multiple producer Queues feeding one Source, per-Queue order, one Source-wide acknowledged pin, exact progress and replay, selection/fairness and replacement under each policy. Measure 1/2/4/8 inputs in both acknowledgment modes, with all-ready, mostly-idle and skewed inputs and shared versus distinct producer logs. Retain a matched 1:1 control and report per-input latency as well as aggregate completed throughput, CPU and recovery time. Each implementation PR runs its scope-appropriate performance check. Seeded random selection alone does not reproduce consumer execution order.
 

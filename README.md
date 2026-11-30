@@ -32,9 +32,11 @@ Framework **0.5.4** adds [Fair selection](docs/milestones/milestone-5.md#step-54
 
 Framework **0.5.5** adds [WeightedRandom selection](docs/milestones/milestone-5.md#step-55-weightedrandom-selection). Priority weights choices among the ready inputs. Required acknowledgment preserves the committed random state on reopen. The primer demonstrates this with a fixed seed and a known backlog.
 
-All registration and activation must finish before the first writer, Source or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions: the current native format is **4.0**, synchronization revision **2**, and earlier native formats are rejected. The superseded Session-gated message engine and v0 prototype have been removed; their pinned source and measurements remain available in Git history.
+Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alongside default `recover_from_log`. Consumers report exact `DeliveryGap` ranges and protect their resume message; skipping never certifies processing or removes accepted log records. [Lesson 20](examples/primer/20_allowed_loss.cpp) demonstrates gaps, reopening and retained replay. Use fresh format-5 Sessions.
 
-The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Publishing Queue Set execution, allowed-loss delivery, notification waiting and log reclamation follow later roadmap steps.
+All registration and activation must finish before the first writer, Source or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions: the current native format is **5.0**, synchronization revision **2**, and earlier native formats are rejected. The superseded Session-gated message engine and v0 prototype have been removed; their pinned source and measurements remain available in Git history.
+
+The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Publishing Queue Set execution, notification waiting and log reclamation follow later roadmap steps.
 
 ## Build and test
 
@@ -50,7 +52,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its nineteen runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration to schemas, portable captures, process exchange, Queue messaging, acknowledgment, a three-process application, replaying accepted messages, and multi-input Source selection.
+Start with the [programmer primer](docs/primer.md). Its twenty runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration to schemas, portable captures, process exchange, Queue messaging, acknowledgment, a three-process application, replaying accepted messages, and multi-input Source selection.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive

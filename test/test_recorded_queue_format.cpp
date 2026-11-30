@@ -74,7 +74,7 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
   {
     expected[index] = static_cast<std::byte>(magic[index]);
   }
-  put_integer(expected, 8, 4, 2);
+  put_integer(expected, 8, 5, 2);
   put_integer(expected, 10, 0, 2);
   put_integer(expected, 12, 4096, 4);
   put_integer(expected, 16, 0x0102030405060708);
@@ -112,6 +112,7 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
   put_integer(expected, 200, 1, 2); // Strict policy stored code.
   put_integer(expected, 208, 1); // Queue priority.
   put_integer(expected, 216, 1); // Complete Source membership count.
+  put_integer(expected, 224, 1, 2); // RecoverFromLog delivery policy.
   std::vector<std::byte> image(4224);
   std::copy(expected.begin(), expected.end(), image.begin());
   std::vector<std::byte> actual(static_cast<std::size_t>(require_value(connection.size())));

@@ -41,7 +41,7 @@ namespace angaria::detail::mapped
     {
       if (configuration._formatMinor > delivery_format_minor)
       {
-        return failure(code, "superblock.format", "Unsupported format version; expected 4.0");
+        return failure(code, "superblock.format", "Unsupported format version; expected 5.0");
       }
       // Unknown required bits remain available to portable metadata inspection;
       // live admission rejects them unless its adapter explicitly supports them.
@@ -50,10 +50,10 @@ namespace angaria::detail::mapped
                              native_delivery_feature | source_progress_feature | allow_loss_feature;
       const auto features = configuration._requiredFeatures & known;
       const auto expected = journal_feature | basic_fields_feature;
-      if (features != expected && features != (expected | native_delivery_feature | source_progress_feature))
+      if (features != expected && features != (expected | native_delivery_feature | source_progress_feature | allow_loss_feature))
       {
         return failure(code, "superblock.required_features",
-                       "Known required features must match the format-4 metadata or Source-coordinated recorded-delivery profile");
+                       "Known required features must match the format-5 metadata or loss-aware recorded-delivery profile");
       }
       if (configuration._session == SessionId{})
       {
@@ -173,7 +173,7 @@ namespace angaria::detail::mapped
     if (read_unsigned_le<std::uint16_t>(bytes, 8) != format_major ||
         read_unsigned_le<std::uint16_t>(bytes, 10) > delivery_format_minor)
     {
-      return malformed("superblock.format", "Unsupported format version; expected 4.0");
+      return malformed("superblock.format", "Unsupported format version; expected 5.0");
     }
     if (read_unsigned_le<std::uint32_t>(bytes, 12) != superblock_bytes)
     {
