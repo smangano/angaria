@@ -39,7 +39,8 @@ def parse_attempt(directory, linux):
         case.find("failure") is None and case.find("skipped") is None for case in tests), "Guard XML is incomplete")
     require(all(case.get("classname") == "PublicRuntimePerformance" for case in tests), "Unexpected guard suite")
     required = BASE_TESTS | ({"GetpidInterceptionObservesActualCalls", "LinuxHotMessagingAvoidsGetpidCallsInBothModes"} if linux else set())
-    require({case.get("name") for case in tests} == required, "Missing/extra deterministic guard tests")
+    require(len(tests) == len(required) and {case.get("name") for case in tests} == required,
+            "Missing/extra deterministic guard tests")
     public, multi = [], []
     for line in (directory / "stdout.txt").read_text().splitlines():
         for prefix, records in (("PUBLIC_RUNTIME_PERFORMANCE ", public), ("MULTI_SOURCE_PERFORMANCE ", multi)):
@@ -52,7 +53,8 @@ def parse_attempt(directory, linux):
     require(len(keys) == 128 and set(keys) == expected, "Missing/duplicate multi-input guard population")
     for row in public:
         require(type(row["prior_history"]) is int, "Invalid public history type")
-        require("not IPC latency" in row["scope"] and row["cycles_per_run"] > 0 and row["runs"] > 0, "Guard scope/count changed")
+        require("not IPC latency" in row["scope"] and row["cycles_per_run"] == 256 and row["runs"] == 5 and
+                row["warmup_cycles"] == row["prior_history"] + 32, "Guard scope/count changed")
         for field in ("median_cycle_ns", "min_cycle_ns", "max_cycle_ns", "completed_cycles_per_second"):
             common.positive(row[field], field)
         require(row["min_cycle_ns"] <= row["median_cycle_ns"] <= row["max_cycle_ns"], "Unordered guard timings")
@@ -87,10 +89,26 @@ def build_snapshot(binary, commit, destination):
                 compiler=common.describe([values["CMAKE_CXX_COMPILER"], "--version"]), binary=str(binary))
 
 
+def validate_requests(manifest, output):
+    expected = [(1, 1, "baseline"), (2, 1, "candidate"), (3, 2, "candidate"),
+                (4, 2, "baseline"), (5, 3, "baseline"), (6, 3, "candidate")]
+    identities = [(row["attempt"], row["pair"], row["variant"]) for row in manifest["attempts"]]
+    require(identities == expected, "Original counterbalanced guard plan changed")
+    require(manifest["before"]["baseline"]["source"]["runtime_trees"] ==
+            manifest["before"]["candidate"]["source"]["runtime_trees"], "Runtime sources differ")
+    for row in manifest["attempts"]:
+        command = load_json((output / f"attempt-{row['attempt']:02d}" / "command.json").read_text())
+        require(type(command) is list and len(command) == 2 and
+                command[0] == manifest["before"][row["variant"]]["binary"] and
+                command[1].startswith("--gtest_output=xml:") and command[1].endswith("/tests.xml"),
+                "Original command does not match its measured variant")
+
+
 def reconstruct(output):
     manifest = load_json((output / "manifest.json").read_text())
     require(manifest["complete"] and len(manifest["attempts"]) == 6 and not manifest["failures"], "Incomplete guard collection")
     require(manifest["before"] == manifest["after"], "Source/binary identity changed")
+    validate_requests(manifest, output)
     require(sha256(output / "controller.py") == manifest["controller_sha256"] and
             sha256(output / "producer_log_append_study.py") == manifest["support_sha256"], "Controller evidence changed")
     reports = []

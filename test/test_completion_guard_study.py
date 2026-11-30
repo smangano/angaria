@@ -29,7 +29,8 @@ def fixture(directory, linux=False):
     for name in names:
         ET.SubElement(root, "testcase", name=name, classname="PublicRuntimePerformance", status="run", result="completed")
     ET.ElementTree(root).write(directory / "tests.xml")
-    public = [dict(mode=mode, prior_history=history, scope="same-process cycles; not IPC latency", cycles_per_run=64,
+    public = [dict(mode=mode, prior_history=history, scope="same-process cycles; not IPC latency", cycles_per_run=256,
+                   warmup_cycles=history + 32,
                    runs=5, median_cycle_ns=1200, min_cycle_ns=1000, max_cycle_ns=1400, completed_cycles_per_second=1e9 / 1200)
               for mode, history in itertools.product(("none", "required"), (0, 128))]
     multi = [dict(policy=policy, acknowledgment=mode, shared_producer=shared, inputs=count, resumed_after_reopen=resumed,
@@ -104,6 +105,39 @@ class CompletionGuardEvidence(unittest.TestCase):
         write_rows(self.directory, public[:-1], multi)
         with self.assertRaises(ValueError):
             study.parse_attempt(self.directory, False)
+
+    def test_measurement_and_warmup_counts_are_fixed(self):
+        for field, value in (("cycles_per_run", 64), ("runs", 3), ("warmup_cycles", 31)):
+            with self.subTest(field=field):
+                public, multi = fixture(self.directory)
+                public[0][field] = value
+                write_rows(self.directory, public, multi)
+                with self.assertRaises(ValueError):
+                    study.parse_attempt(self.directory, False)
+
+    def test_variant_commands_order_and_unchanged_runtime_are_bound(self):
+        plan = [(1, 1, "baseline"), (2, 1, "candidate"), (3, 2, "candidate"),
+                (4, 2, "baseline"), (5, 3, "baseline"), (6, 3, "candidate")]
+        manifest = dict(attempts=[dict(attempt=n, pair=pair, variant=variant) for n, pair, variant in plan],
+                        before={variant: dict(binary="/" + variant, source=dict(runtime_trees=dict(src="same", include="same")))
+                                for variant in ("baseline", "candidate")})
+        for number, _, variant in plan:
+            directory = self.directory / f"attempt-{number:02d}"
+            directory.mkdir()
+            (directory / "command.json").write_text(json.dumps(["/" + variant, "--gtest_output=xml:/original/tests.xml"]))
+        study.validate_requests(manifest, self.directory)
+        path = self.directory / "attempt-01/command.json"
+        path.write_text(json.dumps(["/candidate", "--gtest_output=xml:/original/tests.xml"]))
+        with self.assertRaises(ValueError):
+            study.validate_requests(manifest, self.directory)
+        path.write_text(json.dumps(["/baseline", "--gtest_output=xml:/original/tests.xml"]))
+        manifest["attempts"][0], manifest["attempts"][1] = manifest["attempts"][1], manifest["attempts"][0]
+        with self.assertRaises(ValueError):
+            study.validate_requests(manifest, self.directory)
+        manifest["attempts"][0], manifest["attempts"][1] = manifest["attempts"][1], manifest["attempts"][0]
+        manifest["before"]["candidate"]["source"]["runtime_trees"]["src"] = "changed"
+        with self.assertRaises(ValueError):
+            study.validate_requests(manifest, self.directory)
 
 
 if __name__ == "__main__":

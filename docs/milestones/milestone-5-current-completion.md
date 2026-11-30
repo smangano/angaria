@@ -2,7 +2,7 @@
 
 **Review candidate: step 5.7, framework 0.5.8.** A **Source Queue Set** is one consumer's collection of input Queues. Milestone 5 implements choosing among those inputs while keeping each Queue's order, delivery progress and optional processing acknowledgment separate. This document describes the current runtime; the [milestone plan](milestone-5.md) retains the development sequence and historical versions.
 
-The step-5.7 changes add the public multi-process lesson and qualification. The final local results, measured source and CI links must be recorded below before integration. A separate `milestone-5` → `main` PR receives its own next unused framework build number; this review does not claim that integration has already happened.
+The step-5.7 changes add the public multi-process lesson and qualification. The validation record below identifies the measured source, local results and CI evidence. A separate `milestone-5` → `main` PR receives its own next unused framework build number; this review does not claim that integration has already happened.
 
 ## Implemented profile
 
@@ -63,13 +63,15 @@ The allowed-loss study also retains a repeatable short-burst Mac None latency re
 
 Remaining performance investigations include multi-input/shared-log traversal, policy/readiness costs and per-input tails under skew, credit-window queueing, and idle Spin CPU. Waiting changes belong to milestone 7; log growth/rotation belongs to milestone 8. A significant new repeatable regression in step 5.7 must still be investigated or explicitly accepted with evidence before integration.
 
-**Step-5.7 validation record — fill before integration:**
+**Step-5.7 validation record:**
 
 - New public qualification: strict local Release standalone **25/25 tests passed**, including 160 main topology scenarios and four additional replay-credit scenarios. This is the focused development result, not a predeclared final-CI outcome.
-- Final exact source, local Mac/full suite and `neo` results: **pending final validation record**.
-- Scope-appropriate performance check, baseline/result and any remaining regression decision: **pending final qualification record**. No implementation speedup is claimed by this test/example/documentation step.
-- Linux x86_64, Linux ARM64 and macOS ARM64 CI on the final step head: **pending actual run links**. macOS x86_64 remains request-only.
-- Permanent raw archive verification and compact provenance/checksums: preserve the linked historical archives and record any new step-5.7 measurement archive here.
+- Frozen implementation: `8182fbee6e26d050167abbfa2e44e365e738f1b7`, compared with merged staging `d7a84cb93363eae3a5e09216c0bf54e04393d606`. The runtime and public-header trees are identical; generated framework-version metadata changes from 0.5.7 to 0.5.8.
+- Strict local Mac Release (`-Wall -Wextra -Werror`, diagnostics enabled): **1,143/1,143** full-suite entries passed. The subsequently registered completion-evidence schema CTest also passed, checking nine parser cases. The public fan-in walkthrough passes all **21** scenarios.
+- The [completion cost report](../../benchmarks/results/milestone-5-completion/REPORT.md) retains the three initial Mac pairs and three separately declared confirmation pairs. Every deterministic guard passes. Clock observations are mixed, with higher None/history cycle medians retained as unresolved observations. These are same-process diagnostics, not new IPC latency/throughput measurements or a speedup claim.
+- A new `neo` run was explicitly deferred for this step after connectivity was unavailable. No new Linux performance result is claimed. The [fixed-total IPC study](../../benchmarks/results/milestone-5-matched-inputs/REPORT.md) remains the latest Mac/Linux comparison, with the same runtime/header source trees and its original version, workloads and limitations.
+- Implementation-head CI passes [Linux x86_64 and the matched adapter smoke](https://github.com/smangano/angaria/actions/runs/46411096303), plus [Linux ARM64 and macOS ARM64](https://github.com/smangano/angaria/actions/runs/46411096189). Final report-head CI is recorded in [step PR 84's checks](https://github.com/smangano/angaria/pull/84/checks). macOS x86_64 remains request-only.
+- New raw guard observations, source/build provenance, all preflights and confirmation attempts follow the [completion archive catalog and restoration guide](../../benchmarks/results/milestone-5-completion/ARCHIVE.md). Historical archives remain intact. Compact summaries do not substitute for restoring and reconstructing the raw evidence.
 
 ## Features still assigned to later work
 
@@ -82,4 +84,4 @@ Remaining performance investigations include multi-input/shared-log traversal, p
 | Generalized inspection, replay bundles and traces | Milestone 10: complete tooling, portable catalog/progress bundles, converters and optional execution tracing. Current message replay preserves accepted records, not an exact consumer execution schedule. |
 | Live topology mutation | The current Registry is sealed at messaging admission. Reserved capacity does not authorize runtime registration or membership edits; those require a separately reviewed lifecycle protocol. |
 
-Before integration, the supported-profile table, roadmap, public API documentation, TOML examples and primer must agree. Complete the actual validation record above, review the performance tradeoffs and raw evidence, then open the separate milestone integration PR. Approval and passing CI on that integration head remain separate from completing step 5.7.
+The supported-profile table, roadmap, public API documentation, TOML examples and primer were reviewed together. Review the validation record, performance tradeoffs and raw evidence before opening the separate milestone integration PR. Approval and passing CI on that integration head remain separate from completing step 5.7.

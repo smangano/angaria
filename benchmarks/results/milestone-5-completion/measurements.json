@@ -1,0 +1,248 @@
+{
+  "format": "angaria-completion-guard-summary-v1",
+  "baseline": "d7a84cb93363eae3a5e09216c0bf54e04393d606",
+  "candidate": "8182fbee6e26d050167abbfa2e44e365e738f1b7",
+  "versions": {
+    "baseline": "0.5.7",
+    "candidate": "0.5.8"
+  },
+  "scope": "Diagnostic same-process guards; not IPC latency/throughput; no wall-time threshold",
+  "local_linux_check": "Deferred at maintainer request; no new local Linux measurements",
+  "cohorts": {
+    "mac": {
+      "host": "Mac ARM64 diagnostic same-process guards, ordinary scheduler",
+      "public": [
+        {
+          "baseline": {
+            "maximum": 960.289,
+            "median": 755.699,
+            "minimum": 681.805,
+            "values": [
+              960.289,
+              681.805,
+              755.699
+            ]
+          },
+          "candidate": {
+            "maximum": 2696.94,
+            "median": 683.43,
+            "minimum": 667.809,
+            "values": [
+              667.809,
+              2696.94,
+              683.43
+            ]
+          },
+          "case": {
+            "mode": "none",
+            "prior_history": 0
+          },
+          "cycle_cost_change_percent": -9.563199104405328
+        },
+        {
+          "baseline": {
+            "maximum": 663.738,
+            "median": 634.277,
+            "minimum": 614.422,
+            "values": [
+              634.277,
+              614.422,
+              663.738
+            ]
+          },
+          "candidate": {
+            "maximum": 1632.98,
+            "median": 738.441,
+            "minimum": 690.266,
+            "values": [
+              738.441,
+              690.266,
+              1632.98
+            ]
+          },
+          "case": {
+            "mode": "none",
+            "prior_history": 128
+          },
+          "cycle_cost_change_percent": 16.422477876385244
+        },
+        {
+          "baseline": {
+            "maximum": 1194.34,
+            "median": 1131.02,
+            "minimum": 1096.35,
+            "values": [
+              1131.02,
+              1194.34,
+              1096.35
+            ]
+          },
+          "candidate": {
+            "maximum": 1213.87,
+            "median": 1150.23,
+            "minimum": 939.941,
+            "values": [
+              939.941,
+              1213.87,
+              1150.23
+            ]
+          },
+          "case": {
+            "mode": "required",
+            "prior_history": 0
+          },
+          "cycle_cost_change_percent": 1.6984668706123696
+        },
+        {
+          "baseline": {
+            "maximum": 1296.39,
+            "median": 1181.64,
+            "minimum": 1092.29,
+            "values": [
+              1181.64,
+              1092.29,
+              1296.39
+            ]
+          },
+          "candidate": {
+            "maximum": 3609.7,
+            "median": 1636.55,
+            "minimum": 1485.03,
+            "values": [
+              1636.55,
+              3609.7,
+              1485.03
+            ]
+          },
+          "case": {
+            "mode": "required",
+            "prior_history": 128
+          },
+          "cycle_cost_change_percent": 38.49818895771977
+        }
+      ],
+      "scope": "Diagnostic same-process cycle costs; not IPC latency or throughput; no timing threshold",
+      "multi_input_cells": 128
+    },
+    "mac-confirmation": {
+      "host": "Mac ARM64 separate diagnostic confirmation; ordinary scheduler",
+      "public": [
+        {
+          "baseline": {
+            "maximum": 722.004,
+            "median": 667.32,
+            "minimum": 665.039,
+            "values": [
+              665.039,
+              667.32,
+              722.004
+            ]
+          },
+          "candidate": {
+            "maximum": 773.926,
+            "median": 682.289,
+            "minimum": 663.734,
+            "values": [
+              773.926,
+              663.734,
+              682.289
+            ]
+          },
+          "case": {
+            "mode": "none",
+            "prior_history": 0
+          },
+          "cycle_cost_change_percent": 2.2431517113228994
+        },
+        {
+          "baseline": {
+            "maximum": 1487.96,
+            "median": 698.73,
+            "minimum": 609.375,
+            "values": [
+              698.73,
+              1487.96,
+              609.375
+            ]
+          },
+          "candidate": {
+            "maximum": 1094.73,
+            "median": 944.664,
+            "minimum": 928.387,
+            "values": [
+              1094.73,
+              928.387,
+              944.664
+            ]
+          },
+          "case": {
+            "mode": "none",
+            "prior_history": 128
+          },
+          "cycle_cost_change_percent": 35.19728650551714
+        },
+        {
+          "baseline": {
+            "maximum": 1671.39,
+            "median": 1154.62,
+            "minimum": 895.348,
+            "values": [
+              1671.39,
+              895.348,
+              1154.62
+            ]
+          },
+          "candidate": {
+            "maximum": 1079.75,
+            "median": 975.586,
+            "minimum": 969.891,
+            "values": [
+              975.586,
+              1079.75,
+              969.891
+            ]
+          },
+          "case": {
+            "mode": "required",
+            "prior_history": 0
+          },
+          "cycle_cost_change_percent": -15.505880722661992
+        },
+        {
+          "baseline": {
+            "maximum": 1648.11,
+            "median": 1235.68,
+            "minimum": 972.168,
+            "values": [
+              1648.11,
+              972.168,
+              1235.68
+            ]
+          },
+          "candidate": {
+            "maximum": 1272.3,
+            "median": 1000,
+            "minimum": 851.727,
+            "values": [
+              1272.3,
+              851.727,
+              1000
+            ]
+          },
+          "case": {
+            "mode": "required",
+            "prior_history": 128
+          },
+          "cycle_cost_change_percent": -19.072899132461487
+        }
+      ],
+      "scope": "Diagnostic same-process cycle costs; not IPC latency or throughput; no timing threshold",
+      "multi_input_cells": 128
+    }
+  },
+  "runtime_trees": {
+    "include": "4a952aae482358e18ad0f87ce0dc1d93fcb7ba3a",
+    "src": "d4cc7876c2d79eba780c3ea1dc0b9192a2abc34e"
+  },
+  "verification": "Original XML/stdout/source/binary evidence reconstructed; post-collection verifier pins workload256x5 and command/pair identity. Original8182 acquisition controllers retained."
+}

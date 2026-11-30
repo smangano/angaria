@@ -1,5 +1,23 @@
 # Reading the tests
 
+Start with the [programmer primer](../docs/primer.md) for complete applications. For the current milestone-5 runtime, use the suites below and the [completion review](../docs/milestones/milestone-5-current-completion.md). Current native admission is Session 5.0, connection 5.0 and Source progress 3.0; old development Sessions require replacement. The [public runtime contract](../docs/public-runtime-admission.md) is the authority.
+
+| Current example | What to learn |
+| --- | --- |
+| [Public admission](test_public_runtime_admission.cpp) | Register a bounded catalog, open endpoints and use direct recorded send/receive with explicit ownership and errors. |
+| [Source policies](test_public_multi_source.cpp) | Compare exact RoundRobin, Strict, Fair and WeightedRandom behavior under declared readiness, including empty inputs and restart. |
+| [Supported-profile qualification](test_public_source_qualification.cpp) | Follow FIFO, Source-wide pins, owning copies, gaps, processing prefixes, Task replacement and credit across 1/2/4/8 inputs, shared/distinct logs and mixed delivery policies. These registered roles share one test process. |
+| [Independent-process fan-in](native_fan_in.py) | Run three actual producer processes and one public Source consumer through lesson 17, including termination, both kinds of restart, capacity rejection and retained replay. Pipes carry control only. |
+| [Allowed loss](test_public_allowed_loss.cpp) | Keep skipped delivery separate from certified processing, protect resume anchors and retain accepted messages for replay. |
+| [Recovery](test_recorded_multi_source_recovery.cpp), [loss recovery](test_recorded_loss_recovery.cpp), [independence](test_recorded_multi_source_independence.cpp) | Deliberately terminate private checkpoint workers and verify repair or unrelated connection progress. Fault hooks and byte edits are qualification tools, not application APIs. |
+| [Performance guards](test_public_runtime_performance.cpp) | Check bounded scans and absence of hot allocation, native metadata work, Session gating and direct Linux PID calls. Same-process clock observations are distinct from [IPC latency/throughput evidence](../benchmarks/results/milestone-5-matched-inputs/REPORT.md). |
+
+Tests explain the scenario and distinguish public calls from private fixtures. Configuration is explicit in each fixture or linked TOML. Read those constraints before interpreting an assertion as a general framework guarantee.
+
+## Historical development notes
+
+The notes below retain the earlier milestone sequence. Format-2-era profiles and prototype paths describe superseded implementations; some referenced files have since been removed. They do not establish current format support or runnable features. Use the current suites above for new applications.
+
 The [complete public interface review](../docs/public-interface.md) has its own compile-only target, `angaria_public_api_review`, exercising [proposed application/replay workflows](../examples/api_review.cpp). Those declarations have no definitions, fake runtime, or runnable output; the ordinary tests below still qualify the implemented API.
 
 The [shared-helper audit](../docs/helper-audit.md) maps the focused production and test-only headers. Common Result and process plumbing is shared, while [wire_fixture.h](wire_fixture.h) remains an independent test reference encoder and each scenario retains its expected values. [test_shared_helpers.cpp](test_shared_helpers.cpp) checks the common byte, arithmetic, error, wire-code, Field, and escaping contracts directly.

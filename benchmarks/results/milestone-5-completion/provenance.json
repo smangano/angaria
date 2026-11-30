@@ -1,0 +1,40 @@
+{
+  "baseline": "d7a84cb93363eae3a5e09216c0bf54e04393d606",
+  "candidate": "8182fbee6e26d050167abbfa2e44e365e738f1b7",
+  "runtime_trees": {
+    "include": "4a952aae482358e18ad0f87ce0dc1d93fcb7ba3a",
+    "src": "d4cc7876c2d79eba780c3ea1dc0b9192a2abc34e"
+  },
+  "runtime_object_comparison": {
+    "identical_objects": 43,
+    "total_objects": 44,
+    "different_object": "runtime_session.cpp.o",
+    "note": "Only the version-owning runtime object differs; the framework version is generated metadata. Runtime/header and guard/fixture sources are unchanged."
+  },
+  "versions": {
+    "baseline": "0.5.7",
+    "candidate": "0.5.8"
+  },
+  "binary_sha256": {
+    "baseline": "52db0d0afef1a6b7fecf083d1ea79caeba707f98bb30fbc7a0b952d788fd7f8f",
+    "candidate": "85f776f5bf48ad9305dd1102800e3a503aa74109b113ac203dfc14072dbaa278"
+  },
+  "source_sha256": {
+    "test/test_public_runtime_performance.cpp": "fbd54c347ecf6874c5b7734f75fd44cae49445de1cfe99a1fcebf3d281655844",
+    "test/public_runtime_fixture.h": "a4b73c48e9af37ef6c4c1d58253524a803c00b6311782b8e9b490983c4c990d4",
+    "test/public_multi_source_fixture.h": "538358f6ef91c99a5c8d667aadf7d4499fcf780c95afb326c49b184e1a3657cf"
+  },
+  "build": "Release; diagnostics ON; -Wall -Wextra -Werror -O3 -DNDEBUG -std=gnu++20",
+  "acquisition_controller_sha256": "19ad6330a6c694cff113d650c1edad7d576b8e96b21242db0be181e4b797bd8c",
+  "post_collection_verifier_sha256": "0b1ffd40c574a4c8610ba8036f3c80f9139345f229295e0cdbdfc7952ce42fda",
+  "verifier_revision": "Strengthened after acquisition; original 8182 controllers and all original observations retained; no retiming",
+  "cohort_manifest_sha256": {
+    "mac": "3fbda879c9471c914c6fb235de4b15dad8547531ae1c5c9bcc8ce10bd2ebd738",
+    "mac-confirmation": "eac9699f01280bc6003e6616fcdef1420148b45f681efa9959de37b02d6d37e1"
+  },
+  "official_guard_runs": 12,
+  "functional_controller_runs_excluded": 6,
+  "standalone_baseline_preflight_runs_excluded": 1,
+  "local_linux_measurement": "Deferred at maintainer request; no new local Linux guard run",
+  "independent_review": "528 baseline/candidate vectors across 264 published cells checked against original reconstructed XML/stdout; no mismatches"
+}
