@@ -474,4 +474,84 @@ namespace
     check_multi_input_hot_work(true);
   }
 
+  TEST(PublicRuntimePerformance, LossDiscoveryAndAnchorPositioningShareOneBoundedProbeWithoutHotResourceWork)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      for (const std::size_t count : {1u, 2u})
+      {
+        support::MultiSourceConfiguration configuration;
+        configuration._acknowledgment = mode;
+        configuration._sharedProducer = true;
+        configuration._priorities.assign(count, 1);
+        configuration._deliveries.assign(count, DeliveryPolicy::AllowLoss);
+        configuration._ringCapacity = 2;
+        support::PublicMultiSourceFixture fixture(configuration);
+        for (std::size_t input = 0; input < count; ++input)
+        {
+          for (std::int64_t value = 1; value <= 100; ++value)
+          {
+            fixture.send_value(input, value);
+          }
+        }
+        auto source = fixture.open_source();
+        std::uint64_t delivered{};
+        std::uint64_t skipped{};
+        bool empty{};
+        for (std::size_t probe = 0; probe < 256; ++probe)
+        {
+          diagnostics::Sample work;
+          std::uint64_t allocations{};
+          std::optional<ReceiveResult> result;
+          {
+            support::AllocationCapture allocationCapture;
+            diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+            result = source.receive();
+            if (const auto* delivery = std::get_if<Delivery>(&*result))
+            {
+              require_value(source.acknowledge(delivery->_token));
+            }
+            allocations = allocationCapture.stop();
+          }
+          ASSERT_FALSE(std::holds_alternative<Error>(*result));
+          EXPECT_EQ(allocations, 0u);
+          const auto records = work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerRecordDecodes)];
+          EXPECT_LE(records, 32u);
+          if (probe == 0 && diagnostics::instrumentation_enabled)
+          {
+            // The cold backlog cannot become "empty" or a gap until the
+            // finite-cut freshness pass has examined the rest of its input.
+            EXPECT_EQ(records, 32u);
+            EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(*result));
+          }
+          for (const auto counter : {diagnostics::Counter::GateAttempts, diagnostics::Counter::PrefixScans,
+              diagnostics::Counter::TopologyBuilds, diagnostics::Counter::NativeReadCalls,
+              diagnostics::Counter::NativeMapCalls, diagnostics::Counter::NativeUnmapCalls,
+              diagnostics::Counter::FileStatCalls, diagnostics::Counter::FileGrowCalls})
+          {
+            EXPECT_EQ(work._counters[static_cast<std::size_t>(counter)], 0u);
+          }
+          if (const auto* gap = std::get_if<DeliveryGap>(&*result))
+          {
+            EXPECT_EQ(gap->_firstSequence, 1u);
+            EXPECT_EQ(gap->_lastSequence, 98u);
+            skipped += gap->_lastSequence - gap->_firstSequence + 1;
+          }
+          else if (!std::holds_alternative<ReceiveTimeout>(*result))
+          {
+            ++delivered;
+          }
+          else if (delivered == 2 * count)
+          {
+            empty = true;
+            break;
+          }
+        }
+        EXPECT_TRUE(empty);
+        EXPECT_EQ(delivered, 2 * count);
+        EXPECT_EQ(skipped + delivered, 100 * count);
+      }
+    }
+  }
+
 }

@@ -26,7 +26,7 @@ namespace angaria::detail::recorded
   namespace
   {
     constexpr std::string_view progress_magic = "ANGAPROG";
-    constexpr std::uint16_t progress_format_major = 2;
+    constexpr std::uint16_t progress_format_major = 3;
     constexpr std::uint16_t progress_synchronization = 2;
     using HeaderBytes = std::array<std::byte, progress_header_bytes>;
     using BindingBytes = std::array<std::byte, progress_binding_bytes>;
@@ -36,6 +36,7 @@ namespace angaria::detail::recorded
     constexpr std::size_t image_input_offset = 192;
     constexpr std::size_t image_group_offset = 320;
     constexpr std::size_t image_receipt_offset = 336;
+    constexpr std::size_t image_gap_offset = 400;
 
     template <typename T>
     T value(Result<T> result)
@@ -148,6 +149,19 @@ namespace angaria::detail::recorded
           layout._fileBytes = add(layout._fileBytes, multiply(binding._publicationCapacity, progress_receipt_bytes));
         }
       }
+      layout._gapsOffset = layout._fileBytes;
+      layout._gapOffsets.reserve(options._bindings.size());
+      for (const auto& binding : options._bindings)
+      {
+        const bool loss = binding._delivery == DeliveryPolicy::AllowLoss;
+        require(loss || binding._delivery == DeliveryPolicy::RecoverFromLog, ErrorCode::UnsupportedPolicy,
+                "Unsupported Source delivery policy");
+        layout._gapOffsets.push_back(loss ? layout._fileBytes : 0);
+        if (loss)
+        {
+          layout._fileBytes = add(layout._fileBytes, multiply(binding._publicationCapacity, progress_gap_bytes));
+        }
+      }
       require(fits_host_size(layout._fileBytes), ErrorCode::CapacityExceeded, "Source progress exceeds host mapping capacity");
       return layout;
     }
@@ -229,9 +243,11 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint16_t>(bytes, 132, progress_synchronization);
       write_unsigned_le<std::uint16_t>(bytes, 134, 8);
       write_unsigned_le<std::uint64_t>(bytes, 136, options._acknowledged ? 3 : 1);
-      write_unsigned_le<std::uint64_t>(bytes, 144, (layout._fileBytes - layout._receiptsOffset) / progress_receipt_bytes);
+      write_unsigned_le<std::uint64_t>(bytes, 144, (layout._gapsOffset - layout._receiptsOffset) / progress_receipt_bytes);
       write_unsigned_le<std::uint64_t>(bytes, 152, options._effectiveSeed);
       write_unsigned_le<std::uint64_t>(bytes, 160, options._topologyRevision);
+      write_unsigned_le<std::uint64_t>(bytes, 168, layout._gapsOffset);
+      write_unsigned_le<std::uint64_t>(bytes, 176, (layout._fileBytes - layout._gapsOffset) / progress_gap_bytes);
       return bytes;
     }
 
@@ -242,6 +258,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint16_t>(bytes, 0, static_cast<std::uint16_t>(binding._queue));
       write_unsigned_le<std::uint16_t>(bytes, 2, static_cast<std::uint16_t>(binding._producer));
       bytes[4] = static_cast<std::byte>(binding._priority);
+      bytes[5] = static_cast<std::byte>(*wire::encode(binding._delivery, wire::delivery_policies));
       write_unsigned_le<std::uint64_t>(bytes, 8, binding._connectionGeneration);
       write_unsigned_le<std::uint64_t>(bytes, 16, binding._connectionIdentity._device);
       write_unsigned_le<std::uint64_t>(bytes, 24, binding._connectionIdentity._inode);
@@ -250,6 +267,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 48, binding._publicationCapacity);
       write_unsigned_le<std::uint64_t>(bytes, 56, layout._receiptOffsets[index]);
       write_unsigned_le<std::uint64_t>(bytes, 64, index_word(group_index(options, layout, index)));
+      write_unsigned_le<std::uint64_t>(bytes, 72, layout._gapOffsets[index]);
       return bytes;
     }
 
@@ -265,11 +283,38 @@ namespace angaria::detail::recorded
       return present ? std::optional{UtcTimestamp{std::chrono::nanoseconds{std::bit_cast<std::int64_t>(word)}}} : std::nullopt;
     }
 
+    bool has_loss(const ProgressOptions& options)
+    {
+      return std::any_of(options._bindings.begin(), options._bindings.end(), [](const auto& binding)
+      {
+        return binding._delivery == DeliveryPolicy::AllowLoss;
+      });
+    }
+
+    void validate_generation(const ProgressImage& image, ErrorCode code)
+    {
+      require(image._source._reservedGenerations <= std::numeric_limits<std::uint64_t>::max() - image._generation,
+              code, "Source operation consumes reserved follow-up generations");
+    }
+
     void validate_source(const ProgressState& source, const ProgressOptions& options, ErrorCode code)
     {
-      require(source._pendingGapInput == progress_no_index && source._pendingGapEntry == 0 &&
-                  source._reservedGenerations == 0,
-              code, "Source progress contains unsupported gap state");
+      const bool loss = has_loss(options);
+      require((source._pendingGapInput == progress_no_index) == (source._pendingGapEntry == 0),
+              code, "Source gap notification has an incomplete identity");
+      if (source._pendingGapInput != progress_no_index)
+      {
+        require(source._pendingGapInput < options._bindings.size() && source._actorIncarnation != 0 &&
+                    options._bindings[source._pendingGapInput]._delivery == DeliveryPolicy::AllowLoss &&
+                    source._pendingGapEntry <= options._bindings[source._pendingGapInput]._publicationCapacity &&
+                    source._pinSequence == 0,
+                code, "Source gap notification is outside its loss binding");
+      }
+      const auto lossCount = static_cast<std::uint64_t>(std::count_if(options._bindings.begin(), options._bindings.end(),
+          [](const auto& binding) { return binding._delivery == DeliveryPolicy::AllowLoss; }));
+      require(source._reservedGenerations <= (options._acknowledged ? 2 * lossCount + 1 : lossCount + 1) &&
+                  (loss || (source._pendingGapInput == progress_no_index && source._reservedGenerations == 0)),
+              code, "Source loss reservation debt is invalid");
       const bool fairAttached = options._acknowledged && options._selection == SelectionPolicy::Fair &&
           source._actorIncarnation != 0;
       require((source._fairRound != 0) == fairAttached, code, "Source round differs from its policy or attachment state");
@@ -344,28 +389,46 @@ namespace angaria::detail::recorded
     void validate_input(const ProgressInputState& input, const ProgressBinding& binding, bool acknowledged,
                         std::uint64_t fairRound, ErrorCode code)
     {
-      require(input._firstLoss == 0 && input._restartFloor == 0 && input._gapCount == 0,
-              code, "Input progress contains unsupported loss state");
+      const bool loss = binding._delivery == DeliveryPolicy::AllowLoss;
       require(input._budgetRound <= fairRound &&
                   (input._budgetRound == 0 ? input._remainingBudget == 0 : input._remainingBudget < binding._priority) &&
-                  (fairRound == 0 || (input._budgetRound != 0) == (input._credit != 0)),
+                  (loss || fairRound == 0 || (input._budgetRound != 0) == (input._credit != 0)),
               code, "Input budget has an invalid round or remaining allowance");
-      require(input._acknowledged <= binding._publicationCapacity && input._resolved == input._acknowledged &&
-                  input._credit >= input._acknowledged && input._credit <= binding._publicationCapacity &&
-                  input._credit - input._acknowledged <= 1 &&
+      require(input._acknowledged <= input._resolved && input._resolved <= binding._publicationCapacity &&
+                  input._credit >= input._resolved && input._credit <= binding._publicationCapacity &&
+                  input._credit - input._resolved <= 1 &&
                   bool(input._lastAcknowledgedAt) == (input._acknowledged != 0),
               code, "Input credit, resolution or certified watermark is invalid");
-      if (input._credit != input._acknowledged)
+      if (input._gapCount == 0)
       {
-        require(input._protectedSequence == input._acknowledged + 1 && input._protectedReference != 0,
-                code, "Input returned credit without protecting its pending message");
+        require(input._firstLoss == 0 && input._restartFloor == 0 && !input._anchorPending &&
+                    input._resolved == input._acknowledged,
+                code, "Input without gaps contains loss state");
+      }
+      else
+      {
+        require(loss && input._gapCount <= binding._publicationCapacity && input._firstLoss > input._acknowledged &&
+                    input._firstLoss <= input._resolved && input._restartFloor > input._firstLoss &&
+                    input._restartFloor <= input._resolved + 1,
+                code, "Input gap count, first loss or restart floor is invalid");
+      }
+      if (input._credit != input._resolved || input._anchorPending)
+      {
+        require(input._resolved < binding._publicationCapacity && input._protectedSequence == input._resolved + 1 &&
+                    input._protectedReference != 0 && (!input._anchorPending || input._credit == input._resolved),
+                code, "Input has no valid protected pending message or loss anchor");
       }
       else
       {
         require(input._protectedSequence == 0 && input._protectedReference == 0,
                 code, "Resolved input retains a protected pending head");
       }
-      require(acknowledged || input == ProgressInputState{}, code, "Acknowledgment-free Source contains durable input delivery state");
+      if (!acknowledged)
+      {
+        require(input._acknowledged == 0 && !input._lastAcknowledgedAt && input._budgetRound == 0 &&
+                    input._remainingBudget == 0 && (loss || input == ProgressInputState{}),
+                code, "Acknowledgment-free Source contains processing progress");
+      }
     }
 
     void encode_input(std::span<std::byte, progress_input_bytes> bytes, const ProgressInputState& input)
@@ -382,13 +445,14 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 72, input._firstLoss);
       write_unsigned_le<std::uint64_t>(bytes, 80, input._restartFloor);
       write_unsigned_le<std::uint64_t>(bytes, 88, input._gapCount);
+      write_unsigned_le<std::uint64_t>(bytes, 96, input._anchorPending ? 1 : 0);
     }
 
     ProgressInputState decode_input(std::span<const std::byte> bytes, const ProgressBinding& binding, bool acknowledged,
                                     std::uint64_t fairRound)
     {
       const auto flags = read_unsigned_le<std::uint64_t>(bytes, 56);
-      require(flags <= 1 && all_zero(bytes.subspan(96)), ErrorCode::IoError, "Invalid input working-state encoding");
+      require(flags <= 1 && all_zero(bytes.subspan(104)) && read_unsigned_le<std::uint64_t>(bytes, 96) <= 1, ErrorCode::IoError, "Invalid input working-state encoding");
       ProgressInputState input;
       input._acknowledged = read_unsigned_le<std::uint64_t>(bytes, 0);
       input._resolved = read_unsigned_le<std::uint64_t>(bytes, 8);
@@ -401,6 +465,7 @@ namespace angaria::detail::recorded
       input._firstLoss = read_unsigned_le<std::uint64_t>(bytes, 72);
       input._restartFloor = read_unsigned_le<std::uint64_t>(bytes, 80);
       input._gapCount = read_unsigned_le<std::uint64_t>(bytes, 88);
+      input._anchorPending = read_unsigned_le<std::uint64_t>(bytes, 96) != 0;
       validate_input(input, binding, acknowledged, fairRound, ErrorCode::IoError);
       return input;
     }
@@ -470,9 +535,34 @@ namespace angaria::detail::recorded
       return receipt;
     }
 
+    void validate_gap(const ProgressGap& gap, const ProgressBinding& binding, ErrorCode code)
+    {
+      require(binding._delivery == DeliveryPolicy::AllowLoss && gap._first != 0 && gap._last >= gap._first &&
+                  gap._last < binding._publicationCapacity && gap._anchorSequence == gap._last + 1 &&
+                  gap._anchorReference != 0,
+              code, "Gap range or immutable resume anchor is invalid");
+    }
+
+    void encode_gap(std::span<std::byte, progress_gap_bytes> bytes, const ProgressGap& gap)
+    {
+      write_unsigned_le<std::uint64_t>(bytes, 0, gap._first);
+      write_unsigned_le<std::uint64_t>(bytes, 8, gap._last);
+      write_unsigned_le<std::uint64_t>(bytes, 16, gap._anchorSequence);
+      write_unsigned_le<std::uint64_t>(bytes, 24, gap._anchorReference);
+    }
+
+    ProgressGap decode_gap(std::span<const std::byte> bytes, const ProgressBinding& binding)
+    {
+      require(all_zero(bytes.subspan(32)), ErrorCode::IoError, "Gap ledger reserved bytes are nonzero");
+      ProgressGap gap{read_unsigned_le<std::uint64_t>(bytes, 0), read_unsigned_le<std::uint64_t>(bytes, 8),
+          read_unsigned_le<std::uint64_t>(bytes, 16), read_unsigned_le<std::uint64_t>(bytes, 24)};
+      validate_gap(gap, binding, ErrorCode::IoError);
+      return gap;
+    }
+
     void validate_pin(const ProgressState& source, const ProgressInputState& input, ErrorCode code)
     {
-      require(source._pinSequence == input._protectedSequence && source._pinSequence == input._acknowledged + 1 &&
+      require(source._pinSequence == input._protectedSequence && source._pinSequence == input._resolved + 1 &&
                   source._pinSequence == input._credit,
               code, "Global Source pin differs from its selected input head");
     }
@@ -497,6 +587,7 @@ namespace angaria::detail::recorded
     {
       require(image._generation != 0, code, "Progress operation generation is zero");
       validate_source(image._source, options, code);
+      validate_generation(image, code);
       validate_receipt(image._receipt, code);
       require(image._inputIndex == progress_no_index || image._inputIndex < options._bindings.size(),
               code, "Progress image input index exceeds membership");
@@ -509,7 +600,8 @@ namespace angaria::detail::recorded
       }
       else
       {
-        require(options._acknowledged, code, "Acknowledgment-free operation changes an input row");
+        require(options._acknowledged || options._bindings[image._inputIndex]._delivery == DeliveryPolicy::AllowLoss,
+                code, "Acknowledgment-free operation changes a no-loss input row");
         validate_input(image._input, options._bindings[image._inputIndex], options._acknowledged,
                        image._source._fairRound, code);
       }
@@ -551,6 +643,24 @@ namespace angaria::detail::recorded
                   "First WeightedRandom attachment differs from its effective seed");
         }
       }
+      if (image._gapEntry == 0)
+      {
+        require(image._gap == ProgressGap{}, code, "Gap-free image contains a gap row");
+      }
+      else
+      {
+        require(image._inputIndex < options._bindings.size() && image._gapEntry == image._input._gapCount &&
+                    image._gapEntry <= options._bindings[image._inputIndex]._publicationCapacity &&
+                    image._source._pendingGapInput == image._inputIndex &&
+                    image._source._pendingGapEntry == image._gapEntry && image._source._pinSequence == 0 &&
+                    image._input._anchorPending && image._input._resolved == image._gap._last &&
+                    image._input._restartFloor == image._gap._anchorSequence &&
+                    image._input._protectedSequence == image._gap._anchorSequence &&
+                    image._input._protectedReference == image._gap._anchorReference &&
+                    image._receiptSequence == 0 && image._groupIndex == progress_no_index,
+                code, "Gap image differs from its selected input anchor or notification");
+        validate_gap(image._gap, options._bindings[image._inputIndex], code);
+      }
       if (image._receiptSequence == 0)
       {
         require(image._receipt == ProgressReceipt{} && image._source._pinSequence == 0,
@@ -573,13 +683,13 @@ namespace angaria::detail::recorded
         }
         else if (image._receipt._state == ProgressReceiptState::Acknowledged)
         {
-          require(image._source._pinSequence == 0 && image._receiptSequence == image._input._acknowledged &&
-                      image._receipt._acknowledgedAt == image._input._lastAcknowledgedAt,
+          require(image._source._pinSequence == 0 && image._receiptSequence == image._input._resolved &&
+                      (image._input._firstLoss != 0 || image._receipt._acknowledgedAt == image._input._lastAcknowledgedAt),
                   code, "Acknowledged receipt differs from its input watermark");
         }
         else
         {
-          require(image._source._pinSequence == 0 && image._receiptSequence == image._input._acknowledged + 1 &&
+          require(image._source._pinSequence == 0 && image._receiptSequence == image._input._resolved + 1 &&
                       image._receiptSequence == image._input._protectedSequence,
                   code, "Released receipt is not the input's protected pending head");
         }
@@ -601,6 +711,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 32, index_word(image._inputIndex));
       write_unsigned_le<std::uint64_t>(bytes, 40, index_word(image._groupIndex));
       write_unsigned_le<std::uint64_t>(bytes, 48, image._receiptSequence);
+      write_unsigned_le<std::uint64_t>(bytes, 56, image._gapEntry);
       auto payload = std::span{bytes};
       encode_source(payload.subspan<image_source_offset, progress_state_bytes>(), image._source);
       if (image._inputIndex != progress_no_index)
@@ -615,6 +726,10 @@ namespace angaria::detail::recorded
       {
         encode_receipt(payload.subspan<image_receipt_offset, progress_receipt_bytes>(), image._receipt);
       }
+      if (image._gapEntry != 0)
+      {
+        encode_gap(payload.subspan<image_gap_offset, progress_gap_bytes>(), image._gap);
+      }
       return bytes;
     }
 
@@ -628,7 +743,7 @@ namespace angaria::detail::recorded
                   read_unsigned_le<std::uint16_t>(bytes, 26) == static_cast<std::uint16_t>(options._consumer) &&
                   read_unsigned_le<std::uint16_t>(bytes, 28) == selection_word(options._selection) &&
                   read_unsigned_le<std::uint16_t>(bytes, 30) == (options._acknowledged ? 1 : 0) &&
-                  all_zero(bytes.subspan(56, 8)) && all_zero(bytes.subspan(400)),
+                  all_zero(bytes.subspan(464)),
               ErrorCode::IoError, "Selected image generation, Source context or reserved fields are invalid");
       ProgressImage image;
       image._generation = selected;
@@ -636,6 +751,7 @@ namespace angaria::detail::recorded
       image._inputIndex = read_index(bytes, 32, options._bindings.size());
       image._groupIndex = read_index(bytes, 40, layout._groupPriorities.size());
       image._receiptSequence = read_unsigned_le<std::uint64_t>(bytes, 48);
+      image._gapEntry = read_unsigned_le<std::uint64_t>(bytes, 56);
       if (image._inputIndex != progress_no_index)
       {
         image._input = decode_input(bytes.subspan(192, progress_input_bytes), options._bindings[image._inputIndex],
@@ -654,6 +770,16 @@ namespace angaria::detail::recorded
         require(all_zero(bytes.subspan(320, progress_group_bytes)), ErrorCode::IoError, "Absent group image is nonzero");
       }
       image._receipt = decode_receipt(bytes.subspan(336, progress_receipt_bytes));
+      if (image._gapEntry != 0)
+      {
+        require(image._inputIndex < options._bindings.size(), ErrorCode::IoError, "Gap image has no input");
+        image._gap = decode_gap(bytes.subspan(image_gap_offset, progress_gap_bytes), options._bindings[image._inputIndex]);
+      }
+      else
+      {
+        require(all_zero(bytes.subspan(image_gap_offset, progress_gap_bytes)), ErrorCode::IoError,
+                "Gap-free image has nonzero gap bytes");
+      }
       validate_image(image, options, layout, ErrorCode::IoError);
       return image;
     }
@@ -687,6 +813,7 @@ namespace angaria::detail::recorded
     // Append private cache storage so established hot members keep their layout.
     ReceiptBytes _pinnedReceiptBytes;
     std::uint64_t _pinnedReceiptGeneration{}; // Zero is invalid; active pins have a nonzero generation.
+    bool _hasLoss{};
 
     void check(bool allowFailed = false) const
     {
@@ -731,16 +858,45 @@ namespace angaria::detail::recorded
           static_cast<std::size_t>(_layout._imagesOffset + (generation & 1) * progress_image_bytes), progress_image_bytes};
     }
 
+    std::span<std::byte> gap_bytes(std::size_t input, std::uint64_t entry) const
+    {
+      require(input < _options._bindings.size() && _options._bindings[input]._delivery == DeliveryPolicy::AllowLoss &&
+                  entry != 0 && entry <= _options._bindings[input]._publicationCapacity,
+              ErrorCode::InvalidArgument, "Gap input or entry exceeds its reservation");
+      return _bytes.subspan(static_cast<std::size_t>(_layout._gapOffsets[input] +
+          (entry - 1) * progress_gap_bytes), progress_gap_bytes);
+    }
+
+    ProgressGap checked_gap(std::size_t input, std::uint64_t entry) const
+    {
+      require(input < _inputs.size() && entry != 0 && entry <= _inputs[input]._gapCount,
+              ErrorCode::InvalidArgument, "Gap entry has not committed");
+      return decode_gap(gap_bytes(input, entry), _options._bindings[input]);
+    }
+
     ProgressReceipt checked_receipt(std::size_t input, std::uint64_t sequence) const
     {
-      const auto receipt = decode_receipt(receipt_bytes(input, sequence));
+      const auto live = receipt_bytes(input, sequence);
       const auto& source = _current._source;
       const auto& state = _inputs[input];
+      if (_options._bindings[input]._delivery == DeliveryPolicy::AllowLoss)
+      {
+        for (std::uint64_t entry = 1; entry <= state._gapCount; ++entry)
+        {
+          const auto gap = checked_gap(input, entry);
+          if (sequence >= gap._first && sequence <= gap._last)
+          {
+            require(all_zero(live), ErrorCode::IoError, "Lost sequence contains an individually issued receipt");
+            return {ProgressReceiptState::Lost, 0, 0, {}, {}};
+          }
+        }
+      }
+      const auto receipt = decode_receipt(live);
       const bool pinned = source._pinInput == input && source._pinSequence == sequence;
       require(receipt._consumerIncarnation <= source._actorIncarnation &&
                   (receipt._consumerIncarnation < source._actorIncarnation || receipt._issuance <= source._issuance) &&
-                  (sequence > state._acknowledged || receipt._state == ProgressReceiptState::Acknowledged) &&
-                  (sequence <= state._acknowledged || receipt._state != ProgressReceiptState::Acknowledged) &&
+                  (sequence > state._resolved || receipt._state == ProgressReceiptState::Acknowledged) &&
+                  (sequence <= state._resolved || receipt._state != ProgressReceiptState::Acknowledged) &&
                   ((receipt._state == ProgressReceiptState::Issued) == pinned),
               ErrorCode::IoError, "Receipt differs from committed input/global pin state");
       if (pinned)
@@ -811,13 +967,21 @@ namespace angaria::detail::recorded
       image._receipt = pinned_receipt(index, source._pinSequence);
       image._receipt._state = acknowledgedAt ? ProgressReceiptState::Acknowledged : ProgressReceiptState::Pending;
       image._receipt._acknowledgedAt = acknowledgedAt;
+      if (_hasLoss)
+      {
+        require(image._source._reservedGenerations != 0, ErrorCode::IoError, "Active pin has no reserved resolution");
+        --image._source._reservedGenerations;
+      }
       if (acknowledgedAt)
       {
-        image._input._acknowledged = source._pinSequence;
+        if (image._input._firstLoss == 0)
+        {
+          image._input._acknowledged = source._pinSequence;
+          image._input._lastAcknowledgedAt = acknowledgedAt;
+        }
         image._input._resolved = source._pinSequence;
         image._input._protectedSequence = 0;
         image._input._protectedReference = 0;
-        image._input._lastAcknowledgedAt = acknowledgedAt;
       }
       image._source._pinInput = progress_no_index;
       image._source._pinSequence = 0;
@@ -835,14 +999,17 @@ namespace angaria::detail::recorded
       const bool replacement = after._actorIncarnation != old._actorIncarnation;
       const bool issue = !replacement && old._pinSequence == 0 && after._pinSequence != 0;
       const bool resolve = !replacement && old._pinSequence != 0 && after._pinSequence == 0;
-      require(replacement || issue || resolve, ErrorCode::InvalidArgument, "Source operation does not attach, issue or resolve");
+      const bool lossOperation = !replacement && !issue && !resolve && _hasLoss;
+      require(replacement || issue || resolve || lossOperation, ErrorCode::InvalidArgument, "Source operation does not attach, issue or resolve");
       if (replacement)
       {
         const auto expectedRound = _options._acknowledged && _options._selection == SelectionPolicy::Fair &&
             old._actorIncarnation == 0 ? fair_initial_round : old._fairRound;
         const auto expectedSeed = _options._acknowledged && _options._selection == SelectionPolicy::WeightedRandom &&
             old._actorIncarnation == 0 ? _options._effectiveSeed : old._randomState;
-        require(after._issuance == 0 && after._pinSequence == 0 &&
+        require(after._pendingGapInput == old._pendingGapInput && after._pendingGapEntry == old._pendingGapEntry &&
+                    after._reservedGenerations == old._reservedGenerations - (_hasLoss && old._pinSequence != 0 ? 1u : 0u) &&
+                    image._gapEntry == 0 && after._issuance == 0 && after._pinSequence == 0 &&
                     after._roundRobinCursor == old._roundRobinCursor && after._fairRound == expectedRound &&
                     after._randomState == expectedSeed &&
                     image._groupIndex == progress_no_index &&
@@ -858,6 +1025,62 @@ namespace angaria::detail::recorded
         }
         return;
       }
+      if (lossOperation)
+      {
+        require(old._pinSequence == 0 && after._pinSequence == 0 && image._receiptSequence == 0 &&
+                    image._groupIndex == progress_no_index,
+                ErrorCode::InvalidArgument, "Loss operation changes an active pin, receipt or scheduler group");
+        auto expectedSource = old;
+        if (image._gapEntry != 0)
+        {
+          require(image._inputIndex < _inputs.size(), ErrorCode::InvalidArgument, "Gap has no selected input");
+          const auto index = static_cast<std::size_t>(image._inputIndex);
+          const auto& before = _inputs[index];
+          require(before._protectedSequence == 0 && image._gap._first > before._resolved &&
+                      (!_options._acknowledged || image._gap._first == before._resolved + 1) &&
+                      image._gapEntry == before._gapCount + 1,
+                  ErrorCode::InvalidArgument, "Gap skips a protected or already resolved delivery");
+          auto expected = before;
+          expected._resolved = image._gap._last;
+          expected._credit = image._gap._last;
+          expected._protectedSequence = image._gap._anchorSequence;
+          expected._protectedReference = image._gap._anchorReference;
+          expected._restartFloor = image._gap._anchorSequence;
+          expected._firstLoss = before._firstLoss == 0 ? image._gap._first : before._firstLoss;
+          ++expected._gapCount;
+          expected._anchorPending = true;
+          expectedSource._pendingGapInput = index;
+          expectedSource._pendingGapEntry = expected._gapCount;
+          expectedSource._reservedGenerations += _options._acknowledged ? 2 :
+              (old._pendingGapInput == progress_no_index ? 2 : 1);
+          require(image._input == expected && after == expectedSource, ErrorCode::InvalidArgument,
+                  "Gap changed unrelated input progress or scheduling");
+        }
+        else
+        {
+          require(!_options._acknowledged, ErrorCode::InvalidArgument, "Required loss operation has no gap");
+          if (old._pendingGapInput != progress_no_index)
+          {
+            expectedSource._pendingGapInput = progress_no_index;
+            expectedSource._pendingGapEntry = 0;
+            --expectedSource._reservedGenerations;
+          }
+          if (image._inputIndex != progress_no_index)
+          {
+            const auto& before = _inputs[image._inputIndex];
+            require(before._anchorPending, ErrorCode::InvalidArgument, "None settlement has no reserved anchor");
+            auto expected = before;
+            expected._protectedSequence = 0;
+            expected._protectedReference = 0;
+            expected._anchorPending = false;
+            --expectedSource._reservedGenerations;
+            require(image._input == expected, ErrorCode::InvalidArgument, "None settlement changed unrelated input state");
+          }
+          require(after == expectedSource && after != old, ErrorCode::InvalidArgument,
+                  "None settlement changes scheduling or settles nothing");
+        }
+        return;
+      }
       require(_options._acknowledged && image._inputIndex < _inputs.size(),
               ErrorCode::InvalidArgument, "Processing operation has no acknowledged input");
       const auto& beforeInput = _inputs[image._inputIndex];
@@ -866,13 +1089,19 @@ namespace angaria::detail::recorded
         require(image._generation != std::numeric_limits<std::uint64_t>::max(),
                 ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal resolution generation");
         require(old._issuance != std::numeric_limits<std::uint64_t>::max() && after._issuance == old._issuance + 1 &&
-                    after._pinInput == image._inputIndex && after._pinSequence == beforeInput._acknowledged + 1 &&
+                    after._pinInput == image._inputIndex && after._pinSequence == beforeInput._resolved + 1 &&
                     image._receiptSequence == after._pinSequence && image._receipt._state == ProgressReceiptState::Issued,
                 ErrorCode::InvalidArgument, "Fresh Source issuance is inconsistent");
         auto expected = beforeInput;
         expected._credit = after._pinSequence;
         expected._protectedSequence = after._pinSequence;
         expected._protectedReference = image._input._protectedReference;
+        expected._anchorPending = false;
+        require(after._pendingGapInput == progress_no_index && after._pendingGapEntry == 0 &&
+                    after._reservedGenerations == old._reservedGenerations +
+                        (_hasLoss && !beforeInput._anchorPending ? 1u : 0u) -
+                        (_hasLoss && beforeInput._anchorPending ? 1u : 0u),
+                ErrorCode::InvalidArgument, "Issuance did not consume its notification or preserve follow-up debt");
         if (_options._selection == SelectionPolicy::Fair)
         {
           auto expectedSource = old;
@@ -908,14 +1137,20 @@ namespace angaria::detail::recorded
                     image._receipt._consumerIncarnation == old._actorIncarnation &&
                     image._receipt._issuance == old._pinIssuance && image._receipt._dequeuedAt == old._dequeuedAt,
                 ErrorCode::InvalidArgument, "Resolution differs from the current global pin");
+        require(after._pendingGapInput == old._pendingGapInput && after._pendingGapEntry == old._pendingGapEntry &&
+                    after._reservedGenerations == old._reservedGenerations - (_hasLoss ? 1u : 0u),
+                ErrorCode::InvalidArgument, "Resolution changed pending notification or lost its reserved generation");
         auto expected = beforeInput;
         if (image._receipt._state == ProgressReceiptState::Acknowledged)
         {
-          expected._acknowledged = old._pinSequence;
+          if (expected._firstLoss == 0)
+          {
+            expected._acknowledged = old._pinSequence;
+            expected._lastAcknowledgedAt = image._receipt._acknowledgedAt;
+          }
           expected._resolved = old._pinSequence;
           expected._protectedSequence = 0;
           expected._protectedReference = 0;
-          expected._lastAcknowledgedAt = image._receipt._acknowledgedAt;
         }
         else
         {
@@ -940,6 +1175,15 @@ namespace angaria::detail::recorded
         std::copy(receipt.begin() + 8, receipt.end(), destination.begin() + 8);
       }
       checkpoint(ProgressCheckpoint::ReceiptInstalled);
+      if (image._gapEntry != 0)
+      {
+        const auto gap = encoded.subspan<image_gap_offset, progress_gap_bytes>();
+        auto destination = gap_bytes(image._inputIndex, image._gapEntry);
+        std::copy_n(gap.begin(), 8, destination.begin());
+        checkpoint(ProgressCheckpoint::PartialGap);
+        std::copy(gap.begin() + 8, gap.end(), destination.begin() + 8);
+      }
+      checkpoint(ProgressCheckpoint::GapInstalled);
       if (image._inputIndex != progress_no_index)
       {
         const auto input = encoded.subspan<image_input_offset, progress_input_bytes>();
@@ -1036,6 +1280,10 @@ namespace angaria::detail::recorded
         check();
         auto& image = result._image.emplace();
         derive(image);
+        if (_hasLoss)
+        {
+          validate_generation(image, ErrorCode::CapacityExceeded);
+        }
         prepared = true;
         return value(publish(image));
       });
@@ -1044,6 +1292,52 @@ namespace angaria::detail::recorded
         result._image.reset();
       }
       return result;
+    }
+
+    void validate_loss_rows(const ProgressState& source, const std::optional<ProgressImage>& image, bool interrupted) const
+    {
+      if (!_hasLoss)
+      {
+        return;
+      }
+      std::uint64_t debt = _options._acknowledged ? (source._pinSequence != 0 ? 1 : 0) :
+          (source._pendingGapInput != progress_no_index ? 1 : 0);
+      for (std::size_t index = 0; index < _inputs.size(); ++index)
+      {
+        const auto& input = _inputs[index];
+        if (_options._bindings[index]._delivery != DeliveryPolicy::AllowLoss)
+        {
+          continue;
+        }
+        ProgressGap previous;
+        for (std::uint64_t entry = 1; entry <= input._gapCount; ++entry)
+        {
+          const bool changed = interrupted && image && image->_inputIndex == index && image->_gapEntry == entry;
+          const auto gap = changed ? image->_gap : decode_gap(gap_bytes(index, entry), _options._bindings[index]);
+          require(gap._first > previous._last && gap._last <= input._resolved &&
+                      (entry != 1 || input._firstLoss == gap._first),
+                  ErrorCode::IoError, "Committed gap ledger overlaps or differs from input resolution");
+          previous = gap;
+        }
+        if (input._gapCount != 0)
+        {
+          require(input._restartFloor == previous._anchorSequence &&
+                      (!input._anchorPending || (input._protectedSequence == previous._anchorSequence &&
+                       input._protectedReference == previous._anchorReference)),
+                  ErrorCode::IoError, "Input restart floor or protected anchor differs from its last gap");
+        }
+        if (input._anchorPending)
+        {
+          debt += _options._acknowledged ? 2 : 1;
+        }
+      }
+      require(source._reservedGenerations == debt, ErrorCode::IoError,
+              "Source reserved generation debt differs from its anchors or pin");
+      if (source._pendingGapInput != progress_no_index)
+      {
+        require(source._pendingGapEntry == _inputs[source._pendingGapInput]._gapCount,
+                ErrorCode::IoError, "Source notification does not identify its input's latest gap");
+      }
     }
 
     void settle()
@@ -1078,6 +1372,7 @@ namespace angaria::detail::recorded
         _groups[index] = interrupted && image->_groupIndex == index ? image->_group :
             decode_group(group_bytes(index), _options, _layout, index);
       }
+      validate_loss_rows(image ? image->_source : ProgressState{}, image, interrupted);
       if (selected == 0)
       {
         require(all_zero(_bytes.subspan(static_cast<std::size_t>(_layout._sourceOffset), progress_state_bytes)) &&
@@ -1107,6 +1402,12 @@ namespace angaria::detail::recorded
         {
           require(decode_receipt(receipt_bytes(image->_inputIndex, image->_receiptSequence)) == image->_receipt,
                   ErrorCode::IoError, "Installed receipt differs from selected image");
+        }
+        if (image->_gapEntry != 0)
+        {
+          require(decode_gap(gap_bytes(image->_inputIndex, image->_gapEntry),
+              _options._bindings[image->_inputIndex]) == image->_gap,
+              ErrorCode::IoError, "Installed gap differs from selected image");
         }
         _current = {selected, image->_source};
       }
@@ -1184,6 +1485,7 @@ namespace angaria::detail::recorded
       auto state = std::make_unique<State>();
       state->_threadBound = threadBound;
       state->_options = options;
+      state->_hasLoss = has_loss(options);
       state->_layout = layout;
       state->_claim = std::move(claim);
       state->_file = value(mapped::NativeFile::open_existing(options._path, mapped::FileAccess::ReadWrite, layout._fileBytes));
@@ -1288,6 +1590,16 @@ namespace angaria::detail::recorded
     });
   }
 
+  Result<ProgressGap> ProgressStore::gap(std::size_t input, std::uint64_t entry) const
+  {
+    return protect<ProgressGap>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Source progress owner is empty or moved-from");
+      _state->check();
+      return _state->checked_gap(input, entry);
+    });
+  }
+
   ProgressUpdate ProgressStore::issue(TaskClaim actor, std::size_t input, std::uint64_t sequence,
                                      std::uint64_t protectedReference, UtcTimestamp dequeuedAt, bool replenishFair,
                                      std::optional<std::uint64_t> randomAfterState)
@@ -1316,8 +1628,8 @@ namespace angaria::detail::recorded
                   source._issuance != std::numeric_limits<std::uint64_t>::max(),
               ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal progress generation");
       const auto& before = _state->_inputs[input];
-      require(before._acknowledged < _state->_options._bindings[input]._publicationCapacity &&
-                  sequence == before._acknowledged + 1 && protectedReference != 0,
+      require(before._resolved < _state->_options._bindings[input]._publicationCapacity &&
+                  sequence == before._resolved + 1 && protectedReference != 0,
               ErrorCode::InvalidArgument, "Issuance must identify the next bounded input record");
       require(before._protectedSequence == 0 ||
                   (before._protectedSequence == sequence && before._protectedReference == protectedReference),
@@ -1336,6 +1648,21 @@ namespace angaria::detail::recorded
       image._input._credit = sequence;
       image._input._protectedSequence = sequence;
       image._input._protectedReference = protectedReference;
+      image._input._anchorPending = false;
+      if (_state->_hasLoss)
+      {
+        image._source._pendingGapInput = progress_no_index;
+        image._source._pendingGapEntry = 0;
+        if (before._anchorPending)
+        {
+          require(image._source._reservedGenerations >= 2, ErrorCode::IoError, "Loss anchor has no reserved issuance");
+          --image._source._reservedGenerations;
+        }
+        else
+        {
+          ++image._source._reservedGenerations;
+        }
+      }
       if (_state->_options._selection == SelectionPolicy::Fair)
       {
         debit_fair_budget(image._source, image._input, _state->_options._bindings[input]._priority, replenishFair);
@@ -1383,6 +1710,90 @@ namespace angaria::detail::recorded
     });
   }
 
+  ProgressUpdate ProgressStore::commit_gap(TaskClaim actor, std::size_t input, std::uint64_t first,
+                                          std::uint64_t last, std::uint64_t anchorReference)
+  {
+    if (!_state)
+    {
+      return {{}, Error{ErrorCode::InvalidState, "Source progress owner is empty or moved-from", "recorded_progress"}};
+    }
+    return _state->update([&](ProgressImage& image)
+    {
+      const auto& source = _state->_current._source;
+      require(actor == TaskClaim{_state->_options._session, _state->_options._consumer, source._actorIncarnation} &&
+                  actor._incarnation != 0, ErrorCode::WrongOwner, "Gap actor differs from the Source owner");
+      require(source._pinSequence == 0, ErrorCode::InvalidState, "Source cannot skip while a delivery is pinned");
+      require(input < _state->_inputs.size(), ErrorCode::InvalidArgument, "Gap input exceeds Source membership");
+      require(_state->_current._generation != std::numeric_limits<std::uint64_t>::max(),
+              ErrorCode::CapacityExceeded, "Source progress generation is exhausted");
+      const auto& before = _state->_inputs[input];
+      require(before._gapCount < _state->_options._bindings[input]._publicationCapacity,
+              ErrorCode::CapacityExceeded, "Gap ledger reservation is exhausted");
+      require(before._protectedSequence == 0 && first > before._resolved &&
+                  (!_state->_options._acknowledged || first == before._resolved + 1),
+              ErrorCode::InvalidArgument, "Gap begins before its next unprotected delivery");
+      const ProgressGap gap{first, last, last == std::numeric_limits<std::uint64_t>::max() ? 0 : last + 1, anchorReference};
+      validate_gap(gap, _state->_options._bindings[input], ErrorCode::InvalidArgument);
+      _state->begin_image(image);
+      image._inputIndex = input;
+      image._input = before;
+      image._input._resolved = last;
+      image._input._credit = last;
+      image._input._protectedSequence = gap._anchorSequence;
+      image._input._protectedReference = anchorReference;
+      image._input._restartFloor = gap._anchorSequence;
+      image._input._firstLoss = before._firstLoss == 0 ? first : before._firstLoss;
+      ++image._input._gapCount;
+      image._input._anchorPending = true;
+      image._source._pendingGapInput = input;
+      image._source._pendingGapEntry = image._input._gapCount;
+      image._source._reservedGenerations += _state->_options._acknowledged ? 2 :
+          (source._pendingGapInput == progress_no_index ? 2 : 1);
+      image._gapEntry = image._input._gapCount;
+      image._gap = gap;
+    });
+  }
+
+  ProgressUpdate ProgressStore::settle_none(TaskClaim actor, std::size_t input, std::uint64_t sequence)
+  {
+    if (!_state)
+    {
+      return {{}, Error{ErrorCode::InvalidState, "Source progress owner is empty or moved-from", "recorded_progress"}};
+    }
+    return _state->update([&](ProgressImage& image)
+    {
+      const auto& source = _state->_current._source;
+      require(!_state->_options._acknowledged, ErrorCode::UnsupportedPolicy, "Only None delivery settles without a token");
+      require(actor == TaskClaim{_state->_options._session, _state->_options._consumer, source._actorIncarnation} &&
+                  actor._incarnation != 0, ErrorCode::WrongOwner, "Settlement actor differs from the Source owner");
+      require(input < _state->_inputs.size() && sequence != 0 &&
+                  sequence <= _state->_options._bindings[input]._publicationCapacity,
+              ErrorCode::InvalidArgument, "None settlement input or sequence is invalid");
+      require(_state->_current._generation != std::numeric_limits<std::uint64_t>::max(),
+              ErrorCode::CapacityExceeded, "Source progress generation is exhausted");
+      _state->begin_image(image);
+      if (source._pendingGapInput != progress_no_index)
+      {
+        image._source._pendingGapInput = progress_no_index;
+        image._source._pendingGapEntry = 0;
+        --image._source._reservedGenerations;
+      }
+      const auto& before = _state->_inputs[input];
+      if (before._anchorPending)
+      {
+        require(sequence == before._protectedSequence, ErrorCode::InvalidArgument,
+                "None settlement does not identify its protected anchor");
+        image._inputIndex = input;
+        image._input = before;
+        image._input._protectedSequence = 0;
+        image._input._protectedReference = 0;
+        image._input._anchorPending = false;
+        --image._source._reservedGenerations;
+      }
+      require(image._source != source, ErrorCode::InvalidArgument, "None delivery has no loss state to settle");
+    });
+  }
+
   OperationResult ProgressStore::commit(const ProgressImage& image)
   {
     try
@@ -1395,6 +1806,7 @@ namespace angaria::detail::recorded
               ErrorCode::CapacityExceeded, "Fresh issuance must reserve a terminal resolution generation");
       // Arbitrary fixture/cold images retain complete after-state validation.
       // Only the bounded owned-state methods can derive an image internally.
+      validate_generation(image, ErrorCode::CapacityExceeded);
       validate_image(image, _state->_options, _state->_layout, ErrorCode::InvalidArgument);
       _state->validate_transition(image);
       return _state->publish(image);

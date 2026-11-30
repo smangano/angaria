@@ -28,6 +28,7 @@ namespace angaria::detail::recorded
   inline constexpr std::size_t progress_group_bytes = 16;
   inline constexpr std::size_t progress_image_bytes = 512;
   inline constexpr std::size_t progress_receipt_bytes = 64;
+  inline constexpr std::size_t progress_gap_bytes = 64;
   inline constexpr std::uint64_t progress_no_index = std::numeric_limits<std::uint64_t>::max();
 
   struct ProgressBinding
@@ -39,6 +40,7 @@ namespace angaria::detail::recorded
     mapped::FileIdentity _producerIdentity{};
     std::uint64_t _publicationCapacity{};
     std::uint8_t _priority{1};
+    DeliveryPolicy _delivery{DeliveryPolicy::RecoverFromLog};
 
     bool operator==(const ProgressBinding&) const = default;
   };
@@ -68,6 +70,8 @@ namespace angaria::detail::recorded
     std::uint64_t _fileBytes{};
     std::vector<std::uint8_t> _groupPriorities;
     std::vector<std::uint64_t> _receiptOffsets;
+    std::uint64_t _gapsOffset{};
+    std::vector<std::uint64_t> _gapOffsets;
   };
 
   // Checked offline geometry. Callers can preflight reservations and write
@@ -78,7 +82,8 @@ namespace angaria::detail::recorded
   {
     Pending,
     Issued,
-    Acknowledged
+    Acknowledged,
+    Lost
   };
 
   struct ProgressState
@@ -93,7 +98,7 @@ namespace angaria::detail::recorded
     std::uint64_t _fairRound{};
     // Authoritative only after attaching a required-mode WeightedRandom Source.
     std::uint64_t _randomState{};
-    // Loss state stays canonical zero until its policy exists.
+    // A pending notification is independent of the protected input anchor.
     std::uint64_t _pendingGapInput{progress_no_index};
     std::uint64_t _pendingGapEntry{};
     std::uint64_t _reservedGenerations{};
@@ -114,6 +119,7 @@ namespace angaria::detail::recorded
     std::uint64_t _firstLoss{};
     std::uint64_t _restartFloor{};
     std::uint64_t _gapCount{};
+    bool _anchorPending{};
 
     bool operator==(const ProgressInputState&) const = default;
   };
@@ -136,6 +142,16 @@ namespace angaria::detail::recorded
     bool operator==(const ProgressReceipt&) const = default;
   };
 
+  struct ProgressGap
+  {
+    std::uint64_t _first{};
+    std::uint64_t _last{};
+    std::uint64_t _anchorSequence{};
+    std::uint64_t _anchorReference{};
+
+    bool operator==(const ProgressGap&) const = default;
+  };
+
   struct ProgressImage
   {
     std::uint64_t _generation{};
@@ -147,6 +163,8 @@ namespace angaria::detail::recorded
     // Zero changes no receipt; otherwise belongs to _inputIndex's ledger.
     std::uint64_t _receiptSequence{};
     ProgressReceipt _receipt;
+    std::uint64_t _gapEntry{};
+    ProgressGap _gap;
   };
 
   struct ProgressSnapshot
@@ -179,7 +197,9 @@ namespace angaria::detail::recorded
     PartialSource,
     SourceInstalled,
     BeforeApplied,
-    AppliedPublished
+    AppliedPublished,
+    PartialGap,
+    GapInstalled
   };
 
   class ProgressObserver
@@ -213,6 +233,7 @@ namespace angaria::detail::recorded
     Result<std::size_t> group_count() const;
     // Receipt presence never independently establishes message acceptance.
     Result<ProgressReceipt> receipt(std::size_t input, std::uint64_t sequence) const;
+    Result<ProgressGap> gap(std::size_t input, std::uint64_t entry) const;
     // A Fair coordinator requests replenishment only after resolving that no
     // ready input has allowance. The store installs the round and one debit.
     // A WeightedRandom coordinator supplies the proposed state only after a
@@ -222,6 +243,11 @@ namespace angaria::detail::recorded
         std::optional<std::uint64_t> randomAfterState = {});
     ProgressUpdate acknowledge(DeliveryToken token, UtcTimestamp acknowledgedAt);
     ProgressUpdate release(DeliveryToken token);
+    ProgressUpdate commit_gap(TaskClaim actor, std::size_t input, std::uint64_t first,
+        std::uint64_t last, std::uint64_t anchorReference);
+    // None persists only loss notification/anchor settlement; ordinary
+    // unacknowledged messages still require no operation image.
+    ProgressUpdate settle_none(TaskClaim actor, std::size_t input, std::uint64_t sequence);
     OperationResult commit(const ProgressImage& image);
     // Settles only the selected absolute image. Hints are reconciled by the
     // coordinator, including when selected==applied after interrupted hints.

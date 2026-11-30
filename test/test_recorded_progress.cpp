@@ -226,7 +226,7 @@ TEST_F(RecordedProgressTest, SourceMembershipHeaderAndIssuanceImageMatchIndepend
   {
     expected[index] = static_cast<std::byte>(magic[index]);
   }
-  put_integer(expected, 8, 2, 2);
+  put_integer(expected, 8, 3, 2);
   put_integer(expected, 12, 4096, 4);
   put_integer(expected, 16, 0x0102030405060708);
   put_integer(expected, 24, 0x1112131415161718);
@@ -251,10 +251,12 @@ TEST_F(RecordedProgressTest, SourceMembershipHeaderAndIssuanceImageMatchIndepend
   put_integer(expected, 136, 3);
   put_integer(expected, 144, 8);
   put_integer(expected, 160, 11);
+  put_integer(expected, 168, expected.size());
   const auto& binding = _options._bindings.front();
   put_integer(expected, 4096, 4, 2);
   put_integer(expected, 4098, 3, 2);
   put_integer(expected, 4100, 1, 1);
+  put_integer(expected, 4101, 1, 1); // RecoverFromLog delivery binding.
   put_integer(expected, 4104, 9);
   put_integer(expected, 4112, binding._connectionIdentity._device);
   put_integer(expected, 4120, binding._connectionIdentity._inode);
@@ -1215,14 +1217,17 @@ TEST_F(RecordedProgressTest, UnsupportedOrMismatchedMembershipRejectsWithoutWrit
   ++mismatch._bindings[0]._connectionGeneration;
   expect_error(recorded::ProgressStore::open(mismatch), ErrorCode::ConfigurationMismatch);
   EXPECT_EQ(stored_bytes(), before);
-  auto changed = before;
-  put_integer(changed, 8, 1, 2); // The retired one-Queue progress reader is gone.
-  write_bytes(changed);
-  expect_error(recorded::ProgressStore::open(_options), ErrorCode::UnsupportedPolicy);
-  EXPECT_EQ(stored_bytes(), changed);
+  for (const auto major : {1u, 2u})
+  {
+    auto changed = before;
+    put_integer(changed, 8, major, 2); // Both superseded readers are gone.
+    write_bytes(changed);
+    expect_error(recorded::ProgressStore::open(_options), ErrorCode::UnsupportedPolicy);
+    EXPECT_EQ(stored_bytes(), changed);
+  }
 }
 
-TEST_F(RecordedProgressTest, UnusedImageAndRowBytesCannotEnableFuturePolicyOrGapState)
+TEST_F(RecordedProgressTest, UnusedImageAndNoLossRowsCannotInventGapState)
 {
   const auto layout = require_value(recorded::progress_layout(_options));
   {

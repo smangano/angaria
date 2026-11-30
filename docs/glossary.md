@@ -49,7 +49,7 @@ Framework **0.4.39** admits this protocol through the public API. The [public re
 | Term | Meaning in Angaria |
 | --- | --- |
 | **Codec** | Code that encodes process-local values into specified bytes and decodes those bytes into values. The superblock codec also validates immutable metadata and section geometry. It does not serialize native C++ object layouts. |
-| **Required capability** | A bit in the immutable superblock required-feature mask. Live binaries must understand the required format, capabilities and synchronization revision before mutable access. Current public Sessions use format **4.0**, required-feature mask **0xf** and synchronization revision **2**; earlier formats are rejected. |
+| **Required capability** | A bit in the immutable superblock required-feature mask. Live binaries must understand the required format, capabilities and synchronization revision before mutable access. Current public Sessions use format **5.0**, required-feature mask **0x1f** and synchronization revision **2**; earlier formats are rejected. |
 | **Message record** | A portable 80-byte header plus application payload, defined by the [message-record contract](message-record.md). It carries a complete publication identity and exact schema context without native offsets or destination receipt state. Encoding it does not admit a publication. |
 | **Message / MessageView / Delivery** | Message owns its header, payload bytes, and bound decoding context. MessageView owns the same MessageHeader value and borrows bytes. Delivery combines a MessageView with its active acknowledgment/release token. Copying a message preserves its entire header but does not retain the delivery obligation; see the [API contract](api.md#messages-and-receive-events). |
 | **Log archive** | An owning public view of accepted publications within captured per-producer cuts and their exact schema catalog. `LogArchive::capture_live` does not attach a Task, seal setup, acknowledge processing or capture receipts/execution traces. |
@@ -120,7 +120,7 @@ The [native storage contract](native-storage.md) defines file/mapping ownership,
 | **Acknowledged prefix** | The contiguous leading Queue sequence whose deliveries have committed processing acknowledgments. The producer-visible atomic hint is a conservative committed lower bound and can lag until consumer recovery reconciles it. |
 | **Reserved progress** | Consumer-owned processing state, two operation images and receipt rows allocated before messaging. Receive, acknowledgment, release and replacement repair need no message append or Session journal space, including when the producer log is full. See [acknowledged progress](recorded-acknowledged-progress.md). |
 
-Historical Session-gated documents also use **terminal receipt**, **Delivery gap** and **DeferredClose** for their former allowed-loss and cleanup engine. That engine has been retired; allowed loss and its gap behavior are not admitted by the current public profile.
+Historical Session-gated documents also use **terminal receipt**, **Delivery gap** and **DeferredClose** for their former allowed-loss and cleanup engine. That engine has been retired. The current [allowed-loss protocol](source-selection-contract.md#allowed-loss-admission-and-delivery) uses producer-owned immutable recording and consumer-owned gap progress; it does not reuse the former engine.
 
 The [concurrency and recovery contract](concurrency.md) specifies these protocols. The [mapped format](mapped-format.md) specifies their byte representations.
 
@@ -139,3 +139,6 @@ The [Source contract](source-selection-contract.md) defines these terms. Strict 
 | **Protected pending head / resume anchor** | A previously issued or explicitly anchored immutable Queue message that loss may not skip, separate from the Source's one active processing pin. |
 | **Resolved-through / certified acknowledged-through** | Distinct delivery-resolution and processed-prefix positions. A gap advances resolution and never certifies that skipped messages were processed. |
 | **Pending gap notification** | A committed gap reference that can repeat after interruption until subsequent successful receive-result settlement; it is not a processing token. |
+| **Freshness window** | For AllowLoss, the newest K accepted Queue sequences at a fixed producer cut. K is configured ring capacity; protected messages remain eligible even when older. This is a sequence window, not an application-timestamp filter. |
+| **Loss restart floor** | The lowest sequence replayed by a replacement loss-enabled None consumer after a committed gap. It never moves backward when a marker or anchor clears. |
+| **Reserved generation debt** | Bounded progress generations kept available for committed anchors, pending None notifications and an active pin's terminal resolution. Unrelated fresh operations cannot consume those obligations. |

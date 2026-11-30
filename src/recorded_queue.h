@@ -28,6 +28,7 @@ namespace angaria::detail::recorded
     std::filesystem::path _progressPath;
     bool _acknowledged{};
     std::uint8_t _priority{1};
+    DeliveryPolicy _delivery{DeliveryPolicy::RecoverFromLog};
     ProducerLogOptions _log;
     // Supplied by the checked, sealed catalog owner. No endpoint consults
     // Session or reconstructs this snapshot during normal communication.
@@ -57,7 +58,7 @@ namespace angaria::detail::recorded
     std::filesystem::path _progressPath;
   };
 
-  using RecordedReceive = std::variant<Delivery, MessageView>;
+  using RecordedReceive = std::variant<Delivery, MessageView, DeliveryGap>;
 
   // One owner, scheduler and processing pin for all input connections.
   class RecordedSource

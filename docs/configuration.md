@@ -4,7 +4,7 @@ This document defines the current configuration and lifecycle contract for frame
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
-The current native profile supports two-plane storage, scalar/basic logical Binary Fields, multi-input Sources, Spin waiting and recorded delivery with required or no processing acknowledgments. Acknowledgment remains required by default. Several outgoing Queues of one Task share its producer log, and exact schemas are selected by MessageHeader. Publishing delivery, stale-data loss, segmented storage and other recognized future choices return `UnsupportedPolicy`. YAML/JSON/XML converters remain milestone 10 and will produce TOML for this same cpptoml loader.
+The current native profile supports two-plane storage, scalar/basic logical Binary Fields, multi-input Sources, Spin waiting and recorded delivery with required or no processing acknowledgments. Acknowledgment remains required by default. Several outgoing Queues of one Task share its producer log, and exact schemas are selected by MessageHeader. Publishing delivery, segmented storage and other recognized future choices return `UnsupportedPolicy`. YAML/JSON/XML converters remain milestone 10 and will produce TOML for this same cpptoml loader.
 
 The example registers three process Tasks, MarketData, StrategyHost, and Risk, plus the Strategy thread Task hosted by StrategyHost. Strategy owns StrategyInputs and produces StrategyToRisk. MarketDataUpdates names the Strategy and Risk destination queues. Its capacity values illustrate a bounded configuration. The [primer's TOML lesson](primer.md#7-move-setup-into-a-toml-file) provides a smaller runnable starting point.
 
@@ -72,7 +72,7 @@ Per-entity settings override their corresponding configuration defaults.
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-The runtime executes `two_plane`, `recover_from_log`, all four Source selection policies, `spin` and either acknowledgment mode. Publishing topology may still be declared and inspected. Allowed loss, segmented storage, Publishing execution and additional waits remain planned. The planned eventfd wait is Linux-specific.
+The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, `spin` and either acknowledgment mode. Publishing topology may still be declared and inspected. Segmented storage, Publishing execution and additional waits remain planned. The planned eventfd wait is Linux-specific.
 
 ## Tasks
 
@@ -138,7 +138,7 @@ Applications may register definitions programmatically within the same reserved 
 
 Step 3.3 adds version-2 `int8`, `bool`, `bits` with width 8/16/32/64, `enum` with an explicit integer base and closed value/label mapping, and `chars` with an exact positive ASCII byte size. The [logical Field contract](logical-fields.md#toml-version-2) specifies all keys, strict validation, and decimal-string enum values covering the full uint64 range. The [complete configuration](../examples/primer/logical-fields.toml) is demonstrated in [primer lesson 10](primer.md#10-encode-logical-fields-and-preserve-an-output-buffer).
 
-Current Sessions use mapped format 4.0 and synchronization revision 2. TOML configuration versions 1 and 2 remain independent of native storage version. Old native Sessions are rejected rather than upgraded. Attachment remains validation-only for supplied declarations; it does not replace definitions or reinterpret the exact Field meanings recorded by the Session.
+Current Sessions use mapped format 5.0 and synchronization revision 2. TOML configuration versions 1 and 2 remain independent of native storage version. Old native Sessions are rejected rather than upgraded. Attachment remains validation-only for supplied declarations; it does not replace definitions or reinterpret the exact Field meanings recorded by the Session.
 
 ## Registration and activation
 
@@ -185,3 +185,5 @@ The [loader tests](../test/test_file_configuration.cpp) exercise public file fac
 Higher numeric priority wins under Strict. `round_robin` ignores stored priorities and gives ready inputs equal message turns. `fair` uses priority as both rank and per-round message quota. `weighted_random` uses priority as the input's weight for choices among ready Queues. The [Source selection contract](source-selection-contract.md) gives TOML examples and defines when draws advance.
 
 Strict remains the default. Strict and RoundRobin accept priorities 0–255. Fair and WeightedRandom require 1–255. Specify the selection on a Source or in `[defaults.source_set]`. All four policies support `required` and `none` acknowledgment, `recover_from_log` and Spin waiting. The C++ `SourceQueueSetDescriptor::_randomSeed` accepts the full `uint64_t` range. An otherwise exact registration retry with the seed omitted retains the recorded seed. In required mode reopening keeps the current random state. With `none`, reopening starts from the recorded seed.
+
+Configured `allow_loss` uses Queue `ring_capacity` as a freshness window, returns exact gap ranges and keeps every accepted message in the log. It is independent of acknowledgment mode and can be mixed with recover-from-log inputs. See [the implemented delivery contract](public-runtime-admission.md#configured-allowed-loss) and [the runnable lesson configuration](../examples/primer/allowed-loss.toml).

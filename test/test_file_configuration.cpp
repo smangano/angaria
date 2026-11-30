@@ -513,6 +513,48 @@ acknowledgment = "required"
     expect_creation_failure(text, ErrorCode::InvalidConfiguration, "defaults.source_set.acknowledgment");
   }
 
+  TEST_F(FileConfigurationTest, AllowedLossDefaultsAndReliableOverridesAdmitTheSameMixedSource)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      const std::string name = mode == AcknowledgmentMode::Required ? "required-loss" : "none-loss";
+      auto text = replace_once(complete_configuration(), "directory = \"session\"",
+          "directory = \"" + name + "\"");
+      text = replace_once(text, "delivery = \"recover_from_log\"", "delivery = \"allow_loss\"");
+      text = replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nacknowledgment = \"" +
+          std::string{mode == AcknowledgmentMode::Required ? "required" : "none"} + "\"");
+      text += R"toml(
+[[queues]]
+name = "History"
+producer = "Feed"
+source_set = "Inputs"
+delivery = "recover_from_log"
+)toml";
+      const auto file = write_configuration(text, name + ".toml");
+      auto created = require_value(Session::create_from_file(file, "Setup"));
+      auto registry = created._session.registry();
+      const auto source = require_value(registry.find_source_set("Inputs"));
+      const auto quotes = require_value(registry.find_queue("Quotes"));
+      const auto history = require_value(registry.find_queue("History"));
+      EXPECT_EQ(require_value(created._session.options())._defaults._delivery, DeliveryPolicy::AllowLoss);
+      EXPECT_EQ(require_value(registry.describe_queue(quotes))._delivery, DeliveryPolicy::AllowLoss);
+      EXPECT_EQ(require_value(registry.describe_queue(history))._delivery, DeliveryPolicy::RecoverFromLog);
+      EXPECT_EQ(require_value(registry.describe_source_set(source))._acknowledgment, mode);
+
+      // Both file and programmatic setup use the common admission path. Open
+      // each policy in the same Source, then attach against the sealed TOML.
+      auto producer = require_value(created._session.attach_task("Feed"));
+      auto lossWriter = require_value(producer.open_writer(quotes));
+      auto reliableWriter = require_value(producer.open_writer(history));
+      auto consumer = require_value(created._session.attach_task("Consumer"));
+      auto inputs = require_value(consumer.open_source_set(source));
+      require_value(inputs.close());
+      auto attached = require_value(Session::attach_from_file(file));
+      EXPECT_EQ(require_value(attached.registry().source_members(source)), (std::vector<QueueId>{quotes, history}));
+      EXPECT_EQ(require_value(attached.options())._defaults._delivery, DeliveryPolicy::AllowLoss);
+    }
+  }
+
   TEST_F(FileConfigurationTest, CreatesCompleteTopologyAndAttributesDefinitionsToDeclaredCreator)
   {
     const auto file = write_configuration(complete_configuration());

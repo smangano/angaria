@@ -15,9 +15,9 @@ namespace angaria::detail::mapped
   inline constexpr std::uint64_t journal_feature = 1;
   inline constexpr std::uint64_t basic_fields_feature = 2;
   inline constexpr std::uint64_t native_delivery_feature = 4;
-  // Source-coordinated progress is required by every format-4 messaging Session.
+  // Source-coordinated progress is required by every format-5 messaging Session.
   inline constexpr std::uint64_t source_progress_feature = 8;
-  // Reserved for the later loss protocol, not supported by current live admission.
+  // Gap ledgers and loss-aware immutable bindings are part of the current runtime.
   inline constexpr std::uint64_t allow_loss_feature = 16;
   // Public Sessions select recorded delivery; portable framing fixtures may
   // describe administrative metadata without admitting a messaging runtime.
@@ -49,7 +49,8 @@ namespace angaria::detail::mapped
   {
     std::uint32_t _liveAbiProfile{};
     std::uint16_t _synchronizationVersion{synchronization_version};
-    std::uint64_t _supportedRequiredFeatures{journal_feature | basic_fields_feature | native_delivery_feature | source_progress_feature};
+    std::uint64_t _supportedRequiredFeatures{journal_feature | basic_fields_feature | native_delivery_feature |
+        source_progress_feature | allow_loss_feature};
     bool _segmentedStorage{};
     std::optional<CapacityLimits> _capacityCeilings{};
     std::uint16_t _maxFormatMinor{delivery_format_minor};

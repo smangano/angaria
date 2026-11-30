@@ -146,9 +146,10 @@ namespace angaria::detail
       {
         runtime_fail(ErrorCode::NotActive, "queue.state", "Every registered Queue must be activated before sealing the catalog");
       }
-      if (definition._descriptor._delivery != DeliveryPolicy::RecoverFromLog)
+      if (definition._descriptor._delivery != DeliveryPolicy::RecoverFromLog &&
+          definition._descriptor._delivery != DeliveryPolicy::AllowLoss)
       {
-        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.delivery", "Public recorded delivery currently requires recovery from the message log");
+        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.delivery", "Unknown public recorded delivery policy");
       }
       catalog._queues.push_back({definition._id, definition._descriptor, definition._registration, definition._state});
     }
@@ -232,6 +233,7 @@ namespace angaria::detail
       options._schemaBindings = bindings;
       options._capacity = capacity;
       options._priority = queue._descriptor._priority;
+      options._delivery = *queue._descriptor._delivery;
       options._topologyRevision = queue._registration._revision;
       options._acknowledged = source->_descriptor._acknowledgment.value_or(AcknowledgmentMode::Required) == AcknowledgmentMode::Required;
       const auto id = static_cast<std::uint16_t>(queue._id);
@@ -304,6 +306,7 @@ namespace angaria::detail
         binding._connectionGeneration = input._generation;
         binding._publicationCapacity = input._log._header._publicationCapacity;
         binding._priority = input._priority;
+        binding._delivery = input._delivery;
         preflight._bindings.push_back(binding);
       }
       // Geometry is independent of inodes, which are bound during bootstrap.

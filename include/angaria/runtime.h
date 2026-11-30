@@ -27,6 +27,7 @@ namespace angaria
 
   // Acknowledged Sources return Delivery; acknowledgment-free Sources return a
   // borrowed MessageView. Both expose the same MessageHeader and owning copy.
+  // AllowLoss inputs can also report an exact skipped Queue sequence range.
   using ReceiveResult = std::variant<Delivery, MessageView, DeliveryGap, ReceiveTimeout, Error>;
 
   class QueueWriter
@@ -39,7 +40,8 @@ namespace angaria
 
     QueueId id() const;
     // A committed processing lower bound for this Queue. It may lag after a
-    // consumer interruption; unacknowledged Sources return UnsupportedPolicy.
+    // consumer interruption and cannot cross a skipped sequence under AllowLoss.
+    // Unacknowledged Sources return UnsupportedPolicy.
     Result<std::uint64_t> acknowledged_sequence() const;
     // Reads schema/format/payloadBytes/flags and borrowed bytes. Explicit ID
     // and runtime clocks establish stored provenance; input header is unchanged.

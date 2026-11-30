@@ -21,6 +21,7 @@ namespace angaria::test_support
         std::pair{"partial-input", Point::PartialInput}, std::pair{"input", Point::InputInstalled},
         std::pair{"partial-group", Point::PartialGroup}, std::pair{"group", Point::GroupInstalled},
         std::pair{"partial-source", Point::PartialSource}, std::pair{"source", Point::SourceInstalled},
+        std::pair{"partial-gap", Point::PartialGap}, std::pair{"gap", Point::GapInstalled},
         std::pair{"before-applied", Point::BeforeApplied}, std::pair{"applied", Point::AppliedPublished}};
     for (const auto& [text, point] : values)
     {

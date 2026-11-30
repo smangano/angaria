@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the primer programs and their independent-process ownership walkthrough."""
 
-# These are current format-4 public API examples. They configure connections and open
+# These are current format-5 public API examples. They configure connections and open
 # endpoints. Lesson 14 adds direct Queue acceptance and retained outcome lookup;
 # lesson 15 now receives, releases, copies, acknowledges, and closes Sources.
 import argparse
@@ -248,6 +248,33 @@ def source_selection_example(executable, workspace):
               "Selection lesson changed an existing Session")
 
 
+def allowed_loss_example(executable, fixture, workspace):
+    for mode in ("required", "none"):
+        directory = workspace / ("allowed-loss-" + mode)
+        directory.mkdir()
+        configuration = directory / "settings.toml"
+        text = fixture.read_text().replace('acknowledgment = "required"',
+                                           'acknowledgment = "' + mode + '"')
+        configuration.write_text(text)
+        output = command(executable, configuration)
+        for marker in (
+            "Accepted 6 messages with a delivery window of 2.",
+            "Gap: Queue sequences 1..4.",
+            "Reopening repeats the unsettled gap.",
+            "Delivery: Queue sequence 5, value 105.",
+            "Delivery: Queue sequence 6, value 106.",
+            "Replay retains all 6 accepted messages.",
+            "Conservative acknowledged prefix: 0." if mode == "required" else
+            "Unacknowledged delivery: no processing certificate.",
+        ):
+            check(marker in output.splitlines(), f"Allowed-loss lesson omitted {marker!r}: {output!r}")
+        log = directory / "allowed-loss-session" / "session.ang"
+        original = log.read_bytes()
+        retry = command(executable, configuration, succeeds=False)
+        check("Conflict" in retry, "Repeated allowed-loss creation must preserve the existing Session")
+        check(log.read_bytes() == original, "Allowed-loss lesson changed an existing Session")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -257,6 +284,8 @@ def main():
     parser.add_argument("unacknowledged", type=Path, help="lesson 16 unacknowledged executable")
     parser.add_argument("unacknowledged_configuration", type=Path, help="lesson 16 TOML fixture")
     parser.add_argument("source_selection", type=Path, help="lesson 19 multi-input selection executable")
+    parser.add_argument("allowed_loss", type=Path, help="lesson 20 allowed-loss executable")
+    parser.add_argument("allowed_loss_configuration", type=Path, help="lesson 20 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -269,6 +298,7 @@ def main():
             receive_example(arguments.receive.resolve(), workspace)
             unacknowledged_example(arguments.unacknowledged.resolve(), arguments.unacknowledged_configuration.resolve(), workspace)
             source_selection_example(arguments.source_selection.resolve(), workspace)
+            allowed_loss_example(arguments.allowed_loss.resolve(), arguments.allowed_loss_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1

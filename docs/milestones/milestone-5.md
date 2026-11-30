@@ -1,6 +1,6 @@
 # Milestone 5 Source Queue Sets
 
-This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. Step **5.2** implements Strict and plain RoundRobin. Step **5.3** expands interruption, restart and connection-independence qualification. Step **5.4** adds ranked Fair message budgets, and step **5.5** adds WeightedRandom in both acknowledgment modes. Allowed loss remains step 5.6.
+This is the reviewed development sequence for receiving from several Queues through one consumer-owned **Source Queue Set**. A selection policy chooses the next input while preserving each Queue's order. Step **5.2** implements Strict and plain RoundRobin. Step **5.3** expands interruption, restart and connection-independence qualification. Step **5.4** adds ranked Fair message budgets, and step **5.5** adds WeightedRandom in both acknowledgment modes. Step **5.6**, framework **0.5.7**, adds configured allowed loss, protected resume anchors and exact gap notifications.
 
 Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74), integration commit `9dd8aadf6100fe395fd13bcaaa34b0c50949e348` / **0.4.43**. Staging branch `milestone-5` starts there; `milestone-5-1` carries the [step-5.1 selection/progress contract](../source-selection-contract.md) at **0.5.1**. That design-only step changed no runnable policy or native format. Branch `milestone-5-2` implements the reviewed first profile at **0.5.2**, with native 4.0 and shared Source progress 2.0. Use the step branches below for PRs targeting staging. The first milestone-5 PR uses **0.5.1**; assign later build numbers when their PRs are created under the [versioning policy](../../ROADMAP.md#versioning). Split a step if its change becomes too large to review.
 
@@ -35,7 +35,7 @@ Every implementation PR runs either a focused performance unit test or a full ma
 
 ## Step 5.1 Design decisions
 
-The [step-5.1 contract](../source-selection-contract.md) reviewed the scheduling and progress decisions below. All four selection policies are implemented. Allowed loss remains planned.
+The [step-5.1 contract](../source-selection-contract.md) reviewed the scheduling and progress decisions below. All four selection policies and configured allowed loss are implemented.
 
 | Area | Required decision |
 | --- | --- |
@@ -45,7 +45,7 @@ The [step-5.1 contract](../source-selection-contract.md) reviewed the scheduling
 | Weighted random | Weight equals priority; specified SplitMix64/unbiased bucket selection over the resolved ready set. Persist draws only with acknowledged issuance; singleton/empty decisions consume none. Reuse the recorded effective seed; None scheduling resets on reopen. |
 | Scheduling transitions | Fresh issuance/reissuance charges once; pin repetition, ACK and release do not. Precommit failures consume nothing; committed uncertainty retains its original after-state. Gap notification does not spend message service. |
 | Source progress | One Source owner/global pin and plain RoundRobin cursor; independent input cursors and protected pending heads; fixed image updates one input/group/receipt. Reconcile every input on attachment/uncertainty, only the affected input during ordinary progress. |
-| Allowed loss | Future loss admission bypasses Queue credit but retains recording/LogFull; read immutable log records rather than recycled descriptors. Commit exact gaps with protected resume anchors, repeatable notification and a distinct processing prefix that never certifies skipped sequences. Implement in 5.6. |
+| Allowed loss | Loss admission bypasses Queue credit but retains recording/LogFull; read immutable log records rather than recycled descriptors. Commit exact gaps with protected resume anchors, repeatable notification and a distinct processing prefix that never certifies skipped sequences. Implemented in 5.6 / 0.5.7. |
 | Configuration and admission | Existing TOML/priority/seed vocabulary; checked bounded Source/member/group/image/ledger reservations. Step 5.2 implements native 4.0, Source progress 2.0 and connection 4.0. |
 
 The current configuration contract permits strict priorities 0–255, fair/random priorities 1–255, and a recorded effective seed for weighted random. The requested RoundRobin addition explicitly extends that vocabulary in step 5.2 with `round_robin` / `SelectionPolicy::RoundRobin`; priorities 0–255 are stored but ignored. It is implemented together with its enum/parser/wire support in 0.5.2. The design review includes planned TOML/error examples.
@@ -155,3 +155,13 @@ Branch `milestone-5-5`, framework **0.5.5**, enables `SelectionPolicy::WeightedR
 An omitted seed is generated during registration and stored with the Source definition. The initial progress binding records that seed. Required acknowledgment commits the full post-draw state with the pin, and recovery finishes the same operation after an interruption. In None mode the state is local and restarts from the recorded seed. The tests exercise independent seed and bucket vectors, full-width seeds, stable registration retry, known ready sets, approximate service shares, replay and actual process interruption. [Lesson 19](../../examples/primer/19_source_selection.cpp) uses a fixed seed and known backlog to demonstrate the next choice after reopening.
 
 The [Linux ARM64 study](../../benchmarks/results/milestone-5-weighted-selection/REPORT.md) measures the wider ready-set scan and selection under skew, checks existing policies against 0.5.4, and reports the nanomsg transport control. The [macOS ARM64 guards](../../benchmarks/results/milestone-5-weighted-selection/MACOS-GUARDS.md) use a separate same-process workload.
+
+## Step 5.6 configured allowed loss
+
+Branch `milestone-5-6`, framework **0.5.7**, implements `DeliveryPolicy::AllowLoss` / `delivery = "allow_loss"` with all four selection policies and either acknowledgment mode. Build 0.5.6 was assigned to the separate staging synchronization PR. Producers bypass only Queue-credit admission and retain every accepted log record; consumers use immutable records, finite freshness cuts and a shared 32-record probe budget for tail discovery and anchor positioning.
+
+A committed gap records its exact range and protected resume anchor without charging scheduling. Notifications repeat after reopening until a later successful receive result settles them. Required-mode resolution and the conservative contiguous processing prefix remain distinct. None-mode loss floors survive reopening without adding a progress image to ordinary messages. Preallocated gap ledgers and reserved generation debt allow gap follow-up and terminal processing without new message-log capacity.
+
+Native Session **5.0** / features **0x1f**, connection **5.0** and Source progress **3.0** reject earlier development resources before access. Producer-log header 3.0 and portable Publication encoding 1 remain unchanged. Create fresh Sessions. [Lesson 20](../../examples/primer/20_allowed_loss.cpp) and its TOML file demonstrate both acknowledgment modes, repeated gap notification and retained replay through public calls. Tests include malformed ledger/image checks, protected pins, mixed delivery policies, full logs, actual process interruption and repeated recovery.
+
+Performance investigation and tuning run on the local Mac and `neo` before final CI validation. The focused loss guard checks zero hot allocations/native metadata/Session-gate work and the shared 32-record probe bound. End-to-end qualification compares live and delayed-consumer cases with recover-from-log and pinned nanomsg controls; accepted, delivered and skipped populations remain separate. Reports, plots, provenance and archive checksums are kept in Git, with every raw attempt on the NAS.

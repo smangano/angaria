@@ -1,6 +1,6 @@
 # Multi-input Source Queue Set contract
 
-Step **5.1** reviewed this consumer-owned selection and progress contract. Steps **5.2** and **5.4** implemented Strict, plain RoundRobin and Fair. Step **5.5**, framework **0.5.5**, enables WeightedRandom. The [current profile](public-runtime-admission.md#implemented-profile) uses one Source-wide pin, separate input progress and bounded scans through fixed producer boundaries. It supports recover-from-log and Spin in both acknowledgment modes, using native format 4.0 and Source progress 2.0. AllowLoss remains step 5.6.
+Step **5.1** reviewed this consumer-owned selection and progress contract. Steps **5.2**, **5.4** and **5.5** implemented all four selection policies. Step **5.6**, framework **0.5.7**, adds configured AllowLoss in both acknowledgment modes. The [current profile](public-runtime-admission.md#implemented-profile) uses one Source-wide pin, separate input progress and bounded scans through fixed producer boundaries, with native format 5.0 and Source progress 3.0. Recover-from-log stays the default; Spin remains the implemented wait policy.
 
 
 The [Wiki](https://github.com/smangano/angaria/wiki/Angaria) defines strict priority with round-robin ties, fair selection that serves higher priorities until their budgets are spent, and random selection proportional to priority. The rules below make those policies precise. Fair is not cyclic weighted service across all priority levels. The requested plain RoundRobin policy adds equal-turn selection across all inputs, independently of priority.
@@ -102,11 +102,11 @@ With acknowledgment `none`, scheduling is local and resets on reopen: initial Ro
 
 ## Source storage and commit protocol
 
-### Planned layout and reservations
+### Layout and reservations
 
-Step 5.2 changes the native Session format to **4.0**, retaining atomic synchronization revision **2**. Add required feature **0x8**, Source-coordinated progress, to the current mask 0x7, yielding **0xf**. Use connection subformat **4.0** and Source progress subformat **2.0** for shared Source binding; producer-log **header 3.0** and Publication kind/encoding **1/1** stay unchanged. The current connection encoder shares the producer-log version constants; step 5.2 separates those constants so unchanged format-3 producer records are not relabeled as a new codec. Earlier native/binding/progress versions reject before recovery or mutable access. Replace the old scalar progress reader; introduce no old-format runtime or migration adapter. These are the current step-5.2 versions. Step 5.1 used format 3.0; its Sessions must be recreated.
+Step 5.6 uses native Session **5.0**, required features **0x1f**, connection **5.0** and Source progress **3.0**. Synchronization remains revision **2**; producer-log header **3.0** and Publication kind/encoding **1/1** are unchanged. Feature **0x10** identifies loss-capable progress. Earlier native/binding/progress versions reject before recovery or mutable access; create fresh Sessions. Step 5.2 originally used native 4.0, connection 4.0 and progress 2.0, while step 5.1 used native 3.0; neither is a second supported runtime.
 
-One reserved **Source progress file** binds the Source identity, owner Task, acknowledgment mode, canonical memberships/priorities, effective seed, each connection's generation/inode, producer identities/capacities and its own inode. Every input connection binds the same Source progress identity. Reserve the small Source control file in both modes; acknowledgment `none` uses no ordinary per-message progress image or receipt ledger. Its durable portion supports ownership and later loss settlement, while its scheduler stays local.
+One reserved **Source progress file** binds the Source identity, owner Task, acknowledgment mode, canonical memberships/priorities, effective seed, each connection's generation/inode, producer identities/capacities and its own inode. Every input connection binds the same Source progress identity. Reserve the small Source control file in both modes; acknowledgment `none` uses no ordinary per-message progress image or receipt ledger. Its committed portion supports ownership and loss settlement, while its scheduler stays local.
 
 The implemented bounded blocks and reserved future fields are:
 
@@ -121,7 +121,7 @@ The implemented bounded blocks and reserved future fields are:
 | Processing receipts | Required mode only: 64 bytes per possible Queue sequence, with total bound `64 * sum(P_i)`, where P_i is that input producer's publication-capacity reservation. |
 | Gap ledgers | AllowLoss inputs only, once admitted in 5.6: 64 bytes per possible gap, conservatively bounded by P_i entries. Records preserve inclusive range, observed accepted boundary, anchor and captured operation/time context. Recover-from-log inputs reserve no gap ledger. |
 
-Thus reserve checked `align(4096 + 128N + 128 + 128N + 16G + 2*512)` control/table/image bytes, plus separately aligned receipt/gap extents as applicable. The [progress-2.0 format](recorded-acknowledged-progress.md#source-progress-file-20) fixes actual offsets, alignment, zero rules and independent codec tests before mutable use. Loss-capable row fields and extent descriptors are reserved then; no loss policy is enabled early. Step 5.6 adds required feature 0x10 for admitted loss bindings, requiring reader support before interpreting those resources.
+Thus reserve checked `align(4096 + 128N + 128 + 128N + 16G + 2*512)` control/table/image bytes, plus separately aligned receipt/gap extents as applicable. The [progress-3.0 format](recorded-acknowledged-progress.md#source-progress-file-30) fixes actual offsets, alignment, zero rules and independent codec tests before mutable use. Loss-enabled bindings reserve gap rows in both acknowledgment modes. Step 5.6 adds required feature 0x10 for admitted loss bindings, requiring reader support before interpreting those resources.
 
 N is bounded by configured memberships per set and available Queue IDs; G is at most `min(N,256)`. Validate sums/products/alignment, aggregate file bytes, publication/receipt/gap counts and mapping/address-space requirements before sealing. Several inputs sharing a producer still need independent receipt/progress capacities; state the reservation rather than assuming a shared issuer gives each input an independent P_i supply. Preopen/map resources and allocate local tables/candidate buffers once. No per-message path checks, growth or mappings are introduced. Logs remain finite; neither progress nor loss reclaims them.
 
@@ -146,9 +146,9 @@ Existing tokens retain exact Source, Queue, sequence, consumer incarnation and i
 
 A gap also reserves its follow-up work before commitment: required mode needs its gap generation plus anchor issuance and one terminal resolution; None needs its gap and necessary marker/anchor settlement image. Maintain bounded Source reservation debt for every outstanding gap anchor and active terminal obligation, updated with the selected input rather than rescanning all rows per message. Other fresh operations cannot consume this debt; consuming/settling the corresponding obligation releases it. Repair of an already selected image needs no new generation. A new owner/claim operation is itself checked against remaining space and can reject at exhaustion; finite counters do not promise unlimited replacements.
 
-## Allowed loss: reserve now, implement in 5.6
+## Allowed loss: admission and delivery
 
-`AllowLoss` changes delivery eligibility, not accepted recording or acknowledgment mode. Recover-from-log stays default; `acknowledgment = "none"` alone never permits skipping. A Source may mix recover-from-log and loss-enabled inputs, with one Source-wide acknowledgment mode. Both modes must support the rules below when 5.6 is admitted.
+`AllowLoss` changes delivery eligibility, not accepted recording or acknowledgment mode. Recover-from-log stays default; `acknowledgment = "none"` alone never permits skipping. A Source may mix recover-from-log and loss-enabled inputs, with one Source-wide acknowledgment mode. Both modes implement the rules below in framework **0.5.7**.
 
 ### Admission and safe reads
 

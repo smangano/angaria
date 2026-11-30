@@ -33,7 +33,7 @@ namespace angaria::detail::recorded
     constexpr std::size_t acknowledged_sequence_offset = 768;
     constexpr std::size_t slot_bytes = 64;
     constexpr std::string_view connection_magic = "ANGACONN";
-    constexpr std::uint16_t connection_format_major = 4;
+    constexpr std::uint16_t connection_format_major = 5;
     constexpr std::uint16_t connection_format_minor = 0;
 
     std::filesystem::path progress_path(const RecordedQueueOptions& options)
@@ -152,7 +152,8 @@ namespace angaria::detail::recorded
                   queue._registration._revision == options._topologyRevision &&
                   source._descriptor._owner == options._consumer &&
                   std::count(source._members.begin(), source._members.end(), options._queue) == 1 &&
-                  queue._descriptor._priority == options._priority,
+                  queue._descriptor._priority == options._priority &&
+                  queue._descriptor._delivery.value_or(DeliveryPolicy::RecoverFromLog) == options._delivery,
               ErrorCode::ConfigurationMismatch, "Queue/Source differs from the sealed active topology");
       for (const auto outgoing : options._log._queues)
       {
@@ -161,7 +162,7 @@ namespace angaria::detail::recorded
                 ErrorCode::ConfigurationMismatch, "Producer log includes another Task's outgoing Queue");
       }
       require((!queue._descriptor._ringCapacity || *queue._descriptor._ringCapacity == options._capacity) &&
-                  (!queue._descriptor._delivery || *queue._descriptor._delivery == DeliveryPolicy::RecoverFromLog) &&
+                  (options._delivery == DeliveryPolicy::RecoverFromLog || options._delivery == DeliveryPolicy::AllowLoss) &&
                   (!source._descriptor._selection || supports_source_selection(*source._descriptor._selection)) &&
                   (!source._descriptor._wait || *source._descriptor._wait == WaitPolicy::Spin),
               ErrorCode::UnsupportedPolicy, "Recorded profile does not support the configured delivery, selection or wait policy");
@@ -241,7 +242,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint16_t>(bytes, 124, log_synchronization_version);
       write_unsigned_le<std::uint16_t>(bytes, 126, 8);
       write_unsigned_le<std::uint64_t>(bytes, 128, schemas.front()._codec.payload_size());
-      write_unsigned_le<std::uint64_t>(bytes, 136, options._acknowledged ? 7 : 5);
+      write_unsigned_le<std::uint64_t>(bytes, 136, (options._acknowledged ? 7 : 5) | (options._delivery == DeliveryPolicy::AllowLoss ? 8 : 0));
       write_unsigned_le<std::uint64_t>(bytes, 144, connection_size(options));
       write_unsigned_le<std::uint64_t>(bytes, 152, connectionIdentity._device);
       write_unsigned_le<std::uint64_t>(bytes, 160, connectionIdentity._inode);
@@ -273,6 +274,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint16_t>(bytes, 200, *wire::encode(selection, wire::selection_policies));
       write_unsigned_le<std::uint64_t>(bytes, 208, options._priority);
       write_unsigned_le<std::uint64_t>(bytes, 216, source._members.size());
+      write_unsigned_le<std::uint16_t>(bytes, 224, *wire::encode(options._delivery, wire::delivery_policies));
       return bytes;
     }
 
@@ -290,7 +292,7 @@ namespace angaria::detail::recorded
           : _schemas(std::move(schemas)), _session(options._log._header._session), _producer(options._log._header._producer), _queue(options._queue), _source(options._source),
             _consumer(options._consumer),
             _topologyRevision(options._topologyRevision), _generation(options._generation),
-            _capacity(options._capacity), _publicationCapacity(options._log._header._publicationCapacity)
+            _capacity(options._capacity), _delivery(options._delivery), _publicationCapacity(options._log._header._publicationCapacity)
       {
       }
 
@@ -311,6 +313,7 @@ namespace angaria::detail::recorded
       std::uint64_t _topologyRevision;
       std::uint64_t _generation;
       std::uint64_t _capacity;
+      DeliveryPolicy _delivery;
       std::uint64_t _publicationCapacity;
       std::uint64_t _observedCredit{};
       std::uint64_t _observedAcknowledged{};
@@ -396,7 +399,7 @@ namespace angaria::detail::recorded
                   read_unsigned_le<std::uint32_t>(actual, 120) == options._log._header._liveAbiProfile &&
                   read_unsigned_le<std::uint16_t>(actual, 124) == log_synchronization_version &&
                   read_unsigned_le<std::uint16_t>(actual, 126) == 8 &&
-                  read_unsigned_le<std::uint64_t>(actual, 136) == (options._acknowledged ? 7u : 5u),
+                  read_unsigned_le<std::uint64_t>(actual, 136) == ((options._acknowledged ? 7u : 5u) | (options._delivery == DeliveryPolicy::AllowLoss ? 8u : 0u)),
               ErrorCode::UnsupportedPolicy, "Unsupported recorded connection format, native profile or required features");
       {
         auto progress = value(mapped::NativeFile::open_existing(progress_path(options), mapped::FileAccess::ReadOnly));
@@ -545,7 +548,7 @@ namespace angaria::detail::recorded
         auto producer = value(mapped::NativeFile::open_existing(input._producerPaths._log, mapped::FileAccess::ReadOnly));
         result._bindings.push_back({input._queue, input._log._header._producer, input._generation,
             value(connection.identity()), value(producer.identity()), input._log._header._publicationCapacity,
-            input._priority});
+            input._priority, input._delivery});
       }
       return result;
     }
@@ -642,6 +645,10 @@ namespace angaria::detail::recorded
       if (_observer)
       {
         value(_observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
+      }
+      if (connection._delivery == DeliveryPolicy::AllowLoss)
+      {
+        return; // Loss readers use only immutable log records, never ring bodies.
       }
       if (accepted._queueSequence <= connection.read_credit(_accepted))
       {
@@ -764,10 +771,11 @@ namespace angaria::detail::recorded
         require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
                 "Outgoing payload length is inconsistent");
         value(schema._codec.validate(message._payload));
-        const auto credit = connection.read_credit(state._accepted);
+        const auto credit = connection._delivery == DeliveryPolicy::RecoverFromLog ?
+            connection.read_credit(state._accepted) : state._accepted;
         require(state._accepted < std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
                 "Recorded Queue sequence is exhausted");
-        if (state._accepted + 1 - credit > connection._capacity)
+        if (connection._delivery == DeliveryPolicy::RecoverFromLog && state._accepted + 1 - credit > connection._capacity)
         {
           return QueueCreditFull{};
         }
@@ -842,6 +850,16 @@ namespace angaria::detail::recorded
       TaskId _producer{};
       std::uint64_t _cut{};
     };
+    struct LossInput
+    {
+      ProducerReplayCursor _tailCursor;
+      std::uint64_t _acceptedAtCut{};
+      std::uint64_t _protectedSequence{};
+      std::uint64_t _targetSequence{1};
+      std::uint64_t _gapFirst{};
+      std::uint64_t _gapLast{};
+      bool _freshnessKnown{};
+    };
     struct Input
     {
       std::unique_ptr<Connection> _connection;
@@ -857,6 +875,7 @@ namespace angaria::detail::recorded
       std::uint8_t _priority{};
       bool _known{};
       bool _empty{};
+      std::unique_ptr<LossInput> _loss;
     };
     struct Group
     {
@@ -868,6 +887,14 @@ namespace angaria::detail::recorded
     {
       bool _replenishFair{};
       std::optional<std::uint64_t> _randomAfterState;
+    };
+
+    struct PendingNone
+    {
+      std::size_t _input{};
+      MessageView _message;
+      SelectionAdvance _advance;
+      std::uint64_t _generation{};
     };
 
     // The common owner is released last, after connection claims/mappings.
@@ -890,6 +917,10 @@ namespace angaria::detail::recorded
     bool _failed{};
     std::size_t _nextScan{};
     std::size_t _unresolvedInputs{};
+    bool _hasLoss{};
+    std::uint64_t _returnedGapInput{progress_no_index};
+    std::uint64_t _returnedGapEntry{};
+    std::optional<PendingNone> _pendingNone;
 
     void check(bool allowFailed = false) const
     {
@@ -978,7 +1009,15 @@ namespace angaria::detail::recorded
         connection._acknowledgedSequence->store_release(progress._acknowledged);
       }
       connection._observedAcknowledged = progress._acknowledged;
-      input._nextSequence = progress._acknowledged + 1;
+      input._nextSequence = progress._resolved + 1;
+      if (input._loss)
+      {
+        input._loss->_protectedSequence = progress._protectedSequence;
+        if (progress._protectedSequence != 0)
+        {
+          input._loss->_gapFirst = 0;
+        }
+      }
     }
 
     void repair_input(std::size_t index)
@@ -993,7 +1032,24 @@ namespace angaria::detail::recorded
       {
         auto& input = _inputs[index];
         auto& connection = *input._connection;
-        connection.read_credit(value(_readers[input._reader]._log.queue_sequence(connection._queue)));
+        const auto accepted = value(_readers[input._reader]._log.queue_sequence(connection._queue));
+        const auto credit = connection.read_credit(accepted);
+        if (input._loss)
+        {
+          const auto progress = value(_progress.input(index));
+          require(progress._credit <= accepted, ErrorCode::IoError, "Loss credit exceeds accepted records");
+          if (progress._credit > credit)
+          {
+            connection._credit->store_release(progress._credit);
+            connection._observedCredit = progress._credit;
+          }
+          input._nextSequence = std::max(input._nextSequence, std::max(std::uint64_t{1}, progress._restartFloor));
+          input._loss->_protectedSequence = progress._protectedSequence;
+          if (progress._protectedSequence != 0)
+          {
+            input._loss->_gapFirst = 0;
+          }
+        }
       }
     }
 
@@ -1024,7 +1080,7 @@ namespace angaria::detail::recorded
         auto& input = _inputs[index];
         if (source._pinSequence == 0)
         {
-          if (value(_progress.input(index))._acknowledged < _pinned->_token._sequence)
+          if (value(_progress.input(index))._resolved < _pinned->_token._sequence)
           {
             input._cursor = _pinStart;
           }
@@ -1087,6 +1143,53 @@ namespace angaria::detail::recorded
       _decisionActive = false;
     }
 
+    RecordedReceive complete_none(std::size_t index, MessageView message, const SelectionAdvance& advance)
+    {
+      auto& input = _inputs[index];
+      auto& connection = *input._connection;
+      const auto sequence = input._nextSequence;
+      require(sequence != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
+              "Source delivery sequence is exhausted");
+      if (_observer)
+      {
+        value(_observer->checkpoint(RecordedQueueCheckpoint::DeliveryBeforeCredit));
+      }
+      const auto credit = connection.read_credit(value(_readers[input._reader]._log.queue_sequence(connection._queue)));
+      if (sequence > credit)
+      {
+        require(sequence == credit + 1, ErrorCode::IoError, "Returned credit skips an input delivery");
+        connection._credit->store_release(sequence);
+        connection._observedCredit = sequence;
+      }
+      if (_observer)
+      {
+        value(_observer->checkpoint(RecordedQueueCheckpoint::DeliveryAfterCredit));
+      }
+      ++input._nextSequence;
+      if (_selection == SelectionPolicy::RoundRobin)
+      {
+        _roundRobinCursor = index;
+      }
+      else if (uses_ranked_source_selection(_selection))
+      {
+        _groups[input._group]._state._lastSelectedInput = index;
+        if (_selection == SelectionPolicy::Fair)
+        {
+          _fairRound += advance._replenishFair;
+          input._remainingBudget = static_cast<std::uint8_t>(allowance(index, _fairRound) - 1);
+          input._budgetRound = _fairRound;
+        }
+      }
+      else if (advance._randomAfterState)
+      {
+        _randomState = *advance._randomAfterState;
+      }
+      input._candidate.reset();
+      _pendingNone.reset();
+      _needsSettle = false;
+      return RecordedReceive{std::move(message)};
+    }
+
     void begin_decision()
     {
       if (_decisionActive)
@@ -1097,7 +1200,19 @@ namespace angaria::detail::recorded
       // not be misdiagnosed against a previously acquired older boundary.
       for (auto& input : _inputs)
       {
-        input._hint = next_hint(*input._connection, input._nextSequence);
+        input._hint = input._loss ? std::nullopt : next_hint(*input._connection, input._nextSequence);
+        if (input._loss)
+        {
+          auto& loss = *input._loss;
+          loss._freshnessKnown = loss._protectedSequence == input._nextSequence;
+          loss._targetSequence = input._nextSequence;
+          loss._gapFirst = 0;
+          if (!loss._freshnessKnown && input._candidate)
+          {
+            input._cursor = input._candidateStart;
+            input._candidate.reset();
+          }
+        }
       }
       for (auto& reader : _readers)
       {
@@ -1111,6 +1226,64 @@ namespace angaria::detail::recorded
         _unresolvedInputs += !input._known;
       }
       _decisionActive = true;
+    }
+
+    // One step consumes at most one immutable record. Loss first discovers
+    // the Queue tail at this decision's fixed cut, then positions its delivery
+    // cursor. Both passes share the Source's 32-record probe allowance.
+    bool scan_input(Input& input)
+    {
+      auto& reader = _readers[input._reader];
+      if (input._loss && !input._loss->_freshnessKnown)
+      {
+        auto& loss = *input._loss;
+        const auto record = value(reader._log.poll_next(loss._tailCursor, reader._cut));
+        if (record)
+        {
+          const auto destination = value(record->destination_at(0));
+          if (destination._queue == input._connection->_queue)
+          {
+            loss._acceptedAtCut = destination._queueSequence;
+          }
+          return true;
+        }
+        const auto capacity = input._connection->_capacity;
+        const auto floor = loss._acceptedAtCut >= capacity ? loss._acceptedAtCut - capacity + 1 : 1;
+        loss._targetSequence = std::max(input._nextSequence, floor);
+        if (input._nextSequence < floor)
+        {
+          loss._gapFirst = input._nextSequence;
+          loss._gapLast = floor - 1;
+        }
+        loss._freshnessKnown = true;
+        return false;
+      }
+      const auto before = input._cursor;
+      const auto record = value(reader._log.poll_next(input._cursor, reader._cut));
+      if (!record)
+      {
+        require(!input._hint, ErrorCode::IoError, "Recorded descriptor has no accepted record at its acquired cut");
+        input._known = true;
+        input._empty = true;
+        --_unresolvedInputs;
+        return false;
+      }
+      const auto destination = value(record->destination_at(0));
+      if (destination._queue == input._connection->_queue)
+      {
+        const auto target = input._loss ? input._loss->_targetSequence : input._nextSequence;
+        if (input._loss && destination._queueSequence < target)
+        {
+          return true;
+        }
+        require(destination._queueSequence == target, ErrorCode::IoError, "Source cursor skips an accepted Queue sequence");
+        input._candidate = *record;
+        input._candidateStart = before;
+        input._known = true;
+        input._empty = false;
+        --_unresolvedInputs;
+      }
+      return true;
     }
 
     std::optional<std::size_t> choose_single()
@@ -1151,7 +1324,7 @@ namespace angaria::detail::recorded
       return std::nullopt;
     }
 
-    auto allowance(std::size_t index, std::uint64_t round) const
+    std::uint64_t allowance(std::size_t index, std::uint64_t round) const
     {
       const auto& input = _inputs[index];
       const auto priority = _groups[input._group]._priority;
@@ -1319,7 +1492,7 @@ namespace angaria::detail::recorded
 
     std::optional<std::size_t> choose(const ProgressState& source, SelectionAdvance& advance)
     {
-      if (_inputs.size() == 1)
+      if (_inputs.size() == 1 && !_inputs.front()._loss)
       {
         const auto chosen = choose_single();
         if (chosen && _selection == SelectionPolicy::Fair)
@@ -1347,28 +1520,7 @@ namespace angaria::detail::recorded
           continue;
         }
         idleChecks = 0;
-        auto& reader = _readers[input._reader];
-        const auto before = input._cursor;
-        const auto record = value(reader._log.poll_next(input._cursor, reader._cut));
-        if (!record)
-        {
-          require(!input._hint, ErrorCode::IoError, "Recorded descriptor has no accepted record at its acquired cut");
-          input._known = true;
-          input._empty = true;
-          --_unresolvedInputs;
-        }
-        else
-        {
-          ++examined;
-          if (value(record->destination_at(0))._queue == input._connection->_queue)
-          {
-            input._candidate = *record;
-            input._candidateStart = before;
-            input._known = true;
-            input._empty = false;
-            --_unresolvedInputs;
-          }
-        }
+        examined += scan_input(input) ? 1 : 0;
         choice = ready_choice(source, resolved, advance);
       }
       if (resolved)
@@ -1445,6 +1597,12 @@ namespace angaria::detail::recorded
           selected._reader = static_cast<std::size_t>(found - state->_readers.begin());
           selected._cursor = value(found->_log.capture());
         }
+        if (binding._delivery == DeliveryPolicy::AllowLoss)
+        {
+          selected._loss = std::make_unique<State::LossInput>();
+          selected._loss->_tailCursor = selected._cursor;
+          state->_hasLoss = true;
+        }
         previous = std::max(previous, selected._connection->_incarnation->load_acquire());
         state->_inputs.push_back(std::move(selected));
       }
@@ -1485,6 +1643,11 @@ namespace angaria::detail::recorded
           image._receipt = state->checked_receipt(index, image._receiptSequence);
           image._receipt._state = ProgressReceiptState::Pending;
           State::clear_pin(image._source);
+          if (state->_hasLoss)
+          {
+            require(image._source._reservedGenerations != 0, ErrorCode::IoError, "Source pin has no reserved terminal generation");
+            --image._source._reservedGenerations;
+          }
         }
         if (image._source._actorIncarnation != state->_actor._incarnation)
         {
@@ -1534,10 +1697,12 @@ namespace angaria::detail::recorded
           }) - state->_groups.begin());
           state->_groups[selected._group]._members.push_back(index);
         }
-        if (state->_acknowledged)
+        if (state->_acknowledged || selected._loss)
         {
           const auto progress = value(state->_progress.input(index));
-          for (std::uint64_t sequence = 1; sequence <= progress._acknowledged; ++sequence)
+          const auto skip = state->_acknowledged ? progress._resolved :
+              (progress._restartFloor == 0 ? 0 : progress._restartFloor - 1);
+          for (std::uint64_t sequence = 1; sequence <= skip; ++sequence)
           {
             auto record = value(state->_readers[selected._reader]._log.next(selected._cursor));
             while (record && value(record->destination_at(0))._queue != connection._queue)
@@ -1576,12 +1741,33 @@ namespace angaria::detail::recorded
     {
       // None has no durable pin/scheduler operation after binding. Its retained
       // actual-inode claim and endpoint ownership check suffice on this path.
-      const auto snapshot = state._acknowledged ? value(state._progress.snapshot()) : ProgressSnapshot{};
+      const auto snapshot = state._acknowledged || state._hasLoss ? value(state._progress.snapshot()) : ProgressSnapshot{};
+      if (state._pendingNone)
+      {
+        const auto pending = *state._pendingNone;
+        if (snapshot._generation >= pending._generation)
+        {
+          prepared = true;
+          state._needsSettle = true;
+          return state.complete_none(pending._input, pending._message, pending._advance);
+        }
+        state._pendingNone.reset();
+      }
       if (state._acknowledged && snapshot._source._pinSequence)
       {
         require(state._pinned && state._pinned->_token == state.token(snapshot._source),
                 ErrorCode::IoError, "Current Source pin has no bound delivery");
         return RecordedReceive{*state._pinned};
+      }
+      if (snapshot._source._pendingGapInput != progress_no_index &&
+          (state._returnedGapInput != snapshot._source._pendingGapInput ||
+           state._returnedGapEntry != snapshot._source._pendingGapEntry))
+      {
+        const auto index = static_cast<std::size_t>(snapshot._source._pendingGapInput);
+        const auto gap = value(state._progress.gap(index, snapshot._source._pendingGapEntry));
+        state._returnedGapInput = index;
+        state._returnedGapEntry = snapshot._source._pendingGapEntry;
+        return RecordedReceive{DeliveryGap{state._inputs[index]._connection->_queue, gap._first, gap._last}};
       }
       validating = true;
       State::SelectionAdvance advance;
@@ -1592,8 +1778,24 @@ namespace angaria::detail::recorded
       }
       auto& input = state._inputs[*chosen];
       auto& connection = *input._connection;
-      const auto sequence = input._nextSequence;
       const auto& record = *input._candidate;
+      if (input._loss && input._loss->_gapFirst != 0)
+      {
+        const auto first = input._loss->_gapFirst;
+        const auto last = input._loss->_gapLast;
+        // Validate the immutable resume anchor before making any loss visible.
+        (void)bound_message(connection, record, state._actor, last + 1, UtcTimestamp{});
+        validating = false;
+        const auto update = state._progress.commit_gap(state._actor, *chosen, first, last, record._reference._offset);
+        const auto& image = state.finish_update(update);
+        state.repair_input(*chosen);
+        state._decisionActive = false;
+        state._needsSettle = false;
+        state._returnedGapInput = *chosen;
+        state._returnedGapEntry = image._gapEntry;
+        return RecordedReceive{DeliveryGap{connection._queue, first, last}};
+      }
+      const auto sequence = input._nextSequence;
       const auto when = dequeuedAt ? *dequeuedAt : UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
       auto message = bound_message(connection, record, state._actor, sequence, when, input._hint);
       validating = false;
@@ -1602,44 +1804,25 @@ namespace angaria::detail::recorded
         if (advance._replenishFair)
         {
           require(state._fairRound != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
-                  "Source Fair round is exhausted");
+                  "Fair Source round is exhausted");
         }
         prepared = true;
-        if (state._observer)
+        if (state._hasLoss && (snapshot._source._pendingGapInput != progress_no_index ||
+            (input._loss && input._loss->_protectedSequence == sequence)))
         {
-          value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryBeforeCredit));
-        }
-        if (sequence > connection._observedCredit)
-        {
-          require(sequence == connection._observedCredit + 1, ErrorCode::IoError, "Returned credit skips an input delivery");
-          connection._credit->store_release(sequence);
-          connection._observedCredit = sequence;
-        }
-        ++input._nextSequence;
-        if (state._selection == SelectionPolicy::RoundRobin)
-        {
-          state._roundRobinCursor = *chosen;
-        }
-        else if (uses_ranked_source_selection(state._selection))
-        {
-          state._groups[input._group]._state._lastSelectedInput = *chosen;
-          if (state._selection == SelectionPolicy::Fair)
+          const auto update = state._progress.settle_none(state._actor, *chosen, sequence);
+          const auto* error = std::get_if<Error>(&update._outcome);
+          if (update._image && (!error || error->_code == ErrorCode::OutcomeUnknown))
           {
-            state._fairRound += advance._replenishFair;
-            input._remainingBudget = static_cast<std::uint8_t>(state.allowance(*chosen, state._fairRound) - 1);
-            input._budgetRound = state._fairRound;
+            state._pendingNone = State::PendingNone{*chosen, message, advance, update._image->_generation};
+          }
+          const auto& image = state.finish_update(update);
+          if (input._loss && image._inputIndex == *chosen)
+          {
+            input._loss->_protectedSequence = image._input._protectedSequence;
           }
         }
-        else if (advance._randomAfterState)
-        {
-          state._randomState = *advance._randomAfterState;
-        }
-        input._candidate.reset();
-        if (state._observer)
-        {
-          value(state._observer->checkpoint(RecordedQueueCheckpoint::DeliveryAfterCredit));
-        }
-        return RecordedReceive{std::move(message)};
+        return state.complete_none(*chosen, std::move(message), advance);
       }
       prepared = true;
       state._pinStart = input._candidateStart;
@@ -1813,6 +1996,8 @@ namespace angaria::detail::recorded
   {
     return protect<RecordedConsumer>([&]
     {
+      require(options._delivery == DeliveryPolicy::RecoverFromLog, ErrorCode::UnsupportedPolicy,
+              "Loss notifications require the complete RecordedSource receive result");
       require(!options._acknowledged, ErrorCode::UnsupportedPolicy, "Binding requires acknowledged reception");
       auto state = std::make_unique<State>();
       const auto& declared = selected_snapshot(options._catalog._sources, options._source);
@@ -1856,6 +2041,8 @@ namespace angaria::detail::recorded
   {
     return protect<RecordedAcknowledgedConsumer>([&]
     {
+      require(options._delivery == DeliveryPolicy::RecoverFromLog, ErrorCode::UnsupportedPolicy,
+              "Loss notifications require the complete RecordedSource receive result");
       require(options._acknowledged, ErrorCode::UnsupportedPolicy, "Binding has no acknowledged progress");
       auto state = std::make_unique<State>();
       const auto& declared = selected_snapshot(options._catalog._sources, options._source);

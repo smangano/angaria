@@ -92,6 +92,8 @@ namespace angaria
     MessageContext context() const noexcept;
   };
 
+  // A committed skipped-delivery range, without processing certification. It
+  // can repeat after reopening; handle its Queue/range identity idempotently.
   struct DeliveryGap
   {
     QueueId _queue{};
