@@ -1,5 +1,7 @@
 # Step 5.6 allowed-loss results
 
+**Topology qualification:** this historical nanomsg control multiplexes both input tags over one socket pair/IPC connection. Its two-input case also doubles total messages, while Angaria adds a real Queue and Source-selection work. These measurements describe that offered workload and do not isolate independent-input scaling. The [fixed-total follow-up](../milestone-5-matched-inputs/README.md) specifies separate nanomsg input connections and longer runs. Original measurements and figures below remain unchanged.
+
 Configured allowed loss works with both acknowledgment modes and all four selection policies, without deleting accepted records or certifying skipped processing. The local qualification also exposed performance costs. Routing and completion refinements reduced delayed-consumer catch-up time by **31–38% on Linux ARM64** against the first implementation. They did not make live loss-mode delivery faster than recover-from-log. Existing one-input None delivery retains a latency concern on Linux and a repeatable latency regression on Mac.
 
 The final measured runtime is **`f733e6666ec026e543b613d934f8391a645285e4`**, framework **0.5.7**. The [scope and metric definitions](README.md) describe the matched staging control, source overlays, hosts, workload and limitations. [Measurements](measurements.json), [comparison table](comparison.csv), [source/build provenance](provenance.json) and [archive restoration](ARCHIVE.md) preserve the evidence. Report-only commits after this measured revision do not change the runtime.

@@ -2,6 +2,10 @@
 
 This follow-up to [step 5.6 qualification](../milestone-5-allowed-loss/REPORT.md) addresses the original control's topology and burst-length confounds. It uses the current **0.5.7** runtime, without performance changes to the framework. Results from the old short, multiplexed control remain historical observations and must not be presented as measurements of independent nanomsg input connections.
 
+Read the [results and plots](REPORT.md), [per-input comparison](comparison.csv), [provenance](provenance.json) and [raw restoration instructions](ARCHIVE.md) together. The plan below was committed in `978716be12fd0fda608cc379c42ec8945475d750` before the timed population began.
+
+The [glossary](../../../docs/glossary.md) defines Queue, Source, transport credit and processing acknowledgment. The [Source selection contract](../../../docs/source-selection-contract.md) defines RoundRobin.
+
 ## Plan recorded before timing
 
 Run the same fixed workload on local Mac ARM64 and Linux ARM64 (`neo`) before final hosted CI validation:
@@ -35,3 +39,21 @@ The longer fixed-total runs should reduce short-burst startup sensitivity. A sec
 Validate complete accepted/delivered populations, per-input FIFO order, payload bytes/hash, identities, clock/barrier bounds, acknowledgment mode and topology. First exercise small cases and one long resource preflight on each host, keeping those attempts outside headline timing. Freeze the harness/source and executable before the balanced timed population. Changes after an attempted collection create a separately retained population; never overwrite an attempt.
 
 Keep Session mappings and active working files on each host's local temporary storage. Transfer raw samples, archives, binaries, source/build evidence and all failed attempts to the maintainer NAS after timing. Reports, plots, compact summaries, provenance, catalog and restoration instructions remain in Git. Strict reconstruction and figure regeneration require the original raw inputs. Review the primer for relevance; this benchmark-only follow-up changes no public API, so its runnable lessons remain unchanged.
+
+## Collect a new comparison
+
+Use a clean source checkout with all implementation inputs committed. Keep the build under the ignored `build/` directory or outside the checkout; untracked C++ inputs are deliberately rejected by source freezing.
+
+```sh
+cmake -S . -B build/matched-inputs -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS='-Wall -Wextra -Werror' \
+  -DANGARIA_BUILD_IPC_COMPARISON=ON -DANGARIA_ENABLE_DIAGNOSTICS=OFF
+cmake --build build/matched-inputs --target angaria_loss_comparison --parallel 3
+python3 -B benchmarks/matched_input_study.py collect \
+  build/matched-inputs/angaria_loss_comparison \
+  --source-commit "$(git rev-parse HEAD)" --host-label local-linux-arm64 \
+  --cpu-pair 2,3 --output /tmp/new-matched-input-study
+python3 -B benchmarks/matched_input_study.py verify /tmp/new-matched-input-study
+```
+
+Choose suitable Linux CPUs for that host. Omit `--cpu-pair` on macOS and supply the installed dependency prefix if needed by CMake. Select a new output directory for every collection; the tool refuses to overwrite original evidence. The full payload validation and lossless archival take longer than the timed exchange. The [historical restoration commands](ARCHIVE.md) use this study's original inputs instead of collecting replacements.

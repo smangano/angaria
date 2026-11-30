@@ -50,7 +50,7 @@ def draw(output, populations):
                          "svg.fonttype": "none", "savefig.facecolor": "white"})
     for host, rows in populations.items():
         table = {(r["inputs"], r["profile"]): r for r in rows}
-        fig, axes = plt.subplots(3, 2, figsize=(12, 11), constrained_layout=True)
+        fig, axes = plt.subplots(3, 2, figsize=(12, 11), constrained_layout=True, sharey="row")
         for column, count in enumerate((1, 2)):
             selected = [table[count, profile] for profile in PROFILES]
             x = np.arange(len(PROFILES))
@@ -91,7 +91,8 @@ def draw(output, populations):
         fig.suptitle(("neo Linux ARM64" if host == "neo" else "Local Mac ARM64") +
                      " · fixed-total input comparison\n"
                      "1,048,576 verified messages; 8,192 warmup; 64-byte payload; six runs/profile/input count.\n"
-                     "Medians with all run values and observed ranges. Nanomsg has one IPC connection per input.\n"
+                     "One producer process → one consumer; shared Angaria log; nanomsg has one IPC connection per input.\n"
+                     "Medians with all run values and observed ranges.\n"
                      "Angaria records messages; Required also ACKs. Buffer settings and semantics differ.", fontsize=12)
         fig.savefig(output / (host + "-latency-throughput.png"), dpi=160)
         svg = output / (host + "-latency-throughput.svg")
@@ -104,10 +105,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data_root", type=Path, help="Restored raw root with mac/ and neo/ cohorts")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--hosts", nargs="+", choices=("mac", "neo"), default=["mac", "neo"],
+                        help="Verify and render one finished host independently, or both by default")
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
     populations, provenance, snapshots = {}, {}, []
-    for host in ("mac", "neo"):
+    if len(set(options.hosts)) != len(options.hosts):
+        raise RuntimeError("Choose each host at most once")
+    for host in options.hosts:
         directory = options.data_root / host
         manifest, reports = study.reconstruct(directory)
         for configuration in manifest["cases"].values():
@@ -123,7 +128,8 @@ def main():
         provenance[host] = {key: manifest[key] for key in ("source", "build", "host_label", "cpu_pair", "plan_options")}
         provenance[host]["manifest_sha256"] = study.sha256(directory / "manifest.json")
         provenance[host]["verified_attempts"] = len(reports)
-    if snapshots[0] != snapshots[1]:
+        provenance[host]["renderer"] = dict(path="benchmarks/plot_matched_inputs.py", sha256=study.sha256(Path(__file__)))
+    if len(snapshots) == 2 and snapshots[0] != snapshots[1]:
         raise RuntimeError("Mac and Linux did not measure the same frozen source")
     (options.output / "measurements.json").write_text(json.dumps(populations, indent=2, sort_keys=True) + "\n")
     (options.output / "provenance.json").write_text(json.dumps(provenance, indent=2, sort_keys=True) + "\n")
@@ -142,7 +148,7 @@ def main():
                                      completion["p50_ns"]["median"] / 1000 if completion else "",
                                      completion["p99_ns"]["median"] / 1000 if completion else ""))
     draw(options.output, populations)
-    print("Verified both original raw cohorts and rendered matched latency/throughput figures.")
+    print(f"Verified {len(options.hosts)} original raw cohort(s) and rendered matched latency/throughput figures.")
 
 
 if __name__ == "__main__":

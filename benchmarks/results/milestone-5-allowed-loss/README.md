@@ -2,6 +2,8 @@
 
 Step **5.6**, framework **0.5.7**, adds `DeliveryPolicy::AllowLoss` while preserving recorded replay and the default recover-from-log policy. Read the [results](REPORT.md) and [raw-evidence restoration instructions](ARCHIVE.md) together. These are local measurements before hosted correctness validation, following the Mac/`neo` workflow.
 
+The nanomsg control in this historical study uses **one PUSH/PULL socket pair and one IPC connection**, including the cases labeled two inputs. Those cases carry two input tags through that stream and double total traffic. Angaria uses two actual Queues. The [fixed-total follow-up](../milestone-5-matched-inputs/README.md) instead gives nanomsg a separate sending socket/connection per input and keeps total measured/warmup traffic fixed. Keep the original numbers and raw evidence; use the follow-up to assess independent-input scaling.
+
 ## Scope and expected direction
 
 The public API comparison runs separate producer and consumer processes, with RoundRobin selection, one or two input Queues sharing a producer log, 64-byte messages, 64 transport slots per Queue, 256 warmup messages per input and 4,096 measured messages per input. Each Source is already open before warmup. The consumer either starts immediately or pauses for 50 ms. Both acknowledgment modes are exercised. Required completion includes the successful processing acknowledgment; None completion verifies delivery without acknowledging processing.
