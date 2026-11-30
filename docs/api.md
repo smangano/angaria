@@ -1,8 +1,8 @@
 # Public C++ API contract
 
-Framework **0.4.39**, milestone step **4.37**, admits producer-owned recorded messaging through the public API. The current native format is **3.0**, synchronization revision **2**. Require a fresh development Session for this breaking pre-1.0 change; old formats are rejected rather than migrated or interpreted by another engine.
+Framework **0.5.7**, milestone step **5.6**, supports producer-owned recorded messaging and configured allowed loss through the public API. The current native format is **5.0**, connection format **5.0**, Source progress format **3.0** and synchronization revision **2**. Require a fresh development Session for this breaking pre-1.0 change; old formats are rejected rather than migrated or interpreted by another engine.
 
-The [programmer primer](primer.md) contains nineteen runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only; a matching declaration does not imply a runtime implementation. The earlier v0 API and Session-gated messaging engine are retired.
+The [programmer primer](primer.md) contains twenty runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only; a matching declaration does not imply a runtime implementation. The earlier v0 API and Session-gated messaging engine are retired.
 
 ## Headers
 

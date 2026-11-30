@@ -2,6 +2,8 @@
 
 Framework **0.5.7**, step **5.6**, admits native **format 5.0**, synchronization revision **2**, and required-feature mask **0x1f** for public Sessions. The [public runtime guide](public-runtime-admission.md) describes ownership, lifecycle, guarantees, and supported policies. Formats 1 through 4 are retired; recreate development Sessions with matching programs/libraries. No migration or legacy runtime is supplied.
 
+## Superblock
+
 A **SuperBlock** is the fixed 4,096-byte header that identifies the Session, its format and native ABI, administrative storage limits, fixed sections, and recovery/publication control words. It is serialized field by field; a C++ `struct` is never persisted directly. See [mapped_format.h](../include/angaria/detail/mapped_format.h), [mapped_superblock.cpp](../src/mapped_superblock.cpp), and [the glossary](glossary.md).
 
 ## Representation and files

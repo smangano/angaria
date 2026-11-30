@@ -13,18 +13,18 @@ Framework **0.4.39** admits this protocol through the public API. The [public re
 | **Committed tail** | The atomic end offset of that stream's immutable accepted prefix. Its publication accepts a message; reserved file length and ring hints do not. |
 | **Replay cut** | A fixed acquired committed boundary and record count, bound to one producer file identity. Iteration excludes later acceptances. A Session archive captures a vector of these per-producer cuts; it does not create a single global instant or recover exact consumer execution order. See [public replay](public-runtime-admission.md#replay-export-and-inspection). |
 | **Producer owner file** | Native per-producer incarnation storage bound to the log file's identity. Its counter advances before new IDs are exposed, including after an owner accepted nothing. It is separate from immutable message records. |
-| **Publication capacity** | The configured maximum accepted publication-record count in the bounded stream. It bounds lookup storage and acknowledged destination receipt reservations. |
-| **Logical credit** | A monotonic per-Queue consumed-sequence watermark limiting producer admission independently of descriptor publication and application acknowledgment. |
+| **Publication capacity** | The configured maximum accepted publication-record count in the bounded stream. It bounds lookup storage, acknowledged destination receipt reservations and allowed-loss gap ledgers. |
+| **Logical credit** | A monotonic per-Queue sequence marking returned transport capacity. It limits recover-from-log producer admission independently of descriptor publication and application acknowledgment. AllowLoss bypasses that admission limit while retaining recorded messages. |
 | **Processing acknowledgment** | The application's explicit completion of an acknowledged Delivery. Consumer-owned progress commits it separately from message acceptance and transport credit. Neither acknowledgment nor returned credit reclaims retained log capacity. |
 | **Descriptor stamp** | An atomic Queue sequence published after a ring slot's reference words. It identifies a delivery hint; the producer log's committed tail remains acceptance authority. |
 | **Connection generation** | A nonzero immutable identity for a fixed connection setup, checked at open and in matching descriptor hints. It is separate from producer/consumer Task incarnations. |
 | **QueueCreditFull** | A private nonblocking send result: the new ID remains unaccepted because the Queue's logical credit is full. The caller may retry the same ID after consumption; no Error allocation or processing acknowledgment is required. |
 | **Admitted connection** | An Active Queue and its Source whose ownership, policies, schemas, sealed catalog and native resources meet the implemented operational profile. Metadata activation alone does not admit every described policy combination. |
 | **Sealed catalog / catalog seal** | The validated Registry/schema/topology snapshot and its persisted final Registry revision. The first valid endpoint opening or publication-ID issuance bootstraps resources and commits this seal. Later definition/topology mutation is rejected; replacing a Task changes its incarnation, not the catalog. Read-only capture requires an existing seal. |
-| **Source operation image** | A reserved consumer-owned description of one operation's absolute Source, selected Queue and receipt after-state. An atomic selector commits it; interrupted installation is replayed locally. |
-| **Receipt ledger** | Reserved consumer-owned rows retaining each accepted destination's latest issuance and acknowledgment metadata in acknowledged mode. It is separate from the immutable message log and optional execution-event trace. See the [acknowledged progress file](recorded-acknowledged-progress.md#source-progress-file-20). |
+| **Source operation image** | A reserved consumer-owned description of one operation's absolute Source, selected Queue, receipt or gap after-state. An atomic selector commits it; interrupted installation is replayed locally. |
+| **Receipt ledger** | Reserved consumer-owned rows retaining each accepted destination's latest issuance and acknowledgment metadata in acknowledged mode. It is separate from the immutable message log and optional execution-event trace. See the [acknowledged progress file](recorded-acknowledged-progress.md#source-progress-file-30). |
 | **Source operation generation / selector** | The nonwrapping counter identifying a consumer-owned progress operation, independent of Task incarnation and connection generation. Publishing the selector commits that operation; generation parity selects one of two fixed operation images. |
-| **Applied generation** | The committed Source operation whose after-state has finished installation into the working/receipt rows. A lagging value requires replay of the selected operation. It does not certify hint publication; attachment/settlement also reconciles credit and acknowledgment hints. |
+| **Applied generation** | The committed Source operation whose after-state has finished installation into the working, receipt and gap rows. A lagging value requires replay of the selected operation. It does not certify hint publication; attachment/settlement also reconciles credit and acknowledgment hints. |
 
 ## Session storage
 
@@ -126,7 +126,7 @@ The [concurrency and recovery contract](concurrency.md) specifies these protocol
 
 ## Multi-input Source terms
 
-The [Source contract](source-selection-contract.md) defines these terms. Strict and RoundRobin arrived in step 5.2, Fair in 5.4, and WeightedRandom in 5.5. Loss remains planned.
+The [Source contract](source-selection-contract.md) defines these terms. Strict and RoundRobin arrived in step 5.2, Fair in 5.4, WeightedRandom in 5.5, and configured allowed loss in 5.6.
 
 | Term | Meaning and status |
 | --- | --- |
