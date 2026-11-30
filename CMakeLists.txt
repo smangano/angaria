@@ -173,6 +173,8 @@ endforeach()
 target_sources(angaria_primer_17_native_pipeline PRIVATE
   examples/primer/native_pipeline/producers.cpp
   examples/primer/native_pipeline/consumers.cpp
+  examples/primer/native_pipeline/fan_in_producers.cpp
+  examples/primer/native_pipeline/fan_in_consumer.cpp
 )
 
 include(CTest)
@@ -206,7 +208,8 @@ if(BUILD_TESTING)
   add_executable(angaria_public_runtime_tests
     test/test_public_runtime_admission.cpp
     test/test_public_multi_source.cpp
-    test/test_public_allowed_loss.cpp)
+    test/test_public_allowed_loss.cpp
+    test/test_public_source_qualification.cpp)
   add_executable(angaria_public_runtime_consumer_worker test/public_runtime_consumer_worker.cpp)
   target_link_libraries(angaria_public_runtime_consumer_worker PRIVATE angaria)
   target_include_directories(angaria_public_runtime_tests PRIVATE src)
@@ -242,6 +245,9 @@ if(BUILD_TESTING)
   add_test(NAME public_runtime_controls_validation
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_public_runtime_controls.py")
   set_tests_properties(public_runtime_controls_validation PROPERTIES TIMEOUT 20)
+  add_test(NAME completion_guard_study_schema
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_completion_guard_study.py")
+  set_tests_properties(completion_guard_study_schema PROPERTIES TIMEOUT 20)
   add_test(NAME ownership_performance_coordinator
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_ownership_performance.py")
   set_tests_properties(ownership_performance_coordinator PROPERTIES TIMEOUT 20)
@@ -528,6 +534,14 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/native-pipeline.toml"
   )
   set_tests_properties(native_pipeline PROPERTIES TIMEOUT 60)
+  add_test(
+    NAME native_fan_in
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/native_fan_in.py"
+            "$<TARGET_FILE:angaria_primer_17_native_pipeline>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/native-fan-in.toml"
+            --matrix
+  )
+  set_tests_properties(native_fan_in PROPERTIES TIMEOUT 90)
   add_test(
     NAME protocol_model
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/protocol_model.py"

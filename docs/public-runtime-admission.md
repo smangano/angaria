@@ -1,6 +1,6 @@
 # Public recorded runtime
 
-Framework **0.5.7**, milestone step **5.6**, adds configured allowed loss to the public producer-owned runtime. Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, `Delivery`, and `DeliveryGap`. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
+Framework **0.5.8**, milestone step **5.7**, qualifies the public multi-input runtime and its multi-process example. Configured allowed loss was added in step 5.6. Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, `Delivery`, and `DeliveryGap`. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
 
 ## Setup and admission
 
@@ -24,7 +24,7 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
 | Later policies | Publishing execution, partial delivery, alternative waits, segmentation, and reclamation remain unsupported by this admitted profile. Typed metadata can still describe later Queue Set features. |
 
-A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and the later policies.
+A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and all four implemented selection policies.
 
 ## Sending and acceptance
 
