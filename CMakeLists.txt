@@ -182,6 +182,8 @@ if(BUILD_TESTING)
 
   add_test(NAME loss_study_schema
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_loss_study.py")
+  add_test(NAME matched_input_study_schema
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_matched_input_study.py")
 
   add_executable(angaria_admission_storage_tests
     test/test_mapped_superblock.cpp
@@ -279,6 +281,10 @@ if(BUILD_TESTING)
   set_tests_properties(recorded_acknowledged_performance PROPERTIES TIMEOUT 30)
 
   if(ANGARIA_BUILD_IPC_COMPARISON)
+    add_test(NAME matched_input_smoke
+      COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_matched_input_smoke.py"
+        "$<TARGET_FILE:angaria_loss_comparison>")
+    set_tests_properties(matched_input_smoke PROPERTIES TIMEOUT 180)
     add_executable(angaria_ipc_comparison_tests test/test_ipc_comparison_deadlines.cpp)
     target_include_directories(angaria_ipc_comparison_tests PRIVATE
       "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks" "${CMAKE_CURRENT_SOURCE_DIR}/src")

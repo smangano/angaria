@@ -3,6 +3,7 @@
 // classic nanomsg IPC. The collector verifies messages AND explicit gap ranges.
 #include "ipc_comparison_support.h"
 #include "build_version.h"
+#include "producer_log_format.h"
 
 #include <nanomsg/nn.h>
 #include <nanomsg/pipeline.h>
@@ -45,6 +46,9 @@ namespace
   {
     std::string _role;
     std::string _profile;
+    // Preserve the historical single-pipe control unless a study explicitly
+    // requests one real IPC connection for each logical input.
+    std::string _nanomsgTopology{"multiplexed"};
     std::filesystem::path _directory;
     std::filesystem::path _output;
     std::uint64_t _inputs{1};
@@ -85,6 +89,10 @@ namespace
       else if (name == "--directory")
       {
         options._directory = argument;
+      }
+      else if (name == "--nanomsg-topology")
+      {
+        options._nanomsgTopology = argument;
       }
       else if (name == "--output")
       {
@@ -128,8 +136,10 @@ namespace
         options._profile == "loss-none" || options._profile == "loss-required" || options._profile == "nanomsg",
         "Invalid profile");
     require(!options._directory.empty() && (options._role == "setup" || !options._output.empty()), "Missing path");
-    require(options._inputs >= 1 && options._inputs <= 8 && options._messages >= 1 && options._messages <= 65536 &&
-        options._warmup <= 4096 && options._payloadBytes >= 64 && options._payloadBytes <= 4096 &&
+    require(options._nanomsgTopology == "multiplexed" || options._nanomsgTopology == "separate",
+        "Invalid nanomsg topology");
+    require(options._inputs >= 1 && options._inputs <= 8 && options._messages >= 1 && options._messages <= 1048576 &&
+        options._warmup <= 8192 && options._payloadBytes >= 64 && options._payloadBytes <= 4096 &&
         options._payloadBytes % 8 == 0 && options._ringSlots >= 1 && options._ringSlots <= 65536 &&
         options._consumerDelayMs <= 1000 && options._budgetMs >= 1 && options._budgetMs <= 120000,
         "Invalid finite loss comparison bounds");
@@ -216,7 +226,7 @@ namespace
   class Socket
   {
   public:
-    Socket(const Options& options, bool producer)
+    Socket(const Options& options, bool producer, std::size_t input = 0)
     {
       _fd = ::nn_socket(AF_SP, producer ? NN_PUSH : NN_PULL);
       require(_fd >= 0, "Cannot create nanomsg socket");
@@ -228,9 +238,17 @@ namespace
             ::nn_setsockopt(_fd, NN_SOL_SOCKET, NN_SNDBUF, &buffer, sizeof(buffer)) == 0 &&
             ::nn_setsockopt(_fd, NN_SOL_SOCKET, NN_RCVBUF, &buffer, sizeof(buffer)) == 0,
             "Cannot configure nanomsg socket");
-        const auto address = "ipc://" + (options._directory / "loss.ipc").string();
-        require((producer ? ::nn_connect(_fd, address.c_str()) : ::nn_bind(_fd, address.c_str())) >= 0,
-            "Cannot connect/bind nanomsg IPC socket");
+        const bool separate = options._nanomsgTopology == "separate";
+        const auto count = producer || !separate ? 1 : options._inputs;
+        for (std::size_t endpoint = 0; endpoint < count; ++endpoint)
+        {
+          const auto name = separate ? "loss-" + std::to_string(producer ? input : endpoint) + ".ipc" : "loss.ipc";
+          const auto address = "ipc://" + (options._directory / name).string();
+          if ((producer ? ::nn_connect(_fd, address.c_str()) : ::nn_bind(_fd, address.c_str())) < 0)
+          {
+            require(false, "Cannot connect/bind nanomsg IPC socket: " + std::string{::nn_strerror(::nn_errno())});
+          }
+        }
         if (producer)
         {
           const auto deadline = ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs);
@@ -242,6 +260,8 @@ namespace
             require(ready >= 0 || ::nn_errno() == EINTR, "nanomsg poll failed");
             if (ready > 0 && (poll.revents & NN_POLLOUT))
             {
+              // Each producer socket has exactly one endpoint. Waiting on
+              // every socket proves every input pipe is ready before READY.
               break;
             }
           }
@@ -297,7 +317,18 @@ namespace
     configuration._directory = options._directory;
     configuration._maxLogBytes = 16 * 1024 * 1024;
     configuration._producerLogPublications = options._inputs * (options._warmup + options._messages) + 16;
-    configuration._producerLogBytes = 16 * 1024 * 1024 + configuration._producerLogPublications * options._payloadBytes;
+    // One publication has one destination row. Account for its fixed header,
+    // destination and alignment as well as payload, so long studies cannot
+    // exhaust the log. Keep historical small-study reservations unchanged.
+    const auto recordBytes = detail::checked_align(detail::recorded::publication_fixed_bytes +
+        detail::recorded::destination_bytes + options._payloadBytes, detail::recorded::publication_alignment);
+    const auto recordsBytes = recordBytes ? detail::checked_multiply(
+        configuration._producerLogPublications, *recordBytes) : std::nullopt;
+    const auto requiredBytes = recordsBytes ? detail::checked_add(
+        detail::recorded::producer_header_bytes, *recordsBytes) : std::nullopt;
+    require(requiredBytes.has_value(), "Producer log reservation overflow");
+    configuration._producerLogBytes = std::max<std::uint64_t>(*requiredBytes,
+        16 * 1024 * 1024 + configuration._producerLogPublications * options._payloadBytes);
     configuration._defaults._ringCapacity = options._ringSlots;
     configuration._limits = CapacityLimits::empty().tasks(3).queues(static_cast<std::uint32_t>(options._inputs))
         .source_sets(1).memberships_per_set(static_cast<std::uint32_t>(options._inputs))
@@ -350,12 +381,25 @@ namespace
     std::vector<QueueId> _queues;
     SchemaId _schema{};
     std::unique_ptr<Socket> _socket;
+    std::vector<std::unique_ptr<Socket>> _senders;
 
     Endpoints(const Options& options, bool producer)
     {
       if (nanomsg_profile(options))
       {
-        _socket = std::make_unique<Socket>(options, producer);
+        if (producer)
+        {
+          const auto count = options._nanomsgTopology == "separate" ? options._inputs : 1;
+          _senders.reserve(static_cast<std::size_t>(count));
+          for (std::size_t input = 0; input < count; ++input)
+          {
+            _senders.push_back(std::make_unique<Socket>(options, true, input));
+          }
+        }
+        else
+        {
+          _socket = std::make_unique<Socket>(options, false);
+        }
         return;
       }
       _session.emplace(value(Session::attach(options._directory)));
@@ -395,9 +439,10 @@ namespace
         std::uint64_t publication = sequence;
         std::uint64_t incarnation = 1;
         std::uint64_t pressure{};
-        if (endpoints._socket)
+        if (!endpoints._senders.empty())
         {
-          while (::nn_send(endpoints._socket->fd(), bytes.data(), bytes.size(), NN_DONTWAIT) < 0)
+          const auto sender = options._nanomsgTopology == "separate" ? input : 0;
+          while (::nn_send(endpoints._senders[sender]->fd(), bytes.data(), bytes.size(), NN_DONTWAIT) < 0)
           {
             require(::nn_errno() == EAGAIN || ::nn_errno() == EINTR, "nanomsg send failed");
             if ((++pressure & 255) == 0)
@@ -555,7 +600,16 @@ namespace
     Endpoints endpoints{options, producer};
     Rows rows{options};
     std::vector<std::uint64_t> covered(static_cast<std::size_t>(options._inputs));
-    event(options, "READY");
+    std::string topology = "\"logical_inputs\":" + std::to_string(options._inputs);
+    if (nanomsg_profile(options))
+    {
+      const auto connections = options._nanomsgTopology == "separate" ? options._inputs : 1;
+      topology += ",\"nanomsg_topology\":" + ipc::json_string(options._nanomsgTopology) +
+          ",\"nanomsg_push_sockets\":" + std::to_string(connections) +
+          ",\"nanomsg_pull_sockets\":1,\"nanomsg_connections\":" + std::to_string(connections) +
+          ",\"nanomsg_buffer_bytes\":131072";
+    }
+    event(options, "READY", topology);
     expect_command("WARMUP");
     auto deadline = ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs);
     if (options._warmup)
@@ -587,10 +641,12 @@ namespace
     }
     const auto end = ipc::monotonic_ns();
     const auto cpu = ipc::process_cpu_ns() - cpuStart;
-    rows.flush();
     event(options, "DONE", "\"t0_ns\":" + std::to_string(t0) + ",\"active_start_ns\":" + std::to_string(activeStart) +
         ",\"end_ns\":" + std::to_string(end) + ",\"cpu_ns\":" + std::to_string(cpu));
     expect_command("FINISH");
+    // FINISH is sent only after both peers report DONE. Large sidecar writes
+    // must not compete with the other peer's remaining measured work.
+    rows.flush();
   }
 }
 
