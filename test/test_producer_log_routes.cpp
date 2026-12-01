@@ -99,6 +99,62 @@ namespace
     expect_work(work, 1, 1);
   }
 
+  TEST_F(ProducerRouteTest, PrivatePublishingProjectsEitherQueueWithoutDecodingCachedRecordsAgain)
+  {
+    auto options = _options;
+    options._queues.push_back(QueueId{6});
+    constexpr PublishingQueueSetId set{9};
+    const std::array destinations{QueueId{5}, QueueId{4}};
+    support::enable_producer_publishing(options, set, destinations);
+    const auto paths = support::producer_log_paths(_directory.path(), "publishing");
+    require_value(recorded::ProducerLog::create(paths, options));
+    auto producer = require_value(recorded::ProducerLog::open_writer(paths, options));
+    auto replay = require_value(recorded::ProducerLogReader::open(paths._log, options));
+    auto queueFive = require_value(replay.capture());
+    auto queueFour = queueFive;
+    auto queueSix = queueFive;
+    const auto direct = append(producer, QueueId{4});
+    const auto published = require_value(producer.append(support::producer_publishing_append_request(
+        require_value(producer.next_publication_id()), route_payload, set, destinations)));
+    const auto cut = require_value(replay.committed_end());
+
+    // Each probe accounts for one committed record, even when that record
+    // did not accept the requested Queue. Only reaching the cut is empty.
+    diagnostics::Sample firstWork;
+    std::optional<recorded::ProducerRoute> skipped;
+    std::optional<recorded::ProducerRoute> routeFive;
+    {
+      diagnostics::Capture capture(firstWork, diagnostics::Collection::Counts);
+      skipped = require_value(replay.poll_route(queueFive, cut, QueueId{5}));
+      routeFive = require_value(replay.poll_route(queueFive, cut, QueueId{5}));
+    }
+    ASSERT_TRUE(skipped && routeFive);
+    EXPECT_EQ(*skipped, (recorded::ProducerRoute{direct._reference, QueueId::Invalid, 0}));
+    EXPECT_EQ(*routeFive, (recorded::ProducerRoute{published._reference, QueueId{5}, 1}));
+    EXPECT_FALSE(require_value(replay.poll_route(queueFive, cut, QueueId{5})));
+    expect_work(firstWork, 2, 2);
+
+    // Another Queue can discover a different sequence on that same record
+    // without revalidating the record or changing the earlier cursor.
+    diagnostics::Sample cachedWork;
+    std::optional<recorded::ProducerRoute> directFour;
+    std::optional<recorded::ProducerRoute> routeFour;
+    std::optional<recorded::ProducerRoute> missingSix;
+    {
+      diagnostics::Capture capture(cachedWork, diagnostics::Collection::Counts);
+      directFour = require_value(replay.poll_route(queueFour, cut, QueueId{4}));
+      routeFour = require_value(replay.poll_route(queueFour, cut, QueueId{4}));
+      (void)require_value(replay.poll_route(queueSix, cut, QueueId{6}));
+      missingSix = require_value(replay.poll_route(queueSix, cut, QueueId{6}));
+    }
+    ASSERT_TRUE(directFour && routeFour && missingSix);
+    EXPECT_EQ(*directFour, (recorded::ProducerRoute{direct._reference, QueueId{4}, 1}));
+    EXPECT_EQ(*routeFour, (recorded::ProducerRoute{published._reference, QueueId{4}, 2}));
+    EXPECT_EQ(*missingSix, (recorded::ProducerRoute{published._reference, QueueId::Invalid, 0}));
+    expect_work(cachedWork, 4, 0);
+    EXPECT_EQ(require_value(replay.queue_sequence(QueueId{6})), 0u);
+  }
+
   TEST_F(ProducerRouteTest, CachedRoutingAvoidsRecordDecodesAndSelectedViewStillDecodes)
   {
     auto producer = writer();

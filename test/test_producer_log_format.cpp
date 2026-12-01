@@ -198,6 +198,19 @@ TEST(ProducerLogFormat, StructuralHeaderDecodingDoesNotAdmitForeignLiveProfiles)
   expect_error(recorded::live_profile_compatibility(header, 0), ErrorCode::InvalidArgument);
 }
 
+TEST(ProducerLogFormat, PrivatePublishingHeaderRequiresBothFeatureBits)
+{
+  auto header = fixture_header();
+  header._requiredFeatures = recorded::owned_log_feature | recorded::publishing_log_feature;
+  auto expected = golden_header();
+  put_integer(expected, 72, 3);
+  EXPECT_EQ(require_value(recorded::encode_producer_header(header)), expected);
+  EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), header);
+
+  put_integer(expected, 72, 2);
+  expect_error(recorded::decode_producer_header(expected), ErrorCode::UnsupportedPolicy);
+}
+
 TEST(ProducerLogFormat, UnsupportedHeaderVersionsAndFeaturesFailBeforeUse)
 {
   struct Mutation
@@ -207,7 +220,7 @@ TEST(ProducerLogFormat, UnsupportedHeaderVersionsAndFeaturesFailBeforeUse)
     std::size_t _width;
   };
   const std::array changes{Mutation{8, 2, 2}, Mutation{10, 1, 2}, Mutation{68, 1, 2},
-                           Mutation{72, 3, 8}, Mutation{80, 1, 8}};
+                           Mutation{72, 5, 8}, Mutation{80, 1, 8}};
   for (const auto change : changes)
   {
     SCOPED_TRACE(change._offset);
@@ -465,16 +478,43 @@ TEST(ProducerLogFormat, AllDestinationFanoutRequiresEveryRowToBeAccepted)
   std::array destinations{accepted_destination(), accepted_destination()};
   destinations[1]._queue = QueueId{1};
   destinations[1]._queueSequence = 1;
-  auto publication = fixture_publication(header, destinations, {});
+  destinations[1]._enqueuedAt = UtcTimestamp{std::chrono::nanoseconds{13}};
+  const std::array payload{std::byte{0xff}, std::byte{}, std::byte{0x42}};
+  auto publication = fixture_publication(header, destinations, payload);
   publication._publishingSet = PublishingQueueSetId{9};
-  std::array<std::byte, 192> output{};
+
+  // Start from the hand-authored direct record. Replace its payload with a
+  // second Accepted row, then place one copy of the payload after both rows.
+  auto golden = golden_record();
+  golden.resize(256);
+  std::fill(golden.begin() + 160, golden.end(), std::byte{});
+  put_integer(golden, 8, 256);
+  put_integer(golden, 76, 9, 2);
+  put_integer(golden, 88, 2, 4);
+  put_integer(golden, 160, 1, 2); // Second Queue, in set order rather than Queue order.
+  put_integer(golden, 162, 1, 2); // Accepted wire status.
+  put_integer(golden, 168, 1);    // This Queue's independent sequence.
+  put_integer(golden, 176, 13);
+  golden[192] = std::byte{0xff};
+  golden[194] = std::byte{0x42};
+
+  std::array<std::byte, 256> output{};
   const auto reference = require_value(recorded::encode_publication_record(
       publication, header, fixture_offset, output));
-  EXPECT_EQ(require_value(recorded::decode_publication_record(output, header, reference)).destination_count(), 2u);
+  EXPECT_EQ(reference._end, 8448u);
+  EXPECT_TRUE(std::equal(golden.begin(), golden.end(), output.begin()));
+  const auto view = require_value(recorded::decode_publication_record(golden, header, reference));
+  EXPECT_EQ(view._publishingSet, PublishingQueueSetId{9});
+  EXPECT_EQ(view._acceptance, AcceptancePolicy::AllDestinations);
+  ASSERT_EQ(view.destination_count(), 2u);
+  EXPECT_EQ(require_value(view.destination_at(0)), destinations[0]);
+  EXPECT_EQ(require_value(view.destination_at(1)), destinations[1]);
+  EXPECT_EQ(view._payload.data(), golden.data() + 192);
 
   destinations[1]._status = DestinationStatus::Rejected;
   destinations[1]._reason = ErrorCode::LogFull;
   destinations[1]._queueSequence = 0;
+  destinations[1]._enqueuedAt = {};
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
 }
 

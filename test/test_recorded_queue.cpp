@@ -842,6 +842,181 @@ namespace
     bool _armed{};
     recorded::ProgressCheckpoint _point{recorded::ProgressCheckpoint::SelectorPublished};
   };
+
+  constexpr PublishingQueueSetId publishing_set{12};
+  constexpr std::uint64_t publishing_revision = 7;
+  constexpr std::array publishing_queues{QueueId{4}, QueueId{5}};
+
+  std::array<recorded::RecordedSourceOptions, 2> publishing_sources(const std::filesystem::path& directory,
+      bool acknowledged, DeliveryPolicy secondDelivery = DeliveryPolicy::RecoverFromLog)
+  {
+    const std::array<std::uint8_t, 2> priorities{1, 1};
+    auto shared = shared_source_options(directory, SelectionPolicy::RoundRobin, acknowledged, priorities, 2);
+    auto catalog = shared._inputs.front()._catalog;
+    auto secondSource = catalog._sources.front();
+    catalog._sources.front()._members = {publishing_queues[0]};
+    secondSource._id = SourceQueueSetId{3};
+    secondSource._descriptor._name = "SecondInputs";
+    secondSource._descriptor._owner = TaskId{7};
+    secondSource._members = {publishing_queues[1]};
+    catalog._sources.push_back(secondSource);
+    auto secondTask = catalog._tasks.back();
+    secondTask._id = secondSource._descriptor._owner;
+    secondTask._descriptor._name = "SecondConsumer";
+    catalog._tasks.push_back(secondTask);
+    catalog._queues.back()._descriptor._sourceSet = secondSource._id;
+    catalog._queues.back()._registration._revision = 8;
+    catalog._queues.back()._descriptor._delivery = secondDelivery;
+
+    PublishingQueueSetDescriptor publisher;
+    publisher._name = "PublishBoth";
+    publisher._owner = shared._inputs.front()._log._header._producer;
+    publisher._destinations.assign(publishing_queues.begin(), publishing_queues.end());
+    publisher._acceptance = AcceptancePolicy::AllDestinations;
+    catalog._publishing.push_back({publishing_set, std::move(publisher), catalog._queues.front()._registration,
+                                  EntityState::Active, publishing_revision});
+
+    auto& second = shared._inputs.back();
+    second._source = secondSource._id;
+    second._consumer = secondSource._descriptor._owner;
+    second._topologyRevision = catalog._queues.back()._registration._revision;
+    second._delivery = secondDelivery;
+    second._progressPath = directory / "second.progress";
+    for (auto& input : shared._inputs)
+    {
+      input._catalog = catalog;
+      support::enable_producer_publishing(input._log, publishing_set, publishing_queues, publishing_revision);
+    }
+    return {recorded::RecordedSourceOptions{{shared._inputs.front()}, shared._selection, shared._progressPath},
+            recorded::RecordedSourceOptions{{second}, shared._selection, second._progressPath}};
+  }
+
+  void install_test_hint(const recorded::RecordedQueueOptions& options, std::uint64_t sequence,
+      const recorded::LogReference& reference)
+  {
+    // The private log append has no public fan-out writer yet. Populate one
+    // existing ring slot as a qualification fixture, with its stamp last.
+    constexpr std::uint64_t prefix = 4096;
+    constexpr std::uint64_t stride = 64;
+    auto file = require_value(mapped::NativeFile::open_existing(options._connectionPath, mapped::FileAccess::ReadWrite));
+    auto mapping = require_value(file.map_read_write(prefix + (sequence - 1) % options._capacity * stride, stride));
+    const auto bytes = require_value(mapping.writable_bytes());
+    require_value(mapped::AtomicWord::bind(bytes, 8)).store_release(reference._offset);
+    require_value(mapped::AtomicWord::bind(bytes, 16)).store_release(reference._end);
+    require_value(mapped::AtomicWord::bind(bytes, 24)).store_release(options._generation);
+    require_value(mapped::AtomicWord::bind(bytes, 0)).store_release(sequence);
+  }
+
+  recorded::LogReference append_test_publication(recorded::ProducerLog& log, PublicationId publication,
+      std::span<const std::byte> payload, UtcTimestamp timestamp)
+  {
+    auto request = support::producer_publishing_append_request(publication, payload, publishing_set,
+        publishing_queues, timestamp);
+    request._topologyRevision = publishing_revision;
+    return require_value(log.append(request))._reference;
+  }
+}
+
+TEST(RecordedPublishingRoutes, OneCommittedPayloadReachesIndependentSourcesWithOrWithoutAHint)
+{
+  support::ProducerLogDirectory directory;
+  const auto sources = publishing_sources(directory.path(), true);
+  const auto& first = sources[0]._inputs.front();
+  const auto& second = sources[1]._inputs.front();
+  require_value(recorded::ProducerLog::create(first._producerPaths, first._log));
+  for (const auto& source : sources)
+  {
+    require_value(recorded::create_recorded_source(source));
+  }
+  auto log = std::make_shared<recorded::ProducerLog>(require_value(
+      recorded::ProducerLog::open_writer(first._producerPaths, first._log)));
+  auto firstWriter = require_value(recorded::RecordedProducer::open_shared(first, log));
+  auto secondWriter = require_value(recorded::RecordedProducer::open_shared(second, log));
+  auto firstReceiver = require_value(recorded::RecordedSource::open(sources[0]));
+  auto secondReceiver = require_value(recorded::RecordedSource::open(sources[1]));
+
+  // Put the first Queue one sequence ahead before publishing the same message
+  // to both Queues. The second Queue has a hint to destination row 1; the first
+  // discovers its accepted row through the immutable log instead.
+  shared_send(firstWriter, first, 10);
+  EXPECT_EQ(receive_source_message(firstReceiver, true)._header._queueSequence, 1u);
+  const auto codec = support::recorded_queue_codec(first);
+  const auto bytes = support::recorded_queue_payload(codec, 42);
+  const auto id = require_value(log->next_publication_id());
+  const auto time = UtcTimestamp{std::chrono::nanoseconds{1234}};
+  const auto reference = append_test_publication(*log, id, bytes, time);
+  install_test_hint(second, 1, reference);
+
+  const auto firstMessage = receive_source_message(firstReceiver, true, false);
+  const auto secondMessage = receive_source_message(secondReceiver, true);
+  EXPECT_EQ(firstMessage._payload, secondMessage._payload);
+  EXPECT_EQ(firstMessage._payload, (std::vector<std::byte>(bytes.begin(), bytes.end())));
+  EXPECT_EQ(firstMessage._header._publication, id);
+  EXPECT_EQ(secondMessage._header._publication, id);
+  EXPECT_EQ(firstMessage._header._queue, first._queue);
+  EXPECT_EQ(secondMessage._header._queue, second._queue);
+  EXPECT_EQ(firstMessage._header._queueSequence, 2u);
+  EXPECT_EQ(secondMessage._header._queueSequence, 1u);
+  EXPECT_EQ(firstMessage._header._consumer, require_value(firstReceiver.claim()));
+  EXPECT_EQ(secondMessage._header._consumer, require_value(secondReceiver.claim()));
+  EXPECT_EQ(secondMessage._header._publishedAt, time);
+  EXPECT_EQ(secondMessage._header._enqueuedAt, time);
+  EXPECT_EQ(require_value(firstWriter.acknowledged_sequence()), 1u);
+  EXPECT_EQ(require_value(secondWriter.acknowledged_sequence()), 1u);
+  const auto firstOutcome = require_value(firstWriter.lookup(id));
+  const auto secondOutcome = require_value(secondWriter.lookup(id));
+  ASSERT_TRUE(firstOutcome);
+  ASSERT_TRUE(secondOutcome);
+  EXPECT_EQ(firstOutcome->_queueSequence, 2u);
+  EXPECT_EQ(secondOutcome->_queueSequence, 1u);
+
+  EXPECT_EQ(receive_source_message(firstReceiver, true)._header, firstMessage._header);
+  EXPECT_EQ(require_value(firstWriter.acknowledged_sequence()), 2u);
+  require_value(secondReceiver.close());
+  auto replacement = require_value(recorded::RecordedSource::open(sources[1]));
+  // Reopen must resolve the already acknowledged destination from row 1.
+  EXPECT_FALSE(require_value(replacement.try_receive()));
+}
+
+TEST(RecordedPublishingRoutes, LossSourceScansItsOwnFanoutRowsAndSkipsOnlyStaleSequences)
+{
+  support::ProducerLogDirectory directory;
+  const auto sources = publishing_sources(directory.path(), false, DeliveryPolicy::AllowLoss);
+  const auto& first = sources[0]._inputs.front();
+  require_value(recorded::ProducerLog::create(first._producerPaths, first._log));
+  for (const auto& source : sources)
+  {
+    require_value(recorded::create_recorded_source(source));
+  }
+  auto log = require_value(recorded::ProducerLog::open_writer(first._producerPaths, first._log));
+  auto firstReceiver = require_value(recorded::RecordedSource::open(sources[0]));
+  const auto codec = support::recorded_queue_codec(first);
+  const auto bytes = support::recorded_queue_payload(codec, 42);
+  std::array<PublicationId, 3> ids{};
+  for (auto& id : ids)
+  {
+    id = require_value(log.next_publication_id());
+    (void)append_test_publication(log, id, bytes, UtcTimestamp{});
+    // The reliable peer returns credit as it receives each publication.
+    EXPECT_EQ(receive_source_message(firstReceiver, false)._header._publication, id);
+  }
+
+  auto lossReceiver = require_value(recorded::RecordedSource::open(sources[1]));
+  const auto gap = require_value(lossReceiver.try_receive());
+  ASSERT_TRUE(gap);
+  ASSERT_TRUE(std::holds_alternative<DeliveryGap>(*gap));
+  const auto skipped = std::get<DeliveryGap>(*gap);
+  EXPECT_EQ(skipped._queue, publishing_queues[1]);
+  EXPECT_EQ(skipped._firstSequence, 1u);
+  EXPECT_EQ(skipped._lastSequence, 1u);
+  for (std::size_t index = 1; index != ids.size(); ++index)
+  {
+    const auto message = receive_source_message(lossReceiver, false);
+    EXPECT_EQ(message._header._queue, publishing_queues[1]);
+    EXPECT_EQ(message._header._queueSequence, index + 1);
+    EXPECT_EQ(message._header._publication, ids[index]);
+  }
+  EXPECT_FALSE(require_value(lossReceiver.try_receive()));
 }
 
 TEST(RecordedMultiInputSource, PlainRoundRobinIgnoresPrioritiesAndPreservesEachInputFifoInBothModes)

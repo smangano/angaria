@@ -162,6 +162,16 @@ namespace angaria::detail::recorded
         require(definition._descriptor._producer == header._producer,
                 ErrorCode::ConfigurationMismatch, "Producer log includes another Task's outgoing Queue");
       }
+      for (const auto& binding : options._log._publishingSets)
+      {
+        const auto& definition = selected_snapshot(options._catalog._publishing, binding._id);
+        require(definition._state == EntityState::Active && definition._descriptor._owner == header._producer &&
+                    definition._topologyRevision == binding._topologyRevision &&
+                    definition._descriptor._destinations == binding._destinations &&
+                    definition._descriptor._acceptance.value_or(AcceptancePolicy::AllDestinations) ==
+                        AcceptancePolicy::AllDestinations,
+                ErrorCode::ConfigurationMismatch, "Publishing binding differs from the sealed active topology");
+      }
       require((!queue._descriptor._ringCapacity || *queue._descriptor._ringCapacity == options._capacity) &&
                   (options._delivery == DeliveryPolicy::RecoverFromLog || options._delivery == DeliveryPolicy::AllowLoss) &&
                   (!source._descriptor._selection || supports_source_selection(*source._descriptor._selection)) &&
@@ -458,6 +468,38 @@ namespace angaria::detail::recorded
       return {record._reference, record._recordOrdinal, value(record.destination_at(0))._queueSequence, duplicate};
     }
 
+    std::optional<DestinationRecord> publishing_destination(const PublicationRecordView& record, QueueId queue,
+        std::size_t first = 0)
+    {
+      for (std::size_t index = first; index != record.destination_count(); ++index)
+      {
+        const auto row = value(record.destination_at(index));
+        if (row._queue == queue && row._status == DestinationStatus::Accepted)
+        {
+          return row;
+        }
+      }
+      return std::nullopt;
+    }
+
+    bool routes_queue(const PublicationRecordView& record, QueueId queue)
+    {
+      return value(record.destination_at(0))._queue == queue ||
+          (record._publishingSet != PublishingQueueSetId::Invalid && publishing_destination(record, queue, 1).has_value());
+    }
+
+    DestinationRecord selected_destination(const PublicationRecordView& record, QueueId queue)
+    {
+      const auto first = value(record.destination_at(0));
+      if (first._queue == queue || record._publishingSet == PublishingQueueSetId::Invalid)
+      {
+        return first;
+      }
+      const auto row = publishing_destination(record, queue, 1);
+      require(row.has_value(), ErrorCode::IoError, "Publication has no accepted route for the bound Queue");
+      return *row;
+    }
+
     std::optional<LogReference> next_hint(Connection& connection, std::uint64_t sequence)
     {
       if (sequence <= connection._observedCredit)
@@ -480,11 +522,15 @@ namespace angaria::detail::recorded
                                 std::uint64_t sequence, UtcTimestamp dequeuedAt,
                                 const std::optional<LogReference>& hint = {})
     {
-      const auto destination = value(record.destination_at(0));
+      const auto destination = selected_destination(record, connection._queue);
       const auto& schema = connection.schema(record._header._schema, ErrorCode::IoError);
+      // Prefix validation checked Publishing revisions against the sealed set
+      // binding. A direct record carries this Queue's own registration revision.
       require(destination._queue == connection._queue && destination._queueSequence == sequence &&
                   record._header._format == PayloadFormat::Binary &&
-                  record._schemaReference == schema._reference && record._topologyRevision == connection._topologyRevision &&
+                  record._schemaReference == schema._reference &&
+                  (record._topologyRevision == connection._topologyRevision ||
+                   record._publishingSet != PublishingQueueSetId::Invalid) &&
                   (!hint || *hint == record._reference),
               ErrorCode::IoError, "Accepted record differs from the next bound Queue delivery");
       value(schema._codec.validate(record._payload));
@@ -821,7 +867,18 @@ namespace angaria::detail::recorded
       require(bool(_state), ErrorCode::InvalidState, "Recorded producer is empty or moved-from");
       _state->check(true);
       const auto reference = value(_state->_log->lookup(publication));
-      return reference ? std::optional{append_result(value(_state->_log->view(*reference)), true)} : std::nullopt;
+      if (!reference)
+      {
+        return std::nullopt;
+      }
+      const auto record = value(_state->_log->view(*reference));
+      if (record._publishingSet == PublishingQueueSetId::Invalid)
+      {
+        return append_result(record, true);
+      }
+      const auto row = publishing_destination(record, _state->_connection->_queue);
+      return row ? std::optional{ProducerAppendResult{*reference, record._recordOrdinal, row->_queueSequence, true}}
+                 : std::nullopt;
     });
   }
 
@@ -1250,7 +1307,7 @@ namespace angaria::detail::recorded
         auto& loss = *input._loss;
         if (!loss._freshnessKnown)
         {
-          const auto route = value(reader._log.poll_route(loss._tailCursor, reader._cut));
+          const auto route = value(reader._log.poll_route(loss._tailCursor, reader._cut, input._connection->_queue));
           if (route)
           {
             if (route->_queue == input._connection->_queue)
@@ -1271,7 +1328,7 @@ namespace angaria::detail::recorded
           return false;
         }
         const auto before = input._cursor;
-        const auto route = value(reader._log.poll_route(input._cursor, reader._cut));
+        const auto route = value(reader._log.poll_route(input._cursor, reader._cut, input._connection->_queue));
         if (!route)
         {
           input._known = true;
@@ -1303,8 +1360,7 @@ namespace angaria::detail::recorded
         --_unresolvedInputs;
         return false;
       }
-      const auto destination = value(record->destination_at(0));
-      if (destination._queue == input._connection->_queue)
+      if (routes_queue(*record, input._connection->_queue))
       {
         input._candidate = *record;
         input._candidateStart = before;
@@ -1342,7 +1398,7 @@ namespace angaria::detail::recorded
           _decisionActive = false;
           return std::nullopt;
         }
-        if (value(record->destination_at(0))._queue == input._connection->_queue)
+        if (routes_queue(*record, input._connection->_queue))
         {
           input._candidate = *record;
           input._candidateStart = before;
@@ -1734,11 +1790,11 @@ namespace angaria::detail::recorded
           for (std::uint64_t sequence = 1; sequence <= skip; ++sequence)
           {
             auto record = value(state->_readers[selected._reader]._log.next(selected._cursor));
-            while (record && value(record->destination_at(0))._queue != connection._queue)
+            while (record && !routes_queue(*record, connection._queue))
             {
               record = value(state->_readers[selected._reader]._log.next(selected._cursor));
             }
-            require(record && value(record->destination_at(0))._queueSequence == sequence,
+            require(record && selected_destination(*record, connection._queue)._queueSequence == sequence,
                     ErrorCode::IoError, "Acknowledged input prefix is absent from its producer log");
           }
         }

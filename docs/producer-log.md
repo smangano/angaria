@@ -47,7 +47,15 @@ Normal issuance/append does no Session access, shared gate acquisition, filesyst
 
 Count or byte exhaustion returns `LogFull` before acceptance. A stopped/failed attempt before the tail store leaves an unaccepted suffix which a successor may overwrite. Neither recovery nor rejection truncates the file. A failure after acceptance but before returning a result is `OutcomeUnknown`; actor-owned `lookup(id)` or successor recovery resolves the accepted ID. An absent ID is settled only under this exclusive ownership, not by inspecting another live writer's possible in-flight request.
 
-Recovery scans the committed prefix once, checking complete record bounds, identities, increasing IDs, consecutive ordinals, supported direct destinations and consecutive per-Queue sequences. A malformed accepted prefix fails closed; recovery does not lower the tail or salvage a shorter history. A reader which encounters a malformed newly committed range becomes unusable until reopened. Process termination is qualified; recovery from machine power loss and synchronous disk flushing are not promised.
+Recovery scans the committed prefix once, checking complete record bounds, identities, increasing IDs, consecutive ordinals, admitted destination bindings and consecutive per-Queue sequences. A malformed accepted prefix fails closed without lowering the tail. A reader which encounters a malformed newly committed range becomes unusable until reopened. The failure tests exercise process termination on a running host.
+
+## Private Publishing profile
+
+Step **6.2** adds a prepared all-destination append. The private caller supplies a set ID, its topology revision and its ordered Queue list. The producer validates all three against its bound set before allocating sequences or writing a record. It uses storage reserved at open for the largest bound set. The full ordered destination table and one payload become visible at the same tail store. A duplicate ID compares the endpoint, snapshot and immutable request and returns the existing reference. Each Queue remains independently ordered across direct and Publishing appends.
+
+Opening a private log verifies its [required feature mask](producer-log-format.md#producer-file-prefix). Recovery validates every row of each committed Publishing record before advancing any of its derived Queue sequences. A read-only cursor may select one Queue's route per committed record, including an explicit skip when that Queue is absent. A selected delivery still checks the complete record, matching Queue sequence and schema. The set revision validates the Publishing snapshot. The Queue's own revision validates its direct records.
+
+The private caller prepares schema and credit for the entire set before calling append. Public Publishing open, credit admission across a set and producer hint publication for that set belong to Step 6.3. Private routing accepts valid per-Queue hints and falls back to the committed producer log when they are absent. Normal Source acknowledgment, delivery loss and transport credit remain per Queue.
 
 ## Borrowed and owning replay
 

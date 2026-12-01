@@ -91,4 +91,28 @@ namespace angaria::test_support
     request._publishedAt = publishedAt;
     return request;
   }
+
+  inline detail::recorded::ProducerPublishingAppendRequest producer_publishing_append_request(
+      PublicationId publication, std::span<const std::byte> payload, PublishingQueueSetId publishing,
+      std::span<const QueueId> destinations,
+      UtcTimestamp publishedAt = UtcTimestamp{std::chrono::nanoseconds{-7}})
+  {
+    const auto direct = producer_append_request(publication, payload, QueueId{4}, publishedAt);
+    detail::recorded::ProducerPublishingAppendRequest request;
+    request._publication = publication;
+    request._publishingSet = publishing;
+    request._destinations = destinations;
+    request._message = direct._message;
+    request._schemaReference = direct._schemaReference;
+    request._topologyRevision = direct._topologyRevision;
+    request._publishedAt = publishedAt;
+    return request;
+  }
+
+  inline void enable_producer_publishing(detail::recorded::ProducerLogOptions& options,
+      PublishingQueueSetId publishing, std::span<const QueueId> destinations, std::uint64_t topologyRevision = 9)
+  {
+    options._header._requiredFeatures |= detail::recorded::publishing_log_feature;
+    options._publishingSets.push_back({publishing, topologyRevision, {destinations.begin(), destinations.end()}});
+  }
 } // namespace angaria::test_support
