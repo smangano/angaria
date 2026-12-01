@@ -36,3 +36,16 @@ done
 python3 -B "$diagnostic/reopen-setup-driver/verify_allocator_routes.py" "$diagnostic/preparation" \
   | cmp - "$diagnostic/preparation/allocator-routes-reconstructed.json"
 ```
+
+## Allocation origin
+
+Archive **`2026-11-30-step-6-2-reopen-origin-7ae3e91`** holds the caller-specific padding experiment. The [catalog](reopen-origin-archive-catalog.json) records **156 payloads** totaling **43,132,287 bytes**. A separate reread matched their sizes and SHA-256 hashes. Restore it separately as `raw/reopen-origin/neo` using the same procedure. The trace labels use `R` for arena reuse, `M` for mmap and `G` for arena growth. Tracing and padding are diagnostic only.
+
+```sh
+cd "$evidence/reopen-origin/neo"
+python3 -B summarize-sites.py baseline candidate consumer-options writer-state \
+  reader-state source-options make-lambda make-source options states all \
+  baseline-1 baseline-2 baseline-3 candidate-1 candidate-2 candidate-3 \
+  options-1 options-2 options-3 states-1 states-2 states-3 \
+  | awk '/ allocation events|^423936/' | cmp - routes.txt
+```
