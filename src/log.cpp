@@ -2,6 +2,7 @@
 
 #include "angaria/capture.h"
 #include "angaria/detail/checked_arithmetic.h"
+#include "angaria/detail/error_support.h"
 #include "angaria/inspection.h"
 #include "message_retention.h"
 #include "public_runtime_storage.h"
@@ -112,7 +113,8 @@ namespace angaria
       {
         for (std::size_t index = 0; index != record.destination_count(); ++index)
         {
-          if (runtime_value(record.destination_at(index))._queue == *filter._queue)
+          const auto destination = runtime_value(record.destination_at(index));
+          if (destination._queue == *filter._queue && destination._status == DestinationStatus::Accepted)
           {
             return true;
           }
@@ -362,8 +364,15 @@ namespace angaria
              << " bytes=" << header._payloadBytes << " published_ns=" << header._publishedAt.time_since_epoch().count();
         for (const auto& destination : record->_destinations)
         {
-          unit << " queue=" << static_cast<std::uint16_t>(destination._queue)
-               << " sequence=" << destination._queueSequence;
+          unit << " queue=" << static_cast<std::uint16_t>(destination._queue);
+          if (destination._acceptance == DestinationStatus::Accepted)
+          {
+            unit << " sequence=" << destination._queueSequence;
+          }
+          else
+          {
+            unit << " rejected=" << error_name(destination._reason);
+          }
         }
         unit << '\n' << runtime_value(inspector.inspect(MessageRecordView{header, record->_message._payload}));
         write_unit(unit.str());

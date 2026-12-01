@@ -171,11 +171,13 @@ namespace angaria::detail::recorded
         return left._id < right._id;
       });
       PublishingQueueSetId previous{};
+      bool hasPartial{};
       for (const auto& binding : data._publishingSets)
       {
         require(binding._id != PublishingQueueSetId::Invalid && binding._id != previous &&
                     binding._topologyRevision != 0 && !binding._destinations.empty() &&
-                    binding._destinations.size() <= data._queues.size(),
+                    binding._destinations.size() <= data._queues.size() &&
+                    (binding._acceptance == AcceptancePolicy::AllDestinations || binding._acceptance == AcceptancePolicy::Partial),
                 ErrorCode::InvalidArgument, "Invalid or duplicate producer Publishing binding");
         std::bitset<65536> seen;
         for (const auto queue : binding._destinations)
@@ -185,8 +187,11 @@ namespace angaria::detail::recorded
           require(!seen.test(index), ErrorCode::InvalidArgument, "Duplicate destination in producer Publishing binding");
           seen.set(index);
         }
+        hasPartial |= binding._acceptance == AcceptancePolicy::Partial;
         previous = binding._id;
       }
+      require(((options._header._requiredFeatures & partial_publishing_log_feature) != 0) == hasPartial,
+              ErrorCode::InvalidArgument, "Producer Partial feature requires a frozen Partial set binding");
     }
 
     const ProducerPublishingBinding& publishing_binding(const LogData& data, PublishingQueueSetId id, ErrorCode code)
@@ -219,23 +224,35 @@ namespace angaria::detail::recorded
 
     void rebuild_publishing_progress(LogData& data, const PublicationRecordView& record)
     {
-      require(!data._publishingSets.empty() && record._acceptance == AcceptancePolicy::AllDestinations,
-              ErrorCode::UnsupportedPolicy, "Producer log does not admit this Publishing policy or profile");
+      require(!data._publishingSets.empty(), ErrorCode::UnsupportedPolicy, "Producer log has no Publishing profile");
       const auto& binding = publishing_binding(data, record._publishingSet, ErrorCode::IoError);
-      require(record._topologyRevision == binding._topologyRevision && record.destination_count() == binding._destinations.size(),
-              ErrorCode::IoError, "Committed Publishing snapshot differs from its bound revision or size");
+      require(record._topologyRevision == binding._topologyRevision && record.destination_count() == binding._destinations.size() &&
+                  record._acceptance == binding._acceptance,
+              ErrorCode::IoError, "Committed Publishing snapshot differs from its bound revision, size or policy");
       for (std::size_t index = 0; index != binding._destinations.size(); ++index)
       {
         const auto destination = value(record.destination_at(index));
-        require(destination._queue == binding._destinations[index] && destination._status == DestinationStatus::Accepted &&
-                    destination._queueSequence == queue_progress(data, destination._queue, ErrorCode::IoError)._sequence + 1,
+        require(destination._queue == binding._destinations[index] &&
+                    (destination._status == DestinationStatus::Rejected ||
+                     destination._queueSequence == queue_progress(data, destination._queue, ErrorCode::IoError)._sequence + 1),
                 ErrorCode::IoError, "Committed Publishing destination or Queue sequence is invalid");
       }
-      // The complete record passed validation. All affected sequences advance
-      // together in the private index before the record becomes visible there.
-      for (const auto queue : binding._destinations)
+      // Install progress only after the complete record has passed validation.
+      if (binding._acceptance == AcceptancePolicy::AllDestinations)
       {
-        ++queue_progress(data, queue, ErrorCode::IoError)._sequence;
+        for (const auto queue : binding._destinations)
+        {
+          ++queue_progress(data, queue, ErrorCode::IoError)._sequence;
+        }
+        return;
+      }
+      for (std::size_t index = 0; index != binding._destinations.size(); ++index)
+      {
+        const auto destination = value(record.destination_at(index));
+        if (destination._status == DestinationStatus::Accepted)
+        {
+          ++queue_progress(data, destination._queue, ErrorCode::IoError)._sequence;
+        }
       }
     }
 
@@ -759,6 +776,9 @@ namespace angaria::detail::recorded
       require(request._topologyRevision == binding._topologyRevision &&
                   std::ranges::equal(request._destinations, binding._destinations),
               ErrorCode::InvalidArgument, "Prepared Publishing snapshot differs from its binding");
+      const auto sequences = request._eligibleSequences;
+      require(sequences.empty() || sequences.size() == binding._destinations.size(),
+              ErrorCode::InvalidArgument, "Prepared Publishing eligibility differs from the destination count");
       _state->check_new_publication(request._publication);
       require(data._records.size() < data._header._publicationCapacity,
               ErrorCode::LogFull, "Producer record capacity is exhausted");
@@ -766,20 +786,32 @@ namespace angaria::detail::recorded
       auto& progress = _state->_publishingProgress;
       rows.clear();
       progress.clear();
-      for (const auto destination : binding._destinations)
+      for (std::size_t index = 0; index != binding._destinations.size(); ++index)
       {
+        const auto destination = binding._destinations[index];
+        if (!sequences.empty() && sequences[index] == 0)
+        {
+          require(binding._acceptance == AcceptancePolicy::Partial, ErrorCode::InvalidArgument,
+                  "An all-destination append requires every Queue to be eligible");
+          rows.push_back(DestinationRecord{destination, DestinationStatus::Rejected, ErrorCode::QueueFull, 0, {}});
+          continue;
+        }
         auto& queue = queue_progress(data, destination, ErrorCode::InvalidArgument);
+        require(sequences.empty() || sequences[index] == queue._sequence + 1, ErrorCode::InvalidArgument,
+                "Prepared Publishing Queue sequence differs from the next sequence");
         rows.push_back(DestinationRecord{destination, DestinationStatus::Accepted, ErrorCode::None,
                                          queue._sequence + 1, request._publishedAt});
         progress.push_back(&queue);
       }
+      require(!progress.empty(), ErrorCode::InvalidArgument, "A Publishing append requires at least one eligible Queue");
       auto input = record_input(request, data._records.size() + 1, rows);
       input._publishingSet = binding._id;
+      input._acceptance = binding._acceptance;
       return _state->commit_record(input, 0, committed, [&]() noexcept
       {
-        for (std::size_t index = 0; index != rows.size(); ++index)
+        for (auto* queue : progress)
         {
-          progress[index]->_sequence = rows[index]._queueSequence;
+          ++queue->_sequence;
         }
       });
     });

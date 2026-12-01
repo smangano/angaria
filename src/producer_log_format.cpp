@@ -19,6 +19,7 @@ namespace angaria::detail::recorded
     namespace wire = angaria::detail::wire;
     constexpr std::string_view header_magic = "ANGAPLOG";
     constexpr std::string_view record_magic = "ANPR";
+    constexpr auto partial_log_features = owned_log_feature | publishing_log_feature | partial_publishing_log_feature;
 
     template <typename T, typename Function>
     Result<T> protect(Function&& operation)
@@ -141,15 +142,15 @@ namespace angaria::detail::recorded
       encode_code(message._format, wire::payload_formats, code);
       encode_code(acceptance, wire::acceptance_policies, code);
       require(destinations != 0 && destinations <= std::numeric_limits<std::uint16_t>::max() &&
-                  (publishing != PublishingQueueSetId::Invalid ||
-                   (destinations == 1 && acceptance == AcceptancePolicy::AllDestinations)),
+                  (publishing == PublishingQueueSetId::Invalid
+                       ? destinations == 1 && acceptance == AcceptancePolicy::AllDestinations
+                       : acceptance != AcceptancePolicy::Partial || header._requiredFeatures == partial_log_features),
               code, "Invalid direct publication or Publishing destination snapshot");
     }
 
     void check_destination(const DestinationRecord& destination, std::uint64_t capacity, ErrorCode code)
     {
       require(destination._queue != QueueId::Invalid, code, "Invalid destination Queue identity");
-      encode_code(destination._reason, wire::error_codes, code, 0);
       if (destination._status == DestinationStatus::Accepted)
       {
         require(destination._reason == ErrorCode::None && destination._queueSequence != 0 &&
@@ -158,8 +159,8 @@ namespace angaria::detail::recorded
       }
       else
       {
-        require(destination._status == DestinationStatus::Rejected && destination._reason != ErrorCode::None &&
-                    destination._reason != ErrorCode::OutcomeUnknown && destination._queueSequence == 0 &&
+        require(destination._status == DestinationStatus::Rejected && destination._reason == ErrorCode::QueueFull &&
+                    destination._queueSequence == 0 &&
                     destination._enqueuedAt == UtcTimestamp{},
                 code, "Invalid rejected destination state");
       }
@@ -245,7 +246,8 @@ namespace angaria::detail::recorded
 
   static constexpr bool supports_producer_features(std::uint64_t features)
   {
-    return features == owned_log_feature || features == (owned_log_feature | publishing_log_feature);
+    return features == owned_log_feature || features == (owned_log_feature | publishing_log_feature) ||
+           features == partial_log_features;
   }
 
   Result<ProducerLogHeaderBytes> encode_producer_header(const ProducerLogHeader& header)
@@ -492,7 +494,15 @@ namespace angaria::detail::recorded
       const auto id = QueueId{read_unsigned_le<std::uint16_t>(row, 0)};
       if (queue == QueueId::Invalid || id == queue)
       {
-        return {id, read_unsigned_le<std::uint64_t>(row, 8)};
+        const auto sequence = read_unsigned_le<std::uint64_t>(row, 8);
+        if (sequence != 0)
+        {
+          return {id, sequence};
+        }
+        if (id == queue)
+        {
+          return {};
+        }
       }
     }
     return {};

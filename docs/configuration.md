@@ -72,7 +72,7 @@ Per-entity settings override their corresponding configuration defaults.
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, `spin`, either acknowledgment mode and `all_destinations` Publishing. Segmented storage, partial Publishing acceptance and additional waits remain planned. The planned eventfd wait is Linux-specific.
+The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, `spin`, either acknowledgment mode, and both Publishing acceptance policies. Segmented storage and additional waits remain planned. The planned eventfd wait is Linux-specific.
 
 ## Tasks
 
@@ -122,7 +122,7 @@ An active queue has one producer owner and one Source Queue Set membership. The 
 
 Each `[[publishing_sets]]` entry has required `name`, `owner`, and `destinations` keys. The owner names its producer Task. Destinations are an array of queue names owned by that Task. Repeated destination names are configuration errors. The optional `acceptance` key overrides the publishing acceptance default.
 
-Each accepted publication records its destination snapshot. The first messaging admission seals the membership order for the Session. Use `all_destinations` to require every configured Queue to accept together. The TOML loader recognizes `partial` and rejects it with `UnsupportedPolicy` during configuration validation. Programmatic registration applies the same policy check. [Publishing contract](publishing-contract.md)
+Each accepted publication records its destination snapshot. The first messaging admission seals the membership order for the Session. Use `all_destinations` to require every configured Queue to accept together. Use `partial` to accept for eligible Queues while full Queues report `QueueFull`. The setting can appear on a set or in `defaults.publishing_set.acceptance`. Programmatic registration resolves the same policies. [Publishing contract](publishing-contract.md)
 
 ## Initial Fields and Messages
 
@@ -160,7 +160,7 @@ Session storage, entity capacities, producer-log bounds and policy defaults bind
 
 Established ID issuance, send/status, receive, acknowledge/release/close and committed-acknowledgment watermark reads operate on producer/connection resources without the Session administrative gate. Cold setup, Task claims, catalog operations and admission still use administrative coordination. A full or paused independent connection must not become a global Session messaging gate.
 
-All four selection policies are implemented for bounded multi-input Sources. All-destination Publishing uses either programmatic setup or TOML. Recreate Sessions sealed by releases before **0.6.3** if they contain an Active all-destination Publishing set, since its producer-log feature is now required. Partial acceptance and explicit retry of an accepted publication remain planned.
+All four selection policies are implemented for bounded multi-input Sources. Both Publishing policies use either programmatic setup or TOML. Recreate Sessions sealed by releases before **0.6.3** if they contain an Active all-destination Publishing set, since its producer-log feature is now required. Use **0.6.4** or later for a Session with an Active partial set. Explicit retry of a rejected route on a retained publication remains planned.
 
 ## Acknowledgment, credit and replay
 

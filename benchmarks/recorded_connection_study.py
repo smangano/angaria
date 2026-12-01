@@ -60,21 +60,21 @@ def command_metadata(argv):
         return dict(argv=[str(arg) for arg in argv], error=str(error))
 
 
-def source_snapshot(commit):
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    pinned = subprocess.check_output(["git", "rev-parse", commit + "^{commit}"], cwd=ROOT, text=True).strip()
+def source_snapshot(commit, root=ROOT):
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    pinned = subprocess.check_output(["git", "rev-parse", commit + "^{commit}"], cwd=root, text=True).strip()
     ipc.check(head == pinned, "HEAD must equal the requested frozen source commit")
-    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
+    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
     def relevant(name):
         return bool(name) and (Path(name).suffix in (".cpp", ".h", ".hpp", ".cmake", ".in") or
                                name in ("CMakeLists.txt", "VERSION", "benchmarks/recorded_connection_study.py",
                                         "benchmarks/run_ipc_comparison.py", "benchmarks/run_native.py", "test/public_ipc_comparison.py"))
     names = [name for name in names if relevant(name)]
-    unknown = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=ROOT).decode().split("\0")
+    unknown = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=root).decode().split("\0")
     ipc.check(not any(relevant(name) for name in unknown), "Commit all implementation inputs before measurement")
-    ipc.check(subprocess.run(["git", "diff", "--quiet", "HEAD", "--", *names], cwd=ROOT).returncode == 0,
+    ipc.check(subprocess.run(["git", "diff", "--quiet", "HEAD", "--", *names], cwd=root).returncode == 0,
               "Implementation inputs differ from the frozen source")
-    return dict(commit=pinned, sha256={name: ipc.sha256(ROOT / name) for name in sorted(names)})
+    return dict(commit=pinned, sha256={name: ipc.sha256(root / name) for name in sorted(names)})
 
 
 def cache_values(path):

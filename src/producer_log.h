@@ -24,6 +24,7 @@ namespace angaria::detail::recorded
     PublishingQueueSetId _id{};
     std::uint64_t _topologyRevision{};
     std::vector<QueueId> _destinations;
+    AcceptancePolicy _acceptance{AcceptancePolicy::AllDestinations};
   };
 
   struct ProducerLogOptions
@@ -73,6 +74,9 @@ namespace angaria::detail::recorded
     std::uint64_t _schemaReference{};
     std::uint64_t _topologyRevision{};
     UtcTimestamp _publishedAt{};
+    // In snapshot order. Zero means a full Queue. An empty span marks all
+    // destinations eligible. Repeating an accepted ID ignores current credit.
+    std::span<const std::uint64_t> _eligibleSequences{};
   };
 
   // Routing-only projection of an already validated immutable publication.
@@ -173,7 +177,7 @@ namespace angaria::detail::recorded
     // ring-credit admission remain the upper layer's responsibility.
     Result<ProducerAppendResult> append(const ProducerAppendRequest& request);
     // The caller already checked schema and credit for the entire ordered set.
-    // Assigns all Queue sequences and commits one immutable accepted record.
+    // Commits one immutable snapshot and advances only eligible Queue sequences.
     Result<ProducerAppendResult> append(const ProducerPublishingAppendRequest& request);
     // Actor-owned lookup is settled, not a query against another live writer.
     Result<std::optional<LogReference>> lookup(PublicationId publication) const;

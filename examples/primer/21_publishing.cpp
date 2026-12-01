@@ -1,4 +1,4 @@
-// One publisher accepts two routes together. Each Source returns its own
+// One publisher uses the policy from TOML. Each Source returns its own
 // Queue credit and acknowledges its own work.
 #include "angaria/payload.h"
 #include "angaria/runtime.h"
@@ -81,6 +81,16 @@ namespace
            report._destinations[0]._queueSequence == sequence && report._destinations[1]._queueSequence == sequence;
   }
 
+  bool partial_pair(const PublicationReport& report, PublicationId publication, QueueId audit, QueueId strategy)
+  {
+    return report._publication == publication && report._status == PublicationStatus::Partial &&
+           report._destinations.size() == 2 && report._destinations[0]._queue == audit &&
+           report._destinations[0]._status == DestinationStatus::Rejected &&
+           report._destinations[0]._reason == ErrorCode::QueueFull && !report._destinations[0]._queueSequence &&
+           report._destinations[1]._queue == strategy && report._destinations[1]._status == DestinationStatus::Accepted &&
+           report._destinations[1]._reason == ErrorCode::None && report._destinations[1]._queueSequence == 2;
+  }
+
   OperationResult run_lesson(const std::filesystem::path& configuration)
   {
     auto creation = Session::create_from_file(configuration, "Feed");
@@ -118,6 +128,14 @@ namespace
       return *error;
     }
     auto publisher = std::get<PublishingQueueSet>(std::move(publishing));
+    auto description = registry.describe_publishing_set(publisher.id());
+    if (const auto* error = std::get_if<Error>(&description))
+    {
+      return *error;
+    }
+    const bool partial = std::get<PublishingQueueSetDescriptor>(description)._acceptance == AcceptancePolicy::Partial;
+    const auto auditId = std::get<QueueId>(auditQueue);
+    const auto strategyId = std::get<QueueId>(strategyQueue);
     auto auditAttachment = created._session.attach_task("Audit");
     if (const auto* error = std::get_if<Error>(&auditAttachment))
     {
@@ -155,8 +173,7 @@ namespace
     {
       return *error;
     }
-    if (!accepted_pair(std::get<PublicationReport>(initial), first, std::get<QueueId>(auditQueue),
-                       std::get<QueueId>(strategyQueue), 1))
+    if (!accepted_pair(std::get<PublicationReport>(initial), first, auditId, strategyId, 1))
     {
       return Error{ErrorCode::InvalidState, "Expected both Queue sequences to start at one", "lesson.first"};
     }
@@ -180,51 +197,94 @@ namespace
     {
       return *error;
     }
-    const auto& rejection = std::get<PublicationReport>(blocked);
-    if (rejection._status != PublicationStatus::Rejected || rejection._destinations.size() != 2 ||
-        outcomes[0]._reason != ErrorCode::QueueFull || outcomes[0]._status != DestinationStatus::Rejected ||
-        outcomes[1]._reason != ErrorCode::AcceptanceAborted || outcomes[1]._status != DestinationStatus::Rejected ||
-        outcomes[0]._queueSequence || outcomes[1]._queueSequence)
+    const auto& report = std::get<PublicationReport>(blocked);
+    if (partial)
     {
-      return Error{ErrorCode::InvalidState, "Expected Audit credit to block both routes", "lesson.credit"};
+      if (!partial_pair(report, second, auditId, strategyId))
+      {
+        return Error{ErrorCode::InvalidState, "Expected only Strategy to accept the second Tick", "lesson.credit"};
+      }
+      if (auto result = receive_tick(strategy, codec, second, outcomes[1], 102); std::get_if<Error>(&result))
+      {
+        return std::get<Error>(std::move(result));
+      }
+      std::cout << "Audit is full. Strategy accepted the second Tick at Queue sequence 2.\n";
     }
-    const auto empty = strategy.receive();
-    if (const auto* error = std::get_if<Error>(&empty))
+    else
     {
-      return *error;
+      if (report._status != PublicationStatus::Rejected || report._destinations.size() != 2 ||
+          outcomes[0]._reason != ErrorCode::QueueFull || outcomes[0]._status != DestinationStatus::Rejected ||
+          outcomes[1]._reason != ErrorCode::AcceptanceAborted || outcomes[1]._status != DestinationStatus::Rejected ||
+          outcomes[0]._queueSequence || outcomes[1]._queueSequence)
+      {
+        return Error{ErrorCode::InvalidState, "Expected Audit credit to block both routes", "lesson.credit"};
+      }
+      const auto empty = strategy.receive();
+      if (const auto* error = std::get_if<Error>(&empty))
+      {
+        return *error;
+      }
+      if (!std::holds_alternative<ReceiveTimeout>(empty))
+      {
+        return Error{ErrorCode::InvalidState, "A rejected publication reached Strategy", "lesson.atomicity"};
+      }
+      std::cout << "Audit is full. The second Tick reached neither Queue.\n";
     }
-    if (!std::holds_alternative<ReceiveTimeout>(empty))
-    {
-      return Error{ErrorCode::InvalidState, "A rejected publication reached Strategy", "lesson.atomicity"};
-    }
-    std::cout << "Audit is full. The second Tick reached neither Queue.\n";
 
     if (auto result = receive_tick(audit, codec, first, firstOutcomes[0], 101);
         std::get_if<Error>(&result))
     {
       return std::get<Error>(std::move(result));
     }
-    // The rejected ID is still eligible because no later ID has been accepted.
-    // Submit the original publish call again with the same ID and content.
+    // Repeat the same ID and content after credit returns. A committed
+    // publication keeps its original result. A wholly rejected one can try again.
     const auto resubmitted = publish_tick(publisher, codec, schema, second, 102, outcomes);
     if (const auto* error = std::get_if<Error>(&resubmitted))
     {
       return *error;
     }
-    if (!accepted_pair(std::get<PublicationReport>(resubmitted), second, std::get<QueueId>(auditQueue),
-                       std::get<QueueId>(strategyQueue), 2))
+    if (partial)
     {
-      return Error{ErrorCode::InvalidState, "Expected the same ID to reach both Queues at sequence two", "lesson.resubmit"};
+      if (!partial_pair(std::get<PublicationReport>(resubmitted), second, auditId, strategyId))
+      {
+        return Error{ErrorCode::InvalidState, "Repeating a committed ID changed its outcome", "lesson.repeat"};
+      }
+      const auto status = created._creator.publication_status(second, outcomes);
+      if (status._error != ErrorCode::None)
+      {
+        return Error{status._error, "Could not look up the second Tick", "lesson.status"};
+      }
+      if (!partial_pair(status, second, auditId, strategyId))
+      {
+        return Error{ErrorCode::InvalidState, "Expected the original Partial outcome from lookup", "lesson.status"};
+      }
+      const auto empty = audit.receive();
+      if (const auto* error = std::get_if<Error>(&empty))
+      {
+        return *error;
+      }
+      if (!std::holds_alternative<ReceiveTimeout>(empty))
+      {
+        return Error{ErrorCode::InvalidState, "A previously rejected route reached Audit", "lesson.repeat"};
+      }
+      std::cout << "Lookup and repeated publish report the same Partial outcome. Audit received no second Tick.\n";
     }
-    if (auto result = receive_tick(audit, codec, second, outcomes[0], 102); std::get_if<Error>(&result))
+    else
     {
-      return std::get<Error>(std::move(result));
+      if (!accepted_pair(std::get<PublicationReport>(resubmitted), second, auditId, strategyId, 2))
+      {
+        return Error{ErrorCode::InvalidState, "Expected the same ID to reach both Queues at sequence two", "lesson.resubmit"};
+      }
+      if (auto result = receive_tick(audit, codec, second, outcomes[0], 102); std::get_if<Error>(&result))
+      {
+        return std::get<Error>(std::move(result));
+      }
+      if (auto result = receive_tick(strategy, codec, second, outcomes[1], 102); std::get_if<Error>(&result))
+      {
+        return std::get<Error>(std::move(result));
+      }
+      std::cout << "After Audit returns credit, the same ID reaches both Queues at sequence 2.\n";
     }
-    if (auto result = receive_tick(strategy, codec, second, outcomes[1], 102); std::get_if<Error>(&result))
-    {
-      return std::get<Error>(std::move(result));
-    }
-    std::cout << "After Audit returns credit, the same ID reaches both Queues at sequence 2.\n";
     auto auditClosing = audit.close();
     if (const auto* error = std::get_if<Error>(&auditClosing))
     {

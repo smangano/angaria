@@ -36,6 +36,7 @@ namespace angaria
     QueueId _queue{};
     DestinationStatus _acceptance{DestinationStatus::Accepted};
     ErrorCode _reason{ErrorCode::None};
+    // Rejected destinations have zero sequence and a default enqueue time.
     std::uint64_t _queueSequence{};
     UtcTimestamp _enqueuedAt{};
   };
@@ -54,6 +55,8 @@ namespace angaria
   {
     std::optional<TaskId> _producer;
     std::optional<SchemaId> _schema;
+    // Match publications accepted by this Queue. A returned record still
+    // owns its complete ordered destination snapshot.
     std::optional<QueueId> _queue;
   };
 

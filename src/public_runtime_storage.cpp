@@ -199,10 +199,14 @@ namespace angaria::detail
       std::vector<recorded::ProducerPublishingBinding> publishingSets;
       for (const auto& set : catalog._publishing)
       {
-        if (set._descriptor._owner == task._id && set._state == EntityState::Active &&
-            set._descriptor._acceptance.value_or(AcceptancePolicy::AllDestinations) == AcceptancePolicy::AllDestinations)
+        if (set._descriptor._owner == task._id && set._state == EntityState::Active)
         {
-          publishingSets.push_back({set._id, set._topologyRevision, set._descriptor._destinations});
+          const auto acceptance = set._descriptor._acceptance.value_or(AcceptancePolicy::AllDestinations);
+          publishingSets.push_back({set._id, set._topologyRevision, set._descriptor._destinations, acceptance});
+          if (acceptance == AcceptancePolicy::Partial)
+          {
+            producer._options._header._requiredFeatures |= recorded::partial_publishing_log_feature;
+          }
         }
       }
       if (!publishingSets.empty())

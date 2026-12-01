@@ -277,22 +277,26 @@ def allowed_loss_example(executable, fixture, workspace):
 
 
 def publishing_example(executable, fixture, workspace):
-    directory = workspace / "publishing"
-    directory.mkdir()
-    configuration = directory / "settings.toml"
-    shutil.copyfile(fixture, configuration)
-    output = command(executable, configuration)
-    for marker in (
-        "Published one Tick to Audit and Strategy at Queue sequence 1.",
-        "Audit is full. The second Tick reached neither Queue.",
-        "After Audit returns credit, the same ID reaches both Queues at sequence 2.",
+    fixture_text = fixture.read_text()
+    check('acceptance = "all_destinations"' in fixture_text, "Publishing fixture needs explicit acceptance")
+    for policy, result, repeat in (
+        ("all_destinations", "Audit is full. The second Tick reached neither Queue.",
+         "After Audit returns credit, the same ID reaches both Queues at sequence 2."),
+        ("partial", "Audit is full. Strategy accepted the second Tick at Queue sequence 2.",
+         "Lookup and repeated publish report the same Partial outcome. Audit received no second Tick."),
     ):
-        check(marker in output.splitlines(), f"Publishing lesson omitted {marker!r}: {output!r}")
-    log = directory / "publishing-session" / "session.ang"
-    original = log.read_bytes()
-    retry = command(executable, configuration, succeeds=False)
-    check("Conflict" in retry, "Repeated Publishing creation must preserve the existing Session")
-    check(log.read_bytes() == original, "Publishing lesson changed an existing Session")
+        directory = workspace / f"publishing-{policy}"
+        directory.mkdir()
+        configuration = directory / "settings.toml"
+        configuration.write_text(fixture_text.replace('acceptance = "all_destinations"', f'acceptance = "{policy}"'))
+        output = command(executable, configuration)
+        for marker in ("Published one Tick to Audit and Strategy at Queue sequence 1.", result, repeat):
+            check(marker in output.splitlines(), f"Publishing lesson omitted {marker!r}: {output!r}")
+        log = directory / "publishing-session" / "session.ang"
+        original = log.read_bytes()
+        retry = command(executable, configuration, succeeds=False)
+        check("Conflict" in retry, "Repeated Publishing creation must preserve the existing Session")
+        check(log.read_bytes() == original, "Publishing lesson changed an existing Session")
 
 
 def main():
@@ -325,7 +329,7 @@ def main():
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed: setup, ownership, TOML, recorded messaging, multi-input Source selection, allowed loss, and all-destination Publishing.")
+    print("Primer examples passed: setup, ownership, TOML, recorded messaging, multi-input Source selection, allowed loss, and Publishing acceptance.")
     return 0
 
 

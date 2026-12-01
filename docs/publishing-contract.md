@@ -1,6 +1,6 @@
 # Publishing Queue Set contract
 
-A **Publishing Queue Set** is an ordered list of destination Queues owned by one producer Task. **Fan-out** means accepting one publication for several of those Queues. Framework **0.6.3** implements initial all-destination admission, publishing and acceptance lookup. The partial acceptance and explicit retry sections describe upcoming steps. [Milestone 6 plan](milestones/milestone-6.md) · [Runnable lesson](primer.md#21-publish-one-message-to-two-independent-consumers)
+A **Publishing Queue Set** is an ordered list of destination Queues owned by one producer Task. **Fan-out** means accepting one publication for several of those Queues. Framework **0.6.4** implements initial all-destination and partial Publishing with acceptance lookup. Explicit retry of a rejected destination is planned for Step 6.5. [Milestone 6 plan](milestones/milestone-6.md) · [Runnable lesson](primer.md#21-publish-one-message-to-two-independent-consumers)
 
 ## Ownership and admission
 
@@ -8,7 +8,7 @@ The first supported profile uses the existing two-plane native storage, the comm
 
 Finish membership changes before the first messaging admission seals the catalog. Each accepted publication records the set ID, Publishing topology revision, resolved acceptance policy and ordered destination snapshot. Direct sends keep their Queue endpoint identity. A Publishing revision identifies the set's membership. Validate the individual Queue binding, producer, schema and sequence separately, since a Queue's registration revision can differ from the Publishing revision. Claim replacement uses the same sealed topology.
 
-Default acceptance is `all_destinations`. TOML recognizes `partial`, and both configuration validation and programmatic registration return `UnsupportedPolicy` for it. The [current Source profile](public-runtime-admission.md) supplies Required and None acknowledgment, all four selectors, and recover-from-log or allowed-loss delivery. Recover-from-log checks that Queue's logical credit. AllowLoss bypasses that credit limit and retains every accepted message for replay. An offline consumer is eligible while its Queue and the producer log have capacity. Delivery gaps, acknowledgment and transport credit remain separate from publication acceptance.
+Default acceptance is `all_destinations`. Select `partial` in TOML or `AcceptancePolicy::Partial` in programmatic setup to let eligible destinations accept while a peer is full. The [current Source profile](public-runtime-admission.md) supplies Required and None acknowledgment, all four selectors, and recover-from-log or allowed-loss delivery. Recover-from-log checks that Queue's logical credit. AllowLoss bypasses that credit limit and retains every accepted message for replay. An offline consumer is eligible while its Queue and the producer log have capacity. Delivery gaps, acknowledgment and transport credit remain separate from publication acceptance.
 
 ## Initial publish and outcome lookup
 
@@ -20,12 +20,12 @@ The producer acquires its existing local serialization, validates the request an
 | --- | --- | --- |
 | All destinations eligible | `Accepted` | One record with the payload and the full ordered outcome snapshot. Each accepted Queue gets its own next sequence. |
 | `all_destinations`, any destination full | `Rejected` | The log tail and every Queue sequence stay in place. Full rows report `QueueFull`. Eligible peers report `AcceptanceAborted`, which identifies rejection by the set policy. |
-| Planned `partial`, some destinations full | `Partial` | One record with the original payload, all requested destinations and their initial outcomes. Only accepted rows receive sequence and enqueue time. Full rows report `QueueFull`. |
-| Planned `partial`, every destination full | `Rejected` | No committed record or Queue sequence. The valid report identifies the full destinations. |
+| `partial`, some destinations full | `Partial` | One record with the original payload, all requested destinations and their initial outcomes. Only accepted rows receive sequence and enqueue time. Full rows report `QueueFull`. |
+| `partial`, every destination full | `Rejected` | No committed record or Queue sequence. Each destination reports `QueueFull`. |
 
 A known all-rejected new ID can be resubmitted while it is still eligible under the existing current-incarnation issuance order. It leaves no accepted history. Check log quota for attempts that would otherwise append. Exhausted byte or record quota then yields `LogFull` before any state change. An attempt already rejected for credit returns its destination results even when the log is full. Catalog, identity, schema and unsupported-policy errors apply to the whole request.
 
-Resolve an already accepted ID before applying new-ID ordering or capacity checks. An identical repeat `publish` returns the retained cumulative outcome without any additional acceptance. Compare the endpoint kind and identity, original ordered snapshot, meaningful input header fields and exact payload. Changed content or another endpoint is `Conflict`. Explicit retry is the only way for a previously rejected route of a retained publication to accept. An old-incarnation ID with no accepted original cannot start a new publication.
+Resolve an already accepted ID before applying new-ID ordering or capacity checks. An identical repeat `publish` and `Task::publication_status` return the retained ordered outcome, including a `Partial` status and its rejected rows. Compare the endpoint kind and identity, original ordered snapshot, meaningful input header fields and exact payload on repeat. Changed content or another endpoint is `Conflict`. Returning credit after a partial commit leaves the original outcome intact. An old-incarnation ID with no accepted original cannot start a new publication.
 
 ## Planned explicit partial retry
 
@@ -45,7 +45,7 @@ A producer or schema replay cursor emits each original publication once in origi
 
 ## Capacity and format decisions
 
-Framework **0.6.3** admits producers with Active all-destination sets through the existing Publishing producer-log feature from **0.6.2**. The Session, connection, progress and portable codec versions stay the same. A producer without an Active all-destination set uses the direct producer-log profile. Recreate a Session sealed by earlier releases if its catalog contains an Active all-destination set. Its old producer log lacks the required Publishing feature, so the runtime rejects it before reading publication records.
+Framework **0.6.3** admits producers with Active all-destination sets through the Publishing producer-log feature from **0.6.2**. Framework **0.6.4** adds a separate required bit for a producer with an Active partial set. Older runtimes reject the new feature before accessing the producer's publication records. The Session, connection, progress and portable codec versions stay the same. A producer with no Active Publishing sets uses the direct producer-log profile. Sessions sealed before **0.6.3** with Active all-destination sets require recreation. Create a fresh Session to add partial sets to a sealed topology.
 
 Future record semantics require a checked transition before admission. Unsupported layouts reject before interpretation or mutation.
 

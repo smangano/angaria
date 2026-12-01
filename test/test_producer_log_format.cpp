@@ -43,6 +43,13 @@ namespace
     return header;
   }
 
+  recorded::ProducerLogHeader partial_header()
+  {
+    auto header = fixture_header();
+    header._requiredFeatures |= recorded::publishing_log_feature | recorded::partial_publishing_log_feature;
+    return header;
+  }
+
   std::array<std::byte, 256> golden_header()
   {
     // Immutable header only. The live committed-tail word at byte 256 is
@@ -162,7 +169,7 @@ namespace
     put_integer(bytes, 88, 2, 4);
     put_integer(bytes, 160, 1, 2);
     put_integer(bytes, 162, 2, 2);
-    put_integer(bytes, 164, 14, 2); // Explicit wire code for LogFull.
+    put_integer(bytes, 164, 20, 2); // Explicit wire code for QueueFull.
     bytes[192] = std::byte{0xff};
     bytes[194] = std::byte{0x42};
     return bytes;
@@ -208,6 +215,16 @@ TEST(ProducerLogFormat, PrivatePublishingHeaderRequiresBothFeatureBits)
   EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), header);
 
   put_integer(expected, 72, 2);
+  expect_error(recorded::decode_producer_header(expected), ErrorCode::UnsupportedPolicy);
+}
+
+TEST(ProducerLogFormat, PartialHeaderUsesAllThreeRequiredFeatureBits)
+{
+  auto expected = golden_header();
+  put_integer(expected, 72, 7);
+  EXPECT_EQ(require_value(recorded::encode_producer_header(partial_header())), expected);
+  EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), partial_header());
+  put_integer(expected, 72, 6);
   expect_error(recorded::decode_producer_header(expected), ErrorCode::UnsupportedPolicy);
 }
 
@@ -446,11 +463,11 @@ TEST(ProducerLogFormat, EmptyPayloadHasCanonicalPositionAndNoMutableReceiptSuffi
 
 TEST(ProducerLogFormat, PartialFanoutPreservesEveryAcceptedAndRejectedDestination)
 {
-  const auto header = fixture_header();
+  const auto header = partial_header();
   recorded::DestinationRecord rejected;
   rejected._queue = QueueId{1};
   rejected._status = DestinationStatus::Rejected;
-  rejected._reason = ErrorCode::LogFull;
+  rejected._reason = ErrorCode::QueueFull;
   const std::array destinations{accepted_destination(), rejected};
   const std::array payload{std::byte{0xff}, std::byte{}, std::byte{0x42}};
   auto publication = fixture_publication(header, destinations, payload);
@@ -470,6 +487,13 @@ TEST(ProducerLogFormat, PartialFanoutPreservesEveryAcceptedAndRejectedDestinatio
   EXPECT_EQ(require_value(view.destination_at(0)), destinations[0]);
   EXPECT_EQ(require_value(view.destination_at(1)), rejected);
   EXPECT_EQ(view._payload.data(), golden.data() + 192);
+
+  // Partial rows use their existing wire geometry but require a log that
+  // explicitly advertises this policy.
+  auto allOnly = header;
+  allOnly._requiredFeatures = recorded::owned_log_feature | recorded::publishing_log_feature;
+  expect_error(recorded::plan_publication_record(publication, allOnly, fixture_offset), ErrorCode::InvalidArgument);
+  expect_error(recorded::decode_publication_record(golden, allOnly, reference), ErrorCode::IoError);
 }
 
 TEST(ProducerLogFormat, AllDestinationFanoutRequiresEveryRowToBeAccepted)
@@ -512,7 +536,7 @@ TEST(ProducerLogFormat, AllDestinationFanoutRequiresEveryRowToBeAccepted)
   EXPECT_EQ(view._payload.data(), golden.data() + 192);
 
   destinations[1]._status = DestinationStatus::Rejected;
-  destinations[1]._reason = ErrorCode::LogFull;
+  destinations[1]._reason = ErrorCode::QueueFull;
   destinations[1]._queueSequence = 0;
   destinations[1]._enqueuedAt = {};
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
@@ -564,7 +588,7 @@ TEST(ProducerLogFormat, DeliveryMetadataCannotBeSilentlyDiscardedFromPublication
 
 TEST(ProducerLogFormat, RejectsDuplicateQueuesAndPublicationsWithNoAcceptance)
 {
-  const auto header = fixture_header();
+  const auto header = partial_header();
   std::array destinations{accepted_destination(), accepted_destination()};
   auto publication = fixture_publication(header, destinations, {});
   publication._publishingSet = PublishingQueueSetId{9};
@@ -575,7 +599,7 @@ TEST(ProducerLogFormat, RejectsDuplicateQueuesAndPublicationsWithNoAcceptance)
   for (auto& destination : destinations)
   {
     destination._status = DestinationStatus::Rejected;
-    destination._reason = ErrorCode::LogFull;
+    destination._reason = ErrorCode::QueueFull;
     destination._queueSequence = 0;
   }
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
@@ -585,6 +609,8 @@ TEST(ProducerLogFormat, RejectsDuplicateQueuesAndPublicationsWithNoAcceptance)
   destinations[1]._reason = ErrorCode::None;
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
   destinations[1]._reason = ErrorCode::LogFull;
+  expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
+  destinations[1]._reason = ErrorCode::QueueFull;
   destinations[1]._enqueuedAt = UtcTimestamp{std::chrono::nanoseconds{-1}};
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
 }
@@ -685,7 +711,7 @@ TEST(ProducerLogFormat, UnsupportedPublicationKindAndEncodingCannotBeAdmitted)
 
 TEST(ProducerLogFormat, DecodingAlsoChecksFanoutUniquenessAndAcceptedSubset)
 {
-  const auto header = fixture_header();
+  const auto header = partial_header();
   auto reference = fixture_reference();
   reference._end = 8448;
   auto duplicate = golden_partial_record();
@@ -693,10 +719,13 @@ TEST(ProducerLogFormat, DecodingAlsoChecksFanoutUniquenessAndAcceptedSubset)
   expect_error(recorded::decode_publication_record(duplicate, header, reference), ErrorCode::IoError);
   auto noAcceptance = golden_partial_record();
   put_integer(noAcceptance, 130, 2, 2);
-  put_integer(noAcceptance, 132, 14, 2);
+  put_integer(noAcceptance, 132, 20, 2);
   put_integer(noAcceptance, 136, 0);
   expect_error(recorded::decode_publication_record(noAcceptance, header, reference), ErrorCode::IoError);
   auto allDestinations = golden_partial_record();
   put_integer(allDestinations, 78, 1, 2);
   expect_error(recorded::decode_publication_record(allDestinations, header, reference), ErrorCode::IoError);
+  auto badReason = golden_partial_record();
+  put_integer(badReason, 164, 14, 2); // LogFull is an operation error, not a retained rejection.
+  expect_error(recorded::decode_publication_record(badReason, header, reference), ErrorCode::IoError);
 }

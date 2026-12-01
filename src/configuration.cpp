@@ -501,10 +501,6 @@ namespace angaria::detail
           {
             error._path = "defaults.source_set.wait";
           }
-          else
-          {
-            error._path = "defaults.publishing_set.acceptance";
-          }
         }
         throw RuntimeFailure{std::move(error)};
       }

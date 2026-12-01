@@ -180,7 +180,8 @@ namespace angaria::detail::recorded
     std::unique_ptr<State> _state;
   };
 
-  OperationResult copy_publication_outcomes(const PublicationRecordView& record, std::span<DestinationOutcome> outcomes);
+  Result<PublicationStatus> copy_publication_outcomes(const PublicationRecordView& record,
+                                                        std::span<DestinationOutcome> outcomes);
 
   class RecordedConsumer
   {

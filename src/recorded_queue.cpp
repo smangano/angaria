@@ -169,7 +169,7 @@ namespace angaria::detail::recorded
                     definition._topologyRevision == binding._topologyRevision &&
                     definition._descriptor._destinations == binding._destinations &&
                     definition._descriptor._acceptance.value_or(AcceptancePolicy::AllDestinations) ==
-                        AcceptancePolicy::AllDestinations,
+                        binding._acceptance,
                 ErrorCode::ConfigurationMismatch, "Publishing binding differs from the sealed active topology");
       }
       require((!queue._descriptor._ringCapacity || *queue._descriptor._ringCapacity == options._capacity) &&
@@ -510,8 +510,12 @@ namespace angaria::detail::recorded
 
     bool routes_queue(const PublicationRecordView& record, QueueId queue)
     {
-      return value(record.destination_at(0))._queue == queue ||
-          (record._publishingSet != PublishingQueueSetId::Invalid && publishing_destination(record, queue, 1).has_value());
+      const auto first = value(record.destination_at(0));
+      if (first._queue == queue)
+      {
+        return first._status == DestinationStatus::Accepted;
+      }
+      return record._publishingSet != PublishingQueueSetId::Invalid && publishing_destination(record, queue, 1).has_value();
     }
 
     DestinationRecord selected_destination(const PublicationRecordView& record, QueueId queue)
@@ -519,6 +523,8 @@ namespace angaria::detail::recorded
       const auto first = value(record.destination_at(0));
       if (first._queue == queue || record._publishingSet == PublishingQueueSetId::Invalid)
       {
+        require(first._status == DestinationStatus::Accepted, ErrorCode::IoError,
+                "Publication rejected the bound Queue");
         return first;
       }
       const auto row = publishing_destination(record, queue, 1);
@@ -914,20 +920,24 @@ namespace angaria::detail::recorded
     });
   }
 
-  OperationResult copy_publication_outcomes(const PublicationRecordView& record, std::span<DestinationOutcome> outcomes)
+  Result<PublicationStatus> copy_publication_outcomes(const PublicationRecordView& record,
+                                                       std::span<DestinationOutcome> outcomes)
   {
-    return protect<std::monostate>([&]
+    return protect<PublicationStatus>([&]
     {
       require(outcomes.size() >= record.destination_count(), ErrorCode::OutputBufferTooSmall,
               "Publication outcomes require space for the complete destination snapshot");
+      bool allAccepted = true;
       for (std::size_t index = 0; index != record.destination_count(); ++index)
       {
         const auto destination = value(record.destination_at(index));
+        const auto accepted = destination._status == DestinationStatus::Accepted;
+        allAccepted &= accepted;
         outcomes[index] = {destination._queue, destination._status, destination._reason,
-                            destination._status == DestinationStatus::Accepted
-                                ? std::optional{destination._queueSequence} : std::nullopt};
+                            accepted ? std::optional{destination._queueSequence} : std::nullopt};
       }
-      return std::monostate{};
+      // Every retained initial publication has at least one accepted row.
+      return allAccepted ? PublicationStatus::Accepted : PublicationStatus::Partial;
     });
   }
 
@@ -994,8 +1004,7 @@ namespace angaria::detail::recorded
         const auto record = value(state._log->view(*reference));
         request._schemaReference = record._schemaReference;
         value(state._log->append(request)); // The log compares the exact retained request.
-        value(copy_publication_outcomes(record, outcomes));
-        return PublicationStatus::Accepted;
+        return value(copy_publication_outcomes(record, outcomes));
       }
 
       value(state._log->check_new_publication(publication));
@@ -1008,7 +1017,7 @@ namespace angaria::detail::recorded
               "Outgoing payload length is inconsistent");
       value(schema._codec.validate(message._payload));
 
-      bool blocked{};
+      std::size_t eligible{};
       for (std::size_t index = 0; index != state._connections.size(); ++index)
       {
         auto& connection = *state._connections[index];
@@ -1019,9 +1028,10 @@ namespace angaria::detail::recorded
         const auto full = connection._delivery == DeliveryPolicy::RecoverFromLog &&
             accepted + 1 - connection.read_credit(accepted) > connection._capacity;
         state._sequences[index] = full ? 0 : accepted + 1;
-        blocked |= full;
+        eligible += !full;
       }
-      if (blocked)
+      const auto allEligible = eligible == state._connections.size();
+      if (eligible == 0 || (!allEligible && binding._acceptance == AcceptancePolicy::AllDestinations))
       {
         for (std::size_t index = 0; index != state._connections.size(); ++index)
         {
@@ -1031,6 +1041,10 @@ namespace angaria::detail::recorded
         return PublicationStatus::Rejected;
       }
 
+      if (!allEligible)
+      {
+        request._eligibleSequences = state._sequences;
+      }
       request._publishedAt = UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
       const auto accepted = value(state._log->append(request));
       committed = true;
@@ -1039,14 +1053,19 @@ namespace angaria::detail::recorded
         // Per-Queue hints follow the sole commit. Log catch-up handles any
         // consumer that observes acceptance first or misses these hints.
         const auto sequence = state._sequences[index];
-        publish_hint(*state._connections[index], accepted._reference, sequence, sequence);
+        if (sequence != 0)
+        {
+          publish_hint(*state._connections[index], accepted._reference, sequence, sequence);
+        }
       }
       for (std::size_t index = 0; index != state._connections.size(); ++index)
       {
-        outcomes[index] = {binding._destinations[index], DestinationStatus::Accepted, ErrorCode::None,
-                            state._sequences[index]};
+        const auto sequence = state._sequences[index];
+        outcomes[index] = sequence != 0
+            ? DestinationOutcome{binding._destinations[index], DestinationStatus::Accepted, ErrorCode::None, sequence}
+            : DestinationOutcome{binding._destinations[index], DestinationStatus::Rejected, ErrorCode::QueueFull, {}};
       }
-      return PublicationStatus::Accepted;
+      return allEligible ? PublicationStatus::Accepted : PublicationStatus::Partial;
     }
     catch (const CodecFailure& failure)
     {

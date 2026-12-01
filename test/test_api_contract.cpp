@@ -79,15 +79,14 @@ namespace
     EXPECT_EQ(disabled._tasks, defaults._limits._tasks);
   }
 
-  // This constructed report illustrates how a caller would inspect acceptance
-  // for each destination and its rejection reason. It tests the result shape only;
-  // it does not execute partial-delivery policy or publish any message.
+  // This constructed report tests the result shape that public Publishing
+  // returns when one route accepts and another is out of credit.
   TEST(ApiContract, PartialPublicationPreservesPerDestinationReasons)
   {
     const PublicationId publication{{{1, 2}, TaskId{3}, 1}, 4};
     const std::array<DestinationOutcome, 2> outcomes{
-        DestinationOutcome{QueueId{1}, DestinationStatus::Accepted, ErrorCode::None},
-        DestinationOutcome{QueueId{2}, DestinationStatus::Rejected, ErrorCode::LogFull},
+        DestinationOutcome{QueueId{1}, DestinationStatus::Accepted, ErrorCode::None, 1},
+        DestinationOutcome{QueueId{2}, DestinationStatus::Rejected, ErrorCode::QueueFull},
     };
     const PublicationReport report{publication, PublicationStatus::Partial, 5, outcomes, 2, ErrorCode::None};
 
@@ -96,7 +95,7 @@ namespace
     ASSERT_EQ(report._destinations.size(), 2u);
     EXPECT_EQ(report._destinations[0]._status, DestinationStatus::Accepted);
     EXPECT_EQ(report._destinations[1]._queue, QueueId{2});
-    EXPECT_EQ(report._destinations[1]._reason, ErrorCode::LogFull);
+    EXPECT_EQ(report._destinations[1]._reason, ErrorCode::QueueFull);
   }
 
   // Visit the receive-result alternative before interpreting it: a declared lost
