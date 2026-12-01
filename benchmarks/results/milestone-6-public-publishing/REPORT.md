@@ -27,29 +27,33 @@ The native profiles have eight recover-from-log credits per destination in the m
 
 ![Verified logical throughput and last-destination p99 at 256 bytes, separately for Neo and Mac Studio](fanout-256b.png)
 
-Cells show verified logical publications per second (thousands) and last-destination delivery p99 (µs). Each value is the median of six complete runs with 16,384 measured logical publications per run.
+For 256-byte payloads, throughput counts thousands of verified logical publications per second (k pub/s), and delivery p99 measures latency to the last destination. Each value is the median of six complete runs with 16,384 measured logical publications per run.
 
-| Host | 256 B destinations | Angaria Required | Angaria None | nanomsg |
-| --- | ---: | ---: | ---: | ---: |
-| Neo | 1 | 335.6 / 47.5 | 490.0 / 39.1 | 420.9 / 44.7 |
-| Neo | 2 | 301.4 / 52.6 | 410.2 / 33.5 | 232.1 / 30.2 |
-| Neo | 4 | 283.2 / 51.8 | 345.5 / 28.1 | 119.9 / 29.8 |
-| Neo | 8 | 251.0 / 64.1 | 258.9 / 45.2 | 32.7 / 52.8 |
-| Mac Studio | 1 | 458.6 / 21.0 | 546.3 / 9.0 | 556.9 / 15.5 |
-| Mac Studio | 2 | 432.2 / 28.0 | 501.0 / 10.0 | 368.3 / 37.0 |
-| Mac Studio | 4 | 398.2 / 37.5 | 457.7 / 13.0 | 228.0 / 43.5 |
-| Mac Studio | 8 | 326.1 / 46.5 | 337.1 / 26.5 | 109.0 / 84.0 |
+| Host | Destinations | Required throughput (k pub/s) | Required delivery p99 (µs) | None throughput (k pub/s) | None delivery p99 (µs) | nanomsg throughput (k pub/s) | nanomsg delivery p99 (µs) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Neo | 1 | 335.6 | 47.5 | 490.0 | 39.1 | 420.9 | 44.7 |
+| Neo | 2 | 301.4 | 52.6 | 410.2 | 33.5 | 232.1 | 30.2 |
+| Neo | 4 | 283.2 | 51.8 | 345.5 | 28.1 | 119.9 | 29.8 |
+| Neo | 8 | 251.0 | 64.1 | 258.9 | 45.2 | 32.7 | 52.8 |
+| Mac Studio | 1 | 458.6 | 21.0 | 546.3 | 9.0 | 556.9 | 15.5 |
+| Mac Studio | 2 | 432.2 | 28.0 | 501.0 | 10.0 | 368.3 | 37.0 |
+| Mac Studio | 4 | 398.2 | 37.5 | 457.7 | 13.0 | 228.0 | 43.5 |
+| Mac Studio | 8 | 326.1 | 46.5 | 337.1 | 26.5 | 109.0 | 84.0 |
 
-| Host | Four destinations, 256 B | Angaria Required | Angaria None | nanomsg |
-| --- | --- | ---: | ---: | ---: |
-| Neo | Eight credits | 283.2 / 51.8 | 345.5 / 28.1 | 119.9 / 29.8 |
-| Neo | One credit | 239.4 / 18.5 | 285.6 / 15.9 | 121.2 / 33.5 |
-| Neo | 20 ms pause | 208.1 / 76.1 | 241.3 / 49.5 | 105.8 / 19,609.8 |
-| Mac Studio | Eight credits | 398.2 / 37.5 | 457.7 / 13.0 | 228.0 / 43.5 |
-| Mac Studio | One credit | 358.1 / 10.0 | 437.2 / 7.0 | 226.4 / 39.5 |
-| Mac Studio | 20 ms pause | 236.5 / 30.0 | 255.6 / 9.5 | 163.1 / 29,560.0 |
+The pressure comparison uses four destinations and 256-byte payloads.
 
-| Host | 256 B destinations | Required acknowledgment completions/s (thousands) | Last acknowledgment p99 (µs) |
+| Host | Pressure case | Required throughput (k pub/s) | Required delivery p99 (µs) | None throughput (k pub/s) | None delivery p99 (µs) | nanomsg throughput (k pub/s) | nanomsg delivery p99 (µs) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Neo | Eight credits | 283.2 | 51.8 | 345.5 | 28.1 | 119.9 | 29.8 |
+| Neo | One credit | 239.4 | 18.5 | 285.6 | 15.9 | 121.2 | 33.5 |
+| Neo | 20 ms pause | 208.1 | 76.1 | 241.3 | 49.5 | 105.8 | 19,609.8 |
+| Mac Studio | Eight credits | 398.2 | 37.5 | 457.7 | 13.0 | 228.0 | 43.5 |
+| Mac Studio | One credit | 358.1 | 10.0 | 437.2 | 7.0 | 226.4 | 39.5 |
+| Mac Studio | 20 ms pause | 236.5 | 30.0 | 255.6 | 9.5 | 163.1 | 29,560.0 |
+
+The Required acknowledgment comparison uses 256-byte payloads.
+
+| Host | Destinations | Required acknowledgment completions/s (thousands) | Last acknowledgment p99 (µs) |
 | --- | ---: | ---: | ---: |
 | Neo | 1 | 335.6 | 49.2 |
 | Neo | 2 | 301.4 | 55.3 |
