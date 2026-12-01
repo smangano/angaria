@@ -1,128 +1,120 @@
-# Recorded delivery with optional acknowledged progress
+# Consumer-owned Source progress
 
-**Current status — 0.4.39:** acknowledged progress is the default public delivery mode, integrated with Task claims, shared producer logs, cached schemas and Thread ownership. Public accepted outcomes expose Queue sequences; the writer exposes a conservative committed acknowledgment lower bound. See [public runtime admission](public-runtime-admission.md). The private-step descriptions below retain their historical scope.
+Framework **0.5.7**, milestone step **5.6**, extends the Source progress owner with configured allowed loss, protected resume anchors and repeatable gap notifications. Its inputs share one scheduling state and, with required acknowledgment, **one active Delivery pin**. Each input retains its own receipt ledger, transport credit and certified processing position. See the [public runtime](public-runtime-admission.md), [selection contract](source-selection-contract.md) and [runnable lesson 19](../examples/primer/19_source_selection.cpp).
 
-Framework **0.4.37**, milestone step **4.35**, implements workstream step 6 of the [independent messaging plan](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review). The private [RecordedAcknowledgedConsumer](../src/recorded_queue.h) returns a `Delivery`: a borrowed `MessageView` and an exact `DeliveryToken`. Its immutable accepted messages use the same [producer-owned log](producer-log.md) as recorded/unacknowledged delivery.
+Plain RoundRobin gives ready inputs equal message turns. Strict chooses the highest ready priority. Fair chooses the highest ready priority with allowance and replenishes when ready inputs have used their turns. Strict and Fair rotate ties using a separate cursor per priority group. WeightedRandom, enabled in **0.5.5**, draws among ready inputs using priorities as weights. All four support both acknowledgment modes, mixed recover-from-log/AllowLoss inputs and Spin waiting. Loss changes delivery eligibility while retaining every accepted message for replay.
 
-**Transport credit** frees a descriptor slot. **Acknowledgment** records that the application explicitly completed the delivery. Neither receiving a message nor returning credit certifies that completion. Accepting a message remains the producer log's committed-tail store; processing progress has its own consumer-owned commit point. Acknowledgment does not erase the message or reclaim log space, and all progress storage is reserved before messaging so release, acknowledgment and replacement can finish when the message log is full.
-
-This implementation remains private, with one Process producer, one Process consumer, one outgoing Queue, one Source input and one exact Binary schema per binding. Shared Task log ownership, Thread parent claims, public Task lifecycle and public profile admission remain later work. The current public runtime and its acknowledged default remain as documented by the [public receive API](native-receive.md). Workstream step 8 integrates the replacement into that API and its primer programs.
+**Transport credit** permits another producer send. **Acknowledgment** certifies that the application processed one exact Delivery. Neither removes immutable accepted messages or reclaims recording capacity. A Source operation image commits processing independently of producer acceptance and the Session administrative journal.
 
 ## Binding and ownership
 
-`RecordedQueueOptions::_acknowledged` selects the private mode at offline creation. An acknowledged connection reserves a separate **progress file**, selected by `_progressPath` or `<connectionPath>.progress`. Unacknowledged bindings create no progress file or processing receipts. Their connection feature mask remains 1; acknowledged bindings use mask 3 and record the progress file's device/inode identity at connection-header offsets 168/176. The producer binds to that same mode without a separate recording implementation.
+All connections of a Source bind the same `source-N.progress.ang` file, including acknowledgment-free Sources. None reserves no processing receipts; its loss-enabled inputs reserve gap ledgers in addition to control and binding state. Ordinary None reception writes no progress image. A committed gap or the first successful result that settles its notification/anchor uses a rare loss image. Transport credit remains a monotonic connection atomic, distinct from the loss restart floor. Required mode derives peer-visible credit and acknowledgment hints from committed input rows.
 
-An inode identifies the actual filesystem object independently of its pathname. The consumer holds the connection's native lifetime claim and a second claim on the actual progress inode. The progress header binds its own identity, the connection identity and the sealed logical context. Copying a file does not create another admissible owner; multiply linked native files are rejected. Foreign-thread and fork-inherited operations return `WrongOwner`. A paused owner is not displaced by timeout.
+Opening acquires the actual Source progress inode claim, validates every immutable binding and acquires input connection claims in Queue-ID order before Source progress mutation. The claim's captured inode identity must match its opened mapping. A supplied stale Task claim is rejected before selected-image repair. All claims are retained until close; failure unwinds partial local acquisition. Process/Thread/parent ownership and early fork rejection remain required. A paused owner is not displaced by a timeout.
 
-The [ProgressStore](../src/recorded_progress.h) opens and maps reserved storage once. It does not acquire the Session gate or use its journal. Selected context, format, native ABI and synchronization are checked before progress repair or state writes. Connection generations remain immutable; destructive external replacement or mutation of live resources and online reconfiguration are unsupported. No per-message pathname or Session-generation scan is introduced.
+Each input has an independent cursor and oldest candidate. Inputs sharing a producer reuse its reader and validated metadata within that Source, without sharing their delivery positions. Finite producer cuts and a total 32-record probe budget distinguish incomplete scanning from empty input. No normal operation obtains the Session gate, rebuilds topology, creates a mapping or allocates a new ledger.
 
-## Progress file 1.0
+## Encoding and installation cost
 
-This private subformat is **1.0** within a format-3 producer/connection binding. Integers are little endian. UTC values are signed 64-bit nanoseconds represented by their two's-complement bits; explicit presence flags distinguish an absent event from epoch zero or a negative timestamp. Mutable atomic words use the qualified eight-byte native adapter, not ordinary byte helpers. Plain working rows and receipt rows have one consumer owner and are not concurrent peer-read interfaces.
+PR #76's hot-path optimization encodes the canonical operation image once, directly into its final row slices. Ordinary installation copies those encoded slices into working rows; recovery uses the selected mapped image after validating it under the retained Source claim. Both retain the same partial-write checkpoints, selector/applied ordering and reserved-zero bytes. Normal dependent-hint repair reuses the successfully committed input after-state, while attachment and uncertain outcomes reload authoritative progress.
 
-The file reserves `8192 + publicationCapacity * 64` bytes. The immutable first 256 bytes are:
+That optimization retained the Source progress 2.0 layout and nominal mapped-byte copies; step 5.6 now uses progress 3.0 below. The saved work is repeated field encoding, temporary row arrays, state getters and generic one-input scheduling. The [matched qualification](../benchmarks/results/milestone-5-source-hot-path/REPORT.md) measures actual latency and throughput against both the earlier PR head and milestone 4. Public API behavior is unchanged; primer lesson 19 remains the runnable selection example.
 
-| Offset | Bytes | Meaning |
-| ---: | ---: | --- |
-| 0 | 8 | `ANGAPROG` magic. |
-| 8 / 10 | 2 each | Progress major/minor, 1/0. |
-| 12 | 4 | Receipt-area start, 8,192. |
-| 16 / 24 | 8 each | Session identity high/low. |
-| 32 / 34 / 36 | 2 each | Consumer Task, Source Queue Set and Queue IDs. |
-| 38 | 2 | Zero. |
-| 40 | 8 | Immutable connection generation. |
-| 48 / 56 | 8 each | Connection device/inode identity. |
-| 64 | 8 | Reserved publication/receipt capacity. |
-| 72 / 80 | 8 each | This progress file's device/inode identity. |
-| 88 | 8 | Complete reserved file length. |
-| 96 | 4 | Qualified native ABI profile. |
-| 100 / 102 | 2 each | Synchronization revision 2 and atomic width 8. |
-| 104 | 8 | Required feature mask 1: acknowledged progress. |
-| 112 | 144 | Reserved zero. |
+## Bounded progress operations
 
-The remaining fixed layout is:
+Normal issuance, acknowledgment and release now ask the progress owner to construct their updates from its already validated Source/Input caches. Each method checks the bounded request: owner/actor/token, selected input, next sequence and capacity, protected reference, scheduling cursor and generation/issuance limits. It derives unchanged fields from owned state instead of accepting and revalidating a complete caller-supplied image. Generic cold/fixture image commits retain full validation and use the same private publication/install core.
 
-| Offset | Bytes | Meaning |
-| ---: | ---: | --- |
-| 256 | 8 | Atomic selected operation generation; zero initially. |
-| 512 | 8 | Atomic applied generation; zero initially. |
-| 1,024 | 80 | Installed Source/Queue working state. |
-| 4,096 / 4,352 | 256 each | Operation image slots 0 and 1. |
-| 8,192 | 64 per row | Receipt for Queue sequence `q` is row `q - 1`. |
+ACK and release validate the live mapped receipt before writing. A prepared image accompanies an uncertain result so settlement retains its exact token and timestamp; a known precommit rejection cannot retain a new delivery pin. The bounded-update optimization preserved ownership, selected/applied ordering, partial-write checkpoints and terminal-generation reservation. The current loss format and additional anchor reservations are specified below. The [reader/progress qualification](../benchmarks/results/milestone-5-reader-progress/REPORT.md) records the bounded-update implementation before the receipt comparison below. A normal receive/ACK pair needs no Input getters and one receive snapshot getter; each report's counts describe its measured source.
 
-Other reserved bytes start at zero. The 80-byte Source state is:
+## Active-pin receipt validation
 
-| Offset within state | Bytes | Meaning |
-| ---: | ---: | --- |
-| 0 / 8 | 8 each | Consumer incarnation and issuance counter. |
-| 16 / 24 | 8 each | Pinned Queue sequence and its issuance; zero when idle. |
-| 32 / 40 | 8 each | Contiguous acknowledged sequence and logical credit. |
-| 48 | 8 | Presence bits: bit 0 pinned dequeue time, bit 1 last acknowledgment time. |
-| 56 / 64 | 8 each | Captured dequeue and last acknowledgment times. |
-| 72 | 8 | Reserved zero. |
+The progress owner privately retains the active pin's complete canonical **64-byte encoding** and the image's committed generation. It obtains those bytes from the validated or internally derived operation image when committed installation finishes. It never learns expected bytes from the live working receipt. Generations never wrap and each issue or actor replacement advances one, so matching the current generation also binds the already checked token's input, sequence, actor, issuance and captured time. The cache holds only one pin, independent of input count or ledger size.
 
-An idle Source has no pinned sequence, pinned issuance or active dequeue time; its issuance counter is retained. A pin identifies `acknowledged + 1`; only one delivery can be in flight. Credit is monotonic and may be one sequence ahead of acknowledgment. A new consumer incarnation preserves credit, terminal progress and the last acknowledgment time, releases a predecessor pin, and begins its own issuance context.
+Before ACK or release writes anything, the owner checks the exact Delivery token and cache binding, then compares the entire live receipt row with those private canonical bytes. Any differing byte, including a timestamp flag or reserved padding, returns `IoError` without normalizing the row. Only a successful comparison permits reuse of the decoded fields already present in Source state. An active pin necessarily has an Issued receipt with that Source actor, pin issuance and dequeue time, and no acknowledgment time; image validation and bounded issuance establish this invariant. No separate decoded-receipt object or duplicate token-key cache is maintained. Explicit receipt inspection and cold image/working-state validation continue to decode and validate stored bytes fully.
 
-The 64-byte receipt row is:
+Successful issue, ACK, release and generic image installation refresh or clear the cache with their committed pin state. A known failure before selector publication retains the previous pin and its cache. Selector-committed uncertainty invalidates the cache until settlement; recovery clears it before validation and rebuilds it from the selected canonical image after successful validation/repair. Failed recovery leaves it invalid. Attachment/replacement follows those same generic-commit and settlement paths, so an earlier issuance cannot supply a later pin's receipt.
 
-| Offset within row | Bytes | Meaning |
-| ---: | ---: | --- |
-| 0 | 8 | State: 0 Pending, 1 Issued, 2 Acknowledged. |
-| 8 / 16 | 8 each | Latest consumer incarnation and issuance. |
-| 24 | 8 | Presence bits: bit 0 dequeue time, bit 1 acknowledgment time. |
-| 32 / 40 | 8 each | Latest dequeue and acknowledgment times. |
-| 48 | 16 | Reserved zero. |
+This replaces repeated receipt decoding and semantic checks on normal resolution with a full live-byte comparison; it does not omit the mapped read or weaken receipt corruption detection under the existing exclusive-owner model. It adds one fixed private encoding copy and a generation marker, reusing the existing decoded Source pin fields, with no ledger-sized cache, allocation, mapped-format change or additional mapped write. The 64-byte read and nominal mapped-state copy counts remain unchanged. Focused diagnostics distinguish full receipt decodes from live comparisons; latency and throughput gains require a matched measurement rather than a claim based on instruction counts alone.
 
-A zero row means never-issued Pending for an accepted destination. Row storage alone does not prove acceptance: the endpoint checks the producer's committed history before exposing `receipt(q)`. Release retains the earlier issuance/dequeue fields while restoring Pending. Acknowledgment preserves that issuance and adds its explicit terminal time. These rows record the latest progress, not every receive/release event; an optional execution trace is separate work.
+The comparison uses `std::memcmp` with the complete fixed receipt length. [GCC 13's equality algorithm](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/libstdc%2B%2B/api/a00413_source.html#l01213) selects its memory-comparison specialization for integer/pointer element types; `std::byte` is an enum. An explicit byte comparison avoids relying on a later compiler optimization of the generic loop. The generated instructions and end-to-end benefit still depend on the compiler and measured workload.
 
-Each 256-byte operation image contains:
+The [receipt-cache qualification](../benchmarks/results/milestone-5-receipt-cache/REPORT.md) records the actual result: Linux Required throughput improves by less than 1% at each of the three matched payload sizes. None throughput and Mac regressions remain visible. Removing receipt decodes is a deterministic work reduction, not evidence that the remaining end-to-end cost has been removed. The public API and primer examples retain their existing behavior.
 
-| Offset within image | Bytes | Meaning |
-| ---: | ---: | --- |
-| 0 | 8 | Nonzero operation generation. |
-| 8 / 16 / 24 | 8 each | Session high/low and immutable connection generation. |
-| 32 / 34 / 36 | 2 each | Queue, Source and consumer Task IDs. |
-| 38 | 2 | Zero. |
-| 40 | 8 | Changed receipt sequence, or zero if no receipt changes. |
-| 48 | 80 | Complete absolute Source after-state. |
-| 128 | 64 | Complete absolute receipt after-state. |
-| 192 | 64 | Reserved zero. |
+## Source progress file 3.0
 
-## Commit, installation and recovery
+This replaces progress 2.0, within native Session **5.0**, connection **5.0**, and unchanged producer-log header **3.0** / Publication encoding **1**. Earlier bindings reject before repair or mutation. Synchronization remains revision **2**, with qualified eight-byte native atomic words. Integers are little endian; explicit presence flags distinguish absent UTC events from epoch zero and negative nanosecond values.
 
-A **Source operation generation** is independent of connection generation and Task incarnation. The selector stores the full generation; its parity chooses the image slot. Generation zero means no operation has committed. No generation or issuance counter wraps.
+The first 4 KiB contains a 256-byte immutable header, atomic selected generation at **256**, and atomic applied generation at **512**. Header fields are:
 
-The sole owner first prepares and validates one complete after-image in local fixed-size storage. It writes that image to the inactive slot and publishes its generation through `AtomicWord::publish_control`. **The selector publication commits processing progress.** The primitive's full ordering barrier orders both the prior image stores and dependent working-row stores, including later reuse of the previously authoritative slot. Release/acquire ordering alone is not substituted for that reuse barrier.
+| Byte offset | Width | Meaning |
+| ---: | --- | --- |
+| 0 | 8 bytes | `ANGAPROG`. |
+| 8 / 10 | u16 each | Progress major/minor 3/0. |
+| 12 | u32 | Control area length, 4,096. |
+| 16 / 24 | u64 each | Session identity high/low. |
+| 32 / 34 / 36 / 38 | u16 each | Consumer Task, Source, selection code (Strict 1 / Fair 2 / WeightedRandom 3 / RoundRobin 4), acknowledgment (required 1 / none 0). |
+| 40 / 48 | u64 each | Input count N and priority-group count G. |
+| 56 / 64 / 72 | u64 each | This file's device, inode and complete length. |
+| 80 / 88 / 96 / 104 / 112 / 120 | u64 each | Membership, Source state, input rows, group rows, image slots and receipt-area offsets. |
+| 128 / 132 / 134 | u32 / u16 / u16 | Native ABI profile, synchronization revision 2 and atomic width 8. |
+| 136 / 144 / 152 / 160 | u64 each | Features (Source 1, plus required-ACK 2), receipt count, recorded effective seed (zero outside WeightedRandom), topology revision. |
+| 168 / 176 | u64 each | Gap-area offset and total reserved gap-entry count. |
 
-The owner installs the image's receipt and Source after-values, then publishes applied generation through the same control primitive. It finishes this installation before beginning another image. Peers read neither partially installed plain rows nor inactive images. This is a fixed Source/receipt operation, not a general Session redo-command engine or a copy of the retained message ledger.
+Other immutable header bytes are zero. A 128-byte membership row records Queue/producer IDs at 0/2, priority at 4, delivery code at 5 (RecoverFromLog 1 / AllowLoss 2), connection generation at 8, connection device/inode at 16/24, producer device/inode at 32/40, publication capacity at 48, receipt offset at 56, encoded priority-group index at 64, and gap-ledger offset at 72 (zero for no-loss inputs). Reserved bytes are zero. Encoded indices use zero for no index and ordinal plus one otherwise.
 
-Before selector publication, an interrupted inactive image has no authority; a replacement retains the previous selected operation. After publication, the selected complete image is authoritative even if receipt/state installation or the return was interrupted. Recovery under the actual owner claim validates that selected image and repeats its absolute stores when applied generation lags. Invalid context, generations or installed state fail closed. An inactive image is never promoted because it happens to look complete.
+Geometry is checked before bootstrap:
 
-**Applied generation certifies row installation, not hint publication.** Attachment and uncertain-operation settlement reconcile the connection's credit and acknowledgment hints from committed Source state even when applied already equals selected. Reconciliation is monotonic and bounded by accepted progress. The acknowledged-watermark hint occupies the connection's atomic word at **768**. `RecordedProducer::acknowledged_sequence()` can observe this lagging committed hint; it never interprets transport credit as acknowledgment. Exact latest receipt inspection is owner-only through the consumer, not an unsynchronized read of working rows.
+- Membership starts at 4,096; Source state follows N × 128 bytes.
+- Source state is 128 bytes; N input rows of 128 bytes follow.
+- G group rows occupy 16 bytes each. Strict and Fair group present priorities in descending order. RoundRobin and WeightedRandom have **G=0**.
+- Two 512-byte operation images start at the next 64-byte boundary.
+- Receipt storage starts at the next 4-KiB boundary. Required mode reserves `64 * sum(P_i)` receipt bytes, where P_i is each input producer's publication-capacity bound; None reserves no receipt rows.
+- Gap ledgers follow receipts. Each AllowLoss input reserves `64 * P_i` bytes in both acknowledgment modes; no-loss inputs reserve none. Every gap skips at least one previously unskipped sequence, so the publication bound also bounds its gap-entry count.
 
-## Delivery, token and borrow behavior
+`progress_layout()` is the common checked sizing helper. It computes geometry without inventing inode identities; creation/opening separately require real bindings. Public bootstrap preflights all Source reservations and aggregate recorded-resource bytes before creating the first unpublished resource. Physical reservations do not promise prefaulted RAM.
 
-| Operation | Result |
-| --- | --- |
-| Fresh receive | Read the oldest pending accepted record, prepare its bound header/view, reserve a terminal-resolution generation, and commit a new issuance and pin. Return credit after that commit, then return `Delivery`. |
-| Receive while pinned | Return the same token, original dequeue time and view without another issuance, image commit or receipt change. |
-| Acknowledge | Match every token field, mark that receipt Acknowledged, advance the contiguous watermark, capture acknowledgment time and clear the pin in one operation. |
-| Release | Match the exact token, restore Pending, preserve historical issuance/dequeue fields, and clear the pin without advancing acknowledgment. |
-| Close | Release an active pin before ending the borrow and owner lifetime; idle close needs no image write. Destruction attempts close and releases local ownership; replacement repairs any unsettled persisted pin. |
-| Replacement | Repair selected progress, reconcile hints, preserve terminal progress and restore a predecessor's pin to Pending. Cold positioning walks this affected producer's acknowledged prefix once; ordinary receives then advance the saved cursor. |
+### Mutable state and images
 
-The token contains Session, consumer Task/incarnation, Source, Queue, Queue sequence and issuance. Stale, duplicate or foreign tokens return `StaleDelivery` and cannot complete another issuance. A fresh issue requires room for its own generation **and one terminal resolution**; an existing pin remains repeatable and resolvable when fresh issuance is exhausted.
+The Source row contains actor incarnation, issuance, encoded pinned input, pin sequence/issuance and dequeue presence/time at offsets **0/8/16/24/32/40/48**. The RoundRobin cursor is at **56**. The Fair round at **64** starts at 1 on the first required-mode Fair attachment. The random state at **72** starts at the immutable effective seed on the first required-mode WeightedRandom attachment. A Source configured with one input retains that seed throughout its lifetime. Outside their respective attached profiles those fields are zero. The pending gap-input index and 1-based ledger entry are at **80/88**. Reserved follow-up-generation debt is at **96**; bytes **104–127** are zero. A notification identifies a committed gap independently of its input's protected anchor.
 
-An unchanged failure before progress commitment preserves an existing pin and its advertised borrow. An uncertain committed operation returns `OutcomeUnknown`; stop using that earlier borrow until `try_receive()` or `close()` settles the Source. Settlement preserves captured token/timestamps and does not turn a committed acknowledgment into redelivery. Stored validation failures fail the affected endpoint closed; a failed handle is not revived by repairing bytes. Successful acknowledgment, release, close or owner destruction ends the borrow. `copy_message()` while valid retains the complete observed header, independent bytes and exact decoding context without prolonging the token obligation.
+An input row contains acknowledged/resolved/credit at **0/8/16**, protected pending sequence/log offset at **24/32**, Fair budget round and remaining allowance at **40/48**, last-ACK presence/time at **56/64**, first lost sequence, restart floor and committed gap count at **72/80/88**, and a u64 anchor-pending flag (0 or 1) at **96**. Bytes **104–127** are zero. The flag distinguishes a gap anchor that has not yet issued from an issued message retained for release/redelivery. Budget fields are zero before the input first issues and under all profiles except required-mode Fair. A tagged row cannot be ahead of the Source round and its remaining allowance must be below its configured quota. An older tag gives the input its fresh quota for the current round. No-loss acknowledged and resolved positions agree. A gap advances resolved-through while the certified prefix cannot cross the first loss. Required credit may be one sequence ahead of resolution, with that head protected. A newly committed anchor is protected at `resolved + 1` before its credit is returned. A None loss row records its gap resolution and restart floor without persisting ordinary message progress. A 16-byte group row stores its encoded last selected input at **0**, then zero padding.
 
-## Qualification and performance
+A 64-byte receipt stores Pending/Issued/Acknowledged (0/1/2) at **0**, latest actor/issuance at **8/16**, timestamp flags at **24**, dequeue/ACK UTC at **32/40**, then zero padding. Receipt bytes alone never prove acceptance: the endpoint validates the immutable producer record. Release retains issuance/dequeue history while restoring Pending. `receipt()` derives Lost (3) from a committed gap ledger; Lost is never written into individual receipt rows. A lost sequence must have an otherwise zero live receipt row, and its range must not cover a previously issued message. Exact later ACK receipts remain available even when the conservative certified prefix cannot advance.
 
-[Storage tests](../test/test_recorded_progress.cpp) use independent header/image/row bytes, explicit epoch-zero/negative times, staged errors, exclusive-inode ownership and rejection without writes. A qualification checkpoint can stop Source installation after 40 of its 80 bytes, so ordinary issuance, release and acknowledgment exercise genuinely mixed old/new fields before selected-image repair. [Endpoint/process tests](../test/test_recorded_acknowledged_queue.cpp) cover exact tokens, pin repetition, release/redelivery, log-full progress, generation reservation, uncertainty and real process termination across image, selector, row, applied-generation and hint boundaries. Repeated recovery and old-slot reuse preserve the original acknowledgment time. Connection-independence cases exercise acknowledged traffic while administrative or unrelated connection state is held.
+Each 512-byte image contains generation at **0**, Session high/low at **8/16**, Source/consumer/selection/ACK at **24/26/28/30**, optional input/group indices at **32/40**, changed receipt sequence at **48**, and changed 1-based gap-ledger entry at **56** (zero changes no gap). Complete after-states occupy Source **64–191**, input **192–319**, group **320–335**, and receipt **336–399**. A changed gap occupies **400–463**; remaining padding is zero. Unused target states are canonical zero encodings. Ordinary operations change one input and at most one group/receipt; gap commitment changes one input and one gap row, without scheduling changes. A None notification-only settlement can change Source scalar state without changing any input. No operation copies all N ledgers.
 
-The [matched comparison adapter](../benchmarks/ipc_comparison.cpp) includes a `recorded-acknowledged-connection` profile alongside recorded/unacknowledged delivery and classic nanomsg IPC. Its verified completion interval includes ordinary producer acceptance lookup and consumer acknowledgment completion. Nanomsg provides unrecorded/unacknowledged delivery in that comparison, so different guarantees and waiting/buffering remain explicit. Focused performance guards check allocation and native filesystem/mapping/Session-gate work; ordinary wall-time runs report delivered-message latency and completed-publication throughput separately from diagnostics. Expected added acknowledgment cost is bounded local progress work per operation, rather than a Session transaction or a rescan of retained messages. Measurement results belong to their retained study and do not imply production tail or sustained-capacity guarantees.
+Each 64-byte gap entry stores first skipped sequence, last skipped sequence, protected anchor sequence and immutable log reference at **0/8/16/24**; bytes **32–63** are zero. Entries are appended in strictly increasing, nonoverlapping sequence order. The anchor is exactly `last + 1`. The last entry establishes its input's restart floor and, while anchor-pending, its protected reference.
 
-The [retained 0.4.37 measurements](../benchmarks/results/milestone-4-recorded-acknowledged/README.md) include separate acknowledged and unacknowledged matrices on native macOS ARM64 and hosted Linux x86_64, with delivery and consumer acknowledgment-return latency, common-T0 and active completed rates, all attempt ranges and exact workload/build provenance. Different Linux CPU models keep the two modes' results separate; no isolated acknowledgment-overhead ratio is inferred.
+## Commit and recovery
 
-Step **4.36**, framework **0.4.38**, adds [longer end-to-end qualification](end-to-end-qualification.md) with both modes and nanomsg on the same host and build. The [results](../benchmarks/results/milestone-4-end-to-end/README.md) keep delivery and consumer ACK latency separate, show credit-dependent queueing, CPU and fault counts, and qualify short versus longer streams without a universal throughput claim.
+Prepare and validate the complete return view/token and absolute after-image locally. Write the inactive slot, then publish its generation using `AtomicWord::publish_control`. **Selector publication commits the operation.** Its stronger barrier orders image reuse and dependent row installation; release/acquire alone is not substituted.
 
-These guarantees concern process interruption on a running coherent local system. Synchronous flushing, recovery from power loss and live log reclamation are separate concerns; acknowledgment does not introduce them.
+Install the selected absolute rows and Source state, then publish applied generation. Finish installation before another operation reuses a slot. Before selector publication an interrupted image has no authority; afterward its complete after-state is authoritative despite partial gap/input/group/receipt/Source installation or an interrupted return. Never promote an inactive image because it appears complete. Invalid contexts/counters fail the affected Source closed.
+
+**Applied means installed, not hints published.** Opening and uncertainty settlement reconcile every input's credit, acknowledgment and incarnation hints, including inputs absent from the last image. Ordinary successful operations repair only the selected input. None preserves its existing atomic credit while replaying; a loss row can raise it after a gap, but cannot lower already returned credit.
+
+A fresh issue reserves a terminal-resolution generation and commits the applicable cursor, Fair debit and round advance, or WeightedRandom after-state with the pin. The finite-cut selector alone knows the ready set. It provides the proposed random state after all draws, including rejections. The progress owner commits it without scanning again. Pin repeats, ACK and release leave scheduling unchanged. Existing pins remain resolvable when fresh issuance is exhausted. A replacement interrupted before its candidate incarnation is exposed reuses that selected candidate. Issuance, Fair rounds and protocol generations never wrap.
+
+For Sources containing AllowLoss inputs, reserved follow-up debt is explicit: Required reserves two generations per unissued gap anchor (issuance and terminal resolution), plus one for an active pin. None reserves one per anchor plus one for a pending notification. An unrelated fresh operation cannot spend this debt. Issuing a Required anchor consumes one reserved generation and retains its terminal obligation. None can clear another input's notification using a Source-only image while retaining that input's anchor debt. Consuming both marker and selected anchor can settle both in one image. New attachment also checks the remaining budget and may reject at exhaustion; already selected-image repair needs no new generation. No-loss Sources retain their existing terminal-generation checks and zero loss debt.
+
+The reachable-state counter invariant also bounds follow-up issuance: at an idle Required Source, generation G is at least `2 * I + 1` for current-actor issuance I, and at least `2 * R - 1` for persisted Fair round R. Gap images increase G without increasing I or R; owner replacement resets issuance. Reserving generation capacity therefore also leaves issuance/Fair capacity in supported states, without another hot-path scan or counter-debt structure. None local rounds are bounded by fixed accepted-log capacity and reset on reopen. Reassess that bound when log growth/rotation is introduced; deliberately forged maximal-counter fixtures are not ordinary reachable execution histories.
+
+Cold recovery validates all committed gap entries, input floors/anchors and the exact aggregate debt before writing. It validates inputs absent from the final image too. When selected equals applied, the installed changed gap must still equal the selected image.
+
+Every 64-bit value is a valid intermediate generator state. Header binding and selected-to-installed image checks verify the seed context and detect disagreement between copies. Recovery cannot reconstruct the prior readiness decisions or infer corruption from the numerical value of a multi-input Source's advanced random state alone.
+
+## Delivery and lifecycle
+
+Required mode returns one `Delivery`. Repeated receive returns that pin before probing another input. Exact ACK advances only its input's resolved position, advances its certified prefix only before the first loss, and clears the pin/protection; release clears the active pin while keeping that input's head protected Pending. Several released input heads can coexist, but only one Delivery is active. Another input may win the next policy choice.
+
+Close releases an active pin before relinquishing ownership. Explicit close failure keeps the live handle available for retry. Replacement settles selected progress, repairs all hints and restores a predecessor pin to protected Pending. Cold cursor reconstruction can scan affected retained prefixes; ordinary delivery uses retained forward cursors. Stale/foreign tokens cannot complete another issuance.
+
+An unchanged failure preserves an acknowledged pin and borrow. A committed uncertain operation invalidates the old borrow until receive/close settles its Source, without redrawing selection or redelivering a committed ACK. Successful ACK, release or close ends the borrow. Owning copies preserve the complete observed header, bytes and decoding context.
+
+None returns `MessageView` without a token. The next receive attempt, including timeout/error, ends its preceding borrow. Reopen resets its local scheduling cursors. RecoverFromLog replays from the beginning. AllowLoss reopens from its committed restart floor, if any, retaining an unissued protected anchor; subsequent unacknowledged messages can repeat. A returned gap repeats on reopening until another successful receive-result commitment clears or replaces its notification. Timeout or an unchanged failure does not consume that marker. Returned transport credit remains monotonic. Neither mode implies power-loss durability, log growth or reclamation.
+
+## Qualification
+
+[Source storage tests](../test/test_recorded_progress.cpp) use independent golden bytes and actual partial installation. [Loss progress tests](../test/test_recorded_loss_progress.cpp) cover gap bytes, selected/installed repair, None settlement, unchanged-ledger corruption and reserved follow-up generations at exhaustion. [Transport tests](../test/test_recorded_acknowledged_queue.cpp) cover selected-image repair, real process interruption, exact tokens, full logs and counter exhaustion. [Public examples/tests](../test/test_public_multi_source.cpp) cover 1/2/4/8 inputs, shared/distinct logs, RoundRobin, priority preemption and lifecycle behavior. Focused guards require no hot allocation, Session gate, native metadata/mapping/growth work or Linux PID queries. Matched independent-process measurements report delivery latency, completed throughput and consumer ACK-return separately.
+
+Fair and WeightedRandom first used the existing selection codes and reserved fields in Source progress 2.0. Progress 3.0 adds delivery-policy bindings, gap geometry and loss semantics; older Source progress formats are rejected before access. The [pre-5.2 progress-1.0 documentation](https://github.com/smangano/angaria/blob/9dd8aadf6100fe395fd13bcaaa34b0c50949e348/docs/recorded-acknowledged-progress.md) remains historical evidence.

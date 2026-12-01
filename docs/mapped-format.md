@@ -1,6 +1,8 @@
-# Native format 3.0
+# Native format 5.0
 
-Framework **0.4.39** admits native **format 3.0**, synchronization revision **2**, and required-feature mask **0x7** for public Sessions. The [public runtime guide](public-runtime-admission.md) describes ownership, lifecycle, guarantees, and supported policies. Formats 1 and 2 are retired; recreate development Sessions with matching programs/libraries. No migration or legacy runtime is supplied.
+Framework **0.5.7**, step **5.6**, admits native **format 5.0**, synchronization revision **2**, and required-feature mask **0x1f** for public Sessions. The [public runtime guide](public-runtime-admission.md) describes ownership, lifecycle, guarantees, and supported policies. Formats 1 through 4 are retired; recreate development Sessions with matching programs/libraries. No migration or legacy runtime is supplied.
+
+## Superblock
 
 A **SuperBlock** is the fixed 4,096-byte header that identifies the Session, its format and native ABI, administrative storage limits, fixed sections, and recovery/publication control words. It is serialized field by field; a C++ `struct` is never persisted directly. See [mapped_format.h](../include/angaria/detail/mapped_format.h), [mapped_superblock.cpp](../src/mapped_superblock.cpp), and [the glossary](glossary.md).
 
@@ -13,7 +15,7 @@ Integers are fixed-width little-endian values in eight-bit bytes. Native atomics
 | `session.ang` and coordination/Task claim files | Administrative Registry, Task diagnostics, topology, setup seal, and administrative redo/recovery. |
 | `producer-N.messages.ang` and `producer-N.owner.ang` | One producer log/issuer per Task. All its outgoing Queues share this owner. |
 | `queue-N.transport.ang` | Fixed Queue descriptor hints, returned credit, incarnation and acknowledgment hints. Accepted bytes remain in the producer log. |
-| `queue-N.progress.ang` | Reserved consumer-owned selected progress/receipts, created only for acknowledged Sources. |
+| `source-N.progress.ang` | One Source owner, scheduler and pin, with separate input rows; required mode adds receipt ledgers, while None also reserves gap rows and rare loss-settlement images for AllowLoss. |
 
 Ordinary messaging never appends to `session.ang`. Its thirteen fixed sections retain Task/topology/schema indexes and administrative reservations. Administrative ring metadata is not the established transport ring. Message acceptance, Source pins, and processing receipts are not old Session-journal records.
 
@@ -23,13 +25,13 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **3**, minor **0**. |
+| 8 / 10 | u16 each | Major **5**, minor **0**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
 | 50 | u16 | Synchronization revision **2**. |
 | 52 | u32 | Qualified native ABI profile. |
-| 56 | u64 | Required features; public profile **0x7**. |
+| 56 | u64 | Required features; public profile **0x1f**. |
 | 72 | u64 | Committed Session-definition reference. |
 | 112 | u64 | Session-ready flag. |
 | 120 | u64 | Applied administrative generation. |
@@ -49,7 +51,7 @@ Under the administrative gate, first operational admission validates the complet
 
 The [producer-log format](producer-log-format.md) defines immutable accepted Publications, per-Queue destination sequences and atomic committed-tail cuts. The [producer log](producer-log.md) and [Queue](recorded-queue.md) implementations supply append, recovery, bounded discovery, and replay. Connection headers with all-schema binding record the schema count at byte **184** and its canonical fingerprint at **192**; these offsets belong to the connection file, separately from the Session seal.
 
-The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. Unacknowledged Sources reserve no such receipt file.
+The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. Strict, RoundRobin, Fair, WeightedRandom and configured AllowLoss are implemented; the producer-log header/Publication encodings remain 3.0/1, and connection headers use 5.0.
 
 Producer byte/publication capacities are configured separately from administrative storage. They are physical reservations, not prefaulted RAM. Returning credit or acknowledgment does not reclaim accepted records. Online resource replacement, reclamation, foreign-ABI reading, and power-loss recovery are outside the admitted profile.
 

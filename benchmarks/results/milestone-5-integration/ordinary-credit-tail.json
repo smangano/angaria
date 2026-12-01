@@ -1,0 +1,348 @@
+{
+  "driver_sha256": "13d4f169d08eeecf0546301b5308300b9f3a21025a8f6a261ec174cf086232f7",
+  "manifest_sha256": "1ef26a700dcc42254018afab4becaf7ea568e51b36f5c467a166629fafaf49ae",
+  "measurements": [
+    {
+      "artifact": "raw/attempt-0003.tar.gz",
+      "delivery_p99_us": 59.0,
+      "earliest_tail_index_zero_based": 176,
+      "largest_measured_delivery_gap": {
+        "gap_us": 158.0,
+        "next_measured_index_zero_based": 1008,
+        "next_sequence": 13297,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 1
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 5.0,
+        "next_measured_index_zero_based": 8048,
+        "next_sequence": 20337,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "median_returned_depth_proxy": 65.0,
+      "revision": "base",
+      "round": 1,
+      "tail_in_first_2048": 113,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 64.0,
+      "tail_median_send_return_to_delivery_us": 59.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0004.tar.gz",
+      "delivery_p99_us": 200.0,
+      "earliest_tail_index_zero_based": 1925,
+      "largest_measured_delivery_gap": {
+        "gap_us": 172.0,
+        "next_measured_index_zero_based": 9200,
+        "next_sequence": 21489,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 1
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 146.0,
+        "next_measured_index_zero_based": 10112,
+        "next_sequence": 22401,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "median_returned_depth_proxy": 65.0,
+      "revision": "head",
+      "round": 1,
+      "tail_in_first_2048": 42,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 65.0,
+      "tail_median_send_return_to_delivery_us": 200.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0023.tar.gz",
+      "delivery_p99_us": 241.0,
+      "earliest_tail_index_zero_based": 1920,
+      "largest_measured_delivery_gap": {
+        "gap_us": 197.0,
+        "next_measured_index_zero_based": 1920,
+        "next_sequence": 14209,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 197.0,
+        "next_measured_index_zero_based": 1920,
+        "next_sequence": 14209,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "median_returned_depth_proxy": 65.0,
+      "revision": "head",
+      "round": 2,
+      "tail_in_first_2048": 65,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 64.0,
+      "tail_median_send_return_to_delivery_us": 247.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0024.tar.gz",
+      "delivery_p99_us": 64.0,
+      "earliest_tail_index_zero_based": 112,
+      "largest_measured_delivery_gap": {
+        "gap_us": 109.0,
+        "next_measured_index_zero_based": 4080,
+        "next_sequence": 16369,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 1
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 5.0,
+        "next_measured_index_zero_based": 969,
+        "next_sequence": 13258,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 40
+      },
+      "median_returned_depth_proxy": 64.0,
+      "revision": "base",
+      "round": 2,
+      "tail_in_first_2048": 77,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 28.0,
+      "tail_median_send_return_to_delivery_us": 64.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0025.tar.gz",
+      "delivery_p99_us": 72.0,
+      "earliest_tail_index_zero_based": 368,
+      "largest_measured_delivery_gap": {
+        "gap_us": 116.0,
+        "next_measured_index_zero_based": 16368,
+        "next_sequence": 28657,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 1
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 8.0,
+        "next_measured_index_zero_based": 15104,
+        "next_sequence": 27393,
+        "previous_ack_us": 7.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "median_returned_depth_proxy": 64.0,
+      "revision": "base",
+      "round": 3,
+      "tail_in_first_2048": 117,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 65.0,
+      "tail_median_send_return_to_delivery_us": 71.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0026.tar.gz",
+      "delivery_p99_us": 92.0,
+      "earliest_tail_index_zero_based": 496,
+      "largest_measured_delivery_gap": {
+        "gap_us": 194.0,
+        "next_measured_index_zero_based": 1920,
+        "next_sequence": 14209,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 64
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 194.0,
+        "next_measured_index_zero_based": 1920,
+        "next_sequence": 14209,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 64
+      },
+      "median_returned_depth_proxy": 64.0,
+      "revision": "head",
+      "round": 3,
+      "tail_in_first_2048": 68,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 64.0,
+      "tail_median_send_return_to_delivery_us": 92.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0043.tar.gz",
+      "delivery_p99_us": 277.0,
+      "earliest_tail_index_zero_based": 1920,
+      "largest_measured_delivery_gap": {
+        "gap_us": 230.0,
+        "next_measured_index_zero_based": 3968,
+        "next_sequence": 16257,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 230.0,
+        "next_measured_index_zero_based": 3968,
+        "next_sequence": 16257,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "median_returned_depth_proxy": 64.0,
+      "revision": "head",
+      "round": 4,
+      "tail_in_first_2048": 65,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 64.0,
+      "tail_median_send_return_to_delivery_us": 290.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0044.tar.gz",
+      "delivery_p99_us": 73.0,
+      "earliest_tail_index_zero_based": 60,
+      "largest_measured_delivery_gap": {
+        "gap_us": 156.0,
+        "next_measured_index_zero_based": 1008,
+        "next_sequence": 13297,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 1
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 11.0,
+        "next_measured_index_zero_based": 15668,
+        "next_sequence": 27957,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "median_returned_depth_proxy": 65.0,
+      "revision": "base",
+      "round": 4,
+      "tail_in_first_2048": 125,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 60.0,
+      "tail_median_send_return_to_delivery_us": 72.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0053.tar.gz",
+      "delivery_p99_us": 63.0,
+      "earliest_tail_index_zero_based": 368,
+      "largest_measured_delivery_gap": {
+        "gap_us": 150.0,
+        "next_measured_index_zero_based": 12272,
+        "next_sequence": 24561,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 1
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 7.0,
+        "next_measured_index_zero_based": 9456,
+        "next_sequence": 21745,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "median_returned_depth_proxy": 64.0,
+      "revision": "base",
+      "round": 5,
+      "tail_in_first_2048": 70,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 61.0,
+      "tail_median_send_return_to_delivery_us": 63.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0054.tar.gz",
+      "delivery_p99_us": 88.0,
+      "earliest_tail_index_zero_based": 496,
+      "largest_measured_delivery_gap": {
+        "gap_us": 133.0,
+        "next_measured_index_zero_based": 1920,
+        "next_sequence": 14209,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 133.0,
+        "next_measured_index_zero_based": 1920,
+        "next_sequence": 14209,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 65
+      },
+      "median_returned_depth_proxy": 64.0,
+      "revision": "head",
+      "round": 5,
+      "tail_in_first_2048": 70,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 64.0,
+      "tail_median_send_return_to_delivery_us": 88.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0069.tar.gz",
+      "delivery_p99_us": 104.0,
+      "earliest_tail_index_zero_based": 624,
+      "largest_measured_delivery_gap": {
+        "gap_us": 641.0,
+        "next_measured_index_zero_based": 1648,
+        "next_sequence": 13937,
+        "previous_ack_us": 0.0,
+        "previous_returned_depth_proxy": 1
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 48.0,
+        "next_measured_index_zero_based": 3968,
+        "next_sequence": 16257,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 64
+      },
+      "median_returned_depth_proxy": 64.0,
+      "revision": "head",
+      "round": 6,
+      "tail_in_first_2048": 69,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 64.0,
+      "tail_median_send_return_to_delivery_us": 105.0,
+      "tail_messages": 164
+    },
+    {
+      "artifact": "raw/attempt-0070.tar.gz",
+      "delivery_p99_us": 71.0,
+      "earliest_tail_index_zero_based": 176,
+      "largest_measured_delivery_gap": {
+        "gap_us": 124.0,
+        "next_measured_index_zero_based": 8176,
+        "next_sequence": 20465,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 1
+      },
+      "largest_measured_delivery_gap_with_proxy_at_least_32": {
+        "gap_us": 9.0,
+        "next_measured_index_zero_based": 1072,
+        "next_sequence": 13361,
+        "previous_ack_us": 1.0,
+        "previous_returned_depth_proxy": 55
+      },
+      "median_returned_depth_proxy": 64.0,
+      "revision": "base",
+      "round": 6,
+      "tail_in_first_2048": 112,
+      "tail_median_delivery_to_ack_return_us": 0.0,
+      "tail_median_logical_to_send_return_us": 1.0,
+      "tail_median_returned_depth_proxy": 59.0,
+      "tail_median_send_return_to_delivery_us": 71.0,
+      "tail_messages": 164
+    }
+  ],
+  "reports_sha256": "6fe85693b1b1d6ed3b8037712e6a86e4407accabaff161fcc4f78bb04bf6ea88",
+  "scope": "Descriptive post-analysis after the paired controller's strict raw reconstruction. The slowest 1% is selected separately within each measured trial (ceil(count/100)); ties use measured order. The depth proxy counts returned producer sends through an arrival minus earlier arrivals, so it can include the current handoff and is not a readiness trace. Sequence numbers and window-relative indices count the same FIFO sample population.",
+  "source": {
+    "base": "9b2e1aa0d1019dbb0f282e60151ae3246facb6c3",
+    "head": "d5a0325465213be6bb9ecccd94a39fd2da298567"
+  }
+}

@@ -1,4 +1,4 @@
-// Public format-3 Session examples: start with creation below, then follow
+// Public format-5 Session examples: start with creation below, then follow
 // attachment, Registry inspection, and retained Task lifetimes. Private storage
 // helpers only prepare boundary/failure fixtures; normal applications use the
 // public API in angaria/runtime.h. See docs/api.md and docs/native-storage.md.
@@ -556,10 +556,6 @@ namespace
         {
           value._defaults._selection = static_cast<SelectionPolicy>(99);
         }},
-        {"fair selection", ErrorCode::UnsupportedPolicy, [](auto& value, auto&)
-        {
-          value._defaults._selection = SelectionPolicy::Fair;
-        }},
         {"eventfd", ErrorCode::UnsupportedPolicy, [](auto& value, auto&)
         {
           value._defaults._wait = WaitPolicy::EventFd;
@@ -578,6 +574,41 @@ namespace
     too_small._maxLogBytes = mapped::make_fixed_layout(too_small._limits)->_arenaBegin;
     expect_error(Session::create(too_small, creator()), ErrorCode::LogFull);
     EXPECT_TRUE(fs::is_empty(_root));
+  }
+
+  TEST_F(RuntimeSessionTest, FairDefaultIsPersistedAndInheritedBySources)
+  {
+    auto configuration = options();
+    configuration._limits.source_sets(1);
+    configuration._defaults._selection = SelectionPolicy::Fair;
+    auto created = require_value(Session::create(configuration, creator()));
+    auto registry = created._creator.registry();
+    SourceQueueSetDescriptor descriptor;
+    descriptor._name = "InheritedFair";
+    descriptor._owner = created._creator.claim()._task;
+    const auto id = require_value(registry.register_source_set(descriptor));
+    auto attached = require_value(Session::attach(configuration._directory));
+    EXPECT_EQ(require_value(attached.options())._defaults._selection, SelectionPolicy::Fair);
+    EXPECT_EQ(require_value(attached.registry().describe_source_set(id))._selection, SelectionPolicy::Fair);
+  }
+
+  TEST_F(RuntimeSessionTest, WeightedRandomDefaultInheritsAndAdmitsAnExplicitZeroSeed)
+  {
+    auto configuration = options();
+    configuration._limits.source_sets(1);
+    configuration._defaults._selection = SelectionPolicy::WeightedRandom;
+    auto created = require_value(Session::create(configuration, creator()));
+    auto registry = created._creator.registry();
+    SourceQueueSetDescriptor descriptor;
+    descriptor._name = "InheritedRandom";
+    descriptor._owner = created._creator.claim()._task;
+    descriptor._randomSeed = 0; // The omitted selection inherits the Session default.
+    const auto id = require_value(registry.register_source_set(descriptor));
+    auto attached = require_value(Session::attach(configuration._directory));
+    EXPECT_EQ(require_value(attached.options())._defaults._selection, SelectionPolicy::WeightedRandom);
+    const auto stored = require_value(attached.registry().describe_source_set(id));
+    EXPECT_EQ(stored._selection, SelectionPolicy::WeightedRandom);
+    EXPECT_EQ(stored._randomSeed, 0u);
   }
 
   // Creation needs a new path: existing content is never replaced, even when the

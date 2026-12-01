@@ -1,0 +1,843 @@
+{
+  "audit_sha256": "9e42ddfcd9576e77be01246ad2989a097f972f921483bc1c03b895b2cae31618",
+  "baseline_commit": "84a0232ee78d0d36eb4b118a5164b16334c7c882",
+  "files": [
+    {
+      "bytes": 214597,
+      "path": "optimization-linux-x86_64.png",
+      "sha256": "aa652e11b5c7503eb75da0850cfe413babd77d8eb0319162a5f2bc85d6806069"
+    },
+    {
+      "bytes": 142013,
+      "path": "optimization-linux-x86_64.svg",
+      "sha256": "19c1e26b195c2da407f18e631120e96db9f2031080366da12b0869c71ca793cc"
+    },
+    {
+      "bytes": 207682,
+      "path": "optimization-macos-m4.png",
+      "sha256": "5171ec30baa7878eca3c7c76f3526b2a9166bedf82e38a448587c0d06cde562a"
+    },
+    {
+      "bytes": 139944,
+      "path": "optimization-macos-m4.svg",
+      "sha256": "207610bdc737234c5dd4d54ecd4ad6a60a05b5301a0ecf90dad504797b2c7086"
+    }
+  ],
+  "format": "angaria-reader-progress-summary-figures-v1",
+  "helpers": {
+    "angaria-reader-progress-common.py": "529fbb02870a2634b84759a70e765919efed4315ddb82a5639ed64188c2b13e1",
+    "angaria-reader-progress-summary-plots.py": "0728824e5c12ae8233a28753c9662a0b113436865b4b8711d9ebee25e6aa8f18",
+    "angaria-reader-progress-write-report.py": "8489234e2773b7a4bce2044cc1770b9cbd477a4df22afbc21ff96b6135da8316"
+  },
+  "inputs": [
+    {
+      "cohort": "linux-x86_64/before",
+      "table_audit_sha256": "3645cef9c6ab371a795f7a84b192e2c49fbb00878d3020af97834bebe6121827",
+      "table_data_sha256": "dd73a7e445cb2edc55eb8d1482cd55b6ac67e4369d84961e59bdeda79d3e2c8b"
+    },
+    {
+      "cohort": "macos-m4/before",
+      "table_audit_sha256": "a063dcf63c37b410ed1dbacca29a26634d5802479f5cbdf3d0b9366bfc57c908",
+      "table_data_sha256": "8aac8d6ae4a77df6288172a16aaf63507f8d1b532129b3a637b2179edaacd272"
+    }
+  ],
+  "matplotlib": "3.9.2",
+  "method": "All six matched observations; median and full range. Throughput percent; latency HEAD-minus-BASE microseconds. Axes scaled per host using all six pairs across all three payload sizes.",
+  "panels": [
+    {
+      "axis_maximum": 1.751038878338869,
+      "axis_minimum": -3.9722326756404485,
+      "definition": "paired percent change",
+      "host": "linux-x86_64",
+      "maximum": 0.31466591991640147,
+      "median": -1.6512046583429751,
+      "metric": "completed_per_second",
+      "minimum": -3.418367686545676,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-recorded",
+      "unit": "Percent",
+      "values": [
+        -2.3823509436275203,
+        -3.418367686545676,
+        0.31466591991640147,
+        -1.18072021977369,
+        -2.1216890969122604,
+        -0.2115667454326231
+      ]
+    },
+    {
+      "axis_maximum": 1.751038878338869,
+      "axis_minimum": -3.9722326756404485,
+      "definition": "paired percent change",
+      "host": "linux-x86_64",
+      "maximum": 1.0131974381944353,
+      "median": -0.6654546669374484,
+      "metric": "completed_per_second",
+      "minimum": -2.6949547157403164,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-recorded",
+      "unit": "Percent",
+      "values": [
+        -2.089197738177584,
+        -2.6949547157403164,
+        -0.7370667673190723,
+        -0.43272917933090405,
+        1.0131974381944353,
+        -0.5938425665558245
+      ]
+    },
+    {
+      "axis_maximum": 1.751038878338869,
+      "axis_minimum": -3.9722326756404485,
+      "definition": "paired percent change",
+      "host": "linux-x86_64",
+      "maximum": 1.1971738892440964,
+      "median": 0.7280101243054005,
+      "metric": "completed_per_second",
+      "minimum": -0.5813555248696867,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-recorded",
+      "unit": "Percent",
+      "values": [
+        0.8332481467111075,
+        0.6757197280963689,
+        0.5185480105057261,
+        -0.5813555248696867,
+        1.1971738892440964,
+        0.780300520514432
+      ]
+    },
+    {
+      "axis_maximum": 0.0762,
+      "axis_minimum": -0.7112,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": -0.077,
+      "median": -0.114,
+      "metric": "delivery_p50_ns",
+      "minimum": -0.166,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        -0.082,
+        -0.077,
+        -0.166,
+        -0.129,
+        -0.112,
+        -0.116
+      ]
+    },
+    {
+      "axis_maximum": 0.0762,
+      "axis_minimum": -0.7112,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": -0.044,
+      "median": -0.1975,
+      "metric": "delivery_p50_ns",
+      "minimum": -0.418,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        -0.182,
+        -0.182,
+        -0.216,
+        -0.418,
+        -0.044,
+        -0.213
+      ]
+    },
+    {
+      "axis_maximum": 0.0762,
+      "axis_minimum": -0.7112,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": -0.293,
+      "median": -0.54,
+      "metric": "delivery_p50_ns",
+      "minimum": -0.635,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        -0.531,
+        -0.293,
+        -0.601,
+        -0.549,
+        -0.394,
+        -0.635
+      ]
+    },
+    {
+      "axis_maximum": 11.28876,
+      "axis_minimum": -9.10676,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": 1.112,
+      "median": -0.15999999999999998,
+      "metric": "delivery_p99_ns",
+      "minimum": -0.751,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        -0.146,
+        1.112,
+        -0.648,
+        -0.751,
+        0.959,
+        -0.174
+      ]
+    },
+    {
+      "axis_maximum": 11.28876,
+      "axis_minimum": -9.10676,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": 2.821,
+      "median": -1.712,
+      "metric": "delivery_p99_ns",
+      "minimum": -7.133,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        -1.921,
+        2.821,
+        -7.133,
+        -1.503,
+        -1.165,
+        -3.831
+      ]
+    },
+    {
+      "axis_maximum": 11.28876,
+      "axis_minimum": -9.10676,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": 9.315,
+      "median": -0.062,
+      "metric": "delivery_p99_ns",
+      "minimum": -6.757,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        9.315,
+        8.602,
+        -1.546,
+        -0.383,
+        -6.757,
+        0.259
+      ]
+    },
+    {
+      "axis_maximum": 13.372426585992905,
+      "axis_minimum": -1.4327599913563827,
+      "definition": "paired percent change",
+      "host": "linux-x86_64",
+      "maximum": 11.939666594636522,
+      "median": 9.18017124285987,
+      "metric": "completed_per_second",
+      "minimum": 4.05726577175447,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-acknowledged",
+      "unit": "Percent",
+      "values": [
+        6.716404247401742,
+        11.939666594636522,
+        8.269791385460646,
+        4.05726577175447,
+        10.090551100259093,
+        11.599164609734602
+      ]
+    },
+    {
+      "axis_maximum": 13.372426585992905,
+      "axis_minimum": -1.4327599913563827,
+      "definition": "paired percent change",
+      "host": "linux-x86_64",
+      "maximum": 8.638826696212432,
+      "median": 5.799391997066516,
+      "metric": "completed_per_second",
+      "minimum": 3.3784052245302565,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-acknowledged",
+      "unit": "Percent",
+      "values": [
+        8.638826696212432,
+        5.840283920282241,
+        4.117626819091824,
+        6.134771943828121,
+        5.758500073850792,
+        3.3784052245302565
+      ]
+    },
+    {
+      "axis_maximum": 13.372426585992905,
+      "axis_minimum": -1.4327599913563827,
+      "definition": "paired percent change",
+      "host": "linux-x86_64",
+      "maximum": 5.2820923727407765,
+      "median": 3.853561604562905,
+      "metric": "completed_per_second",
+      "minimum": 2.499802033939824,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-acknowledged",
+      "unit": "Percent",
+      "values": [
+        4.290759679435996,
+        2.499802033939824,
+        3.076256372311348,
+        5.2820923727407765,
+        3.4163635296898143,
+        5.132416924158001
+      ]
+    },
+    {
+      "axis_maximum": 0.16548,
+      "axis_minimum": -1.54448,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": -0.574,
+      "median": -1.054,
+      "metric": "delivery_p50_ns",
+      "minimum": -1.379,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -0.835,
+        -1.379,
+        -0.914,
+        -0.574,
+        -1.194,
+        -1.341
+      ]
+    },
+    {
+      "axis_maximum": 0.16548,
+      "axis_minimum": -1.54448,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": -0.553,
+      "median": -0.8545,
+      "metric": "delivery_p50_ns",
+      "minimum": -1.295,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -1.295,
+        -0.903,
+        -0.611,
+        -0.806,
+        -0.945,
+        -0.553
+      ]
+    },
+    {
+      "axis_maximum": 0.16548,
+      "axis_minimum": -1.54448,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": -0.674,
+      "median": -0.913,
+      "metric": "delivery_p50_ns",
+      "minimum": -1.362,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -1.19,
+        -0.674,
+        -0.854,
+        -1.362,
+        -0.876,
+        -0.95
+      ]
+    },
+    {
+      "axis_maximum": 2.8253199999999996,
+      "axis_minimum": -3.8533199999999996,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": -1.092,
+      "median": -1.652,
+      "metric": "delivery_p99_ns",
+      "minimum": -2.423,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -2.423,
+        -1.527,
+        -1.777,
+        -1.092,
+        -1.413,
+        -2.024
+      ]
+    },
+    {
+      "axis_maximum": 2.8253199999999996,
+      "axis_minimum": -3.8533199999999996,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": 2.179,
+      "median": -0.2525,
+      "metric": "delivery_p99_ns",
+      "minimum": -3.061,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -0.215,
+        2.179,
+        -1.537,
+        -3.061,
+        -0.29,
+        0.117
+      ]
+    },
+    {
+      "axis_maximum": 2.8253199999999996,
+      "axis_minimum": -3.8533199999999996,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "linux-x86_64",
+      "maximum": 0.149,
+      "median": -0.9404999999999999,
+      "metric": "delivery_p99_ns",
+      "minimum": -3.207,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        0.149,
+        -0.942,
+        -1.098,
+        -0.939,
+        -0.622,
+        -3.207
+      ]
+    },
+    {
+      "axis_maximum": 10.452206734665882,
+      "axis_minimum": -12.65864355903691,
+      "definition": "paired percent change",
+      "host": "macos-m4",
+      "maximum": 5.341983573745623,
+      "median": -1.8089234897862072,
+      "metric": "completed_per_second",
+      "minimum": -8.360955537775737,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-recorded",
+      "unit": "Percent",
+      "values": [
+        -2.346310132389573,
+        -2.107348703170031,
+        -8.360955537775737,
+        5.341983573745623,
+        -1.5104982764023833,
+        -0.2655160969133763
+      ]
+    },
+    {
+      "axis_maximum": 10.452206734665882,
+      "axis_minimum": -12.65864355903691,
+      "definition": "paired percent change",
+      "host": "macos-m4",
+      "maximum": 8.215672835275289,
+      "median": -5.609796008401169,
+      "metric": "completed_per_second",
+      "minimum": -9.612289173490096,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-recorded",
+      "unit": "Percent",
+      "values": [
+        -5.472956682472074,
+        -9.304941743672146,
+        1.8950365751877918,
+        8.215672835275289,
+        -5.746635334330263,
+        -9.612289173490096
+      ]
+    },
+    {
+      "axis_maximum": 10.452206734665882,
+      "axis_minimum": -12.65864355903691,
+      "definition": "paired percent change",
+      "host": "macos-m4",
+      "maximum": 7.123330469421241,
+      "median": -0.8503251424495428,
+      "metric": "completed_per_second",
+      "minimum": -10.422109659646317,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-recorded",
+      "unit": "Percent",
+      "values": [
+        7.123330469421241,
+        -10.422109659646317,
+        -6.269055530814294,
+        -1.5844230218574062,
+        -0.11622726304167941,
+        0.6127055788455404
+      ]
+    },
+    {
+      "axis_maximum": 0.12,
+      "axis_minimum": -1.12,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "delivery_p50_ns",
+      "minimum": 0.0,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "axis_maximum": 0.12,
+      "axis_minimum": -1.12,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "delivery_p50_ns",
+      "minimum": 0.0,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "axis_maximum": 0.12,
+      "axis_minimum": -1.12,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 0.0,
+      "median": -1.0,
+      "metric": "delivery_p50_ns",
+      "minimum": -1.0,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "axis_maximum": 44.36,
+      "axis_minimum": -21.36,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 1.0,
+      "median": 0.5,
+      "metric": "delivery_p99_ns",
+      "minimum": -1.0,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        -1.0,
+        1.0,
+        -1.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "axis_maximum": 44.36,
+      "axis_minimum": -21.36,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 27.0,
+      "median": 12.0,
+      "metric": "delivery_p99_ns",
+      "minimum": -4.0,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        20.0,
+        17.0,
+        0.0,
+        7.0,
+        27.0,
+        -4.0
+      ]
+    },
+    {
+      "axis_maximum": 44.36,
+      "axis_minimum": -21.36,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 38.0,
+      "median": -0.5,
+      "metric": "delivery_p99_ns",
+      "minimum": -15.0,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-recorded",
+      "unit": "Microseconds",
+      "values": [
+        -2.0,
+        21.0,
+        38.0,
+        0.0,
+        -1.0,
+        -15.0
+      ]
+    },
+    {
+      "axis_maximum": 56.08336944460506,
+      "axis_minimum": -15.20690111736667,
+      "definition": "paired percent change",
+      "host": "macos-m4",
+      "maximum": 49.18431100312392,
+      "median": 1.9534650617456517,
+      "metric": "completed_per_second",
+      "minimum": -1.9813063189119684,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-acknowledged",
+      "unit": "Percent",
+      "values": [
+        -1.9813063189119684,
+        1.4231038758018455,
+        49.18431100312392,
+        2.483826247689458,
+        1.2314152763591046,
+        12.158329813552161
+      ]
+    },
+    {
+      "axis_maximum": 56.08336944460506,
+      "axis_minimum": -15.20690111736667,
+      "definition": "paired percent change",
+      "host": "macos-m4",
+      "maximum": 14.797416324133895,
+      "median": 6.776295627547402,
+      "metric": "completed_per_second",
+      "minimum": -4.2455133683311,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-acknowledged",
+      "unit": "Percent",
+      "values": [
+        9.293509955844371,
+        -0.010805748658282432,
+        4.259081299250433,
+        12.412408310453626,
+        -4.2455133683311,
+        14.797416324133895
+      ]
+    },
+    {
+      "axis_maximum": 56.08336944460506,
+      "axis_minimum": -15.20690111736667,
+      "definition": "paired percent change",
+      "host": "macos-m4",
+      "maximum": 5.588501926418354,
+      "median": -4.622170130685954,
+      "metric": "completed_per_second",
+      "minimum": -8.307842675885535,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-acknowledged",
+      "unit": "Percent",
+      "values": [
+        -4.211521293913778,
+        -5.03281896745813,
+        5.588501926418354,
+        1.7034938621340645,
+        -8.205614839217946,
+        -8.307842675885535
+      ]
+    },
+    {
+      "axis_maximum": 0.84,
+      "axis_minimum": -7.84,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 0.0,
+      "median": -1.0,
+      "metric": "delivery_p50_ns",
+      "minimum": -1.0,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -1.0,
+        -1.0,
+        0.0,
+        0.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "axis_maximum": 0.84,
+      "axis_minimum": -7.84,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": -1.0,
+      "median": -1.0,
+      "metric": "delivery_p50_ns",
+      "minimum": -2.0,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0,
+        -2.0,
+        -1.0
+      ]
+    },
+    {
+      "axis_maximum": 0.84,
+      "axis_minimum": -7.84,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": -1.0,
+      "median": -5.0,
+      "metric": "delivery_p50_ns",
+      "minimum": -7.0,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -6.0,
+        -2.0,
+        -1.0,
+        -4.0,
+        -7.0,
+        -6.0
+      ]
+    },
+    {
+      "axis_maximum": 33.4,
+      "axis_minimum": -115.4,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 19.0,
+      "median": -0.5,
+      "metric": "delivery_p99_ns",
+      "minimum": -101.0,
+      "pairs": 6,
+      "payload_bytes": 64,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        2.0,
+        3.0,
+        -101.0,
+        -8.0,
+        -3.0,
+        19.0
+      ]
+    },
+    {
+      "axis_maximum": 33.4,
+      "axis_minimum": -115.4,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 19.0,
+      "median": 11.5,
+      "metric": "delivery_p99_ns",
+      "minimum": -81.0,
+      "pairs": 6,
+      "payload_bytes": 256,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        -10.0,
+        11.0,
+        14.0,
+        12.0,
+        19.0,
+        -81.0
+      ]
+    },
+    {
+      "axis_maximum": 33.4,
+      "axis_minimum": -115.4,
+      "definition": "paired HEAD-minus-BASE difference",
+      "host": "macos-m4",
+      "maximum": 10.0,
+      "median": -4.5,
+      "metric": "delivery_p99_ns",
+      "minimum": -12.0,
+      "pairs": 6,
+      "payload_bytes": 1024,
+      "profile": "public-acknowledged",
+      "unit": "Microseconds",
+      "values": [
+        10.0,
+        -2.0,
+        -7.0,
+        -12.0,
+        -8.0,
+        6.0
+      ]
+    }
+  ],
+  "renderer_sha256": "0728824e5c12ae8233a28753c9662a0b113436865b4b8711d9ebee25e6aa8f18",
+  "source_commit": "7e3b8baf60dd2520e19bdda3e039037cefde94c1",
+  "study_plan_sha256": "77f3a7df312c2549f2a839b52b3a7ac86f08fc2d4aeebfa9deae0b7b36c6b8de"
+}

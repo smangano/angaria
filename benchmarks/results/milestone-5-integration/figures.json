@@ -1,0 +1,50 @@
+{
+  "comparison_sha256": "32d00944f72cf01515adbf3a545336553f9c7ea7cf1bb2985255fba7b2c8c921",
+  "diagnostics": {
+    "mac-credit-boundaries.png": {
+      "input_sha256": {
+        "mac-prefault-boundaries.json": "c7cd0b53fb9cbe7622e1c15ae5f4363dfbf1a394094845f0defabc7c246a7131",
+        "ordinary-credit-phase.json": "c5b2e455feab3f910f56bff49601b95dc5dceb1684ce07b2af194dd6673d9baa"
+      },
+      "plotter_sha256": "6c8c62b709201f9a1782c382768b2405bfa71541609b5cae1e8388183a2794eb",
+      "sha256": "545136083748cac9e265926a390567262fb3c970d8c9da6dc77e306e82192986"
+    }
+  },
+  "figures": {
+    "loss-population.png": {
+      "cohorts": [
+        "Mac Studio Loss",
+        "Neo Loss"
+      ],
+      "sha256": "1ce02250ff1536952ed0d6b9d1ce9971f8777c8d58a0e448dcc5b6503f34b420"
+    },
+    "matched-inputs.png": {
+      "cohorts": [
+        "Mac Studio Fixed total",
+        "Neo Fixed total"
+      ],
+      "sha256": "78e1c38f612c671f70f197824610dd5b0a7b1ea0d221f35f1208888c5749052c"
+    },
+    "one-input.png": {
+      "cohorts": [
+        "Mac Studio Ordinary",
+        "Neo Ordinary"
+      ],
+      "sha256": "8061757b9de3ad3efacc252e57ac0e1be8f86c109fb64784607f305c01d0c0ff"
+    },
+    "strict-tail.png": {
+      "cohorts": [
+        "Mac Studio Selection 4:1",
+        "Mac Studio Selection balanced",
+        "Mac Studio Selection sparse",
+        "Neo Selection 4:1",
+        "Neo Selection balanced",
+        "Neo Selection sparse"
+      ],
+      "sha256": "8bb6d148c7d352a10fd70f2755b76fb7a02803091d6faa2486a0550b1b7bbc77"
+    }
+  },
+  "matplotlib_version": "3.10.6",
+  "plotter_sha256": "4b3fcc6a4e55e2218ae62ee182b57d0a783963279bf78f6e07fd18a95c3353d2",
+  "verification": "Caller confirmed each strict raw verifier passed before rendering."
+}

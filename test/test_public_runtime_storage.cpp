@@ -136,7 +136,7 @@ namespace
       // Attaching must not acquire a mutable runtime and reinterpret the bytes.
       std::fstream output(path, std::ios::binary | std::ios::in | std::ios::out);
       output.seekp(8);
-      const std::array<char, 2> oldMajor{2, 0};
+      const std::array<char, 2> oldMajor{4, 0};
       output.write(oldMajor.data(), oldMajor.size());
     }
     const auto bytes = [&]()
@@ -147,6 +147,77 @@ namespace
     const auto before = bytes();
     expect_error(Session::attach(configured._directory), ErrorCode::IoError);
     EXPECT_EQ(bytes(), before);
+  }
+
+  TEST_F(PublicRuntimeStorageTest, MixedDeliveryPoliciesReserveLossLedgersInBothAcknowledgmentModes)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      const auto configured = [&]()
+      {
+        auto value = options(mode == AcknowledgmentMode::Required ? "required-loss" : "none-loss");
+        value._defaults._delivery = DeliveryPolicy::AllowLoss;
+        return value;
+      }();
+      auto created = require_value(Session::create(configured, TaskDescriptor{"Producer"}));
+      auto registry = created._creator.registry();
+      const auto consumer = require_value(registry.register_task(TaskDescriptor{"Consumer"}));
+      SourceQueueSetDescriptor descriptor;
+      descriptor._name = "Mixed inputs";
+      descriptor._owner = consumer;
+      descriptor._acknowledgment = mode;
+      const auto source = require_value(registry.register_source_set(descriptor));
+      QueueDescriptor queue;
+      queue._name = "Fresh values";
+      queue._producer = created._creator.claim()._task;
+      queue._sourceSet = source;
+      const auto loss = require_value(registry.register_queue(queue));
+      queue._name = "Required history";
+      queue._delivery = DeliveryPolicy::RecoverFromLog;
+      const auto reliable = require_value(registry.register_queue(queue));
+      FieldDescriptor field;
+      field._id = FieldId{0xee000001};
+      field._name = "Value";
+      field._base = EFieldBase::BASE_INT64;
+      field._size = 8;
+      require_value(registry.register_field(field));
+      MessageDescriptor message;
+      message._name = "Sample";
+      message._schema = {MessageType{1}, 1};
+      message._fields = {field._id};
+      require_value(registry.register_message(message));
+      require_value(registry.activate_source_set(source));
+      require_value(registry.activate_queue(loss));
+      require_value(registry.activate_queue(reliable));
+
+      // Loss is a Queue policy, independent of processing ACKs. The first
+      // ordinary writer opening seals the same mixed catalog in either mode.
+      auto writer = require_value(created._creator.open_writer(loss));
+      EXPECT_EQ(require_value(registry.describe_queue(loss))._delivery, DeliveryPolicy::AllowLoss);
+      EXPECT_EQ(require_value(registry.describe_queue(reliable))._delivery, DeliveryPolicy::RecoverFromLog);
+      EXPECT_EQ(require_value(created._session.options())._defaults._delivery, DeliveryPolicy::AllowLoss);
+      EXPECT_NE(seal(configured._directory), 0u);
+
+      // Private storage observation: one loss input reserves exactly one gap
+      // entry per possible publication even when there is no receipt ledger.
+      // The independent wire offsets also verify the immutable policy binding.
+      const auto progressPath = configured._directory /
+          ("source-" + std::to_string(static_cast<std::uint16_t>(source)) + ".progress.ang");
+      auto progress = require_value(mapped::NativeFile::open_existing(progressPath, mapped::FileAccess::ReadOnly));
+      std::array<std::byte, 256> header{};
+      require_value(progress.read_exact(0, header));
+      EXPECT_EQ(angaria::test_support::get_integer(header, 8, 2), 3u);
+      EXPECT_NE(angaria::test_support::get_integer(header, 168, 8), 0u);
+      EXPECT_EQ(angaria::test_support::get_integer(header, 176, 8), 64u);
+      std::array<std::byte, 256> bindings{};
+      require_value(progress.read_exact(4096, bindings));
+      EXPECT_EQ(angaria::test_support::get_integer(bindings, 5, 1), 2u);
+      EXPECT_EQ(angaria::test_support::get_integer(bindings, 128 + 5, 1), 1u);
+      EXPECT_NE(angaria::test_support::get_integer(bindings, 72, 8), 0u);
+      EXPECT_EQ(angaria::test_support::get_integer(bindings, 128 + 72, 8), 0u);
+      EXPECT_EQ(angaria::test_support::get_integer(header, 144, 8),
+          mode == AcknowledgmentMode::Required ? 128u : 0u);
+    }
   }
 
   class SealFailure : public mapped::JournalFaultInjector

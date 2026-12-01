@@ -1,6 +1,6 @@
 #pragma once
 
-#include "angaria/results.h"
+#include "native_file.h"
 
 #include <filesystem>
 #include <memory>
@@ -26,6 +26,9 @@ namespace angaria::detail::mapped
     static Result<NativeClaim> create_exclusive(const std::filesystem::path& path);
     static Result<NativeClaim> acquire_existing(const std::filesystem::path& path);
     OperationResult check_owner() const;
+    // The identity captured from the claimed file description, never a later
+    // pathname lookup. Source attachment verifies this against its mapping.
+    Result<FileIdentity> identity() const;
 
   private:
     explicit NativeClaim(std::unique_ptr<NativeClaimState> state) noexcept;

@@ -119,10 +119,10 @@ namespace
     auto applied = require_value(mapped::AtomicWord::bind(bytes, recorded::progress_applied_offset));
     const auto previous = selector.load_acquire();
     std::array<std::byte, recorded::progress_image_bytes> image{};
-    const auto selectedOffset = recorded::progress_image_offset + (previous & 1) * recorded::progress_image_bytes;
+    const auto selectedOffset = support::recorded_progress_layout(options)._imagesOffset + (previous & 1) * recorded::progress_image_bytes;
     std::copy_n(bytes.begin() + selectedOffset, image.size(), image.begin());
     angaria::detail::write_unsigned_le<std::uint64_t>(image, 0, generation);
-    const auto target = recorded::progress_image_offset + (generation & 1) * recorded::progress_image_bytes;
+    const auto target = support::recorded_progress_layout(options)._imagesOffset + (generation & 1) * recorded::progress_image_bytes;
     std::copy(image.begin(), image.end(), bytes.begin() + target);
     selector.publish_control(generation);
     applied.publish_control(generation);
@@ -139,7 +139,7 @@ TEST_F(RecordedAcknowledgedQueueTest, APendingReceiptCannotDescribeAnActivePinOr
   const auto copied = require_value(delivery._message.copy_message(8));
   auto file = require_value(mapped::NativeFile::open_existing(
       support::recorded_progress_path(_options), mapped::FileAccess::ReadWrite));
-  auto mapping = require_value(file.map_read_write(recorded::progress_receipts_offset, recorded::progress_receipt_bytes));
+  auto mapping = require_value(file.map_read_write(support::recorded_progress_layout(_options)._receiptOffsets.at(0), recorded::progress_receipt_bytes));
   auto bytes = require_value(mapping.writable_bytes());
 
   // Deliberate stored-state corruption, not a supported external writer: all
@@ -277,7 +277,7 @@ TEST_F(RecordedAcknowledgedQueueTest, CloseReleasesItsPinAndReplacementPreserves
   expect_error(receiver.try_receive(), ErrorCode::InvalidState);
   receiver = {};
   auto replacement = require_value(recorded::RecordedAcknowledgedConsumer::open(_options));
-  EXPECT_EQ(require_value(replacement.progress())._source._acknowledged, 1u);
+  EXPECT_EQ(require_value(replacement.progress())._input._acknowledged, 1u);
   EXPECT_EQ(require_value(replacement.receipt(1))._acknowledgedAt, recorded_test_time(0));
   const auto redelivered = require_delivery(replacement.try_receive(recorded_test_time(-33)));
   EXPECT_EQ(redelivered._message._header._publication, secondId);
@@ -341,7 +341,7 @@ TEST_F(RecordedAcknowledgedQueueTest, FullMessageLogStillPermitsReleaseAcknowled
   require_value(receiver.close());
   receiver = {};
   auto replacement = require_value(recorded::RecordedAcknowledgedConsumer::open(_options));
-  EXPECT_EQ(require_value(replacement.progress())._source._acknowledged, 2u);
+  EXPECT_EQ(require_value(replacement.progress())._input._acknowledged, 2u);
   EXPECT_FALSE(require_value(replacement.try_receive()));
   // Processing completion has not reclaimed or overwritten the two messages.
   auto log = require_value(recorded::ProducerLogReader::open(_options._producerPaths._log, _options._log));
@@ -372,6 +372,66 @@ TEST_F(RecordedAcknowledgedQueueTest, APrecommitProgressErrorPreservesItsBorrowA
   EXPECT_EQ(same._token, delivery._token);
   EXPECT_EQ(same._message._header._dequeuedAt, recorded_test_time(-23));
   require_value(receiver.acknowledge(same._token));
+}
+
+TEST_F(RecordedAcknowledgedQueueTest, APrecommitIssueErrorCannotRetainItsPinOrDequeueTime)
+{
+  create();
+  auto sender = require_value(recorded::RecordedProducer::open(_options));
+  send(sender);
+  ArmedProgressError observer{recorded::ProgressCheckpoint::BeforeSelector};
+  auto receiver = require_value(recorded::RecordedAcknowledgedConsumer::open(_options, nullptr, &observer));
+  const auto before = require_value(receiver.progress());
+  observer._armed = true;
+  expect_error(receiver.try_receive(recorded_test_time(-23)), ErrorCode::IoError);
+  const auto unchanged = require_value(receiver.progress());
+  EXPECT_EQ(unchanged._generation, before._generation);
+  EXPECT_EQ(unchanged._source._pinSequence, 0u);
+  EXPECT_EQ(unchanged._source._issuance, 0u);
+  EXPECT_EQ(support::recorded_queue_credit(_options), 0u);
+  // The inactive image is not a delivery. Retry uses the current captured time
+  // and first issuance, rather than exposing the failed attempt's prepared pin.
+  const auto delivered = require_delivery(receiver.try_receive(recorded_test_time(777)));
+  EXPECT_EQ(delivered._message._header._dequeuedAt, recorded_test_time(777));
+  EXPECT_EQ(delivered._token._issuance, 1u);
+  require_value(receiver.acknowledge(delivered._token));
+}
+
+TEST_F(RecordedAcknowledgedQueueTest, DirectResolutionRejectsACorruptLiveReceiptWithoutNormalization)
+{
+  for (const bool acknowledge : {false, true})
+  {
+    for (std::size_t offset = 0; offset != 64; ++offset)
+    {
+      SCOPED_TRACE(acknowledge ? "acknowledge" : "release");
+      SCOPED_TRACE(offset);
+      // Deliberate serialized corruption, including otherwise unused bytes.
+      // Source must reject before writes and keep its failed handle fenced.
+      support::ProducerLogDirectory directory;
+      _options = support::recorded_acknowledged_options(directory.path());
+      require_value(recorded::create_recorded_queue(_options));
+      auto sender = require_value(recorded::RecordedProducer::open(_options));
+      send(sender);
+      auto receiver = require_value(recorded::RecordedAcknowledgedConsumer::open(_options));
+      const auto delivery = require_delivery(receiver.try_receive(recorded_test_time(0)));
+      auto file = require_value(mapped::NativeFile::open_existing(
+          support::recorded_progress_path(_options), mapped::FileAccess::ReadWrite));
+      const auto receiptOffset = static_cast<std::size_t>(support::recorded_progress_layout(_options)._receiptOffsets.at(0));
+      auto mapping = require_value(file.map_read_write(receiptOffset, recorded::progress_receipt_bytes));
+      auto bytes = require_value(mapping.writable_bytes());
+      bytes[offset] ^= std::byte{1};
+      std::vector<std::byte> corrupted(static_cast<std::size_t>(require_value(file.size())));
+      require_value(file.read_exact(0, corrupted));
+      expect_error(acknowledge ? receiver.acknowledge(delivery._token) : receiver.release(delivery._token), ErrorCode::IoError);
+      std::vector<std::byte> after(corrupted.size());
+      require_value(file.read_exact(0, after));
+      EXPECT_EQ(after, corrupted);
+      EXPECT_EQ(support::recorded_queue_credit(_options), 1u);
+      EXPECT_EQ(require_value(sender.acknowledged_sequence()), 0u);
+      bytes[offset] ^= std::byte{1};
+      expect_error(receiver.try_receive(), ErrorCode::IoError);
+    }
+  }
 }
 
 TEST_F(RecordedAcknowledgedQueueTest, AnUncertainIssueSettlesToItsOriginalTokenAndCapturedTime)
@@ -469,7 +529,7 @@ TEST_F(RecordedAcknowledgedQueueTest, FreshIssuanceReservesTheLastGenerationForI
   EXPECT_EQ(require_value(receiver.receipt(1))._acknowledgedAt, recorded_test_time(-7));
   expect_error(receiver.try_receive(), ErrorCode::CapacityExceeded);
   EXPECT_EQ(require_value(receiver.progress())._source._pinSequence, 0u);
-  EXPECT_EQ(require_value(receiver.progress())._source._acknowledged, 1u);
+  EXPECT_EQ(require_value(receiver.progress())._input._acknowledged, 1u);
   require_value(receiver.close());
 }
 
@@ -515,12 +575,12 @@ TEST_F(RecordedAcknowledgedQueueTest, ExhaustedIssuanceStillRepeatsAndResolvesIt
     const auto selected = require_value(mapped::AtomicWord::bind(bytes, recorded::progress_selector_offset)).load_acquire();
     const auto applied = require_value(mapped::AtomicWord::bind(bytes, recorded::progress_applied_offset)).load_acquire();
     ASSERT_EQ(selected, applied + 1);
-    const auto image = recorded::progress_image_offset + (selected & 1) * recorded::progress_image_bytes;
+    const auto image = support::recorded_progress_layout(_options)._imagesOffset + (selected & 1) * recorded::progress_image_bytes;
     constexpr auto previous = std::numeric_limits<std::uint64_t>::max() - 1;
-    // Source starts at image+48; receipt starts at image+128. Their latest
+    // Source starts at image+64; receipt starts at image+336. Their latest
     // issuance counters are independently explicit in the fixture bytes.
-    angaria::detail::write_unsigned_le<std::uint64_t>(bytes, image + 56, previous);
-    angaria::detail::write_unsigned_le<std::uint64_t>(bytes, image + 144, previous);
+    angaria::detail::write_unsigned_le<std::uint64_t>(bytes, image + 72, previous);
+    angaria::detail::write_unsigned_le<std::uint64_t>(bytes, image + 352, previous);
   }
   const auto last = require_delivery(receiver.try_receive(recorded_test_time(0)));
   EXPECT_EQ(last._token._issuance, std::numeric_limits<std::uint64_t>::max());
@@ -584,6 +644,10 @@ namespace
         Boundary{"selector", "SelectorPublished", true},
         Boundary{"partial-receipt", "PartialReceipt", true},
         Boundary{"receipt", "ReceiptInstalled", true},
+        Boundary{"partial-input", "PartialInput", true},
+        Boundary{"input", "InputInstalled", true},
+        Boundary{"partial-group", "PartialGroup", true},
+        Boundary{"group", "GroupInstalled", true},
         Boundary{"partial-source", "PartialSource", true},
         Boundary{"source", "SourceInstalled", true},
         Boundary{"before-applied", "BeforeApplied", true},
@@ -596,6 +660,11 @@ namespace
         // Issuance/acknowledgment qualify every byte/control boundary. Release
         // and close share that primitive and add representative precommit,
         // committed and partially installed operation cases.
+        if ((std::string{boundary._point} == "partial-group" || std::string{boundary._point} == "group") &&
+            std::string{operation} != "issue")
+        {
+          continue;
+        }
         if ((std::string{operation} == "release" || std::string{operation} == "close") &&
             std::string{boundary._point} != "before-selector" && std::string{boundary._point} != "selector" &&
             std::string{boundary._point} != "partial-source")
@@ -610,7 +679,7 @@ namespace
 
   struct InspectedProgress
   {
-    recorded::ProgressSnapshot _snapshot;
+    recorded::RecordedConsumerProgress _snapshot;
     recorded::ProgressReceipt _receipt;
   };
 
@@ -621,7 +690,9 @@ namespace
     // otherwise that cleanup could mask an incorrect commit boundary.
     auto claim = require_value(mapped::NativeClaim::acquire_existing(options._connectionPath));
     auto store = require_value(recorded::ProgressStore::open(support::recorded_progress_options(options)));
-    return {require_value(store.snapshot()), require_value(store.receipt(sequence))};
+    const auto snapshot = require_value(store.snapshot());
+    return {{snapshot._generation, snapshot._source, require_value(store.input(0))},
+            require_value(store.receipt(0, sequence))};
   }
 
   class RecordedAcknowledgedProgressDeath : public testing::TestWithParam<ProgressStop>
@@ -666,7 +737,7 @@ TEST_P(RecordedAcknowledgedProgressDeath, OnlyTheSelectedOperationSurvivesAndRep
   const bool terminal = std::string{stop._operation} == "ack" && stop._committed;
   const bool pin = stop._committed ? std::string{stop._operation} == "issue" : issuedBefore;
   EXPECT_EQ(stored._snapshot._source._pinSequence, pin ? 1u : 0u);
-  EXPECT_EQ(stored._snapshot._source._acknowledged, terminal ? 1u : 0u);
+  EXPECT_EQ(stored._snapshot._input._acknowledged, terminal ? 1u : 0u);
   EXPECT_EQ(stored._receipt._state, terminal ? recorded::ProgressReceiptState::Acknowledged :
       pin ? recorded::ProgressReceiptState::Issued : recorded::ProgressReceiptState::Pending);
   if (issuedBefore || stop._committed)
@@ -745,7 +816,7 @@ TEST_F(RecordedAcknowledgedQueueTest, RecoveryCanBeKilledAgainWithoutLosingTheOr
   }
   auto replacement = require_value(recorded::RecordedAcknowledgedConsumer::open(_options));
   EXPECT_GT(require_value(replacement.claim())._incarnation, predecessor);
-  EXPECT_EQ(require_value(replacement.progress())._source._acknowledged, 1u);
+  EXPECT_EQ(require_value(replacement.progress())._input._acknowledged, 1u);
   EXPECT_EQ(require_value(replacement.receipt(1))._acknowledgedAt, recorded_test_time(-17));
   EXPECT_EQ(require_value(sender.acknowledged_sequence()), 1u);
   const auto next = require_delivery(replacement.try_receive());
@@ -804,7 +875,7 @@ TEST_F(RecordedAcknowledgedQueueTest, InterruptedReplacementReusesOnlyItsNeverEx
   EXPECT_EQ(repaired._snapshot._source._actorIncarnation, predecessorIncarnation + 1);
   EXPECT_EQ(repaired._snapshot._source._issuance, 0u);
   EXPECT_EQ(repaired._snapshot._source._pinSequence, 0u);
-  EXPECT_EQ(repaired._snapshot._source._lastAcknowledgedAt, recorded_test_time(-7));
+  EXPECT_EQ(repaired._snapshot._input._lastAcknowledgedAt, recorded_test_time(-7));
   EXPECT_EQ(repaired._receipt._state, recorded::ProgressReceiptState::Pending);
   EXPECT_EQ(repaired._receipt._consumerIncarnation, predecessorIncarnation);
   EXPECT_EQ(repaired._receipt._dequeuedAt, recorded_test_time(-23));

@@ -2,6 +2,7 @@
 #include "public_runtime_storage.h"
 
 #include "registry_access.h"
+#include "source_selection_policy.h"
 #include "topology_policy.h"
 
 #include <algorithm>
@@ -12,6 +13,7 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <random>
 #include <set>
 #include <span>
 #include <utility>
@@ -85,7 +87,9 @@ namespace angaria::detail
       return left._name == right._name && left._owner == right._owner &&
              left._selection == effective._selection && left._wait == effective._wait &&
              left._acknowledgment.value_or(AcknowledgmentMode::Required) == effective._acknowledgment &&
-             left._randomSeed == right._randomSeed && left._doc == right._doc;
+             (left._randomSeed == right._randomSeed ||
+              (effective._selection == SelectionPolicy::WeightedRandom && !right._randomSeed)) &&
+             left._doc == right._doc;
     }
 
     bool same_publishing(const PublishingQueueSetDescriptor& left, const PublishingQueueSetDescriptor& right,
@@ -141,6 +145,13 @@ namespace angaria::detail
       definition._descriptor._selection = effective._selection;
       definition._descriptor._wait = effective._wait;
       definition._descriptor._acknowledgment = effective._acknowledgment;
+      if (effective._selection == SelectionPolicy::WeightedRandom && !descriptor._randomSeed)
+      {
+        // Generate only for a new definition. The exact registration retry
+        // above uses the recorded value even if its seed was omitted again.
+        std::random_device entropy;
+        definition._descriptor._randomSeed = std::uniform_int_distribution<std::uint64_t>{}(entropy);
+      }
       definition._registration = registration(prepared);
       mapped::JournalRecord record;
       record._kind = 4;
@@ -198,6 +209,10 @@ namespace angaria::detail
           runtime_fail(ErrorCode::NotFound, "queue.source_set", "Source Queue Set is not registered");
         }
         source = &*found;
+        if (!valid_source_priority(*source->_definition._descriptor._selection, descriptor._priority))
+        {
+          runtime_fail(ErrorCode::InvalidArgument, "queue.priority", "Fair and WeightedRandom Sources require positive priorities");
+        }
         if (source->_definition._state == EntityState::Active && descriptor._producer == TaskId::Invalid)
         {
           runtime_fail(ErrorCode::InvalidState, "queue.producer", "An active Source requires fully owned member Queues");

@@ -7,8 +7,8 @@
 #include <cstdint>
 #include <limits>
 
-// These pure layout tests explain how configured capacities reserve format-2
-// storage. They allocate no files or Sessions; applications normally supply
+// These pure layout tests explain how configured capacities reserve fixed
+// administrative storage. They allocate no files or Sessions; applications normally supply
 // CapacityLimits to Session::create rather than construct these private layouts.
 namespace
 {
@@ -39,7 +39,7 @@ namespace
     const auto layout = mapped::make_fixed_layout(limits);
     ASSERT_TRUE(layout);
 
-    // Independently calculated from format 2.0's table order, widths, and 64-byte alignment.
+    // Independently calculated from the retained administrative table order, widths, and 64-byte alignment.
     const std::array<std::uint64_t, 13> offsets{
         4096, 4224, 4416, 4480, 0, 4608, 4928, 5440, 6208, 6464, 6720, 7104, 7168,
     };

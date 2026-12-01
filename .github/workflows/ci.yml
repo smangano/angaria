@@ -35,3 +35,38 @@ jobs:
           retention-days: 14
       - name: Retain public runtime performance checks
         run: ctest --test-dir build --output-on-failure -V -R '^public_runtime_performance$'
+
+  comparison-smoke:
+    name: Matched input adapter smoke
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install comparison dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libboost-dev libgtest-dev python3
+      - name: Configure strict Release comparison
+        run: >-
+          cmake -S . -B build-comparison-smoke
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror"
+          -DANGARIA_BUILD_IPC_COMPARISON=ON
+          -DANGARIA_ENABLE_DIAGNOSTICS=OFF
+      - name: Build comparison adapter only
+        run: cmake --build build-comparison-smoke --parallel 3 --target angaria_loss_comparison
+      - name: Test matched topology, payloads and sidecar fence
+        run: >-
+          ctest --test-dir build-comparison-smoke --output-on-failure
+          -R '^(matched_input_study_schema|matched_input_smoke)$'
+      - name: Retain comparison smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: matched-input-smoke-linux-x86_64
+          path: |
+            build-comparison-smoke/Testing/Temporary/LastTest.log
+            /tmp/angaria-matched-input-smoke-*/
+          if-no-files-found: warn
+          retention-days: 14

@@ -33,7 +33,7 @@ namespace angaria::detail
     bool _threadAffine{};
     SourceQueueSetId _id{};
     std::shared_ptr<SourceReservation> _reservation;
-    std::variant<recorded::RecordedConsumer, recorded::RecordedAcknowledgedConsumer> _consumer;
+    recorded::RecordedSource _consumer;
     std::mutex _mutex;
     bool _registered{};
   };

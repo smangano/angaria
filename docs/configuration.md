@@ -1,10 +1,10 @@
 # Angaria configuration and lifecycle contract
 
-This document defines the current configuration and lifecycle contract for framework **0.4.39**, milestone step **4.37**. TOML loading and the public file-based Session factories use the same descriptor/policy validation as programmatic setup. Public messaging uses mapped format **3.0**, synchronization revision **2**; older Sessions are rejected and development Sessions must be recreated.
+This document defines the current configuration and lifecycle contract for framework **0.5.8**, milestone step **5.7**. TOML loading and the public file-based Session factories use the same descriptor/policy validation as programmatic setup. Public messaging uses native format **5.0**, connection format **5.0**, Source progress **3.0** and synchronization revision **2**; older Sessions are rejected and development Sessions must be recreated.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
-The current native profile supports two-plane storage, scalar/basic logical Binary Fields, strict single-input Sources, spin waiting and recorded delivery with required or no processing acknowledgments. Acknowledgment remains required by default. Several outgoing Queues of one Task share its producer log, and exact schemas are selected by MessageHeader. Multiple-input selection, Publishing delivery, stale-data loss, segmented storage and other recognized future choices return `UnsupportedPolicy` when requested as runtime behavior. YAML/JSON/XML converters remain milestone 10 and will produce TOML for this same cpptoml loader.
+The current native profile supports two-plane storage, scalar/basic logical Binary Fields, multi-input Sources, Spin waiting and recorded recover-from-log or allowed-loss delivery with required or no processing acknowledgments. Acknowledgment remains required by default. Several outgoing Queues of one Task share its producer log, and exact schemas are selected by MessageHeader. Publishing delivery, segmented storage and other recognized future choices return `UnsupportedPolicy`. YAML/JSON/XML converters remain milestone 10 and will produce TOML for this same cpptoml loader.
 
 The example registers three process Tasks, MarketData, StrategyHost, and Risk, plus the Strategy thread Task hosted by StrategyHost. Strategy owns StrategyInputs and produces StrategyToRisk. MarketDataUpdates names the Strategy and Risk destination queues. Its capacity values illustrate a bounded configuration. The [primer's TOML lesson](primer.md#7-move-setup-into-a-toml-file) provides a smaller runnable starting point.
 
@@ -67,12 +67,12 @@ Per-entity settings override their corresponding configuration defaults.
 | --- | --- | --- |
 | `defaults.queue.ring_capacity` | `1024` | Positive integer for `two_plane` storage. |
 | `defaults.queue.delivery` | `recover_from_log` | `recover_from_log`, `allow_loss`. |
-| `defaults.source_set.selection` | `strict` | `strict`, `fair`, `weighted_random`. |
+| `defaults.source_set.selection` | `strict` | `strict`, `round_robin`, `fair`, `weighted_random`. |
 | `defaults.source_set.acknowledgment` | `required` | `required`, `none`. Both retain message recording/replay. |
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-These are the agreed defaults. The current implementation executes `two_plane`, `recover_from_log`, `strict`, `spin` and either acknowledgment mode. `allow_loss`, alternative selection/waits, segmented storage and Publishing acceptance/retry remain unsupported runtime behavior. Publishing topology may still be declared and inspected; that does not implement publishing delivery. Unsupported choices produce explicit errors rather than selecting a legacy engine. The planned eventfd wait is Linux-specific.
+The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, `spin` and either acknowledgment mode. Publishing topology may still be declared and inspected. Segmented storage, Publishing execution and additional waits remain planned. The planned eventfd wait is Linux-specific.
 
 ## Tasks
 
@@ -95,9 +95,9 @@ Each `[[source_sets]]` entry contains the following keys.
 | `selection` | Optional override of the source selection default. |
 | `wait` | Optional override of the wait default. |
 | `acknowledgment` | Optional `required` or `none`, overriding `defaults.source_set.acknowledgment`. |
-| `random_seed` | Optional nonnegative integer for `weighted_random`. Omission generates an effective seed when the set is created and records it with policy settings. Reattachment reads the recorded seed. This key is an error for other selection policies. |
+| `random_seed` | Optional for `weighted_random` only. Integer from 0 through `INT64_MAX`. If omitted, the runtime generates and records the effective seed at registration. |
 
-Queue declarations provide membership and priority. The loader checks those relationships together. With `required`, a set owns at most one in-flight Delivery. Its owner acknowledges, releases or closes that pin before proceeding; repeated receive keeps the same token. With `none`, receive returns MessageView and no token obligation, and the next receive attempt ends the previous borrow. Both modes can copy a valid view to an owning Message with its complete observed header. Separate Sources have independent progress. Current public receiving requires one Active input Queue per Source; multiple-input scheduling is milestone 5.
+Queue declarations provide membership and priority. The loader checks those relationships together. With `required`, a set owns at most one in-flight Delivery. Its owner acknowledges, releases or closes that pin before proceeding. Repeated receive keeps the same token. With `none`, receive returns MessageView without a token, and the next receive attempt ends the previous borrow. Both modes can copy a valid view to an owning Message with its complete observed header. Separate Sources have independent progress. A Source can receive from one or several Active input Queues under any implemented selection policy.
 
 Steps 2.8–2.9 implement programmatic Queue/Queue Set registration, effective policy inspection, membership discovery, draft adoption/assignment, and activation. Source and Publishing names/IDs share one namespace. Creating or moving a Queue commits its definition and inverse Source memberships together. Exact retries compare resolved values, and a Source registration retry remains idempotent after Queues join it. Drafts may be incomplete for later programmatic setup; TOML declarations require the complete references shown here. The step 2.10 loader resolves and validates them before application.
 
@@ -138,7 +138,7 @@ Applications may register definitions programmatically within the same reserved 
 
 Step 3.3 adds version-2 `int8`, `bool`, `bits` with width 8/16/32/64, `enum` with an explicit integer base and closed value/label mapping, and `chars` with an exact positive ASCII byte size. The [logical Field contract](logical-fields.md#toml-version-2) specifies all keys, strict validation, and decimal-string enum values covering the full uint64 range. The [complete configuration](../examples/primer/logical-fields.toml) is demonstrated in [primer lesson 10](primer.md#10-encode-logical-fields-and-preserve-an-output-buffer).
 
-Current Sessions use mapped format 3.0 and synchronization revision 2. TOML configuration versions 1 and 2 remain independent of native storage version. Old native Sessions are rejected rather than upgraded. Attachment remains validation-only for supplied declarations; it does not replace definitions or reinterpret the exact Field meanings recorded by the Session.
+Current Sessions use mapped format 5.0 and synchronization revision 2. TOML configuration versions 1 and 2 remain independent of native storage version. Old native Sessions are rejected rather than upgraded. Attachment remains validation-only for supplied declarations; it does not replace definitions or reinterpret the exact Field meanings recorded by the Session.
 
 ## Registration and activation
 
@@ -150,7 +150,7 @@ Before messaging is sealed, additions within reserved capacity use atomic Regist
 
 Ownership adoption is allowed while an entity is draft. Once active, queue producer/source assignments and Source/Publishing Queue Set owners remain fixed under this initial contract. A replacement Task attaches to the same logical ownership with a new incarnation after the former claim is released. Competing live claims return ownership-busy.
 
-Programmatic adoption requires a nonzero registered target Task, which may be offline. Source assignment can explicitly unassign a draft Queue by passing a zero Source ID. Activation order is Source, then its Queues, then Publishing sets. A Queue's activation budget includes its ring, definition, manifest, redo, and padding; insufficient space leaves it draft. Active Publishing destination replacement requires its owning actor, a nonempty list, and Active Queues owned by that producer. Exact unchanged operations remain no-ops at exhausted capacity/log/counters. Direct Queue sending and single-Queue Source receiving are implemented; multi-Queue selection follows in milestone 5 and Publishing acceptance in milestone 6.
+Programmatic adoption requires a nonzero registered target Task, which may be offline. Source assignment can explicitly unassign a draft Queue by passing a zero Source ID. Activation order is Source, then its Queues, then Publishing sets. A Queue's activation budget includes its ring, definition, manifest, redo, and padding; insufficient space leaves it draft. Active Publishing destination replacement requires its owning actor, a nonempty list, and Active Queues owned by that producer. Exact unchanged operations remain no-ops at exhausted capacity/log/counters. Direct Queue sending and multi-input Source receiving are implemented under all four selection policies; Publishing acceptance follows in milestone 6.
 
 Before messaging admission, Source membership and Publishing destination edits validate and commit their definitions together. After the first successful endpoint opening or publication-ID issuance seals the catalog, new registrations and topology edits are rejected. Exact unchanged registration retries remain idempotent. Register every Task, Field, exact schema and connection before starting messaging; late schema registration cannot silently invalidate an established endpoint's decoder cache.
 
@@ -160,15 +160,15 @@ Session storage, entity capacities, producer-log bounds and policy defaults bind
 
 Established ID issuance, send/status, receive, acknowledge/release/close and committed-acknowledgment watermark reads operate on producer/connection resources without the Session administrative gate. Cold setup, Task claims, catalog operations and admission still use administrative coordination. A full or paused independent connection must not become a global Session messaging gate.
 
-Strict single-input selection is implemented now. The priority and fair/weighted-random names retain their planned multi-input meanings for milestone 5; defining them in a header or TOML vocabulary does not enable those runtimes. Publishing all/partial acceptance and retry follow milestone 6. Their metadata can be registered during unsealed setup, while public publishing messaging remains unsupported.
+All four selection policies are implemented for bounded multi-input Sources. Publishing all/partial acceptance and retry follow milestone 6. Their metadata can be registered during unsealed setup.
 
 ## Acknowledgment, credit and replay
 
 `required` receives a Delivery token for the exact consumer claim, Source, Queue, Queue sequence and issuance. Acknowledgment commits processing progress; release or close leaves unfinished work available for another issuance. Repeated receive retains the current pin. A stale token cannot finish a new issuance. Consumer replacement can redeliver work not known to be acknowledged.
 
-`none` receives MessageView without a token. Returning Queue credit permits further sending but does not certify processing. A restarted or reopened unacknowledged consumer can read accepted messages again from the retained log. This is distinct from configurable stale-message loss, which is unsupported here.
+`none` receives MessageView without a token and does not certify processing. Recover-from-log uses returned Queue credit to admit further sends and replays from the beginning on reopening. Configured AllowLoss bypasses credit admission and resumes at its committed loss restart floor; later unacknowledged messages can repeat. Both policies retain accepted messages in the log. Choosing `none` alone does not enable loss.
 
-Accepted public DestinationOutcome values expose their optional `_queueSequence`. For acknowledged Queues, `QueueWriter::acknowledged_sequence()` supplies a committed processing lower bound that may lag after interruption. Compare the Queue sequence with the watermark from that same Queue, not the producer's PublicationId sequence, which can interleave several outgoing Queues. Unacknowledged Queues reject this watermark query with `UnsupportedPolicy`.
+Accepted public DestinationOutcome values expose their optional `_queueSequence`. For acknowledged Queues, `QueueWriter::acknowledged_sequence()` supplies a contiguous certified processing prefix that may lag after interruption and cannot cross a skipped sequence. Compare the Queue sequence with the watermark from that same Queue, not the producer's PublicationId sequence, which can interleave several outgoing Queues. Unacknowledged Queues reject this watermark query with `UnsupportedPolicy`.
 
 Neither returned credit nor processing acknowledgment erases accepted messages or reclaims producer-log space. LogArchive captures accepted prefixes for inspection/replay without manufacturing delivery tokens, changing receipts or reconstructing original consumer execution order. Flat export contains ordinary portable message records; retain the matching catalog for decoding. See [primer lessons 16 and 18](primer.md#16-receive-recorded-messages-without-acknowledgments).
 
@@ -179,3 +179,11 @@ Syntax failures include the input filename and the parser's line diagnostic wher
 YAML, JSON, and XML conversion is defined against this configuration schema. Equivalent supported values produce equivalent effective TOML configuration. Unsupported or lossy mappings produce conversion errors. Relative-path meaning must be preserved when converted TOML is written to another directory.
 
 The [loader tests](../test/test_file_configuration.cpp) exercise public file factories, semantic failures, capacity boundaries, effective attachment settings, and preservation of existing Sessions. The parser-compatibility check also keeps the documented example within the pinned parser's syntax. Converter implementations and equivalence tests follow in milestone 10.
+
+## Multi-input policy semantics
+
+Higher numeric priority wins under Strict. `round_robin` ignores stored priorities and gives ready inputs equal message turns. `fair` uses priority as both rank and per-round message quota. `weighted_random` uses priority as the input's weight for choices among ready Queues. The [Source selection contract](source-selection-contract.md) gives TOML examples and defines when draws advance.
+
+Strict remains the default. Strict and RoundRobin accept priorities 0–255. Fair and WeightedRandom require 1–255. Specify the selection on a Source or in `[defaults.source_set]`. All four policies support `required` and `none` acknowledgment, `recover_from_log`, `allow_loss` and Spin waiting. The C++ `SourceQueueSetDescriptor::_randomSeed` accepts the full `uint64_t` range. An otherwise exact registration retry with the seed omitted retains the recorded seed. In required mode reopening keeps the current random state. With `none`, reopening starts from the recorded seed.
+
+Configured `allow_loss` uses Queue `ring_capacity` as a freshness window, returns exact gap ranges and keeps every accepted message in the log. It is independent of acknowledgment mode and can be mixed with recover-from-log inputs. See [the implemented delivery contract](public-runtime-admission.md#configured-allowed-loss) and [the runnable lesson configuration](../examples/primer/allowed-loss.toml).

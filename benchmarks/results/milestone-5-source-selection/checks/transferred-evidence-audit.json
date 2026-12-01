@@ -1,0 +1,93 @@
+{
+  "cohorts": [
+    {
+      "all_raw_sha256_verified": true,
+      "attempts": 108,
+      "complete": true,
+      "failures": [],
+      "manifest_sha256": "22eac6983efc4d30a2818f274382388ce896c65861aaa851ee9000210f30afb2",
+      "path": "linux-x86_64/paired"
+    },
+    {
+      "all_raw_sha256_verified": true,
+      "attempts": 207,
+      "complete": true,
+      "failures": [],
+      "manifest_sha256": "d81af77f5b7f2e0296d02d532d0a5a8c1890cf5b5efb5fc0286a58d3ad5d57af",
+      "path": "linux-x86_64/ordinary"
+    },
+    {
+      "all_raw_sha256_verified": true,
+      "attempts": 120,
+      "complete": true,
+      "failures": [],
+      "manifest_sha256": "7a31c2318bebec545e622e96e3525ec1eb2031ae51dd86e5aca4da028f4a1a08",
+      "path": "linux-x86_64/multi"
+    },
+    {
+      "all_raw_sha256_verified": true,
+      "attempts": 108,
+      "complete": true,
+      "failures": [],
+      "manifest_sha256": "96a14ef7d66da31fb04ba30f265b363a3b0cc1f1a838cbe8ac99972eb0851bd9",
+      "path": "macos-m4/paired"
+    },
+    {
+      "all_raw_sha256_verified": true,
+      "attempts": 120,
+      "complete": true,
+      "failures": [],
+      "manifest_sha256": "68c181ba197f183761f3937f153e8af0b1459388489be0377a8e61f13467a05a",
+      "path": "macos-m4/multi"
+    },
+    {
+      "all_raw_sha256_verified": true,
+      "attempts": 20,
+      "complete": true,
+      "failures": [],
+      "manifest_sha256": "0df02045df2124b341fd400ee55a3a05b0261d18d7751efa3d6ed065c20569b8",
+      "path": "macos-m4-smoke/multi"
+    },
+    {
+      "all_raw_sha256_verified": true,
+      "attempts": 20,
+      "complete": true,
+      "failures": [],
+      "manifest_sha256": "ede272f0da35e4153752d171911f3072892dfbdba06ffcb9400d86e4277de74d",
+      "path": "linux-arm64-smoke/multi"
+    },
+    {
+      "all_raw_sha256_verified": true,
+      "attempts": 20,
+      "complete": true,
+      "failures": [],
+      "manifest_sha256": "ce211174d4e8e59d253d823229beeeab14053ce4c73bdb16588fd33ae0a8a1cd",
+      "path": "macos-arm64-smoke/multi"
+    }
+  ],
+  "current_renderer_sha256": "2e3dd7ad93a2eefde8817a86de3de2c3a3d06f4490a5db14eb0506db666f773f",
+  "measurement_commit": "8d482759192d169f4c9c1cd288d6512207d943cf",
+  "raw_reconstruction_checks": [
+    {
+      "commit": "8d482759192d169f4c9c1cd288d6512207d943cf",
+      "conclusion": "success",
+      "run": "linux-ci-run",
+      "url": "https://github.com/smangano/angaria/actions/runs/46217316827"
+    },
+    {
+      "commit": "8d482759192d169f4c9c1cd288d6512207d943cf",
+      "conclusion": "success",
+      "run": "native-ci-run",
+      "url": "https://github.com/smangano/angaria/actions/runs/46217316840"
+    },
+    {
+      "commit": "8d482759192d169f4c9c1cd288d6512207d943cf",
+      "conclusion": "success",
+      "run": "source-qualification-run",
+      "url": "https://github.com/smangano/angaria/actions/runs/46217317647"
+    }
+  ],
+  "render_only_changed_functions": [
+    "render"
+  ]
+}

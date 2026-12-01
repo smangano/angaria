@@ -1,0 +1,4813 @@
+{
+  "format": "angaria-loss-confirmation-metrics-v1",
+  "cohorts": [
+    {
+      "archive_path": "final/confirmation-mac/mac-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4adab59d831aa869f164e1a229290dabb227afb714c8c04e8e3ca093de6e0415",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "d08250edd72bb44af185dd111ffaf5b1ea477047a80b683da9c056b0b0fdb641",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "e6d3362bdac4a3b7e43f9b5fc2c46f360e159c2bcb2e174d903860d32491163f",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "f01227a39ae300fb665b176dc6066e8ee0ffdd40115111112c6f59877bff0f1b",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "bc971bcd6e526672ad0691c243a44a196ff4663441e6a522f1efbd1b43253bb7",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-loss-pair1",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "5d83cbbf3d29baf6c48b549c24df87f54884ca0da0359ed9079ac8720e2129a4",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-loss-pair2",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "63e6fd6aa534dbb115a347708a56e4a7fc98e475449c050ea1db7f3a237138ab",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-loss-pair3",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "3015cbfea0dfb53f5af10136a96b20b9ef1ea4e26048f50dec85f83d25a68087",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-loss-pair4",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "1acec4b267c29e63b6bec5bd247700b852331d5eb0f439c82779398b2d11bf3e",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-mac/mac-loss-pair5",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "840d1ce721144549783aec062a46be151eba3444ae4c0f3b5bcac3efc645b3d6",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "ced9844bcc816a7a8d417f5461aee395d4916903923c972d68317431edbffc6a",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "1f99f5ed1cff7e17632d11a71a6aa3fa72a3cc95761b1f2fa4f01991b14f2059",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "39cf04d1c3a24146c0e03939bff371135dbc23264e751782e06ca4a09b718fc2",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "a32eadf91ab271f4a234e7924e858430971c5b3874c04253a848fd22bcc8fec7",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "a87f08a9ff5e88a52164e4487eac88f8d854f8f5973ec1b63dd4252671118ced",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-loss-pair1",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "683421ef1e7d8fb5ddd417143de3dfb2f7d338dd9826d0e81c09e5ce43ecd665",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-loss-pair2",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "7b612f7461f803bba0908cb9c3a45cf8a1f3dacbf793f998c079fdd47f06b0f6",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-loss-pair3",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "74c1d547f54b8d4cc7fe04fe80d398b2f08b5df6d2a8e375302334aa937f382d",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-loss-pair4",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "eb763f105dd511697b6e81988dafc5e65a602ab37143dfbc7c8e2fc829471982",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "final/confirmation-neo/neo-loss-pair5",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "39e19148fbbd57aa6731b4149a32bc4c1c8376566d311d55189af0dcae839780",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "8979028f5c8904710353cd04c0458e8e827b56424d29028a48a4d9c6c2067ac7",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "2272cc48bae03e152e4d65017a23ebdb27330786028adf45e303b6cc9bffa528",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "8b03de18cc0feebe5caca49aaeb676f4209e604961e6fbea767ec5399be30ac4",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "866837f3c11c55b473ebbcc273fc3ab2a186285be9a1604d068f57dd0003474f",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "82e5d50ab19105fb7fb5f66869b2de8c47cadef3acbaff5b26af092513b4af83",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-loss-pair1",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0e46774bc220fa0d7038403bc75a6e2b0aec594576f5c96204759efeb910beaf",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-loss-pair2",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "c75693473ef0e0bdc59d7cd9dd8d5d30ec2ee68a1ff7b5576d27bc8064125782",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-loss-pair3",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0fa7884a65a4d0f73aaa338fff9a3e028d2fbed3b6a460a6c074161ee5ab6724",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-loss-pair4",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "501e977e826c80096158f9b5c8976f88ee03337c22562f3cc201773610ac46c8",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "optimized-probe/mac/mac-loss-pair5",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "b98e8655ace87e16fa5b97a4c9809c77a5a4319c33e01e0c5b48d20793a39f15",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4e60bab38ea4d37a46f5058fdeb28cb4eb245c7b0653cca32ecfb9d241183c13",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "da0feb0180f63a26179697fe1d5dff956e173c97b6d7bd9fa24f2b6d82c91d95",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4007f72ce5b00ea4dc524da524fec837a88dbec35bff560bcc7fdfa3de06d299",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "3395594c57cf9fe74532fc69e5b2c754eb93abb3aff55d6a37e11f048deec3a1",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "9a4897f91162c6008d9822bdadc3d04dc4ea7c2c22de08a8dc79180ce02adf7e",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair1",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "5c29b4fdfacfae1599b040cfadcb04674633f898d6056d8ce19b4626a050b53f",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair2",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "e805b1e0ba2462e6840d597285d5c5c1d8d4828fa638f0169f734f25dcddbc00",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair3",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "4d6a8ef4f854dc606c0132bfd3949d6dc50f8217010a2ec4a0be672335e25fa0",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair4",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0d86ffdbbadd69800b16e380dcc374d9576584402ffcc84e526879b882d151f0",
+      "verified_attempts": 2
+    },
+    {
+      "archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair5",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "8894d6b07a5f1503b31de73f9c7eba7802edcb552bbd051a0779e4795b71d0af",
+      "verified_attempts": 2
+    }
+  ],
+  "verified_attempts": 80,
+  "rows": [
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4adab59d831aa869f164e1a229290dabb227afb714c8c04e8e3ca093de6e0415",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair1/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "3ba372db50fe2e8eaa6da1748541ee99c5fcf8cb91c6203e81b754e95f999546",
+      "pair": 1,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1129307.9680176454,
+      "pair_span_ns": 3627000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2178000,
+      "consumer_cpu_ns": 3625000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296372382665000,
+          "end_ns": 296372386285000,
+          "t0_ns": 296372372649000
+        },
+        "consumer": {
+          "active_start_ns": 296372382667000,
+          "end_ns": 296372386292000,
+          "t0_ns": 296372372649000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 329000,
+            "p50_ns": 5000,
+            "p99_ns": 10000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 10.0,
+            "maximum": 24
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4adab59d831aa869f164e1a229290dabb227afb714c8c04e8e3ca093de6e0415",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair1/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "332897a37abab5e1913b119dea4791018216b01a73730197afc96c1c8da3ca26",
+      "pair": 1,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 982254.1966426858,
+      "pair_span_ns": 4170000,
+      "actor_start_skew_ns": 0,
+      "producer_cpu_ns": 4166000,
+      "consumer_cpu_ns": 4303000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296372770208000,
+          "end_ns": 296372774375000,
+          "t0_ns": 296372760198000
+        },
+        "consumer": {
+          "active_start_ns": 296372770208000,
+          "end_ns": 296372774378000,
+          "t0_ns": 296372760198000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 24000,
+            "p50_ns": 3000,
+            "p99_ns": 18000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 28
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "d08250edd72bb44af185dd111ffaf5b1ea477047a80b683da9c056b0b0fdb641",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair2/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "89d8e23671609b5c6c030869a64e20665930000621a9139ce3eb6f3e01e40d06",
+      "pair": 2,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 963764.7058823529,
+      "pair_span_ns": 4250000,
+      "actor_start_skew_ns": 1000,
+      "producer_cpu_ns": 4247000,
+      "consumer_cpu_ns": 4397000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296377251796000,
+          "end_ns": 296377256043000,
+          "t0_ns": 296377241779000
+        },
+        "consumer": {
+          "active_start_ns": 296377251797000,
+          "end_ns": 296377256046000,
+          "t0_ns": 296377241779000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 46000,
+            "p50_ns": 3000,
+            "p99_ns": 16000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 21
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "d08250edd72bb44af185dd111ffaf5b1ea477047a80b683da9c056b0b0fdb641",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair2/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "9283665135ce6eecd170761f0cae4c9dc45f3e9e452e652a91902c384c5ae187",
+      "pair": 2,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1017134.3431835113,
+      "pair_span_ns": 4027000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2187000,
+      "consumer_cpu_ns": 4024000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296377647590000,
+          "end_ns": 296377651615000,
+          "t0_ns": 296377637571000
+        },
+        "consumer": {
+          "active_start_ns": 296377647592000,
+          "end_ns": 296377651617000,
+          "t0_ns": 296377637571000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 0,
+            "maximum_ns": 486000,
+            "p50_ns": 5000,
+            "p99_ns": 16000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 10.0,
+            "maximum": 38
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "e6d3362bdac4a3b7e43f9b5fc2c46f360e159c2bcb2e174d903860d32491163f",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair3/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "630ddba0d87d0d34c7fc69f40ded2d952c745ce81be2ec7c9a74a082724681df",
+      "pair": 3,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1034343.4343434343,
+      "pair_span_ns": 3960000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2119000,
+      "consumer_cpu_ns": 3958000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296378874284000,
+          "end_ns": 296378878233000,
+          "t0_ns": 296378864267000
+        },
+        "consumer": {
+          "active_start_ns": 296378874286000,
+          "end_ns": 296378878244000,
+          "t0_ns": 296378864267000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 804000,
+            "p50_ns": 7000,
+            "p99_ns": 20000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 15.0,
+            "maximum": 49
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "e6d3362bdac4a3b7e43f9b5fc2c46f360e159c2bcb2e174d903860d32491163f",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair3/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "ced8fcd4c5bb5a693f00abb76ebd36b9266979ea704a9d04eba51ce31b06fa40",
+      "pair": 3,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1026309.1956903032,
+      "pair_span_ns": 3991000,
+      "actor_start_skew_ns": -3000,
+      "producer_cpu_ns": 3986000,
+      "consumer_cpu_ns": 4177000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296379262248000,
+          "end_ns": 296379266233000,
+          "t0_ns": 296379252239000
+        },
+        "consumer": {
+          "active_start_ns": 296379262245000,
+          "end_ns": 296379266236000,
+          "t0_ns": 296379252239000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 48000,
+            "p50_ns": 2000,
+            "p99_ns": 27000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 53
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "f01227a39ae300fb665b176dc6066e8ee0ffdd40115111112c6f59877bff0f1b",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair4/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "23d0a01e8bf1d9381c304c7acd78d872593027c02117f0af6d7d0b3debbb9ac2",
+      "pair": 4,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1030440.251572327,
+      "pair_span_ns": 3975000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 3972000,
+      "consumer_cpu_ns": 4133000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296383758849000,
+          "end_ns": 296383762821000,
+          "t0_ns": 296383748833000
+        },
+        "consumer": {
+          "active_start_ns": 296383758851000,
+          "end_ns": 296383762824000,
+          "t0_ns": 296383748833000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 36000,
+            "p50_ns": 2000,
+            "p99_ns": 17000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 37
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "f01227a39ae300fb665b176dc6066e8ee0ffdd40115111112c6f59877bff0f1b",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair4/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "ad736bf3c5fda2283ed65f4eb6d348363a001d92a5277c5d1fc171498b7273aa",
+      "pair": 4,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1220137.0271075366,
+      "pair_span_ns": 3357000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2108000,
+      "consumer_cpu_ns": 3354000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296384154117000,
+          "end_ns": 296384157464000,
+          "t0_ns": 296384144100000
+        },
+        "consumer": {
+          "active_start_ns": 296384154119000,
+          "end_ns": 296384157474000,
+          "t0_ns": 296384144100000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 205000,
+            "p50_ns": 9000,
+            "p99_ns": 23000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 18.0,
+            "maximum": 53
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "bc971bcd6e526672ad0691c243a44a196ff4663441e6a522f1efbd1b43253bb7",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair5/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "6084083ff31062be691ec845eae1d1084cb159fe95c6ff399e4d12f1387f2d0c",
+      "pair": 5,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 835918.3673469388,
+      "pair_span_ns": 4900000,
+      "actor_start_skew_ns": -2000,
+      "producer_cpu_ns": 2340000,
+      "consumer_cpu_ns": 4900000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296385377575000,
+          "end_ns": 296385382472000,
+          "t0_ns": 296385367559000
+        },
+        "consumer": {
+          "active_start_ns": 296385377573000,
+          "end_ns": 296385382473000,
+          "t0_ns": 296385367559000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 0,
+            "maximum_ns": 335000,
+            "p50_ns": 4000,
+            "p99_ns": 15000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 7.0,
+            "maximum": 30
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "bc971bcd6e526672ad0691c243a44a196ff4663441e6a522f1efbd1b43253bb7",
+      "raw_archive_path": "final/confirmation-mac/mac-control-pair5/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "daf363171a0f942599206deb9a11f4d4ef0c02952543a2ab34bb61b0a7ce5ab9",
+      "pair": 5,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1033560.4340146354,
+      "pair_span_ns": 3963000,
+      "actor_start_skew_ns": -2000,
+      "producer_cpu_ns": 3957000,
+      "consumer_cpu_ns": 4146000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296385766654000,
+          "end_ns": 296385770612000,
+          "t0_ns": 296385756636000
+        },
+        "consumer": {
+          "active_start_ns": 296385766652000,
+          "end_ns": 296385770615000,
+          "t0_ns": 296385756636000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 29000,
+            "p50_ns": 2000,
+            "p99_ns": 15000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 20
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair1",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "5d83cbbf3d29baf6c48b549c24df87f54884ca0da0359ed9079ac8720e2129a4",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair1/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "374a0b453cf6176b8f5e4b947890c5d2408ff24b7eff1615b3d02cfb395443cb",
+      "pair": 1,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1043035.3959765724,
+      "pair_span_ns": 3927000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2264000,
+      "consumer_cpu_ns": 3925000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296374051021000,
+          "end_ns": 296374054917000,
+          "t0_ns": 296374041004000
+        },
+        "consumer": {
+          "active_start_ns": 296374051023000,
+          "end_ns": 296374054948000,
+          "t0_ns": 296374041004000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 321000,
+            "p50_ns": 24000,
+            "p99_ns": 38000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 517,
+          "accepted_return_backlog_proxy": {
+            "median": 42.0,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair1",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "5d83cbbf3d29baf6c48b549c24df87f54884ca0da0359ed9079ac8720e2129a4",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair1/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "577d98855a95dd655c1708cd61d949829a6df158ca9834dcc168102b2ca91bd9",
+      "pair": 1,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1012858.5558852621,
+      "pair_span_ns": 4044000,
+      "actor_start_skew_ns": 3000,
+      "producer_cpu_ns": 4041000,
+      "consumer_cpu_ns": 4206000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296374439702000,
+          "end_ns": 296374443744000,
+          "t0_ns": 296374429687000
+        },
+        "consumer": {
+          "active_start_ns": 296374439705000,
+          "end_ns": 296374443746000,
+          "t0_ns": 296374429687000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 44000,
+            "p50_ns": 2000,
+            "p99_ns": 16000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 20
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair2",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "63e6fd6aa534dbb115a347708a56e4a7fc98e475449c050ea1db7f3a237138ab",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair2/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "542c1ec3725300e70baef25d1c0cea7453b10b54b3844af1895666d8bc514b6d",
+      "pair": 2,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 402002.15919128474,
+      "pair_span_ns": 10189000,
+      "actor_start_skew_ns": 8253000,
+      "producer_cpu_ns": 10175000,
+      "consumer_cpu_ns": 1963000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296375643496000,
+          "end_ns": 296375653682000,
+          "t0_ns": 296375641744000
+        },
+        "consumer": {
+          "active_start_ns": 296375651749000,
+          "end_ns": 296375653685000,
+          "t0_ns": 296375641744000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 8249000,
+            "p50_ns": 460000,
+            "p99_ns": 8197000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 28625,
+          "accepted_return_backlog_proxy": {
+            "median": 597.5,
+            "maximum": 1800
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair2",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "63e6fd6aa534dbb115a347708a56e4a7fc98e475449c050ea1db7f3a237138ab",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair2/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "89509021abaa28bd5ed7d467dff3107fcadb601cb4674238528ce66ed7462829",
+      "pair": 2,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 997564.539698003,
+      "pair_span_ns": 4106000,
+      "actor_start_skew_ns": 0,
+      "producer_cpu_ns": 2248000,
+      "consumer_cpu_ns": 4106000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296376041086000,
+          "end_ns": 296376045190000,
+          "t0_ns": 296376031069000
+        },
+        "consumer": {
+          "active_start_ns": 296376041086000,
+          "end_ns": 296376045192000,
+          "t0_ns": 296376031069000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 312000,
+            "p50_ns": 20000,
+            "p99_ns": 38000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 347,
+          "accepted_return_backlog_proxy": {
+            "median": 35.0,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair3",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "3015cbfea0dfb53f5af10136a96b20b9ef1ea4e26048f50dec85f83d25a68087",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair3/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "63e6018737386c1637992928b6d3fa931c7ee3f0f1728ecb5a0fe8c6c38a7103",
+      "pair": 3,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 921692.1692169217,
+      "pair_span_ns": 4444000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2276000,
+      "consumer_cpu_ns": 4442000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296380496144000,
+          "end_ns": 296380500564000,
+          "t0_ns": 296380486128000
+        },
+        "consumer": {
+          "active_start_ns": 296380496146000,
+          "end_ns": 296380500588000,
+          "t0_ns": 296380486128000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 798000,
+            "p50_ns": 24000,
+            "p99_ns": 38000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 528,
+          "accepted_return_backlog_proxy": {
+            "median": 42.0,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair3",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "3015cbfea0dfb53f5af10136a96b20b9ef1ea4e26048f50dec85f83d25a68087",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair3/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "7ce647b3661ecb52c5aa04db66f491f3a791d71ded7603f0047a23897c49afe3",
+      "pair": 3,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1020174.3462017435,
+      "pair_span_ns": 4015000,
+      "actor_start_skew_ns": -1000,
+      "producer_cpu_ns": 4011000,
+      "consumer_cpu_ns": 4211000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296380898529000,
+          "end_ns": 296380902540000,
+          "t0_ns": 296380888512000
+        },
+        "consumer": {
+          "active_start_ns": 296380898528000,
+          "end_ns": 296380902543000,
+          "t0_ns": 296380888512000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 44000,
+            "p50_ns": 2000,
+            "p99_ns": 16000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 21
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair4",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "1acec4b267c29e63b6bec5bd247700b852331d5eb0f439c82779398b2d11bf3e",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair4/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "7bb9327feb545f94f451be2c98f6264dc54511534400654c87a55dcf0db78573",
+      "pair": 4,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 996108.9494163424,
+      "pair_span_ns": 4112000,
+      "actor_start_skew_ns": -2000,
+      "producer_cpu_ns": 4106000,
+      "consumer_cpu_ns": 4256000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296382131607000,
+          "end_ns": 296382135714000,
+          "t0_ns": 296382121585000
+        },
+        "consumer": {
+          "active_start_ns": 296382131605000,
+          "end_ns": 296382135717000,
+          "t0_ns": 296382121585000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 44000,
+            "p50_ns": 3000,
+            "p99_ns": 17000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 26
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair4",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "1acec4b267c29e63b6bec5bd247700b852331d5eb0f439c82779398b2d11bf3e",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair4/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "eb517b12e678ae15906ae68d7e5894e2004ab82547cd41bbb9115ad9f2266589",
+      "pair": 4,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1065833.9838667708,
+      "pair_span_ns": 3843000,
+      "actor_start_skew_ns": 1000,
+      "producer_cpu_ns": 2256000,
+      "consumer_cpu_ns": 3842000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296382527995000,
+          "end_ns": 296382531805000,
+          "t0_ns": 296382517979000
+        },
+        "consumer": {
+          "active_start_ns": 296382527996000,
+          "end_ns": 296382531838000,
+          "t0_ns": 296382517979000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 362000,
+            "p50_ns": 27000,
+            "p99_ns": 39000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 563,
+          "accepted_return_backlog_proxy": {
+            "median": 44.0,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair5",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "840d1ce721144549783aec062a46be151eba3444ae4c0f3b5bcac3efc645b3d6",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair5/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "c4e46a04d9b4fd6027a70d608a71f500d5abd4b2b36587878ec4ae5f22a1af6e",
+      "pair": 5,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 988655.5636012552,
+      "pair_span_ns": 4143000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2276000,
+      "consumer_cpu_ns": 4140000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296386996865000,
+          "end_ns": 296387001005000,
+          "t0_ns": 296386986846000
+        },
+        "consumer": {
+          "active_start_ns": 296386996867000,
+          "end_ns": 296387001008000,
+          "t0_ns": 296386986846000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 565000,
+            "p50_ns": 21000,
+            "p99_ns": 39000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 410,
+          "accepted_return_backlog_proxy": {
+            "median": 35.0,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-mac",
+      "cohort_archive_path": "final/confirmation-mac/mac-loss-pair5",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "840d1ce721144549783aec062a46be151eba3444ae4c0f3b5bcac3efc645b3d6",
+      "raw_archive_path": "final/confirmation-mac/mac-loss-pair5/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "5dba2f7db1020e6c9fc87d1de78656538c7731cb73c1401a15de1cfc5e6ed65c",
+      "pair": 5,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1024512.256128064,
+      "pair_span_ns": 3998000,
+      "actor_start_skew_ns": -2000,
+      "producer_cpu_ns": 3993000,
+      "consumer_cpu_ns": 4202000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 296387387438000,
+          "end_ns": 296387391431000,
+          "t0_ns": 296387377420000
+        },
+        "consumer": {
+          "active_start_ns": 296387387436000,
+          "end_ns": 296387391434000,
+          "t0_ns": 296387377420000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 53000,
+            "p50_ns": 3000,
+            "p99_ns": 17000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 22
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "ced9844bcc816a7a8d417f5461aee395d4916903923c972d68317431edbffc6a",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair1/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "2769d3aa6c5bc7c7e3b009e33af6a4ff5170cb335744c1a60f80c5e57b590b97",
+      "pair": 1,
+      "version": "control",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 367687.8832569426,
+      "pair_span_ns": 22279766,
+      "actor_start_skew_ns": -59480,
+      "producer_cpu_ns": 21839000,
+      "consumer_cpu_ns": 22249000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907398399567717,
+          "end_ns": 1907398421489161,
+          "t0_ns": 1907398399421411
+        },
+        "consumer": {
+          "active_start_ns": 1907398399508237,
+          "end_ns": 1907398421788003,
+          "t0_ns": 1907398399421411
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 36840,
+            "maximum_ns": 515562,
+            "p50_ns": 310962,
+            "p99_ns": 478522
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 39080,
+            "maximum_ns": 516482,
+            "p50_ns": 311681,
+            "p99_ns": 479402
+          },
+          "backpressure_retries": 5929,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 33520,
+            "maximum_ns": 517122,
+            "p50_ns": 311361,
+            "p99_ns": 478522
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 35760,
+            "maximum_ns": 518042,
+            "p50_ns": 312081,
+            "p99_ns": 479442
+          },
+          "backpressure_retries": 8023,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "ced9844bcc816a7a8d417f5461aee395d4916903923c972d68317431edbffc6a",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair1/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "6f64d0c49021fc16546bbbe1b716f6170e37476fe9b9dfefeb973846d606fb63",
+      "pair": 1,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 400173.5518304374,
+      "pair_span_ns": 20471118,
+      "actor_start_skew_ns": 68880,
+      "producer_cpu_ns": 20336000,
+      "consumer_cpu_ns": 20299000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907399457726871,
+          "end_ns": 1907399478183189,
+          "t0_ns": 1907399457667406
+        },
+        "consumer": {
+          "active_start_ns": 1907399457795751,
+          "end_ns": 1907399478197989,
+          "t0_ns": 1907399457667406
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4080,
+            "maximum_ns": 913724,
+            "p50_ns": 16480,
+            "p99_ns": 861963
+          },
+          "completion_latency": null,
+          "backpressure_retries": 812,
+          "accepted_return_backlog_proxy": {
+            "median": 3.0,
+            "maximum": 174
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 914204,
+            "p50_ns": 16200,
+            "p99_ns": 862563
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 3.0,
+            "maximum": 174
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "1f99f5ed1cff7e17632d11a71a6aa3fa72a3cc95761b1f2fa4f01991b14f2059",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair2/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "aa24e8dee5038099cabbc5648f66eb562d60a7d472c5f32489573d0a1ab4f5a7",
+      "pair": 2,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 413491.8890325466,
+      "pair_span_ns": 19811755,
+      "actor_start_skew_ns": -75240,
+      "producer_cpu_ns": 19603000,
+      "consumer_cpu_ns": 19717000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907408032608221,
+          "end_ns": 1907408052332696,
+          "t0_ns": 1907408032453080
+        },
+        "consumer": {
+          "active_start_ns": 1907408032532981,
+          "end_ns": 1907408052344736,
+          "t0_ns": 1907408032453080
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 100201,
+            "p50_ns": 7640,
+            "p99_ns": 22281
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 8
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4040,
+            "maximum_ns": 41840,
+            "p50_ns": 7680,
+            "p99_ns": 22200
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 8
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "1f99f5ed1cff7e17632d11a71a6aa3fa72a3cc95761b1f2fa4f01991b14f2059",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair2/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "43a3885835a281f6c9132f385fb8332ccc7578404c2770d8d175f523b019877b",
+      "pair": 2,
+      "version": "control",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 317414.82979753416,
+      "pair_span_ns": 25808498,
+      "actor_start_skew_ns": 162201,
+      "producer_cpu_ns": 25383000,
+      "consumer_cpu_ns": 25616000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907408998547250,
+          "end_ns": 1907409024061107,
+          "t0_ns": 1907408998442150
+        },
+        "consumer": {
+          "active_start_ns": 1907408998709451,
+          "end_ns": 1907409024355748,
+          "t0_ns": 1907408998442150
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 214961,
+            "maximum_ns": 833203,
+            "p50_ns": 307042,
+            "p99_ns": 823284
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 218041,
+            "maximum_ns": 834963,
+            "p50_ns": 307761,
+            "p99_ns": 825003
+          },
+          "backpressure_retries": 9086,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 210081,
+            "maximum_ns": 837763,
+            "p50_ns": 307361,
+            "p99_ns": 824483
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 213361,
+            "maximum_ns": 838603,
+            "p50_ns": 308081,
+            "p99_ns": 826203
+          },
+          "backpressure_retries": 11595,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "39cf04d1c3a24146c0e03939bff371135dbc23264e751782e06ca4a09b718fc2",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair3/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "8fcf15a74dac77a88a55d335241f9a1c54f919a6788ef23b569f885a98605c2b",
+      "pair": 3,
+      "version": "control",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 361317.08900159074,
+      "pair_span_ns": 22672606,
+      "actor_start_skew_ns": -180561,
+      "producer_cpu_ns": 22182000,
+      "consumer_cpu_ns": 22593000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907411202364284,
+          "end_ns": 1907411224571688,
+          "t0_ns": 1907411202064704
+        },
+        "consumer": {
+          "active_start_ns": 1907411202183723,
+          "end_ns": 1907411224856329,
+          "t0_ns": 1907411202064704
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 70921,
+            "maximum_ns": 666283,
+            "p50_ns": 306161,
+            "p99_ns": 627483
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 75161,
+            "maximum_ns": 667643,
+            "p50_ns": 306841,
+            "p99_ns": 628803
+          },
+          "backpressure_retries": 5676,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 64
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 65321,
+            "maximum_ns": 665763,
+            "p50_ns": 306561,
+            "p99_ns": 627683
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 69721,
+            "maximum_ns": 667123,
+            "p50_ns": 307281,
+            "p99_ns": 629003
+          },
+          "backpressure_retries": 7691,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 64
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "39cf04d1c3a24146c0e03939bff371135dbc23264e751782e06ca4a09b718fc2",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair3/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "3e8565b4502d2b0278e04b5501fa46b6ab7dd6f29ce432b5f7181c3b297d0059",
+      "pair": 3,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 426736.166874678,
+      "pair_span_ns": 19196873,
+      "actor_start_skew_ns": -13240,
+      "producer_cpu_ns": 19007000,
+      "consumer_cpu_ns": 19111000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907412262959855,
+          "end_ns": 1907412282131808,
+          "t0_ns": 1907412262823917
+        },
+        "consumer": {
+          "active_start_ns": 1907412262946615,
+          "end_ns": 1907412282143488,
+          "t0_ns": 1907412262823917
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 106681,
+            "p50_ns": 8440,
+            "p99_ns": 26800
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 8
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3960,
+            "maximum_ns": 81760,
+            "p50_ns": 8360,
+            "p99_ns": 27680
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 8
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "a32eadf91ab271f4a234e7924e858430971c5b3874c04253a848fd22bcc8fec7",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair4/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "5acbfed55bca3353514e95101e69a534c496dbb18d2136018f9e2d42c351eddc",
+      "pair": 4,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 543072.6842991601,
+      "pair_span_ns": 15084537,
+      "actor_start_skew_ns": 5080,
+      "producer_cpu_ns": 15061000,
+      "consumer_cpu_ns": 14997000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907420750073541,
+          "end_ns": 1907420765142797,
+          "t0_ns": 1907420749956927
+        },
+        "consumer": {
+          "active_start_ns": 1907420750078621,
+          "end_ns": 1907420765158078,
+          "t0_ns": 1907420749956927
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 96000,
+            "p50_ns": 8200,
+            "p99_ns": 75240
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 30
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3920,
+            "maximum_ns": 97640,
+            "p50_ns": 8040,
+            "p99_ns": 72840
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 30
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "a32eadf91ab271f4a234e7924e858430971c5b3874c04253a848fd22bcc8fec7",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair4/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "de0f0c4112d1e5c4fab8030b5c12409a52cad2139beb6bd912dae887307bfd7f",
+      "pair": 4,
+      "version": "control",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 353724.81470251665,
+      "pair_span_ns": 23159246,
+      "actor_start_skew_ns": 11200,
+      "producer_cpu_ns": 22774000,
+      "consumer_cpu_ns": 23123000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907421713033416,
+          "end_ns": 1907421735879181,
+          "t0_ns": 1907421712819842
+        },
+        "consumer": {
+          "active_start_ns": 1907421713044616,
+          "end_ns": 1907421736192662,
+          "t0_ns": 1907421712819842
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 65800,
+            "maximum_ns": 697163,
+            "p50_ns": 312202,
+            "p99_ns": 641203
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 70080,
+            "maximum_ns": 698603,
+            "p50_ns": 312921,
+            "p99_ns": 642563
+          },
+          "backpressure_retries": 8349,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 58840,
+            "maximum_ns": 699003,
+            "p50_ns": 312561,
+            "p99_ns": 640043
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 63200,
+            "maximum_ns": 700483,
+            "p50_ns": 313321,
+            "p99_ns": 641482
+          },
+          "backpressure_retries": 11019,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "a87f08a9ff5e88a52164e4487eac88f8d854f8f5973ec1b63dd4252671118ced",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair5/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "25204b4bd9a61874f3ee23359e5d88b7ec30a2620a0a3fc320c5139279b76655",
+      "pair": 5,
+      "version": "control",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 320781.7174783158,
+      "pair_span_ns": 25537615,
+      "actor_start_skew_ns": -49161,
+      "producer_cpu_ns": 25125000,
+      "consumer_cpu_ns": 25403000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907423902284890,
+          "end_ns": 1907423927483943,
+          "t0_ns": 1907423902138037
+        },
+        "consumer": {
+          "active_start_ns": 1907423902235729,
+          "end_ns": 1907423927773344,
+          "t0_ns": 1907423902138037
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 52240,
+            "maximum_ns": 959044,
+            "p50_ns": 301681,
+            "p99_ns": 798083
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 54520,
+            "maximum_ns": 959884,
+            "p50_ns": 302401,
+            "p99_ns": 799803
+          },
+          "backpressure_retries": 8203,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 64
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 48520,
+            "maximum_ns": 967764,
+            "p50_ns": 302041,
+            "p99_ns": 799443
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 50840,
+            "maximum_ns": 968684,
+            "p50_ns": 302721,
+            "p99_ns": 801203
+          },
+          "backpressure_retries": 10718,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 64
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "a87f08a9ff5e88a52164e4487eac88f8d854f8f5973ec1b63dd4252671118ced",
+      "raw_archive_path": "final/confirmation-neo/neo-control-pair5/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "f4000df18c3d270f996b807b537e0241bafeed6f27714750880b030d701cfd18",
+      "pair": 5,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 606593.2959297086,
+      "pair_span_ns": 13504930,
+      "actor_start_skew_ns": 3120,
+      "producer_cpu_ns": 13484000,
+      "consumer_cpu_ns": 13487000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907424947373054,
+          "end_ns": 1907424960862304,
+          "t0_ns": 1907424947152401
+        },
+        "consumer": {
+          "active_start_ns": 1907424947376174,
+          "end_ns": 1907424960877984,
+          "t0_ns": 1907424947152401
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4040,
+            "maximum_ns": 162001,
+            "p50_ns": 6520,
+            "p99_ns": 126280
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 37
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 163161,
+            "p50_ns": 6520,
+            "p99_ns": 127440
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 38
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair1",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "683421ef1e7d8fb5ddd417143de3dfb2f7d338dd9826d0e81c09e5ce43ecd665",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair1/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "7ee2fa6f718c4c9dc00f5c7bf7eeadd3cc42dffb663d2114b0a3f7668b62458b",
+      "pair": 1,
+      "version": "loss",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 369551.60064969264,
+      "pair_span_ns": 22167405,
+      "actor_start_skew_ns": -364962,
+      "producer_cpu_ns": 21376000,
+      "consumer_cpu_ns": 22149000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907401581872630,
+          "end_ns": 1907401603382352,
+          "t0_ns": 1907401581411124
+        },
+        "consumer": {
+          "active_start_ns": 1907401581507668,
+          "end_ns": 1907401603675073,
+          "t0_ns": 1907401581411124
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 56360,
+            "maximum_ns": 476042,
+            "p50_ns": 308601,
+            "p99_ns": 453802
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 59000,
+            "maximum_ns": 477082,
+            "p50_ns": 309281,
+            "p99_ns": 454802
+          },
+          "backpressure_retries": 4747,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 52960,
+            "maximum_ns": 477722,
+            "p50_ns": 309001,
+            "p99_ns": 453841
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 55640,
+            "maximum_ns": 478762,
+            "p50_ns": 309761,
+            "p99_ns": 454842
+          },
+          "backpressure_retries": 6662,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair1",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "683421ef1e7d8fb5ddd417143de3dfb2f7d338dd9826d0e81c09e5ce43ecd665",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair1/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "3cb32755a1bd0b43e835dd718b32afbf2412fe2f14162af2acbb306d1e8bb813",
+      "pair": 1,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 565832.8023470457,
+      "pair_span_ns": 14477775,
+      "actor_start_skew_ns": 6680,
+      "producer_cpu_ns": 14404000,
+      "consumer_cpu_ns": 14394000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907402725576773,
+          "end_ns": 1907402740041108,
+          "t0_ns": 1907402725346909
+        },
+        "consumer": {
+          "active_start_ns": 1907402725583453,
+          "end_ns": 1907402740054548,
+          "t0_ns": 1907402725346909
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3880,
+            "maximum_ns": 91040,
+            "p50_ns": 7520,
+            "p99_ns": 64680
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 28
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3840,
+            "maximum_ns": 91920,
+            "p50_ns": 7560,
+            "p99_ns": 65001
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 28
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair2",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "7b612f7461f803bba0908cb9c3a45cf8a1f3dacbf793f998c079fdd47f06b0f6",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair2/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "1019fe98c579a4fccc39d48c89ac92e4f0ba0e4086f9bb3a11be32a6696e210b",
+      "pair": 2,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 419912.33304871013,
+      "pair_span_ns": 19508834,
+      "actor_start_skew_ns": -8400,
+      "producer_cpu_ns": 19415000,
+      "consumer_cpu_ns": 19430000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907404853652910,
+          "end_ns": 1907404873141144,
+          "t0_ns": 1907404853403207
+        },
+        "consumer": {
+          "active_start_ns": 1907404853644510,
+          "end_ns": 1907404873153344,
+          "t0_ns": 1907404853403207
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3800,
+            "maximum_ns": 99400,
+            "p50_ns": 8200,
+            "p99_ns": 24680
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 8
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 74401,
+            "p50_ns": 8160,
+            "p99_ns": 24760
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 8
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair2",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "7b612f7461f803bba0908cb9c3a45cf8a1f3dacbf793f998c079fdd47f06b0f6",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair2/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "c07e3225d5803f81766a853b5681ba8ce39ee7acb4cac6ff6a57d8615c4ce440",
+      "pair": 2,
+      "version": "loss",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 355948.4583851411,
+      "pair_span_ns": 23014568,
+      "actor_start_skew_ns": -176041,
+      "producer_cpu_ns": 22517000,
+      "consumer_cpu_ns": 22887000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907405805571862,
+          "end_ns": 1907405828115228,
+          "t0_ns": 1907405805140359
+        },
+        "consumer": {
+          "active_start_ns": 1907405805395821,
+          "end_ns": 1907405828410389,
+          "t0_ns": 1907405805140359
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 79601,
+            "maximum_ns": 668923,
+            "p50_ns": 308921,
+            "p99_ns": 612923
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 81841,
+            "maximum_ns": 670243,
+            "p50_ns": 309641,
+            "p99_ns": 614283
+          },
+          "backpressure_retries": 5340,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 78161,
+            "maximum_ns": 669363,
+            "p50_ns": 309361,
+            "p99_ns": 614322
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 80841,
+            "maximum_ns": 670763,
+            "p50_ns": 310121,
+            "p99_ns": 615602
+          },
+          "backpressure_retries": 7172,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 64
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair3",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "74c1d547f54b8d4cc7fe04fe80d398b2f08b5df6d2a8e375302334aa937f382d",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair3/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "041bbb1e83b38d5727c1b7e4d6bfc7a922e83c78225079c5b7b3203effab4e3f",
+      "pair": 3,
+      "version": "loss",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 362786.6460680141,
+      "pair_span_ns": 22580765,
+      "actor_start_skew_ns": -80721,
+      "producer_cpu_ns": 22145000,
+      "consumer_cpu_ns": 22559000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907414380995488,
+          "end_ns": 1907414403207811,
+          "t0_ns": 1907414380830150
+        },
+        "consumer": {
+          "active_start_ns": 1907414380914767,
+          "end_ns": 1907414403495532,
+          "t0_ns": 1907414380830150
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 39120,
+            "maximum_ns": 463081,
+            "p50_ns": 312561,
+            "p99_ns": 431041
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 41320,
+            "maximum_ns": 464281,
+            "p50_ns": 313281,
+            "p99_ns": 431881
+          },
+          "backpressure_retries": 4777,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 35640,
+            "maximum_ns": 453401,
+            "p50_ns": 313081,
+            "p99_ns": 431682
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 37840,
+            "maximum_ns": 454361,
+            "p50_ns": 313761,
+            "p99_ns": 432562
+          },
+          "backpressure_retries": 6583,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair3",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "74c1d547f54b8d4cc7fe04fe80d398b2f08b5df6d2a8e375302334aa937f382d",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair3/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "0a861cbcaa561c7bd5b9524b6cb87a14a166599db19b3a3d7a656e50cf1bbb0f",
+      "pair": 3,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 408649.56284673105,
+      "pair_span_ns": 20046516,
+      "actor_start_skew_ns": 1080,
+      "producer_cpu_ns": 19886000,
+      "consumer_cpu_ns": 20030000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907415436372141,
+          "end_ns": 1907415456404377,
+          "t0_ns": 1907415436124364
+        },
+        "consumer": {
+          "active_start_ns": 1907415436373221,
+          "end_ns": 1907415456418657,
+          "t0_ns": 1907415436124364
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 48080,
+            "p50_ns": 7800,
+            "p99_ns": 23640
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 9
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3920,
+            "maximum_ns": 51640,
+            "p50_ns": 7760,
+            "p99_ns": 24000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 8
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair4",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "eb763f105dd511697b6e81988dafc5e65a602ab37143dfbc7c8e2fc829471982",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair4/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "f7111b243ebdc4f4d08597c6728ca921b9bac45e1e075f825f08e0a4fe9195f5",
+      "pair": 4,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 470531.31095238595,
+      "pair_span_ns": 17410106,
+      "actor_start_skew_ns": 11081,
+      "producer_cpu_ns": 17317000,
+      "consumer_cpu_ns": 17146000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907417559922559,
+          "end_ns": 1907417577319745,
+          "t0_ns": 1907417559727624
+        },
+        "consumer": {
+          "active_start_ns": 1907417559933640,
+          "end_ns": 1907417577332665,
+          "t0_ns": 1907417559727624
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4040,
+            "maximum_ns": 216721,
+            "p50_ns": 8480,
+            "p99_ns": 191841
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 69
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3960,
+            "maximum_ns": 217441,
+            "p50_ns": 8360,
+            "p99_ns": 191801
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 69
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair4",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "eb763f105dd511697b6e81988dafc5e65a602ab37143dfbc7c8e2fc829471982",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair4/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "395dcdb7cc598dcedf3a01f8e0c5a480f9fde0f25e001599d5b1358636227f6e",
+      "pair": 4,
+      "version": "loss",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 369978.9037053577,
+      "pair_span_ns": 22141803,
+      "actor_start_skew_ns": 480,
+      "producer_cpu_ns": 21768000,
+      "consumer_cpu_ns": 22118000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907418509958241,
+          "end_ns": 1907418531799403,
+          "t0_ns": 1907418509854986
+        },
+        "consumer": {
+          "active_start_ns": 1907418509958721,
+          "end_ns": 1907418532100044,
+          "t0_ns": 1907418509854986
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 50120,
+            "maximum_ns": 556322,
+            "p50_ns": 307641,
+            "p99_ns": 503482
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 53080,
+            "maximum_ns": 557402,
+            "p50_ns": 308321,
+            "p99_ns": 504602
+          },
+          "backpressure_retries": 7696,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 46001,
+            "maximum_ns": 555642,
+            "p50_ns": 308002,
+            "p99_ns": 504082
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 48721,
+            "maximum_ns": 556682,
+            "p50_ns": 308721,
+            "p99_ns": 505082
+          },
+          "backpressure_retries": 10247,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair5",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "39e19148fbbd57aa6731b4149a32bc4c1c8376566d311d55189af0dcae839780",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair5/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "27194f20266dc77de01faab9030f50fb60b41c140539c8d68025c7d2a79ba572",
+      "pair": 5,
+      "version": "loss",
+      "profile": "recover-required",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 354196.49560788996,
+      "pair_span_ns": 23128405,
+      "actor_start_skew_ns": 1320,
+      "producer_cpu_ns": 22820000,
+      "consumer_cpu_ns": 23060000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907427064553905,
+          "end_ns": 1907427087394829,
+          "t0_ns": 1907427064433374
+        },
+        "consumer": {
+          "active_start_ns": 1907427064555225,
+          "end_ns": 1907427087682310,
+          "t0_ns": 1907427064433374
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 68800,
+            "maximum_ns": 670802,
+            "p50_ns": 310481,
+            "p99_ns": 613762
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 73120,
+            "maximum_ns": 672162,
+            "p50_ns": 311161,
+            "p99_ns": 615042
+          },
+          "backpressure_retries": 8119,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 62960,
+            "maximum_ns": 671002,
+            "p50_ns": 310921,
+            "p99_ns": 614522
+          },
+          "completion_latency": {
+            "count": 4096,
+            "minimum_ns": 67160,
+            "maximum_ns": 672362,
+            "p50_ns": 311641,
+            "p99_ns": 616042
+          },
+          "backpressure_retries": 10824,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo",
+      "cohort_archive_path": "final/confirmation-neo/neo-loss-pair5",
+      "source_commit": "5c63acd87ecff897abe0aa0dfecb298fc3804468",
+      "manifest_sha256": "39e19148fbbd57aa6731b4149a32bc4c1c8376566d311d55189af0dcae839780",
+      "raw_archive_path": "final/confirmation-neo/neo-loss-pair5/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "4dbd49abdb22a44178e9fbfc811d4c68023a2fec912bf8ebd54d371a9b47c278",
+      "pair": 5,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 2,
+      "delivered": 8192,
+      "lost": 0,
+      "pair_completed_per_second": 454912.2891678398,
+      "pair_span_ns": 18007867,
+      "actor_start_skew_ns": 7160,
+      "producer_cpu_ns": 17974000,
+      "consumer_cpu_ns": 17908000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1907428095355639,
+          "end_ns": 1907428113348506,
+          "t0_ns": 1907428095276069
+        },
+        "consumer": {
+          "active_start_ns": 1907428095362799,
+          "end_ns": 1907428113363506,
+          "t0_ns": 1907428095276069
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3960,
+            "maximum_ns": 52240,
+            "p50_ns": 7240,
+            "p99_ns": 25120
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 9
+          }
+        },
+        {
+          "input": 1,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3920,
+            "maximum_ns": 56080,
+            "p50_ns": 7240,
+            "p99_ns": 25600
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 9
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "8979028f5c8904710353cd04c0458e8e827b56424d29028a48a4d9c6c2067ac7",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair1/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "d1c74d5f27e54c8dc68e5e0ce79c7961f6f35a5af7324976da0df13f3a3d5d41",
+      "pair": 1,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1191390.343222804,
+      "pair_span_ns": 3438000,
+      "actor_start_skew_ns": 1000,
+      "producer_cpu_ns": 2098000,
+      "consumer_cpu_ns": 3436000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297183239493000,
+          "end_ns": 297183242925000,
+          "t0_ns": 297183229476000
+        },
+        "consumer": {
+          "active_start_ns": 297183239494000,
+          "end_ns": 297183242931000,
+          "t0_ns": 297183229476000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 0,
+            "maximum_ns": 310000,
+            "p50_ns": 6000,
+            "p99_ns": 18000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 13.0,
+            "maximum": 43
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "8979028f5c8904710353cd04c0458e8e827b56424d29028a48a4d9c6c2067ac7",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair1/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "c07a3f7bb1762f1c6ae274aaf3b8ae51d3caa48c14226d35dd9f095f5244a70f",
+      "pair": 1,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 319950.0078112795,
+      "pair_span_ns": 12802000,
+      "actor_start_skew_ns": -9475000,
+      "producer_cpu_ns": 3325000,
+      "consumer_cpu_ns": 12902000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297183622662000,
+          "end_ns": 297183625986000,
+          "t0_ns": 297183612657000
+        },
+        "consumer": {
+          "active_start_ns": 297183613187000,
+          "end_ns": 297183625989000,
+          "t0_ns": 297183612657000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 16000,
+            "p50_ns": 2000,
+            "p99_ns": 12000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 21
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "2272cc48bae03e152e4d65017a23ebdb27330786028adf45e303b6cc9bffa528",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair2/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "ba8149305eaf4d344dffb5e4f2149a045f149905c604f3ee4f35f361ca91775c",
+      "pair": 2,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 319625.43893874367,
+      "pair_span_ns": 12815000,
+      "actor_start_skew_ns": -9413000,
+      "producer_cpu_ns": 3400000,
+      "consumer_cpu_ns": 12901000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297188174523000,
+          "end_ns": 297188177922000,
+          "t0_ns": 297188164518000
+        },
+        "consumer": {
+          "active_start_ns": 297188165110000,
+          "end_ns": 297188177925000,
+          "t0_ns": 297188164518000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 18000,
+            "p50_ns": 2000,
+            "p99_ns": 12000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 21
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "2272cc48bae03e152e4d65017a23ebdb27330786028adf45e303b6cc9bffa528",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair2/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "dc5bcb747ad16217fd335350388b93202e70dff407f3481c069799dbe3638159",
+      "pair": 2,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1114254.6245919478,
+      "pair_span_ns": 3676000,
+      "actor_start_skew_ns": 1000,
+      "producer_cpu_ns": 2084000,
+      "consumer_cpu_ns": 3675000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297188555752000,
+          "end_ns": 297188559420000,
+          "t0_ns": 297188545732000
+        },
+        "consumer": {
+          "active_start_ns": 297188555753000,
+          "end_ns": 297188559428000,
+          "t0_ns": 297188545732000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 0,
+            "maximum_ns": 329000,
+            "p50_ns": 9000,
+            "p99_ns": 24000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 18.0,
+            "maximum": 56
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "8b03de18cc0feebe5caca49aaeb676f4209e604961e6fbea767ec5399be30ac4",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair3/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "5ce95aefc557fb17858dfc97984384173323731da4f1716c41e477314c2e08bc",
+      "pair": 3,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1211117.6818450622,
+      "pair_span_ns": 3382000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2084000,
+      "consumer_cpu_ns": 3380000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297189760703000,
+          "end_ns": 297189764079000,
+          "t0_ns": 297189750684000
+        },
+        "consumer": {
+          "active_start_ns": 297189760705000,
+          "end_ns": 297189764085000,
+          "t0_ns": 297189750684000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 0,
+            "maximum_ns": 288000,
+            "p50_ns": 7000,
+            "p99_ns": 21000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 15.0,
+            "maximum": 49
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "8b03de18cc0feebe5caca49aaeb676f4209e604961e6fbea767ec5399be30ac4",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair3/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "4f31dfba5716bf8a7043156f51ae980f990c8b4fe828fc172f66afd3c0886a4a",
+      "pair": 3,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 975238.0952380953,
+      "pair_span_ns": 4200000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 4195000,
+      "consumer_cpu_ns": 4355000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297190139521000,
+          "end_ns": 297190143718000,
+          "t0_ns": 297190129502000
+        },
+        "consumer": {
+          "active_start_ns": 297190139523000,
+          "end_ns": 297190143721000,
+          "t0_ns": 297190129502000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 59000,
+            "p50_ns": 3000,
+            "p99_ns": 37000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 62
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "866837f3c11c55b473ebbcc273fc3ab2a186285be9a1604d068f57dd0003474f",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair4/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "6755d54deb9c2c772d75524b32a456848ac03fad47f5fcecc598d1930df9992c",
+      "pair": 4,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 320776.8815099068,
+      "pair_span_ns": 12769000,
+      "actor_start_skew_ns": -9447000,
+      "producer_cpu_ns": 3319000,
+      "consumer_cpu_ns": 12861000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297194512596000,
+          "end_ns": 297194515915000,
+          "t0_ns": 297194502590000
+        },
+        "consumer": {
+          "active_start_ns": 297194503149000,
+          "end_ns": 297194515918000,
+          "t0_ns": 297194502590000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 19000,
+            "p50_ns": 2000,
+            "p99_ns": 11000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 19
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "866837f3c11c55b473ebbcc273fc3ab2a186285be9a1604d068f57dd0003474f",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair4/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "94edb8f96f49239dea2d09acbab1757efc3d2075b05344f17b59f7a0da73b2f9",
+      "pair": 4,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 903795.2338923212,
+      "pair_span_ns": 4532000,
+      "actor_start_skew_ns": 1000,
+      "producer_cpu_ns": 2117000,
+      "consumer_cpu_ns": 4531000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297194892548000,
+          "end_ns": 297194897076000,
+          "t0_ns": 297194882533000
+        },
+        "consumer": {
+          "active_start_ns": 297194892549000,
+          "end_ns": 297194897080000,
+          "t0_ns": 297194882533000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 0,
+            "maximum_ns": 778000,
+            "p50_ns": 7000,
+            "p99_ns": 18000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 13.0,
+            "maximum": 41
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "82e5d50ab19105fb7fb5f66869b2de8c47cadef3acbaff5b26af092513b4af83",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair5/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "5618f29410c992cfbea85a10e1f4686c8522ea937fbf80dae222dcd91fa214a2",
+      "pair": 5,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1197310.7278573515,
+      "pair_span_ns": 3421000,
+      "actor_start_skew_ns": 0,
+      "producer_cpu_ns": 2086000,
+      "consumer_cpu_ns": 3420000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297196096582000,
+          "end_ns": 297196099995000,
+          "t0_ns": 297196086562000
+        },
+        "consumer": {
+          "active_start_ns": 297196096582000,
+          "end_ns": 297196100003000,
+          "t0_ns": 297196086562000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 310000,
+            "p50_ns": 7000,
+            "p99_ns": 19000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 15.0,
+            "maximum": 44
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "82e5d50ab19105fb7fb5f66869b2de8c47cadef3acbaff5b26af092513b4af83",
+      "raw_archive_path": "optimized-probe/mac/mac-control-pair5/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "70760d29bc9c79c39e59c802cec7dbe85bdc031876a22fdcacbed3c35b919a80",
+      "pair": 5,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 987225.8375512172,
+      "pair_span_ns": 4149000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 4144000,
+      "consumer_cpu_ns": 4271000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297196477178000,
+          "end_ns": 297196481323000,
+          "t0_ns": 297196467162000
+        },
+        "consumer": {
+          "active_start_ns": 297196477180000,
+          "end_ns": 297196481327000,
+          "t0_ns": 297196467162000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 46000,
+            "p50_ns": 3000,
+            "p99_ns": 17000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 23
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair1",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0e46774bc220fa0d7038403bc75a6e2b0aec594576f5c96204759efeb910beaf",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair1/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "a3bd0fb3091502a08ca45a9ec28e081abf2cf14bf876d9c0845b50a629eefcab",
+      "pair": 1,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 711358.110455019,
+      "pair_span_ns": 5758000,
+      "actor_start_skew_ns": 0,
+      "producer_cpu_ns": 3317000,
+      "consumer_cpu_ns": 5757000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297185005221000,
+          "end_ns": 297185010961000,
+          "t0_ns": 297184995193000
+        },
+        "consumer": {
+          "active_start_ns": 297185005221000,
+          "end_ns": 297185010979000,
+          "t0_ns": 297184995193000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 885000,
+            "p50_ns": 22000,
+            "p99_ns": 55000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 376,
+          "accepted_return_backlog_proxy": {
+            "median": 28.0,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair1",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0e46774bc220fa0d7038403bc75a6e2b0aec594576f5c96204759efeb910beaf",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair1/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "6a2a80e7b95efeb0802cdbe16955b0b819f90690546d55dd1dfc47da67fa142d",
+      "pair": 1,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 318259.51825951826,
+      "pair_span_ns": 12870000,
+      "actor_start_skew_ns": -9530000,
+      "producer_cpu_ns": 3337000,
+      "consumer_cpu_ns": 12968000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297185400387000,
+          "end_ns": 297185403725000,
+          "t0_ns": 297185390382000
+        },
+        "consumer": {
+          "active_start_ns": 297185390857000,
+          "end_ns": 297185403727000,
+          "t0_ns": 297185390382000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 32000,
+            "p50_ns": 2000,
+            "p99_ns": 18000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 44
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair2",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "c75693473ef0e0bdc59d7cd9dd8d5d30ec2ee68a1ff7b5576d27bc8064125782",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair2/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "ddbe8cde807bc6f2818a2b65d145d6c8cb97c5e73f1ef7234de363c28ea6832a",
+      "pair": 2,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 984852.1279153642,
+      "pair_span_ns": 4159000,
+      "actor_start_skew_ns": -1000,
+      "producer_cpu_ns": 4154000,
+      "consumer_cpu_ns": 4278000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297186591958000,
+          "end_ns": 297186596113000,
+          "t0_ns": 297186581942000
+        },
+        "consumer": {
+          "active_start_ns": 297186591957000,
+          "end_ns": 297186596116000,
+          "t0_ns": 297186581942000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 45000,
+            "p50_ns": 3000,
+            "p99_ns": 16000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 24
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair2",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "c75693473ef0e0bdc59d7cd9dd8d5d30ec2ee68a1ff7b5576d27bc8064125782",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair2/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "0344a3efe2e505a634bcd88398c2c98ee94406ff38fd8a767d5177b7370d700c",
+      "pair": 2,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 328811.11021915387,
+      "pair_span_ns": 12457000,
+      "actor_start_skew_ns": 9101000,
+      "producer_cpu_ns": 10867000,
+      "consumer_cpu_ns": 3357000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297186969871000,
+          "end_ns": 297186982316000,
+          "t0_ns": 297186968966000
+        },
+        "consumer": {
+          "active_start_ns": 297186978972000,
+          "end_ns": 297186982328000,
+          "t0_ns": 297186968966000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 9103000,
+            "p50_ns": 12000,
+            "p99_ns": 9099000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 41608,
+          "accepted_return_backlog_proxy": {
+            "median": 27.0,
+            "maximum": 66
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair3",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0fa7884a65a4d0f73aaa338fff9a3e028d2fbed3b6a460a6c074161ee5ab6724",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair3/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "aeef78d9f151aebb80f8d4f307c8e7abaac91c8e62aa384e9a65dfde2ab21311",
+      "pair": 3,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1004413.9283962727,
+      "pair_span_ns": 4078000,
+      "actor_start_skew_ns": -1000,
+      "producer_cpu_ns": 2122000,
+      "consumer_cpu_ns": 4078000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297191346179000,
+          "end_ns": 297191350236000,
+          "t0_ns": 297191336171000
+        },
+        "consumer": {
+          "active_start_ns": 297191346178000,
+          "end_ns": 297191350256000,
+          "t0_ns": 297191336171000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 357000,
+            "p50_ns": 11000,
+            "p99_ns": 33000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 26,
+          "accepted_return_backlog_proxy": {
+            "median": 21.5,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair3",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0fa7884a65a4d0f73aaa338fff9a3e028d2fbed3b6a460a6c074161ee5ab6724",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair3/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "14507fad6150069015972eb155e1f6f091f9fac84a968db5390df6229e27d619",
+      "pair": 3,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1019666.4177246701,
+      "pair_span_ns": 4017000,
+      "actor_start_skew_ns": 3000,
+      "producer_cpu_ns": 4015000,
+      "consumer_cpu_ns": 4154000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297191729433000,
+          "end_ns": 297191733448000,
+          "t0_ns": 297191719415000
+        },
+        "consumer": {
+          "active_start_ns": 297191729436000,
+          "end_ns": 297191733450000,
+          "t0_ns": 297191719415000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 50000,
+            "p50_ns": 2000,
+            "p99_ns": 17000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 23
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair4",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "501e977e826c80096158f9b5c8976f88ee03337c22562f3cc201773610ac46c8",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair4/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "7150a6ca5715304b743185d203e2c8b13106d19038e32d9067f6d41a4e8b992d",
+      "pair": 4,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1023232.5755683237,
+      "pair_span_ns": 4003000,
+      "actor_start_skew_ns": 3000,
+      "producer_cpu_ns": 4000000,
+      "consumer_cpu_ns": 4128000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297192927080000,
+          "end_ns": 297192931080000,
+          "t0_ns": 297192925318000
+        },
+        "consumer": {
+          "active_start_ns": 297192927083000,
+          "end_ns": 297192931083000,
+          "t0_ns": 297192925318000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2000,
+            "maximum_ns": 47000,
+            "p50_ns": 3000,
+            "p99_ns": 18000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 32
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair4",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "501e977e826c80096158f9b5c8976f88ee03337c22562f3cc201773610ac46c8",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair4/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "72abea3fbae56f809190e8f67f69a3e826f1cea3ec0462622b2c07924be02a9e",
+      "pair": 4,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 1143814.5769338175,
+      "pair_span_ns": 3581000,
+      "actor_start_skew_ns": -2000,
+      "producer_cpu_ns": 2188000,
+      "consumer_cpu_ns": 3580000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297193312008000,
+          "end_ns": 297193315571000,
+          "t0_ns": 297193301991000
+        },
+        "consumer": {
+          "active_start_ns": 297193312006000,
+          "end_ns": 297193315587000,
+          "t0_ns": 297193301991000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 358000,
+            "p50_ns": 17000,
+            "p99_ns": 38000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 239,
+          "accepted_return_backlog_proxy": {
+            "median": 31.0,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair5",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "b98e8655ace87e16fa5b97a4c9809c77a5a4319c33e01e0c5b48d20793a39f15",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair5/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "c27a453fc007199fb2f157bddab5cbf3614886de9537afe8785b53ca79ffbcb0",
+      "pair": 5,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 983669.548511047,
+      "pair_span_ns": 4164000,
+      "actor_start_skew_ns": 2000,
+      "producer_cpu_ns": 2116000,
+      "consumer_cpu_ns": 4162000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297197684271000,
+          "end_ns": 297197688423000,
+          "t0_ns": 297197674264000
+        },
+        "consumer": {
+          "active_start_ns": 297197684273000,
+          "end_ns": 297197688435000,
+          "t0_ns": 297197674264000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 331000,
+            "p50_ns": 14000,
+            "p99_ns": 34000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 87,
+          "accepted_return_backlog_proxy": {
+            "median": 25.0,
+            "maximum": 65
+          }
+        }
+      ]
+    },
+    {
+      "phase": "optimized-confirmation-mac",
+      "cohort_archive_path": "optimized-probe/mac/mac-loss-pair5",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "b98e8655ace87e16fa5b97a4c9809c77a5a4319c33e01e0c5b48d20793a39f15",
+      "raw_archive_path": "optimized-probe/mac/mac-loss-pair5/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "057824481f3959bfdb3c48aa8b6a0467731dc8aa86073c230dfff839c618bff5",
+      "pair": 5,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 320150.07034547447,
+      "pair_span_ns": 12794000,
+      "actor_start_skew_ns": -9441000,
+      "producer_cpu_ns": 3351000,
+      "consumer_cpu_ns": 12900000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 297198064184000,
+          "end_ns": 297198067535000,
+          "t0_ns": 297198054180000
+        },
+        "consumer": {
+          "active_start_ns": 297198054743000,
+          "end_ns": 297198067537000,
+          "t0_ns": 297198054180000
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1000,
+            "maximum_ns": 16000,
+            "p50_ns": 2000,
+            "p99_ns": 12000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 20
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4e60bab38ea4d37a46f5058fdeb28cb4eb245c7b0653cca32ecfb9d241183c13",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair1/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "3b46f039567ae227450cafca6632ab14c69616403122517e872e356800e8d9cd",
+      "pair": 1,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 387080.2515832631,
+      "pair_span_ns": 10581785,
+      "actor_start_skew_ns": 159520,
+      "producer_cpu_ns": 10250000,
+      "consumer_cpu_ns": 10403000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909151821699820,
+          "end_ns": 1909151832275445,
+          "t0_ns": 1909151821490521
+        },
+        "consumer": {
+          "active_start_ns": 1909151821859340,
+          "end_ns": 1909151832281605,
+          "t0_ns": 1909151821490521
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1440,
+            "maximum_ns": 172880,
+            "p50_ns": 139040,
+            "p99_ns": 164279
+          },
+          "completion_latency": null,
+          "backpressure_retries": 243,
+          "accepted_return_backlog_proxy": {
+            "median": 54.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair1",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4e60bab38ea4d37a46f5058fdeb28cb4eb245c7b0653cca32ecfb9d241183c13",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair1/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "c76c6f84cd64b29a9a44b5870f368db12b322fb9462df57497bb56a32cb05c0f",
+      "pair": 1,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 337398.61875792994,
+      "pair_span_ns": 12139943,
+      "actor_start_skew_ns": 3520,
+      "producer_cpu_ns": 11967000,
+      "consumer_cpu_ns": 12131000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909152587011067,
+          "end_ns": 1909152599146810,
+          "t0_ns": 1909152586899287
+        },
+        "consumer": {
+          "active_start_ns": 1909152587014587,
+          "end_ns": 1909152599151010,
+          "t0_ns": 1909152586899287
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4040,
+            "maximum_ns": 69600,
+            "p50_ns": 8640,
+            "p99_ns": 31160
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 9
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "da0feb0180f63a26179697fe1d5dff956e173c97b6d7bd9fa24f2b6d82c91d95",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair2/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "84ea016ba2d99fac04ad4906a03e5fd5c6820fe4d7de9cdd62c536ba5a2f6d51",
+      "pair": 2,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 352685.5766753598,
+      "pair_span_ns": 11613744,
+      "actor_start_skew_ns": 9560,
+      "producer_cpu_ns": 11455000,
+      "consumer_cpu_ns": 11351000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909158327414777,
+          "end_ns": 1909158339024321,
+          "t0_ns": 1909158327302674
+        },
+        "consumer": {
+          "active_start_ns": 1909158327424337,
+          "end_ns": 1909158339028521,
+          "t0_ns": 1909158327302674
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4040,
+            "maximum_ns": 210719,
+            "p50_ns": 10760,
+            "p99_ns": 191960
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 132
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair2",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "da0feb0180f63a26179697fe1d5dff956e173c97b6d7bd9fa24f2b6d82c91d95",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair2/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "427665cc8bc342f8d0e41b3b46c6e18d355d3750fc43462902fd5c686f8ec6f3",
+      "pair": 2,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 412965.42039698316,
+      "pair_span_ns": 9918506,
+      "actor_start_skew_ns": -160680,
+      "producer_cpu_ns": 9761000,
+      "consumer_cpu_ns": 9916000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909159000511612,
+          "end_ns": 1909159010272758,
+          "t0_ns": 1909159000220589
+        },
+        "consumer": {
+          "active_start_ns": 1909159000350932,
+          "end_ns": 1909159010269438,
+          "t0_ns": 1909159000220589
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 2080,
+            "maximum_ns": 112120,
+            "p50_ns": 2520,
+            "p99_ns": 43840
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 0.0,
+            "maximum": 18
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4007f72ce5b00ea4dc524da524fec837a88dbec35bff560bcc7fdfa3de06d299",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair3/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "7cad407722798c2f7a65a560e8bfa7902ee242b1f750d7dacdbe7e6062255c9b",
+      "pair": 3,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 424187.5115924047,
+      "pair_span_ns": 9656107,
+      "actor_start_skew_ns": -177840,
+      "producer_cpu_ns": 9416000,
+      "consumer_cpu_ns": 9578000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909160475314390,
+          "end_ns": 1909160484746137,
+          "t0_ns": 1909160474938407
+        },
+        "consumer": {
+          "active_start_ns": 1909160475136550,
+          "end_ns": 1909160484792657,
+          "t0_ns": 1909160474938407
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 8440,
+            "maximum_ns": 223240,
+            "p50_ns": 122560,
+            "p99_ns": 207319
+          },
+          "completion_latency": null,
+          "backpressure_retries": 370,
+          "accepted_return_backlog_proxy": {
+            "median": 54.0,
+            "maximum": 64
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair3",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "4007f72ce5b00ea4dc524da524fec837a88dbec35bff560bcc7fdfa3de06d299",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair3/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "9a52cf7a51755a66a8f211442ae0adf2bfb54ad4d1a8474c2d219d0176db1895",
+      "pair": 3,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 373337.5382418044,
+      "pair_span_ns": 10971305,
+      "actor_start_skew_ns": -960,
+      "producer_cpu_ns": 10949000,
+      "consumer_cpu_ns": 10876000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909161247452415,
+          "end_ns": 1909161258418400,
+          "t0_ns": 1909161247372712
+        },
+        "consumer": {
+          "active_start_ns": 1909161247451455,
+          "end_ns": 1909161258422760,
+          "t0_ns": 1909161247372712
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 48560,
+            "p50_ns": 8160,
+            "p99_ns": 28120
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 10
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "3395594c57cf9fe74532fc69e5b2c754eb93abb3aff55d6a37e11f048deec3a1",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair4/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "e42f6493ed266604d07052c88535ddeeb75b1f97890f637b3335f9c3d1a5fff6",
+      "pair": 4,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 319621.87234274327,
+      "pair_span_ns": 12815143,
+      "actor_start_skew_ns": 10040,
+      "producer_cpu_ns": 12788000,
+      "consumer_cpu_ns": 12673000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909166972733313,
+          "end_ns": 1909166985544216,
+          "t0_ns": 1909166972453448
+        },
+        "consumer": {
+          "active_start_ns": 1909166972743353,
+          "end_ns": 1909166985548456,
+          "t0_ns": 1909166972453448
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4040,
+            "maximum_ns": 59800,
+            "p50_ns": 9079,
+            "p99_ns": 34000
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 14
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair4",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "3395594c57cf9fe74532fc69e5b2c754eb93abb3aff55d6a37e11f048deec3a1",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair4/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "9aee54f6803d71abdb6efb0d458bff583b8e066424a929f31af83ed511271b0d",
+      "pair": 4,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 414894.5943873554,
+      "pair_span_ns": 9872387,
+      "actor_start_skew_ns": -174760,
+      "producer_cpu_ns": 9698000,
+      "consumer_cpu_ns": 9869000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909167648822488,
+          "end_ns": 1909167658523155,
+          "t0_ns": 1909167648385222
+        },
+        "consumer": {
+          "active_start_ns": 1909167648647728,
+          "end_ns": 1909167658520115,
+          "t0_ns": 1909167648385222
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1920,
+            "maximum_ns": 194600,
+            "p50_ns": 2360,
+            "p99_ns": 179480
+          },
+          "completion_latency": null,
+          "backpressure_retries": 2,
+          "accepted_return_backlog_proxy": {
+            "median": 0.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "9a4897f91162c6008d9822bdadc3d04dc4ea7c2c22de08a8dc79180ce02adf7e",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair5/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "dcad24526f8bd0192ccf0f1c7a7dbdcff10f231c207dfd408ff402f5a61913b5",
+      "pair": 5,
+      "version": "control",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 419289.48653109296,
+      "pair_span_ns": 9768907,
+      "actor_start_skew_ns": -177759,
+      "producer_cpu_ns": 9535000,
+      "consumer_cpu_ns": 9456000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909169115110450,
+          "end_ns": 1909169124660038,
+          "t0_ns": 1909169114819904
+        },
+        "consumer": {
+          "active_start_ns": 1909169114932691,
+          "end_ns": 1909169124701598,
+          "t0_ns": 1909169114819904
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3440,
+            "maximum_ns": 309880,
+            "p50_ns": 99080,
+            "p99_ns": 281640
+          },
+          "completion_latency": null,
+          "backpressure_retries": 322,
+          "accepted_return_backlog_proxy": {
+            "median": 43.0,
+            "maximum": 64
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair5",
+      "source_commit": "329c6d5c67fa331da45732bcc774ce59cf8711e8",
+      "manifest_sha256": "9a4897f91162c6008d9822bdadc3d04dc4ea7c2c22de08a8dc79180ce02adf7e",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-control-pair5/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "28f2eb3ca64435cdf42b170cb349faa23d62c32b2102ef66d22e6ab6ee5029b9",
+      "pair": 5,
+      "version": "control",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 310625.35116931563,
+      "pair_span_ns": 13186303,
+      "actor_start_skew_ns": 10360,
+      "producer_cpu_ns": 13157000,
+      "consumer_cpu_ns": 13100000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909169784414480,
+          "end_ns": 1909169797596063,
+          "t0_ns": 1909169784316453
+        },
+        "consumer": {
+          "active_start_ns": 1909169784424840,
+          "end_ns": 1909169797600783,
+          "t0_ns": 1909169784316453
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4000,
+            "maximum_ns": 73440,
+            "p50_ns": 9200,
+            "p99_ns": 32800
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 10
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair1",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "5c29b4fdfacfae1599b040cfadcb04674633f898d6056d8ce19b4626a050b53f",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair1/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "48263d018180933949ea51d8fddf9d4f4965fc7efd897459fdc25556b7b663af",
+      "pair": 1,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 521983.65513192385,
+      "pair_span_ns": 7846989,
+      "actor_start_skew_ns": 2840,
+      "producer_cpu_ns": 7742000,
+      "consumer_cpu_ns": 7843000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909154070076315,
+          "end_ns": 1909154077820624,
+          "t0_ns": 1909154069995454
+        },
+        "consumer": {
+          "active_start_ns": 1909154070079155,
+          "end_ns": 1909154077923304,
+          "t0_ns": 1909154069995454
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 5520,
+            "maximum_ns": 119720,
+            "p50_ns": 79240,
+            "p99_ns": 116600
+          },
+          "completion_latency": null,
+          "backpressure_retries": 53,
+          "accepted_return_backlog_proxy": {
+            "median": 42.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair1",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "5c29b4fdfacfae1599b040cfadcb04674633f898d6056d8ce19b4626a050b53f",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair1/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "051996ed9d51ecd5a61786f94bac2ba7c048cc6b6f5b15659aa044ba209b4d64",
+      "pair": 1,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 348434.9011996505,
+      "pair_span_ns": 11755424,
+      "actor_start_skew_ns": 6120,
+      "producer_cpu_ns": 11727000,
+      "consumer_cpu_ns": 11679000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909154739585782,
+          "end_ns": 1909154751336486,
+          "t0_ns": 1909154739485442
+        },
+        "consumer": {
+          "active_start_ns": 1909154739591902,
+          "end_ns": 1909154751341206,
+          "t0_ns": 1909154739485442
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3760,
+            "maximum_ns": 75320,
+            "p50_ns": 8400,
+            "p99_ns": 24200
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 10
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair2",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "e805b1e0ba2462e6840d597285d5c5c1d8d4828fa638f0169f734f25dcddbc00",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair2/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "c9478f429eb85b24744556e35b34f36f60de0004c0a72c34b90e4da589ab3e04",
+      "pair": 2,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 318319.323708215,
+      "pair_span_ns": 12867582,
+      "actor_start_skew_ns": 7080,
+      "producer_cpu_ns": 12845000,
+      "consumer_cpu_ns": 12792000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909156196373479,
+          "end_ns": 1909156209236941,
+          "t0_ns": 1909156196295338
+        },
+        "consumer": {
+          "active_start_ns": 1909156196380559,
+          "end_ns": 1909156209241061,
+          "t0_ns": 1909156196295338
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 3880,
+            "maximum_ns": 44800,
+            "p50_ns": 8040,
+            "p99_ns": 21880
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 1.0,
+            "maximum": 8
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair2",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "e805b1e0ba2462e6840d597285d5c5c1d8d4828fa638f0169f734f25dcddbc00",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair2/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "ab110b80f640905f916dbd333f3848337e84846f6a7b5cff478f79d0f0d58a96",
+      "pair": 2,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 420179.015135677,
+      "pair_span_ns": 9748226,
+      "actor_start_skew_ns": -158720,
+      "producer_cpu_ns": 9541000,
+      "consumer_cpu_ns": 9398000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909156871319586,
+          "end_ns": 1909156880887492,
+          "t0_ns": 1909156871014284
+        },
+        "consumer": {
+          "active_start_ns": 1909156871160866,
+          "end_ns": 1909156880909092,
+          "t0_ns": 1909156871014284
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1520,
+            "maximum_ns": 351799,
+            "p50_ns": 105160,
+            "p99_ns": 306080
+          },
+          "completion_latency": null,
+          "backpressure_retries": 74,
+          "accepted_return_backlog_proxy": {
+            "median": 43.0,
+            "maximum": 64
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair3",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "4d6a8ef4f854dc606c0132bfd3949d6dc50f8217010a2ec4a0be672335e25fa0",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair3/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "c52d9604c0c4a9f0dd34d9146ff41997637578d048c4c1fc1118cc248e485263",
+      "pair": 3,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 389435.571326513,
+      "pair_span_ns": 10517786,
+      "actor_start_skew_ns": 2320,
+      "producer_cpu_ns": 10350000,
+      "consumer_cpu_ns": 10498000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909162697959441,
+          "end_ns": 1909162708464187,
+          "t0_ns": 1909162697848457
+        },
+        "consumer": {
+          "active_start_ns": 1909162697961761,
+          "end_ns": 1909162708477227,
+          "t0_ns": 1909162697848457
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 1320,
+            "maximum_ns": 181360,
+            "p50_ns": 156600,
+            "p99_ns": 175399
+          },
+          "completion_latency": null,
+          "backpressure_retries": 855,
+          "accepted_return_backlog_proxy": {
+            "median": 62.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair3",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "4d6a8ef4f854dc606c0132bfd3949d6dc50f8217010a2ec4a0be672335e25fa0",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair3/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "c001cd4f9337c3b24b527e9a097faffaf40c22fadc90157a0130e2d6430a9bf9",
+      "pair": 3,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 331342.6885870564,
+      "pair_span_ns": 12361824,
+      "actor_start_skew_ns": 4880,
+      "producer_cpu_ns": 12227000,
+      "consumer_cpu_ns": 12350000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909163370568768,
+          "end_ns": 1909163382926992,
+          "t0_ns": 1909163370395624
+        },
+        "consumer": {
+          "active_start_ns": 1909163370573648,
+          "end_ns": 1909163382930592,
+          "t0_ns": 1909163370395624
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4040,
+            "maximum_ns": 80240,
+            "p50_ns": 8720,
+            "p99_ns": 27760
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 9
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair4",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0d86ffdbbadd69800b16e380dcc374d9576584402ffcc84e526879b882d151f0",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair4/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "3aef4becca97b1a8b52ae823ea36c91ada0b38c3a7288021cc4c9076544c38cb",
+      "pair": 4,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 310663.0464106776,
+      "pair_span_ns": 13184703,
+      "actor_start_skew_ns": 178840,
+      "producer_cpu_ns": 13049000,
+      "consumer_cpu_ns": 12910000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909164840113541,
+          "end_ns": 1909164853285724,
+          "t0_ns": 1909164839912917
+        },
+        "consumer": {
+          "active_start_ns": 1909164840292381,
+          "end_ns": 1909164853298244,
+          "t0_ns": 1909164839912917
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4120,
+            "maximum_ns": 302040,
+            "p50_ns": 12400,
+            "p99_ns": 90159
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 32
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair4",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "0d86ffdbbadd69800b16e380dcc374d9576584402ffcc84e526879b882d151f0",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair4/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "3c9c8b2e4f78f247a2099765a8209a98ff5d47c181269bdc5d0903c3cae22962",
+      "pair": 4,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 404146.1686972808,
+      "pair_span_ns": 10134947,
+      "actor_start_skew_ns": 2080,
+      "producer_cpu_ns": 10049000,
+      "consumer_cpu_ns": 10110000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909165514492712,
+          "end_ns": 1909165524565939,
+          "t0_ns": 1909165514412967
+        },
+        "consumer": {
+          "active_start_ns": 1909165514494792,
+          "end_ns": 1909165524627659,
+          "t0_ns": 1909165514412967
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 8240,
+            "maximum_ns": 184879,
+            "p50_ns": 158039,
+            "p99_ns": 180160
+          },
+          "completion_latency": null,
+          "backpressure_retries": 2986,
+          "accepted_return_backlog_proxy": {
+            "median": 63.0,
+            "maximum": 64
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair5",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "8894d6b07a5f1503b31de73f9c7eba7802edcb552bbd051a0779e4795b71d0af",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair5/raw/attempt-0001.tar.gz",
+      "raw_archive_sha256": "c978bffcf9e1762e06bb9118cab8fdea10f7bc3d854d40fbf5c28609e91da948",
+      "pair": 5,
+      "version": "loss",
+      "profile": "recover-none",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 413686.10173264385,
+      "pair_span_ns": 9901227,
+      "actor_start_skew_ns": -49960,
+      "producer_cpu_ns": 9725000,
+      "consumer_cpu_ns": 9883000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909171258655565,
+          "end_ns": 1909171268452952,
+          "t0_ns": 1909171258523258
+        },
+        "consumer": {
+          "active_start_ns": 1909171258605605,
+          "end_ns": 1909171268506832,
+          "t0_ns": 1909171258523258
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 6080,
+            "maximum_ns": 161960,
+            "p50_ns": 101800,
+            "p99_ns": 153800
+          },
+          "completion_latency": null,
+          "backpressure_retries": 51,
+          "accepted_return_backlog_proxy": {
+            "median": 42.0,
+            "maximum": 63
+          }
+        }
+      ]
+    },
+    {
+      "phase": "confirmation-neo-n1-none",
+      "cohort_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair5",
+      "source_commit": "f733e6666ec026e543b613d934f8391a645285e4",
+      "manifest_sha256": "8894d6b07a5f1503b31de73f9c7eba7802edcb552bbd051a0779e4795b71d0af",
+      "raw_archive_path": "consumer-fast-path-confirmation/neo/neo-loss-pair5/raw/attempt-0002.tar.gz",
+      "raw_archive_sha256": "a13175da6bc46f64645d498314ee980859b7d875ded43921fc4ff61fbc6e3e0c",
+      "pair": 5,
+      "version": "loss",
+      "profile": "nanomsg",
+      "inputs": 1,
+      "delivered": 4096,
+      "lost": 0,
+      "pair_completed_per_second": 315895.7491584147,
+      "pair_span_ns": 12966303,
+      "actor_start_skew_ns": 11640,
+      "producer_cpu_ns": 12941000,
+      "consumer_cpu_ns": 12660000,
+      "actor_clocks": {
+        "producer": {
+          "active_start_ns": 1909172028510988,
+          "end_ns": 1909172041472371,
+          "t0_ns": 1909172028419280
+        },
+        "consumer": {
+          "active_start_ns": 1909172028522628,
+          "end_ns": 1909172041477291,
+          "t0_ns": 1909172028419280
+        }
+      },
+      "per_input": [
+        {
+          "input": 0,
+          "delivered": 4096,
+          "lost": 0,
+          "delivery_latency": {
+            "count": 4096,
+            "minimum_ns": 4040,
+            "maximum_ns": 145159,
+            "p50_ns": 9360,
+            "p99_ns": 99960
+          },
+          "completion_latency": null,
+          "backpressure_retries": 0,
+          "accepted_return_backlog_proxy": {
+            "median": 2.0,
+            "maximum": 44
+          }
+        }
+      ]
+    }
+  ],
+  "definitions": {
+    "pair_throughput": "Delivered verified messages divided by consumer end minus earliest actor activation; Required includes exact processing ACK return. Planned-t0 lateness excluded, actual actor skew retained.",
+    "backlog_proxy": "Number of public send-return timestamps <= receive observation minus delivered Queue sequence within measured cohort, clamped to zero. Approximate, not exact occupancy: commit precedes public send return and finite clock precision can affect boundary ordering.",
+    "latency": "Per-attempt per-input quantiles; never pool messages across attempts. All unfavorable/outlier trials retained."
+  }
+}

@@ -1,0 +1,267 @@
+name: Receipt-cache qualification (on demand)
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [probe, full]
+        default: probe
+        description: Qualification scope
+
+permissions:
+  contents: read
+
+jobs:
+  linux-qualification:
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'full') || github.event.label.name == 'qualify-receipt-cache'
+    name: Linux x86_64 receipt-cache qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ANGARIA_BEFORE: 1126c47c6b4182c29691ab61b6f4916e37efe9e8
+      ANGARIA_MILESTONE4: 9dd8aadf6100fe395fd13bcaaa34b0c50949e348
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install build and plotting dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake g++ libboost-dev libgtest-dev python3 python3-venv
+          python3 -m venv "$RUNNER_TEMP/receipt-cache-study-python"
+          "$RUNNER_TEMP/receipt-cache-study-python/bin/python3" -m pip install matplotlib
+          echo "$RUNNER_TEMP/receipt-cache-study-python/bin" >> "$GITHUB_PATH"
+          echo "MPLCONFIGDIR=$RUNNER_TEMP/receipt-cache-matplotlib" >> "$GITHUB_ENV"
+      - name: Build all three frozen versions before measurement
+        id: build
+        shell: bash
+        run: |
+          test "$(uname -m)" = x86_64
+          git worktree add --detach "$RUNNER_TEMP/receipt-cache-before" "$ANGARIA_BEFORE"
+          git worktree add --detach "$RUNNER_TEMP/receipt-cache-m4" "$ANGARIA_MILESTONE4"
+          # Compile strict diagnostic guards first so test warnings fail before the comparison builds.
+          cmake -S . -B build/receipt-cache-guards -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror" -DBUILD_TESTING=ON -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=OFF -DANGARIA_ENABLE_DIAGNOSTICS=ON -DANGARIA_ENABLE_CACHEGRIND=OFF
+          cmake --build build/receipt-cache-guards --target angaria_tests angaria_public_runtime_performance --parallel 3
+          for revision in before m4 head; do
+            source="$PWD"
+            if test "$revision" = before; then source="$RUNNER_TEMP/receipt-cache-before"; fi
+            if test "$revision" = m4; then source="$RUNNER_TEMP/receipt-cache-m4"; fi
+            cmake -S "$source" -B "build/receipt-cache-$revision-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror" -DBUILD_TESTING=ON -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=ON -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_ENABLE_CACHEGRIND=OFF
+            cmake --build "build/receipt-cache-$revision-build" --target angaria_ipc_comparison --parallel 3
+          done
+          cmake --build build/receipt-cache-head-build --target angaria_source_selection_comparison --parallel 3
+      - name: Qualify source evidence and actual Linux hot-path guards
+        id: checks
+        shell: bash
+        run: |
+          mkdir -p build/receipt-cache-checks
+          python3 -B test/test_source_selection_study.py 2>&1 | tee build/receipt-cache-checks/evidence-tests.log
+          ctest --test-dir build/receipt-cache-guards --no-tests=error -V -R '^public_runtime_performance$' | tee build/receipt-cache-checks/public-performance.log
+          ctest --test-dir build/receipt-cache-guards --no-tests=error -V -R '^RecordedProgressTest\.(ReceiptCacheTracksGenericUpdatesSameSlotReissueReplacementAndReopen|KnownPrecommitResolutionFailuresRetainTheCurrentReceiptCache|RecoveryRefreshesReceiptCacheAfterSelectedIssueAndResolutionFailures|BoundedResolutionValidatesTheLiveMappedReceiptBeforeAnyWrite)$' | tee build/receipt-cache-checks/receipt-cache-guards.log
+          python3 - <<'PY'
+          from pathlib import Path
+          text = Path("build/receipt-cache-checks/public-performance.log").read_text()
+          for test in ("GetpidInterceptionObservesActualCalls", "LinuxHotMessagingAvoidsGetpidCallsInBothModes", "MultiInputSelectionKeepsAllocationNativeAndGateWorkOutOfHotPath"):
+              assert "[       OK ] PublicRuntimePerformance." + test in text, "Missing guard: " + test
+          text = Path("build/receipt-cache-checks/receipt-cache-guards.log").read_text()
+          for test in ('ReceiptCacheTracksGenericUpdatesSameSlotReissueReplacementAndReopen', 'KnownPrecommitResolutionFailuresRetainTheCurrentReceiptCache', 'RecoveryRefreshesReceiptCacheAfterSelectedIssueAndResolutionFailures', 'BoundedResolutionValidatesTheLiveMappedReceiptBeforeAnyWrite'):
+              assert "[       OK ] RecordedProgressTest." + test in text, "Missing receipt-cache guard: " + test
+          PY
+      - name: Record frozen plans before timing
+        id: plan
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, "benchmarks")
+          import ownership_performance as paired
+          import source_selection_study as multi
+          plans = {"before": paired.plan("closeout"), "milestone4": paired.plan("closeout"), "multi": multi.plan()}
+          assert [len(value[1]) for value in plans.values()] == [108, 108, 120]
+          Path("build/receipt-cache-checks/frozen-plans.json").write_text(json.dumps(plans, indent=2, sort_keys=True) + "\n")
+          PY
+      - name: Measure recovery against the pre-optimization PR head
+        id: before
+        if: ${{ !cancelled() && steps.build.conclusion == 'success' && steps.checks.conclusion == 'success' && steps.plan.conclusion == 'success' }}
+        run: >-
+          python3 -B benchmarks/ownership_performance.py collect --preset closeout
+          --base-root "$RUNNER_TEMP/receipt-cache-before"
+          --base-executable build/receipt-cache-before-build/angaria_ipc_comparison
+          --head-executable build/receipt-cache-head-build/angaria_ipc_comparison
+          --base-commit "$ANGARIA_BEFORE" --head-commit "$(git rev-parse HEAD)"
+          --output build/receipt-cache-before --no-plots
+          --host-label "GitHub hosted Linux x86_64; matched pre-receipt-cache runtime versus receipt-cache candidate"
+      - name: Retain the original milestone-4 regression control
+        id: milestone4
+        if: ${{ !cancelled() && steps.build.conclusion == 'success' && steps.checks.conclusion == 'success' && steps.plan.conclusion == 'success' }}
+        run: >-
+          python3 -B benchmarks/ownership_performance.py collect --preset closeout
+          --base-root "$RUNNER_TEMP/receipt-cache-m4"
+          --base-executable build/receipt-cache-m4-build/angaria_ipc_comparison
+          --head-executable build/receipt-cache-head-build/angaria_ipc_comparison
+          --base-commit "$ANGARIA_MILESTONE4" --head-commit "$(git rev-parse HEAD)"
+          --output build/receipt-cache-m4 --no-plots
+          --host-label "GitHub hosted Linux x86_64; matched 0.4.43 versus optimized multi-input runtime"
+      - name: Qualify 1, 2, 4 and 8 Source inputs against nanomsg
+        id: multi
+        if: ${{ !cancelled() && steps.build.conclusion == 'success' && steps.checks.conclusion == 'success' && steps.plan.conclusion == 'success' }}
+        run: >-
+          python3 -B benchmarks/source_selection_study.py collect build/receipt-cache-head-build/angaria_source_selection_comparison
+          --source-commit "$(git rev-parse HEAD)" --output build/receipt-cache-multi --no-plots
+          --host-label "GitHub hosted Linux x86_64; Source input scaling, distinct and shared producers"
+      - name: Reconstruct completed populations before plotting
+        if: ${{ !cancelled() && (steps.before.conclusion == 'success' || steps.milestone4.conclusion == 'success' || steps.multi.conclusion == 'success') }}
+        env:
+          RC_BEFORE: ${{ steps.before.conclusion }}
+          RC_MILESTONE4: ${{ steps.milestone4.conclusion }}
+          RC_MULTI: ${{ steps.multi.conclusion }}
+        run: |
+          python3 - <<'PYTHON'
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          import os,subprocess
+          plans=[("BEFORE","ownership_performance","receipt-cache-before"),("MILESTONE4","ownership_performance","receipt-cache-m4"),("MULTI","source_selection_study","receipt-cache-multi")]
+          selected=[p for p in plans if os.environ["RC_"+p[0]]=="success"]
+          def render(plan):
+              name,script,path=plan
+              log=Path("build/receipt-cache-checks/render-"+name.lower()+".log")
+              with log.open("w") as stream:
+                  result=subprocess.run(["python3","-B","benchmarks/"+script+".py","render","build/"+path],stdout=stream,stderr=subprocess.STDOUT)
+              print(name,"raw reconstruction/render exit",result.returncode,flush=True)
+              return result.returncode
+          with ThreadPoolExecutor(max_workers=2) as workers: results=list(workers.map(render,selected))
+          assert results and all(code==0 for code in results), "Retained reconstruction failure; inspect original logs"
+          PYTHON
+      - name: Retain every attempt, including failed attempts
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: receipt-cache-linux-x86_64
+          path: |
+            build/receipt-cache-checks
+            build/receipt-cache-before
+            build/receipt-cache-m4
+            build/receipt-cache-multi
+          if-no-files-found: warn
+          retention-days: 14
+
+  native-smoke:
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'full') || github.event.label.name == 'qualify-receipt-cache'
+    name: ${{ matrix.profile }} multi-input IPC correctness
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: Linux ARM64
+            runner: ubuntu-24.04-arm
+            architecture: aarch64
+            artifact: linux-arm64
+          - profile: macOS ARM64
+            runner: macos-15
+            architecture: arm64
+            artifact: macos-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check native architecture
+        env:
+          ANGARIA_ARCHITECTURE: ${{ matrix.architecture }}
+        run: test "$(uname -m)" = "$ANGARIA_ARCHITECTURE"
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake g++ libboost-dev libgtest-dev python3
+      - name: Install macOS dependencies
+        if: runner.os == 'macOS'
+        run: |
+          brew install boost googletest
+          echo "CMAKE_PREFIX_PATH=$(brew --prefix)" >> "$GITHUB_ENV"
+      - name: Build ordinary comparison binary
+        run: |
+          cmake -S . -B build/receipt-cache-head-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror" -DBUILD_TESTING=ON -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=ON -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_ENABLE_CACHEGRIND=OFF
+          cmake --build build/receipt-cache-head-build --target angaria_source_selection_comparison --parallel 3
+      - name: Run and reconstruct short multi-process cases without timing thresholds
+        run: >-
+          python3 -B benchmarks/source_selection_study.py collect build/receipt-cache-head-build/angaria_source_selection_comparison
+          --source-commit "$(git rev-parse HEAD)" --output build/receipt-cache-smoke --smoke --no-plots
+          --host-label "Hosted ${{ matrix.profile }} correctness smoke; not performance-tail evidence"
+      - name: Reconstruct the retained smoke archives
+        run: python3 -B benchmarks/source_selection_study.py verify build/receipt-cache-smoke
+      - name: Retain every smoke attempt
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: receipt-cache-${{ matrix.artifact }}
+          path: build/receipt-cache-smoke
+          if-no-files-found: warn
+          retention-days: 14
+
+  probe:
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'probe') || github.event.label.name == 'qualify-receipt-cache-probe'
+    name: Linux x86_64 focused before/after probe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ANGARIA_BEFORE: 1126c47c6b4182c29691ab61b6f4916e37efe9e8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake g++ libboost-dev libgtest-dev python3
+      - name: Build frozen BASE and HEAD before timing
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/probe-before" "$ANGARIA_BEFORE"
+          for revision in before head; do
+            source="$PWD"
+            if test "$revision" = before; then source="$RUNNER_TEMP/probe-before"; fi
+            cmake -S "$source" -B "build/probe-$revision-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror" -DBUILD_TESTING=ON -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=ON -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_ENABLE_CACHEGRIND=OFF
+            cmake --build "build/probe-$revision-build" --target angaria_ipc_comparison --parallel 3
+          done
+      - name: Record the focused plan before collection
+        run: |
+          mkdir -p build/probe-checks
+          python3 - <<'PYTHON'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,"benchmarks")
+          import ownership_performance as paired
+          cases,attempts=paired.plan("ownership")
+          assert len(attempts)==36
+          Path("build/probe-checks/frozen-plan.json").write_text(json.dumps(dict(cases=cases,attempts=attempts),indent=2,sort_keys=True)+"\n")
+          PYTHON
+      - name: Measure both modes and nanomsg using six adjacent pairs
+        run: >-
+          python3 -B benchmarks/ownership_performance.py collect --preset ownership
+          --base-root "$RUNNER_TEMP/probe-before"
+          --base-executable build/probe-before-build/angaria_ipc_comparison
+          --head-executable build/probe-head-build/angaria_ipc_comparison
+          --base-commit "$ANGARIA_BEFORE" --head-commit "$(git rev-parse HEAD)"
+          --output build/probe-before --no-plots
+          --host-label "GitHub hosted Linux x86_64; focused 64-byte receipt-cache optimization probe"
+      - name: Retain all probe attempts and failures
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: receipt-cache-probe-linux-x86_64
+          path: |
+            build/probe-before
+            build/probe-checks
+          if-no-files-found: warn
+          retention-days: 14

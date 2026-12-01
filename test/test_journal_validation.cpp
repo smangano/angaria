@@ -37,7 +37,8 @@ namespace
     // The compact replay reader must retain exact reference validation when
     // using binary search: lower_bound alone could return the next record.
     const std::array<mapped::JournalRecordRange, 3> records{{
-        {._offset = 4096}, {._offset = 4352}, {._offset = 4864},
+        {._offset = 4096, ._envelope = {}}, {._offset = 4352, ._envelope = {}},
+        {._offset = 4864, ._envelope = {}},
     }};
     EXPECT_EQ(mapped::find_journal_record({}, 4096), nullptr);
     for (const auto& record : records)

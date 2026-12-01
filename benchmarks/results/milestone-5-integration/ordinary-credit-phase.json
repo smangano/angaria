@@ -1,0 +1,1119 @@
+{
+  "drivers_sha256": {
+    "ordinary_credit_phase.py": "71f76301b64fdb0b5f85c1eb7c9df13ab724c8bce4c68f88fc7e67cc609dc290",
+    "ordinary_credit_tail.py": "13d4f169d08eeecf0546301b5308300b9f3a21025a8f6a261ec174cf086232f7"
+  },
+  "manifest_sha256": "1ef26a700dcc42254018afab4becaf7ea568e51b36f5c467a166629fafaf49ae",
+  "pairs": [
+    {
+      "all_phase_intervals": {
+        "1920": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 141.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 141.0,
+            "receipt_offset_bytes": 917504
+          }
+        },
+        "3968": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 137.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 137.0,
+            "receipt_offset_bytes": 1048576
+          }
+        },
+        "6016": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 143.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 144.0,
+            "receipt_offset_bytes": 1179648
+          }
+        },
+        "8064": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 119.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 119.0,
+            "receipt_offset_bytes": 1310720
+          }
+        },
+        "10112": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 145.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 146.0,
+            "receipt_offset_bytes": 1441792
+          }
+        },
+        "12160": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 134.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 134.0,
+            "receipt_offset_bytes": 1572864
+          }
+        },
+        "14208": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 137.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 137.0,
+            "receipt_offset_bytes": 1703936
+          }
+        },
+        "16256": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1835008
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 109.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 109.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "base_artifact": "raw/attempt-0003.tar.gz",
+      "head_artifact": "raw/attempt-0004.tar.gz",
+      "largest_head_gap_with_proxy_at_least_32": {
+        "base_at_same_index": {
+          "depth_proxy": 65,
+          "next_sequence": 22401,
+          "previous_ack_to_delivery_us": 1.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 1.0,
+          "receipt_offset_bytes": 1441792
+        },
+        "head": {
+          "depth_proxy": 65,
+          "next_sequence": 22401,
+          "previous_ack_to_delivery_us": 145.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 146.0,
+          "receipt_offset_bytes": 1441792
+        },
+        "index_zero_based": 10112
+      },
+      "nonphase_occupied_gap_us": {
+        "base": {
+          "count": 15013,
+          "maximum": 5.0,
+          "median": 1.0,
+          "minimum": 0.0
+        },
+        "head": {
+          "count": 15042,
+          "maximum": 8.0,
+          "median": 1.0,
+          "minimum": 0.0
+        }
+      },
+      "round": 1
+    },
+    {
+      "all_phase_intervals": {
+        "1920": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 917504
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 197.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 197.0,
+            "receipt_offset_bytes": 917504
+          }
+        },
+        "3968": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 189.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 189.0,
+            "receipt_offset_bytes": 1048576
+          }
+        },
+        "6016": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "head": {
+            "depth_proxy": 60,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 180.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 181.0,
+            "receipt_offset_bytes": 1179648
+          }
+        },
+        "8064": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "head": {
+            "depth_proxy": 63,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 177.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 177.0,
+            "receipt_offset_bytes": 1310720
+          }
+        },
+        "10112": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 165.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 165.0,
+            "receipt_offset_bytes": 1441792
+          }
+        },
+        "12160": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 32.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 32.0,
+            "receipt_offset_bytes": 1572864
+          }
+        },
+        "14208": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 30.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 30.0,
+            "receipt_offset_bytes": 1703936
+          }
+        },
+        "16256": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1835008
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 24.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 24.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "base_artifact": "raw/attempt-0024.tar.gz",
+      "head_artifact": "raw/attempt-0023.tar.gz",
+      "largest_head_gap_with_proxy_at_least_32": {
+        "base_at_same_index": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 1.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 1.0,
+          "receipt_offset_bytes": 917504
+        },
+        "head": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 197.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 197.0,
+          "receipt_offset_bytes": 917504
+        },
+        "index_zero_based": 1920
+      },
+      "nonphase_occupied_gap_us": {
+        "base": {
+          "count": 14129,
+          "maximum": 5.0,
+          "median": 1.0,
+          "minimum": 0.0
+        },
+        "head": {
+          "count": 14798,
+          "maximum": 9.0,
+          "median": 1.0,
+          "minimum": 0.0
+        }
+      },
+      "round": 2
+    },
+    {
+      "all_phase_intervals": {
+        "1920": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 193.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 194.0,
+            "receipt_offset_bytes": 917504
+          }
+        },
+        "3968": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 33.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 34.0,
+            "receipt_offset_bytes": 1048576
+          }
+        },
+        "6016": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 33.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 33.0,
+            "receipt_offset_bytes": 1179648
+          }
+        },
+        "8064": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 33.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 34.0,
+            "receipt_offset_bytes": 1310720
+          }
+        },
+        "10112": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 30.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 30.0,
+            "receipt_offset_bytes": 1441792
+          }
+        },
+        "12160": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 25.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 25.0,
+            "receipt_offset_bytes": 1572864
+          }
+        },
+        "14208": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 34.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 34.0,
+            "receipt_offset_bytes": 1703936
+          }
+        },
+        "16256": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1835008
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 26.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 26.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "base_artifact": "raw/attempt-0025.tar.gz",
+      "head_artifact": "raw/attempt-0026.tar.gz",
+      "largest_head_gap_with_proxy_at_least_32": {
+        "base_at_same_index": {
+          "depth_proxy": 64,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 1.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 2.0,
+          "receipt_offset_bytes": 917504
+        },
+        "head": {
+          "depth_proxy": 64,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 193.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 194.0,
+          "receipt_offset_bytes": 917504
+        },
+        "index_zero_based": 1920
+      },
+      "nonphase_occupied_gap_us": {
+        "base": {
+          "count": 14409,
+          "maximum": 8.0,
+          "median": 1.0,
+          "minimum": 0.0
+        },
+        "head": {
+          "count": 14106,
+          "maximum": 12.0,
+          "median": 1.0,
+          "minimum": 0.0
+        }
+      },
+      "round": 3
+    },
+    {
+      "all_phase_intervals": {
+        "1920": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "head": {
+            "depth_proxy": 62,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 226.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 226.0,
+            "receipt_offset_bytes": 917504
+          }
+        },
+        "3968": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 229.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 230.0,
+            "receipt_offset_bytes": 1048576
+          }
+        },
+        "6016": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 5.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 5.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 218.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 218.0,
+            "receipt_offset_bytes": 1179648
+          }
+        },
+        "8064": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 205.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 206.0,
+            "receipt_offset_bytes": 1310720
+          }
+        },
+        "10112": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 204.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 204.0,
+            "receipt_offset_bytes": 1441792
+          }
+        },
+        "12160": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 202.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 202.0,
+            "receipt_offset_bytes": 1572864
+          }
+        },
+        "14208": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 171.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 172.0,
+            "receipt_offset_bytes": 1703936
+          }
+        },
+        "16256": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1835008
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 45.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 45.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "base_artifact": "raw/attempt-0044.tar.gz",
+      "head_artifact": "raw/attempt-0043.tar.gz",
+      "largest_head_gap_with_proxy_at_least_32": {
+        "base_at_same_index": {
+          "depth_proxy": 65,
+          "next_sequence": 16257,
+          "previous_ack_to_delivery_us": 2.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 2.0,
+          "receipt_offset_bytes": 1048576
+        },
+        "head": {
+          "depth_proxy": 65,
+          "next_sequence": 16257,
+          "previous_ack_to_delivery_us": 229.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 230.0,
+          "receipt_offset_bytes": 1048576
+        },
+        "index_zero_based": 3968
+      },
+      "nonphase_occupied_gap_us": {
+        "base": {
+          "count": 14984,
+          "maximum": 11.0,
+          "median": 1.0,
+          "minimum": 0.0
+        },
+        "head": {
+          "count": 13675,
+          "maximum": 9.0,
+          "median": 1.0,
+          "minimum": 0.0
+        }
+      },
+      "round": 4
+    },
+    {
+      "all_phase_intervals": {
+        "1920": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 133.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 133.0,
+            "receipt_offset_bytes": 917504
+          }
+        },
+        "3968": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 30.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 31.0,
+            "receipt_offset_bytes": 1048576
+          }
+        },
+        "6016": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 27.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 27.0,
+            "receipt_offset_bytes": 1179648
+          }
+        },
+        "8064": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 32.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 32.0,
+            "receipt_offset_bytes": 1310720
+          }
+        },
+        "10112": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 26.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 27.0,
+            "receipt_offset_bytes": 1441792
+          }
+        },
+        "12160": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 26.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 27.0,
+            "receipt_offset_bytes": 1572864
+          }
+        },
+        "14208": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 27.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 28.0,
+            "receipt_offset_bytes": 1703936
+          }
+        },
+        "16256": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 1.0,
+            "receipt_offset_bytes": 1835008
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 32.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 32.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "base_artifact": "raw/attempt-0053.tar.gz",
+      "head_artifact": "raw/attempt-0054.tar.gz",
+      "largest_head_gap_with_proxy_at_least_32": {
+        "base_at_same_index": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 1.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 2.0,
+          "receipt_offset_bytes": 917504
+        },
+        "head": {
+          "depth_proxy": 65,
+          "next_sequence": 14209,
+          "previous_ack_to_delivery_us": 133.0,
+          "previous_delivery_to_ack_us": 0.0,
+          "previous_delivery_to_delivery_us": 133.0,
+          "receipt_offset_bytes": 917504
+        },
+        "index_zero_based": 1920
+      },
+      "nonphase_occupied_gap_us": {
+        "base": {
+          "count": 14560,
+          "maximum": 7.0,
+          "median": 1.0,
+          "minimum": 0.0
+        },
+        "head": {
+          "count": 13972,
+          "maximum": 7.0,
+          "median": 1.0,
+          "minimum": 0.0
+        }
+      },
+      "round": 5
+    },
+    {
+      "all_phase_intervals": {
+        "1920": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 917504
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 14209,
+            "previous_ack_to_delivery_us": 42.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 43.0,
+            "receipt_offset_bytes": 917504
+          }
+        },
+        "3968": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 3.0,
+            "receipt_offset_bytes": 1048576
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 16257,
+            "previous_ack_to_delivery_us": 47.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 48.0,
+            "receipt_offset_bytes": 1048576
+          }
+        },
+        "6016": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1179648
+          },
+          "head": {
+            "depth_proxy": 64,
+            "next_sequence": 18305,
+            "previous_ack_to_delivery_us": 32.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 33.0,
+            "receipt_offset_bytes": 1179648
+          }
+        },
+        "8064": {
+          "base": {
+            "depth_proxy": 30,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 3.0,
+            "receipt_offset_bytes": 1310720
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 20353,
+            "previous_ack_to_delivery_us": 42.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 42.0,
+            "receipt_offset_bytes": 1310720
+          }
+        },
+        "10112": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 3.0,
+            "receipt_offset_bytes": 1441792
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 22401,
+            "previous_ack_to_delivery_us": 34.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 34.0,
+            "receipt_offset_bytes": 1441792
+          }
+        },
+        "12160": {
+          "base": {
+            "depth_proxy": 64,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 1.0,
+            "previous_delivery_to_ack_us": 1.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1572864
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 24449,
+            "previous_ack_to_delivery_us": 26.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 26.0,
+            "receipt_offset_bytes": 1572864
+          }
+        },
+        "14208": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1703936
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 26497,
+            "previous_ack_to_delivery_us": 30.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 30.0,
+            "receipt_offset_bytes": 1703936
+          }
+        },
+        "16256": {
+          "base": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 2.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 2.0,
+            "receipt_offset_bytes": 1835008
+          },
+          "head": {
+            "depth_proxy": 65,
+            "next_sequence": 28545,
+            "previous_ack_to_delivery_us": 32.0,
+            "previous_delivery_to_ack_us": 0.0,
+            "previous_delivery_to_delivery_us": 32.0,
+            "receipt_offset_bytes": 1835008
+          }
+        }
+      },
+      "base_artifact": "raw/attempt-0070.tar.gz",
+      "head_artifact": "raw/attempt-0069.tar.gz",
+      "largest_head_gap_with_proxy_at_least_32": {
+        "base_at_same_index": {
+          "depth_proxy": 64,
+          "next_sequence": 16257,
+          "previous_ack_to_delivery_us": 2.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 3.0,
+          "receipt_offset_bytes": 1048576
+        },
+        "head": {
+          "depth_proxy": 64,
+          "next_sequence": 16257,
+          "previous_ack_to_delivery_us": 47.0,
+          "previous_delivery_to_ack_us": 1.0,
+          "previous_delivery_to_delivery_us": 48.0,
+          "receipt_offset_bytes": 1048576
+        },
+        "index_zero_based": 3968
+      },
+      "nonphase_occupied_gap_us": {
+        "base": {
+          "count": 13801,
+          "maximum": 9.0,
+          "median": 1.0,
+          "minimum": 0.0
+        },
+        "head": {
+          "count": 14169,
+          "maximum": 13.0,
+          "median": 1.0,
+          "minimum": 0.0
+        }
+      },
+      "round": 6
+    }
+  ],
+  "reports_sha256": "6fe85693b1b1d6ed3b8037712e6a86e4407accabaff161fcc4f78bb04bf6ea88",
+  "scope": "The credit-64 Required sample rows retain receive return and ACK return, without receive entry or on-CPU time. ACK-to-delivery includes all elapsed time before the next receive succeeds. The depth proxy includes the current handoff if send already returned. Receipt offsets are computed from the single input ledger base (8,192 bytes) and 64-byte receipt for each sequence in both frozen implementations. The boundary match is descriptive and does not measure faults.",
+  "source": {
+    "base": "9b2e1aa0d1019dbb0f282e60151ae3246facb6c3",
+    "head": "d5a0325465213be6bb9ecccd94a39fd2da298567"
+  }
+}

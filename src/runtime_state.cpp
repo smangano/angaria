@@ -1,4 +1,5 @@
 #include "runtime_state.h"
+#include "source_selection_policy.h"
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -380,7 +381,7 @@ namespace angaria::detail
     }
     const auto& defaults = options._defaults;
     if ((defaults._selection != SelectionPolicy::Strict && defaults._selection != SelectionPolicy::Fair &&
-         defaults._selection != SelectionPolicy::WeightedRandom) ||
+         defaults._selection != SelectionPolicy::WeightedRandom && defaults._selection != SelectionPolicy::RoundRobin) ||
         (defaults._wait != WaitPolicy::Spin && defaults._wait != WaitPolicy::EventFd) ||
         (defaults._delivery != DeliveryPolicy::RecoverFromLog && defaults._delivery != DeliveryPolicy::AllowLoss) ||
         (defaults._acknowledgment != AcknowledgmentMode::Required && defaults._acknowledgment != AcknowledgmentMode::None) ||
@@ -388,9 +389,9 @@ namespace angaria::detail
     {
       runtime_fail(invalidCode, "session.defaults", "Unknown default policy code");
     }
-    if (options._storage != StorageMapping::TwoPlane || defaults._selection != SelectionPolicy::Strict ||
+    if (options._storage != StorageMapping::TwoPlane ||
+        !supports_source_selection(defaults._selection) ||
         defaults._wait != WaitPolicy::Spin ||
-        defaults._delivery != DeliveryPolicy::RecoverFromLog ||
         defaults._acceptance != AcceptancePolicy::AllDestinations)
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "session.defaults", "Requested native policy is not implemented yet");

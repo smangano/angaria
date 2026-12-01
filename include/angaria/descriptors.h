@@ -35,7 +35,8 @@ namespace angaria
   {
     Strict,
     Fair,
-    WeightedRandom
+    WeightedRandom,
+    RoundRobin
   };
 
   enum class WaitPolicy

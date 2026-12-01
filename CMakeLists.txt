@@ -137,6 +137,19 @@ if(ANGARIA_BUILD_IPC_COMPARISON)
     ANGARIA_NANOMSG_COMMIT="73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a"
     ANGARIA_NANOMSG_ARCHIVE_SHA256="acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f")
 
+  add_executable(angaria_source_selection_comparison benchmarks/source_selection_comparison.cpp)
+  target_include_directories(angaria_source_selection_comparison PRIVATE src
+    "${CMAKE_CURRENT_BINARY_DIR}/generated" "${CMAKE_CURRENT_BINARY_DIR}/comparison-include")
+  target_link_libraries(angaria_source_selection_comparison PRIVATE angaria nanomsg)
+  add_executable(angaria_loss_comparison benchmarks/loss_comparison.cpp)
+  target_include_directories(angaria_loss_comparison PRIVATE src
+    "${CMAKE_CURRENT_BINARY_DIR}/generated" "${CMAKE_CURRENT_BINARY_DIR}/comparison-include")
+  target_link_libraries(angaria_loss_comparison PRIVATE angaria nanomsg)
+  target_compile_definitions(angaria_source_selection_comparison PRIVATE
+    ANGARIA_NANOMSG_VERSION="1.3.0"
+    ANGARIA_NANOMSG_COMMIT="73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a"
+    ANGARIA_NANOMSG_ARCHIVE_SHA256="acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f")
+
 endif()
 
 add_executable(angaria_inspect tools/inspect.cpp)
@@ -153,19 +166,26 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
 target_sources(angaria_primer_17_native_pipeline PRIVATE
   examples/primer/native_pipeline/producers.cpp
   examples/primer/native_pipeline/consumers.cpp
+  examples/primer/native_pipeline/fan_in_producers.cpp
+  examples/primer/native_pipeline/fan_in_consumer.cpp
 )
 
 include(CTest)
 if(BUILD_TESTING)
   find_package(GTest REQUIRED)
   find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+
+  add_test(NAME loss_study_schema
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_loss_study.py")
+  add_test(NAME matched_input_study_schema
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_matched_input_study.py")
 
   add_executable(angaria_admission_storage_tests
     test/test_mapped_superblock.cpp
@@ -185,7 +205,11 @@ if(BUILD_TESTING)
   target_link_libraries(angaria_recorded_admission_tests PRIVATE angaria GTest::gtest_main)
   gtest_discover_tests(angaria_recorded_admission_tests NO_PRETTY_VALUES PROPERTIES TIMEOUT 20)
 
-  add_executable(angaria_public_runtime_tests test/test_public_runtime_admission.cpp)
+  add_executable(angaria_public_runtime_tests
+    test/test_public_runtime_admission.cpp
+    test/test_public_multi_source.cpp
+    test/test_public_allowed_loss.cpp
+    test/test_public_source_qualification.cpp)
   add_executable(angaria_public_runtime_consumer_worker test/public_runtime_consumer_worker.cpp)
   target_link_libraries(angaria_public_runtime_consumer_worker PRIVATE angaria)
   target_include_directories(angaria_public_runtime_tests PRIVATE src)
@@ -212,6 +236,8 @@ if(BUILD_TESTING)
 
   # These evidence checks use only Python's standard library. Keep them in
   # ordinary CI even when the optional nanomsg comparison is not built.
+  add_test(NAME source_selection_evidence
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_source_selection_study.py")
   add_test(NAME end_to_end_validation
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_end_to_end_validation.py")
   add_test(NAME end_to_end_coordinator
@@ -219,6 +245,9 @@ if(BUILD_TESTING)
   add_test(NAME public_runtime_controls_validation
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_public_runtime_controls.py")
   set_tests_properties(public_runtime_controls_validation PROPERTIES TIMEOUT 20)
+  add_test(NAME completion_guard_study_schema
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_completion_guard_study.py")
+  set_tests_properties(completion_guard_study_schema PROPERTIES TIMEOUT 20)
   add_test(NAME ownership_performance_coordinator
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_ownership_performance.py")
   set_tests_properties(ownership_performance_coordinator PROPERTIES TIMEOUT 20)
@@ -258,6 +287,10 @@ if(BUILD_TESTING)
   set_tests_properties(recorded_acknowledged_performance PROPERTIES TIMEOUT 30)
 
   if(ANGARIA_BUILD_IPC_COMPARISON)
+    add_test(NAME matched_input_smoke
+      COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_matched_input_smoke.py"
+        "$<TARGET_FILE:angaria_loss_comparison>")
+    set_tests_properties(matched_input_smoke PROPERTIES TIMEOUT 180)
     add_executable(angaria_ipc_comparison_tests test/test_ipc_comparison_deadlines.cpp)
     target_include_directories(angaria_ipc_comparison_tests PRIVATE
       "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks" "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -332,6 +365,14 @@ if(BUILD_TESTING)
   target_include_directories(angaria_recorded_acknowledged_queue_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
   target_link_libraries(angaria_recorded_acknowledged_queue_worker PRIVATE angaria)
 
+  add_executable(angaria_recorded_multi_source_recovery_worker test/recorded_multi_source_recovery_worker.cpp)
+  target_include_directories(angaria_recorded_multi_source_recovery_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(angaria_recorded_multi_source_recovery_worker PRIVATE angaria)
+
+  add_executable(angaria_recorded_loss_worker test/recorded_loss_worker.cpp)
+  target_include_directories(angaria_recorded_loss_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(angaria_recorded_loss_worker PRIVATE angaria)
+
   add_executable(angaria_tests
     test/test.cpp
     test/test_performance_diagnostics.cpp
@@ -343,11 +384,16 @@ if(BUILD_TESTING)
     test/test_message.cpp
     test/test_producer_log_format.cpp
     test/test_producer_log.cpp
+    test/test_producer_log_routes.cpp
     test/test_recorded_queue.cpp
     test/test_recorded_queue_restart.cpp
     test/test_recorded_queue_independence.cpp
     test/test_recorded_acknowledged_queue.cpp
+    test/test_recorded_multi_source_recovery.cpp
+    test/test_recorded_multi_source_independence.cpp
     test/test_recorded_progress.cpp
+    test/test_recorded_loss_progress.cpp
+    test/test_recorded_loss_recovery.cpp
     test/test_recorded_queue_format.cpp
     test/test_capture.cpp
     test/test_inspection.cpp
@@ -399,6 +445,8 @@ if(BUILD_TESTING)
     ANGARIA_RECORDED_QUEUE_WORKER="$<TARGET_FILE:angaria_recorded_queue_worker>"
     ANGARIA_RECORDED_QUEUE_INDEPENDENCE_WORKER="$<TARGET_FILE:angaria_recorded_queue_independence_worker>"
     ANGARIA_RECORDED_ACKNOWLEDGED_QUEUE_WORKER="$<TARGET_FILE:angaria_recorded_acknowledged_queue_worker>"
+    ANGARIA_RECORDED_MULTI_SOURCE_RECOVERY_WORKER="$<TARGET_FILE:angaria_recorded_multi_source_recovery_worker>"
+    ANGARIA_RECORDED_LOSS_WORKER="$<TARGET_FILE:angaria_recorded_loss_worker>"
   )
   target_include_directories(angaria_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
   target_link_libraries(angaria_tests PRIVATE angaria GTest::gtest)
@@ -407,6 +455,8 @@ if(BUILD_TESTING)
   add_dependencies(angaria_tests angaria_recorded_queue_worker)
   add_dependencies(angaria_tests angaria_recorded_queue_independence_worker)
   add_dependencies(angaria_tests angaria_recorded_acknowledged_queue_worker)
+  add_dependencies(angaria_tests angaria_recorded_multi_source_recovery_worker)
+  add_dependencies(angaria_tests angaria_recorded_loss_worker)
 
   include(GoogleTest)
   gtest_discover_tests(angaria_tests NO_PRETTY_VALUES PROPERTIES TIMEOUT 10)
@@ -425,6 +475,9 @@ if(BUILD_TESTING)
             "$<TARGET_FILE:angaria_primer_15_receive>"
             "$<TARGET_FILE:angaria_primer_16_unacknowledged>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/unacknowledged.toml"
+            "$<TARGET_FILE:angaria_primer_19_source_selection>"
+            "$<TARGET_FILE:angaria_primer_20_allowed_loss>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/allowed-loss.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(
@@ -481,6 +534,14 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/native-pipeline.toml"
   )
   set_tests_properties(native_pipeline PROPERTIES TIMEOUT 60)
+  add_test(
+    NAME native_fan_in
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/native_fan_in.py"
+            "$<TARGET_FILE:angaria_primer_17_native_pipeline>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/native-fan-in.toml"
+            --matrix
+  )
+  set_tests_properties(native_fan_in PROPERTIES TIMEOUT 90)
   add_test(
     NAME protocol_model
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/protocol_model.py"

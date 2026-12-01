@@ -5,6 +5,7 @@
 #include "coordination_descriptor.h"
 #include "native_file.h"
 #include "native_process.h"
+#include "performance_diagnostics.h"
 #include "process_support.h"
 #include "result_assertions.h"
 #include "wire_fixture.h"
@@ -42,6 +43,7 @@ namespace
   using namespace angaria;
   namespace recorded = angaria::detail::recorded;
   namespace mapped = angaria::detail::mapped;
+  namespace diagnostics = angaria::detail::diagnostics;
   namespace support = angaria::test_support;
   using support::expect_error;
   using support::require_value;
@@ -1118,4 +1120,246 @@ TEST_F(ProducerLogTest, IncrementalReplayFailureRemainsClosedAfterTheSuffixIsRep
   }
   EXPECT_FALSE(require_value(reopened.next(repairedCut)));
   EXPECT_EQ(file_bytes(_paths._log), original);
+}
+
+TEST_F(ProducerLogTest, FiniteLivePollExcludesLaterAppendsEvenWhenAnotherCursorValidatedThem)
+{
+  create();
+  auto producer = writer();
+  auto replay = require_value(recorded::ProducerLogReader::open(_paths._log, _options));
+  auto cursor = require_value(replay.capture());
+  const auto first = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  const auto second = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload, QueueId{5})));
+  const auto finite = require_value(replay.committed_end());
+  EXPECT_EQ(finite, second._reference._end);
+  EXPECT_EQ(require_value(replay.poll_next(cursor, finite))->_reference, first._reference);
+
+  const auto later = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  // Another input/inspection cursor may populate the shared reader's cache.
+  // That never widens this in-progress Source decision's acquired boundary.
+  EXPECT_EQ(require_value(replay.capture()).record_count(), 3u);
+  EXPECT_EQ(require_value(replay.poll_next(cursor, finite))->_reference, second._reference);
+  EXPECT_FALSE(require_value(replay.poll_next(cursor, finite)));
+  EXPECT_EQ(require_value(replay.poll_next(cursor, later._reference._end))->_reference, later._reference);
+}
+
+TEST_F(ProducerLogTest, EmptyFiniteLiveCutStaysEmptyAfterAnUnrelatedCursorRefresh)
+{
+  create();
+  auto producer = writer();
+  auto replay = require_value(recorded::ProducerLogReader::open(_paths._log, _options));
+  auto cursor = require_value(replay.capture());
+  const auto emptyCut = require_value(replay.committed_end());
+  require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  EXPECT_EQ(require_value(replay.capture()).record_count(), 1u);
+  EXPECT_FALSE(require_value(replay.poll_next(cursor, emptyCut)));
+  EXPECT_TRUE(require_value(replay.poll_next(cursor, require_value(replay.committed_end()))));
+}
+
+TEST_F(ProducerLogTest, FiniteLivePollAcquiresOnceAndDecodesEachNewRecordOnce)
+{
+  create();
+  auto producer = writer();
+  auto replay = reader();
+  auto cursor = require_value(replay.capture());
+  auto frozen = cursor;
+  std::array<recorded::ProducerAppendResult, 2> accepted;
+  for (auto& publication : accepted)
+  {
+    publication = require_value(producer.append(support::producer_append_request(
+        require_value(producer.next_publication_id()), payload)));
+  }
+
+  // Count the actual tail acquisitions and record decodes, rather than infer
+  // work from elapsed time. With diagnostics disabled, the same test still
+  // checks records/cursor boundaries; ordinary IPC has no counter call sites.
+  diagnostics::Sample work;
+  std::array<std::optional<recorded::PublicationRecordView>, 2> observed;
+  bool empty{};
+  {
+    diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+    const auto cut = require_value(replay.committed_end());
+    for (auto& record : observed)
+    {
+      record = require_value(replay.poll_next(cursor, cut));
+    }
+    empty = !require_value(replay.poll_next(cursor, cut));
+  }
+  EXPECT_TRUE(empty);
+  for (std::size_t index = 0; index != observed.size(); ++index)
+  {
+    ASSERT_TRUE(observed[index]);
+    EXPECT_EQ(observed[index]->_reference, accepted[index]._reference);
+  }
+  EXPECT_EQ(cursor.record_count(), 2u);
+  EXPECT_FALSE(require_value(replay.next(frozen)));
+  if constexpr (diagnostics::instrumentation_enabled)
+  {
+    EXPECT_TRUE(work._valid);
+    EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerTailAcquisitions)], 1u);
+    EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerRecordDecodes)], 2u);
+  }
+}
+
+TEST_F(ProducerLogTest, OrdinaryLivePollReusesOnlyItsImmediatelyValidatedRecord)
+{
+  create();
+  auto producer = writer();
+  auto replay = reader();
+  auto cursor = require_value(replay.capture());
+  std::array<recorded::ProducerAppendResult, 2> accepted;
+  for (auto& publication : accepted)
+  {
+    publication = require_value(producer.append(support::producer_append_request(
+        require_value(producer.next_publication_id()), payload)));
+  }
+  diagnostics::Sample work;
+  std::array<std::optional<recorded::PublicationRecordView>, 2> observed;
+  bool empty{};
+  {
+    diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+    for (auto& record : observed)
+    {
+      record = require_value(replay.poll_next(cursor));
+    }
+    empty = !require_value(replay.poll_next(cursor));
+  }
+  EXPECT_TRUE(empty);
+  for (std::size_t index = 0; index != observed.size(); ++index)
+  {
+    ASSERT_TRUE(observed[index]);
+    EXPECT_EQ(observed[index]->_reference, accepted[index]._reference);
+  }
+  if constexpr (diagnostics::instrumentation_enabled)
+  {
+    // Two new-record polls and one empty poll acquire tails. Each new record
+    // is decoded once for both prefix validation and the returned view.
+    EXPECT_TRUE(work._valid);
+    EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerTailAcquisitions)], 3u);
+    EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerRecordDecodes)], 2u);
+  }
+}
+
+TEST_F(ProducerLogTest, AnUnacquiredFutureCutCannotAuthorizeACompleteLookingSuffix)
+{
+  create();
+  auto producer = writer();
+  auto replay = reader();
+  auto cursor = require_value(replay.capture());
+  const auto accepted = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  producer = recorded::ProducerLog{};
+
+  // Deliberately leave a complete record's bytes beyond the live tail. An
+  // integer naming its end is not proof that this reader acquired commitment.
+  corrupt_control(_paths._log, recorded::committed_tail_offset, recorded::producer_header_bytes);
+  expect_error(replay.poll_next(cursor, accepted._reference._end), ErrorCode::InvalidArgument);
+  EXPECT_EQ(cursor.record_count(), 0u);
+  EXPECT_EQ(cursor.committed_end(), recorded::producer_header_bytes);
+  EXPECT_FALSE(require_value(replay.poll_next(cursor, require_value(replay.committed_end()))));
+
+  corrupt_control(_paths._log, recorded::committed_tail_offset, accepted._reference._end);
+  // Even an actually committed integer must first be acquired by this reader.
+  expect_error(replay.poll_next(cursor, accepted._reference._end), ErrorCode::InvalidArgument);
+  const auto cut = require_value(replay.committed_end());
+  const auto record = require_value(replay.poll_next(cursor, cut));
+  ASSERT_TRUE(record);
+  EXPECT_EQ(record->_reference, accepted._reference);
+}
+
+TEST_F(ProducerLogTest, InvalidSplitAndPastCutsCannotAdvanceAReplayCursor)
+{
+  create();
+  auto producer = writer();
+  const auto first = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  const auto second = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  auto replay = reader();
+  const auto original = require_value(replay.capture());
+  const std::array<std::uint64_t, 4> invalidCuts{recorded::producer_header_bytes - 8, first._reference._end + 1,
+      _options._header._fileBytes + 8, second._reference._end + recorded::publication_alignment};
+  for (const auto cut : invalidCuts)
+  {
+    auto cursor = original;
+    expect_error(replay.poll_next(cursor, cut), ErrorCode::InvalidArgument);
+    EXPECT_EQ(require_value(replay.poll_next(cursor, second._reference._end))->_reference, first._reference);
+  }
+  auto cursor = original;
+  expect_error(replay.poll_next(cursor, first._reference._offset + recorded::publication_alignment), ErrorCode::IoError);
+  EXPECT_EQ(require_value(replay.poll_next(cursor, second._reference._end))->_reference, first._reference);
+  EXPECT_EQ(require_value(replay.poll_next(cursor, second._reference._end))->_reference, second._reference);
+  expect_error(replay.poll_next(cursor, first._reference._end), ErrorCode::InvalidArgument);
+  EXPECT_EQ(cursor.committed_end(), second._reference._end);
+  EXPECT_EQ(cursor.record_count(), 2u);
+  EXPECT_FALSE(require_value(replay.poll_next(cursor, second._reference._end)));
+}
+
+TEST_F(ProducerLogTest, TailAcquisitionRejectsRollbackBeforeTheLocalIndexCatchesUp)
+{
+  create();
+  auto producer = writer();
+  auto replay = reader();
+  auto cursor = require_value(replay.capture());
+  const auto first = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  const auto second = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload)));
+  const auto cut = require_value(replay.committed_end());
+  producer = recorded::ProducerLog{};
+  // The reader has acquired both records but has not indexed either yet.
+  // Rollback detection belongs to acquisition, not every finite-cut record.
+  corrupt_control(_paths._log, recorded::committed_tail_offset, first._reference._end);
+  EXPECT_EQ(require_value(replay.poll_next(cursor, cut))->_reference, first._reference);
+  expect_error(replay.committed_end(), ErrorCode::IoError);
+  corrupt_control(_paths._log, recorded::committed_tail_offset, _options._header._fileBytes + 8);
+  expect_error(replay.committed_end(), ErrorCode::IoError);
+  corrupt_control(_paths._log, recorded::committed_tail_offset, second._reference._end);
+  EXPECT_EQ(require_value(replay.committed_end()), cut);
+  EXPECT_EQ(require_value(replay.poll_next(cursor, cut))->_reference, second._reference);
+}
+
+TEST_F(ProducerLogTest, FreshLiveIndexingStillFencesMalformedProgressAfterRepair)
+{
+  // Each altered word remains structurally plausible. Prefix validation must
+  // independently enforce record ordinals, Queue sequence and publication order.
+  for (const std::size_t offset : {104u, 136u, 32u})
+  {
+    for (const bool finite : {false, true})
+    {
+      SCOPED_TRACE(offset);
+      SCOPED_TRACE(finite ? "finite" : "ordinary");
+      support::ProducerLogDirectory directory;
+      const auto paths = support::producer_log_paths(directory.path());
+      require_value(recorded::ProducerLog::create(paths, _options));
+      auto producer = require_value(recorded::ProducerLog::open_writer(paths, _options));
+      const auto first = require_value(producer.append(support::producer_append_request(
+          require_value(producer.next_publication_id()), payload)));
+      auto replay = require_value(recorded::ProducerLogReader::open(paths._log, _options));
+      auto cursor = require_value(replay.capture());
+      ASSERT_TRUE(require_value(replay.poll_next(cursor)));
+      const auto second = require_value(producer.append(support::producer_append_request(
+          require_value(producer.next_publication_id()), payload)));
+      const auto cut = require_value(replay.committed_end());
+      producer = recorded::ProducerLog{};
+      auto file = require_value(mapped::NativeFile::open_existing(paths._log, mapped::FileAccess::ReadWrite));
+      std::array<std::byte, 8> saved{};
+      require_value(file.read_exact(second._reference._offset + offset, saved));
+      std::array<std::byte, 8> damaged{};
+      support::put_integer(damaged, 0, 1);
+      require_value(file.write_exact(second._reference._offset + offset, damaged));
+      expect_error(finite ? replay.poll_next(cursor, cut) : replay.poll_next(cursor), ErrorCode::IoError);
+      EXPECT_EQ(cursor.record_count(), 1u);
+      EXPECT_EQ(cursor.committed_end(), first._reference._end);
+      require_value(file.write_exact(second._reference._offset + offset, saved));
+      expect_error(replay.poll_next(cursor, cut), ErrorCode::IoError);
+      expect_error(replay.capture(), ErrorCode::IoError);
+      auto replacement = require_value(recorded::ProducerLogReader::open(paths._log, _options));
+      EXPECT_EQ(require_value(replacement.capture()).record_count(), 2u);
+    }
+  }
 }

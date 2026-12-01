@@ -6,7 +6,7 @@
 
 Angaria is a C++ inter-process messaging framework built around a shared persistent Registry, Source Queue Sets, Publishing Queue Sets, and selectable policies. The target application is a small, bounded network of cooperating processes, typically ten or fewer, with Tasks representing processes or threads.
 
-The ten milestones below guide implementation. Milestone 1 is complete through [PR #7](https://github.com/smangano/angaria/pull/7), [milestone 2](docs/milestones/milestone-2.md) through its eleven reviewed steps, and [milestone 3](docs/milestones/milestone-3.md) through its six reviewed steps and integration release `0.3.7`. [Milestone 4](docs/milestones/milestone-4.md) now supplies producer-owned recording, independent point-to-point messaging, optional acknowledgments and replay through step 4.38, version `0.4.40`. Step 4.39, version `0.4.41`, records its [current completion review](docs/milestones/milestone-4-current-completion.md) and the [milestone-5 review plan](docs/milestones/milestone-5.md). Step 4.40, version `0.4.42`, completes the [final qualification](benchmarks/results/milestone-4-final-qualification/README.md); framework `0.4.43` is its milestone integration release. Milestone 6 delivers the [five-process trading simulation](#demonstration-application) using the Registry, both Queue Set types, and recoverable mapped messages. Milestones 7 through 10 complete the synchronization, storage, field, and tooling coverage.
+The ten milestones below guide implementation. Milestone 1 is complete through [PR #7](https://github.com/smangano/angaria/pull/7), [milestone 2](docs/milestones/milestone-2.md) through its eleven reviewed steps, and [milestone 3](docs/milestones/milestone-3.md) through its six reviewed steps and integration release `0.3.7`. [Milestone 4](docs/milestones/milestone-4.md) now supplies producer-owned recording, independent point-to-point messaging, optional acknowledgments and replay through step 4.38, version `0.4.40`. Step 4.39, version `0.4.41`, records its [current completion review](docs/milestones/milestone-4-current-completion.md) and the [milestone-5 review plan](docs/milestones/milestone-5.md). Step 4.40, version `0.4.42`, completes the [final qualification](benchmarks/results/milestone-4-final-qualification/README.md); framework `0.4.43` is its milestone integration release. Milestone 5 begins with the reviewed **0.5.1** Source contract; step **5.2**, framework **0.5.2**, implements multi-input Strict and plain RoundRobin selection with consumer-owned Source progress. Steps 5.4–5.6 add Fair, WeightedRandom and configured allowed loss; step **5.7**, framework **0.5.8**, completes the public application and [milestone completion review](docs/milestones/milestone-5-current-completion.md). Milestone 6 delivers the [five-process trading simulation](#demonstration-application) using the Registry, both Queue Set types, and recoverable mapped messages. Milestones 7 through 10 complete the synchronization, storage, field, and tooling coverage.
 
 ## Living programmer primer
 
@@ -22,16 +22,16 @@ Tracking begins with the versioning PR at `0.2.1`; earlier PRs remain unversione
 
 ## Milestone 4 closeout and milestone 5 entry
 
-The current implementation uses native format 3.0 and synchronization revision 2. The [public runtime contract](docs/public-runtime-admission.md) defines its executable profile. Earlier milestone-4 entries describe development history, including an engine that has been removed; their old allowed-loss and compatibility claims do not describe today's runtime.
+Milestone 4 qualified native format 3.0 and synchronization revision 2. Step 5.2 introduced native format 4.0, connection format 4.0 and shared Source progress 2.0. Step 5.6 now uses **native format 5.0**, connection format **5.0** and Source progress **3.0**, retaining synchronization revision **2** and unchanged producer-log header **3.0**/Publication encoding **1**. Use fresh development Sessions; no earlier native-format runtime is retained. The [public runtime contract](docs/public-runtime-admission.md) defines its executable profile. Earlier milestone-4 entries describe development history, including an engine that has been removed; their old allowed-loss and compatibility claims do not describe today's runtime.
 
 | Review unit | Status and exit |
 | --- | --- |
 | 4.39: current completion review and roadmap | This documentation review, framework `0.4.41`, identifies implemented behavior, remaining qualification and the seven milestone-5 steps. It makes no new performance claim. |
 | 4.40: final current-runtime qualification | Framework `0.4.42` completes [1,200 retained attempts](benchmarks/results/milestone-4-final-qualification/README.md): same-host BASE/HEAD controls, both full public workloads, native smoke and a separate Mac confirmation. Linux gains, latency/credit/CPU limits and unfavorable Mac observations remain explicit. Raw data is verified externally. |
 | Focused fixes, if qualification requires them | Give each significant repeatable regression or unexplained implementation stall its own reviewed step and appropriate performance evidence. Record known policy tradeoffs and remaining limits. |
-| Milestone-4 integration | Framework `0.4.43` integrates the qualified staging branch through the separate `milestone-4` → `main` PR. Its exact final head must pass supported-profile CI; the PR records those runs. After merge, create `milestone-5` from `main`, then `milestone-5-1` for its contract review. |
+| Milestone-4 integration | Framework `0.4.43` reached `main` through merged [PR #74](https://github.com/smangano/angaria/pull/74), with its exact-head CI recorded there. `milestone-5` starts at that integration; [PR #75](https://github.com/smangano/angaria/pull/75) supplied the Source contract before branch `milestone-5-2` began implementation. |
 
-Linux latency and verified completed-message throughput drive optimization acceptance. macOS remains supported with full functional qualification and measured regression coverage; a significant repeatable slowdown needs review, while modest documented tradeoffs can be acceptable. Results remain workload-specific: no universal nanomsg win or noisy hosted timing threshold is required. The current final-inline implementation now has three-payload matched controls and both complete current public matrices on Linux and the local Mac, with every attempt retained. Ordinary-send and historical-status results remain separate workloads.
+Linux latency and verified completed-message throughput drive optimization acceptance. macOS remains supported with full functional qualification and measured regression coverage; a significant repeatable slowdown needs review, while modest documented tradeoffs can be acceptable. Results remain workload-specific: no universal nanomsg win or noisy hosted timing threshold is required. Milestone 4's final-inline implementation has three-payload matched controls and both complete public matrices on its recorded Linux and local Mac hosts, with every attempt retained. Those results retain their original source/version; the milestone-5 runtime requires its own matched qualification. Ordinary-send and historical-status results remain separate workloads.
 
 The performance backlog follows its owning feature: input selection and shared-stream scanning in milestone 5, waiting/notification CPU cost in milestone 7, and rotation/retention/reclamation in milestone 8. Final qualification retains higher Linux 1-KiB delivery latency than nanomsg despite higher throughput; profile the measured larger-payload cost before selecting a focused optimization. Keep reports, plots, summaries and provenance in Git, and retain raw attempts through the [external archive policy](benchmarks/results/README.md).
 
@@ -81,7 +81,7 @@ Milestone 1 specifies the schema and supported syntax for the selected cpptoml v
 
 ### Delivery and acceptance policies
 
-This table describes the agreed full-roadmap contract. Today's profile implements direct Queue delivery with `recover_from_log`, required acknowledgment by default and optional `none`. Configured loss returns in milestone 5; Publishing execution, all-destination acceptance and partial acceptance follow in milestone 6.
+This table describes the agreed full-roadmap contract. Today's profile implements direct Queue delivery with `recover_from_log`, required acknowledgment by default and optional `none`. Configured loss is implemented in milestone 5; Publishing execution, all-destination acceptance and partial acceptance follow in milestone 6.
 
 | Policy | Agreed default | Configurable alternative |
 | --- | --- | --- |
@@ -160,15 +160,15 @@ Completion requires applications to exchange several registered message types an
 
 ## 4 Two plane mapped storage
 
-The current runtime uses producer-owned immutable recording, per-connection logical credit and consumer-owned optional processing progress. Direct public send/receive, exact MessageHeader copies, process replacement and log replay are implemented. Established messaging takes no Session administrative gate. The [current completion review](docs/milestones/milestone-4-current-completion.md) is the integration authority; step 4.40 supplies final qualification, and `0.4.43` is the integration release. The integration PR records CI for its exact final head.
+Milestone 4 established producer-owned immutable recording, per-connection logical credit and consumer-owned optional processing progress. Step 5.2 extends that foundation with shared Source ownership and multi-input selection. Direct public send/receive, exact MessageHeader copies, process replacement and log replay are implemented. Established messaging takes no Session administrative gate. The [current completion review](docs/milestones/milestone-4-current-completion.md) is the integration authority; step 4.40 supplies final qualification, and `0.4.43` is the integration release. The integration PR records CI for its exact final head.
 
 - Keep the ring as a bounded delivery hint over the accepted producer log, with one registered producer per Queue.
 - Reserve recording and progress resources at setup; reject exhausted capacity without a new accepted publication.
 - Qualify publication, recovery, replay, wraparound, interrupted operations and producer/consumer replacement.
-- Recover retained messages after ring reuse. Configured stale-message loss and visible gaps are explicitly scheduled in milestone 5.6 under the new protocol.
+- Recover retained messages after ring reuse. Configured stale-message loss and visible gaps are implemented in milestone 5.6 under the new protocol.
 - Keep transport credit, processing acknowledgment, retained history and borrowed-message lifetime distinct.
 
-Completion requires the supported-profile and [integration-gate evidence](docs/milestones/milestone-4-current-completion.md#integration-gate), including the current primer, failure/progress guarantees and final Linux-first performance review. Native format 3.0 rejects earlier development Sessions before recovery or mutation; there is no old-engine or migration path.
+Completion requires the supported-profile and [integration-gate evidence](docs/milestones/milestone-4-current-completion.md#integration-gate), including the current primer, failure/progress guarantees and final Linux-first performance review. Milestone 4 qualified native format 3.0; step 5.2 replaces native admission with format 4.0 and Source progress 2.0, rejecting earlier Sessions before recovery or mutation. There is no old-engine or migration path.
 
 ### Historical implementation sequence
 
@@ -178,17 +178,23 @@ The step-4.11 baseline exposed substantial preparation cost. Step **4.12**, vers
 
 ## 5 Source Queue Sets
 
-The [milestone-5 review plan](docs/milestones/milestone-5.md) divides this work into seven small PRs after milestone 4 reaches `main`:
+Milestone 4 reached `main` through [PR #74](https://github.com/smangano/angaria/pull/74). Staging `milestone-5` starts at that integration; step **5.1**, framework **0.5.1**, supplied the [Source selection/progress contract](docs/source-selection-contract.md) without changing runtime behavior. Step **5.2**, framework **0.5.2**, implements its first multi-input profile on `milestone-5-2`; step **5.3**, framework **0.5.3**, qualifies multi-input interruption, replacement and connection independence on `milestone-5-3`. The [milestone-5 plan](docs/milestones/milestone-5.md) retains seven review steps:
 
 1. Review multi-input ownership, scheduling, Source-wide pin and recovery contracts, including the precise budget and random-state rules.
-2. Implement strict priority with round robin among equal priorities, bounded per-input state and the specialized one-input path.
+2. Implement plain RoundRobin across all ready inputs, plus strict priority with round robin among equal priorities, bounded per-input state and the specialized one-input path.
 3. Qualify multi-input acknowledgment, release, transport credit and replacement/recovery across independent inputs.
 4. Implement proportional-budget fairness with the reviewed budget units and reset rules.
 5. Implement weighted-random selection with defined weights, reproducible fixtures and explicit restart-state behavior.
 6. Implement configured allowed loss, visible skipped ranges and protected in-flight messages on the current recording protocol. Loss does not erase accepted log records.
 7. Add a public-API multi-input application, update the primer and complete Linux-first correctness/performance qualification.
 
+The 5.5 profile includes one or several Active inputs under `round_robin`, `strict`, `fair` or `weighted_random`. One Source coordinator holds the acknowledged pin and scheduling state, while each input retains independent FIFO and progress even when producer logs are shared. Required and acknowledgment-free modes preserve their distinct borrow and restart contracts. [Primer lesson 19](examples/primer/19_source_selection.cpp) demonstrates all four policies through the public API.
+
+Native **5.0** (required features **0x1f**), connection **5.0** and Source progress **3.0** are current after step 5.6 / framework **0.5.7**. Earlier native formats require fresh development Sessions. Producer-owned recording/replay and synchronization revision **2** remain in place. Configured allowed loss is implemented in step 5.6; waiting and reclamation remain owned by milestones 7 and 8.
+
 Completion requires multiple producer Queues feeding one Source, per-Queue order, one Source-wide acknowledged pin, exact progress and replay, selection/fairness and replacement under each policy. Measure 1/2/4/8 inputs in both acknowledgment modes, with all-ready, mostly-idle and skewed inputs and shared versus distinct producer logs. Retain a matched 1:1 control and report per-input latency as well as aggregate completed throughput, CPU and recovery time. Each implementation PR runs its scope-appropriate performance check. Seeded random selection alone does not reproduce consumer execution order.
+
+Framework **0.5.9** is the Milestone 5 integration release. The [completion review](docs/milestones/milestone-5-current-completion.md) records the supported profile, local qualification and merge criteria. The next feature milestone adds producer-owned Publishing Queue Sets.
 
 ## 6 Publishing Queue Sets
 

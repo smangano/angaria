@@ -1,0 +1,7728 @@
+{
+  "attempts": 108,
+  "interpretation": "Per-run quantiles and same-round paired differences; no pooled samples or timing exclusions",
+  "paired": [
+    {
+      "case": "saturation-64",
+      "maximum_difference": 230866.2999676948,
+      "median_difference": 65683.55447749299,
+      "median_head_over_base": 1.0713060757681268,
+      "metric": "completed_rate",
+      "minimum_difference": -118682.49645905325,
+      "pairs": [
+        {
+          "base": 900764.198141734,
+          "difference": 111969.14343324432,
+          "head": 1012733.3415749783,
+          "head_over_base": 1.1243046112003956,
+          "round": 1
+        },
+        {
+          "base": 932551.6534805624,
+          "difference": -118682.49645905325,
+          "head": 813869.1570215091,
+          "head_over_base": 0.8727335949530575,
+          "round": 2
+        },
+        {
+          "base": 877604.5851411431,
+          "difference": 186015.25386171322,
+          "head": 1063619.8390028563,
+          "head_over_base": 1.2119579330044143,
+          "round": 3
+        },
+        {
+          "base": 812900.02480774,
+          "difference": 230866.2999676948,
+          "head": 1043766.3247754348,
+          "head_over_base": 1.2840033127349175,
+          "round": 4
+        },
+        {
+          "base": 913877.7331548416,
+          "difference": -59342.70994511957,
+          "head": 854535.023209722,
+          "head_over_base": 0.935064935064935,
+          "round": 5
+        },
+        {
+          "base": 1059561.5339843498,
+          "difference": 19397.96552174166,
+          "head": 1078959.4995060915,
+          "head_over_base": 1.0183075403358577,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "delivery_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 3000,
+      "median_difference": -500.0,
+      "median_head_over_base": 0.9375,
+      "metric": "delivery_p99",
+      "minimum_difference": -7000,
+      "pairs": [
+        {
+          "base": 7000,
+          "difference": 0,
+          "head": 7000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 6000,
+          "difference": 3000,
+          "head": 9000,
+          "head_over_base": 1.5,
+          "round": 2
+        },
+        {
+          "base": 7000,
+          "difference": 0,
+          "head": 7000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 13000,
+          "difference": -7000,
+          "head": 6000,
+          "head_over_base": 0.46153846153846156,
+          "round": 4
+        },
+        {
+          "base": 8000,
+          "difference": -1000,
+          "head": 7000,
+          "head_over_base": 0.875,
+          "round": 5
+        },
+        {
+          "base": 12000,
+          "difference": -5000,
+          "head": 7000,
+          "head_over_base": 0.5833333333333334,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 268.798828125,
+      "median_difference": -97.015380859375,
+      "median_head_over_base": 0.9484074977685091,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -265.56396484375,
+      "pairs": [
+        {
+          "base": 1871.39892578125,
+          "difference": -257.01904296875,
+          "head": 1614.3798828125,
+          "head_over_base": 0.8626594044551711,
+          "round": 1
+        },
+        {
+          "base": 1790.4052734375,
+          "difference": 268.798828125,
+          "head": 2059.2041015625,
+          "head_over_base": 1.150132951523829,
+          "round": 2
+        },
+        {
+          "base": 1815.185546875,
+          "difference": -242.1875,
+          "head": 1572.998046875,
+          "head_over_base": 0.866577000672495,
+          "round": 3
+        },
+        {
+          "base": 1871.09375,
+          "difference": -265.56396484375,
+          "head": 1605.52978515625,
+          "head_over_base": 0.8580701983298539,
+          "round": 4
+        },
+        {
+          "base": 1794.61669921875,
+          "difference": 148.92578125,
+          "head": 1943.54248046875,
+          "head_over_base": 1.082984729449376,
+          "round": 5
+        },
+        {
+          "base": 1592.59033203125,
+          "difference": 48.15673828125,
+          "head": 1640.7470703125,
+          "head_over_base": 1.030237994864523,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 395024.2383055155,
+      "median_difference": 59501.95002362062,
+      "median_head_over_base": 1.0749820857529495,
+      "metric": "completed_rate",
+      "minimum_difference": -188007.89945109014,
+      "pairs": [
+        {
+          "base": 732442.2191425634,
+          "difference": -34032.2272418004,
+          "head": 698409.991900763,
+          "head_over_base": 0.9535359563493754,
+          "round": 1
+        },
+        {
+          "base": 746593.757120073,
+          "difference": 108074.99614022963,
+          "head": 854668.7532603026,
+          "head_over_base": 1.1447574334898278,
+          "round": 2
+        },
+        {
+          "base": 900417.674214113,
+          "difference": -188007.89945109014,
+          "head": 712409.7747630229,
+          "head_over_base": 0.7911992347160622,
+          "round": 3
+        },
+        {
+          "base": 628847.7776924848,
+          "difference": 395024.2383055155,
+          "head": 1023872.0159980003,
+          "head_over_base": 1.6281714785651795,
+          "round": 4
+        },
+        {
+          "base": 707823.90806584,
+          "difference": 25044.225768477423,
+          "head": 732868.1338343174,
+          "head_over_base": 1.0353820003578458,
+          "round": 5
+        },
+        {
+          "base": 820020.0200200201,
+          "difference": 93959.67427876382,
+          "head": 913979.6942987839,
+          "head_over_base": 1.114582171148053,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 1000,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "delivery_p50",
+      "minimum_difference": -1000,
+      "pairs": [
+        {
+          "base": 5000,
+          "difference": 0,
+          "head": 5000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 5000,
+          "difference": 0,
+          "head": 5000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 5000,
+          "difference": 0,
+          "head": 5000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 6000,
+          "difference": -1000,
+          "head": 5000,
+          "head_over_base": 0.8333333333333334,
+          "round": 4
+        },
+        {
+          "base": 5000,
+          "difference": 1000,
+          "head": 6000,
+          "head_over_base": 1.2,
+          "round": 5
+        },
+        {
+          "base": 6000,
+          "difference": 0,
+          "head": 6000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 75000,
+      "median_difference": -10500.0,
+      "median_head_over_base": 0.8970517390885442,
+      "metric": "delivery_p99",
+      "minimum_difference": -97000,
+      "pairs": [
+        {
+          "base": 105000,
+          "difference": 9000,
+          "head": 114000,
+          "head_over_base": 1.0857142857142856,
+          "round": 1
+        },
+        {
+          "base": 107000,
+          "difference": -11000,
+          "head": 96000,
+          "head_over_base": 0.897196261682243,
+          "round": 2
+        },
+        {
+          "base": 26000,
+          "difference": 75000,
+          "head": 101000,
+          "head_over_base": 3.8846153846153846,
+          "round": 3
+        },
+        {
+          "base": 104000,
+          "difference": -97000,
+          "head": 7000,
+          "head_over_base": 0.0673076923076923,
+          "round": 4
+        },
+        {
+          "base": 97000,
+          "difference": -10000,
+          "head": 87000,
+          "head_over_base": 0.8969072164948454,
+          "round": 5
+        },
+        {
+          "base": 30000,
+          "difference": -12000,
+          "head": 18000,
+          "head_over_base": 0.6,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 256.77490234375,
+      "median_difference": -99.273681640625,
+      "median_head_over_base": 0.9518028416572618,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -750.42724609375,
+      "pairs": [
+        {
+          "base": 2091.61376953125,
+          "difference": 58.53271484375,
+          "head": 2150.146484375,
+          "head_over_base": 1.027984475765269,
+          "round": 1
+        },
+        {
+          "base": 2046.08154296875,
+          "difference": -176.8798828125,
+          "head": 1869.20166015625,
+          "head_over_base": 0.9135518897473377,
+          "round": 2
+        },
+        {
+          "base": 1844.42138671875,
+          "difference": 256.77490234375,
+          "head": 2101.1962890625,
+          "head_over_base": 1.1392170488765345,
+          "round": 3
+        },
+        {
+          "base": 2414.24560546875,
+          "difference": -750.42724609375,
+          "head": 1663.818359375,
+          "head_over_base": 0.689166982682341,
+          "round": 4
+        },
+        {
+          "base": 2178.466796875,
+          "difference": -21.66748046875,
+          "head": 2156.79931640625,
+          "head_over_base": 0.9900537935671859,
+          "round": 5
+        },
+        {
+          "base": 2079.04052734375,
+          "difference": -185.546875,
+          "head": 1893.49365234375,
+          "head_over_base": 0.9107536036168277,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 1000,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "ack_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 5000,
+          "difference": 0,
+          "head": 5000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 5000,
+          "difference": 1000,
+          "head": 6000,
+          "head_over_base": 1.2,
+          "round": 2
+        },
+        {
+          "base": 6000,
+          "difference": 0,
+          "head": 6000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 6000,
+          "difference": 0,
+          "head": 6000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 6000,
+          "difference": 0,
+          "head": 6000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 6000,
+          "difference": 0,
+          "head": 6000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 75000,
+      "median_difference": -10500.0,
+      "median_head_over_base": 0.8970517390885442,
+      "metric": "ack_p99",
+      "minimum_difference": -97000,
+      "pairs": [
+        {
+          "base": 106000,
+          "difference": 8000,
+          "head": 114000,
+          "head_over_base": 1.0754716981132075,
+          "round": 1
+        },
+        {
+          "base": 107000,
+          "difference": -11000,
+          "head": 96000,
+          "head_over_base": 0.897196261682243,
+          "round": 2
+        },
+        {
+          "base": 26000,
+          "difference": 75000,
+          "head": 101000,
+          "head_over_base": 3.8846153846153846,
+          "round": 3
+        },
+        {
+          "base": 104000,
+          "difference": -97000,
+          "head": 7000,
+          "head_over_base": 0.0673076923076923,
+          "round": 4
+        },
+        {
+          "base": 97000,
+          "difference": -10000,
+          "head": 87000,
+          "head_over_base": 0.8969072164948454,
+          "round": 5
+        },
+        {
+          "base": 31000,
+          "difference": -13000,
+          "head": 18000,
+          "head_over_base": 0.5806451612903226,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 334964.3655138104,
+      "median_difference": -37137.27048409346,
+      "median_head_over_base": 0.9737846417712356,
+      "metric": "completed_rate",
+      "minimum_difference": -261031.11664404278,
+      "pairs": [
+        {
+          "base": 1151532.190047793,
+          "difference": 194286.768388218,
+          "head": 1345818.958436011,
+          "head_over_base": 1.1687202234269753,
+          "round": 1
+        },
+        {
+          "base": 1216603.5494170936,
+          "difference": -119876.86088372464,
+          "head": 1096726.688533369,
+          "head_over_base": 0.9014659615770801,
+          "round": 2
+        },
+        {
+          "base": 1080026.367831246,
+          "difference": -261031.11664404278,
+          "head": 818995.2511872032,
+          "head_over_base": 0.7583104223944014,
+          "round": 3
+        },
+        {
+          "base": 1246974.6556054493,
+          "difference": -243667.8582998768,
+          "head": 1003306.7973055725,
+          "head_over_base": 0.8045927740355175,
+          "round": 4
+        },
+        {
+          "base": 989133.0596474281,
+          "difference": 45602.31991553772,
+          "head": 1034735.3795629658,
+          "head_over_base": 1.046103321965391,
+          "round": 5
+        },
+        {
+          "base": 891015.879921688,
+          "difference": 334964.3655138104,
+          "head": 1225980.2454354984,
+          "head_over_base": 1.3759353486979948,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 2000,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "delivery_p50",
+      "minimum_difference": -1000,
+      "pairs": [
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 2000,
+          "difference": 2000,
+          "head": 4000,
+          "head_over_base": 2.0,
+          "round": 3
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 3000,
+          "difference": -1000,
+          "head": 2000,
+          "head_over_base": 0.6666666666666666,
+          "round": 5
+        },
+        {
+          "base": 3000,
+          "difference": -1000,
+          "head": 2000,
+          "head_over_base": 0.6666666666666666,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 29000,
+      "median_difference": 4000.0,
+      "median_head_over_base": 1.19375,
+      "metric": "delivery_p99",
+      "minimum_difference": -8000,
+      "pairs": [
+        {
+          "base": 19000,
+          "difference": 29000,
+          "head": 48000,
+          "head_over_base": 2.526315789473684,
+          "round": 1
+        },
+        {
+          "base": 25000,
+          "difference": -2000,
+          "head": 23000,
+          "head_over_base": 0.92,
+          "round": 2
+        },
+        {
+          "base": 16000,
+          "difference": -1000,
+          "head": 15000,
+          "head_over_base": 0.9375,
+          "round": 3
+        },
+        {
+          "base": 18000,
+          "difference": 14000,
+          "head": 32000,
+          "head_over_base": 1.7777777777777777,
+          "round": 4
+        },
+        {
+          "base": 20000,
+          "difference": 9000,
+          "head": 29000,
+          "head_over_base": 1.45,
+          "round": 5
+        },
+        {
+          "base": 27000,
+          "difference": -8000,
+          "head": 19000,
+          "head_over_base": 0.7037037037037037,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-64",
+      "maximum_difference": 592.59033203125,
+      "median_difference": 52.3681640625,
+      "median_head_over_base": 1.0380045880364006,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -604.98046875,
+      "pairs": [
+        {
+          "base": 1733.7646484375,
+          "difference": -264.7705078125,
+          "head": 1468.994140625,
+          "head_over_base": 0.8472857846933747,
+          "round": 1
+        },
+        {
+          "base": 1620.361328125,
+          "difference": 198.54736328125,
+          "head": 1818.90869140625,
+          "head_over_base": 1.1225327708301944,
+          "round": 2
+        },
+        {
+          "base": 1850.03662109375,
+          "difference": 592.59033203125,
+          "head": 2442.626953125,
+          "head_over_base": 1.3203127577447131,
+          "round": 3
+        },
+        {
+          "base": 1600.9521484375,
+          "difference": 388.5498046875,
+          "head": 1989.501953125,
+          "head_over_base": 1.2426991993900114,
+          "round": 4
+        },
+        {
+          "base": 2016.41845703125,
+          "difference": -93.81103515625,
+          "head": 1922.607421875,
+          "head_over_base": 0.9534764052426068,
+          "round": 5
+        },
+        {
+          "base": 2225.4638671875,
+          "difference": -604.98046875,
+          "head": 1620.4833984375,
+          "head_over_base": 0.7281553398058253,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 52267.1211382905,
+      "median_difference": 2372.3628237736993,
+      "median_head_over_base": 1.0035310037037606,
+      "metric": "completed_rate",
+      "minimum_difference": -41966.93503421941,
+      "pairs": [
+        {
+          "base": 673158.3056000657,
+          "difference": 13456.395598492585,
+          "head": 686614.7011985583,
+          "head_over_base": 1.0199899421674627,
+          "round": 1
+        },
+        {
+          "base": 691570.6386391456,
+          "difference": -25446.06553782837,
+          "head": 666124.5731013173,
+          "head_over_base": 0.9632053992519108,
+          "round": 2
+        },
+        {
+          "base": 643241.3332809862,
+          "difference": -3116.308862154372,
+          "head": 640125.0244188318,
+          "head_over_base": 0.9951553037702677,
+          "round": 3
+        },
+        {
+          "base": 660219.2134107028,
+          "difference": 7861.034509701771,
+          "head": 668080.2479204045,
+          "head_over_base": 1.0119067036372533,
+          "round": 4
+        },
+        {
+          "base": 729734.5448066987,
+          "difference": -41966.93503421941,
+          "head": 687767.6097724793,
+          "head_over_base": 0.9424901351691715,
+          "round": 5
+        },
+        {
+          "base": 674682.9187942678,
+          "difference": 52267.1211382905,
+          "head": 726950.0399325583,
+          "head_over_base": 1.0774691631910551,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "delivery_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 6000,
+      "median_difference": 2000.0,
+      "median_head_over_base": 1.342857142857143,
+      "metric": "delivery_p99",
+      "minimum_difference": -10000,
+      "pairs": [
+        {
+          "base": 7000,
+          "difference": -1000,
+          "head": 6000,
+          "head_over_base": 0.8571428571428571,
+          "round": 1
+        },
+        {
+          "base": 16000,
+          "difference": -10000,
+          "head": 6000,
+          "head_over_base": 0.375,
+          "round": 2
+        },
+        {
+          "base": 5000,
+          "difference": 2000,
+          "head": 7000,
+          "head_over_base": 1.4,
+          "round": 3
+        },
+        {
+          "base": 7000,
+          "difference": 6000,
+          "head": 13000,
+          "head_over_base": 1.8571428571428572,
+          "round": 4
+        },
+        {
+          "base": 7000,
+          "difference": 2000,
+          "head": 9000,
+          "head_over_base": 1.2857142857142858,
+          "round": 5
+        },
+        {
+          "base": 6000,
+          "difference": 5000,
+          "head": 11000,
+          "head_over_base": 1.8333333333333333,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 132.32421875,
+      "median_difference": 11.5966796875,
+      "median_head_over_base": 1.004529319401508,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -250.67138671875,
+      "pairs": [
+        {
+          "base": 2531.31103515625,
+          "difference": -7.99560546875,
+          "head": 2523.3154296875,
+          "head_over_base": 0.9968413184481469,
+          "round": 1
+        },
+        {
+          "base": 2423.52294921875,
+          "difference": 132.32421875,
+          "head": 2555.84716796875,
+          "head_over_base": 1.054599944594152,
+          "round": 2
+        },
+        {
+          "base": 2576.0498046875,
+          "difference": 19.8974609375,
+          "head": 2595.947265625,
+          "head_over_base": 1.0077240202814766,
+          "round": 3
+        },
+        {
+          "base": 2469.54345703125,
+          "difference": 3.2958984375,
+          "head": 2472.83935546875,
+          "head_over_base": 1.0013346185215393,
+          "round": 4
+        },
+        {
+          "base": 2393.4326171875,
+          "difference": 84.1064453125,
+          "head": 2477.5390625,
+          "head_over_base": 1.035140511041975,
+          "round": 5
+        },
+        {
+          "base": 2547.2412109375,
+          "difference": -250.67138671875,
+          "head": 2296.56982421875,
+          "head_over_base": 0.9015910288973019,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 69381.66948528681,
+      "median_difference": 1024.0770945196855,
+      "median_head_over_base": 1.0017320539430064,
+      "metric": "completed_rate",
+      "minimum_difference": -24481.662362253293,
+      "pairs": [
+        {
+          "base": 634399.4424223651,
+          "difference": -9866.393706957577,
+          "head": 624533.0487154075,
+          "head_over_base": 0.9844476633376534,
+          "round": 1
+        },
+        {
+          "base": 634891.1105944354,
+          "difference": -24481.662362253293,
+          "head": 610409.4482321821,
+          "head_over_base": 0.961439588688946,
+          "round": 2
+        },
+        {
+          "base": 564692.9068725443,
+          "difference": 33831.24012825941,
+          "head": 598524.1470008037,
+          "head_over_base": 1.0599108643238109,
+          "round": 3
+        },
+        {
+          "base": 626539.1969407266,
+          "difference": 11914.547895996948,
+          "head": 638453.7448367235,
+          "head_over_base": 1.0190164445483594,
+          "round": 4
+        },
+        {
+          "base": 677416.6873397833,
+          "difference": -10912.741363052395,
+          "head": 666503.9459767309,
+          "head_over_base": 0.9838906516963632,
+          "round": 5
+        },
+        {
+          "base": 580622.297824084,
+          "difference": 69381.66948528681,
+          "head": 650003.9673093708,
+          "head_over_base": 1.119495358248036,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "delivery_p50",
+      "minimum_difference": -1000,
+      "pairs": [
+        {
+          "base": 8000,
+          "difference": 0,
+          "head": 8000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 8000,
+          "difference": 0,
+          "head": 8000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 8000,
+          "difference": 0,
+          "head": 8000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 9000,
+          "difference": -1000,
+          "head": 8000,
+          "head_over_base": 0.8888888888888888,
+          "round": 4
+        },
+        {
+          "base": 8000,
+          "difference": 0,
+          "head": 8000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 9000,
+          "difference": -1000,
+          "head": 8000,
+          "head_over_base": 0.8888888888888888,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 12000,
+      "median_difference": -3500.0,
+      "median_head_over_base": 0.8568215892053973,
+      "metric": "delivery_p99",
+      "minimum_difference": -11000,
+      "pairs": [
+        {
+          "base": 39000,
+          "difference": -10000,
+          "head": 29000,
+          "head_over_base": 0.7435897435897436,
+          "round": 1
+        },
+        {
+          "base": 29000,
+          "difference": -2000,
+          "head": 27000,
+          "head_over_base": 0.9310344827586207,
+          "round": 2
+        },
+        {
+          "base": 28000,
+          "difference": -11000,
+          "head": 17000,
+          "head_over_base": 0.6071428571428571,
+          "round": 3
+        },
+        {
+          "base": 23000,
+          "difference": -5000,
+          "head": 18000,
+          "head_over_base": 0.782608695652174,
+          "round": 4
+        },
+        {
+          "base": 14000,
+          "difference": 12000,
+          "head": 26000,
+          "head_over_base": 1.8571428571428572,
+          "round": 5
+        },
+        {
+          "base": 15000,
+          "difference": 10000,
+          "head": 25000,
+          "head_over_base": 1.6666666666666667,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 118.10302734375,
+      "median_difference": -50.9033203125,
+      "median_head_over_base": 0.9820956361783986,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -326.47705078125,
+      "pairs": [
+        {
+          "base": 2683.53271484375,
+          "difference": -19.47021484375,
+          "head": 2664.0625,
+          "head_over_base": 0.9927445584188141,
+          "round": 1
+        },
+        {
+          "base": 2613.4033203125,
+          "difference": 105.89599609375,
+          "head": 2719.29931640625,
+          "head_over_base": 1.04052034191228,
+          "round": 2
+        },
+        {
+          "base": 2883.60595703125,
+          "difference": -82.33642578125,
+          "head": 2801.26953125,
+          "head_over_base": 0.9714467139379829,
+          "round": 3
+        },
+        {
+          "base": 2780.09033203125,
+          "difference": -104.248046875,
+          "head": 2675.84228515625,
+          "head_over_base": 0.962501921008145,
+          "round": 4
+        },
+        {
+          "base": 2472.412109375,
+          "difference": 118.10302734375,
+          "head": 2590.51513671875,
+          "head_over_base": 1.04776834205589,
+          "round": 5
+        },
+        {
+          "base": 2872.49755859375,
+          "difference": -326.47705078125,
+          "head": 2546.0205078125,
+          "head_over_base": 0.8863438369844676,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 1000,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "ack_p50",
+      "minimum_difference": -1000,
+      "pairs": [
+        {
+          "base": 9000,
+          "difference": 0,
+          "head": 9000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 8000,
+          "difference": 1000,
+          "head": 9000,
+          "head_over_base": 1.125,
+          "round": 2
+        },
+        {
+          "base": 9000,
+          "difference": 0,
+          "head": 9000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 10000,
+          "difference": -1000,
+          "head": 9000,
+          "head_over_base": 0.9,
+          "round": 4
+        },
+        {
+          "base": 9000,
+          "difference": 0,
+          "head": 9000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 9000,
+          "difference": 0,
+          "head": 9000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 12000,
+      "median_difference": -3500.0,
+      "median_head_over_base": 0.8625,
+      "metric": "ack_p99",
+      "minimum_difference": -11000,
+      "pairs": [
+        {
+          "base": 39000,
+          "difference": -9000,
+          "head": 30000,
+          "head_over_base": 0.7692307692307693,
+          "round": 1
+        },
+        {
+          "base": 30000,
+          "difference": -2000,
+          "head": 28000,
+          "head_over_base": 0.9333333333333333,
+          "round": 2
+        },
+        {
+          "base": 29000,
+          "difference": -11000,
+          "head": 18000,
+          "head_over_base": 0.6206896551724138,
+          "round": 3
+        },
+        {
+          "base": 24000,
+          "difference": -5000,
+          "head": 19000,
+          "head_over_base": 0.7916666666666666,
+          "round": 4
+        },
+        {
+          "base": 14000,
+          "difference": 12000,
+          "head": 26000,
+          "head_over_base": 1.8571428571428572,
+          "round": 5
+        },
+        {
+          "base": 16000,
+          "difference": 10000,
+          "head": 26000,
+          "head_over_base": 1.625,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 143663.6698424156,
+      "median_difference": -79017.18856267282,
+      "median_head_over_base": 0.9098127008844321,
+      "metric": "completed_rate",
+      "minimum_difference": -275193.8887737264,
+      "pairs": [
+        {
+          "base": 929008.845543207,
+          "difference": 143663.6698424156,
+          "head": 1072672.5153856226,
+          "head_over_base": 1.1546418750818386,
+          "round": 1
+        },
+        {
+          "base": 855784.8002089318,
+          "difference": -114527.95724643802,
+          "head": 741256.8429624938,
+          "head_over_base": 0.8661720128489345,
+          "round": 2
+        },
+        {
+          "base": 910728.1823235131,
+          "difference": -228573.13194463053,
+          "head": 682155.0503788826,
+          "head_over_base": 0.7490215671579649,
+          "round": 3
+        },
+        {
+          "base": 975005.9509640562,
+          "difference": -275193.8887737264,
+          "head": 699812.0621903298,
+          "head_over_base": 0.7177515803861267,
+          "round": 4
+        },
+        {
+          "base": 738550.3065272268,
+          "difference": -34377.01388098963,
+          "head": 704173.2926462372,
+          "head_over_base": 0.9534533889199296,
+          "round": 5
+        },
+        {
+          "base": 1077327.7222514467,
+          "difference": -43506.41987890762,
+          "head": 1033821.3023725391,
+          "head_over_base": 0.9596163553760726,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 2000,
+      "median_difference": 500.0,
+      "median_head_over_base": 1.1666666666666665,
+      "metric": "delivery_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 3000,
+          "difference": 1000,
+          "head": 4000,
+          "head_over_base": 1.3333333333333333,
+          "round": 2
+        },
+        {
+          "base": 3000,
+          "difference": 2000,
+          "head": 5000,
+          "head_over_base": 1.6666666666666667,
+          "round": 3
+        },
+        {
+          "base": 3000,
+          "difference": 2000,
+          "head": 5000,
+          "head_over_base": 1.6666666666666667,
+          "round": 4
+        },
+        {
+          "base": 4000,
+          "difference": 0,
+          "head": 4000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 5000,
+      "median_difference": -15500.0,
+      "median_head_over_base": 0.45992822966507174,
+      "metric": "delivery_p99",
+      "minimum_difference": -29000,
+      "pairs": [
+        {
+          "base": 33000,
+          "difference": -22000,
+          "head": 11000,
+          "head_over_base": 0.3333333333333333,
+          "round": 1
+        },
+        {
+          "base": 24000,
+          "difference": -9000,
+          "head": 15000,
+          "head_over_base": 0.625,
+          "round": 2
+        },
+        {
+          "base": 14000,
+          "difference": 5000,
+          "head": 19000,
+          "head_over_base": 1.3571428571428572,
+          "round": 3
+        },
+        {
+          "base": 34000,
+          "difference": -25000,
+          "head": 9000,
+          "head_over_base": 0.2647058823529412,
+          "round": 4
+        },
+        {
+          "base": 19000,
+          "difference": -8000,
+          "head": 11000,
+          "head_over_base": 0.5789473684210527,
+          "round": 5
+        },
+        {
+          "base": 44000,
+          "difference": -29000,
+          "head": 15000,
+          "head_over_base": 0.3409090909090909,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 1000,
+          "difference": 0,
+          "head": 1000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-256",
+      "maximum_difference": 817.5048828125,
+      "median_difference": 254.7607421875,
+      "median_head_over_base": 1.1053095863793843,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -269.4091796875,
+      "pairs": [
+        {
+          "base": 2134.58251953125,
+          "difference": -269.4091796875,
+          "head": 1865.17333984375,
+          "head_over_base": 0.873788351013639,
+          "round": 1
+        },
+        {
+          "base": 2327.33154296875,
+          "difference": 369.873046875,
+          "head": 2697.20458984375,
+          "head_over_base": 1.158925808397367,
+          "round": 2
+        },
+        {
+          "base": 2194.82421875,
+          "difference": 726.9287109375,
+          "head": 2921.7529296875,
+          "head_over_base": 1.3312013348164626,
+          "round": 3
+        },
+        {
+          "base": 2040.34423828125,
+          "difference": 817.5048828125,
+          "head": 2857.84912109375,
+          "head_over_base": 1.4006700768793563,
+          "round": 4
+        },
+        {
+          "base": 2701.47705078125,
+          "difference": 139.6484375,
+          "head": 2841.12548828125,
+          "head_over_base": 1.0516933643614017,
+          "round": 5
+        },
+        {
+          "base": 1862.73193359375,
+          "difference": 63.96484375,
+          "head": 1926.69677734375,
+          "head_over_base": 1.0343392640650086,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 20980.929016627924,
+      "median_difference": 1736.9020618976792,
+      "median_head_over_base": 1.0053690441964296,
+      "metric": "completed_rate",
+      "minimum_difference": -24183.819383497234,
+      "pairs": [
+        {
+          "base": 261224.48979591837,
+          "difference": 20980.929016627924,
+          "head": 282205.4188125463,
+          "head_over_base": 1.0803176188917787,
+          "round": 1
+        },
+        {
+          "base": 308515.04538093624,
+          "difference": -3458.070628571615,
+          "head": 305056.9747523646,
+          "head_over_base": 0.9887912415282639,
+          "round": 2
+        },
+        {
+          "base": 314925.516578568,
+          "difference": -4493.139451734838,
+          "head": 310432.37712683313,
+          "head_over_base": 0.9857326916518246,
+          "round": 3
+        },
+        {
+          "base": 315848.3218630116,
+          "difference": 6931.874752366974,
+          "head": 322780.19661537855,
+          "head_over_base": 1.0219468468645954,
+          "round": 4
+        },
+        {
+          "base": 308480.1928001205,
+          "difference": -24183.819383497234,
+          "head": 284296.3734166233,
+          "head_over_base": 0.9216033315981259,
+          "round": 5
+        },
+        {
+          "base": 310450.0236854571,
+          "difference": 14726.120008102444,
+          "head": 325176.14369355957,
+          "head_over_base": 1.0474347524064702,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "delivery_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 3000,
+          "difference": 0,
+          "head": 3000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 4000,
+      "median_difference": 3000.0,
+      "median_head_over_base": 1.0779352226720649,
+      "metric": "delivery_p99",
+      "minimum_difference": -37000,
+      "pairs": [
+        {
+          "base": 84000,
+          "difference": -37000,
+          "head": 47000,
+          "head_over_base": 0.5595238095238095,
+          "round": 1
+        },
+        {
+          "base": 31000,
+          "difference": 3000,
+          "head": 34000,
+          "head_over_base": 1.096774193548387,
+          "round": 2
+        },
+        {
+          "base": 39000,
+          "difference": 3000,
+          "head": 42000,
+          "head_over_base": 1.0769230769230769,
+          "round": 3
+        },
+        {
+          "base": 38000,
+          "difference": -2000,
+          "head": 36000,
+          "head_over_base": 0.9473684210526315,
+          "round": 4
+        },
+        {
+          "base": 40000,
+          "difference": 4000,
+          "head": 44000,
+          "head_over_base": 1.1,
+          "round": 5
+        },
+        {
+          "base": 38000,
+          "difference": 3000,
+          "head": 41000,
+          "head_over_base": 1.0789473684210527,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 340.14892578125,
+      "median_difference": -45.654296875,
+      "median_head_over_base": 0.9913515916896858,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -323.66943359375,
+      "pairs": [
+        {
+          "base": 5917.6025390625,
+          "difference": -323.66943359375,
+          "head": 5593.93310546875,
+          "head_over_base": 0.9453039585782949,
+          "round": 1
+        },
+        {
+          "base": 5310.48583984375,
+          "difference": 52.978515625,
+          "head": 5363.46435546875,
+          "head_over_base": 1.0099762088107853,
+          "round": 2
+        },
+        {
+          "base": 5238.28125,
+          "difference": 20.5078125,
+          "head": 5258.7890625,
+          "head_over_base": 1.0039149888143177,
+          "round": 3
+        },
+        {
+          "base": 5271.42333984375,
+          "difference": -111.81640625,
+          "head": 5159.60693359375,
+          "head_over_base": 0.9787881945650538,
+          "round": 4
+        },
+        {
+          "base": 5236.9384765625,
+          "difference": 340.14892578125,
+          "head": 5577.08740234375,
+          "head_over_base": 1.0649518659238713,
+          "round": 5
+        },
+        {
+          "base": 5267.76123046875,
+          "difference": -120.60546875,
+          "head": 5147.15576171875,
+          "head_over_base": 0.9771049856906161,
+          "round": 6
+        }
+      ],
+      "profile": "public-recorded"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 20751.66978934413,
+      "median_difference": -14873.550488718261,
+      "median_head_over_base": 0.9466221867659464,
+      "metric": "completed_rate",
+      "minimum_difference": -32998.00428874351,
+      "pairs": [
+        {
+          "base": 273349.1274316794,
+          "difference": -18507.858824875962,
+          "head": 254841.26860680344,
+          "head_over_base": 0.9322922337496695,
+          "round": 1
+        },
+        {
+          "base": 282765.5241448345,
+          "difference": -32998.00428874351,
+          "head": 249767.51985609098,
+          "head_over_base": 0.8833025900574721,
+          "round": 2
+        },
+        {
+          "base": 287832.4725062366,
+          "difference": -11239.24215256056,
+          "head": 276593.230353676,
+          "head_over_base": 0.9609521397822234,
+          "round": 3
+        },
+        {
+          "base": 291473.1991958869,
+          "difference": 20751.66978934413,
+          "head": 312224.86898523103,
+          "head_over_base": 1.071195807527394,
+          "round": 4
+        },
+        {
+          "base": 275338.20687337196,
+          "difference": 5176.115040097327,
+          "head": 280514.3219134693,
+          "head_over_base": 1.01879911654425,
+          "round": 5
+        },
+        {
+          "base": 295654.6845676339,
+          "difference": -21596.842037148657,
+          "head": 274057.84253048524,
+          "head_over_base": 0.926952478129234,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 3000,
+      "median_difference": -1000.0,
+      "median_head_over_base": 0.9230769230769231,
+      "metric": "delivery_p50",
+      "minimum_difference": -6000,
+      "pairs": [
+        {
+          "base": 13000,
+          "difference": -2000,
+          "head": 11000,
+          "head_over_base": 0.8461538461538461,
+          "round": 1
+        },
+        {
+          "base": 9000,
+          "difference": -2000,
+          "head": 7000,
+          "head_over_base": 0.7777777777777778,
+          "round": 2
+        },
+        {
+          "base": 13000,
+          "difference": 0,
+          "head": 13000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 9000,
+          "difference": 3000,
+          "head": 12000,
+          "head_over_base": 1.3333333333333333,
+          "round": 4
+        },
+        {
+          "base": 7000,
+          "difference": 2000,
+          "head": 9000,
+          "head_over_base": 1.2857142857142858,
+          "round": 5
+        },
+        {
+          "base": 13000,
+          "difference": -6000,
+          "head": 7000,
+          "head_over_base": 0.5384615384615384,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 11000,
+      "median_difference": -3500.0,
+      "median_head_over_base": 0.973015873015873,
+      "metric": "delivery_p99",
+      "minimum_difference": -13000,
+      "pairs": [
+        {
+          "base": 126000,
+          "difference": -8000,
+          "head": 118000,
+          "head_over_base": 0.9365079365079365,
+          "round": 1
+        },
+        {
+          "base": 107000,
+          "difference": 4000,
+          "head": 111000,
+          "head_over_base": 1.0373831775700935,
+          "round": 2
+        },
+        {
+          "base": 105000,
+          "difference": 11000,
+          "head": 116000,
+          "head_over_base": 1.1047619047619048,
+          "round": 3
+        },
+        {
+          "base": 99000,
+          "difference": -8000,
+          "head": 91000,
+          "head_over_base": 0.9191919191919192,
+          "round": 4
+        },
+        {
+          "base": 105000,
+          "difference": 1000,
+          "head": 106000,
+          "head_over_base": 1.0095238095238095,
+          "round": 5
+        },
+        {
+          "base": 115000,
+          "difference": -13000,
+          "head": 102000,
+          "head_over_base": 0.8869565217391304,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 462.82958984375,
+      "median_difference": 179.962158203125,
+      "median_head_over_base": 1.0324867874958188,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -264.83154296875,
+      "pairs": [
+        {
+          "base": 5777.83203125,
+          "difference": 271.1181640625,
+          "head": 6048.9501953125,
+          "head_over_base": 1.0469238570100565,
+          "round": 1
+        },
+        {
+          "base": 5688.232421875,
+          "difference": 462.82958984375,
+          "head": 6151.06201171875,
+          "head_over_base": 1.081366153053779,
+          "round": 2
+        },
+        {
+          "base": 5631.28662109375,
+          "difference": 109.86328125,
+          "head": 5741.14990234375,
+          "head_over_base": 1.019509445823353,
+          "round": 3
+        },
+        {
+          "base": 5600.2197265625,
+          "difference": -264.83154296875,
+          "head": 5335.38818359375,
+          "head_over_base": 0.9527105085336879,
+          "round": 4
+        },
+        {
+          "base": 5792.236328125,
+          "difference": -114.07470703125,
+          "head": 5678.16162109375,
+          "head_over_base": 0.9803055848261327,
+          "round": 5
+        },
+        {
+          "base": 5500.18310546875,
+          "difference": 250.06103515625,
+          "head": 5750.244140625,
+          "head_over_base": 1.045464129168285,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 4000,
+      "median_difference": -500.0,
+      "median_head_over_base": 0.9448051948051948,
+      "metric": "ack_p50",
+      "minimum_difference": -6000,
+      "pairs": [
+        {
+          "base": 15000,
+          "difference": -3000,
+          "head": 12000,
+          "head_over_base": 0.8,
+          "round": 1
+        },
+        {
+          "base": 11000,
+          "difference": -2000,
+          "head": 9000,
+          "head_over_base": 0.8181818181818182,
+          "round": 2
+        },
+        {
+          "base": 14000,
+          "difference": 1000,
+          "head": 15000,
+          "head_over_base": 1.0714285714285714,
+          "round": 3
+        },
+        {
+          "base": 10000,
+          "difference": 4000,
+          "head": 14000,
+          "head_over_base": 1.4,
+          "round": 4
+        },
+        {
+          "base": 9000,
+          "difference": 1000,
+          "head": 10000,
+          "head_over_base": 1.1111111111111112,
+          "round": 5
+        },
+        {
+          "base": 15000,
+          "difference": -6000,
+          "head": 9000,
+          "head_over_base": 0.6,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 11000,
+      "median_difference": -3000.0,
+      "median_head_over_base": 0.9734669811320755,
+      "metric": "ack_p99",
+      "minimum_difference": -12000,
+      "pairs": [
+        {
+          "base": 128000,
+          "difference": -8000,
+          "head": 120000,
+          "head_over_base": 0.9375,
+          "round": 1
+        },
+        {
+          "base": 108000,
+          "difference": 5000,
+          "head": 113000,
+          "head_over_base": 1.0462962962962963,
+          "round": 2
+        },
+        {
+          "base": 106000,
+          "difference": 11000,
+          "head": 117000,
+          "head_over_base": 1.1037735849056605,
+          "round": 3
+        },
+        {
+          "base": 100000,
+          "difference": -7000,
+          "head": 93000,
+          "head_over_base": 0.93,
+          "round": 4
+        },
+        {
+          "base": 106000,
+          "difference": 1000,
+          "head": 107000,
+          "head_over_base": 1.009433962264151,
+          "round": 5
+        },
+        {
+          "base": 116000,
+          "difference": -12000,
+          "head": 104000,
+          "head_over_base": 0.896551724137931,
+          "round": 6
+        }
+      ],
+      "profile": "public-acknowledged"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 75870.39621714276,
+      "median_difference": -13700.645157531457,
+      "median_head_over_base": 0.9705035971057339,
+      "metric": "completed_rate",
+      "minimum_difference": -139987.8687203781,
+      "pairs": [
+        {
+          "base": 544102.0191285866,
+          "difference": -139987.8687203781,
+          "head": 404114.15040820854,
+          "head_over_base": 0.7427176084650864,
+          "round": 1
+        },
+        {
+          "base": 406863.84067148424,
+          "difference": 75870.39621714276,
+          "head": 482734.236888627,
+          "head_over_base": 1.1864761343547439,
+          "round": 2
+        },
+        {
+          "base": 522949.2499202043,
+          "difference": -55342.65137005871,
+          "head": 467606.5985501456,
+          "head_over_base": 0.8941720417832069,
+          "round": 3
+        },
+        {
+          "base": 471848.63059067476,
+          "difference": -1706.0153075963608,
+          "head": 470142.6152830784,
+          "head_over_base": 0.9963844012740681,
+          "round": 4
+        },
+        {
+          "base": 452234.3978580695,
+          "difference": 12929.420210183307,
+          "head": 465163.8180682528,
+          "head_over_base": 1.028590085741866,
+          "round": 5
+        },
+        {
+          "base": 464004.5312942509,
+          "difference": -25695.275007466553,
+          "head": 438309.25628678437,
+          "head_over_base": 0.9446227929373997,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 89000,
+      "median_difference": 13500.0,
+      "median_head_over_base": 1.0587946158499697,
+      "metric": "delivery_p50",
+      "minimum_difference": -66000,
+      "pairs": [
+        {
+          "base": 210000,
+          "difference": 89000,
+          "head": 299000,
+          "head_over_base": 1.4238095238095239,
+          "round": 1
+        },
+        {
+          "base": 302000,
+          "difference": -66000,
+          "head": 236000,
+          "head_over_base": 0.7814569536423841,
+          "round": 2
+        },
+        {
+          "base": 232000,
+          "difference": 11000,
+          "head": 243000,
+          "head_over_base": 1.0474137931034482,
+          "round": 3
+        },
+        {
+          "base": 228000,
+          "difference": 16000,
+          "head": 244000,
+          "head_over_base": 1.0701754385964912,
+          "round": 4
+        },
+        {
+          "base": 238000,
+          "difference": 4000,
+          "head": 242000,
+          "head_over_base": 1.0168067226890756,
+          "round": 5
+        },
+        {
+          "base": 258000,
+          "difference": 25000,
+          "head": 283000,
+          "head_over_base": 1.0968992248062015,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 225000,
+      "median_difference": -5500.0,
+      "median_head_over_base": 0.9880087823002871,
+      "metric": "delivery_p99",
+      "minimum_difference": -140000,
+      "pairs": [
+        {
+          "base": 284000,
+          "difference": 225000,
+          "head": 509000,
+          "head_over_base": 1.7922535211267605,
+          "round": 1
+        },
+        {
+          "base": 568000,
+          "difference": -140000,
+          "head": 428000,
+          "head_over_base": 0.7535211267605634,
+          "round": 2
+        },
+        {
+          "base": 381000,
+          "difference": 109000,
+          "head": 490000,
+          "head_over_base": 1.2860892388451444,
+          "round": 3
+        },
+        {
+          "base": 433000,
+          "difference": -23000,
+          "head": 410000,
+          "head_over_base": 0.9468822170900693,
+          "round": 4
+        },
+        {
+          "base": 496000,
+          "difference": -8000,
+          "head": 488000,
+          "head_over_base": 0.9838709677419355,
+          "round": 5
+        },
+        {
+          "base": 382000,
+          "difference": -3000,
+          "head": 379000,
+          "head_over_base": 0.9921465968586387,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 0,
+      "median_difference": 0.0,
+      "median_head_over_base": 1.0,
+      "metric": "producer_p50",
+      "minimum_difference": 0,
+      "pairs": [
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 1
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 2
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 3
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 4
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 5
+        },
+        {
+          "base": 2000,
+          "difference": 0,
+          "head": 2000,
+          "head_over_base": 1.0,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "case": "saturation-1024",
+      "maximum_difference": 1273.8037109375,
+      "median_difference": 150.848388671875,
+      "median_head_over_base": 1.0354403948923196,
+      "metric": "cpu_inclusive",
+      "minimum_difference": -781.3720703125,
+      "pairs": [
+        {
+          "base": 3647.39990234375,
+          "difference": 1273.8037109375,
+          "head": 4921.20361328125,
+          "head_over_base": 1.3492360983282852,
+          "round": 1
+        },
+        {
+          "base": 4865.66162109375,
+          "difference": -781.3720703125,
+          "head": 4084.28955078125,
+          "head_over_base": 0.8394109308947679,
+          "round": 2
+        },
+        {
+          "base": 3787.9638671875,
+          "difference": 442.93212890625,
+          "head": 4230.89599609375,
+          "head_over_base": 1.1169314556411332,
+          "round": 3
+        },
+        {
+          "base": 4178.03955078125,
+          "difference": 36.80419921875,
+          "head": 4214.84375,
+          "head_over_base": 1.008808963814588,
+          "round": 4
+        },
+        {
+          "base": 4392.08984375,
+          "difference": -150.87890625,
+          "head": 4241.2109375,
+          "head_over_base": 0.9656475819899945,
+          "round": 5
+        },
+        {
+          "base": 4267.51708984375,
+          "difference": 264.892578125,
+          "head": 4532.40966796875,
+          "head_over_base": 1.062071825970051,
+          "round": 6
+        }
+      ],
+      "profile": "nanomsg"
+    }
+  ],
+  "rows": [
+    {
+      "attempt_values": [
+        0.0028076171875,
+        0.0106201171875,
+        0.008544921875,
+        0.00408935546875,
+        0.00469970703125,
+        0.010498046875
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0106201171875,
+      "median": 0.006622314453125,
+      "metric": "backpressure",
+      "minimum": 0.0028076171875,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        466642.3623769595,
+        344694.10081629216,
+        417303.4211545123,
+        420352.6200201145,
+        368743.24810947065,
+        425293.32364240475
+      ],
+      "case": "saturation-1024",
+      "maximum": 466642.3623769595,
+      "median": 418828.02058731345,
+      "metric": "cohort_rate",
+      "minimum": 344694.10081629216,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        544102.0191285866,
+        406863.84067148424,
+        522949.2499202043,
+        471848.63059067476,
+        452234.3978580695,
+        464004.5312942509
+      ],
+      "case": "saturation-1024",
+      "maximum": 544102.0191285866,
+      "median": 467926.58094246284,
+      "metric": "completed_rate",
+      "minimum": 406863.84067148424,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        3645.56884765625,
+        4863.1591796875,
+        3785.7666015625,
+        4175.47607421875,
+        4390.380859375,
+        4265.56396484375
+      ],
+      "case": "saturation-1024",
+      "maximum": 4863.1591796875,
+      "median": 4220.52001953125,
+      "metric": "cpu_active",
+      "minimum": 3645.56884765625,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        3647.39990234375,
+        4865.66162109375,
+        3787.9638671875,
+        4178.03955078125,
+        4392.08984375,
+        4267.51708984375
+      ],
+      "case": "saturation-1024",
+      "maximum": 4865.66162109375,
+      "median": 4222.7783203125,
+      "metric": "cpu_inclusive",
+      "minimum": 3647.39990234375,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "credit_waits",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        210000,
+        302000,
+        232000,
+        228000,
+        238000,
+        258000
+      ],
+      "case": "saturation-1024",
+      "maximum": 302000,
+      "median": 235000.0,
+      "metric": "delivery_p50",
+      "minimum": 210000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        284000,
+        568000,
+        381000,
+        433000,
+        496000,
+        382000
+      ],
+      "case": "saturation-1024",
+      "maximum": 568000,
+      "median": 407500.0,
+      "metric": "delivery_p99",
+      "minimum": 284000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "major_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0001220703125,
+        0.0001220703125,
+        0.0,
+        0.0001220703125
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0001220703125,
+      "median": 6.103515625e-05,
+      "metric": "minor_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2000,
+        2000,
+        2000,
+        2000,
+        2000,
+        2000
+      ],
+      "case": "saturation-1024",
+      "maximum": 2000,
+      "median": 2000.0,
+      "metric": "producer_p50",
+      "minimum": 2000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "receive_timeouts",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        43467000,
+        58800000,
+        48553000,
+        48077000,
+        54894000,
+        47546000
+      ],
+      "case": "saturation-1024",
+      "maximum": 58800000,
+      "median": 48315000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 43467000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.0028076171875,
+        1.0106201171875,
+        1.008544921875,
+        1.00408935546875,
+        1.00469970703125,
+        1.010498046875
+      ],
+      "case": "saturation-1024",
+      "maximum": 1.0106201171875,
+      "median": 1.006622314453125,
+      "metric": "send_attempts",
+      "minimum": 1.0028076171875,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.00885009765625,
+        0.00225830078125,
+        0.00537109375,
+        0.015869140625,
+        0.00360107421875,
+        0.00921630859375
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.015869140625,
+      "median": 0.007110595703125,
+      "metric": "backpressure",
+      "minimum": 0.00225830078125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        242918.82146415525,
+        275002.6855731013,
+        286790.55047541694,
+        283542.62138476234,
+        277792.8490043948,
+        281628.1628162816
+      ],
+      "case": "saturation-1024",
+      "maximum": 286790.55047541694,
+      "median": 279710.5059103382,
+      "metric": "cohort_rate",
+      "minimum": 242918.82146415525,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        261224.48979591837,
+        308515.04538093624,
+        314925.516578568,
+        315848.3218630116,
+        308480.1928001205,
+        310450.0236854571
+      ],
+      "case": "saturation-1024",
+      "maximum": 315848.3218630116,
+      "median": 309482.5345331967,
+      "metric": "completed_rate",
+      "minimum": 261224.48979591837,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5914.12353515625,
+        5307.80029296875,
+        5234.4970703125,
+        5268.37158203125,
+        5234.68017578125,
+        5264.58740234375
+      ],
+      "case": "saturation-1024",
+      "maximum": 5914.12353515625,
+      "median": 5266.4794921875,
+      "metric": "cpu_active",
+      "minimum": 5234.4970703125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5917.6025390625,
+        5310.48583984375,
+        5238.28125,
+        5271.42333984375,
+        5236.9384765625,
+        5267.76123046875
+      ],
+      "case": "saturation-1024",
+      "maximum": 5917.6025390625,
+      "median": 5269.59228515625,
+      "metric": "cpu_inclusive",
+      "minimum": 5236.9384765625,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.00885009765625,
+        0.00225830078125,
+        0.00537109375,
+        0.015869140625,
+        0.00360107421875,
+        0.00921630859375
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.015869140625,
+      "median": 0.007110595703125,
+      "metric": "credit_waits",
+      "minimum": 0.00225830078125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        3000,
+        3000,
+        3000,
+        3000,
+        3000,
+        3000
+      ],
+      "case": "saturation-1024",
+      "maximum": 3000,
+      "median": 3000.0,
+      "metric": "delivery_p50",
+      "minimum": 3000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        84000,
+        31000,
+        39000,
+        38000,
+        40000,
+        38000
+      ],
+      "case": "saturation-1024",
+      "maximum": 84000,
+      "median": 38500.0,
+      "metric": "delivery_p99",
+      "minimum": 31000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.07421875,
+        0.07421875,
+        0.07421875,
+        0.07421875,
+        0.07421875,
+        0.07421875
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.07421875,
+      "median": 0.07421875,
+      "metric": "major_faults",
+      "minimum": 0.07421875,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0860595703125,
+        0.0859375,
+        0.08599853515625,
+        0.0860595703125,
+        0.0860595703125,
+        0.0859375
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0860595703125,
+      "median": 0.086029052734375,
+      "metric": "minor_faults",
+      "minimum": 0.0859375,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2000,
+        2000,
+        2000,
+        2000,
+        2000,
+        2000
+      ],
+      "case": "saturation-1024",
+      "maximum": 2000,
+      "median": 2000.0,
+      "metric": "producer_p50",
+      "minimum": 2000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        8.0196533203125,
+        5.3983154296875,
+        5.22186279296875,
+        4.90704345703125,
+        5.68109130859375,
+        5.45941162109375
+      ],
+      "case": "saturation-1024",
+      "maximum": 8.0196533203125,
+      "median": 5.428863525390625,
+      "metric": "receive_timeouts",
+      "minimum": 4.90704345703125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        83513000,
+        73910000,
+        70897000,
+        71672000,
+        73113000,
+        72137000
+      ],
+      "case": "saturation-1024",
+      "maximum": 83513000,
+      "median": 72625000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 70897000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.00885009765625,
+        1.00225830078125,
+        1.00537109375,
+        1.015869140625,
+        1.00360107421875,
+        1.00921630859375
+      ],
+      "case": "saturation-1024",
+      "maximum": 1.015869140625,
+      "median": 1.007110595703125,
+      "metric": "send_attempts",
+      "minimum": 1.00225830078125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        15000,
+        11000,
+        14000,
+        10000,
+        9000,
+        15000
+      ],
+      "case": "saturation-1024",
+      "maximum": 15000,
+      "median": 12500.0,
+      "metric": "ack_p50",
+      "minimum": 9000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        128000,
+        108000,
+        106000,
+        100000,
+        106000,
+        116000
+      ],
+      "case": "saturation-1024",
+      "maximum": 128000,
+      "median": 107000.0,
+      "metric": "ack_p99",
+      "minimum": 100000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.31103515625,
+        0.36669921875,
+        0.27069091796875,
+        0.30413818359375,
+        0.44873046875,
+        0.31243896484375
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.44873046875,
+      "median": 0.311737060546875,
+      "metric": "backpressure",
+      "minimum": 0.27069091796875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        246435.2325371518,
+        257989.7459153723,
+        254628.19062301848,
+        272975.674775075,
+        251866.24524983705,
+        281539.1171659129
+      ],
+      "case": "saturation-1024",
+      "maximum": 281539.1171659129,
+      "median": 256308.9682691954,
+      "metric": "cohort_rate",
+      "minimum": 246435.2325371518,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        273349.1274316794,
+        282765.5241448345,
+        287832.4725062366,
+        291473.1991958869,
+        275338.20687337196,
+        295654.6845676339
+      ],
+      "case": "saturation-1024",
+      "maximum": 295654.6845676339,
+      "median": 285298.99832553556,
+      "metric": "completed_rate",
+      "minimum": 273349.1274316794,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5774.2919921875,
+        5686.279296875,
+        5628.23486328125,
+        5596.923828125,
+        5789.1845703125,
+        5496.39892578125
+      ],
+      "case": "saturation-1024",
+      "maximum": 5789.1845703125,
+      "median": 5657.257080078125,
+      "metric": "cpu_active",
+      "minimum": 5496.39892578125,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5777.83203125,
+        5688.232421875,
+        5631.28662109375,
+        5600.2197265625,
+        5792.236328125,
+        5500.18310546875
+      ],
+      "case": "saturation-1024",
+      "maximum": 5792.236328125,
+      "median": 5659.759521484375,
+      "metric": "cpu_inclusive",
+      "minimum": 5500.18310546875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.31103515625,
+        0.36669921875,
+        0.27069091796875,
+        0.30413818359375,
+        0.44873046875,
+        0.31243896484375
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.44873046875,
+      "median": 0.311737060546875,
+      "metric": "credit_waits",
+      "minimum": 0.27069091796875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        13000,
+        9000,
+        13000,
+        9000,
+        7000,
+        13000
+      ],
+      "case": "saturation-1024",
+      "maximum": 13000,
+      "median": 11000.0,
+      "metric": "delivery_p50",
+      "minimum": 7000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        126000,
+        107000,
+        105000,
+        99000,
+        105000,
+        115000
+      ],
+      "case": "saturation-1024",
+      "maximum": 126000,
+      "median": 106000.0,
+      "metric": "delivery_p99",
+      "minimum": 99000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.078125,
+        0.078125,
+        0.078125,
+        0.078125,
+        0.078125,
+        0.078125
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.078125,
+      "median": 0.078125,
+      "metric": "major_faults",
+      "minimum": 0.078125,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0859375,
+        0.0859375,
+        0.0859375,
+        0.0859375,
+        0.0859375,
+        0.0859375
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0859375,
+      "median": 0.0859375,
+      "metric": "minor_faults",
+      "minimum": 0.0859375,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2000,
+        2000,
+        2000,
+        2000,
+        2000,
+        2000
+      ],
+      "case": "saturation-1024",
+      "maximum": 2000,
+      "median": 2000.0,
+      "metric": "producer_p50",
+      "minimum": 2000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5.7896728515625,
+        4.70184326171875,
+        4.95477294921875,
+        4.13763427734375,
+        4.771240234375,
+        4.6712646484375
+      ],
+      "case": "saturation-1024",
+      "maximum": 5.7896728515625,
+      "median": 4.736541748046875,
+      "metric": "receive_timeouts",
+      "minimum": 4.13763427734375,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        82463000,
+        78436000,
+        79910000,
+        74508000,
+        80811000,
+        72088000
+      ],
+      "case": "saturation-1024",
+      "maximum": 82463000,
+      "median": 79173000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 72088000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.31103515625,
+        1.36669921875,
+        1.27069091796875,
+        1.30413818359375,
+        1.44873046875,
+        1.31243896484375
+      ],
+      "case": "saturation-1024",
+      "maximum": 1.44873046875,
+      "median": 1.311737060546875,
+      "metric": "send_attempts",
+      "minimum": 1.27069091796875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "backpressure",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        671013.4006094164,
+        634487.8864861516,
+        684926.9255208856,
+        778707.2243346007,
+        578809.0325862702,
+        839034.7822524479
+      ],
+      "case": "saturation-256",
+      "maximum": 839034.7822524479,
+      "median": 677970.1630651511,
+      "metric": "cohort_rate",
+      "minimum": 578809.0325862702,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        929008.845543207,
+        855784.8002089318,
+        910728.1823235131,
+        975005.9509640562,
+        738550.3065272268,
+        1077327.7222514467
+      ],
+      "case": "saturation-256",
+      "maximum": 1077327.7222514467,
+      "median": 919868.5139333601,
+      "metric": "completed_rate",
+      "minimum": 738550.3065272268,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2132.2021484375,
+        2325.3173828125,
+        2192.93212890625,
+        2038.26904296875,
+        2699.76806640625,
+        1860.53466796875
+      ],
+      "case": "saturation-256",
+      "maximum": 2699.76806640625,
+      "median": 2162.567138671875,
+      "metric": "cpu_active",
+      "minimum": 1860.53466796875,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2134.58251953125,
+        2327.33154296875,
+        2194.82421875,
+        2040.34423828125,
+        2701.47705078125,
+        1862.73193359375
+      ],
+      "case": "saturation-256",
+      "maximum": 2701.47705078125,
+      "median": 2164.703369140625,
+      "metric": "cpu_inclusive",
+      "minimum": 1862.73193359375,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "credit_waits",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        3000,
+        3000,
+        3000,
+        3000,
+        4000,
+        3000
+      ],
+      "case": "saturation-256",
+      "maximum": 4000,
+      "median": 3000.0,
+      "metric": "delivery_p50",
+      "minimum": 3000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        33000,
+        24000,
+        14000,
+        34000,
+        19000,
+        44000
+      ],
+      "case": "saturation-256",
+      "maximum": 44000,
+      "median": 28500.0,
+      "metric": "delivery_p99",
+      "minimum": 14000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "major_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        6.103515625e-05
+      ],
+      "case": "saturation-256",
+      "maximum": 6.103515625e-05,
+      "median": 0.0,
+      "metric": "minor_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-256",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0018310546875,
+        0.00128173828125,
+        0.000732421875,
+        0.00091552734375,
+        0.00360107421875,
+        0.00775146484375
+      ],
+      "case": "saturation-256",
+      "maximum": 0.00775146484375,
+      "median": 0.001556396484375,
+      "metric": "receive_timeouts",
+      "minimum": 0.000732421875,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        30274000,
+        32149000,
+        29759000,
+        26156000,
+        35230000,
+        24253000
+      ],
+      "case": "saturation-256",
+      "maximum": 35230000,
+      "median": 30016500.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 24253000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "case": "saturation-256",
+      "maximum": 1.0,
+      "median": 1.0,
+      "metric": "send_attempts",
+      "minimum": 1.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.00726318359375,
+        0.0233154296875,
+        0.00030517578125,
+        0.003173828125,
+        0.0029296875,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0233154296875,
+      "median": 0.0030517578125,
+      "metric": "backpressure",
+      "minimum": 0.0,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        556642.7484235703,
+        582066.2214011652,
+        535803.0505193209,
+        537659.8146543803,
+        631260.9807970903,
+        548796.8272683424
+      ],
+      "case": "saturation-256",
+      "maximum": 631260.9807970903,
+      "median": 552719.7878459564,
+      "metric": "cohort_rate",
+      "minimum": 535803.0505193209,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        673158.3056000657,
+        691570.6386391456,
+        643241.3332809862,
+        660219.2134107028,
+        729734.5448066987,
+        674682.9187942678
+      ],
+      "case": "saturation-256",
+      "maximum": 729734.5448066987,
+      "median": 673920.6121971668,
+      "metric": "completed_rate",
+      "minimum": 643241.3332809862,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2529.11376953125,
+        2421.142578125,
+        2574.462890625,
+        2467.59033203125,
+        2391.4794921875,
+        2545.2880859375
+      ],
+      "case": "saturation-256",
+      "maximum": 2574.462890625,
+      "median": 2498.35205078125,
+      "metric": "cpu_active",
+      "minimum": 2391.4794921875,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2531.31103515625,
+        2423.52294921875,
+        2576.0498046875,
+        2469.54345703125,
+        2393.4326171875,
+        2547.2412109375
+      ],
+      "case": "saturation-256",
+      "maximum": 2576.0498046875,
+      "median": 2500.42724609375,
+      "metric": "cpu_inclusive",
+      "minimum": 2393.4326171875,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.00726318359375,
+        0.0233154296875,
+        0.00030517578125,
+        0.003173828125,
+        0.0029296875,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0233154296875,
+      "median": 0.0030517578125,
+      "metric": "credit_waits",
+      "minimum": 0.0,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-256",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "delivery_p50",
+      "minimum": 1000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        7000,
+        16000,
+        5000,
+        7000,
+        7000,
+        6000
+      ],
+      "case": "saturation-256",
+      "maximum": 16000,
+      "median": 7000.0,
+      "metric": "delivery_p99",
+      "minimum": 5000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375
+      ],
+      "case": "saturation-256",
+      "maximum": 0.02734375,
+      "median": 0.02734375,
+      "metric": "major_faults",
+      "minimum": 0.02734375,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0390625,
+        0.0390625,
+        0.03912353515625,
+        0.0390625,
+        0.0390625,
+        0.0390625
+      ],
+      "case": "saturation-256",
+      "maximum": 0.03912353515625,
+      "median": 0.0390625,
+      "metric": "minor_faults",
+      "minimum": 0.0390625,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-256",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2.36474609375,
+        2.5914306640625,
+        2.810546875,
+        3.0858154296875,
+        2.00286865234375,
+        2.3955078125
+      ],
+      "case": "saturation-256",
+      "maximum": 3.0858154296875,
+      "median": 2.49346923828125,
+      "metric": "receive_timeouts",
+      "minimum": 2.00286865234375,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        36583000,
+        34944000,
+        37951000,
+        37837000,
+        32195000,
+        37062000
+      ],
+      "case": "saturation-256",
+      "maximum": 37951000,
+      "median": 36822500.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 32195000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.00726318359375,
+        1.0233154296875,
+        1.00030517578125,
+        1.003173828125,
+        1.0029296875,
+        1.0
+      ],
+      "case": "saturation-256",
+      "maximum": 1.0233154296875,
+      "median": 1.0030517578125,
+      "metric": "send_attempts",
+      "minimum": 1.0,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        9000,
+        8000,
+        9000,
+        10000,
+        9000,
+        9000
+      ],
+      "case": "saturation-256",
+      "maximum": 10000,
+      "median": 9000.0,
+      "metric": "ack_p50",
+      "minimum": 8000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        39000,
+        30000,
+        29000,
+        24000,
+        14000,
+        16000
+      ],
+      "case": "saturation-256",
+      "maximum": 39000,
+      "median": 26500.0,
+      "metric": "ack_p99",
+      "minimum": 14000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.4559326171875,
+        0.4808349609375,
+        0.519287109375,
+        0.5635986328125,
+        0.55950927734375,
+        0.47821044921875
+      ],
+      "case": "saturation-256",
+      "maximum": 0.5635986328125,
+      "median": 0.50006103515625,
+      "metric": "backpressure",
+      "minimum": 0.4559326171875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        532044.7873639363,
+        543943.055961329,
+        487189.8565549397,
+        532847.6648887732,
+        573251.9733527403,
+        490997.5785763947
+      ],
+      "case": "saturation-256",
+      "maximum": 573251.9733527403,
+      "median": 532446.2261263548,
+      "metric": "cohort_rate",
+      "minimum": 487189.8565549397,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        634399.4424223651,
+        634891.1105944354,
+        564692.9068725443,
+        626539.1969407266,
+        677416.6873397833,
+        580622.297824084
+      ],
+      "case": "saturation-256",
+      "maximum": 677416.6873397833,
+      "median": 630469.3196815458,
+      "metric": "completed_rate",
+      "minimum": 564692.9068725443,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2681.0302734375,
+        2611.4501953125,
+        2881.28662109375,
+        2778.4423828125,
+        2470.27587890625,
+        2869.9951171875
+      ],
+      "case": "saturation-256",
+      "maximum": 2881.28662109375,
+      "median": 2729.736328125,
+      "metric": "cpu_active",
+      "minimum": 2470.27587890625,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2683.53271484375,
+        2613.4033203125,
+        2883.60595703125,
+        2780.09033203125,
+        2472.412109375,
+        2872.49755859375
+      ],
+      "case": "saturation-256",
+      "maximum": 2883.60595703125,
+      "median": 2731.8115234375,
+      "metric": "cpu_inclusive",
+      "minimum": 2472.412109375,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.4559326171875,
+        0.4808349609375,
+        0.519287109375,
+        0.5635986328125,
+        0.55950927734375,
+        0.47821044921875
+      ],
+      "case": "saturation-256",
+      "maximum": 0.5635986328125,
+      "median": 0.50006103515625,
+      "metric": "credit_waits",
+      "minimum": 0.4559326171875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        8000,
+        8000,
+        8000,
+        9000,
+        8000,
+        9000
+      ],
+      "case": "saturation-256",
+      "maximum": 9000,
+      "median": 8000.0,
+      "metric": "delivery_p50",
+      "minimum": 8000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        39000,
+        29000,
+        28000,
+        23000,
+        14000,
+        15000
+      ],
+      "case": "saturation-256",
+      "maximum": 39000,
+      "median": 25500.0,
+      "metric": "delivery_p99",
+      "minimum": 14000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125
+      ],
+      "case": "saturation-256",
+      "maximum": 0.03125,
+      "median": 0.03125,
+      "metric": "major_faults",
+      "minimum": 0.03125,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0390625,
+      "median": 0.0390625,
+      "metric": "minor_faults",
+      "minimum": 0.0390625,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-256",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.5599365234375,
+        1.8929443359375,
+        2.3502197265625,
+        1.28668212890625,
+        1.8162841796875,
+        1.96563720703125
+      ],
+      "case": "saturation-256",
+      "maximum": 2.3502197265625,
+      "median": 1.8546142578125,
+      "metric": "receive_timeouts",
+      "minimum": 1.28668212890625,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        38125000,
+        37376000,
+        41664000,
+        38045000,
+        35419000,
+        41334000
+      ],
+      "case": "saturation-256",
+      "maximum": 41664000,
+      "median": 38085000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 35419000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.4559326171875,
+        1.4808349609375,
+        1.519287109375,
+        1.5635986328125,
+        1.55950927734375,
+        1.47821044921875
+      ],
+      "case": "saturation-256",
+      "maximum": 1.5635986328125,
+      "median": 1.50006103515625,
+      "metric": "send_attempts",
+      "minimum": 1.4559326171875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "backpressure",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        840136.1939533167,
+        862352.0990357489,
+        785426.6538830297,
+        852303.4666444713,
+        824377.0881133518,
+        681757.656458056
+      ],
+      "case": "saturation-64",
+      "maximum": 862352.0990357489,
+      "median": 832256.6410333342,
+      "metric": "cohort_rate",
+      "minimum": 681757.656458056,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1151532.190047793,
+        1216603.5494170936,
+        1080026.367831246,
+        1246974.6556054493,
+        989133.0596474281,
+        891015.879921688
+      ],
+      "case": "saturation-64",
+      "maximum": 1246974.6556054493,
+      "median": 1115779.2789395195,
+      "metric": "completed_rate",
+      "minimum": 891015.879921688,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1731.5673828125,
+        1617.98095703125,
+        1847.412109375,
+        1598.9990234375,
+        2014.16015625,
+        2223.6328125
+      ],
+      "case": "saturation-64",
+      "maximum": 2223.6328125,
+      "median": 1789.48974609375,
+      "metric": "cpu_active",
+      "minimum": 1598.9990234375,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1733.7646484375,
+        1620.361328125,
+        1850.03662109375,
+        1600.9521484375,
+        2016.41845703125,
+        2225.4638671875
+      ],
+      "case": "saturation-64",
+      "maximum": 2225.4638671875,
+      "median": 1791.900634765625,
+      "metric": "cpu_inclusive",
+      "minimum": 1600.9521484375,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "credit_waits",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2000,
+        3000,
+        2000,
+        2000,
+        3000,
+        3000
+      ],
+      "case": "saturation-64",
+      "maximum": 3000,
+      "median": 2500.0,
+      "metric": "delivery_p50",
+      "minimum": 2000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        19000,
+        25000,
+        16000,
+        18000,
+        20000,
+        27000
+      ],
+      "case": "saturation-64",
+      "maximum": 27000,
+      "median": 19500.0,
+      "metric": "delivery_p99",
+      "minimum": 16000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "major_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0001220703125,
+        0.0001220703125,
+        0.0,
+        0.0,
+        0.0,
+        0.0001220703125
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0001220703125,
+      "median": 6.103515625e-05,
+      "metric": "minor_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-64",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.00811767578125,
+        0.0169677734375,
+        0.01165771484375,
+        0.00262451171875,
+        0.0042724609375,
+        0.00970458984375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0169677734375,
+      "median": 0.0089111328125,
+      "metric": "receive_timeouts",
+      "minimum": 0.00262451171875,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        24265000,
+        23608000,
+        25867000,
+        23898000,
+        24622000,
+        29936000
+      ],
+      "case": "saturation-64",
+      "maximum": 29936000,
+      "median": 24443500.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 23608000,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "case": "saturation-64",
+      "maximum": 1.0,
+      "median": 1.0,
+      "metric": "send_attempts",
+      "minimum": 1.0,
+      "profile": "nanomsg",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0294189453125,
+        0.00665283203125,
+        0.00738525390625,
+        0.04608154296875,
+        0.0108642578125,
+        0.01751708984375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.04608154296875,
+      "median": 0.014190673828125,
+      "metric": "backpressure",
+      "minimum": 0.00665283203125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        759615.7412558881,
+        800437.7393887282,
+        678640.068924382,
+        679811.4585407954,
+        729007.2259993593,
+        835440.9725055071
+      ],
+      "case": "saturation-64",
+      "maximum": 835440.9725055071,
+      "median": 744311.4836276236,
+      "metric": "cohort_rate",
+      "minimum": 678640.068924382,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        900764.198141734,
+        932551.6534805624,
+        877604.5851411431,
+        812900.02480774,
+        913877.7331548416,
+        1059561.5339843498
+      ],
+      "case": "saturation-64",
+      "maximum": 1059561.5339843498,
+      "median": 907320.9656482878,
+      "metric": "completed_rate",
+      "minimum": 812900.02480774,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1869.384765625,
+        1788.330078125,
+        1812.56103515625,
+        1868.83544921875,
+        1792.05322265625,
+        1590.51513671875
+      ],
+      "case": "saturation-64",
+      "maximum": 1869.384765625,
+      "median": 1802.30712890625,
+      "metric": "cpu_active",
+      "minimum": 1590.51513671875,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1871.39892578125,
+        1790.4052734375,
+        1815.185546875,
+        1871.09375,
+        1794.61669921875,
+        1592.59033203125
+      ],
+      "case": "saturation-64",
+      "maximum": 1871.39892578125,
+      "median": 1804.901123046875,
+      "metric": "cpu_inclusive",
+      "minimum": 1592.59033203125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0294189453125,
+        0.00665283203125,
+        0.00738525390625,
+        0.04608154296875,
+        0.0108642578125,
+        0.01751708984375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.04608154296875,
+      "median": 0.014190673828125,
+      "metric": "credit_waits",
+      "minimum": 0.00665283203125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-64",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "delivery_p50",
+      "minimum": 1000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        7000,
+        6000,
+        7000,
+        13000,
+        8000,
+        12000
+      ],
+      "case": "saturation-64",
+      "maximum": 13000,
+      "median": 7500.0,
+      "metric": "delivery_p99",
+      "minimum": 6000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625
+      ],
+      "case": "saturation-64",
+      "maximum": 0.015625,
+      "median": 0.015625,
+      "metric": "major_faults",
+      "minimum": 0.015625,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02740478515625,
+        0.02734375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.02740478515625,
+      "median": 0.02734375,
+      "metric": "minor_faults",
+      "minimum": 0.02734375,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-64",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2.10321044921875,
+        2.2830810546875,
+        2.77197265625,
+        3.51043701171875,
+        2.61444091796875,
+        2.19952392578125
+      ],
+      "case": "saturation-64",
+      "maximum": 3.51043701171875,
+      "median": 2.448760986328125,
+      "metric": "receive_timeouts",
+      "minimum": 2.10321044921875,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        26734000,
+        25267000,
+        30028000,
+        29998000,
+        27953000,
+        24284000
+      ],
+      "case": "saturation-64",
+      "maximum": 30028000,
+      "median": 27343500.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 24284000,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.0294189453125,
+        1.00665283203125,
+        1.00738525390625,
+        1.04608154296875,
+        1.0108642578125,
+        1.01751708984375
+      ],
+      "case": "saturation-64",
+      "maximum": 1.04608154296875,
+      "median": 1.014190673828125,
+      "metric": "send_attempts",
+      "minimum": 1.00665283203125,
+      "profile": "public-recorded",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5000,
+        5000,
+        6000,
+        6000,
+        6000,
+        6000
+      ],
+      "case": "saturation-64",
+      "maximum": 6000,
+      "median": 6000.0,
+      "metric": "ack_p50",
+      "minimum": 5000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        106000,
+        107000,
+        26000,
+        104000,
+        97000,
+        31000
+      ],
+      "case": "saturation-64",
+      "maximum": 107000,
+      "median": 100500.0,
+      "metric": "ack_p99",
+      "minimum": 26000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.8504638671875,
+        1.0582275390625,
+        0.53936767578125,
+        0.872802734375,
+        0.78753662109375,
+        0.49493408203125
+      ],
+      "case": "saturation-64",
+      "maximum": 1.0582275390625,
+      "median": 0.819000244140625,
+      "metric": "backpressure",
+      "minimum": 0.49493408203125,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        603168.9933439359,
+        643397.9453991392,
+        739030.0230946882,
+        543048.8160581233,
+        614682.7540668708,
+        654878.0097847984
+      ],
+      "case": "saturation-64",
+      "maximum": 739030.0230946882,
+      "median": 629040.349733005,
+      "metric": "cohort_rate",
+      "minimum": 543048.8160581233,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        732442.2191425634,
+        746593.757120073,
+        900417.674214113,
+        628847.7776924848,
+        707823.90806584,
+        820020.0200200201
+      ],
+      "case": "saturation-64",
+      "maximum": 900417.674214113,
+      "median": 739517.9881313182,
+      "metric": "completed_rate",
+      "minimum": 628847.7776924848,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2087.646484375,
+        2043.5791015625,
+        1842.28515625,
+        2412.17041015625,
+        2176.6357421875,
+        2077.08740234375
+      ],
+      "case": "saturation-64",
+      "maximum": 2412.17041015625,
+      "median": 2082.366943359375,
+      "metric": "cpu_active",
+      "minimum": 1842.28515625,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2091.61376953125,
+        2046.08154296875,
+        1844.42138671875,
+        2414.24560546875,
+        2178.466796875,
+        2079.04052734375
+      ],
+      "case": "saturation-64",
+      "maximum": 2414.24560546875,
+      "median": 2085.3271484375,
+      "metric": "cpu_inclusive",
+      "minimum": 1844.42138671875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.8504638671875,
+        1.0582275390625,
+        0.53936767578125,
+        0.872802734375,
+        0.78753662109375,
+        0.49493408203125
+      ],
+      "case": "saturation-64",
+      "maximum": 1.0582275390625,
+      "median": 0.819000244140625,
+      "metric": "credit_waits",
+      "minimum": 0.49493408203125,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5000,
+        5000,
+        5000,
+        6000,
+        5000,
+        6000
+      ],
+      "case": "saturation-64",
+      "maximum": 6000,
+      "median": 5000.0,
+      "metric": "delivery_p50",
+      "minimum": 5000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        105000,
+        107000,
+        26000,
+        104000,
+        97000,
+        30000
+      ],
+      "case": "saturation-64",
+      "maximum": 107000,
+      "median": 100500.0,
+      "metric": "delivery_p99",
+      "minimum": 26000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.01953125,
+        0.01953125,
+        0.01953125,
+        0.01953125,
+        0.01953125,
+        0.01953125
+      ],
+      "case": "saturation-64",
+      "maximum": 0.01953125,
+      "median": 0.01953125,
+      "metric": "major_faults",
+      "minimum": 0.01953125,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.02734375,
+      "median": 0.02734375,
+      "metric": "minor_faults",
+      "minimum": 0.02734375,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-64",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.827392578125,
+        1.61932373046875,
+        1.261474609375,
+        2.09710693359375,
+        1.96246337890625,
+        0.93377685546875
+      ],
+      "case": "saturation-64",
+      "maximum": 2.09710693359375,
+      "median": 1.723358154296875,
+      "metric": "receive_timeouts",
+      "minimum": 0.93377685546875,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        33835000,
+        31525000,
+        27288000,
+        37469000,
+        32974000,
+        30895000
+      ],
+      "case": "saturation-64",
+      "maximum": 37469000,
+      "median": 32249500.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 27288000,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.8504638671875,
+        2.0582275390625,
+        1.53936767578125,
+        1.872802734375,
+        1.78753662109375,
+        1.49493408203125
+      ],
+      "case": "saturation-64",
+      "maximum": 2.0582275390625,
+      "median": 1.819000244140625,
+      "metric": "send_attempts",
+      "minimum": 1.49493408203125,
+      "profile": "public-acknowledged",
+      "revision": "base",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.00665283203125,
+        0.008544921875,
+        0.00628662109375,
+        0.00701904296875,
+        0.0084228515625,
+        0.004150390625
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.008544921875,
+      "median": 0.0068359375,
+      "metric": "backpressure",
+      "minimum": 0.004150390625,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        342063.06787814,
+        421954.83764628315,
+        399329.25164762314,
+        394407.4259523168,
+        398296.3495983975,
+        403483.19476732734
+      ],
+      "case": "saturation-1024",
+      "maximum": 421954.83764628315,
+      "median": 398812.8006230103,
+      "metric": "cohort_rate",
+      "minimum": 342063.06787814,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        404114.15040820854,
+        482734.236888627,
+        467606.5985501456,
+        470142.6152830784,
+        465163.8180682528,
+        438309.25628678437
+      ],
+      "case": "saturation-1024",
+      "maximum": 482734.236888627,
+      "median": 466385.2083091992,
+      "metric": "completed_rate",
+      "minimum": 404114.15040820854,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        4919.7998046875,
+        4081.97021484375,
+        4229.06494140625,
+        4212.95166015625,
+        4239.2578125,
+        4530.45654296875
+      ],
+      "case": "saturation-1024",
+      "maximum": 4919.7998046875,
+      "median": 4234.161376953125,
+      "metric": "cpu_active",
+      "minimum": 4081.97021484375,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        4921.20361328125,
+        4084.28955078125,
+        4230.89599609375,
+        4214.84375,
+        4241.2109375,
+        4532.40966796875
+      ],
+      "case": "saturation-1024",
+      "maximum": 4921.20361328125,
+      "median": 4236.053466796875,
+      "metric": "cpu_inclusive",
+      "minimum": 4084.28955078125,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "credit_waits",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        299000,
+        236000,
+        243000,
+        244000,
+        242000,
+        283000
+      ],
+      "case": "saturation-1024",
+      "maximum": 299000,
+      "median": 243500.0,
+      "metric": "delivery_p50",
+      "minimum": 236000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        509000,
+        428000,
+        490000,
+        410000,
+        488000,
+        379000
+      ],
+      "case": "saturation-1024",
+      "maximum": 509000,
+      "median": 458000.0,
+      "metric": "delivery_p99",
+      "minimum": 379000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "major_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0001220703125,
+        0.0,
+        6.103515625e-05,
+        0.0001220703125,
+        0.0
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0001220703125,
+      "median": 3.0517578125e-05,
+      "metric": "minor_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2000,
+        2000,
+        2000,
+        2000,
+        2000,
+        2000
+      ],
+      "case": "saturation-1024",
+      "maximum": 2000,
+      "median": 2000.0,
+      "metric": "producer_p50",
+      "minimum": 2000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "receive_timeouts",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        59301000,
+        47981000,
+        50681000,
+        51381000,
+        50896000,
+        50106000
+      ],
+      "case": "saturation-1024",
+      "maximum": 59301000,
+      "median": 50788500.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 47981000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.00665283203125,
+        1.008544921875,
+        1.00628662109375,
+        1.00701904296875,
+        1.0084228515625,
+        1.004150390625
+      ],
+      "case": "saturation-1024",
+      "maximum": 1.008544921875,
+      "median": 1.0068359375,
+      "metric": "send_attempts",
+      "minimum": 1.004150390625,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0069580078125,
+        0.00616455078125,
+        0.01007080078125,
+        0.00958251953125,
+        0.000732421875,
+        0.0152587890625
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0152587890625,
+      "median": 0.008270263671875,
+      "metric": "backpressure",
+      "minimum": 0.000732421875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        258168.6163775716,
+        274936.2330514163,
+        282023.7406703572,
+        280221.65971129504,
+        257179.8123893361,
+        288540.11102031614
+      ],
+      "case": "saturation-1024",
+      "maximum": 288540.11102031614,
+      "median": 277578.94638135564,
+      "metric": "cohort_rate",
+      "minimum": 257179.8123893361,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        282205.4188125463,
+        305056.9747523646,
+        310432.37712683313,
+        322780.19661537855,
+        284296.3734166233,
+        325176.14369355957
+      ],
+      "case": "saturation-1024",
+      "maximum": 325176.14369355957,
+      "median": 307744.6759395989,
+      "metric": "completed_rate",
+      "minimum": 282205.4188125463,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5590.51513671875,
+        5360.41259765625,
+        5255.06591796875,
+        5156.25,
+        5574.5849609375,
+        5145.01953125
+      ],
+      "case": "saturation-1024",
+      "maximum": 5590.51513671875,
+      "median": 5307.7392578125,
+      "metric": "cpu_active",
+      "minimum": 5145.01953125,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5593.93310546875,
+        5363.46435546875,
+        5258.7890625,
+        5159.60693359375,
+        5577.08740234375,
+        5147.15576171875
+      ],
+      "case": "saturation-1024",
+      "maximum": 5593.93310546875,
+      "median": 5311.126708984375,
+      "metric": "cpu_inclusive",
+      "minimum": 5147.15576171875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0069580078125,
+        0.00616455078125,
+        0.01007080078125,
+        0.00958251953125,
+        0.000732421875,
+        0.0152587890625
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.0152587890625,
+      "median": 0.008270263671875,
+      "metric": "credit_waits",
+      "minimum": 0.000732421875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        3000,
+        3000,
+        3000,
+        3000,
+        3000,
+        3000
+      ],
+      "case": "saturation-1024",
+      "maximum": 3000,
+      "median": 3000.0,
+      "metric": "delivery_p50",
+      "minimum": 3000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        47000,
+        34000,
+        42000,
+        36000,
+        44000,
+        41000
+      ],
+      "case": "saturation-1024",
+      "maximum": 47000,
+      "median": 41500.0,
+      "metric": "delivery_p99",
+      "minimum": 34000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.07421875,
+        0.07421875,
+        0.07421875,
+        0.07421875,
+        0.07421875,
+        0.07421875
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.07421875,
+      "median": 0.07421875,
+      "metric": "major_faults",
+      "minimum": 0.07421875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.08599853515625,
+        0.0859375,
+        0.0859375,
+        0.0859375,
+        0.0859375,
+        0.08599853515625
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.08599853515625,
+      "median": 0.0859375,
+      "metric": "minor_faults",
+      "minimum": 0.0859375,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2000,
+        2000,
+        2000,
+        2000,
+        2000,
+        2000
+      ],
+      "case": "saturation-1024",
+      "maximum": 2000,
+      "median": 2000.0,
+      "metric": "producer_p50",
+      "minimum": 2000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        6.9781494140625,
+        5.469970703125,
+        5.5872802734375,
+        4.788330078125,
+        6.993408203125,
+        4.61407470703125
+      ],
+      "case": "saturation-1024",
+      "maximum": 6.993408203125,
+      "median": 5.52862548828125,
+      "metric": "receive_timeouts",
+      "minimum": 4.61407470703125,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        78817000,
+        74058000,
+        72032000,
+        72502000,
+        79182000,
+        70411000
+      ],
+      "case": "saturation-1024",
+      "maximum": 79182000,
+      "median": 73280000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 70411000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.0069580078125,
+        1.00616455078125,
+        1.01007080078125,
+        1.00958251953125,
+        1.000732421875,
+        1.0152587890625
+      ],
+      "case": "saturation-1024",
+      "maximum": 1.0152587890625,
+      "median": 1.008270263671875,
+      "metric": "send_attempts",
+      "minimum": 1.000732421875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        12000,
+        9000,
+        15000,
+        14000,
+        10000,
+        9000
+      ],
+      "case": "saturation-1024",
+      "maximum": 15000,
+      "median": 11000.0,
+      "metric": "ack_p50",
+      "minimum": 9000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        120000,
+        113000,
+        117000,
+        93000,
+        107000,
+        104000
+      ],
+      "case": "saturation-1024",
+      "maximum": 120000,
+      "median": 110000.0,
+      "metric": "ack_p99",
+      "minimum": 93000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.32904052734375,
+        0.45501708984375,
+        0.31591796875,
+        0.2850341796875,
+        0.35980224609375,
+        0.3546142578125
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.45501708984375,
+      "median": 0.341827392578125,
+      "metric": "backpressure",
+      "minimum": 0.2850341796875,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        236905.42291319638,
+        233422.23437963027,
+        250538.2658054414,
+        277634.68264512107,
+        252802.0540166889,
+        253581.46676076917
+      ],
+      "case": "saturation-1024",
+      "maximum": 277634.68264512107,
+      "median": 251670.15991106513,
+      "metric": "cohort_rate",
+      "minimum": 233422.23437963027,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        254841.26860680344,
+        249767.51985609098,
+        276593.230353676,
+        312224.86898523103,
+        280514.3219134693,
+        274057.84253048524
+      ],
+      "case": "saturation-1024",
+      "maximum": 312224.86898523103,
+      "median": 275325.5364420806,
+      "metric": "completed_rate",
+      "minimum": 249767.51985609098,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        6045.2880859375,
+        6147.94921875,
+        5738.22021484375,
+        5332.45849609375,
+        5674.98779296875,
+        5748.10791015625
+      ],
+      "case": "saturation-1024",
+      "maximum": 6147.94921875,
+      "median": 5743.1640625,
+      "metric": "cpu_active",
+      "minimum": 5332.45849609375,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        6048.9501953125,
+        6151.06201171875,
+        5741.14990234375,
+        5335.38818359375,
+        5678.16162109375,
+        5750.244140625
+      ],
+      "case": "saturation-1024",
+      "maximum": 6151.06201171875,
+      "median": 5745.697021484375,
+      "metric": "cpu_inclusive",
+      "minimum": 5335.38818359375,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.32904052734375,
+        0.45501708984375,
+        0.31591796875,
+        0.2850341796875,
+        0.35980224609375,
+        0.3546142578125
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.45501708984375,
+      "median": 0.341827392578125,
+      "metric": "credit_waits",
+      "minimum": 0.2850341796875,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        11000,
+        7000,
+        13000,
+        12000,
+        9000,
+        7000
+      ],
+      "case": "saturation-1024",
+      "maximum": 13000,
+      "median": 10000.0,
+      "metric": "delivery_p50",
+      "minimum": 7000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        118000,
+        111000,
+        116000,
+        91000,
+        106000,
+        102000
+      ],
+      "case": "saturation-1024",
+      "maximum": 118000,
+      "median": 108500.0,
+      "metric": "delivery_p99",
+      "minimum": 91000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.078125,
+        0.078125,
+        0.078125,
+        0.078125,
+        0.078125,
+        0.078125
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.078125,
+      "median": 0.078125,
+      "metric": "major_faults",
+      "minimum": 0.078125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0859375,
+        0.0859375,
+        0.08599853515625,
+        0.0859375,
+        0.08599853515625,
+        0.0859375
+      ],
+      "case": "saturation-1024",
+      "maximum": 0.08599853515625,
+      "median": 0.0859375,
+      "metric": "minor_faults",
+      "minimum": 0.0859375,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2000,
+        2000,
+        2000,
+        2000,
+        2000,
+        2000
+      ],
+      "case": "saturation-1024",
+      "maximum": 2000,
+      "median": 2000.0,
+      "metric": "producer_p50",
+      "minimum": 2000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        6.43994140625,
+        5.90032958984375,
+        5.7392578125,
+        3.61529541015625,
+        4.9893798828125,
+        5.01568603515625
+      ],
+      "case": "saturation-1024",
+      "maximum": 6.43994140625,
+      "median": 5.377471923828125,
+      "metric": "receive_timeouts",
+      "minimum": 3.61529541015625,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        85687000,
+        87225000,
+        81186000,
+        73166000,
+        80409000,
+        80265000
+      ],
+      "case": "saturation-1024",
+      "maximum": 87225000,
+      "median": 80797500.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 73166000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.32904052734375,
+        1.45501708984375,
+        1.31591796875,
+        1.2850341796875,
+        1.35980224609375,
+        1.3546142578125
+      ],
+      "case": "saturation-1024",
+      "maximum": 1.45501708984375,
+      "median": 1.341827392578125,
+      "metric": "send_attempts",
+      "minimum": 1.2850341796875,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "backpressure",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        821730.9312683063,
+        567485.9375432958,
+        561988.9138905659,
+        557825.3527264803,
+        566544.0261141387,
+        769866.9272986994
+      ],
+      "case": "saturation-256",
+      "maximum": 821730.9312683063,
+      "median": 567014.9818287173,
+      "metric": "cohort_rate",
+      "minimum": 557825.3527264803,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1072672.5153856226,
+        741256.8429624938,
+        682155.0503788826,
+        699812.0621903298,
+        704173.2926462372,
+        1033821.3023725391
+      ],
+      "case": "saturation-256",
+      "maximum": 1072672.5153856226,
+      "median": 722715.0678043654,
+      "metric": "completed_rate",
+      "minimum": 682155.0503788826,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1862.9150390625,
+        2695.4345703125,
+        2919.3115234375,
+        2856.50634765625,
+        2838.37890625,
+        1924.31640625
+      ],
+      "case": "saturation-256",
+      "maximum": 2919.3115234375,
+      "median": 2766.90673828125,
+      "metric": "cpu_active",
+      "minimum": 1862.9150390625,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1865.17333984375,
+        2697.20458984375,
+        2921.7529296875,
+        2857.84912109375,
+        2841.12548828125,
+        1926.69677734375
+      ],
+      "case": "saturation-256",
+      "maximum": 2921.7529296875,
+      "median": 2769.1650390625,
+      "metric": "cpu_inclusive",
+      "minimum": 1865.17333984375,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "credit_waits",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        3000,
+        4000,
+        5000,
+        5000,
+        4000,
+        3000
+      ],
+      "case": "saturation-256",
+      "maximum": 5000,
+      "median": 4000.0,
+      "metric": "delivery_p50",
+      "minimum": 3000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        11000,
+        15000,
+        19000,
+        9000,
+        11000,
+        15000
+      ],
+      "case": "saturation-256",
+      "maximum": 19000,
+      "median": 13000.0,
+      "metric": "delivery_p99",
+      "minimum": 9000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "major_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0001220703125,
+        0.0001220703125,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0001220703125,
+      "median": 0.0,
+      "metric": "minor_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-256",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.00030517578125,
+        0.0029296875,
+        0.002197265625,
+        0.00067138671875,
+        0.00140380859375,
+        0.0015869140625
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0029296875,
+      "median": 0.001495361328125,
+      "metric": "receive_timeouts",
+      "minimum": 0.00030517578125,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        24775000,
+        35843000,
+        36193000,
+        36578000,
+        35975000,
+        26456000
+      ],
+      "case": "saturation-256",
+      "maximum": 36578000,
+      "median": 35909000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 24775000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "case": "saturation-256",
+      "maximum": 1.0,
+      "median": 1.0,
+      "metric": "send_attempts",
+      "minimum": 1.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.001953125,
+        0.0,
+        0.00225830078125,
+        0.0152587890625,
+        0.0126953125,
+        0.01275634765625
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0152587890625,
+      "median": 0.007476806640625,
+      "metric": "backpressure",
+      "minimum": 0.0,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        569759.3545694811,
+        549105.826205861,
+        538833.9296990107,
+        554878.2139857487,
+        573059.4884996363,
+        616236.3844255883
+      ],
+      "case": "saturation-256",
+      "maximum": 616236.3844255883,
+      "median": 562318.7842776149,
+      "metric": "cohort_rate",
+      "minimum": 538833.9296990107,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        686614.7011985583,
+        666124.5731013173,
+        640125.0244188318,
+        668080.2479204045,
+        687767.6097724793,
+        726950.0399325583
+      ],
+      "case": "saturation-256",
+      "maximum": 726950.0399325583,
+      "median": 677347.4745594815,
+      "metric": "completed_rate",
+      "minimum": 640125.0244188318,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2521.17919921875,
+        2554.0771484375,
+        2593.505859375,
+        2470.947265625,
+        2475.15869140625,
+        2292.48046875
+      ],
+      "case": "saturation-256",
+      "maximum": 2593.505859375,
+      "median": 2498.1689453125,
+      "metric": "cpu_active",
+      "minimum": 2292.48046875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2523.3154296875,
+        2555.84716796875,
+        2595.947265625,
+        2472.83935546875,
+        2477.5390625,
+        2296.56982421875
+      ],
+      "case": "saturation-256",
+      "maximum": 2595.947265625,
+      "median": 2500.42724609375,
+      "metric": "cpu_inclusive",
+      "minimum": 2296.56982421875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.001953125,
+        0.0,
+        0.00225830078125,
+        0.0152587890625,
+        0.0126953125,
+        0.01275634765625
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0152587890625,
+      "median": 0.007476806640625,
+      "metric": "credit_waits",
+      "minimum": 0.0,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-256",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "delivery_p50",
+      "minimum": 1000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        6000,
+        6000,
+        7000,
+        13000,
+        9000,
+        11000
+      ],
+      "case": "saturation-256",
+      "maximum": 13000,
+      "median": 8000.0,
+      "metric": "delivery_p99",
+      "minimum": 6000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375
+      ],
+      "case": "saturation-256",
+      "maximum": 0.02734375,
+      "median": 0.02734375,
+      "metric": "major_faults",
+      "minimum": 0.02734375,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0390625,
+      "median": 0.0390625,
+      "metric": "minor_faults",
+      "minimum": 0.0390625,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-256",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2.150634765625,
+        2.402099609375,
+        2.6654052734375,
+        2.6593017578125,
+        2.38555908203125,
+        2.6505126953125
+      ],
+      "case": "saturation-256",
+      "maximum": 2.6654052734375,
+      "median": 2.52630615234375,
+      "metric": "receive_timeouts",
+      "minimum": 2.150634765625,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        35646000,
+        37133000,
+        37762000,
+        36660000,
+        35494000,
+        33062000
+      ],
+      "case": "saturation-256",
+      "maximum": 37762000,
+      "median": 36153000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 33062000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.001953125,
+        1.0,
+        1.00225830078125,
+        1.0152587890625,
+        1.0126953125,
+        1.01275634765625
+      ],
+      "case": "saturation-256",
+      "maximum": 1.0152587890625,
+      "median": 1.007476806640625,
+      "metric": "send_attempts",
+      "minimum": 1.0,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        9000,
+        9000,
+        9000,
+        9000,
+        9000,
+        9000
+      ],
+      "case": "saturation-256",
+      "maximum": 9000,
+      "median": 9000.0,
+      "metric": "ack_p50",
+      "minimum": 9000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        30000,
+        28000,
+        18000,
+        19000,
+        26000,
+        26000
+      ],
+      "case": "saturation-256",
+      "maximum": 30000,
+      "median": 26000.0,
+      "metric": "ack_p99",
+      "minimum": 18000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.55133056640625,
+        0.5086669921875,
+        0.52392578125,
+        0.49005126953125,
+        0.523681640625,
+        0.6180419921875
+      ],
+      "case": "saturation-256",
+      "maximum": 0.6180419921875,
+      "median": 0.5238037109375,
+      "metric": "backpressure",
+      "minimum": 0.49005126953125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        533903.3864282176,
+        519361.95572236454,
+        499280.8210829128,
+        540169.8580999103,
+        562312.9513192938,
+        550863.4138468987
+      ],
+      "case": "saturation-256",
+      "maximum": 562312.9513192938,
+      "median": 537036.6222640639,
+      "metric": "cohort_rate",
+      "minimum": 499280.8210829128,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        624533.0487154075,
+        610409.4482321821,
+        598524.1470008037,
+        638453.7448367235,
+        666503.9459767309,
+        650003.9673093708
+      ],
+      "case": "saturation-256",
+      "maximum": 666503.9459767309,
+      "median": 631493.3967760655,
+      "metric": "completed_rate",
+      "minimum": 598524.1470008037,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2661.4990234375,
+        2716.9189453125,
+        2799.25537109375,
+        2673.828125,
+        2588.37890625,
+        2543.45703125
+      ],
+      "case": "saturation-256",
+      "maximum": 2799.25537109375,
+      "median": 2667.66357421875,
+      "metric": "cpu_active",
+      "minimum": 2543.45703125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2664.0625,
+        2719.29931640625,
+        2801.26953125,
+        2675.84228515625,
+        2590.51513671875,
+        2546.0205078125
+      ],
+      "case": "saturation-256",
+      "maximum": 2801.26953125,
+      "median": 2669.952392578125,
+      "metric": "cpu_inclusive",
+      "minimum": 2546.0205078125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.55133056640625,
+        0.5086669921875,
+        0.52392578125,
+        0.49005126953125,
+        0.523681640625,
+        0.6180419921875
+      ],
+      "case": "saturation-256",
+      "maximum": 0.6180419921875,
+      "median": 0.5238037109375,
+      "metric": "credit_waits",
+      "minimum": 0.49005126953125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        8000,
+        8000,
+        8000,
+        8000,
+        8000,
+        8000
+      ],
+      "case": "saturation-256",
+      "maximum": 8000,
+      "median": 8000.0,
+      "metric": "delivery_p50",
+      "minimum": 8000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        29000,
+        27000,
+        17000,
+        18000,
+        26000,
+        25000
+      ],
+      "case": "saturation-256",
+      "maximum": 29000,
+      "median": 25500.0,
+      "metric": "delivery_p99",
+      "minimum": 17000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125,
+        0.03125
+      ],
+      "case": "saturation-256",
+      "maximum": 0.03125,
+      "median": 0.03125,
+      "metric": "major_faults",
+      "minimum": 0.03125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625,
+        0.0390625
+      ],
+      "case": "saturation-256",
+      "maximum": 0.0390625,
+      "median": 0.0390625,
+      "metric": "minor_faults",
+      "minimum": 0.0390625,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-256",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.9522705078125,
+        2.00506591796875,
+        1.87933349609375,
+        1.55218505859375,
+        1.36810302734375,
+        2.11126708984375
+      ],
+      "case": "saturation-256",
+      "maximum": 2.11126708984375,
+      "median": 1.915802001953125,
+      "metric": "receive_timeouts",
+      "minimum": 1.36810302734375,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        38087000,
+        39088000,
+        40656000,
+        37535000,
+        36056000,
+        36903000
+      ],
+      "case": "saturation-256",
+      "maximum": 40656000,
+      "median": 37811000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 36056000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.55133056640625,
+        1.5086669921875,
+        1.52392578125,
+        1.49005126953125,
+        1.523681640625,
+        1.6180419921875
+      ],
+      "case": "saturation-256",
+      "maximum": 1.6180419921875,
+      "median": 1.5238037109375,
+      "metric": "send_attempts",
+      "minimum": 1.49005126953125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "backpressure",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1178365.9378596088,
+        811957.340522539,
+        648060.2493513069,
+        753079.6102224673,
+        768682.2054573434,
+        835850.134682883
+      ],
+      "case": "saturation-64",
+      "maximum": 1178365.9378596088,
+      "median": 790319.7729899412,
+      "metric": "cohort_rate",
+      "minimum": 648060.2493513069,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1345818.958436011,
+        1096726.688533369,
+        818995.2511872032,
+        1003306.7973055725,
+        1034735.3795629658,
+        1225980.2454354984
+      ],
+      "case": "saturation-64",
+      "maximum": 1345818.958436011,
+      "median": 1065731.0340481675,
+      "metric": "completed_rate",
+      "minimum": 818995.2511872032,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1466.4306640625,
+        1816.83349609375,
+        2439.88037109375,
+        1987.12158203125,
+        1920.2880859375,
+        1618.34716796875
+      ],
+      "case": "saturation-64",
+      "maximum": 2439.88037109375,
+      "median": 1868.560791015625,
+      "metric": "cpu_active",
+      "minimum": 1466.4306640625,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1468.994140625,
+        1818.90869140625,
+        2442.626953125,
+        1989.501953125,
+        1922.607421875,
+        1620.4833984375
+      ],
+      "case": "saturation-64",
+      "maximum": 2442.626953125,
+      "median": 1870.758056640625,
+      "metric": "cpu_inclusive",
+      "minimum": 1468.994140625,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "credit_waits",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2000,
+        3000,
+        4000,
+        2000,
+        2000,
+        2000
+      ],
+      "case": "saturation-64",
+      "maximum": 4000,
+      "median": 2000.0,
+      "metric": "delivery_p50",
+      "minimum": 2000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        48000,
+        23000,
+        15000,
+        32000,
+        29000,
+        19000
+      ],
+      "case": "saturation-64",
+      "maximum": 48000,
+      "median": 26000.0,
+      "metric": "delivery_p99",
+      "minimum": 15000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0,
+      "median": 0.0,
+      "metric": "major_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        6.103515625e-05,
+        0.0,
+        6.103515625e-05,
+        0.0,
+        0.0,
+        0.0001220703125
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0001220703125,
+      "median": 3.0517578125e-05,
+      "metric": "minor_faults",
+      "minimum": 0.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-64",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.00531005859375,
+        0.0205078125,
+        0.01739501953125,
+        0.003662109375,
+        0.00323486328125,
+        0.00299072265625
+      ],
+      "case": "saturation-64",
+      "maximum": 0.0205078125,
+      "median": 0.004486083984375,
+      "metric": "receive_timeouts",
+      "minimum": 0.00299072265625,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        17262000,
+        25113000,
+        31428000,
+        27085000,
+        26423000,
+        24382000
+      ],
+      "case": "saturation-64",
+      "maximum": 31428000,
+      "median": 25768000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 17262000,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "case": "saturation-64",
+      "maximum": 1.0,
+      "median": 1.0,
+      "metric": "send_attempts",
+      "minimum": 1.0,
+      "profile": "nanomsg",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.02215576171875,
+        0.005859375,
+        0.022705078125,
+        0.0081787109375,
+        0.00360107421875,
+        0.01312255859375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.022705078125,
+      "median": 0.010650634765625,
+      "metric": "backpressure",
+      "minimum": 0.00360107421875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        769519.8016081762,
+        652624.1993562984,
+        919788.0176053175,
+        832182.0398212109,
+        693860.9567692099,
+        812440.4950809267
+      ],
+      "case": "saturation-64",
+      "maximum": 919788.0176053175,
+      "median": 790980.1483445514,
+      "metric": "cohort_rate",
+      "minimum": 652624.1993562984,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1012733.3415749783,
+        813869.1570215091,
+        1063619.8390028563,
+        1043766.3247754348,
+        854535.023209722,
+        1078959.4995060915
+      ],
+      "case": "saturation-64",
+      "maximum": 1078959.4995060915,
+      "median": 1028249.8331752066,
+      "metric": "completed_rate",
+      "minimum": 813869.1570215091,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1612.548828125,
+        2056.21337890625,
+        1570.1904296875,
+        1602.9052734375,
+        1940.85693359375,
+        1638.427734375
+      ],
+      "case": "saturation-64",
+      "maximum": 2056.21337890625,
+      "median": 1625.48828125,
+      "metric": "cpu_active",
+      "minimum": 1570.1904296875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1614.3798828125,
+        2059.2041015625,
+        1572.998046875,
+        1605.52978515625,
+        1943.54248046875,
+        1640.7470703125
+      ],
+      "case": "saturation-64",
+      "maximum": 2059.2041015625,
+      "median": 1627.5634765625,
+      "metric": "cpu_inclusive",
+      "minimum": 1572.998046875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.02215576171875,
+        0.005859375,
+        0.022705078125,
+        0.0081787109375,
+        0.00360107421875,
+        0.01312255859375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.022705078125,
+      "median": 0.010650634765625,
+      "metric": "credit_waits",
+      "minimum": 0.00360107421875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-64",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "delivery_p50",
+      "minimum": 1000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        7000,
+        9000,
+        7000,
+        6000,
+        7000,
+        7000
+      ],
+      "case": "saturation-64",
+      "maximum": 9000,
+      "median": 7000.0,
+      "metric": "delivery_p99",
+      "minimum": 6000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625,
+        0.015625
+      ],
+      "case": "saturation-64",
+      "maximum": 0.015625,
+      "median": 0.015625,
+      "metric": "major_faults",
+      "minimum": 0.015625,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.02734375,
+      "median": 0.02734375,
+      "metric": "minor_faults",
+      "minimum": 0.02734375,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-64",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2.3369140625,
+        2.1329345703125,
+        2.15875244140625,
+        2.2080078125,
+        2.482421875,
+        1.739501953125
+      ],
+      "case": "saturation-64",
+      "maximum": 2.482421875,
+      "median": 2.183380126953125,
+      "metric": "receive_timeouts",
+      "minimum": 1.739501953125,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        26315000,
+        31208000,
+        21998000,
+        24292000,
+        29237000,
+        24922000
+      ],
+      "case": "saturation-64",
+      "maximum": 31208000,
+      "median": 25618500.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 21998000,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.02215576171875,
+        1.005859375,
+        1.022705078125,
+        1.0081787109375,
+        1.00360107421875,
+        1.01312255859375
+      ],
+      "case": "saturation-64",
+      "maximum": 1.022705078125,
+      "median": 1.010650634765625,
+      "metric": "send_attempts",
+      "minimum": 1.00360107421875,
+      "profile": "public-recorded",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5000,
+        6000,
+        6000,
+        6000,
+        6000,
+        6000
+      ],
+      "case": "saturation-64",
+      "maximum": 6000,
+      "median": 6000.0,
+      "metric": "ack_p50",
+      "minimum": 5000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        114000,
+        96000,
+        101000,
+        7000,
+        87000,
+        18000
+      ],
+      "case": "saturation-64",
+      "maximum": 114000,
+      "median": 91500.0,
+      "metric": "ack_p99",
+      "minimum": 7000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.34466552734375,
+        0.75640869140625,
+        1.16302490234375,
+        0.49786376953125,
+        0.73199462890625,
+        0.56695556640625
+      ],
+      "case": "saturation-64",
+      "maximum": 1.34466552734375,
+      "median": 0.74420166015625,
+      "metric": "backpressure",
+      "minimum": 0.49786376953125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        485987.5180940177,
+        690468.9659822662,
+        609469.3926137547,
+        813505.4617676266,
+        629011.9475413864,
+        731794.4686629028
+      ],
+      "case": "saturation-64",
+      "maximum": 813505.4617676266,
+      "median": 659740.4567618263,
+      "metric": "cohort_rate",
+      "minimum": 485987.5180940177,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        698409.991900763,
+        854668.7532603026,
+        712409.7747630229,
+        1023872.0159980003,
+        732868.1338343174,
+        913979.6942987839
+      ],
+      "case": "saturation-64",
+      "maximum": 1023872.0159980003,
+      "median": 793768.4435473101,
+      "metric": "completed_rate",
+      "minimum": 698409.991900763,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2146.728515625,
+        1865.478515625,
+        2098.0224609375,
+        1661.62109375,
+        2154.60205078125,
+        1891.11328125
+      ],
+      "case": "saturation-64",
+      "maximum": 2154.60205078125,
+      "median": 1994.56787109375,
+      "metric": "cpu_active",
+      "minimum": 1661.62109375,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2150.146484375,
+        1869.20166015625,
+        2101.1962890625,
+        1663.818359375,
+        2156.79931640625,
+        1893.49365234375
+      ],
+      "case": "saturation-64",
+      "maximum": 2156.79931640625,
+      "median": 1997.344970703125,
+      "metric": "cpu_inclusive",
+      "minimum": 1663.818359375,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.34466552734375,
+        0.75640869140625,
+        1.16302490234375,
+        0.49786376953125,
+        0.73199462890625,
+        0.56695556640625
+      ],
+      "case": "saturation-64",
+      "maximum": 1.34466552734375,
+      "median": 0.74420166015625,
+      "metric": "credit_waits",
+      "minimum": 0.49786376953125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        5000,
+        5000,
+        5000,
+        5000,
+        6000,
+        6000
+      ],
+      "case": "saturation-64",
+      "maximum": 6000,
+      "median": 5000.0,
+      "metric": "delivery_p50",
+      "minimum": 5000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        114000,
+        96000,
+        101000,
+        7000,
+        87000,
+        18000
+      ],
+      "case": "saturation-64",
+      "maximum": 114000,
+      "median": 91500.0,
+      "metric": "delivery_p99",
+      "minimum": 7000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.01953125,
+        0.01953125,
+        0.01953125,
+        0.01953125,
+        0.01953125,
+        0.01953125
+      ],
+      "case": "saturation-64",
+      "maximum": 0.01953125,
+      "median": 0.01953125,
+      "metric": "major_faults",
+      "minimum": 0.01953125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375,
+        0.02734375
+      ],
+      "case": "saturation-64",
+      "maximum": 0.02734375,
+      "median": 0.02734375,
+      "metric": "minor_faults",
+      "minimum": 0.02734375,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "case": "saturation-64",
+      "maximum": 1000,
+      "median": 1000.0,
+      "metric": "producer_p50",
+      "minimum": 1000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        1.6932373046875,
+        1.28375244140625,
+        1.88372802734375,
+        1.0406494140625,
+        1.7716064453125,
+        0.86029052734375
+      ],
+      "case": "saturation-64",
+      "maximum": 1.88372802734375,
+      "median": 1.488494873046875,
+      "metric": "receive_timeouts",
+      "minimum": 0.86029052734375,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        41712000,
+        29544000,
+        33278000,
+        24912000,
+        32340000,
+        27609000
+      ],
+      "case": "saturation-64",
+      "maximum": 41712000,
+      "median": 30942000.0,
+      "metric": "schedule_lag_p99",
+      "minimum": 24912000,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    },
+    {
+      "attempt_values": [
+        2.34466552734375,
+        1.75640869140625,
+        2.16302490234375,
+        1.49786376953125,
+        1.73199462890625,
+        1.56695556640625
+      ],
+      "case": "saturation-64",
+      "maximum": 2.34466552734375,
+      "median": 1.74420166015625,
+      "metric": "send_attempts",
+      "minimum": 1.49786376953125,
+      "profile": "public-acknowledged",
+      "revision": "head",
+      "runs": 6,
+      "samples_per_attempt": 16384
+    }
+  ],
+  "suite": "paired-public-closeout"
+}

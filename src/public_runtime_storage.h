@@ -21,6 +21,7 @@ namespace angaria::detail
     RegistrySnapshot _catalog;
     std::map<TaskId, RecordedProducerResources> _producers;
     std::map<QueueId, recorded::RecordedQueueOptions> _queues;
+    std::map<SourceQueueSetId, recorded::RecordedSourceOptions> _sources;
   };
 
   std::shared_ptr<const RecordedSessionResources> runtime_recorded_resources(RuntimeAccess& access, TaskClaim actor);

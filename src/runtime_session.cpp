@@ -256,7 +256,7 @@ namespace angaria
       mapped::SuperblockConfiguration configuration;
       configuration._formatMinor = mapped::delivery_format_minor;
       configuration._requiredFeatures = mapped::journal_feature | mapped::basic_fields_feature |
-          mapped::native_delivery_feature;
+          mapped::native_delivery_feature | mapped::source_progress_feature | mapped::allow_loss_feature;
       configuration._session = new_identity();
       configuration._maxLogBytes = options._maxLogBytes;
       configuration._limits = options._limits;

@@ -46,7 +46,7 @@ namespace angaria::detail::wire
   inline constexpr std::array storage_mappings{StorageMapping::TwoPlane, StorageMapping::Segmented};
   inline constexpr std::array delivery_policies{DeliveryPolicy::RecoverFromLog, DeliveryPolicy::AllowLoss};
   inline constexpr std::array selection_policies{SelectionPolicy::Strict, SelectionPolicy::Fair,
-                                                 SelectionPolicy::WeightedRandom};
+                                                 SelectionPolicy::WeightedRandom, SelectionPolicy::RoundRobin};
   inline constexpr std::array wait_policies{WaitPolicy::Spin, WaitPolicy::EventFd};
   inline constexpr std::array acceptance_policies{AcceptancePolicy::AllDestinations, AcceptancePolicy::Partial};
   inline constexpr std::array acknowledgment_modes{AcknowledgmentMode::Required, AcknowledgmentMode::None};

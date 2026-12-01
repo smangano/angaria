@@ -31,13 +31,14 @@ namespace
       require_value(recorded::create_recorded_queue(_options));
     }
 
-    std::array<std::vector<std::byte>, 3> resource_images()
+    std::array<std::vector<std::byte>, 4> resource_images()
     {
       // Admission must not modify producer ownership, log bytes or consumer
-      // control. Snapshot all three resources, not only the altered header.
+      // control. Include common Source progress, not only the altered header.
       const std::array paths{_options._producerPaths._log, _options._producerPaths._owner,
-                             _options._connectionPath};
-      std::array<std::vector<std::byte>, 3> images;
+                             _options._connectionPath,
+                             std::filesystem::path{_options._connectionPath.string() + ".progress"}};
+      std::array<std::vector<std::byte>, 4> images;
       for (std::size_t index = 0; index != paths.size(); ++index)
       {
         auto file = require_value(mapped::NativeFile::open_existing(paths[index], mapped::FileAccess::ReadOnly));
@@ -73,7 +74,7 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
   {
     expected[index] = static_cast<std::byte>(magic[index]);
   }
-  put_integer(expected, 8, 3, 2);
+  put_integer(expected, 8, 5, 2);
   put_integer(expected, 10, 0, 2);
   put_integer(expected, 12, 4096, 4);
   put_integer(expected, 16, 0x0102030405060708);
@@ -99,10 +100,19 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
   put_integer(expected, 124, 2, 2);
   put_integer(expected, 126, 8, 2);
   put_integer(expected, 128, 8);
-  put_integer(expected, 136, 1);
+  put_integer(expected, 136, 5);
   put_integer(expected, 144, 4224);
   put_integer(expected, 152, connectionIdentity._device);
   put_integer(expected, 160, connectionIdentity._inode);
+  auto progress = require_value(mapped::NativeFile::open_existing(
+      std::filesystem::path{_options._connectionPath.string() + ".progress"}, mapped::FileAccess::ReadOnly));
+  const auto progressIdentity = require_value(progress.identity());
+  put_integer(expected, 168, progressIdentity._device);
+  put_integer(expected, 176, progressIdentity._inode);
+  put_integer(expected, 200, 1, 2); // Strict policy stored code.
+  put_integer(expected, 208, 1); // Queue priority.
+  put_integer(expected, 216, 1); // Complete Source membership count.
+  put_integer(expected, 224, 1, 2); // RecoverFromLog delivery policy.
   std::vector<std::byte> image(4224);
   std::copy(expected.begin(), expected.end(), image.begin());
   std::vector<std::byte> actual(static_cast<std::size_t>(require_value(connection.size())));
@@ -124,7 +134,7 @@ TEST_F(RecordedQueueFormatTest, UnsupportedStoredProfilesRejectBeforeOwnershipSt
     std::size_t _width;
     std::uint64_t _value;
   };
-  const std::array mutations{Mutation{8, 2, 4}, Mutation{10, 2, 1}, Mutation{120, 4, 0},
+  const std::array mutations{Mutation{8, 2, 3}, Mutation{10, 2, 1}, Mutation{120, 4, 0},
       Mutation{124, 2, 3}, Mutation{126, 2, 4}, Mutation{136, 8, 0}, Mutation{136, 8, 3}};
   for (const auto mutation : mutations)
   {

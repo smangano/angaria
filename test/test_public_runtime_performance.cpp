@@ -4,6 +4,7 @@
 #include "allocation_capture.h"
 #include "performance_diagnostics.h"
 #include "public_runtime_fixture.h"
+#include "public_multi_source_fixture.h"
 
 #if defined(ANGARIA_TEST_WRAP_GETPID)
 #include "getpid_capture.h"
@@ -267,4 +268,302 @@ namespace
       }
     }
   }
+
+  void check_multi_input_hot_work(bool reopen)
+  {
+    for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin, SelectionPolicy::Fair,
+        SelectionPolicy::WeightedRandom})
+    {
+      const bool random = policy == SelectionPolicy::WeightedRandom;
+      for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+      {
+        for (const bool shared : {false, true})
+        {
+          for (const std::size_t count : {1u, 2u, 4u, 8u})
+          {
+            support::MultiSourceConfiguration configuration;
+            configuration._selection = policy;
+            configuration._acknowledgment = mode;
+            configuration._sharedProducer = shared;
+            // Each batch has one message per input. Equal priorities fix
+            // the order for the other policies. WeightedRandom consumes a
+            // permutation of the same batch, using a fixed effective seed.
+            configuration._priorities.assign(count, 1);
+            if (random)
+            {
+              configuration._randomSeed = 0;
+            }
+            support::PublicMultiSourceFixture fixture(configuration);
+            for (std::size_t input = 0; input < count; ++input)
+            {
+              (void)fixture.writer(input);
+            }
+            auto source = fixture.open_source();
+            const auto bytes = fixture.payload(321);
+            const auto outgoing = fixture.message(bytes);
+            const auto cycle = [&](std::size_t rounds)
+            {
+              std::array<DestinationOutcome, 1> destination;
+              bool valid = true;
+              for (std::size_t round = 0; round < rounds; ++round)
+              {
+                std::array<bool, 8> delivered{};
+                for (std::size_t input = 0; input < count; ++input)
+                {
+                  const auto id = fixture.producer(input).next_publication_id();
+                  const auto* publication = std::get_if<PublicationId>(&id);
+                  if (!publication)
+                  {
+                    return false;
+                  }
+                  const auto sent = fixture.writer(input).send(*publication, outgoing, destination);
+                  valid = valid && sent._status == PublicationStatus::Accepted && sent._error == ErrorCode::None;
+                }
+                for (std::size_t input = 0; input < count; ++input)
+                {
+                  auto result = source.receive();
+                  // A shared log may legitimately need several bounded
+                  // routing slices; that work is part of measured selection.
+                  for (std::size_t probe = 0; probe < 256 && std::holds_alternative<ReceiveTimeout>(result); ++probe)
+                  {
+                    result = source.receive();
+                  }
+                  const auto* delivery = std::get_if<Delivery>(&result);
+                  const auto* message = std::get_if<MessageView>(&result);
+                  if (mode == AcknowledgmentMode::Required ? delivery == nullptr : message == nullptr)
+                  {
+                    return false;
+                  }
+                  const auto& view = delivery ? delivery->_message : *message;
+                  if (random)
+                  {
+                    const auto found = std::find(fixture.queues().begin(), fixture.queues().end(),
+                        view._header._queue.value_or(QueueId::Invalid));
+                    if (found == fixture.queues().end())
+                    {
+                      return false;
+                    }
+                    const auto index = static_cast<std::size_t>(found - fixture.queues().begin());
+                    valid = valid && !delivered[index];
+                    delivered[index] = true;
+                  }
+                  else
+                  {
+                    valid = valid && view._header._queue == fixture.queues()[input];
+                  }
+                  valid = valid && view._payload.size() == bytes.size();
+                  if (delivery)
+                  {
+                    valid = valid && std::holds_alternative<std::monostate>(source.acknowledge(delivery->_token));
+                  }
+                }
+              }
+              return valid;
+            };
+            ASSERT_TRUE(cycle(4));
+            std::int64_t reopenNs{};
+            std::int64_t catchUpNs{};
+            if (reopen)
+            {
+              // Cold Source reconstruction is intentionally outside the hot
+              // capture. Required resumes its certified prefixes; None replays
+              // retained history, so catch-up is a separate measurement too.
+              require_value(source.close());
+              const auto reopenStart = std::chrono::steady_clock::now();
+              diagnostics::Sample reopening;
+              {
+                diagnostics::Capture capture(reopening, diagnostics::Collection::Counts);
+                source = fixture.open_source();
+              }
+              if (mode == AcknowledgmentMode::None && diagnostics::instrumentation_enabled)
+              {
+                EXPECT_GE(reopening._counters[static_cast<std::size_t>(diagnostics::Counter::ConsumerCreditRefreshes)], count);
+              }
+              const auto opened = std::chrono::steady_clock::now();
+              reopenNs = std::chrono::duration_cast<std::chrono::nanoseconds>(opened - reopenStart).count();
+              if (mode == AcknowledgmentMode::None)
+              {
+                std::array<std::uint64_t, 8> replayed{};
+                for (std::size_t round = 0; round < 4; ++round)
+                {
+                  for (std::size_t input = 0; input < count; ++input)
+                  {
+                    const auto replay = source.receive(std::chrono::seconds{1});
+                    const auto* message = std::get_if<MessageView>(&replay);
+                    ASSERT_NE(message, nullptr);
+                    if (random)
+                    {
+                      const auto found = std::find(fixture.queues().begin(), fixture.queues().end(),
+                          message->_header._queue.value_or(QueueId::Invalid));
+                      ASSERT_NE(found, fixture.queues().end());
+                      const auto index = static_cast<std::size_t>(found - fixture.queues().begin());
+                      EXPECT_EQ(message->_header._queueSequence, ++replayed[index]);
+                    }
+                    else
+                    {
+                      EXPECT_EQ(message->_header._queue, fixture.queues()[input]);
+                      EXPECT_EQ(message->_header._queueSequence, round + 1);
+                    }
+                  }
+                }
+                if (random)
+                {
+                  for (std::size_t input = 0; input < count; ++input)
+                  {
+                    EXPECT_EQ(replayed[input], 4u);
+                  }
+                }
+              }
+              ASSERT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+              catchUpNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                  std::chrono::steady_clock::now() - opened).count();
+              // Both cases now have the same accepted/consumed workload as
+              // the no-reopen control before the measured live cycles begin.
+            }
+            diagnostics::Sample work;
+            std::uint64_t allocations{};
+            bool valid{};
+#if defined(ANGARIA_TEST_WRAP_GETPID)
+            std::uint64_t pidCalls{};
+#endif
+            const auto start = std::chrono::steady_clock::now();
+            {
+              support::AllocationCapture allocationCapture;
+              diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+#if defined(ANGARIA_TEST_WRAP_GETPID)
+              support::GetpidCapture pidCapture;
+#endif
+              valid = cycle(32);
+#if defined(ANGARIA_TEST_WRAP_GETPID)
+              pidCalls = pidCapture.stop();
+#endif
+              allocations = allocationCapture.stop();
+            }
+            const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - start).count();
+            ASSERT_TRUE(valid);
+            EXPECT_EQ(allocations, 0u);
+            EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ConsumerCreditRefreshes)], 0u);
+#if defined(ANGARIA_TEST_WRAP_GETPID)
+            EXPECT_EQ(pidCalls, 0u);
+#endif
+            for (const auto counter : {diagnostics::Counter::GateAttempts, diagnostics::Counter::GateAcquisitions,
+                diagnostics::Counter::PrefixScans, diagnostics::Counter::TopologyBuilds,
+                diagnostics::Counter::NativeReadCalls, diagnostics::Counter::NativeMapCalls,
+                diagnostics::Counter::NativeUnmapCalls, diagnostics::Counter::FileStatCalls,
+                diagnostics::Counter::FileGrowCalls})
+            {
+              EXPECT_EQ(work._counters[static_cast<std::size_t>(counter)], 0u);
+            }
+            std::cout << "MULTI_SOURCE_PERFORMANCE {\"inputs\":" << count
+                      << ",\"policy\":\"" << (policy == SelectionPolicy::Strict ? "strict" :
+                          policy == SelectionPolicy::RoundRobin ? "round_robin" :
+                          policy == SelectionPolicy::Fair ? "fair" : "weighted_random")
+                      << "\",\"acknowledgment\":\"" << (mode == AcknowledgmentMode::Required ? "required" : "none")
+                      << "\",\"shared_producer\":" << (shared ? "true" : "false")
+                      << ",\"resumed_after_reopen\":" << (reopen ? "true" : "false")
+                      << ",\"source_reopen_ns\":" << reopenNs
+                      << ",\"catch_up_ns\":" << catchUpNs
+                      << ",\"completed\":" << 32 * count
+                      << ",\"nanoseconds_per_publication\":" << static_cast<double>(elapsed) / (32 * count)
+                      << ",\"scope\":\"same-process guard, not IPC latency; no timing threshold\"}\n";
+          }
+        }
+      }
+    }
+  }
+
+  TEST(PublicRuntimePerformance, MultiInputSelectionKeepsAllocationNativeAndGateWorkOutOfHotPath)
+  {
+    check_multi_input_hot_work(false);
+  }
+
+  TEST(PublicRuntimePerformance, ResumedMultiInputMessagingKeepsColdRecoveryWorkOutOfTheHotPath)
+  {
+    check_multi_input_hot_work(true);
+  }
+
+  TEST(PublicRuntimePerformance, LossDiscoveryAndAnchorPositioningShareOneBoundedProbeWithoutHotResourceWork)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      for (const std::size_t count : {1u, 2u})
+      {
+        support::MultiSourceConfiguration configuration;
+        configuration._acknowledgment = mode;
+        configuration._sharedProducer = true;
+        configuration._priorities.assign(count, 1);
+        configuration._deliveries.assign(count, DeliveryPolicy::AllowLoss);
+        configuration._ringCapacity = 2;
+        support::PublicMultiSourceFixture fixture(configuration);
+        for (std::size_t input = 0; input < count; ++input)
+        {
+          for (std::int64_t value = 1; value <= 100; ++value)
+          {
+            fixture.send_value(input, value);
+          }
+        }
+        auto source = fixture.open_source();
+        std::uint64_t delivered{};
+        std::uint64_t skipped{};
+        bool empty{};
+        for (std::size_t probe = 0; probe < 256; ++probe)
+        {
+          diagnostics::Sample work;
+          std::uint64_t allocations{};
+          std::optional<ReceiveResult> result;
+          {
+            support::AllocationCapture allocationCapture;
+            diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+            result = source.receive();
+            if (const auto* delivery = std::get_if<Delivery>(&*result))
+            {
+              require_value(source.acknowledge(delivery->_token));
+            }
+            allocations = allocationCapture.stop();
+          }
+          ASSERT_FALSE(std::holds_alternative<Error>(*result));
+          EXPECT_EQ(allocations, 0u);
+          const auto records = work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerRecordDecodes)];
+          EXPECT_LE(records, 32u);
+          const auto routes = work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerRouteProbes)];
+          EXPECT_LE(routes, 32u);
+          if (probe == 0 && diagnostics::instrumentation_enabled)
+          {
+            // The cold backlog cannot become "empty" or a gap until the
+            // finite-cut freshness pass has examined the rest of its input.
+            EXPECT_EQ(routes, 32u);
+            EXPECT_EQ(records, 0u); // Already validated at Source open; routing does not decode again.
+            EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(*result));
+          }
+          for (const auto counter : {diagnostics::Counter::GateAttempts, diagnostics::Counter::PrefixScans,
+              diagnostics::Counter::TopologyBuilds, diagnostics::Counter::NativeReadCalls,
+              diagnostics::Counter::NativeMapCalls, diagnostics::Counter::NativeUnmapCalls,
+              diagnostics::Counter::FileStatCalls, diagnostics::Counter::FileGrowCalls})
+          {
+            EXPECT_EQ(work._counters[static_cast<std::size_t>(counter)], 0u);
+          }
+          if (const auto* gap = std::get_if<DeliveryGap>(&*result))
+          {
+            EXPECT_EQ(gap->_firstSequence, 1u);
+            EXPECT_EQ(gap->_lastSequence, 98u);
+            skipped += gap->_lastSequence - gap->_firstSequence + 1;
+          }
+          else if (!std::holds_alternative<ReceiveTimeout>(*result))
+          {
+            ++delivered;
+          }
+          else if (delivered == 2 * count)
+          {
+            empty = true;
+            break;
+          }
+        }
+        EXPECT_TRUE(empty);
+        EXPECT_EQ(delivered, 2 * count);
+        EXPECT_EQ(skipped + delivered, 100 * count);
+      }
+    }
+  }
+
 }
