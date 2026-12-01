@@ -30,7 +30,7 @@ The reserved prefix is 4,096 bytes. Its first 256 bytes are immutable metadata. 
 | 64 | 4 | Nonzero native ABI profile. |
 | 68 | 2 | Synchronization revision `2`. |
 | 70 | 2 | Atomic word width, `8` bytes. |
-| 72 | 8 | Required feature mask `1` for the public direct profile, or `3` for the private Publishing profile. Bit `1` denotes producer-owned commit. Bit `2` admits committed Publishing records in this producer file. |
+| 72 | 8 | Required feature mask `1` for a direct-only producer, or `3` for a producer admitted for Publishing. Bit `1` denotes producer-owned commit. Bit `2` admits committed Publishing records in this producer file. |
 | 80 | 8 | Optional features, currently zero. |
 | 88 | 8 | Data beginning, `4096`. |
 | 96 | 160 | Reserved zero. |
@@ -39,7 +39,7 @@ The file reservation is a multiple of 64, fits the host's addressable range, and
 
 `decode_producer_header()` requires exactly the immutable 256 bytes. It rejects unsupported format/synchronization/feature encodings separately from malformed bytes. It permits a foreign nonzero ABI for offline inspection. `live_profile_compatibility()` separately requires equality with an already qualified native profile; decoding alone admits no live access.
 
-Step 6.2 uses mask `3` only with explicitly supplied frozen Publishing set bindings. Open compares the decoded header with the expected profile before mapping the data. Existing public Sessions continue to require mask `1`. The producer layout stays at 3.0, and the Session 5.0, connection 5.0, Source progress 3.0 and portable record encodings keep their existing versions. The record codec describes the byte layout. Native log admission separately checks the feature and the exact binding.
+Step 6.2 introduces mask `3` with explicitly supplied frozen Publishing set bindings. Step 6.3 derives those bindings from Active all-destination sets in the sealed catalog. Open compares the decoded header with the expected profile before mapping the data. A producer without an Active supported set requires mask `1`. The producer layout stays at 3.0, and the Session 5.0, connection 5.0, Source progress 3.0 and portable record encodings keep their existing versions. Native log admission checks the feature and the exact binding separately from byte decoding.
 
 `validate_committed_tail()` checks a previously acquired value: aligned to 64 and between `4096` and the reserved file end, inclusive. It does not load the word, walk records or certify that this value is the end of a valid committed prefix. There is no creation of an old-format reader or migration path.
 
@@ -95,7 +95,7 @@ Schema references are nonzero, at least `4096`, eight-byte aligned and within ho
 
 Acceptance status codes are `1` Accepted and `2` Rejected. Accepted rows require nonzero Queue sequence within the producer publication capacity and reason `None`; their timestamp may be zero or negative. Rejected rows require a known reason other than `None`/`OutcomeUnknown`, zero sequence and zero timestamp. There is no accepted record with zero accepted destinations. Queue IDs are nonzero and unique.
 
-Acceptance policies, payload formats and reason codes reuse the explicit [wire-code tables](../include/angaria/detail/wire_codes.h). `AllDestinations` requires every row Accepted and `Partial` requires at least one. Direct publications have one row and `AllDestinations`. Publishing representations have a nonzero set ID. Step 6.2 admits only all-accepted Publishing records in the private profile. Partial acceptance and explicit retry remain planned.
+Acceptance policies, payload formats and reason codes reuse the explicit [wire-code tables](../include/angaria/detail/wire_codes.h). `AllDestinations` requires every row Accepted and `Partial` requires at least one. Direct publications have one row and `AllDestinations`. Publishing representations have a nonzero set ID. Step 6.3 admits only all-accepted Publishing records. Partial acceptance and explicit retry remain planned.
 
 For `D` destination rows and `P` payload bytes, the payload starts at `128 + 32*D` and total bytes are `align64(128 + 32*D + P)`. The minimum is 192 bytes. The plan includes the entire extent in producer reservation checks. Decoding requires exactly that extent, checks every destination and the canonical zero padding, and returns the payload span without copying it. The one-destination path initializes no uniqueness bitmap.
 

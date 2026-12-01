@@ -597,10 +597,82 @@ delivery = "recover_from_log"
     auto producer = require_value(created._session.attach_task(feed));
     auto receiver = require_value(created._session.attach_task(consumer));
     EXPECT_EQ(require_value(producer.open_writer(queue)).id(), queue);
-    // Publishing definitions remain inspectable; executing Publishing belongs
-    // to its later milestone and must not imply an admitted runtime path.
-    expect_error(producer.open_publishing_set(publisher), ErrorCode::UnsupportedPolicy);
+    EXPECT_EQ(require_value(producer.open_publishing_set(publisher)).id(), publisher);
     EXPECT_EQ(require_value(receiver.open_source_set(source)).id(), source);
+  }
+
+  TEST_F(FileConfigurationTest, AttachedOwnersPublishToTheOrderedTomlSetWithIndependentProcessing)
+  {
+    auto text = replace_once(complete_configuration(), "destinations = [\"Quotes\"]",
+                             "destinations = [\"AuditQuotes\", \"Quotes\"]");
+    text += R"toml(
+[[tasks]]
+name = "Audit"
+
+[[source_sets]]
+name = "AuditInput"
+owner = "Audit"
+acknowledgment = "none"
+
+[[queues]]
+name = "AuditQuotes"
+producer = "Feed"
+source_set = "AuditInput"
+)toml";
+    const auto file = write_configuration(text);
+    {
+      // The setup claim completes the graph, then closes. Each application
+      // owner opens its own endpoint after attaching to the TOML Session.
+      const auto created = require_value(Session::create_from_file(file, "Setup"));
+      EXPECT_NE(created._session.identity(), SessionId{});
+    }
+    auto session = require_value(Session::attach_from_file(file));
+    auto registry = session.registry();
+    const auto quotes = require_value(registry.find_queue("Quotes"));
+    const auto auditQuotes = require_value(registry.find_queue("AuditQuotes"));
+    const auto schema = require_value(registry.find_message("Quote", 1));
+    const auto codec = require_value(BinaryPayloadCodec::from_registry(registry, schema, 16));
+    auto publisherTask = require_value(session.attach_task("Feed"));
+    auto publisher = require_value(publisherTask.open_publishing_set("Updates"));
+    auto receiver = require_value(session.attach_task("Consumer"));
+    auto source = require_value(receiver.open_source_set("Inputs"));
+    auto audit = require_value(session.attach_task("Audit"));
+    auto auditSource = require_value(audit.open_source_set("AuditInput"));
+    const auto bytes = require_value(codec.encode({std::int64_t{73}}));
+    const auto publication = require_value(publisherTask.next_publication_id());
+    MessageHeader header;
+    header._schema = schema;
+    header._payloadBytes = bytes.size();
+    const auto outcome = require_value(publisher.publish(publication, MessageView{header, bytes}));
+    EXPECT_EQ(outcome._publication, publication);
+    EXPECT_EQ(outcome._status, AcceptanceStatus::Accepted);
+    ASSERT_EQ(outcome._destinations.size(), 2u);
+    EXPECT_EQ(outcome._destinations[0]._queue, auditQuotes);
+    EXPECT_EQ(outcome._destinations[1]._queue, quotes);
+    EXPECT_EQ(outcome._destinations[0]._queueSequence, 1u);
+    EXPECT_EQ(outcome._destinations[1]._queueSequence, 1u);
+
+    const auto first = source.receive();
+    ASSERT_TRUE(std::holds_alternative<Delivery>(first));
+    const auto& delivery = std::get<Delivery>(first);
+    EXPECT_EQ(delivery._message._header._publication, publication);
+    EXPECT_EQ(delivery._message._header._queue, quotes);
+    EXPECT_EQ(delivery._token._consumer, receiver.claim());
+    const auto auditReceive = auditSource.receive();
+    ASSERT_TRUE(std::holds_alternative<MessageView>(auditReceive));
+    const auto& auditMessage = std::get<MessageView>(auditReceive);
+    EXPECT_EQ(auditMessage._header._publication, publication);
+    EXPECT_EQ(auditMessage._header._queue, auditQuotes);
+    EXPECT_EQ(auditMessage._header._consumer, audit.claim());
+    EXPECT_TRUE(std::ranges::equal(auditMessage._payload, delivery._message._payload));
+    EXPECT_TRUE(std::ranges::equal(auditMessage._payload, bytes));
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(auditSource.receive()));
+    // Audit has finished reading while the other Source still has a pin.
+    const auto pinned = source.receive();
+    ASSERT_TRUE(std::holds_alternative<Delivery>(pinned));
+    EXPECT_EQ(std::get<Delivery>(pinned)._token, delivery._token);
+    require_value(source.acknowledge(delivery._token));
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
   }
 
   TEST_F(FileConfigurationTest, ReservesCreatorOnceAndResolvesThreadParentDeclaredLater)

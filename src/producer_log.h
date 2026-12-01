@@ -32,9 +32,15 @@ namespace angaria::detail::recorded
     // Frozen outgoing Queue identities supplied by the checked catalog owner.
     // Opening copies this bounded list; normal operations do not consult Session.
     std::vector<QueueId> _queues;
-    // Private Publishing profile only. The checked catalog supplies exact
-    // membership order and revision, and owns the meaning of both.
-    std::vector<ProducerPublishingBinding> _publishingSets{};
+    // All Queue and Source options for a producer share the catalog's frozen
+    // ordered membership. Open validates it before keeping a local index.
+    std::shared_ptr<const std::vector<ProducerPublishingBinding>> _publishingSets{};
+
+    std::span<const ProducerPublishingBinding> publishing_sets() const noexcept
+    {
+      return _publishingSets ? std::span<const ProducerPublishingBinding>{*_publishingSets}
+                             : std::span<const ProducerPublishingBinding>{};
+    }
   };
 
   struct ProducerAppendRequest

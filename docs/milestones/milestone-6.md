@@ -1,6 +1,6 @@
 # Milestone 6 Publishing Queue Sets
 
-Milestone 5 reached `main` through [PR #85](https://github.com/smangano/angaria/pull/85) at **0.5.9**. Staging branch `milestone-6` starts at that merge, `ccc2a33125bdf0739583e51214f19d5e0b53b47a`. Step **6.1**, framework **0.6.1**, proposes the [Publishing contract](../publishing-contract.md) and the review sequence below. Registry configuration and the twenty existing [primer lessons](../primer.md) remain runnable. Publishing execution begins with a later implementation step.
+Milestone 5 reached `main` through [PR #85](https://github.com/smangano/angaria/pull/85) at **0.5.9**. Staging branch `milestone-6` starts at that merge, `ccc2a33125bdf0739583e51214f19d5e0b53b47a`. Step **6.1**, framework **0.6.1**, defines the [Publishing contract](../publishing-contract.md) and the review sequence below.
 
 ## Review sequence
 
@@ -16,7 +16,7 @@ Each step PR targets `milestone-6`. The completion PR targets `main` and receive
 | 6.6 | `milestone-6-6` | Qualify actual process interruption, repeated recovery, partial hint installation, mixed Source profiles and independence. Compare reopen and catch-up with the matching uninterrupted workload. |
 | 6.7 | `milestone-6-7` | Complete the five-process trading simulation, primer and milestone review. Run the final native qualification on Mac Studio and Neo. Retain same-host controls, complete raw evidence, and passing Linux x86_64, Linux ARM64 and macOS ARM64 CI on the final integration head. macOS x86_64 is request-only. |
 
-Framework **0.6.2** implements the [private Publishing profile](../producer-log.md#private-publishing-profile) for prepared all-destination appends and Source routing. It uses a producer-log feature bit with explicit set bindings, retaining the existing record layout and the public point-to-point profile. The [component report](../../benchmarks/results/milestone-6-private-publishing/REPORT.md) records Mac Studio and Neo cost checks, including the confirmed Neo direct cold-reopen increase. The primer still demonstrates Publishing metadata before messaging admission. Step 6.3 adds public execution and its runnable example.
+Framework **0.6.2** implements the [private Publishing profile](../producer-log.md#private-publishing-profile) for prepared all-destination appends and Source routing. The [component report](../../benchmarks/results/milestone-6-private-publishing/REPORT.md) records Mac Studio and Neo cost checks, including the confirmed Neo direct cold-reopen increase. Framework **0.6.3** admits public all-destination Publishing with the same producer-log feature. [Lesson 21](../primer.md#21-publish-one-message-to-two-independent-consumers) shows two independent consumers and how one full Queue stops both routes before any acceptance. The [public comparison](../../benchmarks/results/milestone-6-public-publishing/REPORT.md) records the full fan-out matrix and same-host direct controls.
 
 ## Correctness and recovery gates
 

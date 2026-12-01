@@ -47,6 +47,7 @@ namespace angaria
     Message _message;
     std::uint64_t _topologyRevision{};
     std::vector<LoggedAcceptanceOutcome> _destinations;
+    PublishingQueueSetId _publishingSet{}; // Invalid for a direct Queue publication.
   };
 
   struct LogFilter

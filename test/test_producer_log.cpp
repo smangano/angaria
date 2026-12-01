@@ -427,7 +427,7 @@ TEST_F(ProducerLogTest, PrivatePublishingRequiresTheExplicitFeatureAndBoundCatal
   EXPECT_EQ(file_bytes(paths._owner), ownerBefore);
   EXPECT_EQ(file_bytes(paths._log), logBefore);
 
-  enabled._publishingSets.clear();
+  enabled._publishingSets.reset();
   expect_error(recorded::ProducerLogReader::open(paths._log, enabled), ErrorCode::InvalidArgument);
   expect_error(recorded::ProducerLog::open_writer(paths, enabled), ErrorCode::InvalidArgument);
 }
