@@ -198,6 +198,8 @@ Framework **0.5.9** is the Milestone 5 integration release. The [completion revi
 
 ## 6 Publishing Queue Sets
 
+The [Milestone 6 plan](docs/milestones/milestone-6.md) starts with step **6.1**, framework **0.6.1**. Its [design contract](docs/publishing-contract.md) defines acceptance, retry and recovery for review before changing the runtime.
+
 - Publish one immutable message to the destination queues referenced by a producer-owned set.
 - Implement all-destination acceptance by default and configurable partial acceptance.
 - Record publication identities, destination snapshots, per-destination acceptance results, and independent delivery progress.

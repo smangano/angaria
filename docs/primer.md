@@ -222,7 +222,7 @@ After activation, the `Feed` owner removes `QuotesToAudit` from `QuoteUpdates`. 
 
 Look for `QuoteUpdates destinations: 2 -> 1` in the output.
 
-This demonstrates a live topology update. Direct sends already retain their original destination. Future Publishing Queue Set fan-out will preserve each publication's destination snapshot when membership changes.
+This demonstrates a Registry update before messaging starts. The first messaging admission seals the destination list for the Session. A future fan-out publication will record the ordered list it used.
 
 The configuration records higher priority for orders than quotes at `RiskInputs`, plus the default strict selection, spin waiting, log recovery, and all-destination acceptance policies. These are currently validated configuration choices. The example cannot demonstrate receiving priorities, busy waiting, recovery of a message, or acceptance across destinations yet.
 
@@ -1128,7 +1128,7 @@ A Source can mix loss-enabled and recover-from-log Queues, and all four selectio
 
 ## What comes next
 
-The [milestone-5 plan](milestones/milestone-5.md) now includes the public multi-input application and its policy/replacement qualification in step 5.7. All four selection policies and configured allowed loss are implemented. A Task can own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader. The next feature milestone adds Publishing Queue Sets for fan-out to several consumers.
+The [milestone-5 plan](milestones/milestone-5.md) includes the public multi-input application and its policy/replacement qualification in step 5.7. All four selection policies and configured allowed loss are implemented. A Task can own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader. The [Milestone 6 plan](milestones/milestone-6.md) explains how Publishing Queue Sets will send one recorded message to several consumers.
 
 Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 6 adds Publishing fan-out/retry, milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. Advanced replay controls remain later work; accepted messages are already retained for replay. The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public application, policy matrix and supporting evidence. The twenty lessons above use only implemented public calls.
 
