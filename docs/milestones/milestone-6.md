@@ -16,7 +16,7 @@ Each step PR targets `milestone-6`. The completion PR targets `main` and receive
 | 6.6 | `milestone-6-6` | Qualify actual process interruption, repeated recovery, partial hint installation, mixed Source profiles and independence. Compare reopen and catch-up with the matching uninterrupted workload. |
 | 6.7 | `milestone-6-7` | Complete the five-process trading simulation, primer and milestone review. Run the final native qualification on Mac Studio and Neo. Retain same-host controls, complete raw evidence, and passing Linux x86_64, Linux ARM64 and macOS ARM64 CI on the final integration head. macOS x86_64 is request-only. |
 
-Framework **0.6.2** implements the [private Publishing profile](../producer-log.md#private-publishing-profile) for prepared all-destination appends and Source routing. It uses a producer-log feature bit with explicit set bindings, retaining the existing record layout and the public point-to-point profile. The primer still demonstrates Publishing metadata before messaging admission. Step 6.3 adds public execution and its runnable example.
+Framework **0.6.2** implements the [private Publishing profile](../producer-log.md#private-publishing-profile) for prepared all-destination appends and Source routing. It uses a producer-log feature bit with explicit set bindings, retaining the existing record layout and the public point-to-point profile. The [component report](../../benchmarks/results/milestone-6-private-publishing/REPORT.md) records Mac Studio and Neo cost checks, including the confirmed Neo direct cold-reopen increase. The primer still demonstrates Publishing metadata before messaging admission. Step 6.3 adds public execution and its runnable example.
 
 ## Correctness and recovery gates
 

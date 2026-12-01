@@ -1,0 +1,285 @@
+suite,case,metric,baseline_median,baseline_min,baseline_max,candidate_median,candidate_min,candidate_max,median_paired_change_percent
+ack,Required,id_send_lookup_receive_ack_ns,988.9375,955.078,1059.25,1034.1795,952.484,1733.734,5.051965410198855
+ack,Required,pinned_repeat_ns_per_call,47.5235,44.922,51.438,47.203,42.969,74.219,0.8923803797119714
+ack,Required,release_redelivery_ns_per_cycle,296.2345,291.016,304.688,314.453,295.578,435.547,5.551981813741246
+append,"H=0, 1024 B",capture_ns,6708.0,6000.0,8833.0,7167.0,6125.0,7917.0,3.614660430113148
+append,"H=0, 1024 B",prepared_append_ns,486.96849999999995,457.688,623.703,538.0785000000001,479.812,676.438,6.6445033702179135
+append,"H=0, 1024 B",reader_open_with_counter_capture_ns,17770.5,15250.0,22000.0,17791.5,15709.0,23833.0,5.110888182040618
+append,"H=0, 1024 B",replay_ns_per_record,52.841,51.646,64.234,56.835499999999996,51.953,68.146,5.566124696913056
+append,"H=0, 1024 B",writer_recovery_open_ns,59833.0,58833.0,77833.0,59854.0,57208.0,77958.0,-0.9556171957450788
+append,"H=0, 256 B",capture_ns,4896.0,4416.0,5708.0,4937.5,4541.0,7334.0,5.8229692344902055
+append,"H=0, 256 B",prepared_append_ns,691.086,614.578,863.938,761.0625,712.25,1083.344,13.204591616746363
+append,"H=0, 256 B",reader_open_with_counter_capture_ns,18999.5,15833.0,21458.0,18229.0,17750.0,24542.0,0.8579332654370109
+append,"H=0, 256 B",replay_ns_per_record,51.497,50.65,63.541,52.082,50.293,76.172,1.9553719837305361
+append,"H=0, 256 B",writer_recovery_open_ns,62250.0,56833.0,79959.0,66479.0,58167.0,81708.0,5.225041446029222
+append,"H=0, 64 B",capture_ns,4875.0,4125.0,5583.0,5249.5,4041.0,7042.0,3.394858272907059
+append,"H=0, 64 B",prepared_append_ns,514.969,431.641,1361.984,638.672,450.516,1246.094,12.550783240830244
+append,"H=0, 64 B",reader_open_with_counter_capture_ns,19229.5,17417.0,21291.0,19771.0,16459.0,26833.0,1.7728084596134233
+append,"H=0, 64 B",replay_ns_per_record,53.727000000000004,50.781,66.078,56.6405,51.0,79.859,0.6257482773556755
+append,"H=0, 64 B",writer_recovery_open_ns,65604.5,57917.0,79542.0,67041.5,61083.0,89250.0,5.144365947740981
+append,"H=1024, 1024 B",capture_ns,7062.5,6833.0,8209.0,7271.0,6750.0,9291.0,4.1858124016319165
+append,"H=1024, 1024 B",prepared_append_ns,506.1795,479.156,611.328,469.3985,446.625,515.625,-6.627030709659449
+append,"H=1024, 1024 B",reader_open_with_counter_capture_ns,127875.0,118583.0,137708.0,126542.0,114416.0,152459.0,3.200375836488889
+append,"H=1024, 1024 B",replay_ns_per_record,53.463499999999996,51.711,57.806,56.6135,53.968,61.523,7.0592082844786574
+append,"H=1024, 1024 B",writer_recovery_open_ns,313250.5,298750.0,330709.0,304229.5,284875.0,369791.0,-3.0109073215473403
+append,"H=1024, 256 B",capture_ns,4667.0,4291.0,4875.0,4916.5,4417.0,5458.0,5.120807270527939
+append,"H=1024, 256 B",prepared_append_ns,76.828,69.672,86.578,84.3125,77.469,93.75,14.602870332568363
+append,"H=1024, 256 B",reader_open_with_counter_capture_ns,88666.5,82459.0,94083.0,89520.5,82292.0,105750.0,1.8275623040473754
+append,"H=1024, 256 B",replay_ns_per_record,50.906000000000006,49.65,57.725,55.566500000000005,50.267,59.416,5.801493890785958
+append,"H=1024, 256 B",writer_recovery_open_ns,148146.0,137208.0,156208.0,151229.5,138375.0,165000.0,3.7559319102627997
+append,"H=1024, 64 B",capture_ns,4354.0,3959.0,4708.0,4271.0,3709.0,4583.0,-4.708879975454594
+append,"H=1024, 64 B",prepared_append_ns,62.1795,54.047,77.469,62.820499999999996,57.953,70.312,0.7164749718895635
+append,"H=1024, 64 B",reader_open_with_counter_capture_ns,84146.0,79541.0,91542.0,81646.0,74292.0,91500.0,-1.4908806556927556
+append,"H=1024, 64 B",replay_ns_per_record,52.804500000000004,49.985,57.695,52.058499999999995,50.564,62.109,3.7286872900684775
+append,"H=1024, 64 B",writer_recovery_open_ns,136645.5,129916.0,146791.0,131812.5,123209.0,181459.0,-0.6998953355702664
+append,"H=128, 1024 B",capture_ns,7083.0,5875.0,7958.0,6395.5,5875.0,7292.0,-10.732007333998656
+append,"H=128, 1024 B",prepared_append_ns,467.773,444.016,501.953,472.0,439.453,571.609,4.6660800431565175
+append,"H=128, 1024 B",reader_open_with_counter_capture_ns,29604.5,26334.0,35500.0,27708.5,26584.0,40000.0,-4.290960418315143
+append,"H=128, 1024 B",replay_ns_per_record,55.2315,52.083,58.853,55.7295,53.385,63.616,3.764910472872285
+append,"H=128, 1024 B",writer_recovery_open_ns,92666.5,86250.0,104625.0,87708.0,86000.0,114250.0,-2.23159459405724
+append,"H=128, 256 B",capture_ns,5166.5,4250.0,5416.0,4562.0,4209.0,5375.0,-3.576183644189385
+append,"H=128, 256 B",prepared_append_ns,436.5235,341.797,488.281,356.445,335.297,580.734,-2.8830817164947895
+append,"H=128, 256 B",reader_open_with_counter_capture_ns,26749.5,23708.0,31250.0,24250.0,23417.0,40625.0,-5.262885494598324
+append,"H=128, 256 B",replay_ns_per_record,54.741,51.432,61.328,53.926500000000004,51.0,65.59,2.1045502932253712
+append,"H=128, 256 B",writer_recovery_open_ns,81104.5,68000.0,95042.0,71770.5,70791.0,121791.0,-5.855076793563597
+append,"H=128, 64 B",capture_ns,3978.5,3833.0,4542.0,4167.0,3875.0,5125.0,5.911232660054688
+append,"H=128, 64 B",prepared_append_ns,61.8515,58.594,67.719,64.13250000000001,59.25,82.031,2.7861214458818284
+append,"H=128, 64 B",reader_open_with_counter_capture_ns,25479.0,22625.0,30625.0,25645.5,22833.0,39334.0,5.67480870480871
+append,"H=128, 64 B",replay_ns_per_record,51.6265,50.568,62.068,56.1515,51.303,64.888,2.6903488363815287
+append,"H=128, 64 B",writer_recovery_open_ns,69770.5,67333.0,94375.0,75583.0,69667.0,115916.0,5.304884381778907
+codec,1024 B,encode+borrowed decode ns/cycle,58.329,57.027,63.68,57.7085,55.949,76.273,0.5348343766987507
+codec,256 B,encode+borrowed decode ns/cycle,51.005,50.517,56.559,51.5745,49.377,71.289,0.5393847308009347
+codec,64 B,encode+borrowed decode ns/cycle,50.435500000000005,49.967,56.722,50.2115,49.032,71.96,-0.38593824988002456
+public,"fair, none, F=1, distinct, fresh",public cycle ns,387.375,372.375,395.844,391.2815,378.906,403.656,0.15854080826134265
+public,"fair, none, F=1, distinct, reopened",public cycle ns,391.922,384.125,406.25,394.5315,385.406,414.062,-0.6596832808180686
+public,"fair, none, F=1, shared, fresh",public cycle ns,396.4845,381.5,406.25,389.344,381.5,404.938,0.504036650632067
+public,"fair, none, F=1, shared, reopened",public cycle ns,392.5625,382.812,407.562,401.703,391.906,441.406,2.2088342957713447
+public,"fair, none, F=2, distinct, fresh",public cycle ns,427.7345,410.156,440.109,430.99199999999996,424.469,438.812,0.8395500240564124
+public,"fair, none, F=2, distinct, reopened",public cycle ns,439.44550000000004,429.031,453.781,446.9375,428.391,601.562,2.3529748589582287
+public,"fair, none, F=2, shared, fresh",public cycle ns,999.3420000000001,934.25,1086.59,1014.65,875.656,1123.69,0.9127428859991573
+public,"fair, none, F=2, shared, reopened",public cycle ns,935.8675000000001,902.344,1057.94,943.3675000000001,908.859,1067.05,1.4943452733163887
+public,"fair, none, F=4, distinct, fresh",public cycle ns,492.1835,488.93,521.484,490.8825,484.047,506.836,-0.33101379400105047
+public,"fair, none, F=4, distinct, reopened",public cycle ns,488.92949999999996,485.672,497.07,486.9805,482.094,502.273,-0.26456746600738157
+public,"fair, none, F=4, shared, fresh",public cycle ns,1018.875,951.172,1064.45,1013.3475000000001,954.43,1431.64,-3.0323431106351384
+public,"fair, none, F=4, shared, reopened",public cycle ns,1024.74,980.141,1048.83,1036.135,1002.61,1055.02,0.734865985843236
+public,"fair, none, F=8, distinct, fresh",public cycle ns,600.2595,583.008,677.898,588.463,585.125,607.746,-2.4250539511020017
+public,"fair, none, F=8, distinct, reopened",public cycle ns,608.1565,595.703,674.316,594.6465000000001,587.727,601.562,-2.9072024084356
+public,"fair, none, F=8, shared, fresh",public cycle ns,1479.33,1447.92,14042.2,1440.105,1416.66,1551.11,-2.689801091776589
+public,"fair, none, F=8, shared, reopened",public cycle ns,1554.69,1469.08,3319.17,1444.9050000000002,1417.48,1551.59,-5.015517338274539
+public,"fair, required, F=1, distinct, fresh",public cycle ns,627.5935,605.469,686.219,606.781,598.938,628.906,-2.7049732495464327
+public,"fair, required, F=1, distinct, reopened",public cycle ns,633.469,601.562,641.938,616.5315,608.094,631.5,-2.568446566808386
+public,"fair, required, F=1, shared, fresh",public cycle ns,630.8589999999999,609.375,722.656,614.594,593.75,636.719,-2.4132902938085232
+public,"fair, required, F=1, shared, reopened",public cycle ns,618.5,604.188,644.531,617.844,609.375,699.219,-0.7412558059942564
+public,"fair, required, F=2, distinct, fresh",public cycle ns,833.336,664.062,841.156,772.469,669.922,858.078,-7.637551635151774
+public,"fair, required, F=2, distinct, reopened",public cycle ns,690.1015,685.547,863.922,698.8905,688.797,716.797,1.2731423966823474
+public,"fair, required, F=2, shared, fresh",public cycle ns,1193.0349999999999,1085.3,1305.33,1127.285,1061.19,1307.94,3.4041087063788167
+public,"fair, required, F=2, shared, reopened",public cycle ns,1232.4250000000002,1167.31,1311.84,1210.28,1166.02,1274.09,-2.5041190053876115
+public,"fair, required, F=4, distinct, fresh",public cycle ns,765.297,733.07,805.984,741.3710000000001,721.031,800.453,-0.11641965208581406
+public,"fair, required, F=4, distinct, reopened",public cycle ns,743.324,731.445,838.539,754.3945,723.953,768.227,-0.39592867202049575
+public,"fair, required, F=4, shared, fresh",public cycle ns,1156.9,1132.81,1250.66,1224.94,1152.02,1241.87,3.5129289760567173
+public,"fair, required, F=4, shared, reopened",public cycle ns,1263.345,1198.56,1465.16,1311.1999999999998,1240.23,1331.38,2.8646619120861194
+public,"fair, required, F=8, distinct, fresh",public cycle ns,855.795,831.867,916.504,859.051,841.633,932.453,1.420697563881046
+public,"fair, required, F=8, distinct, reopened",public cycle ns,884.9275,852.051,935.871,860.4335,833.82,942.711,-2.6629923845717993
+public,"fair, required, F=8, shared, fresh",public cycle ns,1728.105,1633.95,1822.43,1695.315,1641.76,1817.38,-0.4420136374250372
+public,"fair, required, F=8, shared, reopened",public cycle ns,1748.29,1715.01,1864.42,1787.355,1682.45,6154.14,-2.415847737920951
+public,"none, H=0",public cycle ns,644.7755,634.605,683.918,656.1700000000001,635.254,845.379,1.3744484631829201
+public,"none, H=128",public cycle ns,666.8305,607.094,681.152,656.658,610.516,747.234,-2.6291394526437752
+public,"required, H=0",public cycle ns,968.4255,921.547,1010.42,966.307,913.414,1151.86,-0.06833859359261507
+public,"required, H=128",public cycle ns,936.117,824.707,962.242,871.258,819.496,934.082,-5.0320144770766015
+public,"round_robin, none, F=1, distinct, fresh",public cycle ns,392.57849999999996,373.688,395.844,394.5315,389.312,402.344,2.009275599989535
+public,"round_robin, none, F=1, distinct, reopened",public cycle ns,390.625,377.594,441.406,389.9845,381.531,403.625,-0.5021404681546549
+public,"round_robin, none, F=1, shared, fresh",public cycle ns,397.797,386.719,403.625,393.2185,384.125,613.281,-0.6485743542838929
+public,"round_robin, none, F=1, shared, reopened",public cycle ns,390.60900000000004,382.812,450.531,397.125,386.719,406.25,0.5020629906948626
+public,"round_robin, none, F=2, distinct, fresh",public cycle ns,407.2345,399.734,425.141,420.57050000000004,410.812,481.109,3.957936357667402
+public,"round_robin, none, F=2, distinct, reopened",public cycle ns,421.875,406.25,477.219,415.3675,407.562,421.219,-1.3110518518518521
+public,"round_robin, none, F=2, shared, fresh",public cycle ns,944.9845,874.344,984.375,913.742,881.516,1037.11,0.4125571160853436
+public,"round_robin, none, F=2, shared, reopened",public cycle ns,951.5,885.422,1028,925.125,884.109,1143.88,2.1809390146134424
+public,"round_robin, none, F=4, distinct, fresh",public cycle ns,437.176,426.109,491.859,433.918,425.125,480.469,-0.2998585969951728
+public,"round_robin, none, F=4, distinct, reopened",public cycle ns,437.9885,431.961,450.844,438.6365,427.734,472.336,0.3711242752867605
+public,"round_robin, none, F=4, shared, fresh",public cycle ns,928.8710000000001,857.75,947.266,924.6405,884.109,982.422,-1.5791902073160946
+public,"round_robin, none, F=4, shared, reopened",public cycle ns,931.1524999999999,872.07,984.703,905.1134999999999,848.305,940.102,-2.1535830379365795
+public,"round_robin, none, F=8, distinct, fresh",public cycle ns,483.3165,474.285,542.48,483.8065,475.746,506.184,0.05173171986445069
+public,"round_robin, none, F=8, distinct, reopened",public cycle ns,492.838,475.426,573.73,481.201,478.191,501.141,-1.9170018000618627
+public,"round_robin, none, F=8, shared, fresh",public cycle ns,1241.54,1223.96,1332.36,1326.58,1254.56,1352.87,2.4035987746419796
+public,"round_robin, none, F=8, shared, reopened",public cycle ns,1331.79,1245.45,1509.77,1237.545,1216.47,1338.87,-7.574079029258252
+public,"round_robin, required, F=1, distinct, fresh",public cycle ns,587.2345,570.312,604.188,597.656,572.938,610.688,-0.22372909584760237
+public,"round_robin, required, F=1, distinct, reopened",public cycle ns,620.437,583.344,660.156,609.375,598.969,697.906,-0.8553270142011404
+public,"round_robin, required, F=1, shared, fresh",public cycle ns,595.0625,582.031,605.469,581.375,565.094,605.469,-1.3262223814587693
+public,"round_robin, required, F=1, shared, reopened",public cycle ns,610.0155,593.75,812.5,593.094,578.125,617.188,-3.220261773751604
+public,"round_robin, required, F=2, distinct, fresh",public cycle ns,784.5074999999999,630.859,788.406,739.586,635.406,793.625,0.2490399879698013
+public,"round_robin, required, F=2, distinct, reopened",public cycle ns,644.859,625,649.094,653.6485,641.922,699.219,2.4111720937254444
+public,"round_robin, required, F=2, shared, fresh",public cycle ns,1186.19,1028,1223.3,1081.0500000000002,1046.22,1227.86,-7.122052881788465
+public,"round_robin, required, F=2, shared, reopened",public cycle ns,1160.81,1074.86,1224.61,1146.48,1116.53,1195.31,-1.585968862251369
+public,"round_robin, required, F=4, distinct, fresh",public cycle ns,659.0155,647.789,709.961,674.152,637.047,715.492,0.24622634342861827
+public,"round_robin, required, F=4, distinct, reopened",public cycle ns,665.8555,648.766,693.68,654.461,646.156,796.547,-0.42516510278791664
+public,"round_robin, required, F=4, shared, fresh",public cycle ns,1116.375,1040.04,1135.09,1069.99,1040.7,1130.86,-0.7111994084194551
+public,"round_robin, required, F=4, shared, reopened",public cycle ns,1244.3049999999998,1111.66,1274.09,1154.625,1070.97,1227.87,-4.858055490122509
+public,"round_robin, required, F=8, distinct, fresh",public cycle ns,723.3865000000001,682.941,761.395,692.871,685.383,759.93,-4.404129657148943
+public,"round_robin, required, F=8, distinct, reopened",public cycle ns,713.137,700.52,723.469,708.578,703.125,722.492,-0.8468212745297743
+public,"round_robin, required, F=8, shared, fresh",public cycle ns,1453.615,1426.43,1607.42,1479.495,1418.46,1526.04,1.0756504325274308
+public,"round_robin, required, F=8, shared, reopened",public cycle ns,1659.3400000000001,1459.14,6509.11,1532.145,1475.26,1603.68,-6.868995932638262
+public,"strict, none, F=1, distinct, fresh",public cycle ns,394.547,375,436.219,400.3905,389.344,404.969,2.143623426466168
+public,"strict, none, F=1, distinct, reopened",public cycle ns,393.2185,386.719,403.656,393.875,389.312,404.938,0.988089964540162
+public,"strict, none, F=1, shared, fresh",public cycle ns,391.922,385.406,410.156,395.172,385.406,414.062,-0.49178470254957474
+public,"strict, none, F=1, shared, reopened",public cycle ns,401.047,380.219,433.594,394.547,386.719,408.875,-2.402856580835133
+public,"strict, none, F=2, distinct, fresh",public cycle ns,428.0625,418.625,451.812,431.32050000000004,418.625,444.672,0.22646780618277296
+public,"strict, none, F=2, distinct, reopened",public cycle ns,437.828,433.594,442.703,436.19550000000004,432.938,450.531,0.2245390224217103
+public,"strict, none, F=2, shared, fresh",public cycle ns,1001.9604999999999,897.125,1085.28,994.1410000000001,931.641,1033.86,0.1758476803850384
+public,"strict, none, F=2, shared, reopened",public cycle ns,965.164,888.672,1069.66,941.7345,917.969,1192.7,-0.07085619668771859
+public,"strict, none, F=4, distinct, fresh",public cycle ns,487.46849999999995,470.375,596.031,477.867,468.43,516.273,-2.242469592786872
+public,"strict, none, F=4, distinct, reopened",public cycle ns,491.53499999999997,484.695,546.547,495.9335,485.68,562.172,-0.5059949098613736
+public,"strict, none, F=4, shared, fresh",public cycle ns,1001.9595,964.516,1049.16,961.918,884.445,999.023,-4.794483080149425
+public,"strict, none, F=4, shared, reopened",public cycle ns,1021.48,962.234,1054.36,1021.975,951.5,1051.11,7.457201179339457e-05
+public,"strict, none, F=8, distinct, fresh",public cycle ns,594.1585,587.891,604.816,580.322,578.285,687.336,-2.1951987721708868
+public,"strict, none, F=8, distinct, reopened",public cycle ns,606.2835,584.473,627.117,593.1800000000001,582.031,645.508,-1.4094113363057825
+public,"strict, none, F=8, shared, fresh",public cycle ns,1624.4299999999998,1516.11,6685.06,1600.015,1504.07,1749.67,-4.106819739168094
+public,"strict, none, F=8, shared, reopened",public cycle ns,1639.895,1513.18,1664.06,1535.4850000000001,1481.61,1652.83,-2.302022949795224
+public,"strict, required, F=1, distinct, fresh",public cycle ns,612.625,604.156,631.5,634.7655,618.5,649.75,2.995184315532684
+public,"strict, required, F=1, distinct, reopened",public cycle ns,630.219,611.969,720.062,606.7655,591.125,614.562,-3.69062243490339
+public,"strict, required, F=1, shared, fresh",public cycle ns,595.047,575.531,608.062,589.844,569,597.656,-1.6099535962974698
+public,"strict, required, F=1, shared, reopened",public cycle ns,616.531,588.562,627.625,609.375,588.531,669.281,-0.41733159510686235
+public,"strict, required, F=2, distinct, fresh",public cycle ns,824.8595,671.234,867.188,686.5235,666.016,838.547,-12.752907755246879
+public,"strict, required, F=2, distinct, reopened",public cycle ns,725.586,685.547,764.969,689.1324999999999,670.578,772.125,-6.247457286220326
+public,"strict, required, F=2, shared, fresh",public cycle ns,1143.8899999999999,1107.42,1313.81,1146.1550000000002,1113.94,1283.84,-2.1242441007489177
+public,"strict, required, F=2, shared, reopened",public cycle ns,1219.405,1211.58,1257.16,1169.595,1146.48,1199.88,-5.028172351682292
+public,"strict, required, F=4, distinct, fresh",public cycle ns,819.0115000000001,741.867,828.453,737.629,711.258,805.664,-6.213631346144067
+public,"strict, required, F=4, distinct, reopened",public cycle ns,746.906,736.328,759.117,744.465,730.469,820.312,0.06851094425695536
+public,"strict, required, F=4, shared, fresh",public cycle ns,1209.3049999999998,1159.83,1287.44,1297.365,1173.17,1391.28,5.127035162501558
+public,"strict, required, F=4, shared, reopened",public cycle ns,1259.6,1238.28,1370.45,1321.125,1233.72,1405.92,2.0443295274833018
+public,"strict, required, F=8, distinct, fresh",public cycle ns,911.051,871.094,982.422,888.918,844.398,923.828,-4.676231115060414
+public,"strict, required, F=8, distinct, reopened",public cycle ns,865.6405,847.656,893.555,864.5855,844.402,918.297,-0.8432077874777344
+public,"strict, required, F=8, shared, fresh",public cycle ns,1793.375,1782.06,1879.88,1900.23,1752.61,1947.27,1.5204680741853438
+public,"strict, required, F=8, shared, reopened",public cycle ns,1861.165,1837.73,7364.09,1855.7150000000001,1805.5,7274.41,0.5538127358032052
+public,"weighted_random, none, F=1, distinct, fresh",public cycle ns,389.953,380.219,408.875,387.375,378.906,444,0.16728251516225923
+public,"weighted_random, none, F=1, distinct, reopened",public cycle ns,394.531,385.406,417.969,398.4375,393.219,402.344,0.4951448682106063
+public,"weighted_random, none, F=1, shared, fresh",public cycle ns,393.23400000000004,378.906,407.562,386.0625,376.312,403.625,-2.288346155978477
+public,"weighted_random, none, F=1, shared, reopened",public cycle ns,395.828,386.719,424.469,395.812,388,399.719,-0.9866978263525727
+public,"weighted_random, none, F=2, distinct, fresh",public cycle ns,432.289,421.219,580.078,447.59349999999995,436.844,489.578,1.740849509809117
+public,"weighted_random, none, F=2, distinct, reopened",public cycle ns,440.7575,423.828,522.781,439.78099999999995,428.391,447.922,0.004352340846969227
+public,"weighted_random, none, F=2, shared, fresh",public cycle ns,957.3595,873.703,1009.11,969.3985,885.422,1086.59,5.013725612760933
+public,"weighted_random, none, F=2, shared, reopened",public cycle ns,947.594,919.922,1081.38,1017.905,969.406,1052.08,7.082174476706859
+public,"weighted_random, none, F=4, distinct, fresh",public cycle ns,504.879,501.305,510.414,509.27750000000003,501.297,565.758,1.003023392102087
+public,"weighted_random, none, F=4, distinct, reopened",public cycle ns,512.043,506.836,571.938,504.55449999999996,501.953,513.352,-1.1446454118081706
+public,"weighted_random, none, F=4, shared, fresh",public cycle ns,1020.185,972.328,1052.41,1018.065,962.891,1040.04,0.3140595186391426
+public,"weighted_random, none, F=4, shared, reopened",public cycle ns,1032.225,974.609,1107.75,1003.2605,966.797,1041.34,-3.106108343863978
+public,"weighted_random, none, F=8, distinct, fresh",public cycle ns,655.6795,645.668,691.082,670.7365,640.461,793.617,2.088235926621107
+public,"weighted_random, none, F=8, distinct, reopened",public cycle ns,674.9665,652.016,749.836,659.0155,645.02,754.559,-3.1946936192752573
+public,"weighted_random, none, F=8, shared, fresh",public cycle ns,1585.53,1517.42,7451.34,1523.925,1503.42,1626.79,-3.9790216988212332
+public,"weighted_random, none, F=8, shared, reopened",public cycle ns,1555.825,1529.79,1600.91,1543.615,1499.68,1687.5,0.11615383779781663
+public,"weighted_random, required, F=1, distinct, fresh",public cycle ns,597.656,570.312,651.031,584.6410000000001,572.906,595.062,-2.56199772871909
+public,"weighted_random, required, F=1, distinct, reopened",public cycle ns,602.203,596.375,615.906,598.3125,584.625,690.125,-0.32750640577510204
+public,"weighted_random, required, F=1, shared, fresh",public cycle ns,593.75,582.031,705.719,617.187,585.938,679.688,1.8452149411442353
+public,"weighted_random, required, F=1, shared, reopened",public cycle ns,601.562,593.75,623.688,613.281,601.562,643.25,2.108512264062501
+public,"weighted_random, required, F=2, distinct, fresh",public cycle ns,801.758,642.578,830.078,660.4845,648.438,828.125,0.633852734172724
+public,"weighted_random, required, F=2, distinct, reopened",public cycle ns,673.508,651.047,728.516,673.836,664.062,705.719,-0.4848542137617151
+public,"weighted_random, required, F=2, shared, fresh",public cycle ns,1129.2350000000001,1058.59,1258.45,1086.59,1064.45,1270.83,-2.1681827444288038
+public,"weighted_random, required, F=2, shared, reopened",public cycle ns,1188.8049999999998,1153.64,1214.84,1171.5549999999998,1070.95,1238.28,-1.4557001899017044
+public,"weighted_random, required, F=4, distinct, fresh",public cycle ns,748.6949999999999,732.094,815.102,732.7460000000001,720.375,787.109,-1.7640374168372497
+public,"weighted_random, required, F=4, distinct, reopened",public cycle ns,753.4179999999999,731.766,757.164,737.957,724.93,755.859,-1.1710788066416788
+public,"weighted_random, required, F=4, shared, fresh",public cycle ns,1175.135,1145.51,1239.26,1156.575,1139.33,1271.8,-1.0262882262179196
+public,"weighted_random, required, F=4, shared, reopened",public cycle ns,1264.975,1180.98,1333.33,1301.755,1212.89,1327.8,1.7587229294027562
+public,"weighted_random, required, F=8, distinct, fresh",public cycle ns,887.6955,865.234,910.48,893.3905,866.211,982.422,0.9467958028984924
+public,"weighted_random, required, F=8, distinct, reopened",public cycle ns,875.5705,858.07,923.34,885.9845,882.648,889.648,0.9850291750114537
+public,"weighted_random, required, F=8, shared, fresh",public cycle ns,1731.935,1717.45,1856.28,1712.4050000000002,1676.76,1865.07,-0.6682480415688197
+public,"weighted_random, required, F=8, shared, reopened",public cycle ns,1847.25,1747.56,8018.88,1765.9499999999998,1730.63,1905.92,-2.014526990981691
+publishing,"F=1, H=0, 1024 B",encode_ns,,,,27.671999999999997,26.047,33.203,
+publishing,"F=1, H=0, 1024 B",prepared_append_ns,,,,538.7345,480.469,645.188,
+publishing,"F=1, H=0, 1024 B",reader_recovery_open_ns,,,,20729.0,15667.0,22917.0,
+publishing,"F=1, H=0, 1024 B",settled_lookup_ns,,,,24.734499999999997,22.781,28.0,
+publishing,"F=1, H=0, 1024 B",writer_recovery_open_ns,,,,61312.5,58750.0,71000.0,
+publishing,"F=1, H=0, 64 B",encode_ns,,,,18.875,18.234,23.438,
+publishing,"F=1, H=0, 64 B",prepared_append_ns,,,,600.2655,401.703,1339.203,
+publishing,"F=1, H=0, 64 B",reader_recovery_open_ns,,,,18312.5,16584.0,21125.0,
+publishing,"F=1, H=0, 64 B",settled_lookup_ns,,,,25.070500000000003,24.078,32.547,
+publishing,"F=1, H=0, 64 B",writer_recovery_open_ns,,,,65500.0,63834.0,77667.0,
+publishing,"F=1, H=1024, 1024 B",encode_ns,,,,28.656,26.047,31.25,
+publishing,"F=1, H=1024, 1024 B",prepared_append_ns,,,,541.672,479.828,589.844,
+publishing,"F=1, H=1024, 1024 B",reader_recovery_open_ns,,,,131354.0,122959.0,143333.0,
+publishing,"F=1, H=1024, 1024 B",settled_lookup_ns,,,,38.406,34.5,39.719,
+publishing,"F=1, H=1024, 1024 B",writer_recovery_open_ns,,,,307875.0,290458.0,324750.0,
+publishing,"F=1, H=1024, 64 B",encode_ns,,,,18.234,17.578,22.141,
+publishing,"F=1, H=1024, 64 B",prepared_append_ns,,,,61.203,59.234,75.516,
+publishing,"F=1, H=1024, 64 B",reader_recovery_open_ns,,,,83437.5,79750.0,95500.0,
+publishing,"F=1, H=1024, 64 B",settled_lookup_ns,,,,33.5235,32.547,41.672,
+publishing,"F=1, H=1024, 64 B",writer_recovery_open_ns,,,,134562.5,124708.0,156125.0,
+publishing,"F=2, H=0, 1024 B",encode_ns,,,,112.3045,103.516,122.391,
+publishing,"F=2, H=0, 1024 B",prepared_append_ns,,,,639.3125,623.047,679.031,
+publishing,"F=2, H=0, 1024 B",reader_recovery_open_ns,,,,18041.5,15458.0,23166.0,
+publishing,"F=2, H=0, 1024 B",settled_lookup_ns,,,,26.367,23.438,28.656,
+publishing,"F=2, H=0, 1024 B",writer_recovery_open_ns,,,,66770.5,57750.0,84042.0,
+publishing,"F=2, H=0, 64 B",encode_ns,,,,109.375,91.156,121.734,
+publishing,"F=2, H=0, 64 B",prepared_append_ns,,,,538.086,522.797,589.188,
+publishing,"F=2, H=0, 64 B",reader_recovery_open_ns,,,,18791.5,14875.0,22709.0,
+publishing,"F=2, H=0, 64 B",settled_lookup_ns,,,,24.086,22.781,29.297,
+publishing,"F=2, H=0, 64 B",writer_recovery_open_ns,,,,61916.5,57833.0,67792.0,
+publishing,"F=2, H=1024, 1024 B",encode_ns,,,,122.39850000000001,110.672,134.766,
+publishing,"F=2, H=1024, 1024 B",prepared_append_ns,,,,607.75,568.359,708.328,
+publishing,"F=2, H=1024, 1024 B",reader_recovery_open_ns,,,,243854.5,217583.0,256458.0,
+publishing,"F=2, H=1024, 1024 B",settled_lookup_ns,,,,37.75,34.516,37.766,
+publishing,"F=2, H=1024, 1024 B",writer_recovery_open_ns,,,,301729.5,287417.0,372917.0,
+publishing,"F=2, H=1024, 64 B",encode_ns,,,,113.6095,107.422,122.391,
+publishing,"F=2, H=1024, 64 B",prepared_append_ns,,,,177.086,158.859,202.484,
+publishing,"F=2, H=1024, 64 B",reader_recovery_open_ns,,,,196459.0,180959.0,313542.0,
+publishing,"F=2, H=1024, 64 B",settled_lookup_ns,,,,33.5235,31.906,39.062,
+publishing,"F=2, H=1024, 64 B",writer_recovery_open_ns,,,,220458.5,207875.0,451250.0,
+publishing,"F=4, H=0, 1024 B",encode_ns,,,,119.4685,106.781,128.266,
+publishing,"F=4, H=0, 1024 B",prepared_append_ns,,,,678.0625,620.438,781.25,
+publishing,"F=4, H=0, 1024 B",reader_recovery_open_ns,,,,17104.5,16542.0,29042.0,
+publishing,"F=4, H=0, 1024 B",settled_lookup_ns,,,,24.734499999999997,23.438,26.688,
+publishing,"F=4, H=0, 1024 B",writer_recovery_open_ns,,,,66291.5,59916.0,87917.0,
+publishing,"F=4, H=0, 64 B",encode_ns,,,,109.69550000000001,107.422,125.0,
+publishing,"F=4, H=0, 64 B",prepared_append_ns,,,,640.2964999999999,522.781,663.422,
+publishing,"F=4, H=0, 64 B",reader_recovery_open_ns,,,,18646.0,18334.0,20542.0,
+publishing,"F=4, H=0, 64 B",settled_lookup_ns,,,,24.406,22.781,24.75,
+publishing,"F=4, H=0, 64 B",writer_recovery_open_ns,,,,64979.5,57750.0,67459.0,
+publishing,"F=4, H=1024, 1024 B",encode_ns,,,,121.422,113.281,126.297,
+publishing,"F=4, H=1024, 1024 B",prepared_append_ns,,,,593.4300000000001,560.547,688.141,
+publishing,"F=4, H=1024, 1024 B",reader_recovery_open_ns,,,,272667.0,249709.0,285708.0,
+publishing,"F=4, H=1024, 1024 B",settled_lookup_ns,,,,36.469,33.203,37.766,
+publishing,"F=4, H=1024, 1024 B",writer_recovery_open_ns,,,,308687.0,295709.0,339417.0,
+publishing,"F=4, H=1024, 64 B",encode_ns,,,,118.16399999999999,108.734,130.219,
+publishing,"F=4, H=1024, 64 B",prepared_append_ns,,,,189.453,183.594,204.422,
+publishing,"F=4, H=1024, 64 B",reader_recovery_open_ns,,,,212312.5,205708.0,232500.0,
+publishing,"F=4, H=1024, 64 B",settled_lookup_ns,,,,34.507999999999996,31.25,36.453,
+publishing,"F=4, H=1024, 64 B",writer_recovery_open_ns,,,,250792.0,221084.0,285125.0,
+publishing,"F=8, H=0, 1024 B",encode_ns,,,,122.7265,117.188,124.344,
+publishing,"F=8, H=0, 1024 B",prepared_append_ns,,,,693.039,651.031,780.594,
+publishing,"F=8, H=0, 1024 B",reader_recovery_open_ns,,,,20750.5,15417.0,30042.0,
+publishing,"F=8, H=0, 1024 B",settled_lookup_ns,,,,26.3675,24.094,28.0,
+publishing,"F=8, H=0, 1024 B",writer_recovery_open_ns,,,,70937.5,57917.0,88000.0,
+publishing,"F=8, H=0, 64 B",encode_ns,,,,127.27350000000001,114.578,142.578,
+publishing,"F=8, H=0, 64 B",prepared_append_ns,,,,619.797,584.625,715.5,
+publishing,"F=8, H=0, 64 B",reader_recovery_open_ns,,,,19708.0,15458.0,26583.0,
+publishing,"F=8, H=0, 64 B",settled_lookup_ns,,,,26.046999999999997,24.094,27.984,
+publishing,"F=8, H=0, 64 B",writer_recovery_open_ns,,,,62688.0,57625.0,102833.0,
+publishing,"F=8, H=1024, 1024 B",encode_ns,,,,128.906,119.141,164.062,
+publishing,"F=8, H=1024, 1024 B",prepared_append_ns,,,,647.789,619.141,694.656,
+publishing,"F=8, H=1024, 1024 B",reader_recovery_open_ns,,,,298187.5,292208.0,317875.0,
+publishing,"F=8, H=1024, 1024 B",settled_lookup_ns,,,,33.531000000000006,31.891,37.766,
+publishing,"F=8, H=1024, 1024 B",writer_recovery_open_ns,,,,349500.0,338625.0,355000.0,
+publishing,"F=8, H=1024, 64 B",encode_ns,,,,129.55450000000002,117.188,140.625,
+publishing,"F=8, H=1024, 64 B",prepared_append_ns,,,,229.82,214.844,243.484,
+publishing,"F=8, H=1024, 64 B",reader_recovery_open_ns,,,,258916.5,250416.0,281666.0,
+publishing,"F=8, H=1024, 64 B",settled_lookup_ns,,,,34.5,32.547,35.156,
+publishing,"F=8, H=1024, 64 B",writer_recovery_open_ns,,,,288521.0,278625.0,303583.0,
+queue,None,empty_receive_ns_per_call,45.242,43.625,48.188,44.922,41.656,48.172,0.7209955664808421
+queue,None,full_credit_ns_per_attempt,34.507999999999996,33.203,38.406,35.8045,33.859,36.453,1.8556611426584713
+queue,None,id_send_lookup_receive_ns_per_roundtrip,854.4925000000001,748.047,924.469,809.8985,763.672,930.344,-1.974135248119524
+queue,"None replacement, H=0",baseline_id_send_lookup_receive_ns,477.547,466.797,496.094,478.1875,470.047,578.766,1.025248681330837
+queue,"None replacement, H=0",consumer_open_ns,139833.0,137334.0,158333.0,139583.0,136667.0,184625.0,1.362041231155564
+queue,"None replacement, H=0",following_stream_id_send_lookup_receive_ns,1108.953,832.642,1507.497,1297.5819999999999,562.001,1421.793,1.7836627964719742
+queue,"None replacement, H=0",producer_open_ns,108416.5,103875.0,118084.0,107396.0,104291.0,142709.0,-0.014773557016778405
+queue,"None replacement, H=0",recovered_id_send_lookup_receive_ns,19688.4845,14910.812,31179.688,18827.148500000003,979.812,26232.422,8.89759170282921
+queue,"None replacement, H=0",replay_ns_per_record,158.531,155.594,180.328,161.46050000000002,156.25,198.562,1.8474931871037215
+queue,"None replacement, H=128",baseline_id_send_lookup_receive_ns,26640.3045,953.781,30492.188,25664.0625,907.547,39087.891,4.981726003814679
+queue,"None replacement, H=128",consumer_open_ns,158187.5,146709.0,165542.0,160917.0,144666.0,164208.0,-1.240653201763403
+queue,"None replacement, H=128",following_stream_id_send_lookup_receive_ns,917.2919999999999,747.06,1072.754,860.504,546.896,1077.118,-8.616234558016933
+queue,"None replacement, H=128",producer_open_ns,133792.0,120375.0,138292.0,133646.0,123542.0,137875.0,-1.1932910166451038
+queue,"None replacement, H=128",recovered_id_send_lookup_receive_ns,2432.9375,2336.594,25868.484,2451.8199999999997,949.859,2740.891,-11.183469025904879
+queue,"None replacement, H=128",replay_ns_per_record,152.23450000000003,149.521,169.484,158.5315,151.906,165.146,1.9207594571315934
+queue,"None replacement, H=4096",baseline_id_send_lookup_receive_ns,536.789,502.609,629.562,521.8050000000001,510.406,578.781,1.8064659367956648
+queue,"None replacement, H=4096",consumer_open_ns,352208.0,343208.0,361708.0,356249.5,352500.0,358541.0,0.6703213144803821
+queue,"None replacement, H=4096",following_stream_id_send_lookup_receive_ns,727.107,674.51,743.591,725.0364999999999,684.418,762.288,2.6158005244074745
+queue,"None replacement, H=4096",producer_open_ns,349208.5,340959.0,361041.0,347771.0,340541.0,366125.0,-0.18885388235341805
+queue,"None replacement, H=4096",recovered_id_send_lookup_receive_ns,532.5545,524.734,541.672,548.1795,524.75,552.734,1.8680273439085404
+queue,"None replacement, H=4096",replay_ns_per_record,144.927,143.43,147.776,146.149,142.969,148.047,0.27140749655967245
