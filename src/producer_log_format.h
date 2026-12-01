@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <utility>
 
 namespace angaria::detail::recorded
 {
@@ -17,6 +18,7 @@ namespace angaria::detail::recorded
   inline constexpr std::uint16_t log_format_minor = 0;
   inline constexpr std::uint16_t log_synchronization_version = 2;
   inline constexpr std::uint64_t owned_log_feature = 1;
+  inline constexpr std::uint64_t publishing_log_feature = 2;
   inline constexpr std::size_t producer_header_bytes = 4096;
   inline constexpr std::size_t producer_immutable_bytes = 256;
   inline constexpr std::size_t committed_tail_offset = 256;
@@ -35,6 +37,7 @@ namespace angaria::detail::recorded
     std::uint64_t _fileBytes{};
     std::uint64_t _publicationCapacity{};
     std::uint32_t _liveAbiProfile{};
+    std::uint64_t _requiredFeatures{owned_log_feature};
 
     bool operator==(const ProducerLogHeader&) const = default;
   };
@@ -138,4 +141,9 @@ namespace angaria::detail::recorded
   Result<PublicationRecordView> decode_publication_record(std::span<const std::byte> bytes,
                                                          const ProducerLogHeader& header,
                                                          const LogReference& reference);
+
+  // Routing-only read of a complete, already validated, immutable all-accepted
+  // record. An invalid Queue requests the first route. A missing Queue returns
+  // an invalid identity and sequence zero.
+  std::pair<QueueId, std::uint64_t> indexed_publication_route(std::span<const std::byte> bytes, QueueId queue);
 } // namespace angaria::detail::recorded

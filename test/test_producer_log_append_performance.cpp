@@ -22,6 +22,7 @@
 #include <stdexcept>
 #include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -53,7 +54,8 @@ namespace
 
   // The request and output span are caller-owned. Each iteration includes the
   // actual ID issue plus acceptance, rather than preissuing IDs outside timing.
-  CycleResult append_cycles(recorded::ProducerLog& writer, recorded::ProducerAppendRequest& request,
+  template <typename Request>
+  CycleResult append_cycles(recorded::ProducerLog& writer, Request& request,
                             std::span<recorded::ProducerAppendResult> results,
                             std::uint64_t firstOrdinal)
   {
@@ -70,8 +72,10 @@ namespace
       request._publication = *publication;
       const auto appended = writer.append(request);
       const auto* accepted = std::get_if<recorded::ProducerAppendResult>(&appended);
-      if (!accepted || accepted->_duplicate || accepted->_recordOrdinal != firstOrdinal + result._count ||
-          accepted->_queueSequence != firstOrdinal + result._count)
+      const auto ordinal = firstOrdinal + result._count;
+      constexpr bool direct = std::is_same_v<Request, recorded::ProducerAppendRequest>;
+      if (!accepted || accepted->_duplicate || accepted->_recordOrdinal != ordinal ||
+          accepted->_queueSequence != (direct ? ordinal : 0))
       {
         result._valid = false;
         break;
@@ -419,4 +423,205 @@ namespace
   INSTANTIATE_TEST_SUITE_P(HistoryAndPayload, ProducerLogAppendPerformance,
       ::testing::Combine(::testing::Values(std::size_t{0}, std::size_t{128}, std::size_t{1024}),
                          ::testing::Values(std::size_t{64}, std::size_t{256}, std::size_t{1024})));
+
+  class ProducerPublishingAppendPerformance : public ::testing::TestWithParam<
+      std::tuple<std::size_t, std::size_t, std::size_t>>
+  {
+  };
+
+  TEST_P(ProducerPublishingAppendPerformance, PreparedFanoutEncodeAppendAndLookupStayAllocationFree)
+  {
+    const auto [destinationCount, historyRecords, payloadBytes] = GetParam();
+    support::ProducerLogDirectory directory;
+    auto options = support::producer_log_options(reserved_bytes, publication_capacity);
+    constexpr PublishingQueueSetId publishing{9};
+    const std::array setOrder{QueueId{11}, QueueId{10}, QueueId{9}, QueueId{8},
+                              QueueId{7}, QueueId{6}, QueueId{5}, QueueId{4}};
+    const auto destinations = std::span{setOrder}.first(destinationCount);
+    options._queues.assign(destinations.begin(), destinations.end());
+    support::enable_producer_publishing(options, publishing, destinations);
+    std::vector<std::byte> payload(payloadBytes);
+    for (std::size_t index = 0; index != payload.size(); ++index)
+    {
+      payload[index] = static_cast<std::byte>((index * 131 + 17) & 0xff);
+    }
+    auto request = support::producer_publishing_append_request({}, payload, publishing, destinations);
+
+    const auto paths = support::producer_log_paths(directory.path());
+    const auto warmup = support::producer_log_paths(directory.path(), "warmup");
+    for (const auto* log : {&warmup, &paths})
+    {
+      // Warm a different stream so the measured one starts at the declared H.
+      require_value(recorded::ProducerLog::create(*log, options));
+      auto seed = require_value(recorded::ProducerLog::open_writer(*log, options));
+      std::vector<recorded::ProducerAppendResult> records(log == &warmup ? 16 : historyRecords);
+      const auto result = append_cycles(seed, request, records, 1);
+      ASSERT_TRUE(result._valid);
+      ASSERT_EQ(result._count, records.size());
+    }
+
+    const auto writerStart = std::chrono::steady_clock::now();
+    auto reopenedWriter = recorded::ProducerLog::open_writer(paths, options);
+    const auto writerStop = std::chrono::steady_clock::now();
+    auto writer = require_value(std::move(reopenedWriter));
+    const auto claim = require_value(writer.claim());
+    ASSERT_EQ(require_value(writer.record_count()), historyRecords);
+    const auto readerStart = std::chrono::steady_clock::now();
+    auto reopenedReader = recorded::ProducerLogReader::open(paths._log, options);
+    const auto readerStop = std::chrono::steady_clock::now();
+    auto reader = require_value(std::move(reopenedReader));
+    ASSERT_EQ(require_value(reader.capture()).record_count(), historyRecords);
+    for (const auto queue : destinations)
+    {
+      EXPECT_EQ(require_value(writer.queue_sequence(queue)), historyRecords);
+      EXPECT_EQ(require_value(reader.queue_sequence(queue)), historyRecords);
+    }
+
+    std::array<recorded::DestinationRecord, 8> rows{};
+    for (std::size_t index = 0; index != destinations.size(); ++index)
+    {
+      rows[index] = {destinations[index], DestinationStatus::Accepted, ErrorCode::None, 1, request._publishedAt};
+    }
+    recorded::PublicationRecordInput input;
+    input._header = request._message._header;
+    input._header._publication = {claim, 1};
+    input._header._publishedAt = request._publishedAt;
+    input._recordOrdinal = 1;
+    input._schemaReference = request._schemaReference;
+    input._topologyRevision = request._topologyRevision;
+    input._publishingSet = publishing;
+    input._destinations = std::span{rows}.first(destinationCount);
+    input._payload = payload;
+    std::array<std::byte, 1536> encodedBytes{};
+    const auto encoded = require_value(recorded::encode_publication_record(
+        input, options._header, 4096, encodedBytes));
+
+    std::array<double, sample_count> appendTimes{};
+    std::array<double, sample_count> lookupTimes{};
+    std::array<double, sample_count> encodeTimes{};
+    std::array<std::uint64_t, sample_count> appendAllocations{};
+    std::array<std::uint64_t, sample_count> lookupAllocations{};
+    std::array<std::uint64_t, sample_count> encodeAllocations{};
+    std::array<recorded::ProducerAppendResult, sample_cycles> accepted{};
+    for (std::size_t sample = 0; sample != sample_count; ++sample)
+    {
+      const auto firstOrdinal = historyRecords + sample * sample_cycles + 1;
+      CycleResult appended;
+      {
+        AllocationCapture capture;
+        const auto start = std::chrono::steady_clock::now();
+        appended = append_cycles(writer, request, accepted, firstOrdinal);
+        const auto stop = std::chrono::steady_clock::now();
+        appendAllocations[sample] = capture.stop();
+        appendTimes[sample] = elapsed_ns(start, stop) / sample_cycles;
+      }
+      ASSERT_TRUE(appended._valid);
+      ASSERT_EQ(appended._count, sample_cycles);
+
+      // Time lookup of each newly accepted ID in this block, with reference
+      // identity checked in the loop and payload/rows checked outside timing.
+      std::size_t matched{};
+      {
+        AllocationCapture capture;
+        const auto start = std::chrono::steady_clock::now();
+        for (std::size_t index = 0; index != sample_cycles; ++index)
+        {
+          const auto found = writer.lookup({claim, sample * sample_cycles + index + 1});
+          const auto* reference = std::get_if<std::optional<recorded::LogReference>>(&found);
+          matched += reference && *reference && **reference == accepted[index]._reference;
+        }
+        const auto stop = std::chrono::steady_clock::now();
+        lookupAllocations[sample] = capture.stop();
+        lookupTimes[sample] = elapsed_ns(start, stop) / sample_cycles;
+      }
+      EXPECT_EQ(matched, sample_cycles);
+
+      std::size_t encodedCount{};
+      {
+        AllocationCapture capture;
+        const auto start = std::chrono::steady_clock::now();
+        for (std::size_t index = 0; index != sample_cycles; ++index)
+        {
+          const auto result = recorded::encode_publication_record(input, options._header, 4096, encodedBytes);
+          const auto* reference = std::get_if<recorded::LogReference>(&result);
+          encodedCount += reference && *reference == encoded;
+        }
+        const auto stop = std::chrono::steady_clock::now();
+        encodeAllocations[sample] = capture.stop();
+        encodeTimes[sample] = elapsed_ns(start, stop) / sample_cycles;
+      }
+      EXPECT_EQ(encodedCount, sample_cycles);
+      EXPECT_EQ(appendAllocations[sample], 0u);
+      EXPECT_EQ(lookupAllocations[sample], 0u);
+      EXPECT_EQ(encodeAllocations[sample], 0u);
+      observed_checksum = appended._checksum + matched + encodedCount;
+
+      for (std::size_t index = 0; index != accepted.size(); ++index)
+      {
+        const auto message = require_value(writer.view(accepted[index]._reference));
+        ASSERT_EQ(message.destination_count(), destinationCount);
+        EXPECT_EQ(message._publishingSet, publishing);
+        EXPECT_TRUE(std::ranges::equal(message._payload, payload));
+        for (std::size_t lane = 0; lane != destinationCount; ++lane)
+        {
+          const auto row = require_value(message.destination_at(lane));
+          EXPECT_EQ(row._queue, destinations[lane]);
+          EXPECT_EQ(row._queueSequence, firstOrdinal + index);
+          EXPECT_EQ(row._status, DestinationStatus::Accepted);
+        }
+      }
+    }
+
+    const auto localRecord = require_value(recorded::decode_publication_record(
+        std::span{encodedBytes}.first(static_cast<std::size_t>(encoded._end - encoded._offset)),
+        options._header, encoded));
+    ASSERT_EQ(localRecord.destination_count(), destinationCount);
+    EXPECT_TRUE(std::ranges::equal(localRecord._payload, payload));
+    for (std::size_t lane = 0; lane != destinationCount; ++lane)
+    {
+      EXPECT_EQ(require_value(localRecord.destination_at(lane)), rows[lane]);
+    }
+
+    diagnostics::Sample hotWork;
+    {
+      diagnostics::Capture capture(hotWork, diagnostics::Collection::Counts);
+      const auto last = historyRecords + sample_count * sample_cycles;
+      const auto diagnostic = append_cycles(writer, request, std::span{accepted}.first(1), last + 1);
+      ASSERT_TRUE(diagnostic._valid);
+      ASSERT_EQ(diagnostic._count, 1u);
+      EXPECT_TRUE(require_value(writer.lookup(request._publication)));
+    }
+    expect_no_hot_filesystem_or_gate_work(hotWork);
+
+    std::cout << std::fixed << std::setprecision(3)
+              << "PUBLISHING_APPEND_PERFORMANCE {\"destination_count\":" << destinationCount
+              << ",\"initial_history_records\":" << historyRecords << ",\"payload_bytes\":" << payloadBytes
+              << ",\"samples\":" << sample_count << ",\"cycles_per_sample\":" << sample_cycles
+              << ",\"instrumentation_enabled\":" << (diagnostics::instrumentation_enabled ? "true" : "false")
+              << ",\"writer_recovery_open_ns\":" << elapsed_ns(writerStart, writerStop)
+              << ",\"reader_recovery_open_ns\":" << elapsed_ns(readerStart, readerStop)
+              << ",\"prepared_append_median_ns\":" << median(appendTimes)
+              << ",\"settled_lookup_median_ns\":" << median(lookupTimes)
+              << ",\"encode_median_ns\":" << median(encodeTimes)
+              << ",\"prepared_append_ns_samples\":";
+    write_samples(appendTimes);
+    std::cout << ",\"settled_lookup_ns_samples\":";
+    write_samples(lookupTimes);
+    std::cout << ",\"encode_ns_samples\":";
+    write_samples(encodeTimes);
+    std::cout << ",\"append_allocations_per_block\":";
+    write_samples(appendAllocations);
+    std::cout << ",\"lookup_allocations_per_block\":";
+    write_samples(lookupAllocations);
+    std::cout << ",\"encode_allocations_per_block\":";
+    write_samples(encodeAllocations);
+    std::cout << ",\"diagnostic_hot_counters\":";
+    write_counters(hotWork);
+    std::cout << "}\n";
+  }
+
+  INSTANTIATE_TEST_SUITE_P(DestinationHistoryAndPayload, ProducerPublishingAppendPerformance,
+      ::testing::Combine(::testing::Values(std::size_t{1}, std::size_t{2}, std::size_t{4}, std::size_t{8}),
+                         ::testing::Values(std::size_t{0}, std::size_t{1024}),
+                         ::testing::Values(std::size_t{64}, std::size_t{1024})));
 } // namespace

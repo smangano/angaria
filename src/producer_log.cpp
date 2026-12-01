@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bitset>
 #include <limits>
 #include <new>
 #include <stdexcept>
@@ -62,6 +63,29 @@ namespace angaria::detail::recorded
       }
     }
 
+    template <typename Append>
+    Result<ProducerAppendResult> append_operation(Append&& append)
+    {
+      bool committed{};
+      try
+      {
+        return append(committed);
+      }
+      catch (const CodecFailure& failure)
+      {
+        if (committed)
+        {
+          return Error{ErrorCode::OutcomeUnknown, "Append committed before its result was observed; resolve the ID", "producer_log"};
+        }
+        return failure._error;
+      }
+      catch (const std::exception&)
+      {
+        return Error{committed ? ErrorCode::OutcomeUnknown : ErrorCode::IoError,
+                     "Producer append did not return normally; resolve the ID", "producer_log"};
+      }
+    }
+
     struct QueueProgress
     {
       QueueId _queue{};
@@ -91,6 +115,7 @@ namespace angaria::detail::recorded
       ProducerLogHeader _header;
       mapped::FileIdentity _identity;
       std::vector<QueueProgress> _queues;
+      std::vector<ProducerPublishingBinding> _publishingSets;
       std::vector<IndexEntry> _records;
       std::uint64_t _end{producer_header_bytes};
       std::uint64_t _acquiredEnd{producer_header_bytes};
@@ -129,6 +154,84 @@ namespace angaria::detail::recorded
           });
       require(found != data._queues.end() && found->_queue == queue, code, "Queue is not owned by this producer");
       return *found;
+    }
+
+    void check_publishing_bindings(LogData& data, const ProducerLogOptions& options)
+    {
+      require(((options._header._requiredFeatures & publishing_log_feature) != 0) == !options._publishingSets.empty(),
+              ErrorCode::InvalidArgument, "Producer Publishing feature requires frozen set bindings");
+      data._publishingSets = options._publishingSets;
+      std::sort(data._publishingSets.begin(), data._publishingSets.end(), [](const auto& left, const auto& right)
+      {
+        return left._id < right._id;
+      });
+      PublishingQueueSetId previous{};
+      for (const auto& binding : data._publishingSets)
+      {
+        require(binding._id != PublishingQueueSetId::Invalid && binding._id != previous &&
+                    binding._topologyRevision != 0 && !binding._destinations.empty() &&
+                    binding._destinations.size() <= data._queues.size(),
+                ErrorCode::InvalidArgument, "Invalid or duplicate producer Publishing binding");
+        std::bitset<65536> seen;
+        for (const auto queue : binding._destinations)
+        {
+          (void)queue_progress(data, queue, ErrorCode::InvalidArgument);
+          const auto index = static_cast<std::uint16_t>(queue);
+          require(!seen.test(index), ErrorCode::InvalidArgument, "Duplicate destination in producer Publishing binding");
+          seen.set(index);
+        }
+        previous = binding._id;
+      }
+    }
+
+    const ProducerPublishingBinding& publishing_binding(const LogData& data, PublishingQueueSetId id, ErrorCode code)
+    {
+      const auto found = std::lower_bound(data._publishingSets.begin(), data._publishingSets.end(), id,
+          [](const auto& binding, PublishingQueueSetId set)
+          {
+            return binding._id < set;
+          });
+      require(found != data._publishingSets.end() && found->_id == id, code,
+              "Publishing set is not bound to this producer");
+      return *found;
+    }
+
+    bool matches_destinations(const PublicationRecordView& record, std::span<const QueueId> destinations)
+    {
+      if (record.destination_count() != destinations.size())
+      {
+        return false;
+      }
+      for (std::size_t index = 0; index != destinations.size(); ++index)
+      {
+        if (value(record.destination_at(index))._queue != destinations[index])
+        {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    void rebuild_publishing_progress(LogData& data, const PublicationRecordView& record)
+    {
+      require(!data._publishingSets.empty() && record._acceptance == AcceptancePolicy::AllDestinations,
+              ErrorCode::UnsupportedPolicy, "Producer log does not admit this Publishing policy or profile");
+      const auto& binding = publishing_binding(data, record._publishingSet, ErrorCode::IoError);
+      require(record._topologyRevision == binding._topologyRevision && record.destination_count() == binding._destinations.size(),
+              ErrorCode::IoError, "Committed Publishing snapshot differs from its bound revision or size");
+      for (std::size_t index = 0; index != binding._destinations.size(); ++index)
+      {
+        const auto destination = value(record.destination_at(index));
+        require(destination._queue == binding._destinations[index] && destination._status == DestinationStatus::Accepted &&
+                    destination._queueSequence == queue_progress(data, destination._queue, ErrorCode::IoError)._sequence + 1,
+                ErrorCode::IoError, "Committed Publishing destination or Queue sequence is invalid");
+      }
+      // The complete record passed validation. All affected sequences advance
+      // together in the private index before the record becomes visible there.
+      for (const auto queue : binding._destinations)
+      {
+        ++queue_progress(data, queue, ErrorCode::IoError)._sequence;
+      }
     }
 
     const IndexEntry* find_publication(const LogData& data, PublicationId publication)
@@ -203,22 +306,27 @@ namespace angaria::detail::recorded
       auto record = decode_reference(data, reference);
       require(record._recordOrdinal == data._records.size() + 1,
               ErrorCode::IoError, "Committed record ordinals are not contiguous");
-      require(record.destination_count() == 1 && record._publishingSet == PublishingQueueSetId::Invalid &&
-                  record._acceptance == AcceptancePolicy::AllDestinations,
-              ErrorCode::UnsupportedPolicy, "Producer storage currently admits direct point-to-point records only");
       if (!data._records.empty())
       {
         require(publication_key(data._records.back()._publication) < publication_key(record._header._publication),
                 ErrorCode::IoError, "Committed publication identities are not ordered and unique");
       }
-      const auto destination = value(record.destination_at(0));
-      auto& queue = queue_progress(data, destination._queue, ErrorCode::IoError);
-      require(destination._status == DestinationStatus::Accepted &&
-                  destination._queueSequence == queue._sequence + 1,
-              ErrorCode::IoError, "Committed Queue sequences are not contiguous");
+      std::uint64_t queueSequence{};
+      if (record._publishingSet == PublishingQueueSetId::Invalid)
+      {
+        const auto destination = value(record.destination_at(0));
+        auto& queue = queue_progress(data, destination._queue, ErrorCode::IoError);
+        require(destination._status == DestinationStatus::Accepted &&
+                    destination._queueSequence == queue._sequence + 1,
+                ErrorCode::IoError, "Committed Queue sequences are not contiguous");
+        queueSequence = queue._sequence = destination._queueSequence;
+      }
+      else
+      {
+        rebuild_publishing_progress(data, record);
+      }
       data._records.push_back(IndexEntry{record._header._publication, reference,
-                                        record._recordOrdinal, destination._queueSequence});
-      queue._sequence = destination._queueSequence;
+                                        record._recordOrdinal, queueSequence});
       data._end = reference._end;
       return record;
     }
@@ -268,6 +376,7 @@ namespace angaria::detail::recorded
       LogData data;
       data._header = options._header;
       data._queues = checked_queues(options);
+      check_publishing_bindings(data, options);
       const auto profile = value(mapped::qualify_native_profile());
       value(live_profile_compatibility(data._header, profile._liveAbiProfile));
       data._file = value(mapped::NativeFile::open_existing(path,
@@ -327,6 +436,8 @@ namespace angaria::detail::recorded
       result._catalogRevision = header._catalogRevision;
       result._schemaReference = view._schemaReference;
       result._topologyRevision = view._topologyRevision;
+      result._publishingSet = view._publishingSet;
+      result._acceptance = view._acceptance;
       result._destinations.reserve(view.destination_count());
       for (std::size_t index = 0; index != view.destination_count(); ++index)
       {
@@ -336,15 +447,33 @@ namespace angaria::detail::recorded
       return result;
     }
 
-    bool same_request(const PublicationRecordView& record, const ProducerAppendRequest& request)
+    template <typename Request>
+    bool same_message(const PublicationRecordView& record, const Request& request)
     {
-      const auto destination = value(record.destination_at(0));
       const auto& message = request._message;
       return record._header._schema == message._header._schema && record._header._format == message._header._format &&
              record._header._flags == message._header._flags && record._payload.size() == message._payload.size() &&
              record._schemaReference == request._schemaReference && record._topologyRevision == request._topologyRevision &&
-             destination._queue == request._queue &&
              std::equal(record._payload.begin(), record._payload.end(), message._payload.begin());
+    }
+
+    template <typename Request>
+    PublicationRecordInput record_input(const Request& request, std::uint64_t ordinal,
+                                        std::span<const DestinationRecord> destinations)
+    {
+      PublicationRecordInput input;
+      input._header._schema = request._message._header._schema;
+      input._header._format = request._message._header._format;
+      input._header._flags = request._message._header._flags;
+      input._header._payloadBytes = request._message._payload.size();
+      input._header._publication = request._publication;
+      input._header._publishedAt = request._publishedAt;
+      input._recordOrdinal = ordinal;
+      input._schemaReference = request._schemaReference;
+      input._topologyRevision = request._topologyRevision;
+      input._destinations = destinations;
+      input._payload = request._message._payload;
+      return input;
     }
   } // namespace
 
@@ -357,6 +486,8 @@ namespace angaria::detail::recorded
     LogData _data;
     std::span<std::byte> _bytes;
     std::optional<mapped::AtomicWord> _tail;
+    std::vector<DestinationRecord> _publishingRows;
+    std::vector<QueueProgress*> _publishingProgress;
     TaskClaim _actor;
     std::thread::id _thread{std::this_thread::get_id()};
     bool _threadBound{true};
@@ -377,6 +508,50 @@ namespace angaria::detail::recorded
       require(publication._producer == _actor && publication._sequence != 0 && publication._sequence <= _issued &&
                   (_data._records.empty() || publication_key(_data._records.back()._publication) < publication_key(publication)),
               ErrorCode::InvalidArgument, "Publication was not issued by this claim or is retired");
+    }
+
+    template <typename Install>
+    ProducerAppendResult commit_record(const PublicationRecordInput& input, std::uint64_t directSequence,
+                                       bool& committed, Install install)
+    {
+      struct AppendScope
+      {
+        explicit AppendScope(bool& busy) : _busy(busy)
+        {
+          _busy = true;
+        }
+        ~AppendScope()
+        {
+          _busy = false;
+        }
+        bool& _busy;
+      } scope(_inAppend);
+      if (_observer)
+      {
+        // Only the qualification path writes this provisional prefix. It
+        // has passed validation and is still outside the committed boundary.
+        value(plan_publication_record(input, _data._header, _data._end));
+        write_unsigned_le<std::uint64_t>(_bytes, static_cast<std::size_t>(_data._end), 1);
+        value(_observer->checkpoint(ProducerLogCheckpoint::PartialMaterialization));
+      }
+      const auto reference = value(encode_publication_record(input, _data._header, _data._end,
+          _bytes.subspan(static_cast<std::size_t>(_data._end))));
+      if (_observer)
+      {
+        value(_observer->checkpoint(ProducerLogCheckpoint::BeforeCommit));
+      }
+      _tail->store_release(reference._end);
+      committed = true;
+      // Capacity was reserved at open. All postcommit installation is
+      // nonthrowing; a replacement can rebuild it from the committed prefix.
+      _data._records.push_back(IndexEntry{input._header._publication, reference, input._recordOrdinal, directSequence});
+      install();
+      _data._end = reference._end;
+      if (_observer)
+      {
+        value(_observer->checkpoint(ProducerLogCheckpoint::AfterCommit));
+      }
+      return {reference, input._recordOrdinal, directSequence, false};
     }
   };
 
@@ -408,7 +583,9 @@ namespace angaria::detail::recorded
     return protect<std::monostate>([&]
     {
       check_paths(paths);
-      checked_queues(options);
+      LogData context;
+      context._queues = checked_queues(options);
+      check_publishing_bindings(context, options);
       const auto profile = value(mapped::qualify_native_profile());
       value(live_profile_compatibility(options._header, profile._liveAbiProfile));
       auto file = value(mapped::NativeFile::create_exclusive(paths._log, options._header._fileBytes));
@@ -445,6 +622,13 @@ namespace angaria::detail::recorded
         value(observer->checkpoint(ProducerLogCheckpoint::RecoveryBeforeScan));
       }
       state->_data = open_data(paths._log, options, true);
+      std::size_t largestSet{};
+      for (const auto& binding : state->_data._publishingSets)
+      {
+        largestSet = std::max(largestSet, binding._destinations.size());
+      }
+      state->_publishingRows.reserve(largestSet);
+      state->_publishingProgress.reserve(largestSet);
       state->_ownerFile = value(mapped::NativeFile::open_existing(paths._owner, mapped::FileAccess::ReadWrite, owner_file_bytes));
       require(value(state->_ownerFile.size()) == owner_file_bytes &&
                   value(state->_ownerFile.identity()) != state->_data._identity,
@@ -518,8 +702,7 @@ namespace angaria::detail::recorded
 
   Result<ProducerAppendResult> ProducerLog::append(const ProducerAppendRequest& request)
   {
-    bool committed{};
-    try
+    return append_operation([&](bool& committed) -> ProducerAppendResult
     {
       require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
       _state->check();
@@ -529,81 +712,72 @@ namespace angaria::detail::recorded
               ErrorCode::InvalidArgument, "Prepared message payload size is inconsistent");
       if (const auto* existing = find_publication(data, request._publication))
       {
-        require(same_request(decode_reference(data, existing->_reference), request), ErrorCode::Conflict,
+        const auto accepted = decode_reference(data, existing->_reference);
+        require(accepted._publishingSet == PublishingQueueSetId::Invalid &&
+                    value(accepted.destination_at(0))._queue == request._queue && same_message(accepted, request), ErrorCode::Conflict,
                 "Publication ID was accepted with different request content");
         return ProducerAppendResult{existing->_reference, existing->_ordinal, existing->_queueSequence, true};
       }
       auto& queue = queue_progress(data, request._queue, ErrorCode::InvalidArgument);
       _state->check_new_publication(request._publication);
       require(data._records.size() < data._header._publicationCapacity, ErrorCode::LogFull, "Producer record capacity is exhausted");
-      MessageHeader header;
-      header._schema = request._message._header._schema;
-      header._format = request._message._header._format;
-      header._flags = request._message._header._flags;
-      header._payloadBytes = request._message._payload.size();
-      header._publication = request._publication;
-      header._publishedAt = request._publishedAt;
       const std::array destinations{DestinationRecord{request._queue, DestinationStatus::Accepted,
           ErrorCode::None, queue._sequence + 1, request._publishedAt}};
-      PublicationRecordInput input;
-      input._header = header;
-      input._recordOrdinal = data._records.size() + 1;
-      input._schemaReference = request._schemaReference;
-      input._topologyRevision = request._topologyRevision;
-      input._destinations = destinations;
-      input._payload = request._message._payload;
-      struct AppendScope
+      const auto input = record_input(request, data._records.size() + 1, destinations);
+      return _state->commit_record(input, destinations[0]._queueSequence, committed, [&]() noexcept
       {
-        explicit AppendScope(bool& busy) : _busy(busy)
-        {
-          _busy = true;
-        }
-        ~AppendScope()
-        {
-          _busy = false;
-        }
-        bool& _busy;
-      } scope(_state->_inAppend);
-      if (_state->_observer)
-      {
-        // Validate first. Only the qualification path writes this provisional
-        // prefix, then pauses before the ordinary complete codec materializes it.
-        value(plan_publication_record(input, data._header, data._end));
-        write_unsigned_le<std::uint64_t>(_state->_bytes, static_cast<std::size_t>(data._end), 1);
-        value(_state->_observer->checkpoint(ProducerLogCheckpoint::PartialMaterialization));
-      }
-      const auto reference = value(encode_publication_record(input, data._header, data._end,
-          _state->_bytes.subspan(static_cast<std::size_t>(data._end))));
-      if (_state->_observer)
-      {
-        value(_state->_observer->checkpoint(ProducerLogCheckpoint::BeforeCommit));
-      }
-      _state->_tail->store_release(reference._end);
-      committed = true;
-      // Reserved capacity and trivial entries make this postcommit installation
-      // allocation-free/nonthrowing. Process death still rebuilds it from bytes.
-      data._records.push_back(IndexEntry{request._publication, reference, input._recordOrdinal, destinations[0]._queueSequence});
-      queue._sequence = destinations[0]._queueSequence;
-      data._end = reference._end;
-      if (_state->_observer)
-      {
-        value(_state->_observer->checkpoint(ProducerLogCheckpoint::AfterCommit));
-      }
-      return ProducerAppendResult{reference, input._recordOrdinal, queue._sequence, false};
-    }
-    catch (const CodecFailure& failure)
+        queue._sequence = destinations[0]._queueSequence;
+      });
+    });
+  }
+
+  Result<ProducerAppendResult> ProducerLog::append(const ProducerPublishingAppendRequest& request)
+  {
+    return append_operation([&](bool& committed) -> ProducerAppendResult
     {
-      if (committed)
+      require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
+      _state->check();
+      auto& data = _state->_data;
+      check_publication_identity(data, request._publication);
+      require(request._message._header._payloadBytes == request._message._payload.size(),
+              ErrorCode::InvalidArgument, "Prepared message payload size is inconsistent");
+      require(!data._publishingSets.empty(), ErrorCode::UnsupportedPolicy, "Producer log has no private Publishing profile");
+      if (const auto* existing = find_publication(data, request._publication))
       {
-        return Error{ErrorCode::OutcomeUnknown, "Append committed before its result was observed; resolve the ID", "producer_log"};
+        const auto accepted = decode_reference(data, existing->_reference);
+        require(accepted._publishingSet != PublishingQueueSetId::Invalid && accepted._publishingSet == request._publishingSet &&
+                    matches_destinations(accepted, request._destinations) && same_message(accepted, request),
+                ErrorCode::Conflict, "Publication ID was accepted with different request content");
+        return {existing->_reference, existing->_ordinal, 0, true};
       }
-      return failure._error;
-    }
-    catch (const std::exception&)
-    {
-      return Error{committed ? ErrorCode::OutcomeUnknown : ErrorCode::IoError,
-                   "Producer append did not return normally; resolve the ID", "producer_log"};
-    }
+      const auto& binding = publishing_binding(data, request._publishingSet, ErrorCode::InvalidArgument);
+      require(request._topologyRevision == binding._topologyRevision &&
+                  std::ranges::equal(request._destinations, binding._destinations),
+              ErrorCode::InvalidArgument, "Prepared Publishing snapshot differs from its binding");
+      _state->check_new_publication(request._publication);
+      require(data._records.size() < data._header._publicationCapacity,
+              ErrorCode::LogFull, "Producer record capacity is exhausted");
+      auto& rows = _state->_publishingRows;
+      auto& progress = _state->_publishingProgress;
+      rows.clear();
+      progress.clear();
+      for (const auto destination : binding._destinations)
+      {
+        auto& queue = queue_progress(data, destination, ErrorCode::InvalidArgument);
+        rows.push_back(DestinationRecord{destination, DestinationStatus::Accepted, ErrorCode::None,
+                                         queue._sequence + 1, request._publishedAt});
+        progress.push_back(&queue);
+      }
+      auto input = record_input(request, data._records.size() + 1, rows);
+      input._publishingSet = binding._id;
+      return _state->commit_record(input, 0, committed, [&]() noexcept
+      {
+        for (std::size_t index = 0; index != rows.size(); ++index)
+        {
+          progress[index]->_sequence = rows[index]._queueSequence;
+        }
+      });
+    });
   }
 
   Result<std::optional<LogReference>> ProducerLog::lookup(PublicationId publication) const
@@ -761,7 +935,7 @@ namespace angaria::detail::recorded
 
   template <bool Decode>
   Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> ProducerLogReader::poll_at(
-      ProducerReplayCursor& cursor, std::uint64_t committedCut)
+      ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId requestedQueue)
   {
     using Record = std::conditional_t<Decode, PublicationRecordView, ProducerRoute>;
     return protect<std::optional<Record>>([&]() -> std::optional<Record>
@@ -792,7 +966,8 @@ namespace angaria::detail::recorded
       }
       require(cursor._index < data._records.size(), ErrorCode::IoError,
               "Acquired Source cut has no next accepted record");
-      const auto& reference = data._records[cursor._index]._reference;
+      const auto& entry = data._records[cursor._index];
+      const auto& reference = entry._reference;
       require(reference._end <= committedCut, ErrorCode::IoError,
               "Acquired Source cut splits an accepted record");
       auto record = [&]() -> Record
@@ -804,12 +979,22 @@ namespace angaria::detail::recorded
         else
         {
           ANGARIA_DIAGNOSTIC_COUNT(ProducerRouteProbes, 1);
-          // Indexing validated exactly one Accepted destination and retained
-          // this inode's mapping. Accepted bytes are immutable; inspecting its
-          // Queue word need not repeat the complete publication decoder.
+          // Indexing validated the complete record. Use only accepted immutable
+          // route words from the held mapping without decoding payload again.
+          if (entry._queueSequence == 0)
+          {
+            const auto [queue, sequence] = indexed_publication_route(data._bytes.subspan(
+                static_cast<std::size_t>(reference._offset),
+                static_cast<std::size_t>(reference._end - reference._offset)), requestedQueue);
+            return {reference, queue, sequence};
+          }
           const auto queue = QueueId{read_unsigned_le<std::uint16_t>(data._bytes,
               static_cast<std::size_t>(reference._offset + publication_fixed_bytes))};
-          return {reference, queue, data._records[cursor._index]._queueSequence};
+          if (requestedQueue != QueueId::Invalid && requestedQueue != queue)
+          {
+            return {reference, QueueId::Invalid, 0};
+          }
+          return {reference, queue, entry._queueSequence};
         }
       }();
       if (extend)
@@ -832,6 +1017,12 @@ namespace angaria::detail::recorded
                                                                     std::uint64_t committedCut)
   {
     return poll_at<false>(cursor, committedCut);
+  }
+
+  Result<std::optional<ProducerRoute>> ProducerLogReader::poll_route(ProducerReplayCursor& cursor,
+                                                                    std::uint64_t committedCut, QueueId queue)
+  {
+    return poll_at<false>(cursor, committedCut, queue);
   }
 
   Result<PublicationRecordView> ProducerLogReader::view(const LogReference& reference) const

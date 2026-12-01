@@ -19,12 +19,22 @@ namespace angaria::detail::recorded
     std::filesystem::path _owner;
   };
 
+  struct ProducerPublishingBinding
+  {
+    PublishingQueueSetId _id{};
+    std::uint64_t _topologyRevision{};
+    std::vector<QueueId> _destinations;
+  };
+
   struct ProducerLogOptions
   {
     ProducerLogHeader _header;
     // Frozen outgoing Queue identities supplied by the checked catalog owner.
     // Opening copies this bounded list; normal operations do not consult Session.
     std::vector<QueueId> _queues;
+    // Private Publishing profile only. The checked catalog supplies exact
+    // membership order and revision, and owns the meaning of both.
+    std::vector<ProducerPublishingBinding> _publishingSets{};
   };
 
   struct ProducerAppendRequest
@@ -44,8 +54,19 @@ namespace angaria::detail::recorded
   {
     LogReference _reference;
     std::uint64_t _recordOrdinal{};
-    std::uint64_t _queueSequence{};
+    std::uint64_t _queueSequence{}; // Direct sequence only. A Publishing result uses zero.
     bool _duplicate{};
+  };
+
+  struct ProducerPublishingAppendRequest
+  {
+    PublicationId _publication{};
+    PublishingQueueSetId _publishingSet{};
+    std::span<const QueueId> _destinations;
+    MessageView _message;
+    std::uint64_t _schemaReference{};
+    std::uint64_t _topologyRevision{};
+    UtcTimestamp _publishedAt{};
   };
 
   // Routing-only projection of an already validated immutable publication.
@@ -91,6 +112,8 @@ namespace angaria::detail::recorded
     std::uint64_t _topologyRevision{};
     std::vector<DestinationRecord> _destinations;
     std::vector<std::byte> _payload;
+    PublishingQueueSetId _publishingSet{};
+    AcceptancePolicy _acceptance{AcceptancePolicy::AllDestinations};
   };
 
   class ProducerReplayCursor
@@ -143,6 +166,9 @@ namespace angaria::detail::recorded
     // records one Accepted destination. Schema/payload semantic validation and
     // ring-credit admission remain the upper layer's responsibility.
     Result<ProducerAppendResult> append(const ProducerAppendRequest& request);
+    // The caller already checked schema and credit for the entire ordered set.
+    // Assigns all Queue sequences and commits one immutable accepted record.
+    Result<ProducerAppendResult> append(const ProducerPublishingAppendRequest& request);
     // Actor-owned lookup is settled, not a query against another live writer.
     Result<std::optional<LogReference>> lookup(PublicationId publication) const;
     Result<PublicationRecordView> view(const LogReference& reference) const;
@@ -193,6 +219,10 @@ namespace angaria::detail::recorded
     // message must still pass view(reference) before exposure to an application.
     Result<std::optional<ProducerRoute>> poll_route(ProducerReplayCursor& cursor,
                                                     std::uint64_t committedCut);
+    // A committed record without this Queue still consumes one cursor step.
+    // Its route carries a valid reference and an invalid Queue/zero sequence.
+    Result<std::optional<ProducerRoute>> poll_route(ProducerReplayCursor& cursor,
+                                                    std::uint64_t committedCut, QueueId queue);
     Result<PublicationRecordView> view(const LogReference& reference) const;
     Result<OwnedPublicationRecord> copy_record(const LogReference& reference,
                                                std::uint64_t maxPayloadBytes) const;
@@ -208,7 +238,7 @@ namespace angaria::detail::recorded
     void check_cursor(const ProducerReplayCursor& cursor) const;
     template <bool Decode>
     Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> poll_at(
-        ProducerReplayCursor& cursor, std::uint64_t committedCut);
+        ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId queue = QueueId::Invalid);
     std::unique_ptr<State> _state;
   };
 } // namespace angaria::detail::recorded

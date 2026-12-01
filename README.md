@@ -12,6 +12,8 @@ Framework **0.5.9** is the Milestone 5 integration release. The [completion revi
 
 Framework **0.6.1** starts Milestone 6 with the [Publishing Queue Set design](docs/publishing-contract.md) and [review plan](docs/milestones/milestone-6.md). The first step specifies fan-out acceptance, explicit retry, recovery and replay before implementation.
 
+Framework **0.6.2** implements [private multi-destination append and routing](docs/producer-log.md#private-publishing-profile). One producer-log commit records one payload and the full accepted destination snapshot. Public Publishing endpoints arrive in Step 6.3.
+
 Framework **0.4.39** admits the independent messaging runtime through the public API. Applications can register their Tasks, schemas and connections, then send through `QueueWriter` and receive through a `SourceQueueSet` with one Active input at that release. Step 5.2 extends it to multiple inputs. Acknowledgment is enabled by default; TOML can select recorded unacknowledged delivery. Both modes retain every accepted message for inspection and replay. Established messaging uses producer/connection/consumer state without the Session administrative gate. See the [public runtime contract](docs/public-runtime-admission.md) and [latency and throughput qualification](docs/public-runtime-performance.md).
 
 Framework **0.4.40** [reduces ownership-check overhead](docs/performance-fork-aware-ownership.md) using the existing fork-invalidation registry. Process/Thread ownership and early inherited-handle rejection remain part of the public runtime contract.

@@ -243,11 +243,18 @@ namespace angaria::detail::recorded
     }
   } // namespace
 
+  static constexpr bool supports_producer_features(std::uint64_t features)
+  {
+    return features == owned_log_feature || features == (owned_log_feature | publishing_log_feature);
+  }
+
   Result<ProducerLogHeaderBytes> encode_producer_header(const ProducerLogHeader& header)
   {
     return protect<ProducerLogHeaderBytes>([&]
     {
       check_header(header, ErrorCode::InvalidArgument);
+      require(supports_producer_features(header._requiredFeatures), ErrorCode::InvalidArgument,
+              "Unsupported producer log features");
       ProducerLogHeaderBytes bytes{};
       put_magic(bytes, header_magic);
       write_unsigned_le<std::uint16_t>(bytes, 8, log_format_major);
@@ -262,7 +269,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint32_t>(bytes, 64, header._liveAbiProfile);
       write_unsigned_le<std::uint16_t>(bytes, 68, log_synchronization_version);
       write_unsigned_le<std::uint16_t>(bytes, 70, 8);
-      write_unsigned_le<std::uint64_t>(bytes, 72, owned_log_feature);
+      write_unsigned_le<std::uint64_t>(bytes, 72, header._requiredFeatures);
       write_unsigned_le<std::uint64_t>(bytes, 88, producer_header_bytes);
       return bytes;
     });
@@ -274,11 +281,12 @@ namespace angaria::detail::recorded
     {
       require(bytes.size() == producer_immutable_bytes, ErrorCode::IoError, "Expected exactly the immutable producer header");
       require(matches_magic(bytes, header_magic), ErrorCode::IoError, "Invalid producer log magic");
+      const auto features = read_unsigned_le<std::uint64_t>(bytes, 72);
       require(read_unsigned_le<std::uint16_t>(bytes, 8) == log_format_major &&
                   read_unsigned_le<std::uint16_t>(bytes, 10) == log_format_minor &&
                   read_unsigned_le<std::uint16_t>(bytes, 68) == log_synchronization_version &&
                   read_unsigned_le<std::uint16_t>(bytes, 70) == 8 &&
-                  read_unsigned_le<std::uint64_t>(bytes, 72) == owned_log_feature &&
+                  supports_producer_features(features) &&
                   read_unsigned_le<std::uint64_t>(bytes, 80) == 0,
               ErrorCode::UnsupportedPolicy, "Unsupported producer log format or synchronization capabilities");
       require(read_unsigned_le<std::uint32_t>(bytes, 12) == producer_header_bytes &&
@@ -289,7 +297,7 @@ namespace angaria::detail::recorded
           SessionId{read_unsigned_le<std::uint64_t>(bytes, 16), read_unsigned_le<std::uint64_t>(bytes, 24)},
           TaskId{read_unsigned_le<std::uint16_t>(bytes, 32)}, read_unsigned_le<std::uint64_t>(bytes, 40),
           read_unsigned_le<std::uint64_t>(bytes, 48), read_unsigned_le<std::uint64_t>(bytes, 56),
-          read_unsigned_le<std::uint32_t>(bytes, 64)};
+          read_unsigned_le<std::uint32_t>(bytes, 64), features};
       check_header(header, ErrorCode::IoError);
       return header;
     });
@@ -301,6 +309,8 @@ namespace angaria::detail::recorded
     {
       check_header(header, ErrorCode::InvalidArgument);
       require(qualifiedProfile != 0, ErrorCode::InvalidArgument, "Native profile has not been qualified");
+      require(supports_producer_features(header._requiredFeatures), ErrorCode::UnsupportedPolicy,
+              "Unsupported producer log features");
       require(header._liveAbiProfile == qualifiedProfile, ErrorCode::UnsupportedPolicy, "Producer log native ABI mismatch");
       return std::monostate{};
     });
@@ -467,5 +477,24 @@ namespace angaria::detail::recorded
       require(index < destination_count(), ErrorCode::InvalidArgument, "Destination index is out of bounds");
       return read_destination(_destinationRows.subspan(index * destination_bytes, destination_bytes), ErrorCode::IoError);
     });
+  }
+
+  std::pair<QueueId, std::uint64_t> indexed_publication_route(std::span<const std::byte> bytes, QueueId queue)
+  {
+    const auto count = read_unsigned_le<std::uint32_t>(bytes, 88);
+    if (count > (bytes.size() - publication_fixed_bytes) / destination_bytes)
+    {
+      return {};
+    }
+    for (std::size_t index = 0; index != count; ++index)
+    {
+      const auto row = bytes.subspan(publication_fixed_bytes + index * destination_bytes, destination_bytes);
+      const auto id = QueueId{read_unsigned_le<std::uint16_t>(row, 0)};
+      if (queue == QueueId::Invalid || id == queue)
+      {
+        return {id, read_unsigned_le<std::uint64_t>(row, 8)};
+      }
+    }
+    return {};
   }
 } // namespace angaria::detail::recorded
