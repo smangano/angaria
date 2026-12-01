@@ -33,7 +33,8 @@ namespace angaria
     HistoryUnavailable,
     IoError,
     OutcomeUnknown,
-    QueueFull
+    QueueFull,
+    AcceptanceAborted
   };
 
   struct Error
@@ -60,7 +61,7 @@ namespace angaria
     QueueId _queue{};
     DestinationStatus _status{DestinationStatus::Rejected};
     ErrorCode _reason{ErrorCode::InvalidState};
-    // Accepted point-to-point sequence, usable with the writer's committed
+    // Accepted Queue sequence, usable with the writer's committed
     // acknowledgment watermark. Rejected/unknown destinations have no sequence.
     std::optional<std::uint64_t> _queueSequence{};
   };

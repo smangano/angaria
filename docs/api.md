@@ -1,8 +1,8 @@
 # Public C++ API contract
 
-Framework **0.5.7**, milestone step **5.6**, supports producer-owned recorded messaging and configured allowed loss through the public API. The current native format is **5.0**, connection format **5.0**, Source progress format **3.0** and synchronization revision **2**. Require a fresh development Session for this breaking pre-1.0 change; old formats are rejected rather than migrated or interpreted by another engine.
+Framework **0.6.3** supports producer-owned recorded messaging, including public all-destination Publishing. The native format is **5.0**, connection format **5.0**, Source progress format **3.0** and synchronization revision **2**. Recreate Sessions sealed by earlier releases if they contain Active all-destination sets. The producer log now requires the Publishing feature for that topology. [Publishing format transition](publishing-contract.md#capacity-and-format-decisions)
 
-The [programmer primer](primer.md) contains twenty runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only; a matching declaration does not imply a runtime implementation. The earlier v0 API and Session-gated messaging engine are retired.
+The [programmer primer](primer.md) contains twenty-one runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
 
 ## Headers
 
@@ -12,7 +12,7 @@ The [programmer primer](primer.md) contains twenty runnable lessons using these 
 | `angaria/descriptors.h` | Owning registration descriptors, Session limits and policy settings. |
 | `angaria/results.h` | Typed failures, owned publication outcomes and caller-buffer reports. |
 | `angaria/message.h` | Consistent MessageHeader in owning Message and borrowed MessageView; Delivery wraps a view and token. |
-| `angaria/runtime.h` | Session, Task, QueueWriter and SourceQueueSet operations; Publishing messaging remains unsupported. |
+| `angaria/runtime.h` | Session, Task, QueueWriter, SourceQueueSet and all-destination PublishingQueueSet operations. |
 | `angaria/registry.h` | Definition registration, discovery, activation and current/historical snapshots. |
 | `angaria/payload.h` | Exact schema-driven Binary payload codecs and supported scalar/logical values. |
 | `angaria/message_record.h` | Bounded portable publication framing, independently versioned from native storage. |
@@ -56,7 +56,7 @@ These defaults apply to new programmatic sessions. TOML capacity keys remain req
 
 ## Registration and activation
 
-Register the complete catalog of Tasks, Fields, exact message schemas, Queues and Queue Sets before starting messaging. A Source can receive from several Active Queues. Publishing delivery is planned for milestone 6. Activate complete connections in dependency order. Before messaging starts, supported Registry APIs can finish draft setup and edit permitted metadata.
+Register the complete catalog of Tasks, Fields, exact message schemas, Queues and Queue Sets before starting messaging. A Source can receive from several Active Queues. A Publishing Queue Set can accept one publication for several Active Queues owned by its Task. Activate complete connections in dependency order. Before messaging starts, supported Registry APIs can finish draft setup and edit permitted metadata.
 
 The first successful endpoint opening or publication-ID issuance seals an authoritative, checked catalog. New registrations and topology edits then fail rather than changing established bindings or schema caches. Exact unchanged registration retries remain idempotent. All supported registered exact Binary schemas are cached; MessageHeader selects the required decoder. A Task's outgoing QueueWriter handles share one producer-log owner and issuance/recovery state.
 
@@ -116,20 +116,22 @@ Direct sending accepts MessageView with a registered exact Binary schema, payloa
 
 `ReceiveResult` has `Delivery`, `MessageView`, `DeliveryGap`, `ReceiveTimeout` and `Error` alternatives. Required acknowledgment, the default, returns Delivery and retains one pin until acknowledge/release/close. None returns MessageView without processing certification; its next receive attempt ends the preceding borrow. Neither returned credit nor acknowledgment erases accepted messages. A replacement unacknowledged consumer can replay them again. `allow_loss` inputs return an exact DeliveryGap for skipped stale sequences, preserving their accepted log records. A gap does not certify processing; the conservative acknowledged prefix cannot cross it. Gap notifications can repeat after reopening. See [configured allowed loss](public-runtime-admission.md#configured-allowed-loss).
 
-Zero-time receive makes one nonblocking attempt. Positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A bounded log scan can return a nonblocking timeout before readiness is resolved. A Source supports several Active inputs under Strict, Fair, RoundRobin or WeightedRandom, with one Source-wide acknowledged pin. Publishing send/retry remains later work.
+Zero-time receive makes one nonblocking attempt. Positive Spin receive polls until its monotonic deadline. Negative or overflowing durations reject. A bounded log scan can return a nonblocking timeout before readiness is resolved. A Source supports several Active inputs under Strict, Fair, RoundRobin or WeightedRandom, with one Source-wide acknowledged pin.
 
 ## Publication outcomes and output buffers
 
-`QueueWriter::send(id, message)` and `Task::publication_status(id)` return Result<PublicationOutcome> with an owned destination vector. Buffer-taking overloads return PublicationReport borrowing caller-supplied destination storage. Check `_error` before interpreting `_status`; an undersized send buffer rejects before a new acceptance, while an undersized lookup buffer does not prove rejection of the original publication.
+`QueueWriter::send(id, message)`, `PublishingQueueSet::publish(id, message)` and `Task::publication_status(id)` return `Result<PublicationOutcome>` with an owned destination vector. Buffer-taking overloads return `PublicationReport` borrowing caller-supplied destination storage. Check `_error` before interpreting `_status`. An undersized send or publish buffer prevents a new acceptance. An undersized lookup buffer leaves the original acceptance unresolved by that call.
 
 | Outcome | Meaning |
 | --- | --- |
-| Accepted | The selected destination accepted and the immutable record committed. This does not certify application processing. |
+| Accepted | All destinations accepted and the immutable record committed. Processing is tracked through separate acknowledgment. |
 | Rejected | No destination accepted this attempt. An issued but unused ID lookup has no destinations. |
-| Partial | Vocabulary for later Publishing acceptance; current direct sending has one destination. |
+| Partial | Reserved for the planned partial Publishing acceptance policy. |
 | OutcomeUnknown | Final acceptance could not be established. Retain the original ID and resolve it with status lookup. |
 
 A full logical Queue returns a known rejected destination with QueueFull, without recording a new publication or retiring an otherwise eligible ID. Let its consumer return credit and retry that same eligible ID. Producer-byte or publication-count exhaustion returns LogFull. Identical repeats of an accepted current-claim ID return its original outcome; changed content conflicts. A replacement can query accepted IDs from the same Task's earlier incarnations, but fresh sending requires its current claim. No history reclamation occurs in this runtime.
+
+Open an Active all-destination Publishing set with the producer Task's `open_publishing_set` using its ID or name. The published report preserves the full destination order configured before sealing. If any recover-from-log Queue is full, all routes reject before the producer commits. Full destinations report `QueueFull` and eligible peers report `AcceptanceAborted`. The same still-eligible publication ID can be submitted again after credit returns. Explicit `retry` for routes of an already accepted publication remains planned. [Publishing contract](publishing-contract.md) · [Primer lesson 21](primer.md#21-publish-one-message-to-two-independent-consumers)
 
 Accepted DestinationOutcome values include optional `_queueSequence`. `QueueWriter::acknowledged_sequence()` returns a committed processing lower bound for that same Queue; it may lag after interruption. Comparing that watermark with an accepted destination's Queue sequence lets a producer observe certified progress. Compare neither another Queue nor PublicationId's producer sequence. Unacknowledged mode returns UnsupportedPolicy for this query. It is separate from send acceptance and transport credit, and a caller must not turn a lagging watermark into a rejection claim.
 

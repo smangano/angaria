@@ -86,6 +86,7 @@ namespace angaria
     PublishingQueueSet& operator=(const PublishingQueueSet&) = delete;
 
     PublishingQueueSetId id() const;
+    Result<PublicationOutcome> publish(PublicationId publication, MessageView message);
     PublicationReport publish(PublicationId publication, MessageView message,
                               std::span<DestinationOutcome> outcomes);
     PublicationReport retry(PublicationId publication, std::span<const QueueId> destinations,

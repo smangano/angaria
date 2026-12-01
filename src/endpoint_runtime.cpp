@@ -2,6 +2,7 @@
 #include "registry_access.h"
 #include "source_runtime_state.h"
 
+#include <algorithm>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -24,6 +25,9 @@ namespace angaria::detail
   public:
     std::shared_ptr<TaskState> _task;
     PublishingQueueSetId _id{};
+    recorded::RecordedPublishing _publisher;
+    std::uint64_t _revision{};
+    std::uint32_t _count{};
   };
 
   namespace
@@ -81,6 +85,43 @@ namespace angaria::detail
                     full ? std::optional<std::uint64_t>{} : std::get<recorded::ProducerAppendResult>(result)._queueSequence};
       return {publication, full ? PublicationStatus::Rejected : PublicationStatus::Accepted,
               state->_revision, outcomes.first(1), 1, ErrorCode::None};
+    }
+
+    PublicationReport publish(const std::shared_ptr<PublishingQueueSetState>& state, PublicationId publication,
+                              const MessageView& message, std::span<DestinationOutcome> outcomes)
+    {
+      if (outcomes.size() < state->_count)
+      {
+        return {publication, PublicationStatus::OutcomeUnknown, state->_revision, {}, state->_count,
+                ErrorCode::OutputBufferTooSmall};
+      }
+      std::lock_guard lock(state->_task->_producerMutex);
+      auto result = state->_publisher.publish(publication, message, outcomes);
+      if (const auto* error = std::get_if<Error>(&result))
+      {
+        return publication_error(publication, error->_code);
+      }
+      return {publication, std::get<PublicationStatus>(result), state->_revision,
+              outcomes.first(state->_count), state->_count, ErrorCode::None};
+    }
+
+    PublicationReport publication_status(const TaskState& task, PublicationId publication,
+        const std::optional<recorded::PublicationRecordView>& record, std::span<DestinationOutcome> outcomes)
+    {
+      if (!record)
+      {
+        return {publication, PublicationStatus::Rejected, task._recordedResources->_catalog._revision, {}, 0,
+                ErrorCode::None};
+      }
+      const auto count = static_cast<std::uint32_t>(record->destination_count());
+      if (outcomes.size() < count)
+      {
+        return {publication, PublicationStatus::OutcomeUnknown, record->_topologyRevision, {}, count,
+                ErrorCode::OutputBufferTooSmall};
+      }
+      runtime_value(recorded::copy_publication_outcomes(*record, outcomes));
+      return {publication, PublicationStatus::Accepted, record->_topologyRevision, outcomes.first(count), count,
+              ErrorCode::None};
     }
   }
 }
@@ -169,9 +210,10 @@ namespace angaria
     try
     {
       detail::runtime_check_messaging_owner(_state);
-      std::vector<DestinationOutcome> outcomes(1);
       std::lock_guard lock(_state->_producerMutex);
-      const auto report = detail::runtime_recorded_publication_status(_state, publication, outcomes);
+      const auto record = detail::runtime_recorded_publication(_state, publication);
+      std::vector<DestinationOutcome> outcomes(record ? record->destination_count() : 0);
+      const auto report = detail::publication_status(*_state, publication, record, outcomes);
       return detail::own_report(report, std::move(outcomes));
     }
     catch (...)
@@ -186,7 +228,7 @@ namespace angaria
     {
       detail::runtime_check_messaging_owner(_state);
       std::lock_guard lock(_state->_producerMutex);
-      return detail::runtime_recorded_publication_status(_state, publication, outcomes);
+      return detail::publication_status(*_state, publication, detail::runtime_recorded_publication(_state, publication), outcomes);
     }
     catch (...)
     {
@@ -303,14 +345,96 @@ namespace angaria
     }
   }
 
-  Result<PublishingQueueSet> Task::open_publishing_set(PublishingQueueSetId)
+  Result<PublishingQueueSet> Task::open_publishing_set(PublishingQueueSetId publisher)
   {
-    return Error{ErrorCode::UnsupportedPolicy, "Publishing is a later milestone", "publishing"};
+    try
+    {
+      detail::runtime_check_messaging_owner(_state);
+      if (publisher == PublishingQueueSetId::Invalid)
+      {
+        detail::runtime_fail(ErrorCode::InvalidArgument, "publishing.id", "Publishing identity is zero");
+      }
+      std::lock_guard lock(_state->_producerMutex);
+      const auto resources = detail::runtime_task_resources(_state, {}, {}, publisher);
+      const auto& catalog = resources->_catalog._publishing;
+      const auto set = std::find_if(catalog.begin(), catalog.end(), [publisher](const auto& entry)
+      {
+        return entry._id == publisher;
+      });
+      if (set == catalog.end())
+      {
+        detail::runtime_fail(ErrorCode::NotFound, "publishing.id", "Publishing set is not registered");
+      }
+      if (set->_descriptor._owner != _state->_claim._task)
+      {
+        detail::runtime_fail(ErrorCode::WrongOwner, "publishing.owner", "Task does not own this Publishing set");
+      }
+      if (set->_state != EntityState::Active)
+      {
+        detail::runtime_fail(ErrorCode::NotActive, "publishing.state", "Publishing set is not Active");
+      }
+      if (set->_descriptor._acceptance == AcceptancePolicy::Partial)
+      {
+        detail::runtime_fail(ErrorCode::UnsupportedPolicy, "publishing.acceptance", "Partial acceptance is unavailable");
+      }
+      const auto& producer = resources->_producers.at(_state->_claim._task);
+      const auto bindings = producer._options.publishing_sets();
+      const auto binding = std::find_if(bindings.begin(), bindings.end(), [publisher](const auto& entry)
+      {
+        return entry._id == publisher;
+      });
+      if (binding == bindings.end())
+      {
+        detail::runtime_fail(ErrorCode::ConfigurationMismatch, "publishing.binding", "Publishing set lacks a frozen producer binding");
+      }
+      std::vector<const detail::recorded::RecordedQueueOptions*> queues;
+      queues.reserve(binding->_destinations.size());
+      for (const auto queue : binding->_destinations)
+      {
+        queues.push_back(&resources->_queues.at(queue));
+      }
+      auto state = std::make_shared<detail::PublishingQueueSetState>();
+      state->_task = _state;
+      state->_id = publisher;
+      state->_revision = binding->_topologyRevision;
+      state->_count = static_cast<std::uint32_t>(binding->_destinations.size());
+      state->_publisher = detail::runtime_value(detail::recorded::RecordedPublishing::open_shared(
+          {producer._options._publishingSets, &*binding}, queues, detail::runtime_producer_log(_state)));
+      return PublishingQueueSet{std::move(state)};
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
   }
 
-  PublicationReport PublishingQueueSet::publish(PublicationId publication, MessageView, std::span<DestinationOutcome>)
+  Result<PublicationOutcome> PublishingQueueSet::publish(PublicationId publication, MessageView message)
   {
-    return detail::publication_error(publication, ErrorCode::UnsupportedPolicy);
+    try
+    {
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
+      std::vector<DestinationOutcome> outcomes(_state->_count);
+      const auto report = detail::publish(_state, publication, message, outcomes);
+      return detail::own_report(report, std::move(outcomes));
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
+  PublicationReport PublishingQueueSet::publish(PublicationId publication, MessageView message,
+                                                std::span<DestinationOutcome> outcomes)
+  {
+    try
+    {
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
+      return detail::publish(_state, publication, message, outcomes);
+    }
+    catch (...)
+    {
+      return detail::publication_error(publication, detail::runtime_caught_error()._code);
+    }
   }
 
   PublicationReport PublishingQueueSet::retry(PublicationId publication, std::span<const QueueId>, std::span<DestinationOutcome>)

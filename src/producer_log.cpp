@@ -158,9 +158,14 @@ namespace angaria::detail::recorded
 
     void check_publishing_bindings(LogData& data, const ProducerLogOptions& options)
     {
-      require(((options._header._requiredFeatures & publishing_log_feature) != 0) == !options._publishingSets.empty(),
+      const auto bindings = options.publishing_sets();
+      require(((options._header._requiredFeatures & publishing_log_feature) != 0) == !bindings.empty(),
               ErrorCode::InvalidArgument, "Producer Publishing feature requires frozen set bindings");
-      data._publishingSets = options._publishingSets;
+      if (bindings.empty())
+      {
+        return;
+      }
+      data._publishingSets.assign(bindings.begin(), bindings.end());
       std::sort(data._publishingSets.begin(), data._publishingSets.end(), [](const auto& left, const auto& right)
       {
         return left._id < right._id;

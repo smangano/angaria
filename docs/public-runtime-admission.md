@@ -1,6 +1,6 @@
 # Public recorded runtime
 
-Framework **0.5.8**, milestone step **5.7**, qualifies the public multi-input runtime and its multi-process example. Configured allowed loss was added in step 5.6. Applications use `Session`, `Task`, `QueueWriter`, `SourceQueueSet`, `Message`, `MessageView`, `Delivery`, and `DeliveryGap`. Normal ID issuance, send, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
+Framework **0.5.8**, milestone step **5.7**, qualifies the public multi-input runtime and its multi-process example. Configured allowed loss was added in step 5.6. Framework **0.6.3** adds `PublishingQueueSet` for all-destination acceptance. Normal ID issuance, send, publish, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
 
 ## Setup and admission
 
@@ -14,7 +14,8 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 
 | Facility | Current behavior |
 | --- | --- |
-| Producer ownership | One Task-owned log and ID issuer shared by every outgoing Queue writer, including duplicate handles. |
+| Producer ownership | One Task-owned log and ID issuer shared by outgoing Queue writers and Publishing sets, including duplicate handles. |
+| Publishing | An Active set accepts for all its destinations together. Each destination keeps independent Queue credit and processing progress. |
 | Schemas | All registered supported exact Binary schemas cached at opening; selection uses `MessageHeader::_schema`. |
 | Tasks | Process Tasks and Thread Tasks with their live parent Process claims. Handles retain the required claims. |
 | Source inputs | One or several Active input Queues per Source, bounded by configured memberships; independent cursors and one shared progress owner. |
@@ -22,7 +23,7 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Processing | `required` acknowledgment by default; explicit `none` returns a `MessageView` without a processing token. |
 | Storage/wait | Two-plane native storage and Spin waiting. |
 | Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
-| Later policies | Publishing execution, partial delivery, alternative waits, segmentation, and reclamation remain unsupported by this admitted profile. Typed metadata can still describe later Queue Set features. |
+| Later policies | Partial Publishing acceptance, explicit retry of an accepted publication, alternative waits, segmentation, and reclamation remain planned. |
 
 A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and all four implemented selection policies.
 
@@ -35,6 +36,12 @@ Call `next_publication_id()`, then `writer.send(id, view)`. The owning overload 
 IDs accepted by one Task advance in increasing order across its Queues. Accepting a later ID retires earlier still-unaccepted IDs. Multiple threads sharing a Process Task must coordinate an ID/send/retry sequence when they require that ordering; individual operations are internally serialized. Separate Thread Tasks provide independent issuers/logs. An accepted retry continues to resolve its original result.
 
 The Session's `max_log_bytes` bounds administrative Registry/journal storage. `producer_log_bytes` and `producer_log_publications` bound each producing Task's retained messages. Returning credit or acknowledging processing frees neither log bytes nor accepted-record capacity. Tasks without outgoing Queues use a minimal ID-only log rather than reserving an unused full message log.
+
+### All-destination Publishing
+
+Open an Active set as its producer Task, then call `publish` with an ID from that Task and one message. The result describes every destination in its sealed membership order. A full recover-from-log destination returns `QueueFull`. Other eligible destinations report `AcceptanceAborted` because the whole set rejects. No Queue advances and the producer appends no record on this known rejection. If all destinations are eligible and quota remains, one producer-log commit accepts the payload and advances each destination's own Queue sequence. `publication_status` can resolve the accepted ID and recover all its original outcomes.
+
+Producers with Active all-destination sets use the Publishing producer-log feature. Recreate Sessions sealed by an earlier release if they contain such a set. Acceptance and replay use the recorded Publishing revision and exact ordered routes. A Queue-filtered replay includes the publication once for a matching Queue. Each consumer receives and acknowledges independently. [Publishing contract](publishing-contract.md) · [Primer lesson 21](primer.md#21-publish-one-message-to-two-independent-consumers)
 
 ## Receiving and processing progress
 

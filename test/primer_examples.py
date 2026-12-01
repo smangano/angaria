@@ -3,7 +3,8 @@
 
 # These are current format-5 public API examples. They configure connections and open
 # endpoints. Lesson 14 adds direct Queue acceptance and retained outcome lookup;
-# lesson 15 now receives, releases, copies, acknowledges, and closes Sources.
+# lesson 15 receives, releases, copies, acknowledges, and closes Sources. Lesson
+# 21 demonstrates that a single full Queue blocks all routes in a publication.
 import argparse
 import os
 from pathlib import Path
@@ -275,6 +276,25 @@ def allowed_loss_example(executable, fixture, workspace):
         check(log.read_bytes() == original, "Allowed-loss lesson changed an existing Session")
 
 
+def publishing_example(executable, fixture, workspace):
+    directory = workspace / "publishing"
+    directory.mkdir()
+    configuration = directory / "settings.toml"
+    shutil.copyfile(fixture, configuration)
+    output = command(executable, configuration)
+    for marker in (
+        "Published one Tick to Audit and Strategy at Queue sequence 1.",
+        "Audit is full. The second Tick reached neither Queue.",
+        "After Audit returns credit, the same ID reaches both Queues at sequence 2.",
+    ):
+        check(marker in output.splitlines(), f"Publishing lesson omitted {marker!r}: {output!r}")
+    log = directory / "publishing-session" / "session.ang"
+    original = log.read_bytes()
+    retry = command(executable, configuration, succeeds=False)
+    check("Conflict" in retry, "Repeated Publishing creation must preserve the existing Session")
+    check(log.read_bytes() == original, "Publishing lesson changed an existing Session")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -286,6 +306,8 @@ def main():
     parser.add_argument("source_selection", type=Path, help="lesson 19 multi-input selection executable")
     parser.add_argument("allowed_loss", type=Path, help="lesson 20 allowed-loss executable")
     parser.add_argument("allowed_loss_configuration", type=Path, help="lesson 20 TOML fixture")
+    parser.add_argument("publishing", type=Path, help="lesson 21 Publishing executable")
+    parser.add_argument("publishing_configuration", type=Path, help="lesson 21 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -299,10 +321,11 @@ def main():
             unacknowledged_example(arguments.unacknowledged.resolve(), arguments.unacknowledged_configuration.resolve(), workspace)
             source_selection_example(arguments.source_selection.resolve(), workspace)
             allowed_loss_example(arguments.allowed_loss.resolve(), arguments.allowed_loss_configuration.resolve(), workspace)
+            publishing_example(arguments.publishing.resolve(), arguments.publishing_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed: setup, ownership, TOML, direct send, receive, copy, close, recorded unacknowledged delivery, and multi-input Source selection.")
+    print("Primer examples passed: setup, ownership, TOML, recorded messaging, multi-input Source selection, allowed loss, and all-destination Publishing.")
     return 0
 
 

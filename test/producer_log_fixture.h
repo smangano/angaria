@@ -113,6 +113,9 @@ namespace angaria::test_support
       PublishingQueueSetId publishing, std::span<const QueueId> destinations, std::uint64_t topologyRevision = 9)
   {
     options._header._requiredFeatures |= detail::recorded::publishing_log_feature;
-    options._publishingSets.push_back({publishing, topologyRevision, {destinations.begin(), destinations.end()}});
+    const auto previous = options.publishing_sets();
+    auto bindings = std::make_shared<std::vector<detail::recorded::ProducerPublishingBinding>>(previous.begin(), previous.end());
+    bindings->push_back({publishing, topologyRevision, {destinations.begin(), destinations.end()}});
+    options._publishingSets = std::move(bindings);
   }
 } // namespace angaria::test_support

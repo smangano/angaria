@@ -137,13 +137,17 @@ namespace angaria
       LogRecord result;
       result._message = runtime_value(view.copy_message(archive._limits._maxRecordBytes));
       result._topologyRevision = record._topologyRevision;
+      result._publishingSet = record._publishingSet;
       result._destinations.reserve(record.destination_count());
       for (std::size_t index = 0; index != record.destination_count(); ++index)
       {
         const auto destination = runtime_value(record.destination_at(index));
         const auto found = archive._resources->_queues.find(destination._queue);
+        // The reader already validated the Publishing revision and ordered
+        // destinations against the sealed producer binding.
         require(found != archive._resources->_queues.end() &&
-                    found->second._topologyRevision == record._topologyRevision &&
+                    (record._publishingSet != PublishingQueueSetId::Invalid ||
+                     found->second._topologyRevision == record._topologyRevision) &&
                     found->second._log._header._producer == record._header._publication._producer._task,
                 ErrorCode::IoError, "Publication destination differs from its sealed topology");
         result._destinations.push_back({destination._queue, destination._status, destination._reason,

@@ -145,6 +145,12 @@ if(ANGARIA_BUILD_IPC_COMPARISON)
   target_include_directories(angaria_loss_comparison PRIVATE src
     "${CMAKE_CURRENT_BINARY_DIR}/generated" "${CMAKE_CURRENT_BINARY_DIR}/comparison-include")
   target_link_libraries(angaria_loss_comparison PRIVATE angaria nanomsg)
+  add_executable(angaria_publishing_comparison benchmarks/publishing_comparison.cpp)
+  target_include_directories(angaria_publishing_comparison PRIVATE src
+    "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_include_directories(angaria_publishing_comparison SYSTEM PRIVATE
+    "${CMAKE_CURRENT_BINARY_DIR}/comparison-include")
+  target_link_libraries(angaria_publishing_comparison PRIVATE angaria nanomsg)
   target_compile_definitions(angaria_source_selection_comparison PRIVATE
     ANGARIA_NANOMSG_VERSION="1.3.0"
     ANGARIA_NANOMSG_COMMIT="73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a"
@@ -166,7 +172,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -207,6 +213,7 @@ if(BUILD_TESTING)
 
   add_executable(angaria_public_runtime_tests
     test/test_public_runtime_admission.cpp
+    test/test_public_publishing.cpp
     test/test_public_multi_source.cpp
     test/test_public_allowed_loss.cpp
     test/test_public_source_qualification.cpp)
@@ -478,6 +485,8 @@ if(BUILD_TESTING)
             "$<TARGET_FILE:angaria_primer_19_source_selection>"
             "$<TARGET_FILE:angaria_primer_20_allowed_loss>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/allowed-loss.toml"
+            "$<TARGET_FILE:angaria_primer_21_publishing>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/publishing.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

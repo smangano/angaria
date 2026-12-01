@@ -1,6 +1,6 @@
 # Publishing Queue Set contract
 
-**Milestone 6.1 design for review.** A **Publishing Queue Set** is an ordered list of destination Queues owned by one producer Task. **Fan-out** means accepting one publication for several of those Queues. Milestone 5 can configure and inspect this list. Publishing execution and the partial acceptance policy still return `UnsupportedPolicy` in the current runtime. The [Milestone 6 plan](milestones/milestone-6.md) assigns the implementation and its tests.
+A **Publishing Queue Set** is an ordered list of destination Queues owned by one producer Task. **Fan-out** means accepting one publication for several of those Queues. Framework **0.6.3** implements initial all-destination admission, publishing and acceptance lookup. The partial acceptance and explicit retry sections describe upcoming steps. [Milestone 6 plan](milestones/milestone-6.md) · [Runnable lesson](primer.md#21-publish-one-message-to-two-independent-consumers)
 
 ## Ownership and admission
 
@@ -8,26 +8,26 @@ The first supported profile uses the existing two-plane native storage, the comm
 
 Finish membership changes before the first messaging admission seals the catalog. Each accepted publication records the set ID, Publishing topology revision, resolved acceptance policy and ordered destination snapshot. Direct sends keep their Queue endpoint identity. A Publishing revision identifies the set's membership. Validate the individual Queue binding, producer, schema and sequence separately, since a Queue's registration revision can differ from the Publishing revision. Claim replacement uses the same sealed topology.
 
-Default acceptance is `all_destinations`. `partial` uses the existing TOML vocabulary and gains admission with the partial-acceptance implementation. The [current Source profile](public-runtime-admission.md) supplies Required and None acknowledgment, all four selectors, and recover-from-log or allowed-loss delivery. Recover-from-log checks that Queue's logical credit. AllowLoss bypasses that credit limit and retains every accepted message for replay. An offline consumer is eligible while its Queue and the producer log have capacity. Delivery gaps, acknowledgment and transport credit remain separate from publication acceptance.
+Default acceptance is `all_destinations`. TOML recognizes `partial`, and both configuration validation and programmatic registration return `UnsupportedPolicy` for it. The [current Source profile](public-runtime-admission.md) supplies Required and None acknowledgment, all four selectors, and recover-from-log or allowed-loss delivery. Recover-from-log checks that Queue's logical credit. AllowLoss bypasses that credit limit and retains every accepted message for replay. An offline consumer is eligible while its Queue and the producer log have capacity. Delivery gaps, acknowledgment and transport credit remain separate from publication acceptance.
 
 ## Initial publish and outcome lookup
 
-The caller issues and retains a `PublicationId` before publishing. The owning overload returns `Result<PublicationOutcome>` and the reusable-buffer overload returns `PublicationReport`. Both report results for the full ordered snapshot. Require that full output capacity before a caller-buffer operation can commit. A known acceptance result, including rejection for credit, has `_error == ErrorCode::None` in a caller-buffer report. Bad requests and quota errors use the operation-error channel. Use `OutcomeUnknown` when an error prevents settling whether a commit took effect. The caller resolves uncertainty through `Task::publication_status` with the same ID.
+The caller issues and retains a `PublicationId` before publishing. The owning overload returns `Result<PublicationOutcome>` and the reusable-buffer overload returns `PublicationReport`. Both report results for the full ordered snapshot. A caller-buffer operation requires the full output capacity before it can commit. A known acceptance result, including rejection for credit, has `_error == ErrorCode::None` in a caller-buffer report. Bad requests and quota errors use the operation-error channel. Use `OutcomeUnknown` when an error prevents settling whether a commit took effect. The caller resolves uncertainty through `Task::publication_status` with the same ID.
 
 The producer acquires its existing local serialization, validates the request and checks each destination's eligibility against its next Queue sequence and returned credit. Only this producer can spend that credit. A consumer can return more credit while an attempt is being prepared. A known rejection reflects the credit observed during the attempt. Allocate or reserve all required result and index storage before commitment.
 
 | Policy and observed eligibility | Result for a new ID | Committed effects |
 | --- | --- | --- |
 | All destinations eligible | `Accepted` | One record with the payload and the full ordered outcome snapshot. Each accepted Queue gets its own next sequence. |
-| `all_destinations`, any destination full | `Rejected` | The log tail and every Queue sequence stay in place. Full rows report `QueueFull`. Eligible peers report the proposed `AcceptanceAborted` destination reason, which identifies rejection by the set policy. |
-| `partial`, some destinations full | `Partial` | One record with the original payload, all requested destinations and their initial outcomes. Only accepted rows receive sequence and enqueue time. Full rows report `QueueFull`. |
-| `partial`, every destination full | `Rejected` | No committed record or Queue sequence. The valid report identifies the full destinations. |
+| `all_destinations`, any destination full | `Rejected` | The log tail and every Queue sequence stay in place. Full rows report `QueueFull`. Eligible peers report `AcceptanceAborted`, which identifies rejection by the set policy. |
+| Planned `partial`, some destinations full | `Partial` | One record with the original payload, all requested destinations and their initial outcomes. Only accepted rows receive sequence and enqueue time. Full rows report `QueueFull`. |
+| Planned `partial`, every destination full | `Rejected` | No committed record or Queue sequence. The valid report identifies the full destinations. |
 
 A known all-rejected new ID can be resubmitted while it is still eligible under the existing current-incarnation issuance order. It leaves no accepted history. Check log quota for attempts that would otherwise append. Exhausted byte or record quota then yields `LogFull` before any state change. An attempt already rejected for credit returns its destination results even when the log is full. Catalog, identity, schema and unsupported-policy errors apply to the whole request.
 
 Resolve an already accepted ID before applying new-ID ordering or capacity checks. An identical repeat `publish` returns the retained cumulative outcome without any additional acceptance. Compare the endpoint kind and identity, original ordered snapshot, meaningful input header fields and exact payload. Changed content or another endpoint is `Conflict`. Explicit retry is the only way for a previously rejected route of a retained publication to accept. An old-incarnation ID with no accepted original cannot start a new publication.
 
-## Explicit partial retry
+## Planned explicit partial retry
 
 `PublishingQueueSet::retry` takes an existing publication ID and a nonempty subset of its original destinations. Each Queue ID must appear once. Verify the original producer, set, policy and full requested subset before any change. An unknown ID produces `NotFound` under the bounded retention profile. A different endpoint or an invalid subset fails as an operation error. A retained `all_destinations` publication returns `UnsupportedPolicy` for explicit retry. Within a `partial` publication, a request naming an already accepted row returns that prior acceptance and sequence without spending credit again. Only rejected rows named in the call are eligible for a new acceptance.
 
@@ -45,6 +45,8 @@ A producer or schema replay cursor emits each original publication once in origi
 
 ## Capacity and format decisions
 
-Plan for checked native format transitions before enabling any new record semantics. Record the Session, producer-log, connection, progress and portable codec version decisions in the implementation PR that changes them. Unsupported layouts reject before interpretation or mutation, and affected development Sessions require fresh creation. Framework 0.6.1 changes the release number only.
+Framework **0.6.3** admits producers with Active all-destination sets through the existing Publishing producer-log feature from **0.6.2**. The Session, connection, progress and portable codec versions stay the same. A producer without an Active all-destination set uses the direct producer-log profile. Recreate a Session sealed by earlier releases if its catalog contains an Active all-destination set. Its old producer log lacks the required Publishing feature, so the runtime rejects it before reading publication records.
+
+Future record semantics require a checked transition before admission. Unsupported layouts reject before interpretation or mutation.
 
 Keep the producer byte reservation and use `session.producer_log_publications` as the bound on committed records when retry records are introduced. A committed initial publication or a successful retry consumes one record slot. There is still one payload per original publication. This bounds physical appends and each Queue's sequence using the existing reservation and makes successful retries able to consume capacity sooner. Document that interpretation when shipping it. Bound destinations per record by the checked membership limit. Check combined index, routing, result, archive and receipt reservations before admitting messaging. Measure the space cost of any per-publication indexing before choosing a representation. Ordinary sends and retries use bounded work with no per-message file growth or remapping.

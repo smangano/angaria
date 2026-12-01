@@ -196,6 +196,21 @@ namespace angaria::detail
           producer._options._queues.push_back(queue._id);
         }
       }
+      std::vector<recorded::ProducerPublishingBinding> publishingSets;
+      for (const auto& set : catalog._publishing)
+      {
+        if (set._descriptor._owner == task._id && set._state == EntityState::Active &&
+            set._descriptor._acceptance.value_or(AcceptancePolicy::AllDestinations) == AcceptancePolicy::AllDestinations)
+        {
+          publishingSets.push_back({set._id, set._topologyRevision, set._descriptor._destinations});
+        }
+      }
+      if (!publishingSets.empty())
+      {
+        producer._options._header._requiredFeatures |= recorded::publishing_log_feature;
+        producer._options._publishingSets =
+            std::make_shared<const std::vector<recorded::ProducerPublishingBinding>>(std::move(publishingSets));
+      }
       if (producer._options._queues.empty())
       {
         // No Queue can be added after sealing. ID-only Tasks need the same

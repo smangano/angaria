@@ -1,0 +1,71 @@
+# Copy beside a fresh Session path before running lesson 21.
+config_version = 2
+
+[session]
+name = "One Tick and two consumers"
+directory = "publishing-session"
+max_log_bytes = 1048576
+producer_log_bytes = 1048576
+producer_log_publications = 64
+
+[limits]
+tasks = 3
+queues = 2
+source_sets = 2
+publishing_sets = 1
+memberships_per_set = 2
+fields = 1
+message_schemas = 1
+symbols = 0
+string_pool_bytes = 0
+
+[defaults.queue]
+ring_capacity = 1
+delivery = "recover_from_log"
+
+[defaults.source_set]
+acknowledgment = "required"
+
+[[tasks]]
+name = "Feed"
+
+[[tasks]]
+name = "Strategy"
+
+[[tasks]]
+name = "Audit"
+
+[[source_sets]]
+name = "StrategyInputs"
+owner = "Strategy"
+
+[[source_sets]]
+name = "AuditInputs"
+owner = "Audit"
+
+[[queues]]
+name = "ToStrategy"
+producer = "Feed"
+source_set = "StrategyInputs"
+
+[[queues]]
+name = "ToAudit"
+producer = "Feed"
+source_set = "AuditInputs"
+
+[[publishing_sets]]
+name = "QuoteUpdates"
+owner = "Feed"
+acceptance = "all_destinations"
+destinations = ["ToAudit", "ToStrategy"]
+
+[[fields]]
+name = "PriceTicks"
+id = 0xEE000001
+type = "int64"
+
+[[messages]]
+name = "Tick"
+type = 1
+version = 1
+fields = ["PriceTicks"]

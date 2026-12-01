@@ -66,6 +66,7 @@ namespace angaria::detail
     case ErrorCode::IoError: return "IoError";
     case ErrorCode::OutcomeUnknown: return "OutcomeUnknown";
     case ErrorCode::QueueFull: return "QueueFull";
+    case ErrorCode::AcceptanceAborted: return "AcceptanceAborted";
     }
     return "UnknownError";
   }
