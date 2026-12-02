@@ -1,0 +1,786 @@
+{
+  "attempts": 108,
+  "cases": {
+    "1024-none": {
+      "lanes": {
+        "baseline_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 334.0,
+            "p99_ns": 542.0
+          },
+          "committed_bytes_per_cycle": 3648.0,
+          "completed_cycles_per_second": 119243.79027860762,
+          "completion_call_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 29250.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 292.0,
+            "p99_ns": 29500.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 375.0
+          },
+          "logfull_call_ns": 66000.0,
+          "replacement_reopen_ns": 8262500.0,
+          "verified_completion_ns": {
+            "p50_ns": 2937.5,
+            "p99_ns": 110124.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2937.0,
+            "p99_ns": 110124.5
+          }
+        },
+        "candidate_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 416.5,
+            "p99_ns": 625.0
+          },
+          "committed_bytes_per_cycle": 3648.0,
+          "completed_cycles_per_second": 114901.04853092527,
+          "completion_call_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 39417.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 292.0,
+            "p99_ns": 39708.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 417.0
+          },
+          "logfull_call_ns": 67000.0,
+          "replacement_reopen_ns": 8873875.0,
+          "verified_completion_ns": {
+            "p50_ns": 3084.0,
+            "p99_ns": 103875.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3083.0,
+            "p99_ns": 103854.0
+          }
+        },
+        "candidate_retry": {
+          "blocked_probe_ns": {
+            "p50_ns": 437.5,
+            "p99_ns": 708.0
+          },
+          "committed_bytes_per_cycle": 2624.0,
+          "completed_cycles_per_second": 118328.95040083394,
+          "completion_call_ns": {
+            "p50_ns": 542.0,
+            "p99_ns": 1333.5
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 30374.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 375.0,
+            "p99_ns": 542.0
+          },
+          "logfull_call_ns": 67020.5,
+          "replacement_reopen_ns": 9448312.5,
+          "verified_completion_ns": {
+            "p50_ns": 3625.0,
+            "p99_ns": 38333.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3604.5,
+            "p99_ns": 38312.5
+          }
+        }
+      },
+      "paired_median_change_percent": {
+        "candidate_direct_vs_baseline_direct": {
+          "completed_cycles_per_second": -2.6801010565810026,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 11.222110912343474
+          },
+          "logfull_call_ns": 1.111883388691426,
+          "replacement_reopen_ns": 6.59423827860034,
+          "verified_completion_ns": {
+            "p50_ns": 4.928722431722088,
+            "p99_ns": -13.041688067344083
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 5.668513349568016,
+            "p99_ns": -13.044061404702596
+          }
+        },
+        "candidate_retry_vs_candidate_direct": {
+          "completed_cycles_per_second": 3.783013279333969,
+          "initial_publish_ns": {
+            "p50_ns": -14.236454361436712,
+            "p99_ns": -18.1088695003148
+          },
+          "logfull_call_ns": 1.523769940856723,
+          "replacement_reopen_ns": 6.065858320599049,
+          "verified_completion_ns": {
+            "p50_ns": 18.242370717961734,
+            "p99_ns": -62.92902512739123
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 17.580278949075566,
+            "p99_ns": -62.954292376128166
+          }
+        }
+      }
+    },
+    "1024-required": {
+      "lanes": {
+        "baseline_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 375.0,
+            "p99_ns": 583.0
+          },
+          "committed_bytes_per_cycle": 3648.0,
+          "completed_cycles_per_second": 105507.9167084746,
+          "completion_call_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 29874.5
+          },
+          "initial_publish_ns": {
+            "p50_ns": 292.0,
+            "p99_ns": 30583.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 209.0,
+            "p99_ns": 375.0
+          },
+          "logfull_call_ns": 66270.5,
+          "replacement_reopen_ns": 8301125.5,
+          "verified_completion_ns": {
+            "p50_ns": 3604.5,
+            "p99_ns": 128645.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3500.0,
+            "p99_ns": 128500.0
+          }
+        },
+        "candidate_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 417.0,
+            "p99_ns": 666.5
+          },
+          "committed_bytes_per_cycle": 3648.0,
+          "completed_cycles_per_second": 102214.50932903338,
+          "completion_call_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 40437.5
+          },
+          "initial_publish_ns": {
+            "p50_ns": 292.0,
+            "p99_ns": 37833.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 291.0,
+            "p99_ns": 458.0
+          },
+          "logfull_call_ns": 66854.0,
+          "replacement_reopen_ns": 8976479.0,
+          "verified_completion_ns": {
+            "p50_ns": 3750.0,
+            "p99_ns": 102624.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3645.5,
+            "p99_ns": 102479.0
+          }
+        },
+        "candidate_retry": {
+          "blocked_probe_ns": {
+            "p50_ns": 458.0,
+            "p99_ns": 750.0
+          },
+          "committed_bytes_per_cycle": 2624.0,
+          "completed_cycles_per_second": 101690.04191204604,
+          "completion_call_ns": {
+            "p50_ns": 542.0,
+            "p99_ns": 1354.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 271.0,
+            "p99_ns": 28896.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 416.5,
+            "p99_ns": 562.5
+          },
+          "logfull_call_ns": 66312.5,
+          "replacement_reopen_ns": 9012000.0,
+          "verified_completion_ns": {
+            "p50_ns": 4312.0,
+            "p99_ns": 39916.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 4187.5,
+            "p99_ns": 39791.5
+          }
+        }
+      },
+      "paired_median_change_percent": {
+        "candidate_direct_vs_baseline_direct": {
+          "completed_cycles_per_second": -3.7038875061835954,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 14.302742833036907
+          },
+          "logfull_call_ns": 2.0913131306936283,
+          "replacement_reopen_ns": 9.328143186409921,
+          "verified_completion_ns": {
+            "p50_ns": 4.020238724239356,
+            "p99_ns": -10.925370255539569
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3.5502540937323634,
+            "p99_ns": -10.922715340663308
+          }
+        },
+        "candidate_retry_vs_candidate_direct": {
+          "completed_cycles_per_second": 0.004733175020654734,
+          "initial_publish_ns": {
+            "p50_ns": -7.191780821917809,
+            "p99_ns": -22.027620462828423
+          },
+          "logfull_call_ns": 1.4517168181861606,
+          "replacement_reopen_ns": 0.7074207860695236,
+          "verified_completion_ns": {
+            "p50_ns": 15.46056962025316,
+            "p99_ns": -62.17564632205724
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 15.990656648768608,
+            "p99_ns": -62.25156681995088
+          }
+        }
+      }
+    },
+    "256-none": {
+      "lanes": {
+        "baseline_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 333.0,
+            "p99_ns": 500.0
+          },
+          "committed_bytes_per_cycle": 1344.0,
+          "completed_cycles_per_second": 206833.0861071025,
+          "completion_call_ns": {
+            "p50_ns": 187.5,
+            "p99_ns": 1208.5
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1291.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 333.0
+          },
+          "logfull_call_ns": 64875.0,
+          "replacement_reopen_ns": 5590875.0,
+          "verified_completion_ns": {
+            "p50_ns": 2229.5,
+            "p99_ns": 5604.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2208.5,
+            "p99_ns": 5604.5
+          }
+        },
+        "candidate_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 375.0,
+            "p99_ns": 584.0
+          },
+          "committed_bytes_per_cycle": 1344.0,
+          "completed_cycles_per_second": 195281.76173334892,
+          "completion_call_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 1291.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1375.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 416.5
+          },
+          "logfull_call_ns": 65771.0,
+          "replacement_reopen_ns": 6431104.0,
+          "verified_completion_ns": {
+            "p50_ns": 2292.0,
+            "p99_ns": 7416.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2291.5,
+            "p99_ns": 7416.5
+          }
+        },
+        "candidate_retry": {
+          "blocked_probe_ns": {
+            "p50_ns": 417.0,
+            "p99_ns": 646.0
+          },
+          "committed_bytes_per_cycle": 1088.0,
+          "completed_cycles_per_second": 173013.95371838426,
+          "completion_call_ns": {
+            "p50_ns": 542.0,
+            "p99_ns": 1396.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1416.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 375.0,
+            "p99_ns": 542.0
+          },
+          "logfull_call_ns": 64374.5,
+          "replacement_reopen_ns": 8569958.5,
+          "verified_completion_ns": {
+            "p50_ns": 2875.0,
+            "p99_ns": 6062.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2875.0,
+            "p99_ns": 6062.0
+          }
+        }
+      },
+      "paired_median_change_percent": {
+        "candidate_direct_vs_baseline_direct": {
+          "completed_cycles_per_second": -5.417699512572,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 4.8286858701507285
+          },
+          "logfull_call_ns": 1.7475475587894307,
+          "replacement_reopen_ns": 14.310455090345865,
+          "verified_completion_ns": {
+            "p50_ns": 1.866666666666661,
+            "p99_ns": 8.085186165519676
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3.7004879030229865,
+            "p99_ns": 8.55024968639082
+          }
+        },
+        "candidate_retry_vs_candidate_direct": {
+          "completed_cycles_per_second": -12.75101653289023,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 3.0545454545454653
+          },
+          "logfull_call_ns": -1.8037540083596149,
+          "replacement_reopen_ns": 33.2580361492444,
+          "verified_completion_ns": {
+            "p50_ns": 26.33071553228622,
+            "p99_ns": -16.234502446101068
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 25.491051942383237,
+            "p99_ns": -16.04041219334479
+          }
+        }
+      }
+    },
+    "256-required": {
+      "lanes": {
+        "baseline_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 334.0,
+            "p99_ns": 542.0
+          },
+          "committed_bytes_per_cycle": 1344.0,
+          "completed_cycles_per_second": 168158.50958992675,
+          "completion_call_ns": {
+            "p50_ns": 187.5,
+            "p99_ns": 1292.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1354.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 375.0
+          },
+          "logfull_call_ns": 68312.5,
+          "replacement_reopen_ns": 5768875.0,
+          "verified_completion_ns": {
+            "p50_ns": 2875.0,
+            "p99_ns": 23708.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2750.0,
+            "p99_ns": 23562.0
+          }
+        },
+        "candidate_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 416.0,
+            "p99_ns": 625.0
+          },
+          "committed_bytes_per_cycle": 1344.0,
+          "completed_cycles_per_second": 160001.5351627753,
+          "completion_call_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 1292.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 270.5,
+            "p99_ns": 1375.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 417.0
+          },
+          "logfull_call_ns": 66291.5,
+          "replacement_reopen_ns": 6456563.0,
+          "verified_completion_ns": {
+            "p50_ns": 3000.0,
+            "p99_ns": 10229.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2875.0,
+            "p99_ns": 10104.0
+          }
+        },
+        "candidate_retry": {
+          "blocked_probe_ns": {
+            "p50_ns": 458.0,
+            "p99_ns": 687.5
+          },
+          "committed_bytes_per_cycle": 1088.0,
+          "completed_cycles_per_second": 145425.77286956608,
+          "completion_call_ns": {
+            "p50_ns": 542.0,
+            "p99_ns": 1458.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 270.5,
+            "p99_ns": 1417.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 416.0,
+            "p99_ns": 583.0
+          },
+          "logfull_call_ns": 65791.5,
+          "replacement_reopen_ns": 8703167.0,
+          "verified_completion_ns": {
+            "p50_ns": 3604.5,
+            "p99_ns": 7104.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3500.0,
+            "p99_ns": 6979.5
+          }
+        }
+      },
+      "paired_median_change_percent": {
+        "candidate_direct_vs_baseline_direct": {
+          "completed_cycles_per_second": -5.580694867222569,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 0.0
+          },
+          "logfull_call_ns": -2.9580488761754395,
+          "replacement_reopen_ns": 12.118194006153649,
+          "verified_completion_ns": {
+            "p50_ns": 3.638791264445429,
+            "p99_ns": -50.0424781233334
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 4.493357645220108,
+            "p99_ns": -50.343910766374975
+          }
+        },
+        "candidate_retry_vs_candidate_direct": {
+          "completed_cycles_per_second": -8.491938368502295,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 3.0545454545454653
+          },
+          "logfull_call_ns": 0.7301383018463503,
+          "replacement_reopen_ns": 34.32550256056428,
+          "verified_completion_ns": {
+            "p50_ns": 20.552897610552492,
+            "p99_ns": -31.740438509726346
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 20.683233172193894,
+            "p99_ns": -31.89421345863942
+          }
+        }
+      }
+    },
+    "64-none": {
+      "lanes": {
+        "baseline_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 333.0,
+            "p99_ns": 459.0
+          },
+          "committed_bytes_per_cycle": 768.0,
+          "completed_cycles_per_second": 261592.97270919732,
+          "completion_call_ns": {
+            "p50_ns": 167.0,
+            "p99_ns": 1125.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1208.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 292.0
+          },
+          "logfull_call_ns": 64917.0,
+          "replacement_reopen_ns": 4951542.0,
+          "verified_completion_ns": {
+            "p50_ns": 1959.0,
+            "p99_ns": 4500.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 1958.0,
+            "p99_ns": 4458.0
+          }
+        },
+        "candidate_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 375.0,
+            "p99_ns": 542.0
+          },
+          "committed_bytes_per_cycle": 768.0,
+          "completed_cycles_per_second": 250510.93267563358,
+          "completion_call_ns": {
+            "p50_ns": 167.0,
+            "p99_ns": 1167.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1229.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 375.0
+          },
+          "logfull_call_ns": 66708.0,
+          "replacement_reopen_ns": 5936625.5,
+          "verified_completion_ns": {
+            "p50_ns": 2062.5,
+            "p99_ns": 4687.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2062.5,
+            "p99_ns": 4687.5
+          }
+        },
+        "candidate_retry": {
+          "blocked_probe_ns": {
+            "p50_ns": 416.0,
+            "p99_ns": 583.5
+          },
+          "committed_bytes_per_cycle": 704.0,
+          "completed_cycles_per_second": 206780.4528476124,
+          "completion_call_ns": {
+            "p50_ns": 542.0,
+            "p99_ns": 1458.5
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1250.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 375.0,
+            "p99_ns": 500.0
+          },
+          "logfull_call_ns": 65563.0,
+          "replacement_reopen_ns": 8403396.0,
+          "verified_completion_ns": {
+            "p50_ns": 2667.0,
+            "p99_ns": 5291.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2667.0,
+            "p99_ns": 5270.5
+          }
+        }
+      },
+      "paired_median_change_percent": {
+        "candidate_direct_vs_baseline_direct": {
+          "completed_cycles_per_second": -5.187089137721507,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 3.495051555752282
+          },
+          "logfull_call_ns": -0.3584319551921511,
+          "replacement_reopen_ns": 17.46429554076885,
+          "verified_completion_ns": {
+            "p50_ns": 4.2450459652706884,
+            "p99_ns": 4.24549839142575
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 4.264555669050052,
+            "p99_ns": 4.743537784679086
+          }
+        },
+        "candidate_retry_vs_candidate_direct": {
+          "completed_cycles_per_second": -17.475870586311427,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 1.6956162117452434
+          },
+          "logfull_call_ns": 2.7173864011190485,
+          "replacement_reopen_ns": 42.43718204372607,
+          "verified_completion_ns": {
+            "p50_ns": 28.293463291051157,
+            "p99_ns": 13.113157320532398
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 28.324955314751385,
+            "p99_ns": 12.669914077289157
+          }
+        }
+      }
+    },
+    "64-required": {
+      "lanes": {
+        "baseline_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 333.5,
+            "p99_ns": 500.0
+          },
+          "committed_bytes_per_cycle": 768.0,
+          "completed_cycles_per_second": 201581.83189720818,
+          "completion_call_ns": {
+            "p50_ns": 167.0,
+            "p99_ns": 1166.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1229.5
+          },
+          "known_probe_ns": {
+            "p50_ns": 208.0,
+            "p99_ns": 333.0
+          },
+          "logfull_call_ns": 66041.5,
+          "replacement_reopen_ns": 5090666.5,
+          "verified_completion_ns": {
+            "p50_ns": 2625.0,
+            "p99_ns": 5250.5
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2500.0,
+            "p99_ns": 5145.5
+          }
+        },
+        "candidate_direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 375.0,
+            "p99_ns": 563.0
+          },
+          "committed_bytes_per_cycle": 768.0,
+          "completed_cycles_per_second": 199449.89062504383,
+          "completion_call_ns": {
+            "p50_ns": 167.0,
+            "p99_ns": 1208.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1271.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 396.0
+          },
+          "logfull_call_ns": 66708.5,
+          "replacement_reopen_ns": 6107354.0,
+          "verified_completion_ns": {
+            "p50_ns": 2729.0,
+            "p99_ns": 5563.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 2604.5,
+            "p99_ns": 5438.0
+          }
+        },
+        "candidate_retry": {
+          "blocked_probe_ns": {
+            "p50_ns": 417.0,
+            "p99_ns": 666.5
+          },
+          "committed_bytes_per_cycle": 704.0,
+          "completed_cycles_per_second": 170450.73362600218,
+          "completion_call_ns": {
+            "p50_ns": 542.0,
+            "p99_ns": 1458.5
+          },
+          "initial_publish_ns": {
+            "p50_ns": 250.0,
+            "p99_ns": 1250.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 375.0,
+            "p99_ns": 520.5
+          },
+          "logfull_call_ns": 66646.0,
+          "replacement_reopen_ns": 8365333.5,
+          "verified_completion_ns": {
+            "p50_ns": 3312.5,
+            "p99_ns": 6083.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3187.5,
+            "p99_ns": 5958.0
+          }
+        }
+      },
+      "paired_median_change_percent": {
+        "candidate_direct_vs_baseline_direct": {
+          "completed_cycles_per_second": -2.2598775445503207,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": 3.3637975929305064
+          },
+          "logfull_call_ns": 1.4804217035977896,
+          "replacement_reopen_ns": 21.15379582164776,
+          "verified_completion_ns": {
+            "p50_ns": 3.937007874015752,
+            "p99_ns": 6.324221880092551
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 3.3399999999999985,
+            "p99_ns": 6.467104890349629
+          }
+        },
+        "candidate_retry_vs_candidate_direct": {
+          "completed_cycles_per_second": -15.164634696745821,
+          "initial_publish_ns": {
+            "p50_ns": 0.0,
+            "p99_ns": -3.305386996904025
+          },
+          "logfull_call_ns": -0.35695692473523555,
+          "replacement_reopen_ns": 37.984254184965636,
+          "verified_completion_ns": {
+            "p50_ns": 21.96363636363636,
+            "p99_ns": 8.553042841100067
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 22.40944638017809,
+            "p99_ns": 8.748651418572685
+          }
+        }
+      }
+    }
+  },
+  "format": "angaria-publishing-retry-cost-v1"
+}
