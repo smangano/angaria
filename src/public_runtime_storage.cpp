@@ -205,7 +205,8 @@ namespace angaria::detail
           publishingSets.push_back({set._id, set._topologyRevision, set._descriptor._destinations, acceptance});
           if (acceptance == AcceptancePolicy::Partial)
           {
-            producer._options._header._requiredFeatures |= recorded::partial_publishing_log_feature;
+            producer._options._header._requiredFeatures |=
+                recorded::partial_publishing_log_feature | recorded::publishing_retry_log_feature;
           }
         }
       }

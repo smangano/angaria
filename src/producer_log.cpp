@@ -14,6 +14,7 @@
 #include <bitset>
 #include <limits>
 #include <new>
+#include <numeric>
 #include <stdexcept>
 #include <string_view>
 #include <thread>
@@ -117,10 +118,55 @@ namespace angaria::detail::recorded
       std::vector<QueueProgress> _queues;
       std::vector<ProducerPublishingBinding> _publishingSets;
       std::vector<IndexEntry> _records;
+      // Retry profiles retain an ordered identity index and one link per
+      // physical record. An original links to its latest retry, which links
+      // to the preceding retry. Zero ends the chain. Each retry adds a route,
+      // so the chain is bounded by the original destination count.
+      std::vector<std::size_t> _initialRecords;
+      std::vector<std::size_t> _retryLinks;
+      std::vector<DestinationRecord> _retryRows;
+      std::uint64_t _lastIncarnation{};
       std::uint64_t _end{producer_header_bytes};
       std::uint64_t _acquiredEnd{producer_header_bytes};
       bool _failed{};
     };
+
+    bool supports_retry(const LogData& data)
+    {
+      return (data._header._requiredFeatures & publishing_retry_log_feature) != 0;
+    }
+
+    const IndexEntry* last_original(const LogData& data)
+    {
+      if (supports_retry(data))
+      {
+        return data._initialRecords.empty() ? nullptr : &data._records[data._initialRecords.back()];
+      }
+      return data._records.empty() ? nullptr : &data._records.back();
+    }
+
+    void install_index(LogData& data, IndexEntry entry, std::uint64_t incarnation,
+                       std::optional<std::size_t> retryOriginal)
+    {
+      const auto index = data._records.size();
+      if (supports_retry(data))
+      {
+        if (retryOriginal)
+        {
+          const auto prior = data._retryLinks[*retryOriginal];
+          data._retryLinks.push_back(prior);
+          data._retryLinks[*retryOriginal] = index + 1;
+        }
+        else
+        {
+          data._retryLinks.push_back(0);
+          data._initialRecords.push_back(index);
+        }
+      }
+      data._records.push_back(entry);
+      data._lastIncarnation = incarnation;
+      data._end = entry._reference._end;
+    }
 
     std::vector<QueueProgress> checked_queues(const ProducerLogOptions& options)
     {
@@ -172,7 +218,7 @@ namespace angaria::detail::recorded
       });
       PublishingQueueSetId previous{};
       bool hasPartial{};
-      for (const auto& binding : data._publishingSets)
+      for (auto& binding : data._publishingSets)
       {
         require(binding._id != PublishingQueueSetId::Invalid && binding._id != previous &&
                     binding._topologyRevision != 0 && !binding._destinations.empty() &&
@@ -188,6 +234,16 @@ namespace angaria::detail::recorded
           seen.set(index);
         }
         hasPartial |= binding._acceptance == AcceptancePolicy::Partial;
+        if (supports_retry(data) && binding._acceptance == AcceptancePolicy::Partial)
+        {
+          auto& order = binding._retryDestinationOrder;
+          order.resize(binding._destinations.size());
+          std::iota(order.begin(), order.end(), std::size_t{0});
+          std::ranges::sort(order, {}, [&](std::size_t index)
+          {
+            return binding._destinations[index];
+          });
+        }
         previous = binding._id;
       }
       require(((options._header._requiredFeatures & partial_publishing_log_feature) != 0) == hasPartial,
@@ -261,9 +317,24 @@ namespace angaria::detail::recorded
       const auto key = publication_key(publication);
       // New issued IDs increase monotonically. Their ordinary append path need
       // not search the historical index; retries still use bounded lookup.
-      if (data._records.empty() || publication_key(data._records.back()._publication) < key)
+      const auto* last = last_original(data);
+      if (!last || publication_key(last->_publication) < key)
       {
         return nullptr;
+      }
+      if (supports_retry(data))
+      {
+        const auto found = std::lower_bound(data._initialRecords.begin(), data._initialRecords.end(), key,
+            [&](std::size_t index, const auto& wanted)
+            {
+              return publication_key(data._records[index]._publication) < wanted;
+            });
+        if (found == data._initialRecords.end())
+        {
+          return nullptr;
+        }
+        const auto& entry = data._records[*found];
+        return publication_key(entry._publication) == key ? &entry : nullptr;
       }
       const auto found = std::lower_bound(data._records.begin(), data._records.end(), key,
           [](const auto& entry, const auto& wanted)
@@ -290,17 +361,84 @@ namespace angaria::detail::recorded
           data._header, reference));
     }
 
+    const IndexEntry* find_offset(const LogData& data, std::uint64_t offset)
+    {
+      const auto found = std::lower_bound(data._records.begin(), data._records.end(), offset,
+          [](const auto& entry, std::uint64_t start)
+          {
+            return entry._reference._offset < start;
+          });
+      return found != data._records.end() && found->_reference._offset == offset ? &*found : nullptr;
+    }
+
+    PublicationRecordView retry_original(const LogData& data, const PublicationRecordView& retry)
+    {
+      const auto* entry = find_offset(data, retry._originalOffset);
+      require(entry && entry->_reference._end <= retry._reference._offset && entry->_publication == retry._header._publication,
+              ErrorCode::IoError, "Retry does not reference its committed original publication");
+      auto original = decode_reference(data, entry->_reference);
+      require(original._originalOffset == 0 && original._acceptance == AcceptancePolicy::Partial &&
+                  original._publishingSet == retry._publishingSet && original._topologyRevision == retry._topologyRevision &&
+                  original._schemaReference == retry._schemaReference && original._header._schema == retry._header._schema &&
+                  original._header._format == retry._header._format && original._header._flags == retry._header._flags,
+              ErrorCode::IoError, "Retry metadata differs from its original publication");
+      return original;
+    }
+
+    PublicationRecordView decode_resolved_reference(const LogData& data, const LogReference& reference)
+    {
+      auto record = decode_reference(data, reference);
+      if (record._originalOffset != 0)
+      {
+        const auto original = retry_original(data, record);
+        record._header = original._header;
+        record._payload = original._payload;
+      }
+      return record;
+    }
+
+    void cumulative_rows(const LogData& data, const PublicationRecordView& original, std::span<DestinationRecord> rows)
+    {
+      for (std::size_t index = 0; index != rows.size(); ++index)
+      {
+        rows[index] = value(original.destination_at(index));
+      }
+      if (original._acceptance != AcceptancePolicy::Partial || !supports_retry(data))
+      {
+        return;
+      }
+      auto link = data._retryLinks[original._recordOrdinal - 1];
+      if (link == 0)
+      {
+        return;
+      }
+      const auto& binding = publishing_binding(data, original._publishingSet, ErrorCode::IoError);
+      const auto& order = binding._retryDestinationOrder;
+      for (; link != 0; link = data._retryLinks[link - 1])
+      {
+        const auto retry = decode_reference(data, data._records[link - 1]._reference);
+        for (std::size_t row = 0; row != retry.destination_count(); ++row)
+        {
+          const auto accepted = value(retry.destination_at(row));
+          const auto found = std::ranges::lower_bound(order, accepted._queue, {}, [&](std::size_t index)
+          {
+            return binding._destinations[index];
+          });
+          require(found != order.end() && rows[*found]._queue == accepted._queue &&
+                      rows[*found]._status == DestinationStatus::Rejected,
+                  ErrorCode::IoError, "Retry route is absent or already accepted");
+          rows[*found] = accepted;
+        }
+      }
+    }
+
     PublicationRecordView indexed_view(const LogData& data, const LogReference& reference)
     {
       require(!data._failed, ErrorCode::IoError, "Producer log requires reopening after validation failure");
-      const auto found = std::lower_bound(data._records.begin(), data._records.end(), reference._offset,
-          [](const auto& entry, std::uint64_t offset)
-          {
-            return entry._reference._offset < offset;
-          });
-      require(found != data._records.end() && found->_reference == reference,
+      const auto* found = find_offset(data, reference._offset);
+      require(found && found->_reference == reference,
               ErrorCode::NotFound, "Reference is not an indexed committed record boundary");
-      return decode_reference(data, reference);
+      return decode_resolved_reference(data, reference);
     }
 
     std::uint64_t acquired_end(LogData& data)
@@ -328,13 +466,45 @@ namespace angaria::detail::recorded
       auto record = decode_reference(data, reference);
       require(record._recordOrdinal == data._records.size() + 1,
               ErrorCode::IoError, "Committed record ordinals are not contiguous");
-      if (!data._records.empty())
+      const bool retry = record._originalOffset != 0;
+      const auto incarnation = retry ? record._retryIncarnation : record._header._publication._producer._incarnation;
+      require(incarnation >= data._lastIncarnation, ErrorCode::IoError, "Committed producer claim went backward");
+      const auto* last = last_original(data);
+      if (!retry && last)
       {
-        require(publication_key(data._records.back()._publication) < publication_key(record._header._publication),
+        require(publication_key(last->_publication) < publication_key(record._header._publication),
                 ErrorCode::IoError, "Committed publication identities are not ordered and unique");
       }
       std::uint64_t queueSequence{};
-      if (record._publishingSet == PublishingQueueSetId::Invalid)
+      std::optional<std::size_t> retryIndex;
+      if (retry)
+      {
+        const auto original = retry_original(data, record);
+        retryIndex = static_cast<std::size_t>(original._recordOrdinal - 1);
+        auto rows = std::span{data._retryRows}.first(original.destination_count());
+        cumulative_rows(data, original, rows);
+        std::size_t nextRow{};
+        for (std::size_t index = 0; index != record.destination_count(); ++index)
+        {
+          const auto accepted = value(record.destination_at(index));
+          while (nextRow < rows.size() && rows[nextRow]._queue != accepted._queue)
+          {
+            ++nextRow;
+          }
+          require(nextRow < rows.size() && rows[nextRow]._status == DestinationStatus::Rejected &&
+                      queue_progress(data, accepted._queue, ErrorCode::IoError)._sequence + 1 == accepted._queueSequence,
+                  ErrorCode::IoError, "Retry routes do not extend the original rejected routes in order");
+          ++nextRow;
+        }
+        for (std::size_t index = 0; index != record.destination_count(); ++index)
+        {
+          const auto accepted = value(record.destination_at(index));
+          queue_progress(data, accepted._queue, ErrorCode::IoError)._sequence = accepted._queueSequence;
+        }
+        record._header = original._header;
+        record._payload = original._payload;
+      }
+      else if (record._publishingSet == PublishingQueueSetId::Invalid)
       {
         const auto destination = value(record.destination_at(0));
         auto& queue = queue_progress(data, destination._queue, ErrorCode::IoError);
@@ -347,9 +517,7 @@ namespace angaria::detail::recorded
       {
         rebuild_publishing_progress(data, record);
       }
-      data._records.push_back(IndexEntry{record._header._publication, reference,
-                                        record._recordOrdinal, queueSequence});
-      data._end = reference._end;
+      install_index(data, {record._header._publication, reference, record._recordOrdinal, queueSequence}, incarnation, retryIndex);
       return record;
     }
 
@@ -415,6 +583,19 @@ namespace angaria::detail::recorded
       data._bytes = value(data._mapping.bytes());
       data._tail.emplace(value(mapped::AtomicReadWord::bind(data._bytes, committed_tail_offset)));
       data._records.reserve(static_cast<std::size_t>(data._header._publicationCapacity));
+      if (supports_retry(data))
+      {
+        const auto capacity = static_cast<std::size_t>(data._header._publicationCapacity);
+        data._initialRecords.reserve(capacity);
+        data._retryLinks.reserve(capacity);
+        for (const auto& binding : data._publishingSets)
+        {
+          if (binding._acceptance == AcceptancePolicy::Partial && binding._destinations.size() > data._retryRows.size())
+          {
+            data._retryRows.resize(binding._destinations.size());
+          }
+        }
+      }
       refresh(data);
       return data;
     }
@@ -527,14 +708,15 @@ namespace angaria::detail::recorded
 
     void check_new_publication(PublicationId publication) const
     {
+      const auto* last = last_original(_data);
       require(publication._producer == _actor && publication._sequence != 0 && publication._sequence <= _issued &&
-                  (_data._records.empty() || publication_key(_data._records.back()._publication) < publication_key(publication)),
+                  (!last || publication_key(last->_publication) < publication_key(publication)),
               ErrorCode::InvalidArgument, "Publication was not issued by this claim or is retired");
     }
 
     template <typename Install>
     ProducerAppendResult commit_record(const PublicationRecordInput& input, std::uint64_t directSequence,
-                                       bool& committed, Install install)
+                                       bool& committed, Install install, std::optional<std::size_t> retryOriginal = {})
     {
       struct AppendScope
       {
@@ -566,9 +748,9 @@ namespace angaria::detail::recorded
       committed = true;
       // Capacity was reserved at open. All postcommit installation is
       // nonthrowing; a replacement can rebuild it from the committed prefix.
-      _data._records.push_back(IndexEntry{input._header._publication, reference, input._recordOrdinal, directSequence});
+      install_index(_data, {input._header._publication, reference, input._recordOrdinal, directSequence},
+                    _actor._incarnation, retryOriginal);
       install();
-      _data._end = reference._end;
       if (_observer)
       {
         value(_observer->checkpoint(ProducerLogCheckpoint::AfterCommit));
@@ -663,7 +845,7 @@ namespace angaria::detail::recorded
       auto ownerBytes = value(state->_ownerMapping.writable_bytes());
       auto incarnation = value(mapped::AtomicWord::bind(ownerBytes, owner_incarnation_offset));
       const auto previous = incarnation.load_acquire();
-      require(state->_data._records.empty() || state->_data._records.back()._publication._producer._incarnation <= previous,
+      require(state->_data._lastIncarnation <= previous,
               ErrorCode::IoError, "Committed publication claim exceeds persisted ownership");
       require(actor || previous != std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded, "Producer incarnation is exhausted");
       if (actor)
@@ -676,10 +858,9 @@ namespace angaria::detail::recorded
       state->_tail.emplace(value(mapped::AtomicWord::bind(state->_bytes, committed_tail_offset)));
       state->_actor = actor ? *actor : TaskClaim{options._header._session, options._header._producer, previous + 1};
       state->_threadBound = !actor.has_value();
-      if (!state->_data._records.empty() &&
-          state->_data._records.back()._publication._producer == state->_actor)
+      if (const auto* last = last_original(state->_data); last && last->_publication._producer == state->_actor)
       {
-        state->_issued = state->_data._records.back()._publication._sequence;
+        state->_issued = last->_publication._sequence;
       }
       state->_observer = observer;
       // One authoritative word needs no multiword owner journal. Publish before
@@ -817,6 +998,91 @@ namespace angaria::detail::recorded
     });
   }
 
+  Result<ProducerAppendResult> ProducerLog::append_retry(const PublicationRecordView& target,
+      std::span<const std::uint64_t> sequences, UtcTimestamp enqueuedAt)
+  {
+    return append_operation([&](bool& committed) -> ProducerAppendResult
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
+      _state->check();
+      auto& data = _state->_data;
+      require(supports_retry(data), ErrorCode::UnsupportedPolicy, "Producer does not support retry records");
+      const auto original = indexed_view(data, target._reference);
+      require(original._originalOffset == 0 && original._acceptance == AcceptancePolicy::Partial &&
+                  original.destination_count() == sequences.size(),
+              ErrorCode::InvalidArgument, "Retry does not match the original Partial snapshot");
+      require(data._records.size() < data._header._publicationCapacity,
+              ErrorCode::LogFull, "Producer record capacity is exhausted");
+      auto prior = std::span{data._retryRows}.first(sequences.size());
+      cumulative_rows(data, original, prior);
+      auto& rows = _state->_publishingRows;
+      auto& progress = _state->_publishingProgress;
+      rows.clear();
+      progress.clear();
+      for (std::size_t index = 0; index != sequences.size(); ++index)
+      {
+        if (sequences[index] == 0)
+        {
+          continue;
+        }
+        auto& queue = queue_progress(data, prior[index]._queue, ErrorCode::InvalidArgument);
+        require(prior[index]._status == DestinationStatus::Rejected && sequences[index] == queue._sequence + 1,
+                ErrorCode::InvalidArgument, "Retry route was already accepted or its sequence is invalid");
+        rows.push_back({queue._queue, DestinationStatus::Accepted, ErrorCode::None, sequences[index], enqueuedAt});
+        progress.push_back(&queue);
+      }
+      require(!rows.empty(), ErrorCode::InvalidArgument, "A retry record requires a newly accepted route");
+      PublicationRecordInput input;
+      input._header = original._header;
+      input._header._payloadBytes = 0;
+      input._recordOrdinal = data._records.size() + 1;
+      input._schemaReference = original._schemaReference;
+      input._topologyRevision = original._topologyRevision;
+      input._publishingSet = original._publishingSet;
+      input._acceptance = original._acceptance;
+      input._destinations = rows;
+      input._originalOffset = original._reference._offset;
+      input._retryIncarnation = _state->_actor._incarnation;
+      return _state->commit_record(input, 0, committed, [&]() noexcept
+      {
+        for (auto* queue : progress)
+        {
+          ++queue->_sequence;
+        }
+      }, static_cast<std::size_t>(original._recordOrdinal - 1));
+    });
+  }
+
+  Result<PublicationStatus> ProducerLog::publication_outcomes(const PublicationRecordView& original,
+      std::span<DestinationOutcome> outcomes) const
+  {
+    return protect<PublicationStatus>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
+      _state->check();
+      const auto count = original.destination_count();
+      require(original._originalOffset == 0 && outcomes.size() >= count,
+              ErrorCode::OutputBufferTooSmall, "Publication outcomes require space for the complete original snapshot");
+      auto& data = _state->_data;
+      std::span<DestinationRecord> resolved;
+      if (original._acceptance == AcceptancePolicy::Partial && supports_retry(data))
+      {
+        resolved = std::span{data._retryRows}.first(count);
+        cumulative_rows(data, original, resolved);
+      }
+      bool allAccepted = true;
+      for (std::size_t index = 0; index != count; ++index)
+      {
+        const auto destination = resolved.empty() ? value(original.destination_at(index)) : resolved[index];
+        const auto accepted = destination._status == DestinationStatus::Accepted;
+        allAccepted &= accepted;
+        outcomes[index] = {destination._queue, destination._status, destination._reason,
+                            accepted ? std::optional{destination._queueSequence} : std::nullopt};
+      }
+      return allAccepted ? PublicationStatus::Accepted : PublicationStatus::Partial;
+    });
+  }
+
   Result<std::optional<LogReference>> ProducerLog::lookup(PublicationId publication) const
   {
     return protect<std::optional<LogReference>>([&]() -> std::optional<LogReference>
@@ -935,9 +1201,25 @@ namespace angaria::detail::recorded
       {
         return std::nullopt;
       }
-      auto record = decode_reference(data, data._records[cursor._index]._reference);
+      auto record = decode_resolved_reference(data, data._records[cursor._index]._reference);
       ++cursor._index;
       return record;
+    });
+  }
+
+  Result<PublicationRecordView> ProducerLogReader::original(const PublicationRecordView& retry) const
+  {
+    return protect<PublicationRecordView>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log reader is empty or moved-from");
+      _state->check();
+      const auto& data = _state->_data;
+      const auto* entry = find_offset(data, retry._reference._offset);
+      require(entry && entry->_reference == retry._reference, ErrorCode::NotFound,
+              "Retry is not an indexed committed record boundary");
+      const auto record = decode_reference(data, retry._reference);
+      require(record._originalOffset != 0, ErrorCode::InvalidArgument, "Publication record is not a retry");
+      return retry_original(data, record);
     });
   }
 
@@ -959,7 +1241,7 @@ namespace angaria::detail::recorded
       {
         return std::nullopt;
       }
-      auto record = fresh ? std::move(*fresh) : decode_reference(data, data._records[cursor._index]._reference);
+      auto record = fresh ? std::move(*fresh) : decode_resolved_reference(data, data._records[cursor._index]._reference);
       if (extend)
       {
         ++cursor._limit;
@@ -1011,7 +1293,7 @@ namespace angaria::detail::recorded
       {
         if constexpr (Decode)
         {
-          return fresh ? std::move(*fresh) : decode_reference(data, reference);
+          return fresh ? std::move(*fresh) : decode_resolved_reference(data, reference);
         }
         else
         {

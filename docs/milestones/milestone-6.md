@@ -20,6 +20,8 @@ Framework **0.6.2** implements the [private Publishing profile](../producer-log.
 
 Framework **0.6.4** admits partial acceptance for initial Publishing. The producer stores accepted and rejected rows together and advances only the accepting Queue sequences. The same lesson shows how to look up the original result after credit returns. The [qualification report](../../benchmarks/results/milestone-6-partial-publishing/REPORT.md) records complete, mixed and all-rejected runs, along with the same-host controls.
 
+Framework **0.6.5** lets a producer retry selected destinations of a retained partial publication. [Lesson 21](../primer.md#21-publish-one-message-to-two-independent-consumers) demonstrates how returning Audit Queue credit lets the original event reach Audit with the same publication ID. Archive cuts preserve the outcome at capture time, and Queue replay follows each Queue's acceptance order. The [retry qualification](../../benchmarks/results/milestone-6-publishing-retry/REPORT.md) measures retry, producer replacement and existing-path controls.
+
 ## Correctness and recovery gates
 
 - Start the public tests from a Session with one producer and independently owned consumer Sources. Verify one immutable payload and publication identity, exact per-Queue sequence and delivery metadata, and cumulative outcomes in the original destination order. Mix direct sends and sets sharing a Queue. Exercise name and ID lookups, claim ownership and output buffers smaller than the full snapshot.

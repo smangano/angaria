@@ -1140,7 +1140,7 @@ cp examples/primer/publishing.toml "$primer_workspace/21-publishing/settings.tom
 
 The configuration chooses `all_destinations`. Each Queue can hold one outstanding delivery. The first Tick uses both slots. Strategy receives and acknowledges it while Audit still has work waiting. Receiving returns a Queue's transport credit, and acknowledging records that the application finished processing. Strategy's progress leaves Audit's credit and processing position independent.
 
-When Feed tries a second Tick, Audit's full Queue gets the reason `QueueFull`. Strategy gets `AcceptanceAborted` because the set requires every destination to accept. The publish call returns a known `Rejected` result with no Queue sequences. Strategy can poll its Source and verify that the second Tick did not arrive. After Audit receives and acknowledges the first Tick, Feed submits the second Tick again with the **same ID**. Both Queues accept it as sequence 2. This uses `publish` again for an ID that has never committed and is still eligible. Explicit `retry` on an already accepted publication belongs to a later step.
+When Feed tries a second Tick, Audit's full Queue gets the reason `QueueFull`. Strategy gets `AcceptanceAborted` because the set requires every destination to accept. The publish call returns a known `Rejected` result with no Queue sequences. Strategy can poll its Source and verify that the second Tick did not arrive. After Audit receives and acknowledges the first Tick, Feed submits the second Tick again with the **same ID**. Both Queues accept it as sequence 2. This uses `publish` again for an ID that has never committed and is still eligible.
 
 The expected output is:
 
@@ -1159,19 +1159,25 @@ sed 's/acceptance = "all_destinations"/acceptance = "partial"/' examples/primer/
 ./build/angaria_primer_21_publishing "$primer_workspace/21-partial/settings.toml"
 ```
 
-The second Tick now commits with a `Partial` result. Strategy receives it at its Queue sequence 2. Audit gets `QueueFull` and no sequence for that Tick. After Audit receives its first Tick and returns credit, both an identical repeat of `publish` and `Task::publication_status()` return the original outcomes in the same order. Audit can poll its Source and see that the second Tick never arrived. This is the expected output.
+The second Tick now commits with a `Partial` result. Strategy receives it at its Queue sequence 2. Audit gets `QueueFull` and no sequence for that Tick. After Audit receives its first Tick and returns credit, both an identical repeat of `publish` and `Task::publication_status()` still return the recorded `Partial` result. Audit can poll its Source and see that the second Tick is still missing.
+
+Feed then calls `retry(second, retryQueues, outcomes)` with just Audit's Queue ID in `retryQueues`. The retry uses the payload already stored for `second`. This gives Audit its next Queue sequence and leaves Strategy's sequence as it was. The report contains the combined result in the original Queue order, even though the retry named only Audit. A repeated retry returns those same accepted rows and uses no additional credit or log record. If a retry adds a delivery, it uses one log record to store the new acceptance and a reference to the original payload.
+
+The expected output is:
 
 ```text
 Published one Tick to Audit and Strategy at Queue sequence 1.
 Audit is full. Strategy accepted the second Tick at Queue sequence 2.
 Lookup and repeated publish report the same Partial outcome. Audit received no second Tick.
+Explicit retry delivered the original second Tick to Audit at Queue sequence 2.
+Repeating the retry returns both accepted outcomes at their existing sequences.
 ```
 
 Each committed Tick has one payload and one publication ID in the producer log. Each accepting Queue advances its own sequence. Its consumer uses that Source's own token to acknowledge. If a publish call returns an operation error such as `OutcomeUnknown`, keep the original ID and use `Task::publication_status()` to resolve its acceptance before issuing replacement work. The [Publishing contract](publishing-contract.md) describes the complete admission and outcome rules.
 
 ## What comes next
 
-The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application, policy matrix and supporting evidence. The [Milestone 6 plan](milestones/milestone-6.md) continues with explicit retry and a five-process trading simulation.
+The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application, policy matrix and supporting evidence. The [Milestone 6 plan](milestones/milestone-6.md) continues with interruption and recovery qualification and a five-process trading simulation.
 
 Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. The lessons above use implemented public calls.
 

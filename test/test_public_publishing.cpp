@@ -1,6 +1,6 @@
 // Public Publishing examples fill real Queue credit and share a producer
-// stream with direct sends. They exercise both acceptance policies and
-// inspect the outcomes retained by the log independently of live delivery.
+// stream with direct sends. They exercise both acceptance policies, explicit
+// retry, and the outcomes retained by the log independently of live delivery.
 #include "angaria/log.h"
 #include "public_runtime_fixture.h"
 #include "result_assertions.h"
@@ -207,6 +207,10 @@ namespace
     EXPECT_EQ(require_value(readyWriter.acknowledged_sequence()), 1u);
     EXPECT_EQ(require_value(blockedWriter.acknowledged_sequence()), 0u);
 
+    const auto stillBlocked = publisher.retry(publication, std::array{blocked}, rows);
+    ASSERT_EQ(stillBlocked._error, ErrorCode::None);
+    EXPECT_EQ(stillBlocked._status, PublicationStatus::Partial);
+    expect_partial_rows(stillBlocked._destinations, order, mixedSequences);
     const auto blockedDelivery = blockedSource.receive();
     ASSERT_TRUE(std::holds_alternative<Delivery>(blockedDelivery));
     EXPECT_EQ(public_message(blockedDelivery)._header._publication, blockedFirst);
@@ -228,7 +232,6 @@ namespace
     EXPECT_EQ(ownedStatus._publication, publication);
     EXPECT_EQ(ownedStatus._status, AcceptanceStatus::Partial);
     expect_partial_rows(ownedStatus._destinations, order, mixedSequences);
-    EXPECT_EQ(publisher.retry(publication, std::array{blocked}, rows)._error, ErrorCode::UnsupportedPolicy);
     EXPECT_EQ(publisher.publish(publication, fixture.message(priorBytes), rows)._error, ErrorCode::Conflict);
     EXPECT_EQ(allPublisher.publish(publication, message, rows)._error, ErrorCode::Conflict);
     EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(blockedSource.receive()));
@@ -239,6 +242,20 @@ namespace
     const auto next = require_value(producer.next_publication_id());
     const std::array<std::uint64_t, 3> nextSequences{2, 3, 2};
     expect_accepted_rows(publisher.publish(next, message, rows), next, order, nextSequences);
+
+    // In Required mode, the original retry gets its own delivery token after
+    // the newer publication. Each acknowledgment names its Queue sequence.
+    const auto nextBlocked = blockedSource.receive();
+    ASSERT_TRUE(std::holds_alternative<Delivery>(nextBlocked));
+    EXPECT_EQ(public_message(nextBlocked)._header._publication, next);
+    require_value(blockedSource.acknowledge(std::get<Delivery>(nextBlocked)._token));
+    expect_accepted_rows(publisher.retry(publication, std::array{blocked}, rows), publication, order,
+                         std::array<std::uint64_t, 3>{3, 2, 1});
+    const auto retried = blockedSource.receive();
+    ASSERT_TRUE(std::holds_alternative<Delivery>(retried));
+    expect_message(public_message(retried), message, publication, blocked, 3, blockedConsumer.claim());
+    require_value(blockedSource.acknowledge(std::get<Delivery>(retried)._token));
+    EXPECT_EQ(require_value(blockedWriter.acknowledged_sequence()), 3u);
   }
 
   TEST(PublicPublishing, PartialAllRejectedConsumesNoLogSpaceAndCanResubmitTheSameId)
@@ -306,7 +323,161 @@ namespace
     }
   }
 
-  TEST(PublicPublishing, ReplacementRebuildsPartialOutcomesAndArchiveFiltersChooseAcceptedRoutes)
+  TEST(PublicPublishing, RetryChecksTheWholeSubsetAndOnlyAcceptsRequestedRoutesWithCredit)
+  {
+    PublicRuntimeFixture fixture({._mode = AcknowledgmentMode::None, ._outputs = 4, ._ringCapacity = 1});
+    auto& created = fixture.created();
+    auto& producer = created._creator;
+    const auto alreadyAccepted = fixture.queues()[0];
+    const auto newlyEligible = fixture.queues()[1];
+    const auto stillFull = fixture.queues()[2];
+    const auto omitted = fixture.queues()[3];
+    const std::array order{stillFull, alreadyAccepted, omitted, newlyEligible};
+    const auto set = register_publishing(fixture, "RetrySubset", std::vector(order.begin(), order.end()), true,
+        AcceptancePolicy::Partial);
+    const auto otherSet = register_publishing(fixture, "OtherSubset", {newlyEligible}, true,
+        AcceptancePolicy::Partial);
+    auto publisher = require_value(producer.open_publishing_set(set));
+    auto other = require_value(producer.open_publishing_set(otherSet));
+    auto eligibleConsumer = require_value(created._session.attach_task(fixture.consumer_ids()[1]));
+    auto omittedConsumer = require_value(created._session.attach_task(fixture.consumer_ids()[3]));
+    auto eligibleSource = require_value(eligibleConsumer.open_source_set(fixture.sources()[1]));
+    auto omittedSource = require_value(omittedConsumer.open_source_set(fixture.sources()[3]));
+    const auto heldBytes = fixture.payload(101);
+    const auto bytes = fixture.payload(102);
+    const auto message = fixture.message(bytes);
+
+    // One direct send spends every route's only credit except for the first
+    // consumer. Its acceptance lets the original partial publication commit.
+    for (const auto queue : {newlyEligible, stillFull, omitted})
+    {
+      auto writer = require_value(producer.open_writer(queue));
+      const auto id = require_value(producer.next_publication_id());
+      ASSERT_EQ(require_value(writer.send(id, fixture.message(heldBytes)))._status, AcceptanceStatus::Accepted);
+    }
+    const auto publication = require_value(producer.next_publication_id());
+    const std::array<std::uint64_t, 4> initialSequences{0, 1, 0, 0};
+    std::array<DestinationOutcome, 4> rows;
+    const auto initial = publisher.publish(publication, message, rows);
+    ASSERT_EQ(initial._error, ErrorCode::None);
+    ASSERT_EQ(initial._status, PublicationStatus::Partial);
+    expect_partial_rows(initial._destinations, order, initialSequences);
+    EXPECT_EQ(public_message(eligibleSource.receive())._header._queueSequence, 1u);
+    EXPECT_EQ(public_message(omittedSource.receive())._header._queueSequence, 1u);
+
+    // A valid first Queue in an invalid request must not be accepted before
+    // the implementation discovers the bad second Queue or output capacity.
+    const auto unsent = require_value(producer.next_publication_id());
+    EXPECT_EQ(publisher.retry(unsent, std::array{newlyEligible}, rows)._error, ErrorCode::NotFound);
+    EXPECT_EQ(other.retry(publication, std::array{newlyEligible}, rows)._error, ErrorCode::Conflict);
+    EXPECT_EQ(publisher.retry(publication, {}, rows)._error, ErrorCode::InvalidArgument);
+    EXPECT_EQ(publisher.retry(publication, std::array{newlyEligible, newlyEligible}, rows)._error,
+              ErrorCode::InvalidArgument);
+    EXPECT_EQ(publisher.retry(publication, std::array{newlyEligible, QueueId{99}}, rows)._error,
+              ErrorCode::InvalidArgument);
+    constexpr DestinationOutcome sentinel{QueueId{99}, DestinationStatus::Unknown, ErrorCode::IoError, 999};
+    std::array shortOutput{sentinel};
+    const auto shortReport = publisher.retry(publication, std::array{newlyEligible}, shortOutput);
+    EXPECT_EQ(shortReport._error, ErrorCode::OutputBufferTooSmall);
+    EXPECT_EQ(shortReport._requiredCapacity, order.size());
+    EXPECT_TRUE(shortReport._destinations.empty());
+    EXPECT_EQ(shortOutput[0]._queue, sentinel._queue);
+    EXPECT_EQ(shortOutput[0]._queueSequence, sentinel._queueSequence);
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(eligibleSource.receive()));
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(omittedSource.receive()));
+    EXPECT_EQ(require_value(LogArchive::capture_live(created._session)).publication_count(), 4u);
+    const auto unchanged = require_value(producer.publication_status(publication));
+    expect_partial_rows(unchanged._destinations, order, initialSequences);
+
+    // Returns the full original order even though the subset uses a different
+    // order. A prior acceptance and a full Queue produce no new delivery.
+    const std::array request{newlyEligible, alreadyAccepted, stillFull};
+    const std::array<std::uint64_t, 4> retrySequences{0, 1, 0, 2};
+    const auto retried = publisher.retry(publication, request, rows);
+    ASSERT_EQ(retried._error, ErrorCode::None);
+    EXPECT_EQ(retried._status, PublicationStatus::Partial);
+    EXPECT_EQ(retried._topologyRevision, initial._topologyRevision);
+    expect_partial_rows(retried._destinations, order, retrySequences);
+    const auto delivery = eligibleSource.receive();
+    expect_message(public_message(delivery), message, publication, newlyEligible, 2, eligibleConsumer.claim());
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(omittedSource.receive()));
+
+    const auto repeated = publisher.retry(publication, request, rows);
+    ASSERT_EQ(repeated._error, ErrorCode::None);
+    EXPECT_EQ(repeated._status, PublicationStatus::Partial);
+    expect_partial_rows(repeated._destinations, order, retrySequences);
+    const auto duplicate = require_value(publisher.publish(publication, message));
+    EXPECT_EQ(duplicate._status, AcceptanceStatus::Partial);
+    expect_partial_rows(duplicate._destinations, order, retrySequences);
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(eligibleSource.receive()));
+
+    // The late consumer releases its held credit. One retry can now accept
+    // both remaining routes while preserving the two prior acceptances.
+    auto fullConsumer = require_value(created._session.attach_task(fixture.consumer_ids()[2]));
+    auto fullSource = require_value(fullConsumer.open_source_set(fixture.sources()[2]));
+    EXPECT_EQ(public_message(fullSource.receive())._header._queueSequence, 1u);
+    const auto completed = publisher.retry(publication, std::array{omitted, stillFull}, rows);
+    const std::array<std::uint64_t, 4> completedSequences{2, 1, 2, 2};
+    expect_accepted_rows(completed, publication, order, completedSequences);
+    const auto formerlyFull = fullSource.receive();
+    expect_message(public_message(formerlyFull), message, publication, stillFull, 2, fullConsumer.claim());
+    const auto formerlyOmitted = omittedSource.receive();
+    expect_message(public_message(formerlyOmitted), message, publication, omitted, 2, omittedConsumer.claim());
+    expect_accepted_rows(producer.publication_status(publication, rows), publication, order, completedSequences);
+  }
+
+  TEST(PublicPublishing, RetryExhaustionLeavesRetainedOutcomesAndNoOpRetriesAvailable)
+  {
+    for (const bool byteLimit : {false, true})
+    {
+      SCOPED_TRACE(byteLimit);
+      // The direct record and four-route initial partial use 512 bytes.
+      // The byte-limited variant keeps a third record slot and only 64 bytes.
+      PublicRuntimeFixture fixture({._mode = AcknowledgmentMode::None, ._outputs = 4,
+          ._ringCapacity = 1, ._publications = byteLimit ? 3u : 2u,
+          ._producerBytes = byteLimit ? 4672u : 1048576u});
+      auto& created = fixture.created();
+      auto& producer = created._creator;
+      const auto blocked = fixture.queues()[0];
+      const auto accepted = fixture.queues()[1];
+      const std::array<std::uint64_t, 4> initialSequences{0, 1, 1, 1};
+      const auto set = register_publishing(fixture, "RetryWithQuota", fixture.queues(), true,
+          AcceptancePolicy::Partial);
+      auto publisher = require_value(producer.open_publishing_set(set));
+      auto writer = require_value(producer.open_writer(blocked));
+      auto consumer = require_value(created._session.attach_task(fixture.consumer_ids()[0]));
+      auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+      const auto bytes = fixture.payload(42);
+      const auto message = fixture.message(bytes);
+      const auto first = require_value(producer.next_publication_id());
+      ASSERT_EQ(require_value(writer.send(first, message))._status, AcceptanceStatus::Accepted);
+      const auto publication = require_value(producer.next_publication_id());
+      std::array<DestinationOutcome, 4> rows;
+      const auto initial = publisher.publish(publication, message, rows);
+      ASSERT_EQ(initial._error, ErrorCode::None);
+      ASSERT_EQ(initial._status, PublicationStatus::Partial);
+      expect_partial_rows(initial._destinations, fixture.queues(), initialSequences);
+
+      const auto noCredit = publisher.retry(publication, std::array{blocked}, rows);
+      ASSERT_EQ(noCredit._error, ErrorCode::None);
+      EXPECT_EQ(noCredit._status, PublicationStatus::Partial);
+      expect_partial_rows(noCredit._destinations, fixture.queues(), initialSequences);
+      EXPECT_EQ(public_message(source.receive())._header._publication, first);
+      EXPECT_EQ(publisher.retry(publication, std::array{blocked}, rows)._error, ErrorCode::LogFull);
+      EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+
+      const auto acceptedEarlier = publisher.retry(publication, std::array{accepted}, rows);
+      ASSERT_EQ(acceptedEarlier._error, ErrorCode::None);
+      EXPECT_EQ(acceptedEarlier._status, PublicationStatus::Partial);
+      expect_partial_rows(acceptedEarlier._destinations, fixture.queues(), initialSequences);
+      const auto status = require_value(producer.publication_status(publication));
+      EXPECT_EQ(status._status, AcceptanceStatus::Partial);
+      expect_partial_rows(status._destinations, fixture.queues(), initialSequences);
+      EXPECT_EQ(require_value(LogArchive::capture_live(created._session)).publication_count(), 2u);
+    }
+  }
+
+  TEST(PublicPublishing, ReplacementRetriesAnOlderIdAndReplayUsesEachCutsAcceptanceOrder)
   {
     PublicRuntimeFixture fixture({._mode = AcknowledgmentMode::None, ._outputs = 2, ._ringCapacity = 1});
     auto& created = fixture.created();
@@ -319,6 +490,7 @@ namespace
         AcceptancePolicy::Partial);
     const auto originalBytes = fixture.payload(71);
     const auto mixedBytes = fixture.payload(72);
+    const auto laterBytes = fixture.payload(73, 1);
     const auto message = fixture.message(mixedBytes);
     PublicationId originalId;
     PublicationId mixedId;
@@ -341,44 +513,6 @@ namespace
 
     // Endpoints keep their producer claim alive. Let both endpoints and the
     // old Task close together before asking for a replacement incarnation.
-    auto replacement = require_value(created._session.attach_task(producerId));
-    EXPECT_GT(replacement.claim()._incarnation, mixedId._producer._incarnation);
-    auto publisher = require_value(replacement.open_publishing_set(publishing));
-    const auto recovered = require_value(replacement.publication_status(mixedId));
-    EXPECT_EQ(recovered._status, AcceptanceStatus::Partial);
-    EXPECT_EQ(recovered._topologyRevision, topologyRevision);
-    expect_partial_rows(recovered._destinations, order, mixedSequences);
-
-    const auto archive = require_value(LogArchive::capture_live(created._session));
-    EXPECT_EQ(archive.publication_count(), 2u);
-    LogFilter acceptedFilter;
-    acceptedFilter._queue = eligible;
-    auto acceptedCursor = require_value(archive.publications(acceptedFilter));
-    const auto accepted = require_value(acceptedCursor.read_next());
-    ASSERT_TRUE(accepted);
-    EXPECT_EQ(accepted->_message._header._publication, mixedId);
-    EXPECT_EQ(accepted->_publishingSet, publishing);
-    EXPECT_EQ(accepted->_topologyRevision, topologyRevision);
-    EXPECT_EQ(accepted->_message._payload, mixedBytes);
-    ASSERT_EQ(accepted->_destinations.size(), 2u);
-    const auto& rejected = accepted->_destinations[0];
-    EXPECT_EQ(rejected._queue, blocked);
-    EXPECT_EQ(rejected._acceptance, DestinationStatus::Rejected);
-    EXPECT_EQ(rejected._reason, ErrorCode::QueueFull);
-    EXPECT_EQ(rejected._queueSequence, 0u);
-    EXPECT_EQ(rejected._enqueuedAt, UtcTimestamp{});
-    EXPECT_EQ(accepted->_destinations[1]._queue, eligible);
-    EXPECT_EQ(accepted->_destinations[1]._acceptance, DestinationStatus::Accepted);
-    EXPECT_EQ(accepted->_destinations[1]._queueSequence, 1u);
-    EXPECT_FALSE(require_value(acceptedCursor.read_next()));
-    LogFilter blockedFilter;
-    blockedFilter._queue = blocked;
-    auto blockedCursor = require_value(archive.publications(blockedFilter));
-    const auto original = require_value(blockedCursor.read_next());
-    ASSERT_TRUE(original);
-    EXPECT_EQ(original->_message._header._publication, originalId);
-    EXPECT_FALSE(require_value(blockedCursor.read_next()));
-
     auto blockedConsumer = require_value(created._session.attach_task(fixture.consumer_ids()[0]));
     auto eligibleConsumer = require_value(created._session.attach_task(fixture.consumer_ids()[1]));
     auto blockedSource = require_value(blockedConsumer.open_source_set(fixture.sources()[0]));
@@ -386,15 +520,133 @@ namespace
     EXPECT_EQ(public_message(blockedSource.receive())._header._publication, originalId);
     const auto delivery = eligibleSource.receive();
     expect_message(public_message(delivery), message, mixedId, eligible, 1, eligibleConsumer.claim());
-    const auto duplicate = publisher.publish(mixedId, message, rows);
-    EXPECT_EQ(duplicate._error, ErrorCode::None);
-    EXPECT_EQ(duplicate._status, PublicationStatus::Partial);
-    expect_partial_rows(duplicate._destinations, order, mixedSequences);
+    const auto publishedAt = public_message(delivery)._header._publishedAt;
+    const auto firstEnqueue = public_message(delivery)._header._enqueuedAt;
+    const std::array<std::uint64_t, 2> completedSequences{3, 1};
+    PublicationId laterId;
+    std::optional<LogArchive> beforeRetry;
+    std::optional<UtcTimestamp> retryEnqueue;
+    {
+      auto replacement = require_value(created._session.attach_task(producerId));
+      EXPECT_GT(replacement.claim()._incarnation, mixedId._producer._incarnation);
+      auto publisher = require_value(replacement.open_publishing_set(publishing));
+      auto writer = require_value(replacement.open_writer(blocked));
+      const auto recovered = require_value(replacement.publication_status(mixedId));
+      EXPECT_EQ(recovered._status, AcceptanceStatus::Partial);
+      EXPECT_EQ(recovered._topologyRevision, topologyRevision);
+      expect_partial_rows(recovered._destinations, order, mixedSequences);
+
+      // The replacement first accepts a new ID on the formerly full Queue.
+      // Retrying the old ID must then place it after this newer publication.
+      laterId = require_value(replacement.next_publication_id());
+      const auto later = fixture.message(laterBytes, 1);
+      ASSERT_EQ(require_value(writer.send(laterId, later))._status, AcceptanceStatus::Accepted);
+      const auto laterDelivery = blockedSource.receive();
+      expect_message(public_message(laterDelivery), later, laterId, blocked, 2, blockedConsumer.claim());
+      beforeRetry.emplace(require_value(LogArchive::capture_live(created._session)));
+
+      const auto retried = publisher.retry(mixedId, std::array{blocked}, rows);
+      expect_accepted_rows(retried, mixedId, order, completedSequences);
+      EXPECT_EQ(retried._topologyRevision, topologyRevision);
+      expect_accepted_rows(publisher.publish(mixedId, message, rows), mixedId, order, completedSequences);
+      const auto retryDelivery = blockedSource.receive();
+      const auto observation = public_message(retryDelivery);
+      expect_message(observation, message, mixedId, blocked, 3, blockedConsumer.claim());
+      EXPECT_EQ(observation._header._publishedAt, publishedAt);
+      retryEnqueue = observation._header._enqueuedAt;
+    }
+
+    // A second attachment rebuilds both the earlier publication and its later
+    // retry. Repeating the retry consumes neither credit nor another sequence.
+    auto recovered = require_value(created._session.attach_task(producerId));
+    auto recoveredPublisher = require_value(recovered.open_publishing_set(publishing));
+    expect_accepted_rows(recovered.publication_status(mixedId, rows), mixedId, order, completedSequences);
+    expect_accepted_rows(recoveredPublisher.retry(mixedId, std::array{blocked}, rows), mixedId, order,
+                         completedSequences);
     EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(blockedSource.receive()));
     EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(eligibleSource.receive()));
-    const auto next = require_value(replacement.next_publication_id());
-    const std::array<std::uint64_t, 2> sequences{2, 2};
-    expect_accepted_rows(publisher.publish(next, message, rows), next, order, sequences);
+
+    // Both cuts refer to the same immutable payload. Only the later cut can
+    // see the added acceptance; Queue replay places it at that Queue's tail.
+    const auto afterRetry = require_value(LogArchive::capture_live(created._session));
+    ASSERT_TRUE(beforeRetry);
+    EXPECT_EQ(beforeRetry->publication_count(), 3u);
+    EXPECT_EQ(afterRetry.publication_count(), 3u);
+    const std::array<const LogArchive*, 2> cuts{&*beforeRetry, &afterRetry};
+    const LogFilter blockedFilter{{}, {}, blocked};
+    for (const auto* cut : cuts)
+    {
+      auto cursor = require_value(cut->publications(blockedFilter));
+      for (const auto expected : {originalId, laterId})
+      {
+        const auto record = require_value(cursor.read_next());
+        ASSERT_TRUE(record);
+        EXPECT_EQ(record->_message._header._publication, expected);
+      }
+      if (cut == &afterRetry)
+      {
+        const auto record = require_value(cursor.read_next());
+        ASSERT_TRUE(record);
+        EXPECT_EQ(record->_message._header._publication, mixedId);
+        EXPECT_EQ(record->_message._payload, mixedBytes);
+      }
+      EXPECT_FALSE(require_value(cursor.read_next()));
+    }
+
+    for (const auto* cut : cuts)
+    {
+      const LogFilter filter{{}, {}, eligible};
+      auto cursor = require_value(cut->publications(filter));
+      const auto record = require_value(cursor.read_next());
+      ASSERT_TRUE(record);
+      EXPECT_EQ(record->_message._header._publication, mixedId);
+      EXPECT_EQ(record->_message._header._publishedAt, publishedAt);
+      EXPECT_EQ(record->_message._payload, mixedBytes);
+      EXPECT_EQ(record->_publishingSet, publishing);
+      EXPECT_EQ(record->_topologyRevision, topologyRevision);
+      ASSERT_EQ(record->_destinations.size(), 2u);
+      const auto& retriedRow = record->_destinations[0];
+      const auto& originallyAccepted = record->_destinations[1];
+      EXPECT_EQ(retriedRow._queue, blocked);
+      EXPECT_EQ(originallyAccepted._queue, eligible);
+      EXPECT_EQ(originallyAccepted._acceptance, DestinationStatus::Accepted);
+      EXPECT_EQ(originallyAccepted._queueSequence, 1u);
+      EXPECT_EQ(originallyAccepted._enqueuedAt, firstEnqueue);
+      if (cut == &afterRetry)
+      {
+        EXPECT_EQ(retriedRow._acceptance, DestinationStatus::Accepted);
+        EXPECT_EQ(retriedRow._reason, ErrorCode::None);
+        EXPECT_EQ(retriedRow._queueSequence, 3u);
+        EXPECT_EQ(retriedRow._enqueuedAt, retryEnqueue);
+      }
+      else
+      {
+        EXPECT_EQ(retriedRow._acceptance, DestinationStatus::Rejected);
+        EXPECT_EQ(retriedRow._reason, ErrorCode::QueueFull);
+        EXPECT_EQ(retriedRow._queueSequence, 0u);
+        EXPECT_EQ(retriedRow._enqueuedAt, UtcTimestamp{});
+      }
+      EXPECT_FALSE(require_value(cursor.read_next()));
+    }
+
+    // Producer and schema replay keep original publication order and collapse
+    // retry records into the matched publication's cumulative outcomes.
+    auto producerReplay = require_value(afterRetry.publications(LogFilter{producerId, {}, {}}));
+    for (const auto expected : {originalId, mixedId, laterId})
+    {
+      const auto record = require_value(producerReplay.read_next());
+      ASSERT_TRUE(record);
+      EXPECT_EQ(record->_message._header._publication, expected);
+    }
+    EXPECT_FALSE(require_value(producerReplay.read_next()));
+    auto schemaReplay = require_value(afterRetry.publications(LogFilter{{}, fixture.schemas()[0], {}}));
+    for (const auto expected : {originalId, mixedId})
+    {
+      const auto record = require_value(schemaReplay.read_next());
+      ASSERT_TRUE(record);
+      EXPECT_EQ(record->_message._header._publication, expected);
+    }
+    EXPECT_FALSE(require_value(schemaReplay.read_next()));
   }
 
   TEST(PublicPublishing, OneFullDestinationRejectsAllAndReturnedCreditAllowsTheSameId)
@@ -526,6 +778,7 @@ namespace
     EXPECT_EQ(accepted._topologyRevision, definition->_topologyRevision);
     EXPECT_EQ(rows[2]._queue, QueueId{99});
     EXPECT_EQ(rows[2]._queueSequence, 999u);
+    EXPECT_EQ(publisher.retry(publication, std::array{q0}, rows)._error, ErrorCode::UnsupportedPolicy);
 
     const auto later = require_value(producer.next_publication_id());
     expect_accepted_rows(other.publish(later, message, rows), later, singleton,
@@ -690,13 +943,16 @@ namespace
     // Dropping the Task wrapper leaves its endpoint and original claim alive.
     // The second thread may see the handle, but may not use a Thread claim.
     std::array<DestinationOutcome, 2> rows;
-    ErrorCode wrongThread{};
+    ErrorCode wrongThreadPublish{};
+    ErrorCode wrongThreadRetry{};
     std::thread other([&]
     {
-      wrongThread = publisher.publish(publication, message, rows)._error;
+      wrongThreadPublish = publisher.publish(publication, message, rows)._error;
+      wrongThreadRetry = publisher.retry(publication, std::array{q0}, rows)._error;
     });
     other.join();
-    EXPECT_EQ(wrongThread, ErrorCode::WrongOwner);
+    EXPECT_EQ(wrongThreadPublish, ErrorCode::WrongOwner);
+    EXPECT_EQ(wrongThreadRetry, ErrorCode::WrongOwner);
     expect_accepted_rows(publisher.publish(publication, message, rows), publication, std::array{q0, q1},
                          std::array<std::uint64_t, 2>{1, 1});
   }

@@ -89,6 +89,9 @@ namespace angaria
     Result<PublicationOutcome> publish(PublicationId publication, MessageView message);
     PublicationReport publish(PublicationId publication, MessageView message,
                               std::span<DestinationOutcome> outcomes);
+    // For a retained Partial-policy publication, retry the named Queues
+    // using the original payload. The result buffer covers the full snapshot
+    // and reports cumulative outcomes in the original destination order.
     PublicationReport retry(PublicationId publication, std::span<const QueueId> destinations,
                             std::span<DestinationOutcome> outcomes);
 

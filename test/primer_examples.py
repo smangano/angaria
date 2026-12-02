@@ -290,7 +290,11 @@ def publishing_example(executable, fixture, workspace):
         configuration = directory / "settings.toml"
         configuration.write_text(fixture_text.replace('acceptance = "all_destinations"', f'acceptance = "{policy}"'))
         output = command(executable, configuration)
-        for marker in ("Published one Tick to Audit and Strategy at Queue sequence 1.", result, repeat):
+        retry_markers = (
+            "Explicit retry delivered the original second Tick to Audit at Queue sequence 2.",
+            "Repeating the retry returns both accepted outcomes at their existing sequences.",
+        ) if policy == "partial" else ()
+        for marker in ("Published one Tick to Audit and Strategy at Queue sequence 1.", result, repeat, *retry_markers):
             check(marker in output.splitlines(), f"Publishing lesson omitted {marker!r}: {output!r}")
         log = directory / "publishing-session" / "session.ang"
         original = log.read_bytes()

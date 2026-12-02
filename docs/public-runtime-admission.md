@@ -1,6 +1,6 @@
 # Public recorded runtime
 
-Framework **0.5.8**, milestone step **5.7**, qualifies the public multi-input runtime and its multi-process example. Configured allowed loss was added in step 5.6. Framework **0.6.3** adds `PublishingQueueSet` for all-destination acceptance. Framework **0.6.4** adds partial acceptance. Normal ID issuance, send, publish, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
+Framework **0.5.8**, milestone step **5.7**, qualifies the public multi-input runtime and its multi-process example. Configured allowed loss was added in step 5.6. Framework **0.6.3** adds `PublishingQueueSet` for all-destination acceptance. Framework **0.6.4** adds partial acceptance, and **0.6.5** adds explicit retry of retained partial publications. Normal ID issuance, send, publish, retry, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
 
 ## Setup and admission
 
@@ -23,7 +23,7 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Processing | `required` acknowledgment by default; explicit `none` returns a `MessageView` without a processing token. |
 | Storage/wait | Two-plane native storage and Spin waiting. |
 | Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
-| Later policies | Explicit retry of a rejected route on a retained publication, alternative waits, segmentation, and reclamation remain planned. |
+| Later policies | Alternative waits, segmentation, and reclamation remain planned. |
 
 A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and all four implemented selection policies.
 
@@ -43,7 +43,7 @@ Open an Active set as its producer Task, then call `publish` with an ID from tha
 
 ### Partial Publishing
 
-With `partial`, a full recover-from-log Queue reports `QueueFull` while eligible destinations can accept. AllowLoss routes remain eligible with no transport credit check. If any destination accepts, the log commits one payload and a complete ordered result. The accepted rows get Queue sequences. If every Queue is full, the attempt returns `Rejected` without a log append. Lookup and an identical repeat return the original `Partial` or `Accepted` result for a committed ID.
+With `partial`, a full recover-from-log Queue reports `QueueFull` while eligible destinations can accept. AllowLoss routes remain eligible with no transport credit check. If any destination accepts, the log commits one payload and a complete ordered result. The accepted rows get Queue sequences. If every Queue is full, the attempt returns `Rejected` without a log append. Use `retry(id, subset, outcomes)` with a retained ID to extend acceptance after credit returns. Each newly accepting Queue gets its next sequence. Lookup and an identical repeat of `publish` return cumulative outcomes. The original payload and publication time remain available after producer replacement.
 
 The producer's [required log features](producer-log-format.md#producer-file-prefix) advertise the policies in its Active sets. Acceptance and replay use the recorded Publishing revision and ordered outcomes. Queue-filtered replay selects accepted rows for that Queue while returning the full snapshot. Each consumer receives and acknowledges independently. [Publishing contract](publishing-contract.md) · [Primer lesson 21](primer.md#21-publish-one-message-to-two-independent-consumers)
 
@@ -79,7 +79,7 @@ Process interruption on a running coherent host is the recovery scope. This runt
 
 ## Replay, export, and inspection
 
-Include `angaria/log.h`. `LogArchive::capture_live(session, limits)` acquires a committed cut for each producer. `publications(filter)` returns a `LogCursor`; `read_next()` returns an owning `LogRecord`, and `rewind()` repeats that captured input. Later appends are outside the cut. A Queue filter preserves its accepted ordering. Producers are enumerated deterministically without inventing a global publication or consumer execution order.
+Include `angaria/log.h`. `LogArchive::capture_live(session, limits)` acquires a committed cut for each producer. `publications(filter)` returns a `LogCursor`; `read_next()` returns an owning `LogRecord`, and `rewind()` repeats that captured input. Later appends are outside the cut. Producer and schema filters emit each original once with its cumulative outcomes at the cut. A Queue filter walks that Queue's accepted sequences, including later retries of older IDs. Producers are enumerated deterministically without inventing a global publication or consumer execution order.
 
 The archive retains exact schema definitions; copied records and their decoding context outlive the cursor and Task handles. `catalog()` supplies the captured definitions. `inspect(stream)` renders accepted-destination context and exact schema-aware Field names/types/values through MessageInspector. ArchiveLimits `_maxTextBytes` defaults to a 16 MiB aggregate output budget including summary/complete record units; capacity rejection leaves a complete prefix, while I/O can leave a partial final unit. Inspector catalog retention uses its separate default 16 MiB bound; `export_capture(stream)` writes the existing flat `MessageCaptureWriter` format. That flat stream needs the matching retained catalog for later schema-aware inspection. It is not a self-contained catalog/progress bundle. Receipt snapshots, portable catalog bundles, and optional exact execution traces remain in the [full interface direction](public-interface.md).
 

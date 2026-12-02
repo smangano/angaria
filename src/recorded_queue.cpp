@@ -920,33 +920,14 @@ namespace angaria::detail::recorded
     });
   }
 
-  Result<PublicationStatus> copy_publication_outcomes(const PublicationRecordView& record,
-                                                       std::span<DestinationOutcome> outcomes)
-  {
-    return protect<PublicationStatus>([&]
-    {
-      require(outcomes.size() >= record.destination_count(), ErrorCode::OutputBufferTooSmall,
-              "Publication outcomes require space for the complete destination snapshot");
-      bool allAccepted = true;
-      for (std::size_t index = 0; index != record.destination_count(); ++index)
-      {
-        const auto destination = value(record.destination_at(index));
-        const auto accepted = destination._status == DestinationStatus::Accepted;
-        allAccepted &= accepted;
-        outcomes[index] = {destination._queue, destination._status, destination._reason,
-                            accepted ? std::optional{destination._queueSequence} : std::nullopt};
-      }
-      // Every retained initial publication has at least one accepted row.
-      return allAccepted ? PublicationStatus::Accepted : PublicationStatus::Partial;
-    });
-  }
-
   struct RecordedPublishing::State
   {
     std::shared_ptr<const ProducerPublishingBinding> _binding;
     std::shared_ptr<ProducerLog> _log;
     std::vector<std::unique_ptr<Connection>> _connections;
     std::vector<std::uint64_t> _sequences;
+    std::vector<DestinationOutcome> _retryOutcomes;
+    std::vector<unsigned char> _requested;
   };
 
   RecordedPublishing::RecordedPublishing() noexcept = default;
@@ -970,6 +951,11 @@ namespace angaria::detail::recorded
       state->_binding = std::move(binding);
       state->_connections.reserve(queues.size());
       state->_sequences.resize(queues.size());
+      if (state->_binding->_acceptance == AcceptancePolicy::Partial)
+      {
+        state->_retryOutcomes.resize(queues.size());
+        state->_requested.resize(queues.size());
+      }
       for (std::size_t index = 0; index != queues.size(); ++index)
       {
         const auto& options = *queues[index];
@@ -1004,7 +990,7 @@ namespace angaria::detail::recorded
         const auto record = value(state._log->view(*reference));
         request._schemaReference = record._schemaReference;
         value(state._log->append(request)); // The log compares the exact retained request.
-        return value(copy_publication_outcomes(record, outcomes));
+        return value(state._log->publication_outcomes(record, outcomes));
       }
 
       value(state._log->check_new_publication(publication));
@@ -1075,6 +1061,90 @@ namespace angaria::detail::recorded
     catch (...)
     {
       return committed ? Error{ErrorCode::OutcomeUnknown, "Accepted publication requires outcome lookup", "recorded_queue"}
+                       : runtime_caught_error();
+    }
+  }
+
+  Result<PublicationStatus> RecordedPublishing::retry(PublicationId publication,
+      std::span<const QueueId> destinations, std::span<DestinationOutcome> outcomes)
+  {
+    bool committed{};
+    try
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Recorded Publishing set is empty or moved-from");
+      auto& state = *_state;
+      const auto& binding = *state._binding;
+      require(outcomes.size() >= binding._destinations.size(), ErrorCode::OutputBufferTooSmall,
+              "Publishing requires space for all destinations");
+      const auto reference = value(state._log->lookup(publication));
+      require(reference.has_value(), ErrorCode::NotFound, "Publication ID has no retained acceptance");
+      const auto original = value(state._log->view(*reference));
+      require(original._publishingSet == binding._id, ErrorCode::Conflict,
+              "Publication ID was accepted on a different endpoint");
+      require(original._acceptance == AcceptancePolicy::Partial, ErrorCode::UnsupportedPolicy,
+              "Explicit retry requires Partial acceptance");
+      require(!destinations.empty() && destinations.size() <= binding._destinations.size(),
+              ErrorCode::InvalidArgument, "Retry requires a nonempty subset of the original Queues");
+      std::ranges::fill(state._requested, 0);
+      for (const auto queue : destinations)
+      {
+        const auto found = std::ranges::find(binding._destinations, queue);
+        require(found != binding._destinations.end(), ErrorCode::InvalidArgument, "Retry Queue is absent from the original set");
+        auto& requested = state._requested[static_cast<std::size_t>(found - binding._destinations.begin())];
+        require(requested == 0, ErrorCode::InvalidArgument, "Retry Queue must occur exactly once");
+        requested = 1;
+      }
+
+      auto status = value(state._log->publication_outcomes(original, state._retryOutcomes));
+      std::ranges::fill(state._sequences, 0);
+      bool eligible{};
+      for (std::size_t index = 0; index != state._connections.size(); ++index)
+      {
+        if (!state._requested[index] || state._retryOutcomes[index]._status == DestinationStatus::Accepted)
+        {
+          continue;
+        }
+        auto& connection = *state._connections[index];
+        connection.check_thread();
+        const auto accepted = value(state._log->queue_sequence(connection._queue));
+        require(accepted < std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
+                "Recorded Queue sequence is exhausted");
+        if (connection._delivery == DeliveryPolicy::AllowLoss ||
+            accepted + 1 - connection.read_credit(accepted) <= connection._capacity)
+        {
+          state._sequences[index] = accepted + 1;
+          eligible = true;
+        }
+      }
+      if (eligible)
+      {
+        const auto enqueuedAt = UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
+        const auto record = value(state._log->append_retry(original, state._sequences, enqueuedAt));
+        committed = true;
+        for (std::size_t index = 0; index != state._connections.size(); ++index)
+        {
+          const auto sequence = state._sequences[index];
+          if (sequence != 0)
+          {
+            publish_hint(*state._connections[index], record._reference, sequence, sequence);
+            state._retryOutcomes[index] = {binding._destinations[index], DestinationStatus::Accepted, ErrorCode::None, sequence};
+          }
+        }
+        status = std::ranges::all_of(state._retryOutcomes, [](const auto& row)
+        {
+          return row._status == DestinationStatus::Accepted;
+        }) ? PublicationStatus::Accepted : PublicationStatus::Partial;
+      }
+      std::ranges::copy(state._retryOutcomes, outcomes.begin());
+      return status;
+    }
+    catch (const CodecFailure& failure)
+    {
+      return committed ? Error{ErrorCode::OutcomeUnknown, "Accepted retry requires outcome lookup", "recorded_queue"} : failure._error;
+    }
+    catch (...)
+    {
+      return committed ? Error{ErrorCode::OutcomeUnknown, "Accepted retry requires outcome lookup", "recorded_queue"}
                        : runtime_caught_error();
     }
   }

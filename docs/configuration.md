@@ -25,7 +25,7 @@ TOML integers are signed 64-bit values. The loader validates sign and the destin
 | `session.directory` | String | Required directory for session files. A relative path resolves from the TOML file's parent directory. |
 | `session.max_log_bytes` | Integer | Required positive limit for the administrative Session file: Registry definitions, topology and administrative journal. Message recording uses the independent per-producer limits below. |
 | `session.producer_log_bytes` | Integer | Fixed byte reservation for each producing Task's accepted-message file. Optional, default **67,108,864** (64 MiB), at least 4,288, a multiple of 64, and within the build's supported geometry. |
-| `session.producer_log_publications` | Integer | Fixed publication-count bound for each producing Task's message log and dependent reserved indexes/progress. Optional positive integer, default **65,536**, no larger than `(producer_log_bytes - 4096) / 192`. |
+| `session.producer_log_publications` | Integer | Fixed committed-record bound for each producing Task's message log and dependent reserved indexes/progress. An initial publication and a retry that accepts new destinations each consume one record. Optional positive integer, default **65,536**, no larger than `(producer_log_bytes - 4096) / 192`. |
 | `session.storage` | String | Defaults to `two_plane`. The alternative is `segmented`. |
 | `session.segment_bytes` | Integer | Allocation quantum for `segmented`, defaulting to 1,048,576 bytes. Segmented storage is a recognized future option and is unsupported by this runtime. Specifying this key with two-plane storage is an error. |
 
@@ -160,7 +160,7 @@ Session storage, entity capacities, producer-log bounds and policy defaults bind
 
 Established ID issuance, send/status, receive, acknowledge/release/close and committed-acknowledgment watermark reads operate on producer/connection resources without the Session administrative gate. Cold setup, Task claims, catalog operations and admission still use administrative coordination. A full or paused independent connection must not become a global Session messaging gate.
 
-All four selection policies are implemented for bounded multi-input Sources. Both Publishing policies use either programmatic setup or TOML. Recreate Sessions sealed by releases before **0.6.3** if they contain an Active all-destination Publishing set, since its producer-log feature is now required. Use **0.6.4** or later for a Session with an Active partial set. Explicit retry of a rejected route on a retained publication remains planned.
+All four selection policies are implemented for bounded multi-input Sources. Both Publishing policies use either programmatic setup or TOML. Recreate Sessions sealed by releases before **0.6.3** if they contain an Active all-destination Publishing set. Recreate Sessions with an Active partial set sealed before **0.6.5**, which requires the explicit-retry producer-log feature. See the [Publishing contract](publishing-contract.md) for how an explicit retry uses the original publication ID and destination snapshot.
 
 ## Acknowledgment, credit and replay
 

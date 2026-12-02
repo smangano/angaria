@@ -20,6 +20,7 @@ namespace angaria::detail::recorded
   inline constexpr std::uint64_t owned_log_feature = 1;
   inline constexpr std::uint64_t publishing_log_feature = 2;
   inline constexpr std::uint64_t partial_publishing_log_feature = 4;
+  inline constexpr std::uint64_t publishing_retry_log_feature = 8;
   inline constexpr std::size_t producer_header_bytes = 4096;
   inline constexpr std::size_t producer_immutable_bytes = 256;
   inline constexpr std::size_t committed_tail_offset = 256;
@@ -76,6 +77,10 @@ namespace angaria::detail::recorded
     AcceptancePolicy _acceptance{AcceptancePolicy::AllDestinations};
     std::span<const DestinationRecord> _destinations;
     std::span<const std::byte> _payload;
+    // Zero for an initial publication. A retry stores no payload and uses a
+    // backward reference to an initial record in this same producer log.
+    std::uint64_t _originalOffset{};
+    std::uint64_t _retryIncarnation{};
   };
 
   struct PublicationRecordLayout
@@ -99,6 +104,8 @@ namespace angaria::detail::recorded
     PublishingQueueSetId _publishingSet{};
     AcceptancePolicy _acceptance{AcceptancePolicy::AllDestinations};
     std::span<const std::byte> _payload;
+    std::uint64_t _originalOffset{};
+    std::uint64_t _retryIncarnation{};
 
     std::size_t destination_count() const noexcept;
     Result<DestinationRecord> destination_at(std::size_t index) const;
