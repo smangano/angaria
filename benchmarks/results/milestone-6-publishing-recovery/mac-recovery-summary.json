@@ -1,0 +1,2902 @@
+{
+  "attempts": 192,
+  "cases": {
+    "all-256-4096": {
+      "lanes": {
+        "baseline_replacement": {
+          "catch_up_ns": {
+            "max": 209000,
+            "median": 201500.0,
+            "min": 183000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 206000,
+            "median": 198500.0,
+            "min": 180000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 206000,
+            "median": 198500.0,
+            "min": 180000
+          },
+          "completed_catch_up_per_second": {
+            "max": 699453.5519125683,
+            "median": 635239.6433673218,
+            "min": 612440.1913875598
+          },
+          "completed_from_transition_per_second": {
+            "max": 25702.81124497992,
+            "median": 25174.848329909593,
+            "min": 22828.60709827002
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 5613000,
+            "median": 5088500.0,
+            "min": 4983000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 5604000,
+            "median": 5081500.0,
+            "min": 4977000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 5403000,
+            "median": 4888500.0,
+            "min": 4791000
+          },
+          "writer_reopen_ns": {
+            "max": 1580000,
+            "median": 1480500.0,
+            "min": 1418000
+          }
+        },
+        "baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 206000,
+            "median": 200000.0,
+            "min": 195000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 203000,
+            "median": 197000.0,
+            "min": 192000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 203000,
+            "median": 197000.0,
+            "min": 192000
+          },
+          "completed_catch_up_per_second": {
+            "max": 656410.2564102564,
+            "median": 640016.00040001,
+            "min": 621359.2233009709
+          },
+          "completed_from_transition_per_second": {
+            "max": 621359.2233009709,
+            "median": 602436.3233665559,
+            "min": 581818.1818181818
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 382000,
+            "median": 219500.0,
+            "min": 211000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 217000,
+            "median": 210000.0,
+            "min": 203000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 2000.0,
+            "min": 2000
+          },
+          "transition_ns": {
+            "max": 15000,
+            "median": 13500.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        },
+        "candidate_replacement": {
+          "catch_up_ns": {
+            "max": 202000,
+            "median": 197500.0,
+            "min": 176000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 199000,
+            "median": 194500.0,
+            "min": 174000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 199000,
+            "median": 194500.0,
+            "min": 174000
+          },
+          "completed_catch_up_per_second": {
+            "max": 727272.7272727273,
+            "median": 648138.652445903,
+            "min": 633663.3663366337
+          },
+          "completed_from_transition_per_second": {
+            "max": 25707.97348865234,
+            "median": 25142.59582490348,
+            "min": 23000.898472596586
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 5759000,
+            "median": 5164000.0,
+            "min": 4983000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 5562000,
+            "median": 5089500.0,
+            "min": 4977000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 2000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 5362000,
+            "median": 4895000.0,
+            "min": 4798000
+          },
+          "writer_reopen_ns": {
+            "max": 1524000,
+            "median": 1446000.0,
+            "min": 1338000
+          }
+        },
+        "candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 199000,
+            "median": 196500.0,
+            "min": 190000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 196000,
+            "median": 194000.0,
+            "min": 188000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 196000,
+            "median": 193500.0,
+            "min": 187000
+          },
+          "completed_catch_up_per_second": {
+            "max": 673684.2105263158,
+            "median": 651437.4514374514,
+            "min": 643216.08040201
+          },
+          "completed_from_transition_per_second": {
+            "max": 640000.0,
+            "median": 609579.1001451379,
+            "min": 600938.9671361502
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 430000,
+            "median": 215500.0,
+            "min": 209000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 210000,
+            "median": 207500.0,
+            "min": 197000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 2000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 13000,
+            "median": 12000.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_replacement_vs_baseline_replacement": {
+          "catch_up_ns": {
+            "max": 8.743169398907114,
+            "median": -0.9852455833818663,
+            "min": -12.43781094527363
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 8.888888888888879,
+            "median": -0.7500376903361972,
+            "min": -12.562814070351758
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 8.888888888888879,
+            "median": -0.7500376903361972,
+            "min": -12.562814070351758
+          },
+          "completed_catch_up_per_second": {
+            "max": 14.204545454545459,
+            "median": 0.9950495049504959,
+            "min": -8.040201005025127
+          },
+          "completed_from_transition_per_second": {
+            "max": 1.9584332533972848,
+            "median": 0.22720834041589089,
+            "min": -2.20034742327736
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 13.56734371918753,
+            "median": -0.25146964135570604,
+            "min": -1.9584802193497897
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 2.251184834123232,
+            "median": -0.22403914537923453,
+            "min": -1.9219454795057822
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 50.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 2.237762237762242,
+            "median": -0.3063651991385363,
+            "min": -1.737175556918047
+          },
+          "writer_reopen_ns": {
+            "max": 1.7869415807560074,
+            "median": -2.137582818741035,
+            "min": -12.089356110381077
+          }
+        },
+        "candidate_replacement_vs_candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 3.589743589743599,
+            "median": 1.546391752577314,
+            "min": -11.557788944723612
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 3.645833333333326,
+            "median": 1.302083333333337,
+            "min": -11.22448979591837
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 3.645833333333326,
+            "median": 1.302083333333337,
+            "min": -11.22448979591837
+          },
+          "completed_catch_up_per_second": {
+            "max": 13.068181818181834,
+            "median": -1.5000000000000013,
+            "min": -3.4653465346534573
+          },
+          "completed_from_transition_per_second": {
+            "max": -95.74211689094196,
+            "median": -95.94601099664564,
+            "min": -96.31626235399821
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 2566.203703703704,
+            "median": 2314.0258885476087,
+            "min": 1062.093023255814
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 2653.4653465346532,
+            "median": 2402.1464829586657,
+            "min": 2281.33971291866
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 53520.00000000001,
+            "median": 41979.16666666667,
+            "min": 36807.69230769231
+          },
+          "writer_reopen_ns": null
+        },
+        "candidate_uninterrupted_vs_baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 1.0204081632652962,
+            "median": -0.497512437810943,
+            "min": -5.940594059405946
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 1.5544041450777257,
+            "median": -0.5050505050505028,
+            "min": -6.000000000000005
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 1.0362694300518172,
+            "median": -0.5050505050505028,
+            "min": -6.499999999999995
+          },
+          "completed_catch_up_per_second": {
+            "max": 6.315789473684208,
+            "median": 0.5025125628140725,
+            "min": -1.0101010101010166
+          },
+          "completed_from_transition_per_second": {
+            "max": 7.499999999999996,
+            "median": 1.679835108210237,
+            "min": -2.8301886792452824
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 88.58447488584476,
+            "median": -0.47393364928909887,
+            "min": -4.932735426008971
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 2.9556650246305383,
+            "median": -1.6750991385204417,
+            "min": -7.511737089201875
+          },
+          "status_ns": {
+            "max": 50.0,
+            "median": -16.666666666666668,
+            "min": -66.66666666666667
+          },
+          "transition_ns": {
+            "max": 30.000000000000004,
+            "median": -17.142857142857142,
+            "min": -28.57142857142857
+          },
+          "writer_reopen_ns": null
+        }
+      }
+    },
+    "all-256-512": {
+      "lanes": {
+        "baseline_replacement": {
+          "catch_up_ns": {
+            "max": 219000,
+            "median": 201500.0,
+            "min": 183000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 216000,
+            "median": 198500.0,
+            "min": 180000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 216000,
+            "median": 198500.0,
+            "min": 180000
+          },
+          "completed_catch_up_per_second": {
+            "max": 699453.5519125683,
+            "median": 635239.6433673218,
+            "min": 584474.8858447488
+          },
+          "completed_from_transition_per_second": {
+            "max": 31075.503763049284,
+            "median": 28574.31157231216,
+            "min": 27753.686036426712
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 4616000,
+            "median": 4485500.0,
+            "min": 4121000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 4609000,
+            "median": 4477000.0,
+            "min": 4115000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 4428000,
+            "median": 4274500.0,
+            "min": 3914000
+          },
+          "writer_reopen_ns": {
+            "max": 785000,
+            "median": 674000.0,
+            "min": 637000
+          }
+        },
+        "baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 209000,
+            "median": 195000.0,
+            "min": 181000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 206000,
+            "median": 191500.0,
+            "min": 179000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 206000,
+            "median": 191500.0,
+            "min": 179000
+          },
+          "completed_catch_up_per_second": {
+            "max": 707182.320441989,
+            "median": 656427.5194613929,
+            "min": 612440.1913875598
+          },
+          "completed_from_transition_per_second": {
+            "max": 673684.2105263158,
+            "median": 609537.6312388035,
+            "min": 568888.8888888889
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 228000,
+            "median": 212500.0,
+            "min": 196000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 222000,
+            "median": 207000.0,
+            "min": 188000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 2000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 16000,
+            "median": 15000.0,
+            "min": 9000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        },
+        "candidate_replacement": {
+          "catch_up_ns": {
+            "max": 203000,
+            "median": 190000.0,
+            "min": 175000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 200000,
+            "median": 187000.0,
+            "min": 172000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 200000,
+            "median": 187000.0,
+            "min": 172000
+          },
+          "completed_catch_up_per_second": {
+            "max": 731428.5714285715,
+            "median": 674151.074151074,
+            "min": 630541.8719211823
+          },
+          "completed_from_transition_per_second": {
+            "max": 32512.06502413005,
+            "median": 30245.82436675876,
+            "min": 29513.488586580585
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 4339000,
+            "median": 4236000.0,
+            "min": 3939000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 4334000,
+            "median": 4229500.0,
+            "min": 3934000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 4151000,
+            "median": 4056000.0,
+            "min": 3738000
+          },
+          "writer_reopen_ns": {
+            "max": 753000,
+            "median": 650500.0,
+            "min": 643000
+          }
+        },
+        "candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 201000,
+            "median": 192500.0,
+            "min": 171000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 198000,
+            "median": 189500.0,
+            "min": 169000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 198000,
+            "median": 189500.0,
+            "min": 169000
+          },
+          "completed_catch_up_per_second": {
+            "max": 748538.0116959064,
+            "median": 665154.9508692366,
+            "min": 636815.9203980099
+          },
+          "completed_from_transition_per_second": {
+            "max": 707182.320441989,
+            "median": 611065.5364141829,
+            "min": 592592.5925925926
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 218000,
+            "median": 212500.0,
+            "min": 185000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 213000,
+            "median": 206500.0,
+            "min": 179000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 2000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 17000,
+            "median": 15500.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_replacement_vs_baseline_replacement": {
+          "catch_up_ns": {
+            "max": 0.995024875621886,
+            "median": -6.393713141805985,
+            "min": -14.146341463414636
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 1.0101010101010166,
+            "median": -6.49357900614182,
+            "min": -14.356435643564359
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 1.0101010101010166,
+            "median": -6.49357900614182,
+            "min": -13.93034825870647
+          },
+          "completed_catch_up_per_second": {
+            "max": 16.47727272727273,
+            "median": 6.880308880308883,
+            "min": -0.9852216748768461
+          },
+          "completed_from_transition_per_second": {
+            "max": 14.935229870459743,
+            "median": 3.5665728811383635,
+            "min": -1.6005733397037814
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 1.6743508857073541,
+            "median": -3.4641800608420645,
+            "min": -13.065548444052089
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 1.652490886998792,
+            "median": -3.433292001131194,
+            "min": -13.003095975232192
+          },
+          "status_ns": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 2.40163515585079,
+            "median": -3.4126884909064126,
+            "min": -13.572254335260114
+          },
+          "writer_reopen_ns": {
+            "max": 12.098009188361413,
+            "median": -3.2448530612637025,
+            "min": -6.2682215743440235
+          }
+        },
+        "candidate_replacement_vs_candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 16.374269005847953,
+            "median": -1.5658152713990292,
+            "min": -12.43781094527363
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 15.976331360946737,
+            "median": -1.5907327347300715,
+            "min": -12.62626262626263
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 15.976331360946737,
+            "median": -1.5907327347300715,
+            "min": -12.62626262626263
+          },
+          "completed_catch_up_per_second": {
+            "max": 14.204545454545459,
+            "median": 1.5939015939015921,
+            "min": -14.070351758793976
+          },
+          "completed_from_transition_per_second": {
+            "max": -94.81028151774787,
+            "median": -95.10950809151323,
+            "min": -95.4025908051816
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 2029.1891891891894,
+            "median": 1912.848625155612,
+            "min": 1809.3457943925234
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 2097.7653631284916,
+            "median": 1973.1576990985968,
+            "min": 1853.11004784689
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": -41.66666666666667,
+            "min": -66.66666666666667
+          },
+          "transition_ns": {
+            "max": 37280.0,
+            "median": 26172.5,
+            "min": 24041.176470588234
+          },
+          "writer_reopen_ns": null
+        },
+        "candidate_uninterrupted_vs_baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 11.049723756906072,
+            "median": -3.24655629975989,
+            "min": -11.855670103092786
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 10.61452513966481,
+            "median": -3.0328295987493483,
+            "min": -10.106382978723405
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 10.61452513966481,
+            "median": -3.295987493486191,
+            "min": -10.106382978723405
+          },
+          "completed_catch_up_per_second": {
+            "max": 13.450292397660824,
+            "median": 3.3602440868344297,
+            "min": -9.950248756218915
+          },
+          "completed_from_transition_per_second": {
+            "max": 14.36464088397791,
+            "median": 2.118605806131224,
+            "min": -12.037037037037045
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 11.22448979591837,
+            "median": -1.5625,
+            "min": -10.6280193236715
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 13.297872340425542,
+            "median": -2.090941480359848,
+            "min": -10.945273631840791
+          },
+          "status_ns": {
+            "max": 200.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 66.66666666666667,
+            "median": 3.3333333333333326,
+            "min": -23.076923076923073
+          },
+          "writer_reopen_ns": null
+        }
+      }
+    },
+    "all-64-4096": {
+      "lanes": {
+        "baseline_replacement": {
+          "catch_up_ns": {
+            "max": 190000,
+            "median": 184500.0,
+            "min": 164000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 188000,
+            "median": 182000.0,
+            "min": 161000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 188000,
+            "median": 182000.0,
+            "min": 161000
+          },
+          "completed_catch_up_per_second": {
+            "max": 780487.8048780488,
+            "median": 693812.7974616605,
+            "min": 673684.2105263158
+          },
+          "completed_from_transition_per_second": {
+            "max": 26495.549575657213,
+            "median": 25469.61039209893,
+            "min": 24073.725785217226
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 5319000,
+            "median": 5032000.0,
+            "min": 4835000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 5314000,
+            "median": 5023500.0,
+            "min": 4829000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 5134000,
+            "median": 4850000.0,
+            "min": 4648000
+          },
+          "writer_reopen_ns": {
+            "max": 1431000,
+            "median": 1328500.0,
+            "min": 1200000
+          }
+        },
+        "baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 186000,
+            "median": 175000.0,
+            "min": 159000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 183000,
+            "median": 172500.0,
+            "min": 156000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 183000,
+            "median": 172000.0,
+            "min": 156000
+          },
+          "completed_catch_up_per_second": {
+            "max": 805031.4465408805,
+            "median": 731452.4555903866,
+            "min": 688172.0430107526
+          },
+          "completed_from_transition_per_second": {
+            "max": 752941.1764705882,
+            "median": 677248.6772486772,
+            "min": 633663.3663366337
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 205000,
+            "median": 192000.0,
+            "min": 174000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 199000,
+            "median": 186000.0,
+            "min": 167000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 2000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 16000,
+            "median": 11500.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        },
+        "candidate_replacement": {
+          "catch_up_ns": {
+            "max": 185000,
+            "median": 169500.0,
+            "min": 157000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 182000,
+            "median": 166500.0,
+            "min": 155000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 182000,
+            "median": 166500.0,
+            "min": 155000
+          },
+          "completed_catch_up_per_second": {
+            "max": 815286.6242038216,
+            "median": 756274.4004461796,
+            "min": 691891.8918918918
+          },
+          "completed_from_transition_per_second": {
+            "max": 27257.2402044293,
+            "median": 25914.140555488975,
+            "min": 24224.072672218015
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 5289000,
+            "median": 4942500.0,
+            "min": 4700000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 5282000,
+            "median": 4936500.0,
+            "min": 4694000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 5102000,
+            "median": 4775000.0,
+            "min": 4539000
+          },
+          "writer_reopen_ns": {
+            "max": 1409000,
+            "median": 1315500.0,
+            "min": 1249000
+          }
+        },
+        "candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 180000,
+            "median": 171500.0,
+            "min": 167000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 177000,
+            "median": 168500.0,
+            "min": 165000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 177000,
+            "median": 168500.0,
+            "min": 165000
+          },
+          "completed_catch_up_per_second": {
+            "max": 766467.0658682635,
+            "median": 746362.0291037671,
+            "min": 711111.1111111111
+          },
+          "completed_from_transition_per_second": {
+            "max": 699453.5519125683,
+            "median": 675504.0659463073,
+            "min": 653061.224489796
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 200000,
+            "median": 192000.0,
+            "min": 186000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 193000,
+            "median": 186500.0,
+            "min": 181000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 2000.0,
+            "min": 2000
+          },
+          "transition_ns": {
+            "max": 18000,
+            "median": 16500.0,
+            "min": 13000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_replacement_vs_baseline_replacement": {
+          "catch_up_ns": {
+            "max": -0.5376344086021501,
+            "median": -2.725301491118637,
+            "min": -14.210526315789473
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": -0.6211180124223614,
+            "median": -2.497390556885859,
+            "min": -14.893617021276595
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": -0.6211180124223614,
+            "median": -2.497390556885859,
+            "min": -14.893617021276595
+          },
+          "completed_catch_up_per_second": {
+            "max": 16.564417177914102,
+            "median": 2.801670015067803,
+            "min": 0.540540540540535
+          },
+          "completed_from_transition_per_second": {
+            "max": 7.118715673848741,
+            "median": 1.6187354566895462,
+            "min": -0.8516275548826724
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 0.8773602899103672,
+            "median": -1.6065755330891385,
+            "min": -6.678486997635935
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 0.8785332314743988,
+            "median": -1.5786004287575262,
+            "min": -6.6679818504636
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 50.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 0.9697209578468202,
+            "median": -1.359424408597848,
+            "min": -6.859131859131862
+          },
+          "writer_reopen_ns": {
+            "max": 7.499999999999996,
+            "median": -1.180061957499473,
+            "min": -5.639913232104121
+          }
+        },
+        "candidate_replacement_vs_candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 10.77844311377245,
+            "median": -2.9009790393586976,
+            "min": -9.444444444444445
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 10.303030303030303,
+            "median": -2.952380952380956,
+            "min": -9.6045197740113
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 10.303030303030303,
+            "median": -2.952380952380956,
+            "min": -9.6045197740113
+          },
+          "completed_catch_up_per_second": {
+            "max": 10.429447852760742,
+            "median": 3.022169548243181,
+            "min": -9.72972972972974
+          },
+          "completed_from_transition_per_second": {
+            "max": -96.06047700170357,
+            "median": -96.15504995972901,
+            "min": -96.38531415594247
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 2654.6875,
+            "median": 2454.11626344086,
+            "min": 2373.684210526316
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 2709.574468085106,
+            "median": 2534.743915185904,
+            "min": 2465.0273224043717
+          },
+          "status_ns": {
+            "max": 0.0,
+            "median": -41.66666666666667,
+            "min": -66.66666666666667
+          },
+          "transition_ns": {
+            "max": 36807.69230769231,
+            "median": 28300.0,
+            "min": 27852.941176470587
+          },
+          "writer_reopen_ns": null
+        },
+        "candidate_uninterrupted_vs_baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 5.660377358490565,
+            "median": -0.006530825496336989,
+            "min": -6.703910614525144
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 6.41025641025641,
+            "median": -0.2940583411748854,
+            "min": -6.25
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 6.41025641025641,
+            "median": -0.00676063955649675,
+            "min": -6.25
+          },
+          "completed_catch_up_per_second": {
+            "max": 7.185628742514982,
+            "median": 0.019597596028209097,
+            "min": -5.35714285714286
+          },
+          "completed_from_transition_per_second": {
+            "max": 4.123711340206171,
+            "median": -2.3092744951383635,
+            "min": -8.108108108108114
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 9.195402298850585,
+            "median": 2.083333333333337,
+            "min": -3.9024390243902474
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 9.580838323353301,
+            "median": 2.4193548387096753,
+            "min": -4.020100502512558
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 25.0,
+            "min": -33.333333333333336
+          },
+          "transition_ns": {
+            "max": 70.0,
+            "median": 43.56060606060606,
+            "min": -18.75
+          },
+          "writer_reopen_ns": null
+        }
+      }
+    },
+    "all-64-512": {
+      "lanes": {
+        "baseline_replacement": {
+          "catch_up_ns": {
+            "max": 196000,
+            "median": 185000.0,
+            "min": 170000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 194000,
+            "median": 182000.0,
+            "min": 167000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 193000,
+            "median": 182000.0,
+            "min": 167000
+          },
+          "completed_catch_up_per_second": {
+            "max": 752941.1764705882,
+            "median": 691912.108461898,
+            "min": 653061.224489796
+          },
+          "completed_from_transition_per_second": {
+            "max": 32160.804020100502,
+            "median": 30831.671243939032,
+            "min": 28162.816281628162
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 4547000,
+            "median": 4155000.0,
+            "min": 3984000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 4542000,
+            "median": 4149000.0,
+            "min": 3977000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 4348000,
+            "median": 3973000.0,
+            "min": 3792000
+          },
+          "writer_reopen_ns": {
+            "max": 778000,
+            "median": 626000.0,
+            "min": 596000
+          }
+        },
+        "baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 186000,
+            "median": 182000.0,
+            "min": 176000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 183000,
+            "median": 179000.0,
+            "min": 173000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 183000,
+            "median": 179000.0,
+            "min": 173000
+          },
+          "completed_catch_up_per_second": {
+            "max": 727272.7272727273,
+            "median": 703381.6425120772,
+            "min": 688172.0430107526
+          },
+          "completed_from_transition_per_second": {
+            "max": 677248.6772486772,
+            "median": 664975.4412479084,
+            "min": 640000.0
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 201000,
+            "median": 197000.0,
+            "min": 193000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 196000,
+            "median": 189500.0,
+            "min": 186000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 14000,
+            "median": 11000.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        },
+        "candidate_replacement": {
+          "catch_up_ns": {
+            "max": 177000,
+            "median": 160500.0,
+            "min": 155000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 174000,
+            "median": 158000.0,
+            "min": 152000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 174000,
+            "median": 158000.0,
+            "min": 152000
+          },
+          "completed_catch_up_per_second": {
+            "max": 825806.4516129033,
+            "median": 797701.3279490564,
+            "min": 723163.8418079097
+          },
+          "completed_from_transition_per_second": {
+            "max": 32016.008004002,
+            "median": 30988.749196004857,
+            "min": 28635.346756152125
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 4472000,
+            "median": 4134000.0,
+            "min": 4000000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 4467000,
+            "median": 4128500.0,
+            "min": 3995000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 4292000,
+            "median": 3974000.0,
+            "min": 3835000
+          },
+          "writer_reopen_ns": {
+            "max": 755000,
+            "median": 630000.0,
+            "min": 621000
+          }
+        },
+        "candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 180000,
+            "median": 173500.0,
+            "min": 171000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 177000,
+            "median": 171000.0,
+            "min": 168000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 177000,
+            "median": 171000.0,
+            "min": 168000
+          },
+          "completed_catch_up_per_second": {
+            "max": 748538.0116959064,
+            "median": 737758.2884858148,
+            "min": 711111.1111111111
+          },
+          "completed_from_transition_per_second": {
+            "max": 691891.8918918918,
+            "median": 684491.9786096257,
+            "min": 670157.0680628272
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 307000,
+            "median": 190500.0,
+            "min": 188000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 188000,
+            "median": 184500.0,
+            "min": 182000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 16000,
+            "median": 12500.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_replacement_vs_baseline_replacement": {
+          "catch_up_ns": {
+            "max": -3.804347826086951,
+            "median": -9.571314559343291,
+            "min": -15.957446808510634
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": -3.8674033149171283,
+            "median": -9.700093720712278,
+            "min": -16.129032258064512
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": -3.8674033149171283,
+            "median": -9.46773433820066,
+            "min": -15.67567567567567
+          },
+          "completed_catch_up_per_second": {
+            "max": 18.98734177215191,
+            "median": 10.589793641940881,
+            "min": 3.9548022598870247
+          },
+          "completed_from_transition_per_second": {
+            "max": 7.7269495141028655,
+            "median": 1.6492698250691329,
+            "min": -2.618057254710049
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 2.6857429718875503,
+            "median": -1.6652474140330498,
+            "min": -7.125577303716735
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 2.7156147850138312,
+            "median": -1.6224790699250924,
+            "min": -7.155438132981063
+          },
+          "status_ns": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 3.6128691983122296,
+            "median": -1.407875000804626,
+            "min": -7.037718491260348
+          },
+          "writer_reopen_ns": {
+            "max": 6.375838926174504,
+            "median": -0.6374530458925387,
+            "min": -2.9562982005141403
+          }
+        },
+        "candidate_replacement_vs_candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 1.7341040462427681,
+            "median": -8.5233918128655,
+            "min": -10.795454545454541
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 1.7543859649122862,
+            "median": -8.37368845843422,
+            "min": -10.919540229885062
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 1.7543859649122862,
+            "median": -8.37368845843422,
+            "min": -10.588235294117643
+          },
+          "completed_catch_up_per_second": {
+            "max": 12.101910828025474,
+            "median": 9.328647977013283,
+            "min": -1.7045454545454475
+          },
+          "completed_from_transition_per_second": {
+            "max": -95.22261130565283,
+            "median": -95.46076137424197,
+            "min": -95.86129753914989
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 2278.723404255319,
+            "median": 2075.7894736842104,
+            "min": 1202.9315960912052
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 2354.3956043956046,
+            "median": 2137.6219153936545,
+            "min": 2025.0
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": -25.0,
+            "min": -66.66666666666667
+          },
+          "transition_ns": {
+            "max": 38918.181818181816,
+            "median": 33510.71428571429,
+            "min": 24456.25
+          },
+          "writer_reopen_ns": null
+        },
+        "candidate_uninterrupted_vs_baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": -1.7045454545454586,
+            "median": -4.118357487922703,
+            "min": -6.451612903225811
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": -1.1560693641618491,
+            "median": -3.9111027874020654,
+            "min": -6.043956043956045
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": -1.1560693641618491,
+            "median": -4.187345881324717,
+            "min": -6.043956043956045
+          },
+          "completed_catch_up_per_second": {
+            "max": 6.896551724137945,
+            "median": 4.295848660010504,
+            "min": 1.7341040462427681
+          },
+          "completed_from_transition_per_second": {
+            "max": 8.108108108108091,
+            "median": 2.3728196657054057,
+            "min": 1.0695187165775444
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 52.736318407960205,
+            "median": -2.812663526949244,
+            "min": -6.000000000000005
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": -0.5376344086021501,
+            "median": -2.3485307900104724,
+            "min": -7.14285714285714
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 45.45454545454546,
+            "median": 3.8461538461538436,
+            "min": -21.42857142857143
+          },
+          "writer_reopen_ns": null
+        }
+      }
+    },
+    "retry-256-4096": {
+      "lanes": {
+        "baseline_replacement": {
+          "catch_up_ns": {
+            "max": 436000,
+            "median": 411500.0,
+            "min": 405000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 433000,
+            "median": 409000.0,
+            "min": 402000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 433000,
+            "median": 408000.0,
+            "min": 402000
+          },
+          "completed_catch_up_per_second": {
+            "max": 316049.3827160494,
+            "median": 311061.241363019,
+            "min": 293577.9816513761
+          },
+          "completed_from_transition_per_second": {
+            "max": 18954.538723530284,
+            "median": 18686.15090034406,
+            "min": 17975.003510742874
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 7126000,
+            "median": 6855500.0,
+            "min": 6758000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 7118000,
+            "median": 6847000.0,
+            "min": 6750000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 2000.0,
+            "min": 2000
+          },
+          "transition_ns": {
+            "max": 6699000,
+            "median": 6424500.0,
+            "min": 6348000
+          },
+          "writer_reopen_ns": {
+            "max": 3102000,
+            "median": 2846500.0,
+            "min": 2788000
+          }
+        },
+        "baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 430000,
+            "median": 405000.0,
+            "min": 387000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 428000,
+            "median": 401500.0,
+            "min": 384000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 427000,
+            "median": 401500.0,
+            "min": 383000
+          },
+          "completed_catch_up_per_second": {
+            "max": 330749.35400516796,
+            "median": 316327.0909989566,
+            "min": 297674.4186046512
+          },
+          "completed_from_transition_per_second": {
+            "max": 320802.00501253136,
+            "median": 305783.61612844374,
+            "min": 286995.51569506724
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 449000,
+            "median": 423000.0,
+            "min": 402000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 443000,
+            "median": 416000.0,
+            "min": 395000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 2000.0,
+            "min": 2000
+          },
+          "transition_ns": {
+            "max": 15000,
+            "median": 13500.0,
+            "min": 11000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        },
+        "candidate_replacement": {
+          "catch_up_ns": {
+            "max": 448000,
+            "median": 393000.0,
+            "min": 372000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 445000,
+            "median": 390000.0,
+            "min": 369000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 445000,
+            "median": 390000.0,
+            "min": 369000
+          },
+          "completed_catch_up_per_second": {
+            "max": 344086.0215053763,
+            "median": 325752.4737087499,
+            "min": 285714.28571428574
+          },
+          "completed_from_transition_per_second": {
+            "max": 18751.831233518897,
+            "median": 18465.16475712736,
+            "min": 17580.00274687543
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 7286000,
+            "median": 6942000.0,
+            "min": 6836000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 7278000,
+            "median": 6929000.0,
+            "min": 6823000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 2000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 6832000,
+            "median": 6553000.0,
+            "min": 6427000
+          },
+          "writer_reopen_ns": {
+            "max": 3205000,
+            "median": 2992000.0,
+            "min": 2933000
+          }
+        },
+        "candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 393000,
+            "median": 379000.0,
+            "min": 367000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 390000,
+            "median": 376500.0,
+            "min": 364000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 390000,
+            "median": 376000.0,
+            "min": 364000
+          },
+          "completed_catch_up_per_second": {
+            "max": 348773.84196185286,
+            "median": 337740.275834221,
+            "min": 325699.7455470738
+          },
+          "completed_from_transition_per_second": {
+            "max": 337730.87071240105,
+            "median": 326960.9698171806,
+            "min": 315270.93596059113
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 429000,
+            "median": 403000.0,
+            "min": 381000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 403000,
+            "median": 388500.0,
+            "min": 376000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 16000,
+            "median": 11000.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_replacement_vs_baseline_replacement": {
+          "catch_up_ns": {
+            "max": 6.413301662707838,
+            "median": -4.498907458808249,
+            "min": -14.678899082568808
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 6.459330143540676,
+            "median": -4.6491747221674204,
+            "min": -14.780600461893767
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 6.459330143540676,
+            "median": -4.415475189234652,
+            "min": -14.780600461893767
+          },
+          "completed_catch_up_per_second": {
+            "max": 17.204301075268823,
+            "median": 4.719473656944517,
+            "min": -6.026785714285698
+          },
+          "completed_from_transition_per_second": {
+            "max": 0.24904775857015338,
+            "median": -1.7318143011643694,
+            "min": -2.303484019579616
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 2.6043208049718825,
+            "median": 1.819734370325632,
+            "min": -0.189808731201635
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 2.358838272150976,
+            "median": 1.7715870106677967,
+            "min": -0.24853801169590906
+          },
+          "status_ns": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 2.8208744710860323,
+            "median": 1.966205724665282,
+            "min": -0.03110903717530311
+          },
+          "writer_reopen_ns": {
+            "max": 7.496413199426111,
+            "median": 4.082270622722406,
+            "min": 3.320438426821415
+          }
+        },
+        "candidate_replacement_vs_candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 13.994910941475824,
+            "median": 4.1331450416524085,
+            "min": -1.326259946949604
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 14.102564102564097,
+            "median": 4.024633532830246,
+            "min": -1.6000000000000014
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 14.102564102564097,
+            "median": 4.166485467855329,
+            "min": -1.3368983957219305
+          },
+          "completed_catch_up_per_second": {
+            "max": 1.3440860215053752,
+            "median": -3.9681391249440923,
+            "min": -12.276785714285698
+          },
+          "completed_from_transition_per_second": {
+            "max": -94.22795194843246,
+            "median": -94.40041522369346,
+            "min": -94.54362222862079
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 1724.1469816272963,
+            "median": 1666.8963662854321,
+            "min": 1513.5198135198134
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 1746.5425531914893,
+            "median": 1698.7030560948328,
+            "min": 1645.012787723785
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 65350.0,
+            "median": 58936.36363636364,
+            "min": 42443.75
+          },
+          "writer_reopen_ns": null
+        },
+        "candidate_uninterrupted_vs_baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": -2.5575447570332477,
+            "median": -6.185585882439088,
+            "min": -10.663507109004744
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": -2.577319587628868,
+            "median": -6.111918333892181,
+            "min": -10.50119331742243
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": -2.577319587628868,
+            "median": -6.111918333892181,
+            "min": -10.739856801909308
+          },
+          "completed_catch_up_per_second": {
+            "max": 11.936339522546424,
+            "median": 6.595669446928875,
+            "min": 2.6246719160105014
+          },
+          "completed_from_transition_per_second": {
+            "max": 11.568123393316188,
+            "median": 6.351576742562348,
+            "min": 3.0456852791878264
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": -1.830663615560646,
+            "median": -4.695273631840796,
+            "min": -8.908685968819597
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": -2.977667493796521,
+            "median": -5.898133454243176,
+            "min": -10.440835266821347
+          },
+          "status_ns": {
+            "max": 50.0,
+            "median": -25.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 16.666666666666675,
+            "median": -8.712121212121215,
+            "min": -26.66666666666667
+          },
+          "writer_reopen_ns": null
+        }
+      }
+    },
+    "retry-256-512": {
+      "lanes": {
+        "baseline_replacement": {
+          "catch_up_ns": {
+            "max": 425000,
+            "median": 411500.0,
+            "min": 365000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 422000,
+            "median": 408500.0,
+            "min": 363000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 422000,
+            "median": 408000.0,
+            "min": 363000
+          },
+          "completed_catch_up_per_second": {
+            "max": 350684.9315068493,
+            "median": 311094.31109431107,
+            "min": 301176.4705882353
+          },
+          "completed_from_transition_per_second": {
+            "max": 28641.75430745133,
+            "median": 27784.007492049874,
+            "min": 24811.00988563675
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 5161000,
+            "median": 4611000.0,
+            "min": 4474000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 5156000,
+            "median": 4604500.0,
+            "min": 4467000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 4742000,
+            "median": 4192500.0,
+            "min": 4104000
+          },
+          "writer_reopen_ns": {
+            "max": 1116000,
+            "median": 903000.0,
+            "min": 831000
+          }
+        },
+        "baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 405000,
+            "median": 396500.0,
+            "min": 384000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 402000,
+            "median": 393500.0,
+            "min": 381000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 402000,
+            "median": 393500.0,
+            "min": 381000
+          },
+          "completed_catch_up_per_second": {
+            "max": 333333.3333333333,
+            "median": 322849.8727735369,
+            "min": 316049.3827160494
+          },
+          "completed_from_transition_per_second": {
+            "max": 323232.3232323232,
+            "median": 313353.2295374732,
+            "min": 306220.0956937799
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 423000,
+            "median": 410500.0,
+            "min": 399000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 415000,
+            "median": 405500.0,
+            "min": 393000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 13000,
+            "median": 11500.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        },
+        "candidate_replacement": {
+          "catch_up_ns": {
+            "max": 412000,
+            "median": 388000.0,
+            "min": 367000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 408000,
+            "median": 385000.0,
+            "min": 364000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 407000,
+            "median": 385000.0,
+            "min": 364000
+          },
+          "completed_catch_up_per_second": {
+            "max": 348773.84196185286,
+            "median": 329899.0985964143,
+            "min": 310679.6116504854
+          },
+          "completed_from_transition_per_second": {
+            "max": 28693.118134947323,
+            "median": 28428.805356801437,
+            "min": 25697.65107408151
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 4985000,
+            "median": 4505000.0,
+            "min": 4465000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 4978000,
+            "median": 4499500.0,
+            "min": 4458000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 4591000,
+            "median": 4120000.0,
+            "min": 4073000
+          },
+          "writer_reopen_ns": {
+            "max": 1029000,
+            "median": 868000.0,
+            "min": 855000
+          }
+        },
+        "candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 386000,
+            "median": 371000.0,
+            "min": 350000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 383000,
+            "median": 368000.0,
+            "min": 347000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 383000,
+            "median": 368000.0,
+            "min": 346000
+          },
+          "completed_catch_up_per_second": {
+            "max": 365714.28571428574,
+            "median": 345053.5876475931,
+            "min": 331606.2176165803
+          },
+          "completed_from_transition_per_second": {
+            "max": 355555.55555555556,
+            "median": 334686.8463147533,
+            "min": 317617.86600496277
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 407000,
+            "median": 386000.0,
+            "min": 362000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 400000,
+            "median": 379500.0,
+            "min": 356000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 17000,
+            "median": 10000.0,
+            "min": 9000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_replacement_vs_baseline_replacement": {
+          "catch_up_ns": {
+            "max": 8.493150684931505,
+            "median": -5.702194764694763,
+            "min": -12.235294117647054
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 8.264462809917351,
+            "median": -5.744012657924391,
+            "min": -12.085308056872035
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 8.264462809917351,
+            "median": -5.744012657924391,
+            "min": -12.322274881516593
+          },
+          "completed_catch_up_per_second": {
+            "max": 13.941018766756041,
+            "median": 6.054416346160241,
+            "min": -7.828282828282829
+          },
+          "completed_from_transition_per_second": {
+            "max": 7.330195023537334,
+            "median": 0.8572279945342043,
+            "min": -3.0472636815920495
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 3.0969671080734784,
+            "median": -0.8603554422282167,
+            "min": -6.804424963473177
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 3.145057766367132,
+            "median": -0.8613838838405108,
+            "min": -6.833855799373046
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 50.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 4.704775346977175,
+            "median": -0.6651448667597593,
+            "min": -7.0091324200913245
+          },
+          "writer_reopen_ns": {
+            "max": 3.3293697978596937,
+            "median": -0.20943899524855092,
+            "min": -7.795698924731187
+          }
+        },
+        "candidate_replacement_vs_candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 12.261580381471383,
+            "median": 5.550953678474113,
+            "min": -4.675324675324677
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 12.08791208791209,
+            "median": 5.59641970932293,
+            "min": -4.960835509138384
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 11.813186813186816,
+            "median": 5.59641970932293,
+            "min": -4.712041884816753
+          },
+          "completed_catch_up_per_second": {
+            "max": 4.9046321525885395,
+            "median": -5.212003758515382,
+            "min": -10.922330097087386
+          },
+          "completed_from_transition_per_second": {
+            "max": -91.02849510240428,
+            "median": -91.61382336699177,
+            "min": -92.77253563541457
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 1277.0718232044198,
+            "median": 1083.646925552931,
+            "min": 1004.1769041769041
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 1298.314606741573,
+            "median": 1100.9411764705883,
+            "min": 1022.25
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 0.0,
+            "min": 0.0
+          },
+          "transition_ns": {
+            "max": 45810.0,
+            "median": 42735.0,
+            "min": 24158.823529411766
+          },
+          "writer_reopen_ns": null
+        },
+        "candidate_uninterrupted_vs_baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": -1.781170483460559,
+            "median": -6.1940537084398954,
+            "min": -9.382716049382712
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": -1.7948717948717996,
+            "median": -6.3619822188262845,
+            "min": -9.452736318407961
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": -1.7948717948717996,
+            "median": -6.3619822188262845,
+            "min": -9.452736318407961
+          },
+          "completed_catch_up_per_second": {
+            "max": 10.354223433242504,
+            "median": 6.603088101725707,
+            "min": 1.81347150259068
+          },
+          "completed_from_transition_per_second": {
+            "max": 10.582010582010582,
+            "median": 6.5490510558674275,
+            "min": 2.2332506203473823
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": -1.4527845036319653,
+            "median": -6.467599533566554,
+            "min": -9.456264775413715
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": -2.200488997555017,
+            "median": -6.30776001173537,
+            "min": -9.638554216867467
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": -25.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 70.0,
+            "median": -8.333333333333332,
+            "min": -25.0
+          },
+          "writer_reopen_ns": null
+        }
+      }
+    },
+    "retry-64-4096": {
+      "lanes": {
+        "baseline_replacement": {
+          "catch_up_ns": {
+            "max": 410000,
+            "median": 387500.0,
+            "min": 357000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 407000,
+            "median": 384500.0,
+            "min": 354000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 406000,
+            "median": 384500.0,
+            "min": 354000
+          },
+          "completed_catch_up_per_second": {
+            "max": 358543.41736694676,
+            "median": 330367.13379868923,
+            "min": 312195.1219512195
+          },
+          "completed_from_transition_per_second": {
+            "max": 19222.10542123442,
+            "median": 18390.82889526872,
+            "min": 17760.510614680174
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 7219000,
+            "median": 6983500.0,
+            "min": 6692000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 7204000,
+            "median": 6957000.0,
+            "min": 6656000
+          },
+          "status_ns": {
+            "max": 5000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 6814000,
+            "median": 6589000.0,
+            "min": 6298000
+          },
+          "writer_reopen_ns": {
+            "max": 3085000,
+            "median": 2840500.0,
+            "min": 2739000
+          }
+        },
+        "baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 386000,
+            "median": 370500.0,
+            "min": 354000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 383000,
+            "median": 368500.0,
+            "min": 351000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 383000,
+            "median": 368000.0,
+            "min": 351000
+          },
+          "completed_catch_up_per_second": {
+            "max": 361581.92090395483,
+            "median": 345479.7115174474,
+            "min": 331606.2176165803
+          },
+          "completed_from_transition_per_second": {
+            "max": 351648.35164835164,
+            "median": 329472.8752020778,
+            "min": 321608.040201005
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 540000,
+            "median": 408500.0,
+            "min": 393000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 396000,
+            "median": 386000.0,
+            "min": 361000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 2500.0,
+            "min": 2000
+          },
+          "transition_ns": {
+            "max": 18000,
+            "median": 12500.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        },
+        "candidate_replacement": {
+          "catch_up_ns": {
+            "max": 385000,
+            "median": 367000.0,
+            "min": 346000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 381000,
+            "median": 364000.0,
+            "min": 344000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 381000,
+            "median": 364000.0,
+            "min": 344000
+          },
+          "completed_catch_up_per_second": {
+            "max": 369942.1965317919,
+            "median": 348773.84196185286,
+            "min": 332467.5324675325
+          },
+          "completed_from_transition_per_second": {
+            "max": 19224.99249023731,
+            "median": 18870.279865569944,
+            "min": 17655.172413793105
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 7284000,
+            "median": 6801000.0,
+            "min": 6686000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 7247000,
+            "median": 6781000.0,
+            "min": 6654000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 2000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 6873000,
+            "median": 6434500.0,
+            "min": 6272000
+          },
+          "writer_reopen_ns": {
+            "max": 3068000,
+            "median": 2816000.0,
+            "min": 2780000
+          }
+        },
+        "candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 360000,
+            "median": 357000.0,
+            "min": 348000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 357000,
+            "median": 354000.0,
+            "min": 345000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 357000,
+            "median": 354000.0,
+            "min": 345000
+          },
+          "completed_catch_up_per_second": {
+            "max": 367816.091954023,
+            "median": 358546.2306195468,
+            "min": 355555.55555555556
+          },
+          "completed_from_transition_per_second": {
+            "max": 352617.07988980715,
+            "median": 346414.7073903171,
+            "min": 342245.98930481286
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 406000,
+            "median": 395500.0,
+            "min": 393000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 371000,
+            "median": 366500.0,
+            "min": 360000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 2000.0,
+            "min": 2000
+          },
+          "transition_ns": {
+            "max": 14000,
+            "median": 13000.0,
+            "min": 11000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_replacement_vs_baseline_replacement": {
+          "catch_up_ns": {
+            "max": 1.6620498614958512,
+            "median": -3.824880205889464,
+            "min": -10.48780487804878
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 1.6759776536312776,
+            "median": -3.714219659860996,
+            "min": -10.565110565110569
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 1.6759776536312776,
+            "median": -3.591916558018249,
+            "min": -10.344827586206895
+          },
+          "completed_catch_up_per_second": {
+            "max": 11.716621253406,
+            "median": 3.983212396999136,
+            "min": -1.6348773841961872
+          },
+          "completed_from_transition_per_second": {
+            "max": 8.24571943526584,
+            "median": 1.1929554767097894,
+            "min": -6.234482758620685
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 6.460099386144402,
+            "median": -1.1085261070505503,
+            "min": -7.383294085053327
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 6.667647924639386,
+            "median": -1.1620704556075834,
+            "min": -7.634647418101059
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 50.0,
+            "min": -60.0
+          },
+          "transition_ns": {
+            "max": 7.357075913776945,
+            "median": -0.8264757455235361,
+            "min": -7.9542119166422065
+          },
+          "writer_reopen_ns": {
+            "max": 11.240029006526475,
+            "median": -0.6763458864627481,
+            "min": -8.752025931928687
+          }
+        },
+        "candidate_replacement_vs_candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 8.045977011494255,
+            "median": 2.801927060448184,
+            "min": -3.888888888888886
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 8.115942028985511,
+            "median": 2.681669160008915,
+            "min": -3.6414565826330514
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 8.115942028985511,
+            "median": 2.681669160008915,
+            "min": -3.6414565826330514
+          },
+          "completed_catch_up_per_second": {
+            "max": 4.046242774566466,
+            "median": -2.7247956403269713,
+            "min": -7.446808510638303
+          },
+          "completed_from_transition_per_second": {
+            "max": -94.44277560829077,
+            "median": -94.53303825322423,
+            "min": -94.99310344827586
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 1753.435114503817,
+            "median": 1613.0989847715737,
+            "min": 1584.130982367758
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 1913.0555555555557,
+            "median": 1743.4247356417168,
+            "min": 1713.0790190735695
+          },
+          "status_ns": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 57672.72727272727,
+            "median": 49683.33333333333,
+            "min": 45492.857142857145
+          },
+          "writer_reopen_ns": null
+        },
+        "candidate_uninterrupted_vs_baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 0.5649717514124353,
+            "median": -3.644641946528737,
+            "min": -9.84455958549223
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 0.5698005698005604,
+            "median": -3.9357988688582535,
+            "min": -9.921671018276768
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 0.5698005698005604,
+            "median": -3.8058527724241786,
+            "min": -9.921671018276768
+          },
+          "completed_catch_up_per_second": {
+            "max": 10.919540229885062,
+            "median": 3.7876647834275134,
+            "min": -0.5617977528090012
+          },
+          "completed_from_transition_per_second": {
+            "max": 9.641873278236911,
+            "median": 4.5798733388403345,
+            "min": -0.8174386920980936
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 0.2544529262086481,
+            "median": -2.4480134236231796,
+            "min": -24.814814814814813
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 0.8310249307479145,
+            "median": -4.5347159300647695,
+            "min": -8.860759493670889
+          },
+          "status_ns": {
+            "max": 50.0,
+            "median": -16.666666666666668,
+            "min": -33.333333333333336
+          },
+          "transition_ns": {
+            "max": 10.000000000000009,
+            "median": 3.8461538461538436,
+            "min": -22.22222222222222
+          },
+          "writer_reopen_ns": null
+        }
+      }
+    },
+    "retry-64-512": {
+      "lanes": {
+        "baseline_replacement": {
+          "catch_up_ns": {
+            "max": 387000,
+            "median": 369000.0,
+            "min": 338000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 384000,
+            "median": 366500.0,
+            "min": 335000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 384000,
+            "median": 366000.0,
+            "min": 335000
+          },
+          "completed_catch_up_per_second": {
+            "max": 378698.224852071,
+            "median": 346906.39873083023,
+            "min": 330749.35400516796
+          },
+          "completed_from_transition_per_second": {
+            "max": 29110.75733454628,
+            "median": 27963.960937641656,
+            "min": 25548.90219560878
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 5016000,
+            "median": 4590500.0,
+            "min": 4400000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 5007000,
+            "median": 4575500.0,
+            "min": 4394000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 4671000,
+            "median": 4204500.0,
+            "min": 4051000
+          },
+          "writer_reopen_ns": {
+            "max": 1040000,
+            "median": 826000.0,
+            "min": 796000
+          }
+        },
+        "baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 378000,
+            "median": 362000.0,
+            "min": 343000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 375000,
+            "median": 359500.0,
+            "min": 340000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 375000,
+            "median": 359500.0,
+            "min": 340000
+          },
+          "completed_catch_up_per_second": {
+            "max": 373177.8425655977,
+            "median": 353593.85850446037,
+            "min": 338624.3386243386
+          },
+          "completed_from_transition_per_second": {
+            "max": 362606.23229461757,
+            "median": 338624.3386243386,
+            "min": 327365.72890025575
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 395000,
+            "median": 382500.0,
+            "min": 355000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 388000,
+            "median": 375500.0,
+            "min": 350000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 1500.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 16000,
+            "median": 13000.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        },
+        "candidate_replacement": {
+          "catch_up_ns": {
+            "max": 371000,
+            "median": 356500.0,
+            "min": 336000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 368000,
+            "median": 353500.0,
+            "min": 333000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 368000,
+            "median": 353500.0,
+            "min": 333000
+          },
+          "completed_catch_up_per_second": {
+            "max": 380952.38095238095,
+            "median": 359046.9895823498,
+            "min": 345013.47708894877
+          },
+          "completed_from_transition_per_second": {
+            "max": 28900.428990742832,
+            "median": 28097.93105043426,
+            "min": 26370.004120313144
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 4858000,
+            "median": 4558500.0,
+            "min": 4432000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 4851000,
+            "median": 4552500.0,
+            "min": 4426000
+          },
+          "status_ns": {
+            "max": 2000,
+            "median": 1000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 4506000,
+            "median": 4199000.0,
+            "min": 4069000
+          },
+          "writer_reopen_ns": {
+            "max": 908000,
+            "median": 858000.0,
+            "min": 810000
+          }
+        },
+        "candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 364000,
+            "median": 353000.0,
+            "min": 326000
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 360000,
+            "median": 350000.0,
+            "min": 323000
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 360000,
+            "median": 350000.0,
+            "min": 323000
+          },
+          "completed_catch_up_per_second": {
+            "max": 392638.03680981597,
+            "median": 362617.8724770274,
+            "min": 351648.35164835164
+          },
+          "completed_from_transition_per_second": {
+            "max": 379821.9584569733,
+            "median": 347828.6553982706,
+            "min": 335958.0052493438
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 382000,
+            "median": 371500.0,
+            "min": 339000
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 377000,
+            "median": 365000.0,
+            "min": 334000
+          },
+          "status_ns": {
+            "max": 3000,
+            "median": 2000.0,
+            "min": 1000
+          },
+          "transition_ns": {
+            "max": 16000,
+            "median": 13500.0,
+            "min": 10000
+          },
+          "writer_reopen_ns": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_replacement_vs_baseline_replacement": {
+          "catch_up_ns": {
+            "max": 1.3661202185792254,
+            "median": -2.0431698161226697,
+            "min": -8.010335917312661
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 1.098901098901095,
+            "median": -2.060025077862715,
+            "min": -8.072916666666663
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 1.377410468319562,
+            "median": -2.060025077862715,
+            "min": -8.072916666666663
+          },
+          "completed_catch_up_per_second": {
+            "max": 8.70786516853932,
+            "median": 2.1082040058363227,
+            "min": -1.3477088948787075
+          },
+          "completed_from_transition_per_second": {
+            "max": 8.421052631578952,
+            "median": 2.3383670930015255,
+            "min": -9.414915533580547
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 10.409090909090901,
+            "median": -2.386678109337853,
+            "min": -7.742065898524353
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 10.40054619936277,
+            "median": -2.2184686803582263,
+            "min": -7.771706132361866
+          },
+          "status_ns": {
+            "max": 100.0,
+            "median": 0.0,
+            "min": -50.0
+          },
+          "transition_ns": {
+            "max": 11.231794618612678,
+            "median": -2.3191724658543524,
+            "min": -7.7260755048288
+          },
+          "writer_reopen_ns": {
+            "max": 10.194174757281548,
+            "median": 2.1109240785206818,
+            "min": -13.846153846153841
+          }
+        },
+        "candidate_replacement_vs_candidate_uninterrupted": {
+          "catch_up_ns": {
+            "max": 13.8036809815951,
+            "median": -1.0989010989011005,
+            "min": -4.273504273504269
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 13.931888544891645,
+            "median": -0.9722222222222243,
+            "min": -4.31034482758621
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 13.931888544891645,
+            "median": -0.9722222222222243,
+            "min": -4.31034482758621
+          },
+          "completed_catch_up_per_second": {
+            "max": 4.464285714285721,
+            "median": 1.1235955056179803,
+            "min": -12.129380053908367
+          },
+          "completed_from_transition_per_second": {
+            "max": -91.64473684210526,
+            "median": -92.17214823649391,
+            "min": -92.45409762651143
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 1218.8790560471978,
+            "median": 1167.7789137776126,
+            "min": 1094.764397905759
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 1236.2275449101796,
+            "median": 1187.4971966808703,
+            "min": 1108.7533156498673
+          },
+          "status_ns": {
+            "max": 0.0,
+            "median": -16.666666666666668,
+            "min": -66.66666666666667
+          },
+          "transition_ns": {
+            "max": 40850.0,
+            "median": 31456.25,
+            "min": 27037.5
+          },
+          "writer_reopen_ns": null
+        },
+        "candidate_uninterrupted_vs_baseline_uninterrupted": {
+          "catch_up_ns": {
+            "max": 4.081632653061229,
+            "median": -4.519927536231883,
+            "min": -7.14285714285714
+          },
+          "catch_up_to_ack_ns_p99": {
+            "max": 4.117647058823537,
+            "median": -4.69034608378871,
+            "min": -7.199999999999996
+          },
+          "catch_up_to_delivery_ns_p99": {
+            "max": 4.117647058823537,
+            "median": -4.69034608378871,
+            "min": -7.199999999999996
+          },
+          "completed_catch_up_per_second": {
+            "max": 7.692307692307687,
+            "median": 4.7450963449408246,
+            "min": -3.9215686274509887
+          },
+          "completed_from_transition_per_second": {
+            "max": 9.248554913294793,
+            "median": 4.422644708742918,
+            "min": -4.336043360433606
+          },
+          "queued_to_delivery_ns_p99": {
+            "max": 4.788732394366191,
+            "median": -4.328889016874965,
+            "min": -8.661417322834641
+          },
+          "recovery_to_delivery_ns_p99": {
+            "max": 4.571428571428582,
+            "median": -4.389278914802475,
+            "min": -8.533333333333337
+          },
+          "status_ns": {
+            "max": 200.0,
+            "median": 0.0,
+            "min": -33.333333333333336
+          },
+          "transition_ns": {
+            "max": 23.076923076923084,
+            "median": 7.692307692307687,
+            "min": -33.333333333333336
+          },
+          "writer_reopen_ns": null
+        }
+      }
+    }
+  },
+  "format": "angaria-publishing-recovery-v1"
+}

@@ -22,6 +22,8 @@ Framework **0.6.4** admits partial acceptance for initial Publishing. The produc
 
 Framework **0.6.5** lets a producer retry selected destinations of a retained partial publication. [Lesson 21](../primer.md#21-publish-one-message-to-two-independent-consumers) demonstrates how returning Audit Queue credit lets the original event reach Audit with the same publication ID. Archive cuts preserve the outcome at capture time, and Queue replay follows each Queue's acceptance order. The [retry qualification](../../benchmarks/results/milestone-6-publishing-retry/REPORT.md) measures retry, producer replacement and existing-path controls.
 
+Framework **0.6.6** qualifies initial publication and retry around the producer's committed-tail store and partial hint installation. Real-process tests verify replacement, live credit return, ring reuse and independent progress. The [recovery qualification](../../benchmarks/results/milestone-6-publishing-recovery/REPORT.md) compares replacement and uninterrupted delivery with the same accepted workload and records the existing-path fan-out controls.
+
 ## Correctness and recovery gates
 
 - Start the public tests from a Session with one producer and independently owned consumer Sources. Verify one immutable payload and publication identity, exact per-Queue sequence and delivery metadata, and cumulative outcomes in the original destination order. Mix direct sends and sets sharing a Queue. Exercise name and ID lookups, claim ownership and output buffers smaller than the full snapshot.
