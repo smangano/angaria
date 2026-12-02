@@ -170,7 +170,8 @@ namespace angaria::detail::recorded
     RecordedPublishing& operator=(RecordedPublishing&&) noexcept;
 
     static Result<RecordedPublishing> open_shared(std::shared_ptr<const ProducerPublishingBinding> binding,
-        std::span<const RecordedQueueOptions* const> queues, std::shared_ptr<ProducerLog> log);
+        std::span<const RecordedQueueOptions* const> queues, std::shared_ptr<ProducerLog> log,
+        RecordedQueueObserver* observer = nullptr);
     Result<PublicationStatus> publish(PublicationId publication, const MessageView& message,
                                       std::span<DestinationOutcome> outcomes);
     Result<PublicationStatus> retry(PublicationId publication, std::span<const QueueId> destinations,

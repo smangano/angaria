@@ -104,6 +104,10 @@ if(ANGARIA_BUILD_BENCHMARKS)
   add_executable(angaria_publishing_retry_cost benchmarks/publishing_retry_cost.cpp)
   target_include_directories(angaria_publishing_retry_cost PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_publishing_retry_cost PRIVATE angaria)
+
+  add_executable(angaria_publishing_recovery_cost benchmarks/publishing_recovery_cost.cpp)
+  target_include_directories(angaria_publishing_recovery_cost PRIVATE src test "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(angaria_publishing_recovery_cost PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)
@@ -370,6 +374,10 @@ if(BUILD_TESTING)
   target_include_directories(angaria_recorded_queue_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
   target_link_libraries(angaria_recorded_queue_worker PRIVATE angaria)
 
+  add_executable(angaria_recorded_publishing_worker test/recorded_publishing_worker.cpp)
+  target_include_directories(angaria_recorded_publishing_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(angaria_recorded_publishing_worker PRIVATE angaria)
+
   add_executable(angaria_recorded_queue_independence_worker test/recorded_queue_independence_worker.cpp)
   target_include_directories(angaria_recorded_queue_independence_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
   target_link_libraries(angaria_recorded_queue_independence_worker PRIVATE angaria)
@@ -400,6 +408,9 @@ if(BUILD_TESTING)
     test/test_producer_log_routes.cpp
     test/test_recorded_queue.cpp
     test/test_recorded_queue_restart.cpp
+    test/test_recorded_publishing_restart.cpp
+    test/test_recorded_publishing_live.cpp
+    test/test_publishing_record_validation.cpp
     test/test_recorded_queue_independence.cpp
     test/test_recorded_acknowledged_queue.cpp
     test/test_recorded_multi_source_recovery.cpp
@@ -456,6 +467,7 @@ if(BUILD_TESTING)
     ANGARIA_TEST_VERSION="${PROJECT_VERSION}"
     ANGARIA_PRODUCER_LOG_WORKER="$<TARGET_FILE:angaria_producer_log_worker>"
     ANGARIA_RECORDED_QUEUE_WORKER="$<TARGET_FILE:angaria_recorded_queue_worker>"
+    ANGARIA_RECORDED_PUBLISHING_WORKER="$<TARGET_FILE:angaria_recorded_publishing_worker>"
     ANGARIA_RECORDED_QUEUE_INDEPENDENCE_WORKER="$<TARGET_FILE:angaria_recorded_queue_independence_worker>"
     ANGARIA_RECORDED_ACKNOWLEDGED_QUEUE_WORKER="$<TARGET_FILE:angaria_recorded_acknowledged_queue_worker>"
     ANGARIA_RECORDED_MULTI_SOURCE_RECOVERY_WORKER="$<TARGET_FILE:angaria_recorded_multi_source_recovery_worker>"
@@ -466,6 +478,7 @@ if(BUILD_TESTING)
   add_dependencies(angaria_tests angaria_native_atomic_worker angaria_native_controller_worker angaria_native_journal_worker angaria_native_session_worker angaria_native_registration_worker angaria_native_schema_worker angaria_native_topology_worker angaria_native_activation_worker angaria_native_registry_worker)
   add_dependencies(angaria_tests angaria_producer_log_worker)
   add_dependencies(angaria_tests angaria_recorded_queue_worker)
+  add_dependencies(angaria_tests angaria_recorded_publishing_worker)
   add_dependencies(angaria_tests angaria_recorded_queue_independence_worker)
   add_dependencies(angaria_tests angaria_recorded_acknowledged_queue_worker)
   add_dependencies(angaria_tests angaria_recorded_multi_source_recovery_worker)
