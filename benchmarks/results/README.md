@@ -4,6 +4,8 @@ This directory keeps the reports, plots, summaries, source/build provenance and 
 
 Use separate table columns for throughput and latency, with the metric and units in each header. Name the latency percentile and the event that ends the measurement, such as delivery to the last destination or its acknowledgment.
 
+Use the same series colors across benchmark figures. Use burnt orange (`#B3550A`) for nanomsg, blue (`#176DB2`) for Angaria Required, and green (`#15735E`) for Angaria None. Use markers or line styles to distinguish revisions of the same series.
+
 The first archive is **`2026-11-28-332118be2291`**, captured from repository commit **`332118be2291264b4b64dcc53212e35c4d3998fa`**. It preserves all 26 original result collections, including failed attempts, scheduling outliers and unfavorable measurements. Later studies can keep their own archive catalog beside their report; the study index names its archive ID and catalog path. Moving the evidence does not change any published findings or original measurement manifests.
 
 ## Archive layout

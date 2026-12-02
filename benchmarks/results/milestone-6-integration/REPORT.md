@@ -24,7 +24,7 @@ In the primary fan-out measurements, paired Required throughput medians ranged f
 
 ![Paired throughput and delivery p99 changes in the primary benchmark runs](paired-performance.png)
 
-Dots are the median paired changes, with bars from the smallest to the largest change observed. The delivery p99 axes use a symmetric logarithmic scale to include the large nanomsg swings on Mac Studio.
+Markers show the median paired changes, with bars from the smallest to the largest change observed. The delivery p99 axes use a symmetric logarithmic scale to include the large nanomsg swings on Mac Studio.
 
 ### Two-destination tail repeat
 

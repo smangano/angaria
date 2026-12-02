@@ -24,7 +24,8 @@ for host in mac neo; do
   python3 -B "$confirm/setup/report_summary.py" "$confirm" "$label" \
     > "/tmp/angaria-m68-$host-confirmation.json" || exit
 done
-python3 -B "$raw/tools/plot_integration.py" --mac /tmp/angaria-m68-mac-summary.json \
+python3 -B benchmarks/results/milestone-6-integration/plot_integration.py \
+  --mac /tmp/angaria-m68-mac-summary.json \
   --neo /tmp/angaria-m68-neo-summary.json --output /tmp/angaria-m68-paired-performance.png
 ```
 
