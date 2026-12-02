@@ -573,7 +573,7 @@ namespace
     EXPECT_EQ(beforeRetry->publication_count(), 3u);
     EXPECT_EQ(afterRetry.publication_count(), 3u);
     const std::array<const LogArchive*, 2> cuts{&*beforeRetry, &afterRetry};
-    const LogFilter blockedFilter{._queue = blocked};
+    const LogFilter blockedFilter{{}, {}, blocked};
     for (const auto* cut : cuts)
     {
       auto cursor = require_value(cut->publications(blockedFilter));
@@ -595,7 +595,7 @@ namespace
 
     for (const auto* cut : cuts)
     {
-      const LogFilter filter{._queue = eligible};
+      const LogFilter filter{{}, {}, eligible};
       auto cursor = require_value(cut->publications(filter));
       const auto record = require_value(cursor.read_next());
       ASSERT_TRUE(record);
@@ -631,7 +631,7 @@ namespace
 
     // Producer and schema replay keep original publication order and collapse
     // retry records into the matched publication's cumulative outcomes.
-    auto producerReplay = require_value(afterRetry.publications(LogFilter{._producer = producerId}));
+    auto producerReplay = require_value(afterRetry.publications(LogFilter{producerId, {}, {}}));
     for (const auto expected : {originalId, mixedId, laterId})
     {
       const auto record = require_value(producerReplay.read_next());
@@ -639,7 +639,7 @@ namespace
       EXPECT_EQ(record->_message._header._publication, expected);
     }
     EXPECT_FALSE(require_value(producerReplay.read_next()));
-    auto schemaReplay = require_value(afterRetry.publications(LogFilter{._schema = fixture.schemas()[0]}));
+    auto schemaReplay = require_value(afterRetry.publications(LogFilter{{}, fixture.schemas()[0], {}}));
     for (const auto expected : {originalId, mixedId})
     {
       const auto record = require_value(schemaReplay.read_next());
