@@ -37,13 +37,13 @@ The performance backlog follows its owning feature: input selection and shared-s
 
 ## Demonstration application
 
-The agreed milestone-6 demo is a trading simulation with five cooperating application processes:
+[Lesson 22](docs/primer.md#22-run-a-five-process-trading-simulation) runs the Milestone 6 trading simulation with five cooperating application processes:
 
 | Process | Role |
 | --- | --- |
 | Market-data feed | Produce a repeatable synthetic quote workload. |
 | Strategy | Consume quotes and execution reports, and generate simulated orders using simple rules. |
-| Risk gateway | Apply simple configured checks and forward approved orders to the exchange simulator. |
+| Risk gateway | Check the order price and forward approved orders to the exchange simulator. |
 | Exchange simulator | Process approved orders and produce simulated execution reports. |
 | Audit consumer | Observe orders, risk decisions, and execution reports through its own destination queues. |
 

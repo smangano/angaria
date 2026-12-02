@@ -1,0 +1,732 @@
+{
+  "baseline": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+  "candidate": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+  "mac": {
+    "archive_capture": {
+      "attempts": 48,
+      "builds": {
+        "baseline": {
+          "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+          "sha256": "c2b9e0ee7b258bd17e6e838023676cfe2633909d9218490a11162947a9463518",
+          "version": "0.6.6"
+        },
+        "candidate": {
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "sha256": "db375e07dca33460b30ba5adbacfd62d177de7764acec97a12bb0e163e4166c6",
+          "version": "0.6.7"
+        }
+      },
+      "manifest_sha256": "24b1268960d21ddfb5ca4f6b43a7f41d807f05fd44a366dc3c69c024f3bbfa66",
+      "worker_sha256": "0689e4f89c0d44cc63400ef8e5c7b405a1b8ee6982a17fb46472e0bce8a1982c"
+    },
+    "benchmarks": {
+      "direct": {
+        "attempts": 72,
+        "completed_utc": "2026-12-02T11:18:16.933850+00:00",
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "91197cd574aa3891b3e291e80c6def3569ca1c1699869692e55b0c9cf820ee28",
+        "revisions": {
+          "base": {
+            "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+            "version": "0.6.6"
+          },
+          "head": {
+            "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+            "version": "0.6.7"
+          }
+        }
+      },
+      "fanout-final": {
+        "attempts": 252,
+        "candidate": {
+          "architecture": "arm64",
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "hashes": {
+            "CMakeCache.txt": "cc3a4579cdbc001dd234452f55ed4c9d2068eada77a05ddc6f644e5df7c3794d",
+            "angaria-flags.make": "c7420aaa8e6fa87eff8f063fd2c47f52ae1bda7aeaf837268869fb749c0c33c4",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "8a546583a1b315eda84961e2229d18a0dbf01ac4222e322c55f66ab4fd8563ec",
+            "angaria_ipc_comparison-flags.make": "47fa0823ef192e6db7a914cb470b9887e5520e22f531cc7c624a347152f8081f",
+            "angaria_ipc_comparison-link.txt": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff",
+            "angaria_publishing_comparison-flags.make": "d1a3dfb3cf648d2264dd0ccb0e1f728500c40a07d69f724dffdd24663a906ce3",
+            "angaria_publishing_comparison-link.txt": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "executable": "6319a0dafb036d11d0b60746991485f8bf28b0cd2c5e21389fefd3b60bc76c9b",
+            "nanomsg.a": "70f341c5c9c1f981e32593e76fa5adb5834cc8e91ec22f1aa213b1d27d416cf7"
+          },
+          "version": "0.6.7"
+        },
+        "completed_utc": "2026-12-02T11:17:10.797576+00:00",
+        "cpus": null,
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "e86097b4cad51ab7bdb94e69207be93287f17e46bd9cfffa1aeaab4ecce4fa4e",
+        "plan_options": {
+          "budget_ms": 30000,
+          "destinations": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "history": 8192,
+          "messages": 16384,
+          "payloads": [
+            64,
+            256,
+            1024
+          ],
+          "pressure": true,
+          "warmup": 4096
+        }
+      },
+      "fanout-paired": {
+        "attempts": 72,
+        "baseline": {
+          "architecture": "arm64",
+          "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+          "hashes": {
+            "CMakeCache.txt": "9fb16027553456147a8696a05417a8778b7a962c2454de59c70ff550551d65aa",
+            "angaria-flags.make": "3b29a6ae3b2fe1b561872152de0ecf4683284f52a33a0ee58cb65d62c3f23424",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "377eb972ba7e8e311369860e00fcc3fd17c797fefe0f7b0dcaac2355aae870c4",
+            "angaria_ipc_comparison-flags.make": "b91b560cb071c04b4ca960aa37c19da9624593fb1e8685460c985995b544b471",
+            "angaria_ipc_comparison-link.txt": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff",
+            "angaria_publishing_comparison-flags.make": "26a4e32a226fa7a82d2a05655b5422fa44e5f8d9c5611b7a49d3a6d54b74aefb",
+            "angaria_publishing_comparison-link.txt": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "executable": "23573958e7fd0c2946cf3ca7fb286e74f2b4b8c00fc8cb822718124c47420748",
+            "nanomsg.a": "0cfc44ce3590ee76b726574b30a328039da2408828f82f6ee000ff3840edc446"
+          },
+          "version": "0.6.6"
+        },
+        "candidate": {
+          "architecture": "arm64",
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "hashes": {
+            "CMakeCache.txt": "cc3a4579cdbc001dd234452f55ed4c9d2068eada77a05ddc6f644e5df7c3794d",
+            "angaria-flags.make": "c7420aaa8e6fa87eff8f063fd2c47f52ae1bda7aeaf837268869fb749c0c33c4",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "8a546583a1b315eda84961e2229d18a0dbf01ac4222e322c55f66ab4fd8563ec",
+            "angaria_ipc_comparison-flags.make": "47fa0823ef192e6db7a914cb470b9887e5520e22f531cc7c624a347152f8081f",
+            "angaria_ipc_comparison-link.txt": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff",
+            "angaria_publishing_comparison-flags.make": "d1a3dfb3cf648d2264dd0ccb0e1f728500c40a07d69f724dffdd24663a906ce3",
+            "angaria_publishing_comparison-link.txt": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "executable": "6319a0dafb036d11d0b60746991485f8bf28b0cd2c5e21389fefd3b60bc76c9b",
+            "nanomsg.a": "70f341c5c9c1f981e32593e76fa5adb5834cc8e91ec22f1aa213b1d27d416cf7"
+          },
+          "version": "0.6.7"
+        },
+        "completed_utc": "2026-12-02T11:17:28.861367+00:00",
+        "cpus": null,
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "8cac7b5b48a23af295f84638b97c8feff0c58bd4b05ee5b33eda59321499e9f3",
+        "plan_options": {
+          "budget_ms": 30000,
+          "destinations": [
+            1,
+            2
+          ],
+          "history": 8192,
+          "messages": 16384,
+          "paired": true,
+          "payloads": [
+            64
+          ],
+          "pressure": false,
+          "warmup": 4096
+        }
+      },
+      "partial": {
+        "attempts": 48,
+        "candidate": {
+          "architecture": "arm64",
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "hashes": {
+            "CMakeCache.txt": "cc3a4579cdbc001dd234452f55ed4c9d2068eada77a05ddc6f644e5df7c3794d",
+            "angaria-flags.make": "c7420aaa8e6fa87eff8f063fd2c47f52ae1bda7aeaf837268869fb749c0c33c4",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "8a546583a1b315eda84961e2229d18a0dbf01ac4222e322c55f66ab4fd8563ec",
+            "angaria_ipc_comparison-flags.make": "47fa0823ef192e6db7a914cb470b9887e5520e22f531cc7c624a347152f8081f",
+            "angaria_ipc_comparison-link.txt": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff",
+            "angaria_publishing_comparison-flags.make": "d1a3dfb3cf648d2264dd0ccb0e1f728500c40a07d69f724dffdd24663a906ce3",
+            "angaria_publishing_comparison-link.txt": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "executable": "6319a0dafb036d11d0b60746991485f8bf28b0cd2c5e21389fefd3b60bc76c9b",
+            "nanomsg.a": "70f341c5c9c1f981e32593e76fa5adb5834cc8e91ec22f1aa213b1d27d416cf7"
+          },
+          "version": "0.6.7"
+        },
+        "completed_utc": "2026-12-02T11:17:39.327718+00:00",
+        "cpus": null,
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "c800010009d1aca467a21b4737e3185fdd193ad07d55c01b8b0da465ab0c7ee5",
+        "plan_options": {
+          "budget_ms": 30000,
+          "messages": 12288,
+          "partial": true
+        }
+      },
+      "recovery": {
+        "attempts": 192,
+        "builds": {
+          "baseline": {
+            "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+            "final_sha256": "4f7a706380802ecb7e06ca6eef731d0e2a9b34a95067f5ef8a9ce3015d586cc9",
+            "sha256": "4f7a706380802ecb7e06ca6eef731d0e2a9b34a95067f5ef8a9ce3015d586cc9",
+            "version": "0.6.6"
+          },
+          "candidate": {
+            "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+            "final_sha256": "7d1d15b5807f78833cdede740db11048cee5c7c55feaa1ecb9e6cfe9fe90fe43",
+            "sha256": "7d1d15b5807f78833cdede740db11048cee5c7c55feaa1ecb9e6cfe9fe90fe43",
+            "version": "0.6.7"
+          }
+        },
+        "completed_utc": "2026-12-02T11:17:45.878167+00:00",
+        "cpus": null,
+        "manifest_sha256": "1096cffb5ee5659d8e21ea5aa89d4ee2c3fe54d172ebed3e4a230b394069e350"
+      }
+    },
+    "runtime_objects": {
+      "baseline": {
+        "binaries": {
+          "angaria_ipc_comparison": "396ef3aa6f98008c9c53c11f48f876860edc696835ccc4aad1b1480f63c1ccba",
+          "angaria_publishing_comparison": "23573958e7fd0c2946cf3ca7fb286e74f2b4b8c00fc8cb822718124c47420748",
+          "angaria_publishing_recovery_cost": "4f7a706380802ecb7e06ca6eef731d0e2a9b34a95067f5ef8a9ce3015d586cc9",
+          "libangaria.a": "377eb972ba7e8e311369860e00fcc3fd17c797fefe0f7b0dcaac2355aae870c4"
+        },
+        "runtime_objects": {
+          "src/capture.cpp.o": "04b3f6a763263e2588a458db8a314ab98d645e6e6dd33300e692479113894f41",
+          "src/configuration.cpp.o": "f684a18b5ec2c7159a9145fa93f6b9796131277d9a5738a1d4b3ca634423f087",
+          "src/configuration_runtime.cpp.o": "ffbef096d4d2a2233ac36c331d28b859576f6d8acaf0d8b41441200346165395",
+          "src/coordination_descriptor.cpp.o": "9766eb08654a334846dbe611e50e0db34c675a1fa7a0443cccf04aa407af2c0d",
+          "src/endpoint_runtime.cpp.o": "fb7ee78ed53ca31386e3c2751164ac7ab06a1d589c46cadbce75c79f2c0617bb",
+          "src/inspection.cpp.o": "b5425fe0465c2bfca2a1d574b04a9b9c864a12a959021334f5a9bbb2d3136546",
+          "src/journal_format.cpp.o": "f6dda3d5e23c50582d395becaff29e25d1366f4f078f5ad93e9c767455f920da",
+          "src/journal_validation.cpp.o": "96d228f07d8322e52d373254078a054418fec5a66f5990f80b26b6f5370411ed",
+          "src/log.cpp.o": "72be8d820ba3cec2b12f935d41844547ca5400ff85c6c810b93973e57e4d3fe8",
+          "src/mapped_region.cpp.o": "f12517bf16f600b02315fd1b759da42e366785f658f0a2cb7afa8ed454e6af4c",
+          "src/mapped_superblock.cpp.o": "6f9c30e07214fcc60d0cf873b2a63d1e3e1f1d73eb70f8d4f265d3032f1a275e",
+          "src/message.cpp.o": "bd773676c56d1e30ae8669a57ae6f97ef60ae5effd326733a4c5ff0bc6cdaaed",
+          "src/message_record.cpp.o": "fc7bae695dd40dc997560f00388fccd63f82089fd57bb282ae91de77fe99c3b6",
+          "src/mutation_journal.cpp.o": "7f2727f231c333840056d3ecc8976d8f3fed94203f69b51749e7102d1d230ff5",
+          "src/native_atomic.cpp.o": "af38458bc166cafabb9ca5b634162c10f1e1955d6cbe8463491c2efd7f6ee736",
+          "src/native_claim.cpp.o": "b6cc02513677302ccd6406eaf5cb0ca177bd9625065f7465145fbe3f06216812",
+          "src/native_file.cpp.o": "b49624b6eb0275377f6a5e4de9e9501d935af12074cac06b901bbdfa1456d54b",
+          "src/native_reservation.cpp.o": "2d6c1f3764ec9f1ebc4b2a3832f79cef543b00404d1396ce4a3dcfb5bf0865e1",
+          "src/payload.cpp.o": "1af688fe45fee2824eb43e482230f3e0d04f2b3a10272c7f874a282811069975",
+          "src/performance_diagnostics.cpp.o": "12ce6c8b396267df5613a0b91f1c98fa9232a3fb2bad633c9a0c22067778afcc",
+          "src/producer_log.cpp.o": "ae24548190165aa48ee8712b33a6c39f5b7020695d1395e66a2988c20318c29e",
+          "src/producer_log_format.cpp.o": "92663399132ceac3de83f85a6e7221cbc8ccaf6f84a8a50cfa0ee4aa9486e7ef",
+          "src/public_runtime.cpp.o": "91d56c045e4810b2c16d30e6fb251f879c9f9f927403f945819449ac87b2b6a1",
+          "src/public_runtime_storage.cpp.o": "5d33b50596bf94828a99cac2a5e3de0b9320e4c36cbd6e9b1d96c47185249439",
+          "src/recorded_progress.cpp.o": "21eb2fd242f566016ec9f3d41b63acc2600b585b58b1f9fb4a0b886cab2d1e10",
+          "src/recorded_queue.cpp.o": "176a5972162b42c861d7e355587480d178188c341a12587ab1b18b96fbbb22d4",
+          "src/registry_snapshot.cpp.o": "6816393491c5cb42b1fd426ae12dd15f39356891f43fa02ac74b1eded4bcc39e",
+          "src/runtime_session.cpp.o": "fab626e63d1409f7c7b32a46587ac2f09477e567b465e98f327eef6bbded7f31",
+          "src/runtime_state.cpp.o": "01582e2d65d618ae4cfd2404f6064c149ea76531660206bdf88dfecd7432cda9",
+          "src/schema_metadata.cpp.o": "e226920ee75faf8118f249a455caf21172744c311c44edc24bfd4d5391534f33",
+          "src/schema_registry.cpp.o": "c71af0a7f7a5230498207cb39cbcd2d0dfee99da8cb394c4484180df8097935b",
+          "src/schema_runtime.cpp.o": "ca036bc6e81acd461fe5c93d9cafe7c7a9a842e016a3fe304f9ef28552b5ab95",
+          "src/session_controller.cpp.o": "ce28c7d91ebbff7209f1cd43a4cc200178d2c95a324d69c396376db497052a5a",
+          "src/session_metadata.cpp.o": "069abfd1e4ae897bba44323413c20226d1f4d0cfbf3ba02c4ae6d2737fcd6658",
+          "src/source_lifecycle.cpp.o": "1a7db9c63e461b8a6d734acb03e056a7b57eb4405fb76e59346bab21af8586e7",
+          "src/source_receive.cpp.o": "01450b3a7cb564bee97fd6b2f44e2e35496eff42218ed6eea7f781aea5a6689f",
+          "src/task_registry.cpp.o": "b3970e52ada57096a297e96a90755454ce8d72012f98a7d8a25b75a2bc091ca7",
+          "src/task_runtime.cpp.o": "7ac56a90f9074d75751990a1d600e5f3c577026bedfd3a2ff1c8aedff6033cf8",
+          "src/topology_append.cpp.o": "67b589ed17d91c2592e31795a5dc123e6eeefe5854f1fa630176b0e87365d2b9",
+          "src/topology_metadata.cpp.o": "85d2185aa6d1d8875c6f28b997e4e8f5098a2fdee2933fdc0fc68234cb0e35bf",
+          "src/topology_mutations.cpp.o": "cd1570c822d1d7b3b24d7e9af405e3f2379abbbece3d0703c48b2b23f7f4dd3d",
+          "src/topology_policy.cpp.o": "05ba7e3cb631c4bdabd1e6ec70f29122a584580868c3254a4f40f384e4ed27ea",
+          "src/topology_registry.cpp.o": "0315d3c665049aa4774d3c36abd41e43a3fd35771360c0142502a5a959659913",
+          "src/topology_runtime.cpp.o": "b2b970a7d290513fa63bb5f4f1a1aa6c93120bf05d348432161a82346c4490c5"
+        }
+      },
+      "candidate": {
+        "binaries": {
+          "angaria_ipc_comparison": "c0d8ff299f06cf4f51f4a4f09efe6ba3ef6fb3b4a5d188f73718dbf0bb20c52e",
+          "angaria_publishing_comparison": "6319a0dafb036d11d0b60746991485f8bf28b0cd2c5e21389fefd3b60bc76c9b",
+          "angaria_publishing_recovery_cost": "7d1d15b5807f78833cdede740db11048cee5c7c55feaa1ecb9e6cfe9fe90fe43",
+          "libangaria.a": "8a546583a1b315eda84961e2229d18a0dbf01ac4222e322c55f66ab4fd8563ec"
+        },
+        "runtime_objects": {
+          "src/capture.cpp.o": "04b3f6a763263e2588a458db8a314ab98d645e6e6dd33300e692479113894f41",
+          "src/configuration.cpp.o": "f684a18b5ec2c7159a9145fa93f6b9796131277d9a5738a1d4b3ca634423f087",
+          "src/configuration_runtime.cpp.o": "ffbef096d4d2a2233ac36c331d28b859576f6d8acaf0d8b41441200346165395",
+          "src/coordination_descriptor.cpp.o": "9766eb08654a334846dbe611e50e0db34c675a1fa7a0443cccf04aa407af2c0d",
+          "src/endpoint_runtime.cpp.o": "fb7ee78ed53ca31386e3c2751164ac7ab06a1d589c46cadbce75c79f2c0617bb",
+          "src/inspection.cpp.o": "b5425fe0465c2bfca2a1d574b04a9b9c864a12a959021334f5a9bbb2d3136546",
+          "src/journal_format.cpp.o": "f6dda3d5e23c50582d395becaff29e25d1366f4f078f5ad93e9c767455f920da",
+          "src/journal_validation.cpp.o": "96d228f07d8322e52d373254078a054418fec5a66f5990f80b26b6f5370411ed",
+          "src/log.cpp.o": "72be8d820ba3cec2b12f935d41844547ca5400ff85c6c810b93973e57e4d3fe8",
+          "src/mapped_region.cpp.o": "f12517bf16f600b02315fd1b759da42e366785f658f0a2cb7afa8ed454e6af4c",
+          "src/mapped_superblock.cpp.o": "6f9c30e07214fcc60d0cf873b2a63d1e3e1f1d73eb70f8d4f265d3032f1a275e",
+          "src/message.cpp.o": "bd773676c56d1e30ae8669a57ae6f97ef60ae5effd326733a4c5ff0bc6cdaaed",
+          "src/message_record.cpp.o": "fc7bae695dd40dc997560f00388fccd63f82089fd57bb282ae91de77fe99c3b6",
+          "src/mutation_journal.cpp.o": "7f2727f231c333840056d3ecc8976d8f3fed94203f69b51749e7102d1d230ff5",
+          "src/native_atomic.cpp.o": "af38458bc166cafabb9ca5b634162c10f1e1955d6cbe8463491c2efd7f6ee736",
+          "src/native_claim.cpp.o": "b6cc02513677302ccd6406eaf5cb0ca177bd9625065f7465145fbe3f06216812",
+          "src/native_file.cpp.o": "b49624b6eb0275377f6a5e4de9e9501d935af12074cac06b901bbdfa1456d54b",
+          "src/native_reservation.cpp.o": "2d6c1f3764ec9f1ebc4b2a3832f79cef543b00404d1396ce4a3dcfb5bf0865e1",
+          "src/payload.cpp.o": "1af688fe45fee2824eb43e482230f3e0d04f2b3a10272c7f874a282811069975",
+          "src/performance_diagnostics.cpp.o": "12ce6c8b396267df5613a0b91f1c98fa9232a3fb2bad633c9a0c22067778afcc",
+          "src/producer_log.cpp.o": "ae24548190165aa48ee8712b33a6c39f5b7020695d1395e66a2988c20318c29e",
+          "src/producer_log_format.cpp.o": "92663399132ceac3de83f85a6e7221cbc8ccaf6f84a8a50cfa0ee4aa9486e7ef",
+          "src/public_runtime.cpp.o": "91d56c045e4810b2c16d30e6fb251f879c9f9f927403f945819449ac87b2b6a1",
+          "src/public_runtime_storage.cpp.o": "5d33b50596bf94828a99cac2a5e3de0b9320e4c36cbd6e9b1d96c47185249439",
+          "src/recorded_progress.cpp.o": "21eb2fd242f566016ec9f3d41b63acc2600b585b58b1f9fb4a0b886cab2d1e10",
+          "src/recorded_queue.cpp.o": "176a5972162b42c861d7e355587480d178188c341a12587ab1b18b96fbbb22d4",
+          "src/registry_snapshot.cpp.o": "6816393491c5cb42b1fd426ae12dd15f39356891f43fa02ac74b1eded4bcc39e",
+          "src/runtime_session.cpp.o": "0c40325c414fdd61feaee454fe8169410f48e2d3974453f50d75df5e8824bf09",
+          "src/runtime_state.cpp.o": "01582e2d65d618ae4cfd2404f6064c149ea76531660206bdf88dfecd7432cda9",
+          "src/schema_metadata.cpp.o": "e226920ee75faf8118f249a455caf21172744c311c44edc24bfd4d5391534f33",
+          "src/schema_registry.cpp.o": "c71af0a7f7a5230498207cb39cbcd2d0dfee99da8cb394c4484180df8097935b",
+          "src/schema_runtime.cpp.o": "ca036bc6e81acd461fe5c93d9cafe7c7a9a842e016a3fe304f9ef28552b5ab95",
+          "src/session_controller.cpp.o": "ce28c7d91ebbff7209f1cd43a4cc200178d2c95a324d69c396376db497052a5a",
+          "src/session_metadata.cpp.o": "069abfd1e4ae897bba44323413c20226d1f4d0cfbf3ba02c4ae6d2737fcd6658",
+          "src/source_lifecycle.cpp.o": "1a7db9c63e461b8a6d734acb03e056a7b57eb4405fb76e59346bab21af8586e7",
+          "src/source_receive.cpp.o": "01450b3a7cb564bee97fd6b2f44e2e35496eff42218ed6eea7f781aea5a6689f",
+          "src/task_registry.cpp.o": "b3970e52ada57096a297e96a90755454ce8d72012f98a7d8a25b75a2bc091ca7",
+          "src/task_runtime.cpp.o": "7ac56a90f9074d75751990a1d600e5f3c577026bedfd3a2ff1c8aedff6033cf8",
+          "src/topology_append.cpp.o": "67b589ed17d91c2592e31795a5dc123e6eeefe5854f1fa630176b0e87365d2b9",
+          "src/topology_metadata.cpp.o": "85d2185aa6d1d8875c6f28b997e4e8f5098a2fdee2933fdc0fc68234cb0e35bf",
+          "src/topology_mutations.cpp.o": "cd1570c822d1d7b3b24d7e9af405e3f2379abbbece3d0703c48b2b23f7f4dd3d",
+          "src/topology_policy.cpp.o": "05ba7e3cb631c4bdabd1e6ec70f29122a584580868c3254a4f40f384e4ed27ea",
+          "src/topology_registry.cpp.o": "0315d3c665049aa4774d3c36abd41e43a3fd35771360c0142502a5a959659913",
+          "src/topology_runtime.cpp.o": "b2b970a7d290513fa63bb5f4f1a1aa6c93120bf05d348432161a82346c4490c5"
+        }
+      },
+      "changed_runtime_objects": [
+        "src/runtime_session.cpp.o"
+      ],
+      "identical_runtime_objects": 43,
+      "runtime_objects": 44
+    },
+    "simulation": {
+      "checksum_manifest_sha256": "fb39d94185d421ba885aa2435433c4a7a1126a57515e69139635f73febc52f98",
+      "profiles": 8
+    },
+    "strict": {
+      "passed": 1204,
+      "xml_sha256": "c48cf257a1b8de17be665ee5e90a52250c72ab78844a70c98b3e8080d474432f"
+    }
+  },
+  "neo": {
+    "archive_capture": {
+      "attempts": 48,
+      "builds": {
+        "baseline": {
+          "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+          "sha256": "5aa73af361a109abe9f3a160565bff6caed8e9752349404072011483f5d94a0b",
+          "version": "0.6.6"
+        },
+        "candidate": {
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "sha256": "2d9d82b37a0a7843406ceca94c50c7576a6d0256dd2855acb00ad1b1e8eec10c",
+          "version": "0.6.7"
+        }
+      },
+      "manifest_sha256": "bab10ded85735eb7e20ea976125266a052cc7717de8aa1417ceace0253758b67",
+      "worker_sha256": "0689e4f89c0d44cc63400ef8e5c7b405a1b8ee6982a17fb46472e0bce8a1982c"
+    },
+    "benchmarks": {
+      "direct": {
+        "attempts": 72,
+        "completed_utc": "2026-12-02T11:24:15.092789+00:00",
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "d3212a77db64497bc9c27d841ffe4b883cb5ee77e3b09fbeb4451c59f4aa8842",
+        "revisions": {
+          "base": {
+            "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+            "version": "0.6.6"
+          },
+          "head": {
+            "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+            "version": "0.6.7"
+          }
+        }
+      },
+      "fanout-final": {
+        "attempts": 252,
+        "candidate": {
+          "architecture": "aarch64",
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "hashes": {
+            "CMakeCache.txt": "5843ced5dd8872c956b597514e51e5db07356911dffd114723feaf461cd8ffb1",
+            "angaria-flags.make": "dd55103874e3ecd3eab9aecf7d15596a6f535a0a0d260166fc50231099ccb99a",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "394300ae914576abb6878c5c1839e34cc3631667a6517a8bebac3fa1f3853b03",
+            "angaria_ipc_comparison-flags.make": "1497a3e4d31dcfdf2ad046a68d251e56976db93cd55056fbc9f3a8dcae5f735e",
+            "angaria_ipc_comparison-link.txt": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca",
+            "angaria_publishing_comparison-flags.make": "92915753a8e21b3129dad70d79435f4720f5e7d3619288cf6ddb82ce8fa34069",
+            "angaria_publishing_comparison-link.txt": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "executable": "4ea78eb0bbaded48f451958b94df43bc02e3928c8febb49eee8ae92b011d0b2d",
+            "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+          },
+          "version": "0.6.7"
+        },
+        "completed_utc": "2026-12-02T11:21:57.312607+00:00",
+        "cpus": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "a00d17919ea8865951f14c112e2f6bf3711b6541d555d8744617c3a2af35abcb",
+        "plan_options": {
+          "budget_ms": 30000,
+          "destinations": [
+            1,
+            2,
+            4,
+            8
+          ],
+          "history": 8192,
+          "messages": 16384,
+          "payloads": [
+            64,
+            256,
+            1024
+          ],
+          "pressure": true,
+          "warmup": 4096
+        }
+      },
+      "fanout-paired": {
+        "attempts": 72,
+        "baseline": {
+          "architecture": "aarch64",
+          "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+          "hashes": {
+            "CMakeCache.txt": "437905831a8335b34014e81648c84662bbcd025f0aae015ec16b7769e76620fb",
+            "angaria-flags.make": "2dcd2724ec34ddea79fbace2c0bfc4765d3d2486fdb2044415bba38b905dd872",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "1b242d460537b9f87335eaa3e9dbf70fa6e8f005ab32c9e8f7f557d36e24e703",
+            "angaria_ipc_comparison-flags.make": "88067a1d6595d589b62916979d40ba50d1a92ff60dcdcea3040f4ddd2193d3a9",
+            "angaria_ipc_comparison-link.txt": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca",
+            "angaria_publishing_comparison-flags.make": "cfc975ba6dd6ebca0fb11bb3431bb9f4dbb646d4196e178e5f77f82e066fd8c4",
+            "angaria_publishing_comparison-link.txt": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "executable": "a55975b9d99c22512c76ab7a5796f88cac7c1998690d295daa56497f7e329c41",
+            "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+          },
+          "version": "0.6.6"
+        },
+        "candidate": {
+          "architecture": "aarch64",
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "hashes": {
+            "CMakeCache.txt": "5843ced5dd8872c956b597514e51e5db07356911dffd114723feaf461cd8ffb1",
+            "angaria-flags.make": "dd55103874e3ecd3eab9aecf7d15596a6f535a0a0d260166fc50231099ccb99a",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "394300ae914576abb6878c5c1839e34cc3631667a6517a8bebac3fa1f3853b03",
+            "angaria_ipc_comparison-flags.make": "1497a3e4d31dcfdf2ad046a68d251e56976db93cd55056fbc9f3a8dcae5f735e",
+            "angaria_ipc_comparison-link.txt": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca",
+            "angaria_publishing_comparison-flags.make": "92915753a8e21b3129dad70d79435f4720f5e7d3619288cf6ddb82ce8fa34069",
+            "angaria_publishing_comparison-link.txt": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "executable": "4ea78eb0bbaded48f451958b94df43bc02e3928c8febb49eee8ae92b011d0b2d",
+            "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+          },
+          "version": "0.6.7"
+        },
+        "completed_utc": "2026-12-02T11:22:41.083885+00:00",
+        "cpus": [
+          2,
+          3,
+          4
+        ],
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "3d2d70f925b8cd68272781770a151a22016f3ae119a6c7a1129913d55f832033",
+        "plan_options": {
+          "budget_ms": 30000,
+          "destinations": [
+            1,
+            2
+          ],
+          "history": 8192,
+          "messages": 16384,
+          "paired": true,
+          "payloads": [
+            64
+          ],
+          "pressure": false,
+          "warmup": 4096
+        }
+      },
+      "fanout-singleton-confirmation": {
+        "attempts": 36,
+        "baseline": {
+          "architecture": "aarch64",
+          "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+          "hashes": {
+            "CMakeCache.txt": "437905831a8335b34014e81648c84662bbcd025f0aae015ec16b7769e76620fb",
+            "angaria-flags.make": "2dcd2724ec34ddea79fbace2c0bfc4765d3d2486fdb2044415bba38b905dd872",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "1b242d460537b9f87335eaa3e9dbf70fa6e8f005ab32c9e8f7f557d36e24e703",
+            "angaria_ipc_comparison-flags.make": "88067a1d6595d589b62916979d40ba50d1a92ff60dcdcea3040f4ddd2193d3a9",
+            "angaria_ipc_comparison-link.txt": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca",
+            "angaria_publishing_comparison-flags.make": "cfc975ba6dd6ebca0fb11bb3431bb9f4dbb646d4196e178e5f77f82e066fd8c4",
+            "angaria_publishing_comparison-link.txt": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "executable": "a55975b9d99c22512c76ab7a5796f88cac7c1998690d295daa56497f7e329c41",
+            "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+          },
+          "version": "0.6.6"
+        },
+        "candidate": {
+          "architecture": "aarch64",
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "hashes": {
+            "CMakeCache.txt": "5843ced5dd8872c956b597514e51e5db07356911dffd114723feaf461cd8ffb1",
+            "angaria-flags.make": "dd55103874e3ecd3eab9aecf7d15596a6f535a0a0d260166fc50231099ccb99a",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "394300ae914576abb6878c5c1839e34cc3631667a6517a8bebac3fa1f3853b03",
+            "angaria_ipc_comparison-flags.make": "1497a3e4d31dcfdf2ad046a68d251e56976db93cd55056fbc9f3a8dcae5f735e",
+            "angaria_ipc_comparison-link.txt": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca",
+            "angaria_publishing_comparison-flags.make": "92915753a8e21b3129dad70d79435f4720f5e7d3619288cf6ddb82ce8fa34069",
+            "angaria_publishing_comparison-link.txt": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "executable": "4ea78eb0bbaded48f451958b94df43bc02e3928c8febb49eee8ae92b011d0b2d",
+            "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+          },
+          "version": "0.6.7"
+        },
+        "completed_utc": "2026-12-02T11:29:42.734501+00:00",
+        "cpus": [
+          2,
+          3
+        ],
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "0d8e481a8895308fe29a0f576cbc1f561c19b285db2e185c0551011b0ba39a8b",
+        "plan_options": {
+          "budget_ms": 30000,
+          "destinations": [
+            1
+          ],
+          "history": 8192,
+          "messages": 16384,
+          "paired": true,
+          "payloads": [
+            64
+          ],
+          "pressure": false,
+          "warmup": 4096
+        }
+      },
+      "partial": {
+        "attempts": 48,
+        "candidate": {
+          "architecture": "aarch64",
+          "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+          "hashes": {
+            "CMakeCache.txt": "5843ced5dd8872c956b597514e51e5db07356911dffd114723feaf461cd8ffb1",
+            "angaria-flags.make": "dd55103874e3ecd3eab9aecf7d15596a6f535a0a0d260166fc50231099ccb99a",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "394300ae914576abb6878c5c1839e34cc3631667a6517a8bebac3fa1f3853b03",
+            "angaria_ipc_comparison-flags.make": "1497a3e4d31dcfdf2ad046a68d251e56976db93cd55056fbc9f3a8dcae5f735e",
+            "angaria_ipc_comparison-link.txt": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca",
+            "angaria_publishing_comparison-flags.make": "92915753a8e21b3129dad70d79435f4720f5e7d3619288cf6ddb82ce8fa34069",
+            "angaria_publishing_comparison-link.txt": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "executable": "4ea78eb0bbaded48f451958b94df43bc02e3928c8febb49eee8ae92b011d0b2d",
+            "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+          },
+          "version": "0.6.7"
+        },
+        "completed_utc": "2026-12-02T11:23:06.876892+00:00",
+        "cpus": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "dependency": {
+          "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+          "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+          "nanomsg_version": "1.3.0"
+        },
+        "manifest_sha256": "530116a2bafabf09cfaf9a0763dcff2a0b9c09314676a557cf502ff0a5192d6b",
+        "plan_options": {
+          "budget_ms": 30000,
+          "messages": 12288,
+          "partial": true
+        }
+      },
+      "recovery": {
+        "attempts": 192,
+        "builds": {
+          "baseline": {
+            "commit": "ae479fb862f1dd9b069fa4fa5834914d3aed6d34",
+            "final_sha256": "c98132941a7a2f4f23097cbce468dc72c82a67297b04680cee73b3a10ebd7790",
+            "sha256": "c98132941a7a2f4f23097cbce468dc72c82a67297b04680cee73b3a10ebd7790",
+            "version": "0.6.6"
+          },
+          "candidate": {
+            "commit": "2b00b0d52bcf32ad94e8fca74ab7ed3e2a699202",
+            "final_sha256": "68845cd763c253f6755b716036d9a574e91368a2ff3a34245110374f45e6c26a",
+            "sha256": "68845cd763c253f6755b716036d9a574e91368a2ff3a34245110374f45e6c26a",
+            "version": "0.6.7"
+          }
+        },
+        "completed_utc": "2026-12-02T11:23:22.664694+00:00",
+        "cpus": "2,3",
+        "manifest_sha256": "496c3eccf431aa297a6e6eb86d9308fc1d9283f99fbf0c4be5184af5e3688f61"
+      }
+    },
+    "runtime_objects": {
+      "baseline": {
+        "binaries": {
+          "angaria_ipc_comparison": "a20bdc051f4470b4d1f4c20c02a6575eaaa5745df5a5a2160574a843325ce4ce",
+          "angaria_publishing_comparison": "a55975b9d99c22512c76ab7a5796f88cac7c1998690d295daa56497f7e329c41",
+          "angaria_publishing_recovery_cost": "c98132941a7a2f4f23097cbce468dc72c82a67297b04680cee73b3a10ebd7790",
+          "libangaria.a": "1b242d460537b9f87335eaa3e9dbf70fa6e8f005ab32c9e8f7f557d36e24e703"
+        },
+        "runtime_objects": {
+          "src/capture.cpp.o": "fd6bb901eb655463f4010d00867097aab22a29eada709f89a47a8a6bcd1c4ee2",
+          "src/configuration.cpp.o": "6924a951632a01b4b40d57b3ab2189a235fb81a1a3c1498915a79a96929bdae3",
+          "src/configuration_runtime.cpp.o": "7feb550362271f9f8b7ab8622442b2318e1d4b76c10f3a7d7b882f9773d87b2e",
+          "src/coordination_descriptor.cpp.o": "7562e4707883db2caa8c8ea8cff9d756c92ed8f09fdee0089d141969be4bb99f",
+          "src/endpoint_runtime.cpp.o": "87446d4a6f6d29149eb44eacf7254238352ffc6dd500fb0038eeb380e098a098",
+          "src/inspection.cpp.o": "791dbb4f5aee113fa60022d82e1c48527355b355fe2bac5a8b44007244749c46",
+          "src/journal_format.cpp.o": "65efc2e23d0d9424f9c627b08595b077c90c868126c8dbb33104490aea871c3b",
+          "src/journal_validation.cpp.o": "3a3a0c9a9bbac4b1a87b0e24e7b604f897fc0f11daa4a8348fbd3d88e9f1c82f",
+          "src/log.cpp.o": "2b0a77d56c1afc91e6b1f0780a947a0554336de110da24d3de6016f9ddffc134",
+          "src/mapped_region.cpp.o": "040a017c6aa00cd2cc970e748818f8bea7fa64ef301f067c14287541b1b7120d",
+          "src/mapped_superblock.cpp.o": "64feabc4c11decf09d6ef95899c0a61e2abd635507e239b72d1cf1e847652e1c",
+          "src/message.cpp.o": "a1f9ce3f49a4c9514a31f96d590d3e9b20f9c3ce3e2120ea5aaa03c615b0c399",
+          "src/message_record.cpp.o": "c71cc09a87308fa2bff6d3feea8cd6b762b693556606f4f6c26d9245d861be50",
+          "src/mutation_journal.cpp.o": "0baf563eb65fbed96f82f1efe102d82442931d79429cc41d121ec6303666f54c",
+          "src/native_atomic.cpp.o": "1f8cc15d68d7c5d9bd4efd83a6ddeacb8543cf4976d38d6bb1161cba461f2351",
+          "src/native_claim.cpp.o": "5ff4d619499e98ce88a5a95267d8e4ab6a59229b272ff4742af812ad7757fdb9",
+          "src/native_file.cpp.o": "9db669b8f3a10fc9b1c5af81af7e1870306e89a709e0bcc9343e8e5bf3daedc1",
+          "src/native_reservation.cpp.o": "dc377337e79bfc703852711f14ad4054b7fdc0d138417252a94efa227921989d",
+          "src/payload.cpp.o": "b844d827982447b57f7113297a706f57780c95f99fc31d674d3b69e394cbabbc",
+          "src/performance_diagnostics.cpp.o": "cd1da3152c956649c17f408071fab407857f1d93c15c09086cef8c843479f4f3",
+          "src/producer_log.cpp.o": "3dbb2e8e22de96c143544eb7ad981bf89e3380bdd6875a1d8926ffd847084d5b",
+          "src/producer_log_format.cpp.o": "81522eb5a0a060c83d1e5eeb607937b4617a4fe9cd27f69bc9e5ad686d1fb888",
+          "src/public_runtime.cpp.o": "d04969b79adf59189bd32a27e8ebb21c37f2709c7da06d1ee117bc48cac1085b",
+          "src/public_runtime_storage.cpp.o": "50c180c40e5da291e99736a0eadcf1e5e245326955f837c7d054fc6ba0ba9a59",
+          "src/recorded_progress.cpp.o": "cc6d0c4ed5bdc0bbb412c4aad590687bcf3c32ecb14a7b5a7b67a99d01ea0c3f",
+          "src/recorded_queue.cpp.o": "c93eced82f243214a325b3b8b2e45aee1f3094db4a28fca912505d52a55c23f2",
+          "src/registry_snapshot.cpp.o": "e195da9b3173b5c367162b5bc482c9593472ec389024f57e7d72b35e3a89455d",
+          "src/runtime_session.cpp.o": "748de39f0fe2845966cab9d840c33b4e0eb46b4ca8dc251208eb6aa31d3e3118",
+          "src/runtime_state.cpp.o": "9d870c855d16177190c9792d1053e9cb2470d41f52f7cfb08316348e88f4a8f9",
+          "src/schema_metadata.cpp.o": "ba532e37537acc1aeb5a5b6dbc107e04838192a61cac2a0d23125a4d46be714c",
+          "src/schema_registry.cpp.o": "e428ac910c1d242d122fc95e641196ba8a7e74ef0046817d2dd9bb6d74d70c8a",
+          "src/schema_runtime.cpp.o": "bc577bd084ef55bdaf62c5a6db42aacb131b5be9e0a50ce8d2a8c2138588808c",
+          "src/session_controller.cpp.o": "3552ed0e40a2c781e0dc49009791356edb303df8790ba6de0001bf78b42de645",
+          "src/session_metadata.cpp.o": "48484877353c482fc0e9552b912df23d74e811671f6feae921e0e1e41b150916",
+          "src/source_lifecycle.cpp.o": "8df49ff033849a404cc6a06b518075c53868fce1dcf513adb33071be9d976845",
+          "src/source_receive.cpp.o": "b987c9d7de444909af4166ec0daede7069c2cc34c54d6853917de6ddc9700697",
+          "src/task_registry.cpp.o": "4ae7bce68aa2b1ea350815021f5c96dbc5aff25213e4b98cd2ece0715342ecb4",
+          "src/task_runtime.cpp.o": "341f68a2fe7bb49ecdd377d74666e93802b29bbf31592bd2c58879863251423f",
+          "src/topology_append.cpp.o": "b8f8ff1d1c0d848e80de2c9ceeb03a955db90dc64681f7449910b7c472ab4f00",
+          "src/topology_metadata.cpp.o": "431db635c9e65e50b0857c3d6c38d5aa3ef99ea89ca5f415ab90baaf103897e8",
+          "src/topology_mutations.cpp.o": "47ea1b09a33d9c82d3f2bdf4347751a75d9840d898952324c08461542579090d",
+          "src/topology_policy.cpp.o": "ec7c592e359d158cab144be61622da90b790e2b6ae0c5be15ecfc4823a4cb3c1",
+          "src/topology_registry.cpp.o": "444a8870e09edc136c5e2e5a5d3d15a003490f7c5c6307f2d0c576afe741541c",
+          "src/topology_runtime.cpp.o": "8527db4ebdb8d8699860af607a3e25427e064eeca089e143d44f48296fb3da5d"
+        }
+      },
+      "candidate": {
+        "binaries": {
+          "angaria_ipc_comparison": "df0c1f782fe26a706bdb48e9f58e5ac227a16ae10d351fa0e3599361405f9a0d",
+          "angaria_publishing_comparison": "4ea78eb0bbaded48f451958b94df43bc02e3928c8febb49eee8ae92b011d0b2d",
+          "angaria_publishing_recovery_cost": "68845cd763c253f6755b716036d9a574e91368a2ff3a34245110374f45e6c26a",
+          "libangaria.a": "394300ae914576abb6878c5c1839e34cc3631667a6517a8bebac3fa1f3853b03"
+        },
+        "runtime_objects": {
+          "src/capture.cpp.o": "fd6bb901eb655463f4010d00867097aab22a29eada709f89a47a8a6bcd1c4ee2",
+          "src/configuration.cpp.o": "6924a951632a01b4b40d57b3ab2189a235fb81a1a3c1498915a79a96929bdae3",
+          "src/configuration_runtime.cpp.o": "7feb550362271f9f8b7ab8622442b2318e1d4b76c10f3a7d7b882f9773d87b2e",
+          "src/coordination_descriptor.cpp.o": "7562e4707883db2caa8c8ea8cff9d756c92ed8f09fdee0089d141969be4bb99f",
+          "src/endpoint_runtime.cpp.o": "87446d4a6f6d29149eb44eacf7254238352ffc6dd500fb0038eeb380e098a098",
+          "src/inspection.cpp.o": "791dbb4f5aee113fa60022d82e1c48527355b355fe2bac5a8b44007244749c46",
+          "src/journal_format.cpp.o": "65efc2e23d0d9424f9c627b08595b077c90c868126c8dbb33104490aea871c3b",
+          "src/journal_validation.cpp.o": "3a3a0c9a9bbac4b1a87b0e24e7b604f897fc0f11daa4a8348fbd3d88e9f1c82f",
+          "src/log.cpp.o": "2b0a77d56c1afc91e6b1f0780a947a0554336de110da24d3de6016f9ddffc134",
+          "src/mapped_region.cpp.o": "040a017c6aa00cd2cc970e748818f8bea7fa64ef301f067c14287541b1b7120d",
+          "src/mapped_superblock.cpp.o": "64feabc4c11decf09d6ef95899c0a61e2abd635507e239b72d1cf1e847652e1c",
+          "src/message.cpp.o": "a1f9ce3f49a4c9514a31f96d590d3e9b20f9c3ce3e2120ea5aaa03c615b0c399",
+          "src/message_record.cpp.o": "c71cc09a87308fa2bff6d3feea8cd6b762b693556606f4f6c26d9245d861be50",
+          "src/mutation_journal.cpp.o": "0baf563eb65fbed96f82f1efe102d82442931d79429cc41d121ec6303666f54c",
+          "src/native_atomic.cpp.o": "1f8cc15d68d7c5d9bd4efd83a6ddeacb8543cf4976d38d6bb1161cba461f2351",
+          "src/native_claim.cpp.o": "5ff4d619499e98ce88a5a95267d8e4ab6a59229b272ff4742af812ad7757fdb9",
+          "src/native_file.cpp.o": "9db669b8f3a10fc9b1c5af81af7e1870306e89a709e0bcc9343e8e5bf3daedc1",
+          "src/native_reservation.cpp.o": "dc377337e79bfc703852711f14ad4054b7fdc0d138417252a94efa227921989d",
+          "src/payload.cpp.o": "b844d827982447b57f7113297a706f57780c95f99fc31d674d3b69e394cbabbc",
+          "src/performance_diagnostics.cpp.o": "cd1da3152c956649c17f408071fab407857f1d93c15c09086cef8c843479f4f3",
+          "src/producer_log.cpp.o": "3dbb2e8e22de96c143544eb7ad981bf89e3380bdd6875a1d8926ffd847084d5b",
+          "src/producer_log_format.cpp.o": "81522eb5a0a060c83d1e5eeb607937b4617a4fe9cd27f69bc9e5ad686d1fb888",
+          "src/public_runtime.cpp.o": "d04969b79adf59189bd32a27e8ebb21c37f2709c7da06d1ee117bc48cac1085b",
+          "src/public_runtime_storage.cpp.o": "50c180c40e5da291e99736a0eadcf1e5e245326955f837c7d054fc6ba0ba9a59",
+          "src/recorded_progress.cpp.o": "cc6d0c4ed5bdc0bbb412c4aad590687bcf3c32ecb14a7b5a7b67a99d01ea0c3f",
+          "src/recorded_queue.cpp.o": "c93eced82f243214a325b3b8b2e45aee1f3094db4a28fca912505d52a55c23f2",
+          "src/registry_snapshot.cpp.o": "e195da9b3173b5c367162b5bc482c9593472ec389024f57e7d72b35e3a89455d",
+          "src/runtime_session.cpp.o": "b8674d0c08c21d41223dda781226146e0969007cfcd49a418e9bf4da1f258d93",
+          "src/runtime_state.cpp.o": "9d870c855d16177190c9792d1053e9cb2470d41f52f7cfb08316348e88f4a8f9",
+          "src/schema_metadata.cpp.o": "ba532e37537acc1aeb5a5b6dbc107e04838192a61cac2a0d23125a4d46be714c",
+          "src/schema_registry.cpp.o": "e428ac910c1d242d122fc95e641196ba8a7e74ef0046817d2dd9bb6d74d70c8a",
+          "src/schema_runtime.cpp.o": "bc577bd084ef55bdaf62c5a6db42aacb131b5be9e0a50ce8d2a8c2138588808c",
+          "src/session_controller.cpp.o": "3552ed0e40a2c781e0dc49009791356edb303df8790ba6de0001bf78b42de645",
+          "src/session_metadata.cpp.o": "48484877353c482fc0e9552b912df23d74e811671f6feae921e0e1e41b150916",
+          "src/source_lifecycle.cpp.o": "8df49ff033849a404cc6a06b518075c53868fce1dcf513adb33071be9d976845",
+          "src/source_receive.cpp.o": "b987c9d7de444909af4166ec0daede7069c2cc34c54d6853917de6ddc9700697",
+          "src/task_registry.cpp.o": "4ae7bce68aa2b1ea350815021f5c96dbc5aff25213e4b98cd2ece0715342ecb4",
+          "src/task_runtime.cpp.o": "341f68a2fe7bb49ecdd377d74666e93802b29bbf31592bd2c58879863251423f",
+          "src/topology_append.cpp.o": "b8f8ff1d1c0d848e80de2c9ceeb03a955db90dc64681f7449910b7c472ab4f00",
+          "src/topology_metadata.cpp.o": "431db635c9e65e50b0857c3d6c38d5aa3ef99ea89ca5f415ab90baaf103897e8",
+          "src/topology_mutations.cpp.o": "47ea1b09a33d9c82d3f2bdf4347751a75d9840d898952324c08461542579090d",
+          "src/topology_policy.cpp.o": "ec7c592e359d158cab144be61622da90b790e2b6ae0c5be15ecfc4823a4cb3c1",
+          "src/topology_registry.cpp.o": "444a8870e09edc136c5e2e5a5d3d15a003490f7c5c6307f2d0c576afe741541c",
+          "src/topology_runtime.cpp.o": "8527db4ebdb8d8699860af607a3e25427e064eeca089e143d44f48296fb3da5d"
+        }
+      },
+      "changed_runtime_objects": [
+        "src/runtime_session.cpp.o"
+      ],
+      "identical_runtime_objects": 43,
+      "runtime_objects": 44
+    },
+    "simulation": {
+      "checksum_manifest_sha256": "fe0de4cd42f2c43e460cd4ccbfa719700853778e9e3ca95eff6c6cc17effa563",
+      "profiles": 8
+    },
+    "strict": {
+      "passed": 1204,
+      "xml_sha256": "42eace58ec25739bd9571ff2a36667066bad5cd90d2b7644554b3f2e9dfbf181"
+    }
+  }
+}

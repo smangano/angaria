@@ -24,6 +24,8 @@ Framework **0.6.5** lets a producer retry selected destinations of a retained pa
 
 Framework **0.6.6** qualifies initial publication and retry around the producer's committed-tail store and partial hint installation. Real-process tests verify replacement, live credit return, ring reuse and independent progress. The [recovery qualification](../../benchmarks/results/milestone-6-publishing-recovery/REPORT.md) compares replacement and uninterrupted delivery with the same accepted workload and records the existing-path fan-out controls.
 
+Framework **0.6.7** adds the [runnable five-process simulation](../primer.md#22-run-a-five-process-trading-simulation), the [completion review](milestone-6-completion.md) and [final native qualification](../../benchmarks/results/milestone-6-final-qualification/REPORT.md).
+
 ## Correctness and recovery gates
 
 - Start the public tests from a Session with one producer and independently owned consumer Sources. Verify one immutable payload and publication identity, exact per-Queue sequence and delivery metadata, and cumulative outcomes in the original destination order. Mix direct sends and sets sharing a Queue. Exercise name and ID lookups, claim ownership and output buffers smaller than the full snapshot.
@@ -45,7 +47,7 @@ Use separate cases at four destinations with one credit and with a 20 ms pause o
 
 ## Five-process simulation
 
-Use the common TOML loader and explicit public APIs. The [current trading API example](../../examples/trading_api.cpp) is a compile-only proposal. The [native pipeline lesson](../../examples/primer/17_native_pipeline.cpp) offers a public worker/coordinator pattern for the runnable five-process program.
+[Lesson 22](../primer.md#22-run-a-five-process-trading-simulation) runs the public implementation with the common TOML loader. The earlier [trading API example](../../examples/trading_api.cpp) is a compile-only proposal. The [native pipeline lesson](../../examples/primer/17_native_pipeline.cpp) introduces the worker/coordinator pattern used by the five-process program.
 
 | Process | Inputs and outputs |
 | --- | --- |

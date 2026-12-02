@@ -182,7 +182,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -192,6 +192,7 @@ target_sources(angaria_primer_17_native_pipeline PRIVATE
   examples/primer/native_pipeline/fan_in_producers.cpp
   examples/primer/native_pipeline/fan_in_consumer.cpp
 )
+target_sources(angaria_primer_22_trading PRIVATE examples/primer/trading/roles.cpp)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -506,6 +507,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/allowed-loss.toml"
             "$<TARGET_FILE:angaria_primer_21_publishing>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/publishing.toml"
+            "$<TARGET_FILE:angaria_primer_22_trading>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/trading.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(
@@ -570,6 +573,19 @@ if(BUILD_TESTING)
             --matrix
   )
   set_tests_properties(native_fan_in PROPERTIES TIMEOUT 90)
+  add_test(
+    NAME trading_all_destinations
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/run_trading.py"
+            "$<TARGET_FILE:angaria_primer_22_trading>" "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/trading.toml"
+            --acceptance all_destinations --quotes recover_from_log --selection strict
+  )
+  add_test(
+    NAME trading_partial_retry
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/run_trading.py"
+            "$<TARGET_FILE:angaria_primer_22_trading>" "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/trading.toml"
+            --acceptance partial --quotes allow_loss --selection fair
+  )
+  set_tests_properties(trading_all_destinations trading_partial_retry PROPERTIES TIMEOUT 60)
   add_test(
     NAME protocol_model
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/protocol_model.py"

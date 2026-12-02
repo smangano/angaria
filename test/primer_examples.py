@@ -303,6 +303,22 @@ def publishing_example(executable, fixture, workspace):
         check(log.read_bytes() == original, "Publishing lesson changed an existing Session")
 
 
+def trading_initialization(executable, fixture, workspace):
+    # The coordinator has its own tests for both live five-role scenarios.
+    # Check that the learner's setup command preserves a previously run Session.
+    directory = workspace / "trading"
+    directory.mkdir()
+    configuration = directory / "settings.toml"
+    shutil.copyfile(fixture, configuration)
+    output = command(executable, configuration, "init")
+    check(output.strip() == "INITIALIZED", f"Unexpected trading setup output: {output!r}")
+    log = directory / "trading-session" / "session.ang"
+    original = log.read_bytes()
+    retry = command(executable, configuration, "init", succeeds=False)
+    check("Conflict" in retry, "Repeated trading setup must preserve the existing Session")
+    check(log.read_bytes() == original, "Trading setup changed an existing Session")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -316,6 +332,8 @@ def main():
     parser.add_argument("allowed_loss_configuration", type=Path, help="lesson 20 TOML fixture")
     parser.add_argument("publishing", type=Path, help="lesson 21 Publishing executable")
     parser.add_argument("publishing_configuration", type=Path, help="lesson 21 TOML fixture")
+    parser.add_argument("trading", type=Path, help="lesson 22 trading simulator")
+    parser.add_argument("trading_configuration", type=Path, help="lesson 22 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -330,10 +348,11 @@ def main():
             source_selection_example(arguments.source_selection.resolve(), workspace)
             allowed_loss_example(arguments.allowed_loss.resolve(), arguments.allowed_loss_configuration.resolve(), workspace)
             publishing_example(arguments.publishing.resolve(), arguments.publishing_configuration.resolve(), workspace)
+            trading_initialization(arguments.trading.resolve(), arguments.trading_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed: setup, ownership, TOML, recorded messaging, multi-input Source selection, allowed loss, and Publishing acceptance.")
+    print("Primer examples passed: setup, ownership, TOML, recorded messaging, multi-input Source selection, allowed loss, Publishing acceptance, and trading setup.")
     return 0
 
 
