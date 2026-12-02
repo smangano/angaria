@@ -237,7 +237,7 @@ namespace
       return std::get<Error>(std::move(result));
     }
     // Repeat the same ID and content after credit returns. A committed
-    // publication keeps its original result. A wholly rejected one can try again.
+    // publication reports what has already been accepted. A wholly rejected one can try again.
     const auto resubmitted = publish_tick(publisher, codec, schema, second, 102, outcomes);
     if (const auto* error = std::get_if<Error>(&resubmitted))
     {
@@ -268,6 +268,35 @@ namespace
         return Error{ErrorCode::InvalidState, "A previously rejected route reached Audit", "lesson.repeat"};
       }
       std::cout << "Lookup and repeated publish report the same Partial outcome. Audit received no second Tick.\n";
+
+      // Only Audit needs new credit. Retry refers to the committed Tick, so Feed
+      // keeps its original ID and passes no new payload.
+      const std::array retryQueues{auditId};
+      const auto retried = publisher.retry(second, retryQueues, outcomes);
+      if (retried._error != ErrorCode::None)
+      {
+        return Error{retried._error, "Could not retry the Audit route", "lesson.retry"};
+      }
+      if (!accepted_pair(retried, second, auditId, strategyId, 2))
+      {
+        return Error{ErrorCode::InvalidState, "Expected cumulative acceptance at sequence two", "lesson.retry"};
+      }
+      if (auto result = receive_tick(audit, codec, second, outcomes[0], 102); std::get_if<Error>(&result))
+      {
+        return std::get<Error>(std::move(result));
+      }
+      std::cout << "Explicit retry delivered the original second Tick to Audit at Queue sequence 2.\n";
+
+      const auto repeatedRetry = publisher.retry(second, retryQueues, outcomes);
+      if (repeatedRetry._error != ErrorCode::None)
+      {
+        return Error{repeatedRetry._error, "Could not resolve the repeated Audit retry", "lesson.retry"};
+      }
+      if (!accepted_pair(repeatedRetry, second, auditId, strategyId, 2))
+      {
+        return Error{ErrorCode::InvalidState, "Repeating a successful retry changed the result", "lesson.retry"};
+      }
+      std::cout << "Repeating the retry returns both accepted outcomes at their existing sequences.\n";
     }
     else
     {

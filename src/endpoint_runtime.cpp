@@ -119,7 +119,7 @@ namespace angaria::detail
         return {publication, PublicationStatus::OutcomeUnknown, record->_topologyRevision, {}, count,
                 ErrorCode::OutputBufferTooSmall};
       }
-      const auto status = runtime_value(recorded::copy_publication_outcomes(*record, outcomes));
+      const auto status = runtime_value(task._producerLog->publication_outcomes(*record, outcomes));
       return {publication, status, record->_topologyRevision, outcomes.first(count), count,
               ErrorCode::None};
     }
@@ -433,8 +433,29 @@ namespace angaria
     }
   }
 
-  PublicationReport PublishingQueueSet::retry(PublicationId publication, std::span<const QueueId>, std::span<DestinationOutcome>)
+  PublicationReport PublishingQueueSet::retry(PublicationId publication, std::span<const QueueId> destinations,
+                                              std::span<DestinationOutcome> outcomes)
   {
-    return detail::publication_error(publication, ErrorCode::UnsupportedPolicy);
+    try
+    {
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
+      if (outcomes.size() < _state->_count)
+      {
+        return {publication, PublicationStatus::OutcomeUnknown, _state->_revision, {}, _state->_count,
+                ErrorCode::OutputBufferTooSmall};
+      }
+      std::lock_guard lock(_state->_task->_producerMutex);
+      const auto result = _state->_publisher.retry(publication, destinations, outcomes);
+      if (const auto* error = std::get_if<Error>(&result))
+      {
+        return detail::publication_error(publication, error->_code);
+      }
+      return {publication, std::get<PublicationStatus>(result), _state->_revision,
+              outcomes.first(_state->_count), _state->_count, ErrorCode::None};
+    }
+    catch (...)
+    {
+      return detail::publication_error(publication, detail::runtime_caught_error()._code);
+    }
   }
 }

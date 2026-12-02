@@ -173,15 +173,14 @@ namespace angaria::detail::recorded
         std::span<const RecordedQueueOptions* const> queues, std::shared_ptr<ProducerLog> log);
     Result<PublicationStatus> publish(PublicationId publication, const MessageView& message,
                                       std::span<DestinationOutcome> outcomes);
+    Result<PublicationStatus> retry(PublicationId publication, std::span<const QueueId> destinations,
+                                    std::span<DestinationOutcome> outcomes);
 
   private:
     struct State;
     explicit RecordedPublishing(std::unique_ptr<State> state) noexcept;
     std::unique_ptr<State> _state;
   };
-
-  Result<PublicationStatus> copy_publication_outcomes(const PublicationRecordView& record,
-                                                        std::span<DestinationOutcome> outcomes);
 
   class RecordedConsumer
   {

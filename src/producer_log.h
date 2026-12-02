@@ -25,6 +25,8 @@ namespace angaria::detail::recorded
     std::uint64_t _topologyRevision{};
     std::vector<QueueId> _destinations;
     AcceptancePolicy _acceptance{AcceptancePolicy::AllDestinations};
+    // Populated in the log's validated local copy for retry-enabled sets.
+    std::vector<std::size_t> _retryDestinationOrder{};
   };
 
   struct ProducerLogOptions
@@ -179,6 +181,10 @@ namespace angaria::detail::recorded
     // The caller already checked schema and credit for the entire ordered set.
     // Commits one immutable snapshot and advances only eligible Queue sequences.
     Result<ProducerAppendResult> append(const ProducerPublishingAppendRequest& request);
+    Result<ProducerAppendResult> append_retry(const PublicationRecordView& original,
+                                             std::span<const std::uint64_t> sequences, UtcTimestamp enqueuedAt);
+    Result<PublicationStatus> publication_outcomes(const PublicationRecordView& original,
+                                                  std::span<DestinationOutcome> outcomes) const;
     // Actor-owned lookup is settled, not a query against another live writer.
     Result<std::optional<LogReference>> lookup(PublicationId publication) const;
     Result<PublicationRecordView> view(const LogReference& reference) const;
@@ -211,6 +217,7 @@ namespace angaria::detail::recorded
     // Validate only newly acquired committed ranges and freeze an explicit cut.
     Result<ProducerReplayCursor> capture();
     Result<std::optional<PublicationRecordView>> next(ProducerReplayCursor& cursor) const;
+    Result<PublicationRecordView> original(const PublicationRecordView& retry) const;
     // Explicit live extension of this cursor. After its current cut is
     // exhausted, include at most one additional record, validating at most one
     // newly committed record. Other cursor copies remain frozen. An empty

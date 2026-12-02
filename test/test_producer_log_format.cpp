@@ -50,6 +50,13 @@ namespace
     return header;
   }
 
+  recorded::ProducerLogHeader retry_header()
+  {
+    auto header = partial_header();
+    header._requiredFeatures |= recorded::publishing_retry_log_feature;
+    return header;
+  }
+
   std::array<std::byte, 256> golden_header()
   {
     // Immutable header only. The live committed-tail word at byte 256 is
@@ -174,6 +181,24 @@ namespace
     bytes[194] = std::byte{0x42};
     return bytes;
   }
+
+  std::vector<std::byte> golden_retry_record()
+  {
+    auto bytes = golden_record();
+    put_integer(bytes, 4, 2, 2); // Retry kind.
+    put_integer(bytes, 24, 11); // Original producer incarnation.
+    put_integer(bytes, 32, 17); // Original publication sequence.
+    put_integer(bytes, 40, 12); // Retrying producer incarnation.
+    put_integer(bytes, 76, 9, 2);
+    put_integer(bytes, 78, 2, 2); // Partial policy.
+    put_integer(bytes, 96, 0); // No second copy of the payload.
+    put_integer(bytes, 120, 4672); // Backward reference in the same producer stream.
+    put_integer(bytes, 128, 23, 2);
+    put_integer(bytes, 136, 45);
+    put_integer(bytes, 144, 0xfffffffffffffffdull); // Enqueued at -3 ns.
+    std::fill(bytes.begin() + 160, bytes.end(), std::byte{});
+    return bytes;
+  }
 }
 
 TEST(ProducerLogFormat, HeaderUsesIndependentBytesAndExcludesLiveControl)
@@ -226,6 +251,20 @@ TEST(ProducerLogFormat, PartialHeaderUsesAllThreeRequiredFeatureBits)
   EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), partial_header());
   put_integer(expected, 72, 6);
   expect_error(recorded::decode_producer_header(expected), ErrorCode::UnsupportedPolicy);
+}
+
+TEST(ProducerLogFormat, RetryHeaderRequiresTheOwnedPublishingAndPartialFeatures)
+{
+  auto expected = golden_header();
+  put_integer(expected, 72, 15);
+  EXPECT_EQ(require_value(recorded::encode_producer_header(retry_header())), expected);
+  EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), retry_header());
+  for (const auto mask : {11u, 13u, 14u})
+  {
+    SCOPED_TRACE(mask);
+    put_integer(expected, 72, mask);
+    expect_error(recorded::decode_producer_header(expected), ErrorCode::UnsupportedPolicy);
+  }
 }
 
 TEST(ProducerLogFormat, UnsupportedHeaderVersionsAndFeaturesFailBeforeUse)
@@ -494,6 +533,72 @@ TEST(ProducerLogFormat, PartialFanoutPreservesEveryAcceptedAndRejectedDestinatio
   allOnly._requiredFeatures = recorded::owned_log_feature | recorded::publishing_log_feature;
   expect_error(recorded::plan_publication_record(publication, allOnly, fixture_offset), ErrorCode::InvalidArgument);
   expect_error(recorded::decode_publication_record(golden, allOnly, reference), ErrorCode::IoError);
+}
+
+TEST(ProducerLogFormat, RetryCarriesOnlyTheOriginalReferenceAndNewlyAcceptedRows)
+{
+  const auto header = retry_header();
+  const std::array destinations{recorded::DestinationRecord{QueueId{23}, DestinationStatus::Accepted,
+      ErrorCode::None, 45, UtcTimestamp{std::chrono::nanoseconds{-3}}}};
+  auto retry = fixture_publication(header, destinations, {});
+  retry._header._publication = {{header._session, header._producer, 11}, 17};
+  retry._header._publishedAt = {};
+  retry._publishingSet = PublishingQueueSetId{9};
+  retry._acceptance = AcceptancePolicy::Partial;
+  retry._originalOffset = 4672;
+  retry._retryIncarnation = 12;
+  const auto expected = golden_retry_record();
+
+  std::array<std::byte, 192> output{};
+  const auto reference = require_value(recorded::encode_publication_record(retry, header, fixture_offset, output));
+  EXPECT_EQ(reference, fixture_reference());
+  EXPECT_TRUE(std::ranges::equal(output, expected));
+  // This is only a local byte decode. The producer reader checks that the
+  // referenced offset names the specified committed initial publication.
+  const auto view = require_value(recorded::decode_publication_record(expected, header, reference));
+  EXPECT_EQ(view._header, retry._header);
+  EXPECT_EQ(view._originalOffset, 4672u);
+  EXPECT_EQ(view._retryIncarnation, 12u);
+  EXPECT_EQ(view._recordOrdinal, 13u);
+  EXPECT_EQ(view._publishingSet, PublishingQueueSetId{9});
+  EXPECT_EQ(view._acceptance, AcceptancePolicy::Partial);
+  EXPECT_TRUE(view._payload.empty());
+  ASSERT_EQ(view.destination_count(), 1u);
+  EXPECT_EQ(require_value(view.destination_at(0)), destinations[0]);
+
+  expect_error(recorded::plan_publication_record(retry, partial_header(), fixture_offset), ErrorCode::InvalidArgument);
+  expect_error(recorded::decode_publication_record(expected, partial_header(), reference), ErrorCode::UnsupportedPolicy);
+}
+
+TEST(ProducerLogFormat, RetryRejectsInvalidBackwardReferenceAndNonAcceptance)
+{
+  const auto header = retry_header();
+  const auto reference = fixture_reference();
+  struct Mutation
+  {
+    std::size_t _offset;
+    std::uint64_t _value;
+    std::size_t _width;
+  };
+  const std::array changes{Mutation{40, 10, 8}, Mutation{76, 0, 2}, Mutation{78, 1, 2}, Mutation{96, 1, 8},
+                           Mutation{114, 1, 1}, Mutation{120, 4032, 8}, Mutation{120, 4673, 8},
+                           Mutation{120, 8192, 8}, Mutation{120, 8256, 8}};
+  for (const auto change : changes)
+  {
+    SCOPED_TRACE(change._offset);
+    auto bytes = golden_retry_record();
+    put_integer(bytes, change._offset, change._value, change._width);
+    expect_error(recorded::decode_publication_record(bytes, header, reference), ErrorCode::IoError);
+  }
+
+  // An accepted row cannot legitimize a second retry row with a rejection.
+  // Such attempts belong in the operation result, not the committed record.
+  auto bytes = golden_retry_record();
+  put_integer(bytes, 88, 2, 4);
+  put_integer(bytes, 160, 24, 2);
+  put_integer(bytes, 162, 2, 2);
+  put_integer(bytes, 164, 20, 2);
+  expect_error(recorded::decode_publication_record(bytes, header, reference), ErrorCode::IoError);
 }
 
 TEST(ProducerLogFormat, AllDestinationFanoutRequiresEveryRowToBeAccepted)

@@ -100,6 +100,12 @@ if(ANGARIA_ENABLE_CACHEGRIND)
   message(FATAL_ERROR "The former Session-gated Cachegrind driver is retired; use a pinned pre-admission revision")
 endif()
 
+if(ANGARIA_BUILD_BENCHMARKS)
+  add_executable(angaria_publishing_retry_cost benchmarks/publishing_retry_cost.cpp)
+  target_include_directories(angaria_publishing_retry_cost PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(angaria_publishing_retry_cost PRIVATE angaria)
+endif()
+
 if(ANGARIA_BUILD_IPC_COMPARISON)
   if(NOT UNIX)
     message(FATAL_ERROR "The initial IPC comparison supports POSIX local processes only")
