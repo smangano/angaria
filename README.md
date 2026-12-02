@@ -14,6 +14,8 @@ Framework **0.6.1** starts Milestone 6 with the [Publishing Queue Set design](do
 
 Framework **0.6.2** implements [private multi-destination append and routing](docs/producer-log.md#private-publishing-profile). Framework **0.6.3** admits public all-destination Publishing in programmatic and TOML Sessions. Framework **0.6.4** adds partial acceptance and ordered lookup for mixed outcomes. [Lesson 21](docs/primer.md#21-publish-one-message-to-two-independent-consumers) compares what each policy does when one Queue fills.
 
+Framework **0.6.5** adds explicit retry for destinations rejected by Partial Publishing, and **0.6.6** qualifies producer interruption and replacement. Framework **0.6.7** adds the [five-process trading simulation](docs/primer.md#22-run-a-five-process-trading-simulation) and its [Milestone 6 qualification](docs/milestones/milestone-6-completion.md).
+
 Framework **0.4.39** admits the independent messaging runtime through the public API. Applications can register their Tasks, schemas and connections, then send through `QueueWriter` and receive through a `SourceQueueSet` with one Active input at that release. Step 5.2 extends it to multiple inputs. Acknowledgment is enabled by default; TOML can select recorded unacknowledged delivery. Both modes retain every accepted message for inspection and replay. Established messaging uses producer/connection/consumer state without the Session administrative gate. See the [public runtime contract](docs/public-runtime-admission.md) and [latency and throughput qualification](docs/public-runtime-performance.md).
 
 Framework **0.4.40** [reduces ownership-check overhead](docs/performance-fork-aware-ownership.md) using the existing fork-invalidation registry. Process/Thread ownership and early inherited-handle rejection remain part of the public runtime contract.
@@ -58,7 +60,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its twenty-one runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration to schemas, portable captures, process exchange, Queue messaging, acknowledgment, a three-process application, replaying accepted messages, multi-input Source selection and Publishing acceptance.
+Start with the [programmer primer](docs/primer.md). Its twenty-two runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration through schemas, captures, Queue messaging, acknowledgment, replay, multi-input Source selection and Publishing to the five-process simulation.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive
