@@ -650,7 +650,7 @@ namespace angaria::benchmarks::ipc
     else
     {
       require(separator == std::string::npos &&
-                  (name == "PRELOAD" || name == "READY" || name == "FINISH"),
+                  (name == "PRELOAD" || name == "READY" || name == "DRAIN" || name == "FINISH"),
               "Unknown or malformed IPC benchmark control command");
     }
     return command;

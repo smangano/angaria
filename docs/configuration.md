@@ -25,7 +25,7 @@ TOML integers are signed 64-bit values. The loader validates sign and the destin
 | `session.directory` | String | Required directory for session files. A relative path resolves from the TOML file's parent directory. |
 | `session.max_log_bytes` | Integer | Required positive limit for the administrative Session file: Registry definitions, topology and administrative journal. Message recording uses the independent per-producer limits below. |
 | `session.producer_log_bytes` | Integer | Fixed byte reservation for each producing Task's accepted-message file. Optional, default **67,108,864** (64 MiB), at least 4,288, a multiple of 64, and within the build's supported geometry. |
-| `session.producer_log_publications` | Integer | Fixed publication-count bound for each producing Task's message log and dependent reserved indexes/progress. Optional positive integer, default **65,536**, no larger than `(producer_log_bytes - 4096) / 192`. |
+| `session.producer_log_publications` | Integer | Fixed committed-record bound for each producing Task's message log and dependent reserved indexes/progress. An initial publication and a retry that accepts new destinations each consume one record. Optional positive integer, default **65,536**, no larger than `(producer_log_bytes - 4096) / 192`. |
 | `session.storage` | String | Defaults to `two_plane`. The alternative is `segmented`. |
 | `session.segment_bytes` | Integer | Allocation quantum for `segmented`, defaulting to 1,048,576 bytes. Segmented storage is a recognized future option and is unsupported by this runtime. Specifying this key with two-plane storage is an error. |
 
@@ -72,7 +72,7 @@ Per-entity settings override their corresponding configuration defaults.
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, `spin` and either acknowledgment mode. Publishing topology may still be declared and inspected. Segmented storage, Publishing execution and additional waits remain planned. The planned eventfd wait is Linux-specific.
+The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, `spin`, either acknowledgment mode, and both Publishing acceptance policies. Segmented storage and additional waits remain planned. The planned eventfd wait is Linux-specific.
 
 ## Tasks
 
@@ -122,7 +122,7 @@ An active queue has one producer owner and one Source Queue Set membership. The 
 
 Each `[[publishing_sets]]` entry has required `name`, `owner`, and `destinations` keys. The owner names its producer Task. Destinations are an array of queue names owned by that Task. Repeated destination names are configuration errors. The optional `acceptance` key overrides the publishing acceptance default.
 
-Each publication records its destination snapshot. Later membership changes preserve the obligations and acceptance outcomes already recorded for earlier publications.
+Each accepted publication records its destination snapshot. The first messaging admission seals the membership order for the Session. Use `all_destinations` to require every configured Queue to accept together. Use `partial` to accept for eligible Queues while full Queues report `QueueFull`. The setting can appear on a set or in `defaults.publishing_set.acceptance`. Programmatic registration resolves the same policies. [Publishing contract](publishing-contract.md)
 
 ## Initial Fields and Messages
 
@@ -150,7 +150,7 @@ Before messaging is sealed, additions within reserved capacity use atomic Regist
 
 Ownership adoption is allowed while an entity is draft. Once active, queue producer/source assignments and Source/Publishing Queue Set owners remain fixed under this initial contract. A replacement Task attaches to the same logical ownership with a new incarnation after the former claim is released. Competing live claims return ownership-busy.
 
-Programmatic adoption requires a nonzero registered target Task, which may be offline. Source assignment can explicitly unassign a draft Queue by passing a zero Source ID. Activation order is Source, then its Queues, then Publishing sets. A Queue's activation budget includes its ring, definition, manifest, redo, and padding; insufficient space leaves it draft. Active Publishing destination replacement requires its owning actor, a nonempty list, and Active Queues owned by that producer. Exact unchanged operations remain no-ops at exhausted capacity/log/counters. Direct Queue sending and multi-input Source receiving are implemented under all four selection policies; Publishing acceptance follows in milestone 6.
+Programmatic adoption requires a nonzero registered target Task, which may be offline. Source assignment can explicitly unassign a draft Queue by passing a zero Source ID. Activation order is Source, then its Queues, then Publishing sets. A Queue's activation budget includes its ring, definition, manifest, redo, and padding; insufficient space leaves it draft. Active Publishing destination replacement requires its owning actor, a nonempty list, and Active Queues owned by that producer. Exact unchanged operations remain no-ops at exhausted capacity/log/counters.
 
 Before messaging admission, Source membership and Publishing destination edits validate and commit their definitions together. After the first successful endpoint opening or publication-ID issuance seals the catalog, new registrations and topology edits are rejected. Exact unchanged registration retries remain idempotent. Register every Task, Field, exact schema and connection before starting messaging; late schema registration cannot silently invalidate an established endpoint's decoder cache.
 
@@ -160,7 +160,7 @@ Session storage, entity capacities, producer-log bounds and policy defaults bind
 
 Established ID issuance, send/status, receive, acknowledge/release/close and committed-acknowledgment watermark reads operate on producer/connection resources without the Session administrative gate. Cold setup, Task claims, catalog operations and admission still use administrative coordination. A full or paused independent connection must not become a global Session messaging gate.
 
-All four selection policies are implemented for bounded multi-input Sources. Publishing all/partial acceptance and retry follow milestone 6. Their metadata can be registered during unsealed setup.
+All four selection policies are implemented for bounded multi-input Sources. Both Publishing policies use either programmatic setup or TOML. Recreate Sessions sealed by releases before **0.6.3** if they contain an Active all-destination Publishing set. Recreate Sessions with an Active partial set sealed before **0.6.5**, which requires the explicit-retry producer-log feature. See the [Publishing contract](publishing-contract.md) for how an explicit retry uses the original publication ID and destination snapshot.
 
 ## Acknowledgment, credit and replay
 

@@ -12,6 +12,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 
@@ -138,9 +139,10 @@ int main(int argc, char** argv)
 {
   try
   {
-    if (argc != 3)
+    const bool publishing = argc == 4 && std::string_view{argv[3]} == "publishing";
+    if (argc != 3 && !publishing)
     {
-      throw std::runtime_error("usage: producer_log_worker directory partial|before|after|hold|process_token|reader_first");
+      throw std::runtime_error("usage: producer_log_worker directory partial|before|after|hold|process_token|reader_first [publishing]");
     }
     ::alarm(15);
     const std::filesystem::path directory{argv[1]};
@@ -163,7 +165,13 @@ int main(int argc, char** argv)
                        mode == "before" ? recorded::ProducerLogCheckpoint::BeforeCommit :
                                           recorded::ProducerLogCheckpoint::AfterCommit;
     PauseAtCheckpoint observer{point};
-    const auto options = support::producer_log_options();
+    constexpr angaria::PublishingQueueSetId set{9};
+    const std::array destinations{angaria::QueueId{5}, angaria::QueueId{4}};
+    auto options = support::producer_log_options();
+    if (publishing)
+    {
+      support::enable_producer_publishing(options, set, destinations);
+    }
     auto writer = support::require_value(recorded::ProducerLog::open_writer(
         support::producer_log_paths(directory), options, mode == "hold" ? nullptr : &observer));
     const auto claim = support::require_value(writer.claim());
@@ -177,7 +185,8 @@ int main(int argc, char** argv)
 
     const auto publication = support::require_value(writer.next_publication_id());
     const std::array payload{std::byte{0x31}, std::byte{0x42}, std::byte{0x53}, std::byte{0x64}};
-    const auto appended = support::require_value(writer.append(
+    const auto appended = support::require_value(publishing ? writer.append(
+        support::producer_publishing_append_request(publication, payload, set, destinations)) : writer.append(
         support::producer_append_request(publication, payload)));
     support::report('A');
     support::report(appended._recordOrdinal);

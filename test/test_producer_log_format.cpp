@@ -43,6 +43,20 @@ namespace
     return header;
   }
 
+  recorded::ProducerLogHeader partial_header()
+  {
+    auto header = fixture_header();
+    header._requiredFeatures |= recorded::publishing_log_feature | recorded::partial_publishing_log_feature;
+    return header;
+  }
+
+  recorded::ProducerLogHeader retry_header()
+  {
+    auto header = partial_header();
+    header._requiredFeatures |= recorded::publishing_retry_log_feature;
+    return header;
+  }
+
   std::array<std::byte, 256> golden_header()
   {
     // Immutable header only. The live committed-tail word at byte 256 is
@@ -162,9 +176,27 @@ namespace
     put_integer(bytes, 88, 2, 4);
     put_integer(bytes, 160, 1, 2);
     put_integer(bytes, 162, 2, 2);
-    put_integer(bytes, 164, 14, 2); // Explicit wire code for LogFull.
+    put_integer(bytes, 164, 20, 2); // Explicit wire code for QueueFull.
     bytes[192] = std::byte{0xff};
     bytes[194] = std::byte{0x42};
+    return bytes;
+  }
+
+  std::vector<std::byte> golden_retry_record()
+  {
+    auto bytes = golden_record();
+    put_integer(bytes, 4, 2, 2); // Retry kind.
+    put_integer(bytes, 24, 11); // Original producer incarnation.
+    put_integer(bytes, 32, 17); // Original publication sequence.
+    put_integer(bytes, 40, 12); // Retrying producer incarnation.
+    put_integer(bytes, 76, 9, 2);
+    put_integer(bytes, 78, 2, 2); // Partial policy.
+    put_integer(bytes, 96, 0); // No second copy of the payload.
+    put_integer(bytes, 120, 4672); // Backward reference in the same producer stream.
+    put_integer(bytes, 128, 23, 2);
+    put_integer(bytes, 136, 45);
+    put_integer(bytes, 144, 0xfffffffffffffffdull); // Enqueued at -3 ns.
+    std::fill(bytes.begin() + 160, bytes.end(), std::byte{});
     return bytes;
   }
 }
@@ -198,6 +230,43 @@ TEST(ProducerLogFormat, StructuralHeaderDecodingDoesNotAdmitForeignLiveProfiles)
   expect_error(recorded::live_profile_compatibility(header, 0), ErrorCode::InvalidArgument);
 }
 
+TEST(ProducerLogFormat, PrivatePublishingHeaderRequiresBothFeatureBits)
+{
+  auto header = fixture_header();
+  header._requiredFeatures = recorded::owned_log_feature | recorded::publishing_log_feature;
+  auto expected = golden_header();
+  put_integer(expected, 72, 3);
+  EXPECT_EQ(require_value(recorded::encode_producer_header(header)), expected);
+  EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), header);
+
+  put_integer(expected, 72, 2);
+  expect_error(recorded::decode_producer_header(expected), ErrorCode::UnsupportedPolicy);
+}
+
+TEST(ProducerLogFormat, PartialHeaderUsesAllThreeRequiredFeatureBits)
+{
+  auto expected = golden_header();
+  put_integer(expected, 72, 7);
+  EXPECT_EQ(require_value(recorded::encode_producer_header(partial_header())), expected);
+  EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), partial_header());
+  put_integer(expected, 72, 6);
+  expect_error(recorded::decode_producer_header(expected), ErrorCode::UnsupportedPolicy);
+}
+
+TEST(ProducerLogFormat, RetryHeaderRequiresTheOwnedPublishingAndPartialFeatures)
+{
+  auto expected = golden_header();
+  put_integer(expected, 72, 15);
+  EXPECT_EQ(require_value(recorded::encode_producer_header(retry_header())), expected);
+  EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), retry_header());
+  for (const auto mask : {11u, 13u, 14u})
+  {
+    SCOPED_TRACE(mask);
+    put_integer(expected, 72, mask);
+    expect_error(recorded::decode_producer_header(expected), ErrorCode::UnsupportedPolicy);
+  }
+}
+
 TEST(ProducerLogFormat, UnsupportedHeaderVersionsAndFeaturesFailBeforeUse)
 {
   struct Mutation
@@ -207,7 +276,7 @@ TEST(ProducerLogFormat, UnsupportedHeaderVersionsAndFeaturesFailBeforeUse)
     std::size_t _width;
   };
   const std::array changes{Mutation{8, 2, 2}, Mutation{10, 1, 2}, Mutation{68, 1, 2},
-                           Mutation{72, 3, 8}, Mutation{80, 1, 8}};
+                           Mutation{72, 5, 8}, Mutation{80, 1, 8}};
   for (const auto change : changes)
   {
     SCOPED_TRACE(change._offset);
@@ -433,11 +502,11 @@ TEST(ProducerLogFormat, EmptyPayloadHasCanonicalPositionAndNoMutableReceiptSuffi
 
 TEST(ProducerLogFormat, PartialFanoutPreservesEveryAcceptedAndRejectedDestination)
 {
-  const auto header = fixture_header();
+  const auto header = partial_header();
   recorded::DestinationRecord rejected;
   rejected._queue = QueueId{1};
   rejected._status = DestinationStatus::Rejected;
-  rejected._reason = ErrorCode::LogFull;
+  rejected._reason = ErrorCode::QueueFull;
   const std::array destinations{accepted_destination(), rejected};
   const std::array payload{std::byte{0xff}, std::byte{}, std::byte{0x42}};
   auto publication = fixture_publication(header, destinations, payload);
@@ -457,6 +526,79 @@ TEST(ProducerLogFormat, PartialFanoutPreservesEveryAcceptedAndRejectedDestinatio
   EXPECT_EQ(require_value(view.destination_at(0)), destinations[0]);
   EXPECT_EQ(require_value(view.destination_at(1)), rejected);
   EXPECT_EQ(view._payload.data(), golden.data() + 192);
+
+  // Partial rows use their existing wire geometry but require a log that
+  // explicitly advertises this policy.
+  auto allOnly = header;
+  allOnly._requiredFeatures = recorded::owned_log_feature | recorded::publishing_log_feature;
+  expect_error(recorded::plan_publication_record(publication, allOnly, fixture_offset), ErrorCode::InvalidArgument);
+  expect_error(recorded::decode_publication_record(golden, allOnly, reference), ErrorCode::IoError);
+}
+
+TEST(ProducerLogFormat, RetryCarriesOnlyTheOriginalReferenceAndNewlyAcceptedRows)
+{
+  const auto header = retry_header();
+  const std::array destinations{recorded::DestinationRecord{QueueId{23}, DestinationStatus::Accepted,
+      ErrorCode::None, 45, UtcTimestamp{std::chrono::nanoseconds{-3}}}};
+  auto retry = fixture_publication(header, destinations, {});
+  retry._header._publication = {{header._session, header._producer, 11}, 17};
+  retry._header._publishedAt = {};
+  retry._publishingSet = PublishingQueueSetId{9};
+  retry._acceptance = AcceptancePolicy::Partial;
+  retry._originalOffset = 4672;
+  retry._retryIncarnation = 12;
+  const auto expected = golden_retry_record();
+
+  std::array<std::byte, 192> output{};
+  const auto reference = require_value(recorded::encode_publication_record(retry, header, fixture_offset, output));
+  EXPECT_EQ(reference, fixture_reference());
+  EXPECT_TRUE(std::ranges::equal(output, expected));
+  // This is only a local byte decode. The producer reader checks that the
+  // referenced offset names the specified committed initial publication.
+  const auto view = require_value(recorded::decode_publication_record(expected, header, reference));
+  EXPECT_EQ(view._header, retry._header);
+  EXPECT_EQ(view._originalOffset, 4672u);
+  EXPECT_EQ(view._retryIncarnation, 12u);
+  EXPECT_EQ(view._recordOrdinal, 13u);
+  EXPECT_EQ(view._publishingSet, PublishingQueueSetId{9});
+  EXPECT_EQ(view._acceptance, AcceptancePolicy::Partial);
+  EXPECT_TRUE(view._payload.empty());
+  ASSERT_EQ(view.destination_count(), 1u);
+  EXPECT_EQ(require_value(view.destination_at(0)), destinations[0]);
+
+  expect_error(recorded::plan_publication_record(retry, partial_header(), fixture_offset), ErrorCode::InvalidArgument);
+  expect_error(recorded::decode_publication_record(expected, partial_header(), reference), ErrorCode::UnsupportedPolicy);
+}
+
+TEST(ProducerLogFormat, RetryRejectsInvalidBackwardReferenceAndNonAcceptance)
+{
+  const auto header = retry_header();
+  const auto reference = fixture_reference();
+  struct Mutation
+  {
+    std::size_t _offset;
+    std::uint64_t _value;
+    std::size_t _width;
+  };
+  const std::array changes{Mutation{40, 10, 8}, Mutation{76, 0, 2}, Mutation{78, 1, 2}, Mutation{96, 1, 8},
+                           Mutation{114, 1, 1}, Mutation{120, 4032, 8}, Mutation{120, 4673, 8},
+                           Mutation{120, 8192, 8}, Mutation{120, 8256, 8}};
+  for (const auto change : changes)
+  {
+    SCOPED_TRACE(change._offset);
+    auto bytes = golden_retry_record();
+    put_integer(bytes, change._offset, change._value, change._width);
+    expect_error(recorded::decode_publication_record(bytes, header, reference), ErrorCode::IoError);
+  }
+
+  // An accepted row cannot legitimize a second retry row with a rejection.
+  // Such attempts belong in the operation result, not the committed record.
+  auto bytes = golden_retry_record();
+  put_integer(bytes, 88, 2, 4);
+  put_integer(bytes, 160, 24, 2);
+  put_integer(bytes, 162, 2, 2);
+  put_integer(bytes, 164, 20, 2);
+  expect_error(recorded::decode_publication_record(bytes, header, reference), ErrorCode::IoError);
 }
 
 TEST(ProducerLogFormat, AllDestinationFanoutRequiresEveryRowToBeAccepted)
@@ -465,16 +607,43 @@ TEST(ProducerLogFormat, AllDestinationFanoutRequiresEveryRowToBeAccepted)
   std::array destinations{accepted_destination(), accepted_destination()};
   destinations[1]._queue = QueueId{1};
   destinations[1]._queueSequence = 1;
-  auto publication = fixture_publication(header, destinations, {});
+  destinations[1]._enqueuedAt = UtcTimestamp{std::chrono::nanoseconds{13}};
+  const std::array payload{std::byte{0xff}, std::byte{}, std::byte{0x42}};
+  auto publication = fixture_publication(header, destinations, payload);
   publication._publishingSet = PublishingQueueSetId{9};
-  std::array<std::byte, 192> output{};
+
+  // Start from the hand-authored direct record. Replace its payload with a
+  // second Accepted row, then place one copy of the payload after both rows.
+  auto golden = golden_record();
+  golden.resize(256);
+  std::fill(golden.begin() + 160, golden.end(), std::byte{});
+  put_integer(golden, 8, 256);
+  put_integer(golden, 76, 9, 2);
+  put_integer(golden, 88, 2, 4);
+  put_integer(golden, 160, 1, 2); // Second Queue, in set order rather than Queue order.
+  put_integer(golden, 162, 1, 2); // Accepted wire status.
+  put_integer(golden, 168, 1);    // This Queue's independent sequence.
+  put_integer(golden, 176, 13);
+  golden[192] = std::byte{0xff};
+  golden[194] = std::byte{0x42};
+
+  std::array<std::byte, 256> output{};
   const auto reference = require_value(recorded::encode_publication_record(
       publication, header, fixture_offset, output));
-  EXPECT_EQ(require_value(recorded::decode_publication_record(output, header, reference)).destination_count(), 2u);
+  EXPECT_EQ(reference._end, 8448u);
+  EXPECT_TRUE(std::equal(golden.begin(), golden.end(), output.begin()));
+  const auto view = require_value(recorded::decode_publication_record(golden, header, reference));
+  EXPECT_EQ(view._publishingSet, PublishingQueueSetId{9});
+  EXPECT_EQ(view._acceptance, AcceptancePolicy::AllDestinations);
+  ASSERT_EQ(view.destination_count(), 2u);
+  EXPECT_EQ(require_value(view.destination_at(0)), destinations[0]);
+  EXPECT_EQ(require_value(view.destination_at(1)), destinations[1]);
+  EXPECT_EQ(view._payload.data(), golden.data() + 192);
 
   destinations[1]._status = DestinationStatus::Rejected;
-  destinations[1]._reason = ErrorCode::LogFull;
+  destinations[1]._reason = ErrorCode::QueueFull;
   destinations[1]._queueSequence = 0;
+  destinations[1]._enqueuedAt = {};
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
 }
 
@@ -524,7 +693,7 @@ TEST(ProducerLogFormat, DeliveryMetadataCannotBeSilentlyDiscardedFromPublication
 
 TEST(ProducerLogFormat, RejectsDuplicateQueuesAndPublicationsWithNoAcceptance)
 {
-  const auto header = fixture_header();
+  const auto header = partial_header();
   std::array destinations{accepted_destination(), accepted_destination()};
   auto publication = fixture_publication(header, destinations, {});
   publication._publishingSet = PublishingQueueSetId{9};
@@ -535,7 +704,7 @@ TEST(ProducerLogFormat, RejectsDuplicateQueuesAndPublicationsWithNoAcceptance)
   for (auto& destination : destinations)
   {
     destination._status = DestinationStatus::Rejected;
-    destination._reason = ErrorCode::LogFull;
+    destination._reason = ErrorCode::QueueFull;
     destination._queueSequence = 0;
   }
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
@@ -545,6 +714,8 @@ TEST(ProducerLogFormat, RejectsDuplicateQueuesAndPublicationsWithNoAcceptance)
   destinations[1]._reason = ErrorCode::None;
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
   destinations[1]._reason = ErrorCode::LogFull;
+  expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
+  destinations[1]._reason = ErrorCode::QueueFull;
   destinations[1]._enqueuedAt = UtcTimestamp{std::chrono::nanoseconds{-1}};
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
 }
@@ -645,7 +816,7 @@ TEST(ProducerLogFormat, UnsupportedPublicationKindAndEncodingCannotBeAdmitted)
 
 TEST(ProducerLogFormat, DecodingAlsoChecksFanoutUniquenessAndAcceptedSubset)
 {
-  const auto header = fixture_header();
+  const auto header = partial_header();
   auto reference = fixture_reference();
   reference._end = 8448;
   auto duplicate = golden_partial_record();
@@ -653,10 +824,13 @@ TEST(ProducerLogFormat, DecodingAlsoChecksFanoutUniquenessAndAcceptedSubset)
   expect_error(recorded::decode_publication_record(duplicate, header, reference), ErrorCode::IoError);
   auto noAcceptance = golden_partial_record();
   put_integer(noAcceptance, 130, 2, 2);
-  put_integer(noAcceptance, 132, 14, 2);
+  put_integer(noAcceptance, 132, 20, 2);
   put_integer(noAcceptance, 136, 0);
   expect_error(recorded::decode_publication_record(noAcceptance, header, reference), ErrorCode::IoError);
   auto allDestinations = golden_partial_record();
   put_integer(allDestinations, 78, 1, 2);
   expect_error(recorded::decode_publication_record(allDestinations, header, reference), ErrorCode::IoError);
+  auto badReason = golden_partial_record();
+  put_integer(badReason, 164, 14, 2); // LogFull is an operation error, not a retained rejection.
+  expect_error(recorded::decode_publication_record(badReason, header, reference), ErrorCode::IoError);
 }

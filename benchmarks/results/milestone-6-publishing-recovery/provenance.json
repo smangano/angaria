@@ -1,0 +1,292 @@
+{
+  "baseline": "27fdb9f1c5c7e669c99016e19aaccbd4f7946255",
+  "candidate": "d312282ed3b225007e1d8f75de5213811a2a901e",
+  "mac": {
+    "fanout": {
+      "attempts": 72,
+      "builds": {
+        "baseline": {
+          "commit": "27fdb9f1c5c7e669c99016e19aaccbd4f7946255",
+          "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+          "sha256": {
+            "CMakeCache.txt": "33f92eda8c35a1ed40943265097102abb097eecb24585cc0da06c48d43ddcd94",
+            "angaria-flags.make": "a8ecc2499ad4c2f9ba88c07ffaf19deb6ea34e7073dd5b130b6b4afeae355001",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "5899057a6acfa4333bdfed4e6fdcfd7d3abfa2eac1e2d36964c2c99750fdb889",
+            "angaria_ipc_comparison-flags.make": "f2dc0f1d9d3ae248188beb887e69f2f6fc66a794dc8e341f3ec169df47ceb61a",
+            "angaria_ipc_comparison-link.txt": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff",
+            "angaria_publishing_comparison-flags.make": "8a418b22bd254823a48011dc33e3a0a23afef5dc2e301cdc279e9229727d18e0",
+            "angaria_publishing_comparison-link.txt": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "executable": "431f7925591b98bf323c6d521f9902cc6ab8562f09c1ad2679070e7e195508fd",
+            "nanomsg.a": "e14cb27bdd0a64527fde8e2111845392d5c3337e5aaadb9dcc329f945999d45b"
+          },
+          "version": "0.6.5"
+        },
+        "candidate": {
+          "commit": "d312282ed3b225007e1d8f75de5213811a2a901e",
+          "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+          "sha256": {
+            "CMakeCache.txt": "f8cb78c18234e322dec7390a918b5424c5395cdd08ac39d00ec2a4bc3b95a2f3",
+            "angaria-flags.make": "ca2d59a3683039b41327d022482315963fe57e011fa0e504ac791d9cb1fa85fe",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "a6159e08f9073213dd575d780be825f586ab17d96bd753936dfc69e9cc8feed5",
+            "angaria_ipc_comparison-flags.make": "67c2f6aa81ef4db28aa69c75111a5e9940259fb1ecc63cfa44ff662cf7876fad",
+            "angaria_ipc_comparison-link.txt": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff",
+            "angaria_publishing_comparison-flags.make": "ec2fa10af0318cb2f71eb78211519f51c517a55ca75c5e9f110db4d6e64bdb36",
+            "angaria_publishing_comparison-link.txt": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "executable": "23573958e7fd0c2946cf3ca7fb286e74f2b4b8c00fc8cb822718124c47420748",
+            "nanomsg.a": "bc7439f1bf4a9c36ecf017d1fd50e5c75594d1654fa789d87c486db51c1e6240"
+          },
+          "version": "0.6.6"
+        }
+      },
+      "completed_utc": "2026-12-02T03:35:38.734228+00:00",
+      "cpus": null,
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "manifest_sha256": "2f266bdb0377eb258ae20cf3711586322374f061d53d037eacb766d63a754b34",
+      "plan": {
+        "budget_ms": 30000,
+        "destinations": [
+          1,
+          2
+        ],
+        "history": 8192,
+        "messages": 16384,
+        "paired": true,
+        "payloads": [
+          64
+        ],
+        "pressure": false,
+        "warmup": 4096
+      },
+      "started_utc": "2026-12-02T03:35:21.067404+00:00"
+    },
+    "fanout_confirmation": {
+      "attempts": 72,
+      "builds": {
+        "baseline": {
+          "commit": "27fdb9f1c5c7e669c99016e19aaccbd4f7946255",
+          "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+          "sha256": {
+            "CMakeCache.txt": "33f92eda8c35a1ed40943265097102abb097eecb24585cc0da06c48d43ddcd94",
+            "angaria-flags.make": "a8ecc2499ad4c2f9ba88c07ffaf19deb6ea34e7073dd5b130b6b4afeae355001",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "5899057a6acfa4333bdfed4e6fdcfd7d3abfa2eac1e2d36964c2c99750fdb889",
+            "angaria_ipc_comparison-flags.make": "f2dc0f1d9d3ae248188beb887e69f2f6fc66a794dc8e341f3ec169df47ceb61a",
+            "angaria_ipc_comparison-link.txt": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff",
+            "angaria_publishing_comparison-flags.make": "8a418b22bd254823a48011dc33e3a0a23afef5dc2e301cdc279e9229727d18e0",
+            "angaria_publishing_comparison-link.txt": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "executable": "431f7925591b98bf323c6d521f9902cc6ab8562f09c1ad2679070e7e195508fd",
+            "nanomsg.a": "e14cb27bdd0a64527fde8e2111845392d5c3337e5aaadb9dcc329f945999d45b"
+          },
+          "version": "0.6.5"
+        },
+        "candidate": {
+          "commit": "d312282ed3b225007e1d8f75de5213811a2a901e",
+          "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+          "sha256": {
+            "CMakeCache.txt": "f8cb78c18234e322dec7390a918b5424c5395cdd08ac39d00ec2a4bc3b95a2f3",
+            "angaria-flags.make": "ca2d59a3683039b41327d022482315963fe57e011fa0e504ac791d9cb1fa85fe",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "a6159e08f9073213dd575d780be825f586ab17d96bd753936dfc69e9cc8feed5",
+            "angaria_ipc_comparison-flags.make": "67c2f6aa81ef4db28aa69c75111a5e9940259fb1ecc63cfa44ff662cf7876fad",
+            "angaria_ipc_comparison-link.txt": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff",
+            "angaria_publishing_comparison-flags.make": "ec2fa10af0318cb2f71eb78211519f51c517a55ca75c5e9f110db4d6e64bdb36",
+            "angaria_publishing_comparison-link.txt": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "executable": "23573958e7fd0c2946cf3ca7fb286e74f2b4b8c00fc8cb822718124c47420748",
+            "nanomsg.a": "bc7439f1bf4a9c36ecf017d1fd50e5c75594d1654fa789d87c486db51c1e6240"
+          },
+          "version": "0.6.6"
+        }
+      },
+      "completed_utc": "2026-12-02T03:37:02.863797+00:00",
+      "cpus": null,
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "manifest_sha256": "9d400a65f598a702abc4cf5c1a9c92c4ed6339e8abbb94283fc91778a64053b7",
+      "plan": {
+        "budget_ms": 30000,
+        "destinations": [
+          1,
+          2
+        ],
+        "history": 8192,
+        "messages": 16384,
+        "paired": true,
+        "payloads": [
+          64
+        ],
+        "pressure": false,
+        "warmup": 4096
+      },
+      "started_utc": "2026-12-02T03:36:45.369006+00:00"
+    },
+    "recovery": {
+      "attempts": 192,
+      "backlog": 128,
+      "builds": {
+        "baseline": {
+          "commit": "27fdb9f1c5c7e669c99016e19aaccbd4f7946255",
+          "final_sha256": "06e7a82542dc3cd19d407f5b269a8110613ac1d4857ff630e469df52a1b007c8",
+          "sha256": "06e7a82542dc3cd19d407f5b269a8110613ac1d4857ff630e469df52a1b007c8",
+          "version": "0.6.5"
+        },
+        "candidate": {
+          "commit": "d312282ed3b225007e1d8f75de5213811a2a901e",
+          "final_sha256": "4f7a706380802ecb7e06ca6eef731d0e2a9b34a95067f5ef8a9ce3015d586cc9",
+          "sha256": "4f7a706380802ecb7e06ca6eef731d0e2a9b34a95067f5ef8a9ce3015d586cc9",
+          "version": "0.6.6"
+        }
+      },
+      "cpus": null,
+      "histories": [
+        512,
+        4096
+      ],
+      "manifest_sha256": "09fb4e0d44baf5f039305e42f52c6d6f190de91895d192c5654c7540492a05e5",
+      "payloads": [
+        64,
+        256
+      ]
+    },
+    "strict": {
+      "passed": 1202,
+      "xml_sha256": "f8c229a7076f44832f51cc6600812ee2fd5201ad4dbdb1a098931f1ab90d3c50"
+    }
+  },
+  "neo": {
+    "fanout": {
+      "attempts": 72,
+      "builds": {
+        "baseline": {
+          "commit": "27fdb9f1c5c7e669c99016e19aaccbd4f7946255",
+          "compiler": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+          "sha256": {
+            "CMakeCache.txt": "1f2f57d5e46cb0354cffaaa3c43eed5b1379f13e6cc524692ae1a7e2767e2016",
+            "angaria-flags.make": "6444a33447e57ddc9cfebb3c970be05878791f3c6943c2f8b47bec59b524942a",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "195a3c72075182ab092425f4f973050676000febf25fd1eb82e45ab8ba3b8cf9",
+            "angaria_ipc_comparison-flags.make": "bdf651295b7861838e86a6f991b6b627fd03cc0827b0ebd715505433a808c687",
+            "angaria_ipc_comparison-link.txt": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca",
+            "angaria_publishing_comparison-flags.make": "b5e96a0d9f201ad8d46e60bc39613d8c0a714b6cad65b9c72230a55b6b285984",
+            "angaria_publishing_comparison-link.txt": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "executable": "09220659227a93ed14df8e6c8f0a728b124d42a52e4c49360e3c877b6e75ccfd",
+            "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+          },
+          "version": "0.6.5"
+        },
+        "candidate": {
+          "commit": "d312282ed3b225007e1d8f75de5213811a2a901e",
+          "compiler": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+          "sha256": {
+            "CMakeCache.txt": "182cc2d813fe804acd067047ca0f04e917eb1cf0af724091e8026e4a3202bde9",
+            "angaria-flags.make": "4871a054492b32e4bcf736c7159f147f75ae015c26c3acd1df18f02bd3fdecee",
+            "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+            "angaria.a": "1b242d460537b9f87335eaa3e9dbf70fa6e8f005ab32c9e8f7f557d36e24e703",
+            "angaria_ipc_comparison-flags.make": "e105bec05b16af4078a8cb56d1513e76491bd1723209a4e52d896881be23f721",
+            "angaria_ipc_comparison-link.txt": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca",
+            "angaria_publishing_comparison-flags.make": "a8b9b6793688f3978d20c156746c18271f60cd9e8e4df9a540246b4924fb671b",
+            "angaria_publishing_comparison-link.txt": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "executable": "a55975b9d99c22512c76ab7a5796f88cac7c1998690d295daa56497f7e329c41",
+            "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+          },
+          "version": "0.6.6"
+        }
+      },
+      "completed_utc": "2026-12-02T03:37:48.771528+00:00",
+      "cpus": [
+        2,
+        3,
+        4
+      ],
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "manifest_sha256": "e2a382c2d5c60cb3335fe6a62c5bb77280956bd76ff4ae54efaa7510a09e9cb9",
+      "plan": {
+        "budget_ms": 30000,
+        "destinations": [
+          1,
+          2
+        ],
+        "history": 8192,
+        "messages": 16384,
+        "paired": true,
+        "payloads": [
+          64
+        ],
+        "pressure": false,
+        "warmup": 4096
+      },
+      "started_utc": "2026-12-02T03:37:05.600134+00:00"
+    },
+    "recovery": {
+      "attempts": 192,
+      "backlog": 128,
+      "builds": {
+        "baseline": {
+          "commit": "27fdb9f1c5c7e669c99016e19aaccbd4f7946255",
+          "final_sha256": "f73654034559d4c2238daed3a420c44080fc4038d537cf10f76921954af533c3",
+          "sha256": "f73654034559d4c2238daed3a420c44080fc4038d537cf10f76921954af533c3",
+          "version": "0.6.5"
+        },
+        "candidate": {
+          "commit": "d312282ed3b225007e1d8f75de5213811a2a901e",
+          "final_sha256": "c98132941a7a2f4f23097cbce468dc72c82a67297b04680cee73b3a10ebd7790",
+          "sha256": "c98132941a7a2f4f23097cbce468dc72c82a67297b04680cee73b3a10ebd7790",
+          "version": "0.6.6"
+        }
+      },
+      "cpus": "2,3",
+      "histories": [
+        512,
+        4096
+      ],
+      "manifest_sha256": "e791e5efe6ae8be547e503a0322ddd0ec510254dd05644b2ee014688e6682722",
+      "payloads": [
+        64,
+        256
+      ]
+    },
+    "recovery_confirmation": {
+      "attempts": 48,
+      "backlog": 128,
+      "builds": {
+        "baseline": {
+          "commit": "27fdb9f1c5c7e669c99016e19aaccbd4f7946255",
+          "final_sha256": "f73654034559d4c2238daed3a420c44080fc4038d537cf10f76921954af533c3",
+          "sha256": "f73654034559d4c2238daed3a420c44080fc4038d537cf10f76921954af533c3",
+          "version": "0.6.5"
+        },
+        "candidate": {
+          "commit": "d312282ed3b225007e1d8f75de5213811a2a901e",
+          "final_sha256": "c98132941a7a2f4f23097cbce468dc72c82a67297b04680cee73b3a10ebd7790",
+          "sha256": "c98132941a7a2f4f23097cbce468dc72c82a67297b04680cee73b3a10ebd7790",
+          "version": "0.6.6"
+        }
+      },
+      "cpus": "2,3",
+      "histories": [
+        4096
+      ],
+      "manifest_sha256": "91a2b83cbbafe25e5fb61889f2d58f6be21253e5e555b206c7049c5b688c8f30",
+      "payloads": [
+        256
+      ]
+    },
+    "strict": {
+      "passed": 1202,
+      "xml_sha256": "303bf71e14f15b86b16a7f45dc2eab54a7c7d23c110f4a94592d22a97db1df31"
+    }
+  },
+  "staging_base": "6dcffd16431e1380caadc713bd5d59f37df9b02d"
+}

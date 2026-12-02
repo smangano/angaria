@@ -19,6 +19,8 @@ namespace angaria::detail::recorded
     namespace wire = angaria::detail::wire;
     constexpr std::string_view header_magic = "ANGAPLOG";
     constexpr std::string_view record_magic = "ANPR";
+    constexpr auto partial_log_features = owned_log_feature | publishing_log_feature | partial_publishing_log_feature;
+    constexpr auto retry_log_features = partial_log_features | publishing_retry_log_feature;
 
     template <typename T, typename Function>
     Result<T> protect(Function&& operation)
@@ -36,6 +38,17 @@ namespace angaria::detail::recorded
     void require(bool condition, ErrorCode code, std::string_view message)
     {
       codec_require(condition, code, "producer_log", message);
+    }
+
+    void check_retry(const ProducerLogHeader& header, const MessageHeader& message, PublishingQueueSetId publishing,
+                     AcceptancePolicy acceptance, std::uint64_t offset, std::uint64_t originalOffset,
+                     std::uint64_t retryIncarnation, ErrorCode code)
+    {
+      require((header._requiredFeatures & publishing_retry_log_feature) != 0 &&
+                  publishing != PublishingQueueSetId::Invalid && acceptance == AcceptancePolicy::Partial &&
+                  message._payloadBytes == 0 && originalOffset >= producer_header_bytes && originalOffset < offset &&
+                  originalOffset % publication_alignment == 0 && retryIncarnation >= message._publication._producer._incarnation,
+              code, "Invalid Publishing retry record");
     }
 
     void check_header(const ProducerLogHeader& header, ErrorCode code)
@@ -141,15 +154,16 @@ namespace angaria::detail::recorded
       encode_code(message._format, wire::payload_formats, code);
       encode_code(acceptance, wire::acceptance_policies, code);
       require(destinations != 0 && destinations <= std::numeric_limits<std::uint16_t>::max() &&
-                  (publishing != PublishingQueueSetId::Invalid ||
-                   (destinations == 1 && acceptance == AcceptancePolicy::AllDestinations)),
+                  (publishing == PublishingQueueSetId::Invalid
+                       ? destinations == 1 && acceptance == AcceptancePolicy::AllDestinations
+                       : acceptance != AcceptancePolicy::Partial ||
+                           (header._requiredFeatures & partial_publishing_log_feature) != 0),
               code, "Invalid direct publication or Publishing destination snapshot");
     }
 
     void check_destination(const DestinationRecord& destination, std::uint64_t capacity, ErrorCode code)
     {
       require(destination._queue != QueueId::Invalid, code, "Invalid destination Queue identity");
-      encode_code(destination._reason, wire::error_codes, code, 0);
       if (destination._status == DestinationStatus::Accepted)
       {
         require(destination._reason == ErrorCode::None && destination._queueSequence != 0 &&
@@ -158,8 +172,8 @@ namespace angaria::detail::recorded
       }
       else
       {
-        require(destination._status == DestinationStatus::Rejected && destination._reason != ErrorCode::None &&
-                    destination._reason != ErrorCode::OutcomeUnknown && destination._queueSequence == 0 &&
+        require(destination._status == DestinationStatus::Rejected && destination._reason == ErrorCode::QueueFull &&
+                    destination._queueSequence == 0 &&
                     destination._enqueuedAt == UtcTimestamp{},
                 code, "Invalid rejected destination state");
       }
@@ -235,19 +249,33 @@ namespace angaria::detail::recorded
       check_fields(publication._header, publication._recordOrdinal, publication._schemaReference,
                    publication._topologyRevision, publication._publishingSet, publication._acceptance,
                    publication._destinations.size(), publication._payload.size(), header, ErrorCode::InvalidArgument);
+      if (publication._originalOffset != 0 || publication._retryIncarnation != 0)
+      {
+        check_retry(header, publication._header, publication._publishingSet, publication._acceptance,
+                    offset, publication._originalOffset, publication._retryIncarnation, ErrorCode::InvalidArgument);
+      }
       check_destinations(publication._destinations.size(), [&](std::size_t index)
       {
         return publication._destinations[index];
-      }, publication._acceptance, header._publicationCapacity, ErrorCode::InvalidArgument);
+      }, publication._originalOffset == 0 ? publication._acceptance : AcceptancePolicy::AllDestinations,
+         header._publicationCapacity, ErrorCode::InvalidArgument);
       return geometry(header, offset, publication._destinations.size(), publication._payload.size(), ErrorCode::LogFull);
     }
   } // namespace
+
+  static constexpr bool supports_producer_features(std::uint64_t features)
+  {
+    return features == owned_log_feature || features == (owned_log_feature | publishing_log_feature) ||
+           features == partial_log_features || features == retry_log_features;
+  }
 
   Result<ProducerLogHeaderBytes> encode_producer_header(const ProducerLogHeader& header)
   {
     return protect<ProducerLogHeaderBytes>([&]
     {
       check_header(header, ErrorCode::InvalidArgument);
+      require(supports_producer_features(header._requiredFeatures), ErrorCode::InvalidArgument,
+              "Unsupported producer log features");
       ProducerLogHeaderBytes bytes{};
       put_magic(bytes, header_magic);
       write_unsigned_le<std::uint16_t>(bytes, 8, log_format_major);
@@ -262,7 +290,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint32_t>(bytes, 64, header._liveAbiProfile);
       write_unsigned_le<std::uint16_t>(bytes, 68, log_synchronization_version);
       write_unsigned_le<std::uint16_t>(bytes, 70, 8);
-      write_unsigned_le<std::uint64_t>(bytes, 72, owned_log_feature);
+      write_unsigned_le<std::uint64_t>(bytes, 72, header._requiredFeatures);
       write_unsigned_le<std::uint64_t>(bytes, 88, producer_header_bytes);
       return bytes;
     });
@@ -274,11 +302,12 @@ namespace angaria::detail::recorded
     {
       require(bytes.size() == producer_immutable_bytes, ErrorCode::IoError, "Expected exactly the immutable producer header");
       require(matches_magic(bytes, header_magic), ErrorCode::IoError, "Invalid producer log magic");
+      const auto features = read_unsigned_le<std::uint64_t>(bytes, 72);
       require(read_unsigned_le<std::uint16_t>(bytes, 8) == log_format_major &&
                   read_unsigned_le<std::uint16_t>(bytes, 10) == log_format_minor &&
                   read_unsigned_le<std::uint16_t>(bytes, 68) == log_synchronization_version &&
                   read_unsigned_le<std::uint16_t>(bytes, 70) == 8 &&
-                  read_unsigned_le<std::uint64_t>(bytes, 72) == owned_log_feature &&
+                  supports_producer_features(features) &&
                   read_unsigned_le<std::uint64_t>(bytes, 80) == 0,
               ErrorCode::UnsupportedPolicy, "Unsupported producer log format or synchronization capabilities");
       require(read_unsigned_le<std::uint32_t>(bytes, 12) == producer_header_bytes &&
@@ -289,7 +318,7 @@ namespace angaria::detail::recorded
           SessionId{read_unsigned_le<std::uint64_t>(bytes, 16), read_unsigned_le<std::uint64_t>(bytes, 24)},
           TaskId{read_unsigned_le<std::uint16_t>(bytes, 32)}, read_unsigned_le<std::uint64_t>(bytes, 40),
           read_unsigned_le<std::uint64_t>(bytes, 48), read_unsigned_le<std::uint64_t>(bytes, 56),
-          read_unsigned_le<std::uint32_t>(bytes, 64)};
+          read_unsigned_le<std::uint32_t>(bytes, 64), features};
       check_header(header, ErrorCode::IoError);
       return header;
     });
@@ -301,6 +330,8 @@ namespace angaria::detail::recorded
     {
       check_header(header, ErrorCode::InvalidArgument);
       require(qualifiedProfile != 0, ErrorCode::InvalidArgument, "Native profile has not been qualified");
+      require(supports_producer_features(header._requiredFeatures), ErrorCode::UnsupportedPolicy,
+              "Unsupported producer log features");
       require(header._liveAbiProfile == qualifiedProfile, ErrorCode::UnsupportedPolicy, "Producer log native ABI mismatch");
       return std::monostate{};
     });
@@ -372,13 +403,15 @@ namespace angaria::detail::recorded
       // Clear fixed metadata/padding only; do not write the payload twice.
       std::fill_n(bytes.begin(), publication_fixed_bytes, std::byte{});
       put_magic(bytes, record_magic);
-      write_unsigned_le<std::uint16_t>(bytes, 4, 1);
+      const bool retry = publication._originalOffset != 0;
+      write_unsigned_le<std::uint16_t>(bytes, 4, retry ? 2 : 1);
       write_unsigned_le<std::uint16_t>(bytes, 6, 1);
       write_unsigned_le<std::uint64_t>(bytes, 8, layout._bytes);
       write_unsigned_le<std::uint64_t>(bytes, 16, recordOffset);
       write_unsigned_le<std::uint64_t>(bytes, 24, publication._header._publication._producer._incarnation);
       write_unsigned_le<std::uint64_t>(bytes, 32, publication._header._publication._sequence);
-      write_unsigned_le<std::uint64_t>(bytes, 40, static_cast<std::uint64_t>(publication._header._publishedAt.time_since_epoch().count()));
+      write_unsigned_le<std::uint64_t>(bytes, 40, retry ? publication._retryIncarnation :
+          static_cast<std::uint64_t>(publication._header._publishedAt.time_since_epoch().count()));
       write_unsigned_le<std::uint64_t>(bytes, 48, header._catalogRevision);
       write_unsigned_le<std::uint64_t>(bytes, 56, publication._schemaReference);
       write_unsigned_le<std::uint16_t>(bytes, 64, static_cast<std::uint16_t>(publication._header._schema._type));
@@ -392,6 +425,10 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 96, publication._payload.size());
       write_unsigned_le<std::uint64_t>(bytes, 104, publication._recordOrdinal);
       write_unsigned_le<std::uint16_t>(bytes, 112, static_cast<std::uint16_t>(header._producer));
+      if (retry)
+      {
+        write_unsigned_le<std::uint64_t>(bytes, 120, publication._originalOffset);
+      }
       for (std::size_t index = 0; index != publication._destinations.size(); ++index)
       {
         write_destination(bytes.subspan(publication_fixed_bytes + index * destination_bytes, destination_bytes),
@@ -413,13 +450,16 @@ namespace angaria::detail::recorded
       require(bytes.size() == reference._end - reference._offset && bytes.size() >= publication_fixed_bytes,
               ErrorCode::IoError, "Publication bytes do not match the complete reference");
       require(matches_magic(bytes, record_magic), ErrorCode::IoError, "Invalid producer publication magic");
-      require(read_unsigned_le<std::uint16_t>(bytes, 4) == 1 && read_unsigned_le<std::uint16_t>(bytes, 6) == 1,
+      const auto kind = read_unsigned_le<std::uint16_t>(bytes, 4);
+      const bool retry = kind == 2;
+      require((kind == 1 || (retry && (header._requiredFeatures & publishing_retry_log_feature) != 0)) &&
+                  read_unsigned_le<std::uint16_t>(bytes, 6) == 1,
               ErrorCode::UnsupportedPolicy, "Unsupported producer publication kind or encoding");
       require(read_unsigned_le<std::uint64_t>(bytes, 8) == bytes.size() &&
                   read_unsigned_le<std::uint64_t>(bytes, 16) == reference._offset &&
                   read_unsigned_le<std::uint64_t>(bytes, 48) == header._catalogRevision &&
                   read_unsigned_le<std::uint16_t>(bytes, 112) == static_cast<std::uint16_t>(header._producer) &&
-                  all_zero(bytes.subspan(92, 4)) && all_zero(bytes.subspan(114, 14)),
+                  all_zero(bytes.subspan(92, 4)) && all_zero(bytes.subspan(114, retry ? 6 : 14)),
               ErrorCode::IoError, "Publication framing, catalog identity or reserved bytes disagree");
       const auto count = read_unsigned_le<std::uint32_t>(bytes, 88);
       const auto payloadBytes = read_unsigned_le<std::uint64_t>(bytes, 96);
@@ -431,8 +471,16 @@ namespace angaria::detail::recorded
       view._header._format = decode_code(read_unsigned_le<std::uint16_t>(bytes, 66), wire::payload_formats, ErrorCode::IoError);
       view._header._publication = PublicationId{TaskClaim{header._session, header._producer,
           read_unsigned_le<std::uint64_t>(bytes, 24)}, read_unsigned_le<std::uint64_t>(bytes, 32)};
-      view._header._publishedAt = UtcTimestamp{std::chrono::nanoseconds{signed_from_bits<std::int64_t>(
-          read_unsigned_le<std::uint64_t>(bytes, 40))}};
+      const auto claimOrTime = read_unsigned_le<std::uint64_t>(bytes, 40);
+      if (retry)
+      {
+        view._originalOffset = read_unsigned_le<std::uint64_t>(bytes, 120);
+        view._retryIncarnation = claimOrTime;
+      }
+      else
+      {
+        view._header._publishedAt = UtcTimestamp{std::chrono::nanoseconds{signed_from_bits<std::int64_t>(claimOrTime)}};
+      }
       view._header._payloadBytes = payloadBytes;
       view._header._flags = read_unsigned_le<std::uint32_t>(bytes, 72);
       view._reference = reference;
@@ -443,11 +491,16 @@ namespace angaria::detail::recorded
       view._acceptance = decode_code(read_unsigned_le<std::uint16_t>(bytes, 78), wire::acceptance_policies, ErrorCode::IoError);
       check_fields(view._header, view._recordOrdinal, view._schemaReference, view._topologyRevision,
                    view._publishingSet, view._acceptance, count, payloadBytes, header, ErrorCode::IoError);
+      if (retry)
+      {
+        check_retry(header, view._header, view._publishingSet, view._acceptance, reference._offset,
+                    view._originalOffset, view._retryIncarnation, ErrorCode::IoError);
+      }
       view._destinationRows = bytes.subspan(publication_fixed_bytes, count * destination_bytes);
       check_destinations(count, [&](std::size_t index)
       {
         return read_destination(view._destinationRows.subspan(index * destination_bytes, destination_bytes), ErrorCode::IoError);
-      }, view._acceptance, header._publicationCapacity, ErrorCode::IoError);
+      }, retry ? AcceptancePolicy::AllDestinations : view._acceptance, header._publicationCapacity, ErrorCode::IoError);
       view._payload = bytes.subspan(layout._payloadOffset, static_cast<std::size_t>(payloadBytes));
       require(all_zero(bytes.subspan(layout._payloadOffset + static_cast<std::size_t>(payloadBytes))),
               ErrorCode::IoError, "Nonzero publication alignment padding");
@@ -467,5 +520,32 @@ namespace angaria::detail::recorded
       require(index < destination_count(), ErrorCode::InvalidArgument, "Destination index is out of bounds");
       return read_destination(_destinationRows.subspan(index * destination_bytes, destination_bytes), ErrorCode::IoError);
     });
+  }
+
+  std::pair<QueueId, std::uint64_t> indexed_publication_route(std::span<const std::byte> bytes, QueueId queue)
+  {
+    const auto count = read_unsigned_le<std::uint32_t>(bytes, 88);
+    if (count > (bytes.size() - publication_fixed_bytes) / destination_bytes)
+    {
+      return {};
+    }
+    for (std::size_t index = 0; index != count; ++index)
+    {
+      const auto row = bytes.subspan(publication_fixed_bytes + index * destination_bytes, destination_bytes);
+      const auto id = QueueId{read_unsigned_le<std::uint16_t>(row, 0)};
+      if (queue == QueueId::Invalid || id == queue)
+      {
+        const auto sequence = read_unsigned_le<std::uint64_t>(row, 8);
+        if (sequence != 0)
+        {
+          return {id, sequence};
+        }
+        if (id == queue)
+        {
+          return {};
+        }
+      }
+    }
+    return {};
   }
 } // namespace angaria::detail::recorded

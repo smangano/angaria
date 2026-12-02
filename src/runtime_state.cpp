@@ -391,8 +391,7 @@ namespace angaria::detail
     }
     if (options._storage != StorageMapping::TwoPlane ||
         !supports_source_selection(defaults._selection) ||
-        defaults._wait != WaitPolicy::Spin ||
-        defaults._acceptance != AcceptancePolicy::AllDestinations)
+        defaults._wait != WaitPolicy::Spin)
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "session.defaults", "Requested native policy is not implemented yet");
     }

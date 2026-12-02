@@ -1,0 +1,832 @@
+{
+  "baseline": {
+    "main-d1-p64": {
+      "nanomsg": {
+        "delivery_to_last_p50_ns": {
+          "max": 3000,
+          "median": 3000.0,
+          "min": 3000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 9112000,
+          "median": 29500.0,
+          "min": 15000
+        },
+        "measured_growth_bytes": 0,
+        "participant_cpu_ns": {
+          "max": 34498000,
+          "median": 30930000.0,
+          "min": 30035000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 3000,
+              "median": 3000.0,
+              "min": 3000
+            },
+            "delivery_p99_ns": {
+              "max": 9112000,
+              "median": 29500.0,
+              "min": 15000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 29744,
+          "median": 0.0,
+          "min": 0
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 1000,
+          "median": 1000.0,
+          "min": 1000
+        },
+        "reserved_producer_bytes": 0,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 1081666.3365682974,
+          "median": 664194.9688932523,
+          "min": 650726.8250059576
+        },
+        "verified_per_run": 16384
+      },
+      "native-none": {
+        "delivery_to_last_p50_ns": {
+          "max": 4000,
+          "median": 4000.0,
+          "min": 3000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 6000,
+          "median": 5000.0,
+          "min": 5000
+        },
+        "measured_growth_bytes": 4194304,
+        "participant_cpu_ns": {
+          "max": 28674000,
+          "median": 21799000.0,
+          "min": 18550000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 4000,
+              "median": 4000.0,
+              "min": 3000
+            },
+            "delivery_p99_ns": {
+              "max": 6000,
+              "median": 5000.0,
+              "min": 5000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 14073,
+          "median": 1310.5,
+          "min": 1039
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "reserved_producer_bytes": 7348224,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 1311664.398366824,
+          "median": 780452.1474687792,
+          "min": 717055.4510044203
+        },
+        "verified_per_run": 16384
+      },
+      "native-required": {
+        "ack_to_last_p99_ns": {
+          "max": 14000,
+          "median": 12500.0,
+          "min": 11000
+        },
+        "acknowledged_logical_per_second": {
+          "max": 828604.6629241896,
+          "median": 583155.7699095858,
+          "min": 546680.01334668
+        },
+        "delivery_to_last_p50_ns": {
+          "max": 7000,
+          "median": 7000.0,
+          "min": 6000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 14000,
+          "median": 11500.0,
+          "min": 11000
+        },
+        "measured_growth_bytes": 4194304,
+        "participant_cpu_ns": {
+          "max": 37496000,
+          "median": 32746000.0,
+          "min": 31612000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 7000,
+              "median": 7000.0,
+              "min": 6000
+            },
+            "delivery_p99_ns": {
+              "max": 14000,
+              "median": 11500.0,
+              "min": 11000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 39622,
+          "median": 19478.5,
+          "min": 17419
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "reserved_producer_bytes": 7348224,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 828604.6629241896,
+          "median": 583155.7699095858,
+          "min": 546680.01334668
+        },
+        "verified_per_run": 16384
+      }
+    },
+    "main-d2-p64": {
+      "nanomsg": {
+        "delivery_to_last_p50_ns": {
+          "max": 10000,
+          "median": 9500.0,
+          "min": 9000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 7704000,
+          "median": 40000.0,
+          "min": 35000
+        },
+        "measured_growth_bytes": 0,
+        "participant_cpu_ns": {
+          "max": 104384000,
+          "median": 99478000.0,
+          "min": 94163000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 7000,
+              "median": 7000.0,
+              "min": 6000
+            },
+            "delivery_p99_ns": {
+              "max": 2635000,
+              "median": 30500.0,
+              "min": 28000
+            }
+          },
+          "consumer-2": {
+            "delivery_p50_ns": {
+              "max": 8000,
+              "median": 8000.0,
+              "min": 7000
+            },
+            "delivery_p99_ns": {
+              "max": 7704000,
+              "median": 31000.0,
+              "min": 27000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 17209,
+          "median": 0.0,
+          "min": 0
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 2000,
+          "median": 1500.0,
+          "min": 1000
+        },
+        "reserved_producer_bytes": 0,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 480694.7541368384,
+          "median": 425877.2968640522,
+          "min": 406087.3444703316
+        },
+        "verified_per_run": 16384
+      },
+      "native-none": {
+        "delivery_to_last_p50_ns": {
+          "max": 3000,
+          "median": 2500.0,
+          "min": 2000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 11000,
+          "median": 8500.0,
+          "min": 6000
+        },
+        "measured_growth_bytes": 4194304,
+        "participant_cpu_ns": {
+          "max": 50941000,
+          "median": 46388500.0,
+          "min": 45661000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 2000,
+              "median": 2000.0,
+              "min": 2000
+            },
+            "delivery_p99_ns": {
+              "max": 7000,
+              "median": 6000.0,
+              "min": 5000
+            }
+          },
+          "consumer-2": {
+            "delivery_p50_ns": {
+              "max": 2000,
+              "median": 2000.0,
+              "min": 2000
+            },
+            "delivery_p99_ns": {
+              "max": 7000,
+              "median": 6000.0,
+              "min": 5000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 10670,
+          "median": 391.5,
+          "min": 97
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "reserved_producer_bytes": 7348224,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 700081.186172713,
+          "median": 627426.3774825856,
+          "min": 610432.1907600596
+        },
+        "verified_per_run": 16384
+      },
+      "native-required": {
+        "ack_to_last_p99_ns": {
+          "max": 23000,
+          "median": 13000.0,
+          "min": 12000
+        },
+        "acknowledged_logical_per_second": {
+          "max": 560424.1491363092,
+          "median": 537250.9348759302,
+          "min": 529900.7083023384
+        },
+        "delivery_to_last_p50_ns": {
+          "max": 8000,
+          "median": 8000.0,
+          "min": 7000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 22000,
+          "median": 12500.0,
+          "min": 11000
+        },
+        "measured_growth_bytes": 4194304,
+        "participant_cpu_ns": {
+          "max": 61181000,
+          "median": 57234500.0,
+          "min": 56369000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 6000,
+              "median": 5500.0,
+              "min": 5000
+            },
+            "delivery_p99_ns": {
+              "max": 18000,
+              "median": 11000.0,
+              "min": 10000
+            }
+          },
+          "consumer-2": {
+            "delivery_p50_ns": {
+              "max": 8000,
+              "median": 7500.0,
+              "min": 7000
+            },
+            "delivery_p99_ns": {
+              "max": 14000,
+              "median": 12000.0,
+              "min": 10000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 44204,
+          "median": 14560.5,
+          "min": 13646
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "reserved_producer_bytes": 7348224,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 560424.1491363092,
+          "median": 537250.9348759302,
+          "min": 529900.7083023384
+        },
+        "verified_per_run": 16384
+      }
+    }
+  },
+  "candidate": {
+    "main-d1-p64": {
+      "nanomsg": {
+        "delivery_to_last_p50_ns": {
+          "max": 3000,
+          "median": 3000.0,
+          "min": 3000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 47000,
+          "median": 17000.0,
+          "min": 16000
+        },
+        "measured_growth_bytes": 0,
+        "participant_cpu_ns": {
+          "max": 34736000,
+          "median": 31016000.0,
+          "min": 29910000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 3000,
+              "median": 3000.0,
+              "min": 3000
+            },
+            "delivery_p99_ns": {
+              "max": 47000,
+              "median": 17000.0,
+              "min": 16000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 1000,
+          "median": 1000.0,
+          "min": 1000
+        },
+        "reserved_producer_bytes": 0,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 722812.899810297,
+          "median": 658964.9581248739,
+          "min": 648948.3899077118
+        },
+        "verified_per_run": 16384
+      },
+      "native-none": {
+        "delivery_to_last_p50_ns": {
+          "max": 4000,
+          "median": 4000.0,
+          "min": 4000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 6000,
+          "median": 5000.0,
+          "min": 5000
+        },
+        "measured_growth_bytes": 4194304,
+        "participant_cpu_ns": {
+          "max": 26082000,
+          "median": 21856500.0,
+          "min": 20200000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 4000,
+              "median": 4000.0,
+              "min": 4000
+            },
+            "delivery_p99_ns": {
+              "max": 6000,
+              "median": 5000.0,
+              "min": 5000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 21810,
+          "median": 1063.0,
+          "min": 862
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "reserved_producer_bytes": 7348224,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 1305810.1538216306,
+          "median": 744491.7729265236,
+          "min": 713619.9311816717
+        },
+        "verified_per_run": 16384
+      },
+      "native-required": {
+        "ack_to_last_p99_ns": {
+          "max": 11000,
+          "median": 11000.0,
+          "min": 9000
+        },
+        "acknowledged_logical_per_second": {
+          "max": 608414.7201901296,
+          "median": 588599.0117796548,
+          "min": 570711.9966559844
+        },
+        "delivery_to_last_p50_ns": {
+          "max": 7000,
+          "median": 6500.0,
+          "min": 6000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 11000,
+          "median": 10500.0,
+          "min": 9000
+        },
+        "measured_growth_bytes": 4194304,
+        "participant_cpu_ns": {
+          "max": 36498000,
+          "median": 35282000.0,
+          "min": 31218000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 7000,
+              "median": 6500.0,
+              "min": 6000
+            },
+            "delivery_p99_ns": {
+              "max": 11000,
+              "median": 10500.0,
+              "min": 9000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 41595,
+          "median": 18878.0,
+          "min": 18046
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "reserved_producer_bytes": 7348224,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 608414.7201901296,
+          "median": 588599.0117796548,
+          "min": 570731.8772424844
+        },
+        "verified_per_run": 16384
+      }
+    },
+    "main-d2-p64": {
+      "nanomsg": {
+        "delivery_to_last_p50_ns": {
+          "max": 10000,
+          "median": 10000.0,
+          "min": 9000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 903000,
+          "median": 43000.0,
+          "min": 33000
+        },
+        "measured_growth_bytes": 0,
+        "participant_cpu_ns": {
+          "max": 102329000,
+          "median": 100828000.0,
+          "min": 94200000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 8000,
+              "median": 7000.0,
+              "min": 7000
+            },
+            "delivery_p99_ns": {
+              "max": 903000,
+              "median": 32000.0,
+              "min": 28000
+            }
+          },
+          "consumer-2": {
+            "delivery_p50_ns": {
+              "max": 8000,
+              "median": 8000.0,
+              "min": 8000
+            },
+            "delivery_p99_ns": {
+              "max": 901000,
+              "median": 34000.0,
+              "min": 22000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 2000,
+          "median": 2000.0,
+          "min": 1000
+        },
+        "reserved_producer_bytes": 0,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 457474.73055229796,
+          "median": 416487.6664379804,
+          "min": 409876.66675005626
+        },
+        "verified_per_run": 16384
+      },
+      "native-none": {
+        "delivery_to_last_p50_ns": {
+          "max": 3000,
+          "median": 2000.0,
+          "min": 2000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 10000,
+          "median": 8000.0,
+          "min": 6000
+        },
+        "measured_growth_bytes": 4194304,
+        "participant_cpu_ns": {
+          "max": 48982000,
+          "median": 46638000.0,
+          "min": 34033000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 2000,
+              "median": 2000.0,
+              "min": 2000
+            },
+            "delivery_p99_ns": {
+              "max": 8000,
+              "median": 6000.0,
+              "min": 5000
+            }
+          },
+          "consumer-2": {
+            "delivery_p50_ns": {
+              "max": 2000,
+              "median": 2000.0,
+              "min": 2000
+            },
+            "delivery_p99_ns": {
+              "max": 9000,
+              "median": 6500.0,
+              "min": 5000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 15950,
+          "median": 267.5,
+          "min": 165
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "reserved_producer_bytes": 7348224,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 733491.5163182165,
+          "median": 634837.2772691695,
+          "min": 590095.4439041959
+        },
+        "verified_per_run": 16384
+      },
+      "native-required": {
+        "ack_to_last_p99_ns": {
+          "max": 22000,
+          "median": 16500.0,
+          "min": 12000
+        },
+        "acknowledged_logical_per_second": {
+          "max": 564556.7003204576,
+          "median": 534902.2003150517,
+          "min": 525515.6044519999
+        },
+        "delivery_to_last_p50_ns": {
+          "max": 8000,
+          "median": 8000.0,
+          "min": 7000
+        },
+        "delivery_to_last_p99_ns": {
+          "max": 22000,
+          "median": 16500.0,
+          "min": 12000
+        },
+        "measured_growth_bytes": 4194304,
+        "participant_cpu_ns": {
+          "max": 61516000,
+          "median": 58105000.0,
+          "min": 51841000
+        },
+        "per_destination": {
+          "consumer-1": {
+            "delivery_p50_ns": {
+              "max": 7000,
+              "median": 6000.0,
+              "min": 4000
+            },
+            "delivery_p99_ns": {
+              "max": 20000,
+              "median": 12000.0,
+              "min": 10000
+            }
+          },
+          "consumer-2": {
+            "delivery_p50_ns": {
+              "max": 8000,
+              "median": 7000.0,
+              "min": 6000
+            },
+            "delivery_p99_ns": {
+              "max": 19000,
+              "median": 12500.0,
+              "min": 11000
+            }
+          }
+        },
+        "producer_retries": {
+          "max": 26674,
+          "median": 14662.0,
+          "min": 12097
+        },
+        "producer_successful_api_p50_ns": {
+          "max": 1000,
+          "median": 0.0,
+          "min": 0
+        },
+        "reserved_producer_bytes": 7348224,
+        "runs": 6,
+        "verified_logical_per_second": {
+          "max": 564556.7003204576,
+          "median": 534902.2003150517,
+          "min": 525515.6044519999
+        },
+        "verified_per_run": 16384
+      }
+    }
+  },
+  "paired": {
+    "main-d1-p64": {
+      "nanomsg": {
+        "paired_change_percent": {
+          "delivery_to_last_p99_ns": {
+            "max": 176.47058823529412,
+            "median": -42.22350230414747,
+            "min": -99.76953467954345
+          },
+          "verified_logical_per_second": {
+            "max": 8.12193938324437,
+            "median": -0.0907626518796334,
+            "min": -37.27950310559006
+          }
+        },
+        "pairs": 6
+      },
+      "native-none": {
+        "paired_change_percent": {
+          "delivery_to_last_p99_ns": {
+            "max": 19.999999999999996,
+            "median": 0.0,
+            "min": 0.0
+          },
+          "verified_logical_per_second": {
+            "max": 68.98063282059456,
+            "median": -1.0519437809296206,
+            "min": -43.163307093779856
+          }
+        },
+        "pairs": 6
+      },
+      "native-required": {
+        "paired_change_percent": {
+          "ack_to_last_p99_ns": {
+            "max": 0.0,
+            "median": -16.025641025641026,
+            "min": -35.71428571428571
+          },
+          "delivery_to_last_p99_ns": {
+            "max": 0.0,
+            "median": -13.636363636363635,
+            "min": -35.71428571428571
+          },
+          "verified_logical_per_second": {
+            "max": 5.837482784193249,
+            "median": 1.6738337802647218,
+            "min": -26.57358238330425
+          }
+        },
+        "pairs": 6
+      }
+    },
+    "main-d2-p64": {
+      "nanomsg": {
+        "paired_change_percent": {
+          "delivery_to_last_p99_ns": {
+            "max": 2276.315789473684,
+            "median": 3.070175438596496,
+            "min": -99.51973001038421
+          },
+          "verified_logical_per_second": {
+            "max": 7.753118072803988,
+            "median": -2.8085391853175765,
+            "min": -10.408988078594849
+          }
+        },
+        "pairs": 6
+      },
+      "native-none": {
+        "paired_change_percent": {
+          "delivery_to_last_p99_ns": {
+            "max": 50.0,
+            "median": -20.2020202020202,
+            "min": -33.333333333333336
+          },
+          "verified_logical_per_second": {
+            "max": 12.287390029325529,
+            "median": 1.4243467981238378,
+            "min": -5.54655141365028
+          }
+        },
+        "pairs": 6
+      },
+      "native-required": {
+        "paired_change_percent": {
+          "ack_to_last_p99_ns": {
+            "max": 69.23076923076923,
+            "median": 4.1666666666666625,
+            "min": -17.391304347826086
+          },
+          "delivery_to_last_p99_ns": {
+            "max": 83.33333333333333,
+            "median": 4.545454545454541,
+            "min": -13.636363636363635
+          },
+          "verified_logical_per_second": {
+            "max": 3.0943110161607112,
+            "median": -0.7686753195795315,
+            "min": -3.863860572180189
+          }
+        },
+        "pairs": 6
+      }
+    }
+  }
+}

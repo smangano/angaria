@@ -2,6 +2,7 @@
 
 #include "angaria/capture.h"
 #include "angaria/detail/checked_arithmetic.h"
+#include "angaria/detail/error_support.h"
 #include "angaria/inspection.h"
 #include "message_retention.h"
 #include "public_runtime_storage.h"
@@ -27,11 +28,25 @@ namespace angaria::detail
     MessageView _messageTemplate;
   };
 
+  struct ArchiveRetryOutcome
+  {
+    std::uint64_t _originalOffset;
+    std::uint64_t _queueSequence;
+    UtcTimestamp _enqueuedAt;
+    QueueId _queue;
+
+    auto key() const noexcept
+    {
+      return std::pair{_originalOffset, _queue};
+    }
+  };
+
   struct ArchiveStream
   {
     TaskId _producer;
     recorded::ProducerLogReader _reader;
     recorded::ProducerReplayCursor _cut;
+    std::vector<ArchiveRetryOutcome> _retryOutcomes;
   };
 
   struct LogArchiveState
@@ -108,21 +123,48 @@ namespace angaria
       {
         return false;
       }
-      if (filter._queue)
+      if (!filter._queue)
       {
-        for (std::size_t index = 0; index != record.destination_count(); ++index)
-        {
-          if (runtime_value(record.destination_at(index))._queue == *filter._queue)
-          {
-            return true;
-          }
-        }
-        return false;
+        return record._originalOffset == 0;
       }
-      return true;
+      // Check the physical acceptance rows so a retry appears at its own
+      // position in this Queue, even when its original is much older.
+      for (std::size_t index = 0; index != record.destination_count(); ++index)
+      {
+        const auto destination = runtime_value(record.destination_at(index));
+        if (destination._queue == *filter._queue && destination._status == DestinationStatus::Accepted)
+        {
+          return true;
+        }
+      }
+      return false;
     }
 
-    LogRecord copy_record(const LogArchiveState& archive, const recorded::PublicationRecordView& record)
+    std::size_t collect_retry_outcomes(ArchiveStream& stream)
+    {
+      auto position = stream._cut;
+      auto publications = position.record_count();
+      while (auto record = runtime_value(stream._reader.next(position)))
+      {
+        if (record->_originalOffset == 0)
+        {
+          continue;
+        }
+        --publications;
+        // The producer reader has checked these rows against the original and
+        // prior retries. Store only accepted changes inside this frozen cut.
+        for (std::size_t index = 0; index != record->destination_count(); ++index)
+        {
+          const auto row = runtime_value(record->destination_at(index));
+          stream._retryOutcomes.push_back({record->_originalOffset, row._queueSequence, row._enqueuedAt, row._queue});
+        }
+      }
+      std::ranges::sort(stream._retryOutcomes, {}, &ArchiveRetryOutcome::key);
+      return publications;
+    }
+
+    LogRecord copy_record(const LogArchiveState& archive, const ArchiveStream& stream,
+                          const recorded::PublicationRecordView& record)
     {
       require(record._reference._end >= record._reference._offset &&
                   record._reference._end - record._reference._offset <= archive._limits._maxRecordBytes,
@@ -137,13 +179,27 @@ namespace angaria
       LogRecord result;
       result._message = runtime_value(view.copy_message(archive._limits._maxRecordBytes));
       result._topologyRevision = record._topologyRevision;
+      result._publishingSet = record._publishingSet;
       result._destinations.reserve(record.destination_count());
       for (std::size_t index = 0; index != record.destination_count(); ++index)
       {
-        const auto destination = runtime_value(record.destination_at(index));
+        auto destination = runtime_value(record.destination_at(index));
+        if (destination._status == DestinationStatus::Rejected && !stream._retryOutcomes.empty())
+        {
+          const auto key = std::pair{record._reference._offset, destination._queue};
+          const auto retry = std::ranges::lower_bound(stream._retryOutcomes, key, {}, &ArchiveRetryOutcome::key);
+          if (retry != stream._retryOutcomes.end() && retry->key() == key)
+          {
+            destination = {destination._queue, DestinationStatus::Accepted, ErrorCode::None,
+                           retry->_queueSequence, retry->_enqueuedAt};
+          }
+        }
         const auto found = archive._resources->_queues.find(destination._queue);
+        // The reader already validated the Publishing revision and ordered
+        // destinations against the sealed producer binding.
         require(found != archive._resources->_queues.end() &&
-                    found->second._topologyRevision == record._topologyRevision &&
+                    (record._publishingSet != PublishingQueueSetId::Invalid ||
+                     found->second._topologyRevision == record._topologyRevision) &&
                     found->second._log._header._producer == record._header._publication._producer._task,
                 ErrorCode::IoError, "Publication destination differs from its sealed topology");
         result._destinations.push_back({destination._queue, destination._status, destination._reason,
@@ -188,8 +244,11 @@ namespace angaria
       {
         auto reader = runtime_value(recorded::ProducerLogReader::open(producer._paths._log, producer._options, false));
         auto cut = runtime_value(reader.capture());
-        state->_publications = bounded_sum(state->_publications, cut.record_count(), limits._maxRecords);
-        state->_streams.push_back({task, std::move(reader), cut});
+        detail::ArchiveStream stream{task, std::move(reader), cut, {}};
+        const auto publications = (producer._options._header._requiredFeatures & recorded::publishing_retry_log_feature) != 0
+            ? collect_retry_outcomes(stream) : cut.record_count();
+        state->_publications = bounded_sum(state->_publications, publications, limits._maxRecords);
+        state->_streams.push_back(std::move(stream));
       }
       if (!state->_resources->_queues.empty())
       {
@@ -290,7 +349,8 @@ namespace angaria
           }
           if (selected_record(*record, _state->_filter))
           {
-            return copy_record(archive, *record);
+            const auto original = record->_originalOffset != 0 ? runtime_value(stream._reader.original(*record)) : *record;
+            return copy_record(archive, stream, original);
           }
         }
         return std::nullopt;
@@ -358,8 +418,15 @@ namespace angaria
              << " bytes=" << header._payloadBytes << " published_ns=" << header._publishedAt.time_since_epoch().count();
         for (const auto& destination : record->_destinations)
         {
-          unit << " queue=" << static_cast<std::uint16_t>(destination._queue)
-               << " sequence=" << destination._queueSequence;
+          unit << " queue=" << static_cast<std::uint16_t>(destination._queue);
+          if (destination._acceptance == DestinationStatus::Accepted)
+          {
+            unit << " sequence=" << destination._queueSequence;
+          }
+          else
+          {
+            unit << " rejected=" << error_name(destination._reason);
+          }
         }
         unit << '\n' << runtime_value(inspector.inspect(MessageRecordView{header, record->_message._payload}));
         write_unit(unit.str());

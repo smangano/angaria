@@ -6,9 +6,17 @@
   <a href="assets/logos/README.md"><img src="assets/logos/A1_original_web.png" alt="Angaria — C++ messaging library" width="360"></a>
 </p>
 
-Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs and consumer-owned Source Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria) and assigns Publishing Queue Set execution to Milestone 6.
+Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets and producer-owned Publishing Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. A Publishing Queue Set lets a producer publish one message to several destination Queues, with all-destination acceptance or partial acceptance and explicit retry. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria).
+
+Framework **0.6.8** is the Milestone 6 integration version. The [completion review](docs/milestones/milestone-6-completion.md) describes the supported profile, and the [integration benchmark report](benchmarks/results/milestone-6-integration/REPORT.md) records the Mac Studio and Linux ARM64 checks. Start with the [two-consumer Publishing lesson](docs/primer.md#21-publish-one-message-to-two-independent-consumers), then run the [five-process trading simulation](docs/primer.md#22-run-a-five-process-trading-simulation).
 
 Framework **0.5.9** is the Milestone 5 integration release. The [completion review](docs/milestones/milestone-5-current-completion.md) describes the supported profile and its qualification. The [market-monitor example](examples/primer/17_native_pipeline.cpp) runs independent producers into one Source and demonstrates selection, consumer replacement, exact delivery gaps and retained replay. All four policies support required or no acknowledgments and recover-from-log or allowed-loss delivery.
+
+Framework **0.6.1** starts Milestone 6 with the [Publishing Queue Set design](docs/publishing-contract.md) and [review plan](docs/milestones/milestone-6.md). The first step specifies fan-out acceptance, explicit retry, recovery and replay before implementation.
+
+Framework **0.6.2** implements [private multi-destination append and routing](docs/producer-log.md#private-publishing-profile). Framework **0.6.3** admits public all-destination Publishing in programmatic and TOML Sessions. Framework **0.6.4** adds partial acceptance and ordered lookup for mixed outcomes. [Lesson 21](docs/primer.md#21-publish-one-message-to-two-independent-consumers) compares what each policy does when one Queue fills.
+
+Framework **0.6.5** adds explicit retry for destinations rejected by Partial Publishing, and **0.6.6** qualifies producer interruption and replacement. Framework **0.6.7** adds the [five-process trading simulation](docs/primer.md#22-run-a-five-process-trading-simulation) and its [Milestone 6 qualification](docs/milestones/milestone-6-completion.md).
 
 Framework **0.4.39** admits the independent messaging runtime through the public API. Applications can register their Tasks, schemas and connections, then send through `QueueWriter` and receive through a `SourceQueueSet` with one Active input at that release. Step 5.2 extends it to multiple inputs. Acknowledgment is enabled by default; TOML can select recorded unacknowledged delivery. Both modes retain every accepted message for inspection and replay. Established messaging uses producer/connection/consumer state without the Session administrative gate. See the [public runtime contract](docs/public-runtime-admission.md) and [latency and throughput qualification](docs/public-runtime-performance.md).
 
@@ -36,9 +44,9 @@ Framework **0.5.5** adds [WeightedRandom selection](docs/milestones/milestone-5.
 
 Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alongside default `recover_from_log`. Consumers report exact `DeliveryGap` ranges and protect their resume message; skipping never certifies processing or removes accepted log records. [Lesson 20](examples/primer/20_allowed_loss.cpp) demonstrates gaps, reopening and retained replay. Use fresh format-5 Sessions.
 
-All registration and activation must finish before the first writer, Source or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions: the current native format is **5.0**, synchronization revision **2**, and earlier native formats are rejected. The superseded Session-gated message engine and v0 prototype have been removed; their pinned source and measurements remain available in Git history.
+All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. The current native format is **5.0**, synchronization revision **2**. Earlier formats are rejected. Recreate Sessions sealed by earlier releases if their catalog contains an Active all-destination Publishing set. The producer's log must carry the Publishing feature for that topology. Pinned source and measurements for the superseded messaging engines remain in Git history.
 
-The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Publishing Queue Set execution, notification waiting and log reclamation follow later roadmap steps.
+The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Explicit retries of rejected routes on retained publications, notification waiting and log reclamation follow later roadmap steps.
 
 ## Build and test
 
@@ -54,7 +62,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its twenty runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration to schemas, portable captures, process exchange, Queue messaging, acknowledgment, a three-process application, replaying accepted messages, and multi-input Source selection.
+Start with the [programmer primer](docs/primer.md). Its twenty-two runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration through schemas, captures, Queue messaging, acknowledgment, replay, multi-input Source selection and Publishing to the five-process simulation.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive
@@ -63,7 +71,7 @@ build/angaria_primer_18_log_replay /tmp/angaria-receive /tmp/angaria-capture.bin
 
 Choose fresh paths for the Session and export file. The replay lesson preserves producer and Queue order; it does not reconstruct the consumer's original execution schedule. Its flat export needs the matching retained catalog and contains no processing receipts or execution trace.
 
-A `MessageView` borrows immutable message bytes and exposes the same `MessageHeader` as an owning `Message`. `copy()` preserves that header, payload and decoding context beyond runtime-handle lifetimes. A `Delivery` adds an acknowledgment token in acknowledged mode. Returning transport credit permits another send; it does not assert that the application processed a message. Accepted destination results expose their Queue sequence, and `QueueWriter::acknowledged_sequence()` reports a conservative committed processing lower bound.
+A `MessageView` borrows immutable message bytes and exposes the same `MessageHeader` as an owning `Message`. `copy_message(maxPayloadBytes)` preserves that header, payload and decoding context beyond runtime-handle lifetimes. A `Delivery` adds an acknowledgment token in acknowledged mode. Returning transport credit permits another send; it does not assert that the application processed a message. Accepted destination results expose their Queue sequence, and `QueueWriter::acknowledged_sequence()` reports a conservative committed processing lower bound.
 
 Useful references:
 

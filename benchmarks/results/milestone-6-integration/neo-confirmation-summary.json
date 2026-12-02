@@ -1,0 +1,156 @@
+{
+  "diagnostics_off_angaria_object_identity": {
+    "changed_runtime_objects": [
+      "src/runtime_session.cpp.o"
+    ],
+    "identical_runtime_objects": 43,
+    "runtime_objects": 44
+  },
+  "direct_ipc": [],
+  "host": "Neo",
+  "publishing": [
+    {
+      "case": "main-d2-p64",
+      "cohort": "confirm-d2-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 29080,
+            "median": 28080.0,
+            "min": 25040
+          },
+          "candidate": {
+            "max": 33240,
+            "median": 30180.0,
+            "min": 27240
+          },
+          "paired_change_percent": {
+            "max": 29.073482428115007,
+            "median": 11.27786006523428,
+            "min": -2.853067047075608
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 272588.26971018745,
+            "median": 266076.14721013047,
+            "min": 263151.2038645579
+          },
+          "candidate": {
+            "max": 268726.2804034739,
+            "median": 264320.5079499484,
+            "min": 259938.95242317553
+          },
+          "paired_change_percent": {
+            "max": 0.641308445054678,
+            "median": -1.120400147159989,
+            "min": -3.1622112403999036
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "nanomsg"
+    },
+    {
+      "case": "main-d2-p64",
+      "cohort": "confirm-d2-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 37960,
+            "median": 34980.0,
+            "min": 29080
+          },
+          "candidate": {
+            "max": 38240,
+            "median": 30720.0,
+            "min": 19920
+          },
+          "paired_change_percent": {
+            "max": 31.499312242090795,
+            "median": -16.669430491994667,
+            "min": -47.52370916754478
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 595209.9188477922,
+            "median": 532937.6480886231,
+            "min": 496577.70851634105
+          },
+          "candidate": {
+            "max": 596913.5228091718,
+            "median": 587092.4006203269,
+            "min": 489235.43198034435
+          },
+          "paired_change_percent": {
+            "max": 19.572693858632782,
+            "median": 8.147237628034109,
+            "min": -17.80455659619943
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-none"
+    },
+    {
+      "case": "main-d2-p64",
+      "cohort": "confirm-d2-fanout",
+      "metrics": {
+        "producer_to_last_acknowledgment_p99_ns": {
+          "baseline": {
+            "max": 64400,
+            "median": 51040.5,
+            "min": 48040
+          },
+          "candidate": {
+            "max": 61680,
+            "median": 51580.0,
+            "min": 41160
+          },
+          "paired_change_percent": {
+            "max": 18.340016500067158,
+            "median": -0.6247254584434203,
+            "min": -23.975155279503102
+          }
+        },
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 62560,
+            "median": 49780.5,
+            "min": 47160
+          },
+          "candidate": {
+            "max": 59920,
+            "median": 50300.0,
+            "min": 39800
+          },
+          "paired_change_percent": {
+            "max": 18.79225233441051,
+            "median": -1.4427994165087776,
+            "min": -23.1457800511509
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 374126.77682246256,
+            "median": 363527.68428526487,
+            "min": 331856.2919661286
+          },
+          "candidate": {
+            "max": 374654.4610658233,
+            "median": 371362.63697560097,
+            "min": 357717.6669646774
+          },
+          "paired_change_percent": {
+            "max": 12.732232893269636,
+            "median": 1.8351845215896945,
+            "min": -2.9183501690779323
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-required"
+    }
+  ]
+}

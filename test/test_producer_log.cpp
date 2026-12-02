@@ -50,6 +50,8 @@ namespace
 
   constexpr std::array payload{std::byte{0x11}, std::byte{0x22}, std::byte{0x33}, std::byte{0x44}};
   constexpr std::array worker_payload{std::byte{0x31}, std::byte{0x42}, std::byte{0x53}, std::byte{0x64}};
+  constexpr PublishingQueueSetId publishing_id{9};
+  constexpr std::array publishing_destinations{QueueId{5}, QueueId{4}};
 
   static_assert(!std::is_copy_constructible_v<recorded::ProducerLog>);
   static_assert(!std::is_copy_constructible_v<recorded::ProducerLogReader>);
@@ -315,6 +317,370 @@ TEST_F(ProducerLogTest, AppendCommitsCompleteHeadersPayloadAndIndependentQueueSe
   auto restored = writer();
   EXPECT_EQ(require_value(restored.queue_sequence(QueueId{4})), 2u);
   EXPECT_EQ(require_value(restored.queue_sequence(QueueId{5})), 1u);
+}
+
+TEST_F(ProducerLogTest, PrivatePublishingCommitsOneRecordAndRebuildsEveryQueueSequence)
+{
+  _options._queues.push_back(QueueId{6});
+  support::enable_producer_publishing(_options, publishing_id, publishing_destinations);
+  create();
+  auto producer = writer();
+  auto replay = reader();
+  const auto direct = require_value(producer.append(support::producer_append_request(
+      require_value(producer.next_publication_id()), payload, QueueId{4})));
+  auto before = require_value(replay.capture());
+
+  // Queue 4 has already accepted a direct send, so rows share a publication
+  // identity and payload but advance different Queue sequence numbers.
+  const auto id = require_value(producer.next_publication_id());
+  const auto request = support::producer_publishing_append_request(id, payload, publishing_id,
+      publishing_destinations, UtcTimestamp{std::chrono::nanoseconds{19}});
+  const auto published = require_value(producer.append(request));
+  EXPECT_FALSE(published._duplicate);
+  EXPECT_EQ(published._recordOrdinal, 2u);
+  EXPECT_EQ(published._queueSequence, 0u);
+  EXPECT_EQ(published._reference._offset, direct._reference._end);
+  EXPECT_EQ(published._reference._end - published._reference._offset, 256u);
+  EXPECT_EQ(require_value(producer.committed_end()), published._reference._end);
+  EXPECT_EQ(require_value(producer.lookup(id)), published._reference);
+  EXPECT_EQ(require_value(producer.record_count()), 2u);
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{4})), 2u);
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{5})), 1u);
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{6})), 0u);
+
+  const auto decoded = require_value(producer.view(published._reference));
+  EXPECT_EQ(decoded._publishingSet, publishing_id);
+  EXPECT_EQ(decoded._acceptance, AcceptancePolicy::AllDestinations);
+  EXPECT_EQ(decoded._topologyRevision, request._topologyRevision);
+  auto expectedHeader = request._message._header;
+  expectedHeader._publication = id;
+  expectedHeader._publishedAt = request._publishedAt;
+  EXPECT_EQ(decoded._header, expectedHeader);
+  EXPECT_TRUE(std::ranges::equal(decoded._payload, payload));
+  ASSERT_EQ(decoded.destination_count(), 2u);
+  EXPECT_EQ(require_value(decoded.destination_at(0)), (recorded::DestinationRecord{
+      QueueId{5}, DestinationStatus::Accepted, ErrorCode::None, 1, request._publishedAt}));
+  EXPECT_EQ(require_value(decoded.destination_at(1)), (recorded::DestinationRecord{
+      QueueId{4}, DestinationStatus::Accepted, ErrorCode::None, 2, request._publishedAt}));
+
+  // A frozen replay cut still contains only the direct send. A new cut sees
+  // both accepted destinations as one record and updates both Queue counters.
+  const auto original = require_value(replay.next(before));
+  ASSERT_TRUE(original);
+  EXPECT_EQ(original->_reference, direct._reference);
+  EXPECT_FALSE(require_value(replay.next(before)));
+  auto after = require_value(replay.capture());
+  ASSERT_EQ(after.record_count(), 2u);
+  const auto firstReplay = require_value(replay.next(after));
+  const auto secondReplay = require_value(replay.next(after));
+  ASSERT_TRUE(firstReplay && secondReplay);
+  EXPECT_EQ(firstReplay->_reference, direct._reference);
+  EXPECT_EQ(secondReplay->_reference, published._reference);
+  EXPECT_FALSE(require_value(replay.next(after)));
+  EXPECT_EQ(require_value(replay.queue_sequence(QueueId{4})), 2u);
+  EXPECT_EQ(require_value(replay.queue_sequence(QueueId{5})), 1u);
+  const auto owned = require_value(replay.copy_record(published._reference, payload.size()));
+  replay = {};
+  EXPECT_EQ(owned._publishingSet, publishing_id);
+  EXPECT_EQ(owned._acceptance, AcceptancePolicy::AllDestinations);
+  EXPECT_EQ(owned._header, expectedHeader);
+  EXPECT_TRUE(std::ranges::equal(owned._payload, payload));
+  ASSERT_EQ(owned._destinations.size(), 2u);
+  EXPECT_EQ(owned._destinations[0]._queue, QueueId{5});
+  EXPECT_EQ(owned._destinations[1]._queueSequence, 2u);
+
+  producer = {};
+  auto replacement = writer();
+  EXPECT_EQ(require_value(replacement.lookup(id)), published._reference);
+  EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{4})), 2u);
+  EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{5})), 1u);
+  const auto repeated = require_value(replacement.append(request));
+  EXPECT_TRUE(repeated._duplicate);
+  EXPECT_EQ(repeated._reference, published._reference);
+  const auto next = require_value(replacement.append(support::producer_append_request(
+      require_value(replacement.next_publication_id()), payload, QueueId{5})));
+  EXPECT_EQ(next._recordOrdinal, 3u);
+  EXPECT_EQ(next._queueSequence, 2u);
+  EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{4})), 2u);
+}
+
+TEST_F(ProducerLogTest, PrivatePublishingRequiresTheExplicitFeatureAndBoundCatalog)
+{
+  create();
+  auto direct = writer();
+  const auto directId = require_value(direct.next_publication_id());
+  const auto directBefore = file_bytes(_paths._log);
+  expect_error(direct.append(support::producer_publishing_append_request(directId, payload, publishing_id,
+      publishing_destinations)), ErrorCode::UnsupportedPolicy);
+  EXPECT_EQ(file_bytes(_paths._log), directBefore);
+
+  // A legacy/direct opener must reject a private Publishing file even when its
+  // log is empty, before inspecting any records or advancing the owner's claim.
+  auto enabled = _options;
+  support::enable_producer_publishing(enabled, publishing_id, publishing_destinations);
+  const auto paths = support::producer_log_paths(_directory.path(), "private-publishing");
+  require_value(recorded::ProducerLog::create(paths, enabled));
+  const auto ownerBefore = file_bytes(paths._owner);
+  const auto logBefore = file_bytes(paths._log);
+  expect_error(recorded::ProducerLogReader::open(paths._log, _options), ErrorCode::ConfigurationMismatch);
+  expect_error(recorded::ProducerLog::open_writer(paths, _options), ErrorCode::ConfigurationMismatch);
+  EXPECT_EQ(file_bytes(paths._owner), ownerBefore);
+  EXPECT_EQ(file_bytes(paths._log), logBefore);
+
+  enabled._publishingSets.reset();
+  expect_error(recorded::ProducerLogReader::open(paths._log, enabled), ErrorCode::InvalidArgument);
+  expect_error(recorded::ProducerLog::open_writer(paths, enabled), ErrorCode::InvalidArgument);
+}
+
+TEST_F(ProducerLogTest, PartialPublishingLeavesRejectedQueuesOutOfProgressAndRouting)
+{
+  support::enable_producer_publishing(_options, publishing_id, publishing_destinations, 9, AcceptancePolicy::Partial);
+  create();
+  auto producer = writer();
+  auto replay = reader();
+  auto firstRoute = require_value(replay.capture());
+  auto rejectedRoute = firstRoute;
+  auto acceptedRoute = firstRoute;
+  const auto id = require_value(producer.next_publication_id());
+  auto request = support::producer_publishing_append_request(id, payload, publishing_id, publishing_destinations);
+
+  // This is the prepared-storage seam. The public producer checks real credit
+  // and skips append for an all-full set. Invalid preparation cannot commit.
+  for (const auto eligibility : {std::array<std::uint64_t, 2>{0, 0}, std::array<std::uint64_t, 2>{0, 2}})
+  {
+    request._eligibleSequences = eligibility;
+    expect_error(producer.append(request), ErrorCode::InvalidArgument);
+    EXPECT_EQ(require_value(producer.committed_end()), recorded::producer_header_bytes);
+    EXPECT_FALSE(require_value(producer.lookup(id)));
+  }
+
+  // Queue 5 is first in set order but has no credit. Queue 4 accepts once.
+  const std::array<std::uint64_t, 2> eligibility{0, 1};
+  request._eligibleSequences = eligibility;
+  const auto result = require_value(producer.append(request));
+  const auto record = require_value(producer.view(result._reference));
+  EXPECT_EQ(record._acceptance, AcceptancePolicy::Partial);
+  ASSERT_EQ(record.destination_count(), 2u);
+  EXPECT_EQ(require_value(record.destination_at(0)), (recorded::DestinationRecord{
+      QueueId{5}, DestinationStatus::Rejected, ErrorCode::QueueFull, 0, {}}));
+  EXPECT_EQ(require_value(record.destination_at(1)), (recorded::DestinationRecord{
+      QueueId{4}, DestinationStatus::Accepted, ErrorCode::None, 1, request._publishedAt}));
+  EXPECT_TRUE(std::ranges::equal(record._payload, payload));
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{4})), 1u);
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{5})), 0u);
+
+  const auto cut = require_value(replay.committed_end());
+  const recorded::ProducerRoute accepted{result._reference, QueueId{4}, 1};
+  const recorded::ProducerRoute rejected{result._reference, QueueId::Invalid, 0};
+  EXPECT_EQ(require_value(replay.poll_route(firstRoute, cut)), accepted);
+  EXPECT_EQ(require_value(replay.poll_route(rejectedRoute, cut, QueueId{5})), rejected);
+  EXPECT_EQ(require_value(replay.poll_route(acceptedRoute, cut, QueueId{4})), accepted);
+  EXPECT_EQ(require_value(replay.queue_sequence(QueueId{4})), 1u);
+  EXPECT_EQ(require_value(replay.queue_sequence(QueueId{5})), 0u);
+
+  producer = {};
+  auto replacement = writer();
+  EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{4})), 1u);
+  EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{5})), 0u);
+  // A retained outcome wins over transient eligibility, including a malformed
+  // new mask. A repeat cannot add a destination to the committed snapshot.
+  request._eligibleSequences = std::span{eligibility}.first(1);
+  const auto duplicate = require_value(replacement.append(request));
+  EXPECT_TRUE(duplicate._duplicate);
+  EXPECT_EQ(duplicate._reference, result._reference);
+  const auto following = require_value(replacement.append(support::producer_append_request(
+      require_value(replacement.next_publication_id()), payload, QueueId{5})));
+  EXPECT_EQ(following._queueSequence, 1u);
+  EXPECT_EQ(following._recordOrdinal, 2u);
+}
+
+TEST_F(ProducerLogTest, PartialFeatureAndCommittedPolicyMustMatchTheFrozenSet)
+{
+  auto allOnly = _options;
+  support::enable_producer_publishing(allOnly, publishing_id, publishing_destinations);
+  support::enable_producer_publishing(_options, publishing_id, publishing_destinations, 9, AcceptancePolicy::Partial);
+  auto missingFeature = _options;
+  missingFeature._header._requiredFeatures = allOnly._header._requiredFeatures;
+  expect_error(recorded::ProducerLog::create(_paths, missingFeature), ErrorCode::InvalidArgument);
+  create();
+
+  // A Publishing opener without the Partial profile detects the header
+  // mismatch before reading any record or updating the owner incarnation.
+  const auto ownerBefore = file_bytes(_paths._owner);
+  expect_error(recorded::ProducerLogReader::open(_paths._log, allOnly), ErrorCode::ConfigurationMismatch);
+  expect_error(recorded::ProducerLog::open_writer(_paths, allOnly), ErrorCode::ConfigurationMismatch);
+  EXPECT_EQ(file_bytes(_paths._owner), ownerBefore);
+
+  recorded::LogReference reference;
+  {
+    auto producer = writer();
+    reference = require_value(producer.append(support::producer_publishing_append_request(
+        require_value(producer.next_publication_id()), payload, publishing_id, publishing_destinations)))._reference;
+  }
+  auto file = require_value(mapped::NativeFile::open_existing(_paths._log, mapped::FileAccess::ReadWrite));
+  std::array<std::byte, 256> bytes{};
+  require_value(file.read_exact(reference._offset, bytes));
+  // Both rows were accepted. Changing the policy alone passes the local
+  // codec; reopening must still reject the disagreement with its frozen set.
+  support::put_integer(bytes, 78, 1, 2);
+  ASSERT_TRUE(std::holds_alternative<recorded::PublicationRecordView>(
+      recorded::decode_publication_record(bytes, _options._header, reference)));
+  require_value(file.write_exact(reference._offset, bytes));
+  expect_error(recorded::ProducerLogReader::open(_paths._log, _options), ErrorCode::IoError);
+  expect_error(recorded::ProducerLog::open_writer(_paths, _options), ErrorCode::IoError);
+}
+
+TEST_F(ProducerLogTest, PrivatePublishingCannotPartlyAppendAtByteOrRecordCapacity)
+{
+  for (const bool byteLimited : {false, true})
+  {
+    SCOPED_TRACE(byteLimited);
+    support::ProducerLogDirectory directory;
+    const auto paths = support::producer_log_paths(directory.path());
+    auto options = byteLimited ? support::producer_log_options(4096 + 384, 2) :
+                                 support::producer_log_options(16384, 1);
+    support::enable_producer_publishing(options, publishing_id, publishing_destinations);
+    require_value(recorded::ProducerLog::create(paths, options));
+    auto producer = require_value(recorded::ProducerLog::open_writer(paths, options));
+    std::array<std::byte, 64> body{};
+    body.fill(std::byte{0x5a});
+    const auto original = support::producer_publishing_append_request(require_value(producer.next_publication_id()),
+        body, publishing_id, publishing_destinations);
+    const auto first = require_value(producer.append(original));
+    const auto before = file_bytes(paths._log);
+    auto rejected = original;
+    rejected._publication = require_value(producer.next_publication_id());
+    expect_error(producer.append(rejected), ErrorCode::LogFull);
+    EXPECT_EQ(file_bytes(paths._log), before);
+    EXPECT_EQ(require_value(producer.queue_sequence(QueueId{4})), 1u);
+    EXPECT_EQ(require_value(producer.queue_sequence(QueueId{5})), 1u);
+    EXPECT_FALSE(require_value(producer.lookup(rejected._publication)));
+    const auto duplicate = require_value(producer.append(original));
+    EXPECT_TRUE(duplicate._duplicate);
+    EXPECT_EQ(duplicate._reference, first._reference);
+  }
+}
+
+TEST_F(ProducerLogTest, PrivatePublishingRecoveryRejectsForgedSetAndSecondQueueSequence)
+{
+  support::enable_producer_publishing(_options, publishing_id, publishing_destinations);
+  create();
+  recorded::LogReference reference;
+  {
+    auto producer = writer();
+    reference = require_value(producer.append(support::producer_publishing_append_request(
+        require_value(producer.next_publication_id()), payload, publishing_id, publishing_destinations)))._reference;
+  }
+  auto file = require_value(mapped::NativeFile::open_existing(_paths._log, mapped::FileAccess::ReadWrite));
+  std::array<std::byte, 256> original{};
+  require_value(file.read_exact(reference._offset, original));
+
+  // These byte changes pass the local codec. Cold open must separately use
+  // the admitted set binding and contiguous sequences of *all* its rows.
+  struct Edit
+  {
+    std::size_t _offset;
+    std::size_t _width;
+    std::uint64_t _value;
+  };
+  for (const auto edit : {Edit{76, 2, 10}, Edit{80, 8, 10}, Edit{168, 8, 2}})
+  {
+    SCOPED_TRACE(edit._offset);
+    auto damaged = original;
+    support::put_integer(damaged, edit._offset, edit._value, edit._width);
+    ASSERT_TRUE(std::holds_alternative<recorded::PublicationRecordView>(
+        recorded::decode_publication_record(damaged, _options._header, reference)));
+    require_value(file.write_exact(reference._offset, damaged));
+    expect_error(recorded::ProducerLogReader::open(_paths._log, _options), ErrorCode::IoError);
+    expect_error(recorded::ProducerLog::open_writer(_paths, _options), ErrorCode::IoError);
+  }
+
+  // A Partial record requires its feature even when every row was accepted.
+  auto partial = original;
+  support::put_integer(partial, 78, 2, 2);
+  expect_error(recorded::decode_publication_record(partial, _options._header, reference), ErrorCode::IoError);
+  require_value(file.write_exact(reference._offset, partial));
+  expect_error(recorded::ProducerLogReader::open(_paths._log, _options), ErrorCode::IoError);
+  expect_error(recorded::ProducerLog::open_writer(_paths, _options), ErrorCode::IoError);
+
+  require_value(file.write_exact(reference._offset, original));
+  auto restored = writer();
+  EXPECT_EQ(require_value(restored.queue_sequence(QueueId{4})), 1u);
+  EXPECT_EQ(require_value(restored.queue_sequence(QueueId{5})), 1u);
+}
+
+TEST_F(ProducerLogTest, PrivatePublishingDuplicatesBindToTheExactOriginalEndpointAndRequest)
+{
+  support::enable_producer_publishing(_options, publishing_id, publishing_destinations);
+  support::enable_producer_publishing(_options, PublishingQueueSetId{10}, publishing_destinations);
+  create();
+  auto producer = writer();
+  const auto id = require_value(producer.next_publication_id());
+  auto request = support::producer_publishing_append_request(id, payload, publishing_id, publishing_destinations);
+  const auto accepted = require_value(producer.append(request));
+  const auto before = file_bytes(_paths._log);
+
+  request._publishedAt = UtcTimestamp{std::chrono::nanoseconds{99}};
+  const auto duplicate = require_value(producer.append(request));
+  EXPECT_TRUE(duplicate._duplicate);
+  EXPECT_EQ(duplicate._reference, accepted._reference);
+  EXPECT_EQ(require_value(producer.view(duplicate._reference))._header._publishedAt,
+            UtcTimestamp{std::chrono::nanoseconds{-7}});
+
+  const std::array reversed{QueueId{4}, QueueId{5}};
+  auto changed = request;
+  changed._destinations = reversed;
+  expect_error(producer.append(changed), ErrorCode::Conflict);
+  changed = request;
+  changed._publishingSet = PublishingQueueSetId{10};
+  expect_error(producer.append(changed), ErrorCode::Conflict);
+  changed = request;
+  ++changed._topologyRevision;
+  expect_error(producer.append(changed), ErrorCode::Conflict);
+  changed = request;
+  ++changed._message._header._flags;
+  expect_error(producer.append(changed), ErrorCode::Conflict);
+  changed = request;
+  auto changedPayload = payload;
+  changedPayload.front() = std::byte{0xff};
+  changed._message._payload = changedPayload;
+  expect_error(producer.append(changed), ErrorCode::Conflict);
+  expect_error(producer.append(support::producer_append_request(id, payload, QueueId{5})), ErrorCode::Conflict);
+  EXPECT_EQ(require_value(producer.record_count()), 1u);
+  EXPECT_EQ(file_bytes(_paths._log), before);
+}
+
+TEST_F(ProducerLogTest, PrivatePublishingRejectsUnadmittedSnapshotsBeforeWritingAnyRow)
+{
+  support::enable_producer_publishing(_options, publishing_id, publishing_destinations);
+  create();
+  auto producer = writer();
+  const auto id = require_value(producer.next_publication_id());
+  const auto request = support::producer_publishing_append_request(id, payload, publishing_id,
+                                                                    publishing_destinations);
+  const auto before = file_bytes(_paths._log);
+  const std::array duplicate{QueueId{5}, QueueId{5}};
+  const std::array unknown{QueueId{5}, QueueId{999}};
+  const std::array reordered{QueueId{4}, QueueId{5}};
+  const std::array shortened{QueueId{5}};
+  for (const auto destinations : {std::span<const QueueId>{}, std::span<const QueueId>{duplicate},
+      std::span<const QueueId>{unknown}, std::span<const QueueId>{reordered}, std::span<const QueueId>{shortened}})
+  {
+    auto changed = request;
+    changed._destinations = destinations;
+    expect_error(producer.append(changed), ErrorCode::InvalidArgument);
+  }
+  auto changed = request;
+  changed._publishingSet = PublishingQueueSetId{10};
+  expect_error(producer.append(changed), ErrorCode::InvalidArgument);
+  changed = request;
+  ++changed._topologyRevision;
+  expect_error(producer.append(changed), ErrorCode::InvalidArgument);
+  EXPECT_EQ(file_bytes(_paths._log), before);
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{4})), 0u);
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{5})), 0u);
+  EXPECT_FALSE(require_value(producer.lookup(id)));
+  EXPECT_EQ(require_value(producer.append(request))._recordOrdinal, 1u);
 }
 
 TEST_F(ProducerLogTest, PreparedInputCannotOverridePublicationOrDeliveryIdentity)
@@ -1009,6 +1375,54 @@ TEST_F(ProducerLogTest, KillingAfterCommitCannotTurnAcceptanceIntoRejection)
   EXPECT_EQ(retry._reference, *found);
   EXPECT_EQ(require_value(replacement.record_count()), 1u);
   EXPECT_EQ(require_value(replacement.view(*found))._header._publication, id);
+}
+
+TEST_F(ProducerLogTest, PrivatePublishingRecoveryObservesBothRoutesOnlyAfterTheTailStore)
+{
+  for (const bool committed : {false, true})
+  {
+    SCOPED_TRACE(committed);
+    support::ProducerLogDirectory directory;
+    const auto paths = support::producer_log_paths(directory.path());
+    auto options = _options;
+    support::enable_producer_publishing(options, publishing_id, publishing_destinations);
+    require_value(recorded::ProducerLog::create(paths, options));
+    auto reader = require_value(recorded::ProducerLogReader::open(paths._log, options));
+    auto originalCut = require_value(reader.capture());
+    support::NativeProcess worker({ANGARIA_PRODUCER_LOG_WORKER, directory.path().string(),
+                                   committed ? "after" : "before", "publishing"});
+    const auto id = PublicationId{worker_claim(worker), 1};
+    worker.expect('R');
+
+    // In both scenarios the complete record has been written by the worker.
+    // An independent mapped reader only gains authority from the tail store.
+    auto pausedCut = require_value(reader.capture());
+    EXPECT_EQ(pausedCut.record_count(), committed ? 1u : 0u);
+    EXPECT_EQ(require_value(reader.queue_sequence(QueueId{4})), committed ? 1u : 0u);
+    EXPECT_EQ(require_value(reader.queue_sequence(QueueId{5})), committed ? 1u : 0u);
+    EXPECT_FALSE(require_value(reader.next(originalCut)));
+    worker.terminate();
+
+    auto replacement = require_value(recorded::ProducerLog::open_writer(paths, options));
+    const auto recovered = require_value(replacement.lookup(id));
+    EXPECT_EQ(recovered.has_value(), committed);
+    EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{4})), committed ? 1u : 0u);
+    EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{5})), committed ? 1u : 0u);
+    if (committed)
+    {
+      ASSERT_TRUE(recovered);
+      const auto duplicate = require_value(replacement.append(support::producer_publishing_append_request(
+          id, worker_payload, publishing_id, publishing_destinations)));
+      EXPECT_TRUE(duplicate._duplicate);
+      EXPECT_EQ(duplicate._reference, *recovered);
+    }
+    const auto next = require_value(replacement.append(support::producer_publishing_append_request(
+        require_value(replacement.next_publication_id()), payload, publishing_id, publishing_destinations)));
+    EXPECT_EQ(next._reference._offset, pausedCut.committed_end());
+    EXPECT_EQ(next._recordOrdinal, committed ? 2u : 1u);
+    EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{4})), next._recordOrdinal);
+    EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{5})), next._recordOrdinal);
+  }
 }
 
 TEST_F(ProducerLogTest, AStoppedStreamAndHeldAdministrativeNameDoNotBlockAnotherOwner)

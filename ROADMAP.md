@@ -37,13 +37,13 @@ The performance backlog follows its owning feature: input selection and shared-s
 
 ## Demonstration application
 
-The agreed milestone-6 demo is a trading simulation with five cooperating application processes:
+[Lesson 22](docs/primer.md#22-run-a-five-process-trading-simulation) runs the Milestone 6 trading simulation with five cooperating application processes:
 
 | Process | Role |
 | --- | --- |
 | Market-data feed | Produce a repeatable synthetic quote workload. |
 | Strategy | Consume quotes and execution reports, and generate simulated orders using simple rules. |
-| Risk gateway | Apply simple configured checks and forward approved orders to the exchange simulator. |
+| Risk gateway | Check the order price and forward approved orders to the exchange simulator. |
 | Exchange simulator | Process approved orders and produce simulated execution reports. |
 | Audit consumer | Observe orders, risk decisions, and execution reports through its own destination queues. |
 
@@ -198,6 +198,8 @@ Framework **0.5.9** is the Milestone 5 integration release. The [completion revi
 
 ## 6 Publishing Queue Sets
 
+The [Milestone 6 plan](docs/milestones/milestone-6.md) starts with step **6.1**, framework **0.6.1**. Its [design contract](docs/publishing-contract.md) defines acceptance, retry and recovery for review before changing the runtime.
+
 - Publish one immutable message to the destination queues referenced by a producer-owned set.
 - Implement all-destination acceptance by default and configurable partial acceptance.
 - Record publication identities, destination snapshots, per-destination acceptance results, and independent delivery progress.
@@ -205,6 +207,8 @@ Framework **0.5.9** is the Milestone 5 integration release. The [completion revi
 - Compose publishing sets with the destinations' consumer-owned Source Queue Sets and configured delivery policies.
 
 Completion requires tests for a destination that cannot accept, rejection without queue or log changes, partial acceptance and retry, independent acknowledgment, and publisher termination around commit and publication. The [five-process trading simulation](#demonstration-application) must demonstrate these behaviors using the Registry and both Queue Set types.
+
+Step **6.7**, framework **0.6.7**, delivered the runnable simulation and the [full native qualification](benchmarks/results/milestone-6-final-qualification/REPORT.md). Framework **0.6.8** is the integration version. The [completion review](docs/milestones/milestone-6-completion.md) describes the supported profile and links the [integration qualification](benchmarks/results/milestone-6-integration/REPORT.md).
 
 ## 7 Consumer synchronization policies
 

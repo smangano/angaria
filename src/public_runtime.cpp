@@ -9,7 +9,8 @@
 namespace angaria::detail
 {
   std::shared_ptr<const RecordedSessionResources> runtime_task_resources(const std::shared_ptr<TaskState>& task,
-      std::optional<QueueId> queue, std::optional<SourceQueueSetId> source, bool admit)
+      std::optional<QueueId> queue, std::optional<SourceQueueSetId> source,
+      std::optional<PublishingQueueSetId> publishing, bool admit)
   {
     runtime_check_messaging_owner(task);
     std::lock_guard lock(task->_endpointMutex);
@@ -17,7 +18,7 @@ namespace angaria::detail
     {
       RuntimeAccess access(task->_session);
       runtime_check_task(access, task);
-      if (queue || source)
+      if (queue || source || publishing)
       {
         const auto topology = runtime_topology(access);
         if (queue)
@@ -48,6 +49,19 @@ namespace angaria::detail
             runtime_fail(ErrorCode::NotActive, "source.members", "Source requires at least one Active input");
           }
         }
+        if (publishing)
+        {
+          const auto& selected = require_registered_entity(topology._publishing, *publishing, "publishing.id");
+          const auto& definition = selected._definition;
+          if (definition._descriptor._owner != task->_claim._task)
+          {
+            runtime_fail(ErrorCode::WrongOwner, "publishing.owner", "Task does not own this Publishing set");
+          }
+          if (definition._state != EntityState::Active)
+          {
+            runtime_fail(ErrorCode::NotActive, "publishing.state", "Publishing set is not Active");
+          }
+        }
       }
       task->_recordedResources = runtime_recorded_resources(access, admit ? task->_claim : TaskClaim{});
     }
@@ -60,7 +74,7 @@ namespace angaria::detail
     // Their retained Task keeps its lease alive throughout the operation.
     if (!task->_producerLog)
     {
-      const auto resources = runtime_task_resources(task, {}, {}, admit);
+      const auto resources = runtime_task_resources(task, {}, {}, {}, admit);
       const auto found = resources->_producers.find(task->_claim._task);
       if (found == resources->_producers.end())
       {
@@ -72,24 +86,11 @@ namespace angaria::detail
     return task->_producerLog;
   }
 
-  PublicationReport runtime_recorded_publication_status(const std::shared_ptr<TaskState>& task,
-      PublicationId publication, std::span<DestinationOutcome> outcomes)
+  std::optional<recorded::PublicationRecordView> runtime_recorded_publication(const std::shared_ptr<TaskState>& task,
+      PublicationId publication)
   {
     const auto log = runtime_producer_log(task, false);
     const auto reference = runtime_value(log->lookup(publication));
-    if (!reference)
-    {
-      return {publication, PublicationStatus::Rejected, task->_recordedResources->_catalog._revision, {}, 0,
-              ErrorCode::None};
-    }
-    const auto record = runtime_value(log->view(*reference));
-    if (outcomes.empty())
-    {
-      return {publication, PublicationStatus::OutcomeUnknown, record._topologyRevision, {}, 1,
-              ErrorCode::OutputBufferTooSmall};
-    }
-    const auto destination = runtime_value(record.destination_at(0));
-    outcomes[0] = {destination._queue, DestinationStatus::Accepted, ErrorCode::None, destination._queueSequence};
-    return {publication, PublicationStatus::Accepted, record._topologyRevision, outcomes.first(1), 1, ErrorCode::None};
+    return reference ? std::optional{runtime_value(log->view(*reference))} : std::nullopt;
   }
 } // namespace angaria::detail

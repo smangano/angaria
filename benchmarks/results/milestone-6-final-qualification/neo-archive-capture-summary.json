@@ -1,0 +1,225 @@
+{
+  "attempts": 48,
+  "cases": {
+    "all-4096": {
+      "lanes": {
+        "baseline": {
+          "capture_ns": {
+            "maximum": 1940722,
+            "median": 1911922.0,
+            "minimum": 1862122
+          },
+          "queue_replay_ns": {
+            "maximum": 4003364,
+            "median": 3936324.0,
+            "minimum": 3834084
+          },
+          "replay_ns": {
+            "maximum": 3801204,
+            "median": 3727763.5,
+            "minimum": 3628363
+          }
+        },
+        "candidate": {
+          "capture_ns": {
+            "maximum": 1964482,
+            "median": 1921582.0,
+            "minimum": 1863442
+          },
+          "queue_replay_ns": {
+            "maximum": 3901324,
+            "median": 3835224.0,
+            "minimum": 3798204
+          },
+          "replay_ns": {
+            "maximum": 3737683,
+            "median": 3635343.5,
+            "minimum": 3603684
+          }
+        }
+      },
+      "paired_change_percent": {
+        "capture_ns": {
+          "maximum": 5.4969545497018935,
+          "median": 0.7218730875623858,
+          "minimum": -3.524461514838295
+        },
+        "queue_replay_ns": {
+          "maximum": -0.935816742669171,
+          "median": -2.670080197394442,
+          "minimum": -3.4480998417577458
+        },
+        "replay_ns": {
+          "maximum": 0.9801415895157595,
+          "median": -3.077060804634413,
+          "minimum": -4.349195746469703
+        }
+      }
+    },
+    "all-512": {
+      "lanes": {
+        "baseline": {
+          "capture_ns": {
+            "maximum": 510241,
+            "median": 359800.0,
+            "minimum": 343881
+          },
+          "queue_replay_ns": {
+            "maximum": 720880,
+            "median": 474961.0,
+            "minimum": 471080
+          },
+          "replay_ns": {
+            "maximum": 709761,
+            "median": 461700.0,
+            "minimum": 446121
+          }
+        },
+        "candidate": {
+          "capture_ns": {
+            "maximum": 525961,
+            "median": 350700.0,
+            "minimum": 340200
+          },
+          "queue_replay_ns": {
+            "maximum": 722440,
+            "median": 475121.0,
+            "minimum": 472400
+          },
+          "replay_ns": {
+            "maximum": 689761,
+            "median": 465000.5,
+            "minimum": 450961
+          }
+        }
+      },
+      "paired_change_percent": {
+        "capture_ns": {
+          "maximum": 45.11670897251958,
+          "median": -2.6999800970420704,
+          "minimum": -30.354479549859768
+        },
+        "queue_replay_ns": {
+          "maximum": 52.00270997578276,
+          "median": -0.03830475326644933,
+          "minimum": -33.43677172344912
+        },
+        "replay_ns": {
+          "maximum": 52.10395166269737,
+          "median": -0.7113640203994076,
+          "minimum": -34.61460970664773
+        }
+      }
+    },
+    "retry-4096": {
+      "lanes": {
+        "baseline": {
+          "capture_ns": {
+            "maximum": 8988929,
+            "median": 8886129.0,
+            "minimum": 8679169
+          },
+          "queue_replay_ns": {
+            "maximum": 9150609,
+            "median": 8828549.0,
+            "minimum": 8635569
+          },
+          "replay_ns": {
+            "maximum": 6430767,
+            "median": 6191846.5,
+            "minimum": 6074766
+          }
+        },
+        "candidate": {
+          "capture_ns": {
+            "maximum": 9067490,
+            "median": 8848809.0,
+            "minimum": 8569769
+          },
+          "queue_replay_ns": {
+            "maximum": 8996809,
+            "median": 8781669.0,
+            "minimum": 8609809
+          },
+          "replay_ns": {
+            "maximum": 6398366,
+            "median": 6231566.0,
+            "minimum": 6018126
+          }
+        }
+      },
+      "paired_change_percent": {
+        "capture_ns": {
+          "maximum": 0.8739750864646956,
+          "median": -0.11178052726836252,
+          "minimum": -1.2604893394747796
+        },
+        "queue_replay_ns": {
+          "maximum": 1.871017144131426,
+          "median": -0.5978665942218853,
+          "minimum": -3.6704074909812423
+        },
+        "replay_ns": {
+          "maximum": 4.028204045551931,
+          "median": -0.4922182039957923,
+          "minimum": -4.861489524495144
+        }
+      }
+    },
+    "retry-512": {
+      "lanes": {
+        "baseline": {
+          "capture_ns": {
+            "maximum": 1230521,
+            "median": 1213941.0,
+            "minimum": 1197641
+          },
+          "queue_replay_ns": {
+            "maximum": 1095201,
+            "median": 1069461.0,
+            "minimum": 1060321
+          },
+          "replay_ns": {
+            "maximum": 758441,
+            "median": 752321.0,
+            "minimum": 744561
+          }
+        },
+        "candidate": {
+          "capture_ns": {
+            "maximum": 1523841,
+            "median": 1202701.5,
+            "minimum": 1171601
+          },
+          "queue_replay_ns": {
+            "maximum": 1390522,
+            "median": 1063801.0,
+            "minimum": 1057921
+          },
+          "replay_ns": {
+            "maximum": 950961,
+            "median": 765980.5,
+            "minimum": 750881
+          }
+        }
+      },
+      "paired_change_percent": {
+        "capture_ns": {
+          "maximum": 24.176126848881285,
+          "median": -0.47917253144814653,
+          "minimum": -2.5856962495114932
+        },
+        "queue_replay_ns": {
+          "maximum": 31.141607117090018,
+          "median": -0.12384427603325254,
+          "minimum": -3.403941376970987
+        },
+        "replay_ns": {
+          "maximum": 25.383648827001704,
+          "median": 1.681469439587302,
+          "minimum": 0.33538326758366654
+        }
+      }
+    }
+  }
+}

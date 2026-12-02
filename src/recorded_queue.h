@@ -74,6 +74,9 @@ namespace angaria::detail::recorded
     static Result<RecordedSource> open(const RecordedSourceOptions& options,
         RecordedQueueObserver* observer = nullptr, ProgressObserver* progressObserver = nullptr,
         std::optional<TaskClaim> actor = {});
+    static Result<RecordedSource> open(RecordedSourceOptions&& options,
+        RecordedQueueObserver* observer = nullptr, ProgressObserver* progressObserver = nullptr,
+        std::optional<TaskClaim> actor = {});
     Result<TaskClaim> claim() const;
     Result<std::optional<RecordedReceive>> try_receive(std::optional<UtcTimestamp> dequeuedAt = {});
     OperationResult acknowledge(DeliveryToken token, std::optional<UtcTimestamp> acknowledgedAt = {});
@@ -126,6 +129,7 @@ namespace angaria::detail::recorded
   OperationResult create_recorded_queue(const RecordedQueueOptions& options);
   OperationResult create_recorded_connection(const RecordedQueueOptions& options);
   OperationResult create_recorded_source(const RecordedSourceOptions& options);
+  OperationResult create_recorded_source(RecordedSourceOptions&& options);
   Result<std::uint64_t> recorded_connection_bytes(const RecordedQueueOptions& options);
 
   class RecordedProducer
@@ -153,6 +157,29 @@ namespace angaria::detail::recorded
   private:
     struct State;
     explicit RecordedProducer(std::unique_ptr<State> state) noexcept;
+    std::unique_ptr<State> _state;
+  };
+
+  // Public Tasks serialize these shared-log publishers with their direct writers.
+  class RecordedPublishing
+  {
+  public:
+    RecordedPublishing() noexcept;
+    ~RecordedPublishing();
+    RecordedPublishing(RecordedPublishing&&) noexcept;
+    RecordedPublishing& operator=(RecordedPublishing&&) noexcept;
+
+    static Result<RecordedPublishing> open_shared(std::shared_ptr<const ProducerPublishingBinding> binding,
+        std::span<const RecordedQueueOptions* const> queues, std::shared_ptr<ProducerLog> log,
+        RecordedQueueObserver* observer = nullptr);
+    Result<PublicationStatus> publish(PublicationId publication, const MessageView& message,
+                                      std::span<DestinationOutcome> outcomes);
+    Result<PublicationStatus> retry(PublicationId publication, std::span<const QueueId> destinations,
+                                    std::span<DestinationOutcome> outcomes);
+
+  private:
+    struct State;
+    explicit RecordedPublishing(std::unique_ptr<State> state) noexcept;
     std::unique_ptr<State> _state;
   };
 

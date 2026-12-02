@@ -162,6 +162,16 @@ namespace angaria::detail::recorded
         require(definition._descriptor._producer == header._producer,
                 ErrorCode::ConfigurationMismatch, "Producer log includes another Task's outgoing Queue");
       }
+      for (const auto& binding : options._log.publishing_sets())
+      {
+        const auto& definition = selected_snapshot(options._catalog._publishing, binding._id);
+        require(definition._state == EntityState::Active && definition._descriptor._owner == header._producer &&
+                    definition._topologyRevision == binding._topologyRevision &&
+                    definition._descriptor._destinations == binding._destinations &&
+                    definition._descriptor._acceptance.value_or(AcceptancePolicy::AllDestinations) ==
+                        binding._acceptance,
+                ErrorCode::ConfigurationMismatch, "Publishing binding differs from the sealed active topology");
+      }
       require((!queue._descriptor._ringCapacity || *queue._descriptor._ringCapacity == options._capacity) &&
                   (options._delivery == DeliveryPolicy::RecoverFromLog || options._delivery == DeliveryPolicy::AllowLoss) &&
                   (!source._descriptor._selection || supports_source_selection(*source._descriptor._selection)) &&
@@ -375,6 +385,28 @@ namespace angaria::detail::recorded
       }
     };
 
+    void publish_hint(Connection& connection, const LogReference& reference, std::uint64_t sequence,
+                      std::uint64_t accepted, RecordedQueueObserver* observer = nullptr)
+    {
+      if (connection._delivery == DeliveryPolicy::AllowLoss || sequence <= connection.read_credit(accepted))
+      {
+        return; // The loss profile uses the log; catch-up can already return reliable credit.
+      }
+      auto& slot = connection.slot(sequence);
+      slot._offset.store_release(reference._offset);
+      slot._end.store_release(reference._end);
+      slot._generation.store_release(connection._generation);
+      if (observer)
+      {
+        value(observer->checkpoint(RecordedQueueCheckpoint::DescriptorBeforeStamp));
+      }
+      slot._stamp.store_release(sequence);
+      if (observer)
+      {
+        value(observer->checkpoint(RecordedQueueCheckpoint::DescriptorPublished));
+      }
+    }
+
     std::unique_ptr<Connection> open_connection(const RecordedQueueOptions& options, bool consumer)
     {
       auto connection = std::make_unique<Connection>(options, checked_options(options));
@@ -458,6 +490,44 @@ namespace angaria::detail::recorded
       return {record._reference, record._recordOrdinal, value(record.destination_at(0))._queueSequence, duplicate};
     }
 
+    std::optional<DestinationRecord> publishing_destination(const PublicationRecordView& record, QueueId queue,
+        std::size_t first = 0)
+    {
+      for (std::size_t index = first; index != record.destination_count(); ++index)
+      {
+        const auto row = value(record.destination_at(index));
+        if (row._queue == queue && row._status == DestinationStatus::Accepted)
+        {
+          return row;
+        }
+      }
+      return std::nullopt;
+    }
+
+    bool routes_queue(const PublicationRecordView& record, QueueId queue)
+    {
+      const auto first = value(record.destination_at(0));
+      if (first._queue == queue)
+      {
+        return first._status == DestinationStatus::Accepted;
+      }
+      return record._publishingSet != PublishingQueueSetId::Invalid && publishing_destination(record, queue, 1).has_value();
+    }
+
+    DestinationRecord selected_destination(const PublicationRecordView& record, QueueId queue)
+    {
+      const auto first = value(record.destination_at(0));
+      if (first._queue == queue || record._publishingSet == PublishingQueueSetId::Invalid)
+      {
+        require(first._status == DestinationStatus::Accepted, ErrorCode::IoError,
+                "Publication rejected the bound Queue");
+        return first;
+      }
+      const auto row = publishing_destination(record, queue, 1);
+      require(row.has_value(), ErrorCode::IoError, "Publication has no accepted route for the bound Queue");
+      return *row;
+    }
+
     std::optional<LogReference> next_hint(Connection& connection, std::uint64_t sequence)
     {
       if (sequence <= connection._observedCredit)
@@ -480,11 +550,15 @@ namespace angaria::detail::recorded
                                 std::uint64_t sequence, UtcTimestamp dequeuedAt,
                                 const std::optional<LogReference>& hint = {})
     {
-      const auto destination = value(record.destination_at(0));
+      const auto destination = selected_destination(record, connection._queue);
       const auto& schema = connection.schema(record._header._schema, ErrorCode::IoError);
+      // Prefix validation checked Publishing revisions against the sealed set
+      // binding. A direct record carries this Queue's own registration revision.
       require(destination._queue == connection._queue && destination._queueSequence == sequence &&
                   record._header._format == PayloadFormat::Binary &&
-                  record._schemaReference == schema._reference && record._topologyRevision == connection._topologyRevision &&
+                  record._schemaReference == schema._reference &&
+                  (record._topologyRevision == connection._topologyRevision ||
+                   record._publishingSet != PublishingQueueSetId::Invalid) &&
                   (!hint || *hint == record._reference),
               ErrorCode::IoError, "Accepted record differs from the next bound Queue delivery");
       value(schema._codec.validate(record._payload));
@@ -593,9 +667,21 @@ namespace angaria::detail::recorded
 
   OperationResult create_recorded_source(const RecordedSourceOptions& input)
   {
+    try
+    {
+      return create_recorded_source(RecordedSourceOptions{input});
+    }
+    catch (...)
+    {
+      return runtime_caught_error();
+    }
+  }
+
+  OperationResult create_recorded_source(RecordedSourceOptions&& input)
+  {
     return protect<std::monostate>([&]
     {
-      const auto source = normalized_source(input);
+      const auto source = normalized_source(std::move(input));
       // Materialize every actual connection inode before binding the common
       // Source file; no resource is published until the administrative seal.
       std::vector<mapped::NativeFile> files;
@@ -645,35 +731,6 @@ namespace angaria::detail::recorded
       _connection->check_thread(allowFailed);
     }
 
-    void publish(const ProducerAppendResult& accepted)
-    {
-      auto& connection = *_connection;
-      if (_observer)
-      {
-        value(_observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
-      }
-      if (connection._delivery == DeliveryPolicy::AllowLoss)
-      {
-        return; // Loss readers use only immutable log records, never ring bodies.
-      }
-      if (accepted._queueSequence <= connection.read_credit(_accepted))
-      {
-        return; // Log catch-up or replacement replay already returned credit.
-      }
-      auto& slot = connection.slot(accepted._queueSequence);
-      slot._offset.store_release(accepted._reference._offset);
-      slot._end.store_release(accepted._reference._end);
-      slot._generation.store_release(connection._generation);
-      if (_observer)
-      {
-        value(_observer->checkpoint(RecordedQueueCheckpoint::DescriptorBeforeStamp));
-      }
-      slot._stamp.store_release(accepted._queueSequence);
-      if (_observer)
-      {
-        value(_observer->checkpoint(RecordedQueueCheckpoint::DescriptorPublished));
-      }
-    }
   };
 
   RecordedProducer::RecordedProducer() noexcept = default;
@@ -799,7 +856,11 @@ namespace angaria::detail::recorded
         return *error;
       }
       const auto result = std::get<ProducerAppendResult>(appended);
-      state.publish(result);
+      if (state._observer)
+      {
+        value(state._observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
+      }
+      publish_hint(connection, result._reference, result._queueSequence, state._accepted, state._observer);
       return result;
     }
     catch (const CodecFailure& failure)
@@ -821,7 +882,18 @@ namespace angaria::detail::recorded
       require(bool(_state), ErrorCode::InvalidState, "Recorded producer is empty or moved-from");
       _state->check(true);
       const auto reference = value(_state->_log->lookup(publication));
-      return reference ? std::optional{append_result(value(_state->_log->view(*reference)), true)} : std::nullopt;
+      if (!reference)
+      {
+        return std::nullopt;
+      }
+      const auto record = value(_state->_log->view(*reference));
+      if (record._publishingSet == PublishingQueueSetId::Invalid)
+      {
+        return append_result(record, true);
+      }
+      const auto row = publishing_destination(record, _state->_connection->_queue);
+      return row ? std::optional{ProducerAppendResult{*reference, record._recordOrdinal, row->_queueSequence, true}}
+                 : std::nullopt;
     });
   }
 
@@ -846,6 +918,248 @@ namespace angaria::detail::recorded
       connection._observedAcknowledged = acknowledged;
       return acknowledged;
     });
+  }
+
+  struct RecordedPublishing::State
+  {
+    std::shared_ptr<const ProducerPublishingBinding> _binding;
+    std::shared_ptr<ProducerLog> _log;
+    std::vector<std::unique_ptr<Connection>> _connections;
+    std::vector<std::uint64_t> _sequences;
+    std::vector<DestinationOutcome> _retryOutcomes;
+    std::vector<unsigned char> _requested;
+    RecordedQueueObserver* _observer{};
+
+    void before_hints()
+    {
+      if (_observer)
+      {
+        value(_observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
+      }
+    }
+  };
+
+  RecordedPublishing::RecordedPublishing() noexcept = default;
+  RecordedPublishing::~RecordedPublishing() = default;
+  RecordedPublishing::RecordedPublishing(RecordedPublishing&&) noexcept = default;
+  RecordedPublishing& RecordedPublishing::operator=(RecordedPublishing&&) noexcept = default;
+  RecordedPublishing::RecordedPublishing(std::unique_ptr<State> state) noexcept : _state(std::move(state))
+  {
+  }
+
+  Result<RecordedPublishing> RecordedPublishing::open_shared(std::shared_ptr<const ProducerPublishingBinding> binding,
+      std::span<const RecordedQueueOptions* const> queues, std::shared_ptr<ProducerLog> log,
+      RecordedQueueObserver* observer)
+  {
+    return protect<RecordedPublishing>([&]
+    {
+      require(binding && log && !queues.empty() && queues.size() == binding->_destinations.size(),
+              ErrorCode::InvalidArgument, "Publishing requires a shared producer and its full destination list");
+      const auto actor = value(log->claim());
+      auto state = std::make_unique<State>();
+      state->_log = std::move(log);
+      state->_binding = std::move(binding);
+      state->_observer = observer;
+      state->_connections.reserve(queues.size());
+      state->_sequences.resize(queues.size());
+      if (state->_binding->_acceptance == AcceptancePolicy::Partial)
+      {
+        state->_retryOutcomes.resize(queues.size());
+        state->_requested.resize(queues.size());
+      }
+      for (std::size_t index = 0; index != queues.size(); ++index)
+      {
+        const auto& options = *queues[index];
+        require(options._queue == state->_binding->_destinations[index] &&
+                    options._log._header._session == actor._session && options._log._header._producer == actor._task &&
+                    options._log._header._catalogRevision == queues.front()->_log._header._catalogRevision,
+                ErrorCode::ConfigurationMismatch, "Publishing connection differs from its frozen producer binding");
+        auto connection = open_connection(options, false);
+        connection->_threadBound = false;
+        connection->read_credit(value(state->_log->queue_sequence(connection->_queue)));
+        state->_connections.push_back(std::move(connection));
+      }
+      return RecordedPublishing{std::move(state)};
+    });
+  }
+
+  Result<PublicationStatus> RecordedPublishing::publish(PublicationId publication, const MessageView& message,
+                                                         std::span<DestinationOutcome> outcomes)
+  {
+    bool committed{};
+    try
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Recorded Publishing set is empty or moved-from");
+      auto& state = *_state;
+      const auto& binding = *state._binding;
+      require(outcomes.size() >= binding._destinations.size(), ErrorCode::OutputBufferTooSmall,
+              "Publishing requires space for all destinations");
+      ProducerPublishingAppendRequest request{publication, binding._id, binding._destinations, message,
+          0, binding._topologyRevision, {}};
+      if (const auto reference = value(state._log->lookup(publication)))
+      {
+        const auto record = value(state._log->view(*reference));
+        request._schemaReference = record._schemaReference;
+        value(state._log->append(request)); // The log compares the exact retained request.
+        return value(state._log->publication_outcomes(record, outcomes));
+      }
+
+      value(state._log->check_new_publication(publication));
+      // All connections bind the same exact schema catalog at open.
+      const auto& schema = state._connections.front()->schema(message._header._schema);
+      request._schemaReference = schema._reference;
+      require(message._header._format == PayloadFormat::Binary, ErrorCode::UnsupportedPolicy,
+              "Initial recorded Publishing requires Binary payloads");
+      require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
+              "Outgoing payload length is inconsistent");
+      value(schema._codec.validate(message._payload));
+
+      std::size_t eligible{};
+      for (std::size_t index = 0; index != state._connections.size(); ++index)
+      {
+        auto& connection = *state._connections[index];
+        connection.check_thread();
+        const auto accepted = value(state._log->queue_sequence(connection._queue));
+        require(accepted < std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
+                "Recorded Queue sequence is exhausted");
+        const auto full = connection._delivery == DeliveryPolicy::RecoverFromLog &&
+            accepted + 1 - connection.read_credit(accepted) > connection._capacity;
+        state._sequences[index] = full ? 0 : accepted + 1;
+        eligible += !full;
+      }
+      const auto allEligible = eligible == state._connections.size();
+      if (eligible == 0 || (!allEligible && binding._acceptance == AcceptancePolicy::AllDestinations))
+      {
+        for (std::size_t index = 0; index != state._connections.size(); ++index)
+        {
+          outcomes[index] = {binding._destinations[index], DestinationStatus::Rejected,
+              state._sequences[index] == 0 ? ErrorCode::QueueFull : ErrorCode::AcceptanceAborted, {}};
+        }
+        return PublicationStatus::Rejected;
+      }
+
+      if (!allEligible)
+      {
+        request._eligibleSequences = state._sequences;
+      }
+      request._publishedAt = UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
+      const auto accepted = value(state._log->append(request));
+      committed = true;
+      state.before_hints();
+      for (std::size_t index = 0; index != state._connections.size(); ++index)
+      {
+        // Per-Queue hints follow the sole commit. Log catch-up handles any
+        // consumer that observes acceptance first or misses these hints.
+        const auto sequence = state._sequences[index];
+        if (sequence != 0)
+        {
+          publish_hint(*state._connections[index], accepted._reference, sequence, sequence, state._observer);
+        }
+      }
+      for (std::size_t index = 0; index != state._connections.size(); ++index)
+      {
+        const auto sequence = state._sequences[index];
+        outcomes[index] = sequence != 0
+            ? DestinationOutcome{binding._destinations[index], DestinationStatus::Accepted, ErrorCode::None, sequence}
+            : DestinationOutcome{binding._destinations[index], DestinationStatus::Rejected, ErrorCode::QueueFull, {}};
+      }
+      return allEligible ? PublicationStatus::Accepted : PublicationStatus::Partial;
+    }
+    catch (const CodecFailure& failure)
+    {
+      return committed ? Error{ErrorCode::OutcomeUnknown, "Accepted publication requires outcome lookup", "recorded_queue"}
+                       : failure._error;
+    }
+    catch (...)
+    {
+      return committed ? Error{ErrorCode::OutcomeUnknown, "Accepted publication requires outcome lookup", "recorded_queue"}
+                       : runtime_caught_error();
+    }
+  }
+
+  Result<PublicationStatus> RecordedPublishing::retry(PublicationId publication,
+      std::span<const QueueId> destinations, std::span<DestinationOutcome> outcomes)
+  {
+    bool committed{};
+    try
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Recorded Publishing set is empty or moved-from");
+      auto& state = *_state;
+      const auto& binding = *state._binding;
+      require(outcomes.size() >= binding._destinations.size(), ErrorCode::OutputBufferTooSmall,
+              "Publishing requires space for all destinations");
+      const auto reference = value(state._log->lookup(publication));
+      require(reference.has_value(), ErrorCode::NotFound, "Publication ID has no retained acceptance");
+      const auto original = value(state._log->view(*reference));
+      require(original._publishingSet == binding._id, ErrorCode::Conflict,
+              "Publication ID was accepted on a different endpoint");
+      require(original._acceptance == AcceptancePolicy::Partial, ErrorCode::UnsupportedPolicy,
+              "Explicit retry requires Partial acceptance");
+      require(!destinations.empty() && destinations.size() <= binding._destinations.size(),
+              ErrorCode::InvalidArgument, "Retry requires a nonempty subset of the original Queues");
+      std::ranges::fill(state._requested, 0);
+      for (const auto queue : destinations)
+      {
+        const auto found = std::ranges::find(binding._destinations, queue);
+        require(found != binding._destinations.end(), ErrorCode::InvalidArgument, "Retry Queue is absent from the original set");
+        auto& requested = state._requested[static_cast<std::size_t>(found - binding._destinations.begin())];
+        require(requested == 0, ErrorCode::InvalidArgument, "Retry Queue must occur exactly once");
+        requested = 1;
+      }
+
+      auto status = value(state._log->publication_outcomes(original, state._retryOutcomes));
+      std::ranges::fill(state._sequences, 0);
+      bool eligible{};
+      for (std::size_t index = 0; index != state._connections.size(); ++index)
+      {
+        if (!state._requested[index] || state._retryOutcomes[index]._status == DestinationStatus::Accepted)
+        {
+          continue;
+        }
+        auto& connection = *state._connections[index];
+        connection.check_thread();
+        const auto accepted = value(state._log->queue_sequence(connection._queue));
+        require(accepted < std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
+                "Recorded Queue sequence is exhausted");
+        if (connection._delivery == DeliveryPolicy::AllowLoss ||
+            accepted + 1 - connection.read_credit(accepted) <= connection._capacity)
+        {
+          state._sequences[index] = accepted + 1;
+          eligible = true;
+        }
+      }
+      if (eligible)
+      {
+        const auto enqueuedAt = UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
+        const auto record = value(state._log->append_retry(original, state._sequences, enqueuedAt));
+        committed = true;
+        state.before_hints();
+        for (std::size_t index = 0; index != state._connections.size(); ++index)
+        {
+          const auto sequence = state._sequences[index];
+          if (sequence != 0)
+          {
+            publish_hint(*state._connections[index], record._reference, sequence, sequence, state._observer);
+            state._retryOutcomes[index] = {binding._destinations[index], DestinationStatus::Accepted, ErrorCode::None, sequence};
+          }
+        }
+        status = std::ranges::all_of(state._retryOutcomes, [](const auto& row)
+        {
+          return row._status == DestinationStatus::Accepted;
+        }) ? PublicationStatus::Accepted : PublicationStatus::Partial;
+      }
+      std::ranges::copy(state._retryOutcomes, outcomes.begin());
+      return status;
+    }
+    catch (const CodecFailure& failure)
+    {
+      return committed ? Error{ErrorCode::OutcomeUnknown, "Accepted retry requires outcome lookup", "recorded_queue"} : failure._error;
+    }
+    catch (...)
+    {
+      return committed ? Error{ErrorCode::OutcomeUnknown, "Accepted retry requires outcome lookup", "recorded_queue"}
+                       : runtime_caught_error();
+    }
   }
 
   struct RecordedSource::State
@@ -1250,7 +1564,7 @@ namespace angaria::detail::recorded
         auto& loss = *input._loss;
         if (!loss._freshnessKnown)
         {
-          const auto route = value(reader._log.poll_route(loss._tailCursor, reader._cut));
+          const auto route = value(reader._log.poll_route(loss._tailCursor, reader._cut, input._connection->_queue));
           if (route)
           {
             if (route->_queue == input._connection->_queue)
@@ -1271,7 +1585,7 @@ namespace angaria::detail::recorded
           return false;
         }
         const auto before = input._cursor;
-        const auto route = value(reader._log.poll_route(input._cursor, reader._cut));
+        const auto route = value(reader._log.poll_route(input._cursor, reader._cut, input._connection->_queue));
         if (!route)
         {
           input._known = true;
@@ -1303,8 +1617,7 @@ namespace angaria::detail::recorded
         --_unresolvedInputs;
         return false;
       }
-      const auto destination = value(record->destination_at(0));
-      if (destination._queue == input._connection->_queue)
+      if (routes_queue(*record, input._connection->_queue))
       {
         input._candidate = *record;
         input._candidateStart = before;
@@ -1342,7 +1655,7 @@ namespace angaria::detail::recorded
           _decisionActive = false;
           return std::nullopt;
         }
-        if (value(record->destination_at(0))._queue == input._connection->_queue)
+        if (routes_queue(*record, input._connection->_queue))
         {
           input._candidate = *record;
           input._candidateStart = before;
@@ -1582,9 +1895,22 @@ namespace angaria::detail::recorded
   Result<RecordedSource> RecordedSource::open(const RecordedSourceOptions& input, RecordedQueueObserver* observer,
       ProgressObserver* progressObserver, std::optional<TaskClaim> actor)
   {
+    try
+    {
+      return open(RecordedSourceOptions{input}, observer, progressObserver, actor);
+    }
+    catch (...)
+    {
+      return runtime_caught_error();
+    }
+  }
+
+  Result<RecordedSource> RecordedSource::open(RecordedSourceOptions&& input, RecordedQueueObserver* observer,
+      ProgressObserver* progressObserver, std::optional<TaskClaim> actor)
+  {
     return protect<RecordedSource>([&]
     {
-      const auto options = normalized_source(input);
+      const auto options = normalized_source(std::move(input));
       if (actor)
       {
         const auto& first = options._inputs.front();
@@ -1734,11 +2060,11 @@ namespace angaria::detail::recorded
           for (std::uint64_t sequence = 1; sequence <= skip; ++sequence)
           {
             auto record = value(state->_readers[selected._reader]._log.next(selected._cursor));
-            while (record && value(record->destination_at(0))._queue != connection._queue)
+            while (record && !routes_queue(*record, connection._queue))
             {
               record = value(state->_readers[selected._reader]._log.next(selected._cursor));
             }
-            require(record && value(record->destination_at(0))._queueSequence == sequence,
+            require(record && selected_destination(*record, connection._queue)._queueSequence == sequence,
                     ErrorCode::IoError, "Acknowledged input prefix is absent from its producer log");
           }
         }

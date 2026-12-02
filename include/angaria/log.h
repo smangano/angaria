@@ -20,8 +20,8 @@ namespace angaria
   {
     // Native encoded bytes, including the Publication header/destinations.
     std::uint64_t _maxRecordBytes{1048576};
-    // Bounds the sum of configured producer Publication capacities before
-    // allocating their read indexes, not only the currently accepted count.
+    // Bounds the sum of configured producer record capacities before
+    // allocating their read indexes. Successful retries also use record slots.
     std::uint64_t _maxRecords{1048576};
     // Bounds the sum of fixed producer-file reservations before mapping them.
     // These are conservative representation limits, not exact resident RSS.
@@ -36,6 +36,7 @@ namespace angaria
     QueueId _queue{};
     DestinationStatus _acceptance{DestinationStatus::Accepted};
     ErrorCode _reason{ErrorCode::None};
+    // Rejected destinations have zero sequence and a default enqueue time.
     std::uint64_t _queueSequence{};
     UtcTimestamp _enqueuedAt{};
   };
@@ -47,12 +48,15 @@ namespace angaria
     Message _message;
     std::uint64_t _topologyRevision{};
     std::vector<LoggedAcceptanceOutcome> _destinations;
+    PublishingQueueSetId _publishingSet{}; // Invalid for a direct Queue publication.
   };
 
   struct LogFilter
   {
     std::optional<TaskId> _producer;
     std::optional<SchemaId> _schema;
+    // Iterate this Queue's accepted sequences, including later accepts of old
+    // publication IDs. Each result owns the full ordered outcome at the cut.
     std::optional<QueueId> _queue;
   };
 
@@ -89,13 +93,16 @@ namespace angaria
     // Task, seal setup, acknowledge processing or recover a producer's log.
     // Each producer has its own committed-tail cut; there is no global instant
     // or original consumer receive order. Between streams, iteration uses Task
-    // ID order. Within each producer/Queue it preserves accepted record order.
+    // ID order. Within each producer it emits original publications in append
+    // order unless a Queue filter selects that Queue's acceptance order.
+    // Destination outcomes include successful retries inside the frozen cut.
     // Receipt snapshots, standalone catalog bundles and execution traces remain
     // later APIs. Backing files must remain in place: live Session deletion and
     // log rotation/reclamation are not supported by the current runtime.
     static Result<LogArchive> capture_live(Session& session, ArchiveLimits limits = {});
 
     SessionId session() const noexcept;
+    // Counts original publications once each, independent of retry records.
     std::uint64_t publication_count() const noexcept;
     Result<RegistrySnapshot> catalog() const;
     Result<LogCursor> publications(LogFilter filter = {}) const;

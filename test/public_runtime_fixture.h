@@ -31,6 +31,7 @@ namespace angaria::test_support
     bool _threadProducer{};
     bool _threadConsumer{};
     bool _loopback{};
+    std::optional<DeliveryPolicy> _lastQueueDelivery{};
   };
 
   class PublicRuntimeFixture
@@ -106,6 +107,10 @@ namespace angaria::test_support
         queue._producer = _producer;
         queue._sourceSet = _sources.back();
         queue._ringCapacity = configuration._ringCapacity;
+        if (index + 1 == configuration._outputs)
+        {
+          queue._delivery = configuration._lastQueueDelivery;
+        }
         _queues.push_back(require_value(registry.register_queue(queue)));
       }
       // Complete every definition and activation before the first opening or

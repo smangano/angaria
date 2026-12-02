@@ -1,0 +1,740 @@
+{
+  "mac": {
+    "all-destination": {
+      "attempts": 144,
+      "baseline": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/private/tmp/angaria-m64-evidence.6FmKhD/mac-baseline/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/private/tmp/angaria-m64-evidence.6FmKhD/mac-baseline/angaria_publishing_comparison: Mach-O 64-bit executable arm64"
+        },
+        "hashes": {
+          "CMakeCache.txt": "a2ee88401fc152b9f2ba8707065a7b71ab3050793a682dab8de1d38810a5e207",
+          "angaria-flags.make": "a00a6c1f09ef946ba84463006572b94b1dd0afae868aed808c350a2e7df2c42a",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "658d25f9231ab71101b372c22610c9d546567045055fa3f607c75a4711a44d7b",
+          "angaria_ipc_comparison-flags.make": "84f83ae03b662b062f88bbcb9525f303fc68c0cb3ef599fe1e9d0a69185f8fe6",
+          "angaria_ipc_comparison-link.txt": "488e5d04146bf5648d3480005b356a598ec85ab89089ba9cb33f3cee383af99d",
+          "angaria_publishing_comparison-flags.make": "bdb86f1a62b6f6818cac4adddd72d33d3fdf0bca285f44a4358e4fdfa8af2918",
+          "angaria_publishing_comparison-link.txt": "9a2269d98271acf251a44618664dc3e0b7408cefa66afa9b0143220abecc72e1",
+          "executable": "6610fc6792369fb1c76d79ccdc232f6fed81e7245ebcc4e00abd8e8a7665dbb2",
+          "nanomsg.a": "62526b440194a84fdc787c1dc1295a48550c99c4db3b50bd87141c887008fa69"
+        },
+        "source": "ff95254cf7d57ba0054375af95a042d9a2529f69",
+        "version": "0.6.3"
+      },
+      "candidate": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/Users/salmangano/dev/angaria/build/milestone-6-4-release/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/Users/salmangano/dev/angaria/build/milestone-6-4-release/angaria_publishing_comparison: Mach-O 64-bit executable arm64"
+        },
+        "hashes": {
+          "CMakeCache.txt": "888d91bcb5b0e09e254a9977b201c1cec079103125109618839abc5cd6bfe1de",
+          "angaria-flags.make": "1f139ffc7b81cb89964e5f2b8a21038b467b7041680b59751f23bf722623e6bb",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "100309de63a816c2cc4c958bc72879b2ab5985f9900b75ff0ae73d9c521e6197",
+          "angaria_ipc_comparison-flags.make": "e79c28c02805421eaa2f4e847b1e40fb9e98d8919f89a817d069619ef576ffe3",
+          "angaria_ipc_comparison-link.txt": "030e96d40ccc789fb619ac519767878ffd1bfd02f0c2afc0661d2f0507726eab",
+          "angaria_publishing_comparison-flags.make": "9dc615f622e4b11a7a1ed70fdbdcf26331630dd241e434e2e6b7b7c7631b0a4c",
+          "angaria_publishing_comparison-link.txt": "bc6383ff71ea9089768f271329c00891c60631f29c1a676b7198ad92b9f106f9",
+          "executable": "7ae2b240a6ab0989631231fb618325d87fd633a5c99d5be612254cea2f93982b",
+          "nanomsg.a": "c9d0068554974ff3fef72c78fe33eabb82beb481c69244fecde1af3a0606026d"
+        },
+        "source": "31b77ae2804b8c825a8ee56c2b2701953f622c45",
+        "version": "0.6.4"
+      },
+      "completed_utc": "2026-12-01T11:59:17.403111+00:00",
+      "cpus": null,
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "host_label": "Mac Studio",
+      "plan_options": {
+        "budget_ms": 30000,
+        "destinations": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "history": 8192,
+        "messages": 16384,
+        "paired": true,
+        "payloads": [
+          256
+        ],
+        "pressure": false,
+        "warmup": 4096
+      },
+      "started_utc": "2026-12-01T11:58:18.896770+00:00"
+    },
+    "confirmation": {
+      "attempts": 72,
+      "baseline": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/private/tmp/angaria-m64-evidence.6FmKhD/mac-baseline/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/private/tmp/angaria-m64-evidence.6FmKhD/mac-baseline/angaria_publishing_comparison: Mach-O 64-bit executable arm64"
+        },
+        "hashes": {
+          "CMakeCache.txt": "a2ee88401fc152b9f2ba8707065a7b71ab3050793a682dab8de1d38810a5e207",
+          "angaria-flags.make": "a00a6c1f09ef946ba84463006572b94b1dd0afae868aed808c350a2e7df2c42a",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "658d25f9231ab71101b372c22610c9d546567045055fa3f607c75a4711a44d7b",
+          "angaria_ipc_comparison-flags.make": "84f83ae03b662b062f88bbcb9525f303fc68c0cb3ef599fe1e9d0a69185f8fe6",
+          "angaria_ipc_comparison-link.txt": "488e5d04146bf5648d3480005b356a598ec85ab89089ba9cb33f3cee383af99d",
+          "angaria_publishing_comparison-flags.make": "bdb86f1a62b6f6818cac4adddd72d33d3fdf0bca285f44a4358e4fdfa8af2918",
+          "angaria_publishing_comparison-link.txt": "9a2269d98271acf251a44618664dc3e0b7408cefa66afa9b0143220abecc72e1",
+          "executable": "6610fc6792369fb1c76d79ccdc232f6fed81e7245ebcc4e00abd8e8a7665dbb2",
+          "nanomsg.a": "62526b440194a84fdc787c1dc1295a48550c99c4db3b50bd87141c887008fa69"
+        },
+        "source": "ff95254cf7d57ba0054375af95a042d9a2529f69",
+        "version": "0.6.3"
+      },
+      "candidate": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/Users/salmangano/dev/angaria/build/milestone-6-4-release/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/Users/salmangano/dev/angaria/build/milestone-6-4-release/angaria_publishing_comparison: Mach-O 64-bit executable arm64"
+        },
+        "hashes": {
+          "CMakeCache.txt": "888d91bcb5b0e09e254a9977b201c1cec079103125109618839abc5cd6bfe1de",
+          "angaria-flags.make": "1f139ffc7b81cb89964e5f2b8a21038b467b7041680b59751f23bf722623e6bb",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "100309de63a816c2cc4c958bc72879b2ab5985f9900b75ff0ae73d9c521e6197",
+          "angaria_ipc_comparison-flags.make": "e79c28c02805421eaa2f4e847b1e40fb9e98d8919f89a817d069619ef576ffe3",
+          "angaria_ipc_comparison-link.txt": "030e96d40ccc789fb619ac519767878ffd1bfd02f0c2afc0661d2f0507726eab",
+          "angaria_publishing_comparison-flags.make": "9dc615f622e4b11a7a1ed70fdbdcf26331630dd241e434e2e6b7b7c7631b0a4c",
+          "angaria_publishing_comparison-link.txt": "bc6383ff71ea9089768f271329c00891c60631f29c1a676b7198ad92b9f106f9",
+          "executable": "7ae2b240a6ab0989631231fb618325d87fd633a5c99d5be612254cea2f93982b",
+          "nanomsg.a": "c9d0068554974ff3fef72c78fe33eabb82beb481c69244fecde1af3a0606026d"
+        },
+        "source": "31b77ae2804b8c825a8ee56c2b2701953f622c45",
+        "version": "0.6.4"
+      },
+      "completed_utc": "2026-12-01T12:01:05.205252+00:00",
+      "cpus": null,
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "host_label": "Mac Studio",
+      "plan_options": {
+        "budget_ms": 30000,
+        "destinations": [
+          2,
+          8
+        ],
+        "history": 8192,
+        "messages": 16384,
+        "paired": true,
+        "payloads": [
+          256
+        ],
+        "pressure": false,
+        "warmup": 4096
+      },
+      "started_utc": "2026-12-01T12:00:28.820178+00:00"
+    },
+    "direct": {
+      "attempts": 48,
+      "baseline_equivalence": {
+        "measured": "ff95254cf7d57ba0054375af95a042d9a2529f69",
+        "objects": {
+          "CMakeLists.txt": "536097cc75ac3ff0ef45064c77e5403e5b457155",
+          "VERSION": "844f6a91acb92e5f4c58fe0d440fba8deea2a8c8",
+          "include": "056a8fa2d02cc171cddff83f9bac8b433b9efff5",
+          "src": "e15531e64c362f2533a020a38df31119db3056df",
+          "test": "6ec5b73f6fd289bb45df87c6022c528cb2407107"
+        },
+        "staging": "5b7aa456686c09d79dc0fd156c21029a728e6398"
+      },
+      "builds": {
+        "baseline": {
+          "compiler": {
+            "argv": [
+              "/usr/bin/c++",
+              "--version"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+          },
+          "files": {
+            "CMakeCache.txt": "a2ee88401fc152b9f2ba8707065a7b71ab3050793a682dab8de1d38810a5e207",
+            "angaria_public_runtime_performance": "353572478cfa0e3d3778559600dbab468df39a706d2cd3db1fdc15d3d2f2fe4b",
+            "angaria_public_runtime_performance.flags.make": "3bcf1594d36dbd0fe6bce0b48ec3875d0c13865c8f0bc624a9173d99e14d2a97",
+            "angaria_public_runtime_performance.link.txt": "3fc6b361adafd3df140c061aa9c53fba57e5c01ebda6b04ae5eeead4126ed575",
+            "angaria_recorded_queue_performance": "f9229835a95188270ec31af5f33299e9a82835d7086d6d28d2ceaf375a2155e1",
+            "angaria_recorded_queue_performance.flags.make": "3bcf1594d36dbd0fe6bce0b48ec3875d0c13865c8f0bc624a9173d99e14d2a97",
+            "angaria_recorded_queue_performance.link.txt": "a76759f1fdf1a9addd8ae370c7e62844e643179ec5a711ece584b8c272717ca1",
+            "libangaria.a": "658d25f9231ab71101b372c22610c9d546567045055fa3f607c75a4711a44d7b"
+          },
+          "flags": "-Wall -Wextra -Werror",
+          "framework": "0.6.3",
+          "release_flags": "-O3 -DNDEBUG",
+          "source": "ff95254cf7d57ba0054375af95a042d9a2529f69"
+        },
+        "candidate": {
+          "compiler": {
+            "argv": [
+              "/usr/bin/c++",
+              "--version"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+          },
+          "files": {
+            "CMakeCache.txt": "888d91bcb5b0e09e254a9977b201c1cec079103125109618839abc5cd6bfe1de",
+            "angaria_public_runtime_performance": "9fa9b2d952c3bf54ee3c61c935cb8bb49d9b57bc082c94ae812974595f471053",
+            "angaria_public_runtime_performance.flags.make": "4ad4cfb31c3809ec92def59222378fd785cf4b9dcc0c63ac81ce6b53f9b23094",
+            "angaria_public_runtime_performance.link.txt": "06b8edd98be8899b35abab5c6f6f886ae5a73b7ec4b06193a23806938d632b8a",
+            "angaria_recorded_queue_performance": "dc11c0f8f0d0ce1c95aebc5a71e10e6546542c043848a363fd2755e7fdd4a0c1",
+            "angaria_recorded_queue_performance.flags.make": "4ad4cfb31c3809ec92def59222378fd785cf4b9dcc0c63ac81ce6b53f9b23094",
+            "angaria_recorded_queue_performance.link.txt": "bd25d8befce0e58b7758a12cbdfe35c53c3746c295b4abe8e0019e5966f8c8d4",
+            "libangaria.a": "100309de63a816c2cc4c958bc72879b2ab5985f9900b75ff0ae73d9c521e6197"
+          },
+          "flags": "-Wall -Wextra -Werror",
+          "framework": "0.6.4",
+          "release_flags": "-O3 -DNDEBUG",
+          "source": "31b77ae2804b8c825a8ee56c2b2701953f622c45"
+        }
+      },
+      "cpu": null
+    },
+    "partial": {
+      "attempts": 48,
+      "candidate": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/Users/salmangano/dev/angaria/build/milestone-6-4-release/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/Users/salmangano/dev/angaria/build/milestone-6-4-release/angaria_publishing_comparison: Mach-O 64-bit executable arm64"
+        },
+        "hashes": {
+          "CMakeCache.txt": "888d91bcb5b0e09e254a9977b201c1cec079103125109618839abc5cd6bfe1de",
+          "angaria-flags.make": "1f139ffc7b81cb89964e5f2b8a21038b467b7041680b59751f23bf722623e6bb",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "100309de63a816c2cc4c958bc72879b2ab5985f9900b75ff0ae73d9c521e6197",
+          "angaria_ipc_comparison-flags.make": "e79c28c02805421eaa2f4e847b1e40fb9e98d8919f89a817d069619ef576ffe3",
+          "angaria_ipc_comparison-link.txt": "030e96d40ccc789fb619ac519767878ffd1bfd02f0c2afc0661d2f0507726eab",
+          "angaria_publishing_comparison-flags.make": "9dc615f622e4b11a7a1ed70fdbdcf26331630dd241e434e2e6b7b7c7631b0a4c",
+          "angaria_publishing_comparison-link.txt": "bc6383ff71ea9089768f271329c00891c60631f29c1a676b7198ad92b9f106f9",
+          "executable": "7ae2b240a6ab0989631231fb618325d87fd633a5c99d5be612254cea2f93982b",
+          "nanomsg.a": "c9d0068554974ff3fef72c78fe33eabb82beb481c69244fecde1af3a0606026d"
+        },
+        "source": "31b77ae2804b8c825a8ee56c2b2701953f622c45",
+        "version": "0.6.4"
+      },
+      "completed_utc": "2026-12-01T11:59:27.594131+00:00",
+      "cpus": null,
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "host_label": "Mac Studio",
+      "plan_options": {
+        "budget_ms": 30000,
+        "messages": 12288,
+        "partial": true
+      },
+      "started_utc": "2026-12-01T11:59:17.790592+00:00"
+    }
+  },
+  "neo": {
+    "all-destination": {
+      "attempts": 144,
+      "baseline": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/tmp/angaria-m63-neo.8tz8sZ/fanout/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/tmp/angaria-m63-neo.8tz8sZ/fanout/angaria_publishing_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=5f35030e3e29d15cd6d74630d7a98350a698be3a, for GNU/Linux 3.7.0, not stripped"
+        },
+        "hashes": {
+          "CMakeCache.txt": "025db3536db8df7dd3a2a43ef99404fcffbd2e973f325f58396cb7727835ad91",
+          "angaria-flags.make": "b4fde469b3da132d1d91c5f0ae620ac48297a5f0efe7e0629131483ec162ff2b",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "8f2e763a56e9f54c3585433ba30daf95726f9eb4d79e71eb1929c5c1049036e7",
+          "angaria_ipc_comparison-flags.make": "740bc080d77d73e7a3b1c1401e4f2b63b984d91954573168405cf1d5e63a84d9",
+          "angaria_ipc_comparison-link.txt": "6dfe90c15af251a25b2f690d98ac04e5fc55a270ef5eafc0488fe66b4d6fbf2e",
+          "angaria_publishing_comparison-flags.make": "473798d8c38c77432898953eeb8ab4292f5a4152904caf17bee52b2df5bc5711",
+          "angaria_publishing_comparison-link.txt": "260187d6bd1f30ed324f502cd8018fb904f0729ac6024f23227f9b4626cab724",
+          "executable": "2dbf1b449e5d263fcb42c7b0ddde8c1a47428a67bd337ac75fd8342dcb0da7e1",
+          "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+        },
+        "source": "ff95254cf7d57ba0054375af95a042d9a2529f69",
+        "version": "0.6.3"
+      },
+      "candidate": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/tmp/angaria-m64-neo.mBbmKu/release/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/tmp/angaria-m64-neo.mBbmKu/release/angaria_publishing_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=5f96b3a8fa480204e679d1fa2caf7c4be1194ae3, for GNU/Linux 3.7.0, not stripped"
+        },
+        "hashes": {
+          "CMakeCache.txt": "aeac4c2de596795dcf69b4d7b8b2fc9b1224a0ad5c4f2e3b9777a02834544ff5",
+          "angaria-flags.make": "409ead4c6b903657201903b1cb7105c2e19bf90bfeecc86f368482ed682536af",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "a7511dd27700743dabe6554c44fbbf4b36334334ba8cdaf9602ebfa681aeb774",
+          "angaria_ipc_comparison-flags.make": "9bf9a7c90f22162f3439bf44d5a5abac77e234fd0f079c197960e227227e840c",
+          "angaria_ipc_comparison-link.txt": "6dfe90c15af251a25b2f690d98ac04e5fc55a270ef5eafc0488fe66b4d6fbf2e",
+          "angaria_publishing_comparison-flags.make": "4f2c1602f37bb0710660c8d4eba3d31e36b08481a3316257a4a22c8d4b4eb7f5",
+          "angaria_publishing_comparison-link.txt": "260187d6bd1f30ed324f502cd8018fb904f0729ac6024f23227f9b4626cab724",
+          "executable": "e0d7e3b154d9d94b813165ba825f18f85d486356b82b26bf7502d8040f5825de",
+          "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+        },
+        "source": "31b77ae2804b8c825a8ee56c2b2701953f622c45",
+        "version": "0.6.4"
+      },
+      "completed_utc": "2026-12-01T12:01:09.638764+00:00",
+      "cpus": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "host_label": "Neo",
+      "plan_options": {
+        "budget_ms": 30000,
+        "destinations": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "history": 8192,
+        "messages": 16384,
+        "paired": true,
+        "payloads": [
+          256
+        ],
+        "pressure": false,
+        "warmup": 4096
+      },
+      "started_utc": "2026-12-01T11:58:24.968580+00:00"
+    },
+    "common-worker": {
+      "attempts": 36,
+      "baseline": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/tmp/angaria-m63-neo.8tz8sZ/fanout/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/tmp/angaria-m63-neo.8tz8sZ/fanout/angaria_publishing_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=5f35030e3e29d15cd6d74630d7a98350a698be3a, for GNU/Linux 3.7.0, not stripped"
+        },
+        "hashes": {
+          "CMakeCache.txt": "025db3536db8df7dd3a2a43ef99404fcffbd2e973f325f58396cb7727835ad91",
+          "angaria-flags.make": "b4fde469b3da132d1d91c5f0ae620ac48297a5f0efe7e0629131483ec162ff2b",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "8f2e763a56e9f54c3585433ba30daf95726f9eb4d79e71eb1929c5c1049036e7",
+          "angaria_ipc_comparison-flags.make": "740bc080d77d73e7a3b1c1401e4f2b63b984d91954573168405cf1d5e63a84d9",
+          "angaria_ipc_comparison-link.txt": "6dfe90c15af251a25b2f690d98ac04e5fc55a270ef5eafc0488fe66b4d6fbf2e",
+          "angaria_publishing_comparison-flags.make": "473798d8c38c77432898953eeb8ab4292f5a4152904caf17bee52b2df5bc5711",
+          "angaria_publishing_comparison-link.txt": "260187d6bd1f30ed324f502cd8018fb904f0729ac6024f23227f9b4626cab724",
+          "executable": "2dbf1b449e5d263fcb42c7b0ddde8c1a47428a67bd337ac75fd8342dcb0da7e1",
+          "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+        },
+        "source": "ff95254cf7d57ba0054375af95a042d9a2529f69",
+        "version": "0.6.3"
+      },
+      "candidate": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/tmp/angaria-m64-neo.mBbmKu/common-worker-build/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/tmp/angaria-m64-neo.mBbmKu/common-worker-build/angaria_publishing_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=160d5951fa983d4bfcb14ea06705d8bce3256c2b, for GNU/Linux 3.7.0, not stripped"
+        },
+        "hashes": {
+          "CMakeCache.txt": "432043f00f3515317f0a807b2ba409b1d9ac6e1979d63859e9c12b803da01809",
+          "angaria.a": "a7511dd27700743dabe6554c44fbbf4b36334334ba8cdaf9602ebfa681aeb774",
+          "angaria_publishing_comparison-flags.make": "d7c3497c121823ee8e45b8fcafdd9cf4810150e70cadb1b84e6184e565321c9e",
+          "angaria_publishing_comparison-link.txt": "b828643de28601238eda532f300f66c20f9abc50a6cdfd89ac962448a04f23f8",
+          "executable": "52a7a2cf875212129c7fcd217a1dba4bee0dfe16954776f343ee97fdcd664737",
+          "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+        },
+        "source": "c728c0ec9258b09e1c71cd52c735cec23627f418",
+        "version": "0.6.4"
+      },
+      "completed_utc": "2026-12-01T12:06:42.559314+00:00",
+      "cpus": [
+        2,
+        3,
+        4
+      ],
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "host_label": "Neo",
+      "plan_options": {
+        "budget_ms": 30000,
+        "destinations": [
+          2
+        ],
+        "history": 8192,
+        "messages": 16384,
+        "paired": true,
+        "payloads": [
+          256
+        ],
+        "pressure": false,
+        "warmup": 4096
+      },
+      "started_utc": "2026-12-01T12:06:16.297191+00:00"
+    },
+    "confirmation": {
+      "attempts": 72,
+      "baseline": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/tmp/angaria-m63-neo.8tz8sZ/fanout/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/tmp/angaria-m63-neo.8tz8sZ/fanout/angaria_publishing_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=5f35030e3e29d15cd6d74630d7a98350a698be3a, for GNU/Linux 3.7.0, not stripped"
+        },
+        "hashes": {
+          "CMakeCache.txt": "025db3536db8df7dd3a2a43ef99404fcffbd2e973f325f58396cb7727835ad91",
+          "angaria-flags.make": "b4fde469b3da132d1d91c5f0ae620ac48297a5f0efe7e0629131483ec162ff2b",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "8f2e763a56e9f54c3585433ba30daf95726f9eb4d79e71eb1929c5c1049036e7",
+          "angaria_ipc_comparison-flags.make": "740bc080d77d73e7a3b1c1401e4f2b63b984d91954573168405cf1d5e63a84d9",
+          "angaria_ipc_comparison-link.txt": "6dfe90c15af251a25b2f690d98ac04e5fc55a270ef5eafc0488fe66b4d6fbf2e",
+          "angaria_publishing_comparison-flags.make": "473798d8c38c77432898953eeb8ab4292f5a4152904caf17bee52b2df5bc5711",
+          "angaria_publishing_comparison-link.txt": "260187d6bd1f30ed324f502cd8018fb904f0729ac6024f23227f9b4626cab724",
+          "executable": "2dbf1b449e5d263fcb42c7b0ddde8c1a47428a67bd337ac75fd8342dcb0da7e1",
+          "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+        },
+        "source": "ff95254cf7d57ba0054375af95a042d9a2529f69",
+        "version": "0.6.3"
+      },
+      "candidate": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/tmp/angaria-m64-neo.mBbmKu/release/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/tmp/angaria-m64-neo.mBbmKu/release/angaria_publishing_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=5f96b3a8fa480204e679d1fa2caf7c4be1194ae3, for GNU/Linux 3.7.0, not stripped"
+        },
+        "hashes": {
+          "CMakeCache.txt": "aeac4c2de596795dcf69b4d7b8b2fc9b1224a0ad5c4f2e3b9777a02834544ff5",
+          "angaria-flags.make": "409ead4c6b903657201903b1cb7105c2e19bf90bfeecc86f368482ed682536af",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "a7511dd27700743dabe6554c44fbbf4b36334334ba8cdaf9602ebfa681aeb774",
+          "angaria_ipc_comparison-flags.make": "9bf9a7c90f22162f3439bf44d5a5abac77e234fd0f079c197960e227227e840c",
+          "angaria_ipc_comparison-link.txt": "6dfe90c15af251a25b2f690d98ac04e5fc55a270ef5eafc0488fe66b4d6fbf2e",
+          "angaria_publishing_comparison-flags.make": "4f2c1602f37bb0710660c8d4eba3d31e36b08481a3316257a4a22c8d4b4eb7f5",
+          "angaria_publishing_comparison-link.txt": "260187d6bd1f30ed324f502cd8018fb904f0729ac6024f23227f9b4626cab724",
+          "executable": "e0d7e3b154d9d94b813165ba825f18f85d486356b82b26bf7502d8040f5825de",
+          "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+        },
+        "source": "31b77ae2804b8c825a8ee56c2b2701953f622c45",
+        "version": "0.6.4"
+      },
+      "completed_utc": "2026-12-01T12:04:29.045956+00:00",
+      "cpus": [
+        2,
+        3,
+        4
+      ],
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "host_label": "Neo",
+      "plan_options": {
+        "budget_ms": 30000,
+        "destinations": [
+          1,
+          2
+        ],
+        "history": 8192,
+        "messages": 16384,
+        "paired": true,
+        "payloads": [
+          256
+        ],
+        "pressure": false,
+        "warmup": 4096
+      },
+      "started_utc": "2026-12-01T12:03:44.820525+00:00"
+    },
+    "direct": {
+      "attempts": 48,
+      "baseline_equivalence": {
+        "measured": "ff95254cf7d57ba0054375af95a042d9a2529f69",
+        "objects": {
+          "CMakeLists.txt": "536097cc75ac3ff0ef45064c77e5403e5b457155",
+          "VERSION": "844f6a91acb92e5f4c58fe0d440fba8deea2a8c8",
+          "include": "056a8fa2d02cc171cddff83f9bac8b433b9efff5",
+          "src": "e15531e64c362f2533a020a38df31119db3056df",
+          "test": "6ec5b73f6fd289bb45df87c6022c528cb2407107"
+        },
+        "staging": "5b7aa456686c09d79dc0fd156c21029a728e6398"
+      },
+      "builds": {
+        "baseline": {
+          "compiler": {
+            "argv": [
+              "/usr/bin/c++",
+              "--version"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+          },
+          "files": {
+            "CMakeCache.txt": "025db3536db8df7dd3a2a43ef99404fcffbd2e973f325f58396cb7727835ad91",
+            "angaria_public_runtime_performance": "947a5dd1525a71ef367470c0e0eb6617db6f76e8b2be600c6471261137b66da0",
+            "angaria_public_runtime_performance.flags.make": "6aa6055e1402637a403aa3b44b41dddd7c25492401e7e8761842f722e7c3d9a1",
+            "angaria_public_runtime_performance.link.txt": "833426a072611ccf5caf216c1530282557deec8b94eeb3c4ec178c8417a9861e",
+            "angaria_recorded_queue_performance": "b491aad714cd633c5960e0affa248ac01fb528af7de10e1bb03d510651b925c1",
+            "angaria_recorded_queue_performance.flags.make": "bd73b3e03ed7c43685bac9a9b3ac7bc2cf2b76ceeddb74c93dd309d82d07fd32",
+            "angaria_recorded_queue_performance.link.txt": "9fecd00d3856da0944bbd420402aa5e6a0196805de9eccfd8de53af08003185f",
+            "libangaria.a": "8f2e763a56e9f54c3585433ba30daf95726f9eb4d79e71eb1929c5c1049036e7"
+          },
+          "flags": "-Wall -Wextra -Werror",
+          "framework": "0.6.3",
+          "release_flags": "-O3 -DNDEBUG",
+          "source": "ff95254cf7d57ba0054375af95a042d9a2529f69"
+        },
+        "candidate": {
+          "compiler": {
+            "argv": [
+              "/usr/bin/c++",
+              "--version"
+            ],
+            "exit_code": 0,
+            "stderr": "",
+            "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+          },
+          "files": {
+            "CMakeCache.txt": "aeac4c2de596795dcf69b4d7b8b2fc9b1224a0ad5c4f2e3b9777a02834544ff5",
+            "angaria_public_runtime_performance": "a345333a7e260fe9e98c28d4a8380014ed6033c0c16470567d821a538392b325",
+            "angaria_public_runtime_performance.flags.make": "2701d09608e6d8c3b5734f2eea3291382c37bcbdd9c5449227012396ec873516",
+            "angaria_public_runtime_performance.link.txt": "833426a072611ccf5caf216c1530282557deec8b94eeb3c4ec178c8417a9861e",
+            "angaria_recorded_queue_performance": "f02d90c3cc1cca14d36ceff4ed96b0eedccab2ecf607cf3c28d1ecf80a1039f9",
+            "angaria_recorded_queue_performance.flags.make": "20016330b5bd0cc2aeab04e4c12e66eaf6c9acf273afb2435e0b55080a879384",
+            "angaria_recorded_queue_performance.link.txt": "9fecd00d3856da0944bbd420402aa5e6a0196805de9eccfd8de53af08003185f",
+            "libangaria.a": "a7511dd27700743dabe6554c44fbbf4b36334334ba8cdaf9602ebfa681aeb774"
+          },
+          "flags": "-Wall -Wextra -Werror",
+          "framework": "0.6.4",
+          "release_flags": "-O3 -DNDEBUG",
+          "source": "31b77ae2804b8c825a8ee56c2b2701953f622c45"
+        }
+      },
+      "cpu": 2
+    },
+    "partial": {
+      "attempts": 48,
+      "candidate": {
+        "compiler": {
+          "argv": [
+            "/usr/bin/c++",
+            "--version"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "executable_architecture": {
+          "argv": [
+            "file",
+            "/tmp/angaria-m64-neo.mBbmKu/release/angaria_publishing_comparison"
+          ],
+          "exit_code": 0,
+          "stderr": "",
+          "stdout": "/tmp/angaria-m64-neo.mBbmKu/release/angaria_publishing_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=5f96b3a8fa480204e679d1fa2caf7c4be1194ae3, for GNU/Linux 3.7.0, not stripped"
+        },
+        "hashes": {
+          "CMakeCache.txt": "aeac4c2de596795dcf69b4d7b8b2fc9b1224a0ad5c4f2e3b9777a02834544ff5",
+          "angaria-flags.make": "409ead4c6b903657201903b1cb7105c2e19bf90bfeecc86f368482ed682536af",
+          "angaria-link.txt": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e",
+          "angaria.a": "a7511dd27700743dabe6554c44fbbf4b36334334ba8cdaf9602ebfa681aeb774",
+          "angaria_ipc_comparison-flags.make": "9bf9a7c90f22162f3439bf44d5a5abac77e234fd0f079c197960e227227e840c",
+          "angaria_ipc_comparison-link.txt": "6dfe90c15af251a25b2f690d98ac04e5fc55a270ef5eafc0488fe66b4d6fbf2e",
+          "angaria_publishing_comparison-flags.make": "4f2c1602f37bb0710660c8d4eba3d31e36b08481a3316257a4a22c8d4b4eb7f5",
+          "angaria_publishing_comparison-link.txt": "260187d6bd1f30ed324f502cd8018fb904f0729ac6024f23227f9b4626cab724",
+          "executable": "e0d7e3b154d9d94b813165ba825f18f85d486356b82b26bf7502d8040f5825de",
+          "nanomsg.a": "5545b69bcc5794b893961304a47e608844c3a21ee9b8e1a34881c6c0de29ce9b"
+        },
+        "source": "31b77ae2804b8c825a8ee56c2b2701953f622c45",
+        "version": "0.6.4"
+      },
+      "completed_utc": "2026-12-01T12:01:35.775515+00:00",
+      "cpus": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "dependency": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "host_label": "Neo",
+      "plan_options": {
+        "budget_ms": 30000,
+        "messages": 12288,
+        "partial": true
+      },
+      "started_utc": "2026-12-01T12:01:10.096600+00:00"
+    }
+  }
+}

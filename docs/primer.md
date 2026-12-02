@@ -2,15 +2,15 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry recorded messages between those participants.
 
-Framework **0.5.9** brings the multi-input Source application into the Milestone 5 integration release. The [independent messaging runtime](independent-messaging-protocol.md) supports four selection policies, both acknowledgment modes and configured stale-delivery loss. The twenty lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
+Framework **0.6.7** demonstrates Publishing and recovery in a five-process trading simulation. The runtime also supports four Source selection policies, both acknowledgment modes and configured stale-delivery loss. The twenty-two lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
 
-Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 explicitly selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings.
+Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings. Lesson 21 publishes one message to two independent consumers and shows what happens when one Queue fills. Lesson 22 puts these calls together in five cooperating processes.
 
 **Register the complete catalog before starting messaging.** Register all Tasks, Fields, exact message schemas, Queues and Sources, then activate the connections. The first endpoint opening or publication-ID issuance seals that setup. Established send, receive, status lookup and acknowledgment use the producer-owned log and connection resources without acquiring the Session's administrative gate. Multiple outgoing Queues of one Task share its producer log; a message's schema identity selects its exact registered decoder.
 
 Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Publishing fan-out, additional waits and log reclamation remain later work. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Additional waits and log reclamation remain planned. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -28,7 +28,7 @@ Angaria gives communication roles their own names and identities:
 | **Task claim** | Exclusive attachment to a Task. It says which running process or thread currently acts as that logical participant. |
 | **Queue** | One producer Task's connection into one consumer-owned Source Queue Set. |
 | **Source Queue Set** | A consumer's collection of input queues. Its selection policy chooses which ready input to receive from. |
-| **Publishing Queue Set** | A producer's ordered list of destination queues. It will publish one message to those destinations. |
+| **Publishing Queue Set** | A producer's ordered list of destination Queues for one publication. |
 | **Field** | A named piece of message data with a declared representation, such as a 64-bit integer price. |
 | **Message schema** | A message type and version with an ordered list of registered Fields. |
 
@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The twenty targets are named `angaria_primer_01_session` through `angaria_primer_20_allowed_loss`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_21_publishing`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -195,7 +195,7 @@ New topology entities start in **Draft** state. Drafts allow setup to assemble c
 
 This lesson prints identities returned by registration and reads Source membership through the Registry. It does not open messaging endpoints before message schemas exist. A **ring** is bounded storage reused in a cycle; the runtime uses small ring descriptors alongside retained producer-log records when messaging starts.
 
-After the complete schema catalog is registered, the owning Tasks can open their QueueWriter and SourceQueueSet handles, as lessons 14–17 demonstrate. Opening checks activation and ownership. The first endpoint opening seals the catalog; a Task cannot silently attach an endpoint to a changed setup afterward. Publishing delivery remains a later milestone even though its topology can already be registered and activated.
+After the complete schema catalog is registered, the owning Tasks can open their messaging handles. Lessons 14–17 demonstrate `QueueWriter` and `SourceQueueSet`. Lesson 21 demonstrates `PublishingQueueSet`. Opening checks activation and ownership. The first endpoint opening seals the catalog, fixing its definitions for the rest of the Session.
 
 ## 5. Build a bounded network and change a destination
 
@@ -222,11 +222,11 @@ After activation, the `Feed` owner removes `QuotesToAudit` from `QuoteUpdates`. 
 
 Look for `QuoteUpdates destinations: 2 -> 1` in the output.
 
-This demonstrates a live topology update. Direct sends already retain their original destination. Future Publishing Queue Set fan-out will preserve each publication's destination snapshot when membership changes.
+This demonstrates a Registry update before messaging starts. The first messaging admission seals the destination list for the Session. A fan-out publication records the ordered list it used.
 
 The configuration records higher priority for orders than quotes at `RiskInputs`, plus the default strict selection, spin waiting, log recovery, and all-destination acceptance policies. These are currently validated configuration choices. The example cannot demonstrate receiving priorities, busy waiting, recovery of a message, or acceptance across destinations yet.
 
-Accepted messages remain in the producer log for replay. With default recover-from-log delivery, logical Queue capacity bounds outstanding transport credit; a full Queue rejects a new send with `QueueFull`, without recording that publication. A caller can retry the same eligible ID after a consumer returns credit. Lesson 15 demonstrates acknowledged progress, and lesson 16 demonstrates recorded, unacknowledged delivery. Lesson 19 compares multi-input selection policies, and lesson 20 demonstrates configured allowed loss. Publishing Queue Set acceptance remains planned: all-destination acceptance will require every destination to accept a publication, and configurable partial acceptance will report which destinations accepted and which rejected it. Additional waiting policies follow milestone 7.
+Accepted messages remain in the producer log for replay. With default recover-from-log delivery, logical Queue capacity bounds outstanding transport credit. A full Queue rejects a new direct send with `QueueFull` before recording it. A caller can retry the same eligible ID after a consumer returns credit. Lesson 15 demonstrates acknowledged progress, and lesson 16 demonstrates recorded, unacknowledged delivery. Lesson 19 compares multi-input selection policies, lesson 20 demonstrates configured allowed loss, and lesson 21 shows how one full Queue stops a publication to every destination under all-destination acceptance.
 
 ## 6. Coordinate independent programs
 
@@ -968,7 +968,7 @@ Feed first sends four Quotes into its sixteen-slot Queue while Strategy is offli
 
 Two Quote versions have the same 16-byte length but opposite Field order. Strategy selects the exact schema in the received MessageHeader, copies the full header and bytes, and decodes that owning Message. It also releases its first input, receives a new token, rejects the stale old token, forwards a known-accepted PriceAlert, and only then acknowledges the input. Audit follows the original Feed Task/incarnation/sequence and input Queue sequence through each derived alert.
 
-Sending an alert and acknowledging its input are separate commits. This walkthrough terminates Strategy before any output, so replacement has no earlier output to duplicate. A crash between output acceptance and input acknowledgment can repeat application work. The [full walkthrough](native-pipeline.md) explains that boundary, expected values, header reports, cold acceptance lookup, and manual commands for running each role yourself. The five-process trading simulation with Publishing remains a later milestone. The extension below adds multiple inputs to this existing application executable.
+Sending an alert and acknowledging its input are separate commits. This walkthrough terminates Strategy before any output, so replacement has no earlier output to duplicate. A crash between output acceptance and input acknowledgment can repeat application work. The [full walkthrough](native-pipeline.md) explains that boundary, expected values, header reports, cold acceptance lookup, and manual commands for running each role yourself. The extension below adds multiple inputs to this executable. [Lesson 22](#22-run-a-five-process-trading-simulation) combines multiple inputs with Publishing.
 
 ### Extend the application to three independent feeds
 
@@ -1126,11 +1126,102 @@ You can change the Source's `acknowledgment` setting to `"none"` and use the sam
 
 A Source can mix loss-enabled and recover-from-log Queues, and all four selection policies support both delivery choices. Each Queue keeps its own gaps, protected head and processing position. These rules are qualified through public API tests and actual process-interruption tests. The [current runtime contract](public-runtime-admission.md#configured-allowed-loss) describes the bounds and recovery details.
 
+## 21. Publish one message to two independent consumers
+
+Read [21_publishing.cpp](../examples/primer/21_publishing.cpp) and its [TOML configuration](../examples/primer/publishing.toml).
+
+```sh
+mkdir "$primer_workspace/21-publishing"
+cp examples/primer/publishing.toml "$primer_workspace/21-publishing/settings.toml"
+./build/angaria_primer_21_publishing "$primer_workspace/21-publishing/settings.toml"
+```
+
+`Feed` owns `QuoteUpdates`, an ordered list with `ToAudit` first and `ToStrategy` second. Audit and Strategy each own a separate Source. The program opens the Publishing set as Feed, issues a `PublicationId`, and calls `publish` with a `MessageView` and an array of two `DestinationOutcome` entries. The report borrows that array. Read the results before reusing it, or copy the entries you need to keep.
+
+The configuration chooses `all_destinations`. Each Queue can hold one outstanding delivery. The first Tick uses both slots. Strategy receives and acknowledges it while Audit still has work waiting. Receiving returns a Queue's transport credit, and acknowledging records that the application finished processing. Strategy's progress leaves Audit's credit and processing position independent.
+
+When Feed tries a second Tick, Audit's full Queue gets the reason `QueueFull`. Strategy gets `AcceptanceAborted` because the set requires every destination to accept. The publish call returns a known `Rejected` result with no Queue sequences. Strategy can poll its Source and verify that the second Tick did not arrive. After Audit receives and acknowledges the first Tick, Feed submits the second Tick again with the **same ID**. Both Queues accept it as sequence 2. This uses `publish` again for an ID that has never committed and is still eligible.
+
+The expected output is:
+
+```text
+Published one Tick to Audit and Strategy at Queue sequence 1.
+Audit is full. The second Tick reached neither Queue.
+After Audit returns credit, the same ID reaches both Queues at sequence 2.
+```
+
+Run the same program with partial acceptance in a fresh directory.
+
+```sh
+mkdir "$primer_workspace/21-partial"
+sed 's/acceptance = "all_destinations"/acceptance = "partial"/' examples/primer/publishing.toml \
+  > "$primer_workspace/21-partial/settings.toml"
+./build/angaria_primer_21_publishing "$primer_workspace/21-partial/settings.toml"
+```
+
+The second Tick now commits with a `Partial` result. Strategy receives it at its Queue sequence 2. Audit gets `QueueFull` and no sequence for that Tick. After Audit receives its first Tick and returns credit, both an identical repeat of `publish` and `Task::publication_status()` still return the recorded `Partial` result. Audit can poll its Source and see that the second Tick is still missing.
+
+Feed then calls `retry(second, retryQueues, outcomes)` with just Audit's Queue ID in `retryQueues`. The retry uses the payload already stored for `second`. This gives Audit its next Queue sequence and leaves Strategy's sequence as it was. The report contains the combined result in the original Queue order, even though the retry named only Audit. A repeated retry returns those same accepted rows and uses no additional credit or log record. If a retry adds a delivery, it uses one log record to store the new acceptance and a reference to the original payload.
+
+The expected output is:
+
+```text
+Published one Tick to Audit and Strategy at Queue sequence 1.
+Audit is full. Strategy accepted the second Tick at Queue sequence 2.
+Lookup and repeated publish report the same Partial outcome. Audit received no second Tick.
+Explicit retry delivered the original second Tick to Audit at Queue sequence 2.
+Repeating the retry returns both accepted outcomes at their existing sequences.
+```
+
+Each committed Tick has one payload and one publication ID in the producer log. Each accepting Queue advances its own sequence. Its consumer uses that Source's own token to acknowledge.
+
+If Feed is interrupted during a publish or retry, its replacement can look up the saved publication ID with `Task::publication_status()`. Use the same lookup when a call returns `OutcomeUnknown`. Once Angaria commits an attempt, every Queue accepted by that attempt can recover its delivery from the producer log. Audit and Strategy can discover their deliveries at different times. Check the recorded outcome before submitting replacement work. If the original publication is retained and a route is still rejected, retry just that route when it has credit. If the original publication never committed, the replacement issues a new ID for a fresh publish. [Publishing recovery contract](publishing-contract.md#commit-authority-routing-and-replay)
+
+## 22. Run a five-process trading simulation
+
+Read the [worker entry point](../examples/primer/22_trading.cpp), [role code](../examples/primer/trading/roles.cpp), [TOML configuration](../examples/primer/trading.toml) and [Python coordinator](../examples/primer/run_trading.py). The coordinator creates the Session, starts the five application processes and checks each result. Its pipes tell each process when to take a step. The quotes, orders and other business messages travel through the Session's Queues.
+
+```sh
+python3 -B examples/primer/run_trading.py ./build/angaria_primer_22_trading \
+  examples/primer/trading.toml --acceptance all_destinations --quotes recover_from_log \
+  --selection strict --workspace "$primer_workspace/22-trading-all"
+python3 -B examples/primer/run_trading.py ./build/angaria_primer_22_trading \
+  examples/primer/trading.toml --acceptance partial --quotes allow_loss \
+  --selection fair --workspace "$primer_workspace/22-trading-partial"
+```
+
+| Process | What it does |
+| --- | --- |
+| MarketData | Publishes a synthetic quote with a price of 100 plus its business ID to Strategy and Risk. |
+| Strategy | Reads quotes and execution reports from one Source. It publishes each simulated order to Risk and Audit. |
+| Risk | Uses its own quote and order inputs. It sends each decision to Audit and forwards orders priced at most 102 ticks to Exchange. A tick is the price unit in this example. |
+| Exchange | Publishes an execution report for each approved order to Strategy and Audit. |
+| Audit | Reads orders, decisions and executions from its own Source and writes an application trace. |
+
+Audit's order Queue holds one unread order. All-destination acceptance rejects the next publish until both routes have room. Strategy submits the same issued ID again after Audit receives. With Partial acceptance, Risk can accept while Audit is full. Once Audit receives and returns transport credit, Strategy retries only Audit using the retained publication ID. Audit then sees that same order with its own Queue sequence. Risk keeps its previous sequence.
+
+The coordinator stops and replaces MarketData and checks the earlier quote's retained outcome. It also stops Audit after recording an order and before acknowledging it. The replacement receives the same unfinished order and checks the existing trace before applying the effect again. The trace key is the message kind and business ID. Accepting a transport publication and acknowledging application work are separate calls. The trace shows one way for a small application to recognize work it has already recorded.
+
+The loss-enabled profile holds back quote readers and checks the exact skipped range, Queue sequences 4 through 6, on both quote Queues. Orders, risk decisions and execution reports use recover-from-log and Required acknowledgment. The run checks each Queue's own order, reuses ring slots, and observes `LogFull` after MarketData accepts 16 quotes. Receiving returns Queue credit. Acknowledging records that processing finished. The accepted bytes still occupy the producer log. Both runs finish with this summary.
+
+```text
+Verified 16 quotes, 3 orders, 2 executions, and 8 unique audit effects.
+```
+
+Open `audit-trace.txt` in either workspace to see the orders, decisions and executions. The `logs/` directory contains each process's transcript, including the separate transcripts from before and after replacement. To reopen Audit yourself after the run, use the copied TOML and the same trace file.
+
+```sh
+./build/angaria_primer_22_trading "$primer_workspace/22-trading-partial/settings.toml" Audit \
+  "$primer_workspace/22-trading-partial/audit-trace.txt"
+```
+
+At the terminal, type `receive AuditInputs`. The completed trace returns `EMPTY` because the prior Audit process acknowledged its work. Press Ctrl-D to close the worker.
+
 ## What comes next
 
-The [milestone-5 plan](milestones/milestone-5.md) now includes the public multi-input application and its policy/replacement qualification in step 5.7. All four selection policies and configured allowed loss are implemented. A Task can own several outgoing Queue endpoints sharing one producer log, and its exact schema is selected from each MessageHeader. The next feature milestone adds Publishing Queue Sets for fan-out to several consumers.
+The [Milestone 5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application and policy matrix. The [Milestone 6 completion review](milestones/milestone-6-completion.md) covers Publishing, the trading simulation and its native qualification.
 
-Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 6 adds Publishing fan-out/retry, milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. Advanced replay controls remain later work; accepted messages are already retained for replay. The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public application, policy matrix and supporting evidence. The twenty lessons above use only implemented public calls.
+Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. The lessons above use implemented public calls.
 
 ## Understand bounds and ordinary failures
 
@@ -1150,7 +1241,8 @@ The log stores persistent definitions and updates. Registry entries can fit with
 | `Conflict` | A name or identity is already registered with a different definition, or a publication ID was reused for different content. Inspect it; repeating the changed registration will not edit it. |
 | `SchemaConflict` | An immutable message schema disagrees with the requested definition. Register an appropriate new version. |
 | `CapacityExceeded` | A reserved entity/membership count or a sequence/operation counter is exhausted. Use the error path/message to distinguish them. |
-| `QueueFull` | The connection has no transport credit. This publication was not accepted; let the consumer make progress and retry the same eligible ID. |
+| `QueueFull` | This destination had no transport credit. Check the full report for acceptance on other routes. When every route rejected, let the consumer make progress and submit the same still-eligible ID. |
+| `AcceptanceAborted` | A destination had credit when another destination in the same all-destination set was full. The whole set rejects the publication. |
 | `LogFull` | The bounded log cannot hold the required append. Count capacity alone is insufficient. |
 | `IoError` | A native file operation or stored-state check failed. Inspect its path and message; an OS growth limit can fail even when the Session's byte budget has room. |
 | `OutcomeUnknown` | The caller could not establish the operation's final outcome. Keep the original publication identity or delivery-cleanup context and resolve recovery before deciding what to do next. |
@@ -1186,13 +1278,12 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current/historical definitions, scalar/logical payloads, public recorded messaging with both acknowledgment modes, header-preserving copies, and accepted-log replay/export with exact-schema inspection. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. They are part of the [Milestone 6 completion review](milestones/milestone-6-completion.md). Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 6 | Publish to multiple destinations, compare all-destination and partial acceptance, retry rejected destinations, and run the five-process trading simulation. |
 | 7 | Compare spinning with Linux eventfd waiting and explain wakeups and endpoint replacement. |
 | 8 | Grow segmented storage and handle allocation limits and restart. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |
@@ -1207,5 +1298,3 @@ The [fork-aware ownership optimization](performance-fork-aware-ownership.md) pre
 The [final qualification study](milestone-4-final-qualification.md) measures ordinary successful sends separately from a workload that looks up every accepted ID. The application rule is the same as in the examples above: a known `Accepted` result already establishes acceptance; an uncertain outcome must be resolved using its original ID. Choosing acknowledgment-free delivery still records accepted messages for replay.
 
 The [completed report](../benchmarks/results/milestone-4-final-qualification/README.md) shows both throughput and latency. Sending faster can fill a Queue sooner, so higher throughput can come with longer delivery times. It also shows how increasing credit trades more pending messages for latency, and why a slow consumer can make Spin waiting use substantial CPU. These are measured configuration choices, not promises that every application or payload beats nanomsg. The examples and public message/replay guarantees are unchanged.
-
-The **0.5.9** integration release includes all twenty lessons, including the four multi-input selection policies, configured allowed loss and the independent-producer application. Continue using the explicit configuration and error handling shown above as later milestones add Publishing, waits and storage growth.
