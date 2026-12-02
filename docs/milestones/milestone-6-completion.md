@@ -6,7 +6,7 @@ Step 6.7, framework **0.6.7**, completes the Publishing Queue Set profile and ad
 
 | Facility | Contract |
 | --- | --- |
-| Topology | A sealed Publishing Queue Set has an ordered list of Queues owned by one producer Task. Each Queue has its own Source and consumer progress. TOML and programmatic configuration use the same runtime admission. |
+| Topology | A sealed Publishing Queue Set has an ordered list of Queues owned by one producer Task. Each Queue belongs to one consumer's Source and tracks its own sequence and progress. TOML and programmatic configuration use the same runtime admission. |
 | Acceptance | All-destination acceptance requires room on every reliable route. Partial commits for eligible destinations and reports a known rejection on each full route. AllowLoss accepts without reliable credit and keeps committed payloads available for replay. |
 | Explicit retry | A retained Partial publication can accept additional named destinations. It keeps its original publication ID, payload and publication time. Lookup reports cumulative outcomes in the original destination order. |
 | Interruption | One producer-log tail update commits the accepted routes. Consumers can recover them with missing or partially installed descriptor hints. Producer replacement validates the committed prefix and restores the outcomes. |
