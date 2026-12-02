@@ -388,10 +388,6 @@ namespace angaria::detail::recorded
     void publish_hint(Connection& connection, const LogReference& reference, std::uint64_t sequence,
                       std::uint64_t accepted, RecordedQueueObserver* observer = nullptr)
     {
-      if (observer)
-      {
-        value(observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
-      }
       if (connection._delivery == DeliveryPolicy::AllowLoss || sequence <= connection.read_credit(accepted))
       {
         return; // The loss profile uses the log; catch-up can already return reliable credit.
@@ -860,6 +856,10 @@ namespace angaria::detail::recorded
         return *error;
       }
       const auto result = std::get<ProducerAppendResult>(appended);
+      if (state._observer)
+      {
+        value(state._observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
+      }
       publish_hint(connection, result._reference, result._queueSequence, state._accepted, state._observer);
       return result;
     }
@@ -928,6 +928,15 @@ namespace angaria::detail::recorded
     std::vector<std::uint64_t> _sequences;
     std::vector<DestinationOutcome> _retryOutcomes;
     std::vector<unsigned char> _requested;
+    RecordedQueueObserver* _observer{};
+
+    void before_hints()
+    {
+      if (_observer)
+      {
+        value(_observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
+      }
+    }
   };
 
   RecordedPublishing::RecordedPublishing() noexcept = default;
@@ -939,7 +948,8 @@ namespace angaria::detail::recorded
   }
 
   Result<RecordedPublishing> RecordedPublishing::open_shared(std::shared_ptr<const ProducerPublishingBinding> binding,
-      std::span<const RecordedQueueOptions* const> queues, std::shared_ptr<ProducerLog> log)
+      std::span<const RecordedQueueOptions* const> queues, std::shared_ptr<ProducerLog> log,
+      RecordedQueueObserver* observer)
   {
     return protect<RecordedPublishing>([&]
     {
@@ -949,6 +959,7 @@ namespace angaria::detail::recorded
       auto state = std::make_unique<State>();
       state->_log = std::move(log);
       state->_binding = std::move(binding);
+      state->_observer = observer;
       state->_connections.reserve(queues.size());
       state->_sequences.resize(queues.size());
       if (state->_binding->_acceptance == AcceptancePolicy::Partial)
@@ -1034,6 +1045,7 @@ namespace angaria::detail::recorded
       request._publishedAt = UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
       const auto accepted = value(state._log->append(request));
       committed = true;
+      state.before_hints();
       for (std::size_t index = 0; index != state._connections.size(); ++index)
       {
         // Per-Queue hints follow the sole commit. Log catch-up handles any
@@ -1041,7 +1053,7 @@ namespace angaria::detail::recorded
         const auto sequence = state._sequences[index];
         if (sequence != 0)
         {
-          publish_hint(*state._connections[index], accepted._reference, sequence, sequence);
+          publish_hint(*state._connections[index], accepted._reference, sequence, sequence, state._observer);
         }
       }
       for (std::size_t index = 0; index != state._connections.size(); ++index)
@@ -1121,12 +1133,13 @@ namespace angaria::detail::recorded
         const auto enqueuedAt = UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
         const auto record = value(state._log->append_retry(original, state._sequences, enqueuedAt));
         committed = true;
+        state.before_hints();
         for (std::size_t index = 0; index != state._connections.size(); ++index)
         {
           const auto sequence = state._sequences[index];
           if (sequence != 0)
           {
-            publish_hint(*state._connections[index], record._reference, sequence, sequence);
+            publish_hint(*state._connections[index], record._reference, sequence, sequence, state._observer);
             state._retryOutcomes[index] = {binding._destinations[index], DestinationStatus::Accepted, ErrorCode::None, sequence};
           }
         }

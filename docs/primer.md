@@ -1173,11 +1173,13 @@ Explicit retry delivered the original second Tick to Audit at Queue sequence 2.
 Repeating the retry returns both accepted outcomes at their existing sequences.
 ```
 
-Each committed Tick has one payload and one publication ID in the producer log. Each accepting Queue advances its own sequence. Its consumer uses that Source's own token to acknowledge. If a publish call returns an operation error such as `OutcomeUnknown`, keep the original ID and use `Task::publication_status()` to resolve its acceptance before issuing replacement work. The [Publishing contract](publishing-contract.md) describes the complete admission and outcome rules.
+Each committed Tick has one payload and one publication ID in the producer log. Each accepting Queue advances its own sequence. Its consumer uses that Source's own token to acknowledge.
+
+If Feed is interrupted during a publish or retry, its replacement can look up the saved publication ID with `Task::publication_status()`. Use the same lookup when a call returns `OutcomeUnknown`. Once Angaria commits an attempt, every Queue accepted by that attempt can recover its delivery from the producer log. Audit and Strategy can discover their deliveries at different times. Check the recorded outcome before submitting replacement work. If the original publication is retained and a route is still rejected, retry just that route when it has credit. If the original publication never committed, the replacement issues a new ID for a fresh publish. [Publishing recovery contract](publishing-contract.md#commit-authority-routing-and-replay)
 
 ## What comes next
 
-The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application, policy matrix and supporting evidence. The [Milestone 6 plan](milestones/milestone-6.md) continues with interruption and recovery qualification and a five-process trading simulation.
+The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application, policy matrix and supporting evidence. The [Milestone 6 plan](milestones/milestone-6.md) records Publishing interruption qualification and continues with a five-process trading simulation.
 
 Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. The lessons above use implemented public calls.
 
