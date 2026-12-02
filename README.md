@@ -6,7 +6,9 @@
   <a href="assets/logos/README.md"><img src="assets/logos/A1_original_web.png" alt="Angaria — C++ messaging library" width="360"></a>
 </p>
 
-Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs and consumer-owned Source Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria) and assigns Publishing Queue Set execution to Milestone 6.
+Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets and producer-owned Publishing Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. A Publishing Queue Set lets a producer publish one message to several destination Queues, with all-destination acceptance or partial acceptance and explicit retry. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria).
+
+Framework **0.6.8** is the Milestone 6 integration version. The [completion review](docs/milestones/milestone-6-completion.md) describes the supported profile, and the [integration benchmark report](benchmarks/results/milestone-6-integration/REPORT.md) records the Mac Studio and Linux ARM64 checks. Start with the [two-consumer Publishing lesson](docs/primer.md#21-publish-one-message-to-two-independent-consumers), then run the [five-process trading simulation](docs/primer.md#22-run-a-five-process-trading-simulation).
 
 Framework **0.5.9** is the Milestone 5 integration release. The [completion review](docs/milestones/milestone-5-current-completion.md) describes the supported profile and its qualification. The [market-monitor example](examples/primer/17_native_pipeline.cpp) runs independent producers into one Source and demonstrates selection, consumer replacement, exact delivery gaps and retained replay. All four policies support required or no acknowledgments and recover-from-log or allowed-loss delivery.
 
@@ -69,7 +71,7 @@ build/angaria_primer_18_log_replay /tmp/angaria-receive /tmp/angaria-capture.bin
 
 Choose fresh paths for the Session and export file. The replay lesson preserves producer and Queue order; it does not reconstruct the consumer's original execution schedule. Its flat export needs the matching retained catalog and contains no processing receipts or execution trace.
 
-A `MessageView` borrows immutable message bytes and exposes the same `MessageHeader` as an owning `Message`. `copy()` preserves that header, payload and decoding context beyond runtime-handle lifetimes. A `Delivery` adds an acknowledgment token in acknowledged mode. Returning transport credit permits another send; it does not assert that the application processed a message. Accepted destination results expose their Queue sequence, and `QueueWriter::acknowledged_sequence()` reports a conservative committed processing lower bound.
+A `MessageView` borrows immutable message bytes and exposes the same `MessageHeader` as an owning `Message`. `copy_message(maxPayloadBytes)` preserves that header, payload and decoding context beyond runtime-handle lifetimes. A `Delivery` adds an acknowledgment token in acknowledged mode. Returning transport credit permits another send; it does not assert that the application processed a message. Accepted destination results expose their Queue sequence, and `QueueWriter::acknowledged_sequence()` reports a conservative committed processing lower bound.
 
 Useful references:
 

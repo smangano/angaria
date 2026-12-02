@@ -208,6 +208,8 @@ The [Milestone 6 plan](docs/milestones/milestone-6.md) starts with step **6.1**,
 
 Completion requires tests for a destination that cannot accept, rejection without queue or log changes, partial acceptance and retry, independent acknowledgment, and publisher termination around commit and publication. The [five-process trading simulation](#demonstration-application) must demonstrate these behaviors using the Registry and both Queue Set types.
 
+Step **6.7**, framework **0.6.7**, delivered the runnable simulation and the [full native qualification](benchmarks/results/milestone-6-final-qualification/REPORT.md). Framework **0.6.8** is the integration version. The [completion review](docs/milestones/milestone-6-completion.md) describes the supported profile and links the [integration qualification](benchmarks/results/milestone-6-integration/REPORT.md).
+
 ## 7 Consumer synchronization policies
 
 - Implement spinning on Source Queue Sets.

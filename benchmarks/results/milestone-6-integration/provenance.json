@@ -1,0 +1,175 @@
+{
+  "archive_id": "2026-12-02-milestone-6-integration-055c4ea",
+  "integration": "055c4ea7602281168ba25919fc3afa70729aff90",
+  "integration_version": "0.6.8",
+  "mac": {
+    "benchmark_release": {
+      "binaries_sha256": {
+        "baseline": {
+          "angaria_ipc_comparison": "c0d8ff299f06cf4f51f4a4f09efe6ba3ef6fb3b4a5d188f73718dbf0bb20c52e",
+          "angaria_publishing_comparison": "6319a0dafb036d11d0b60746991485f8bf28b0cd2c5e21389fefd3b60bc76c9b",
+          "libangaria.a": "97ea9fc6afbd19894932a6ae2aa66bcfc2d2b7a533a1b24dbf42bde4375dcded"
+        },
+        "candidate": {
+          "angaria_ipc_comparison": "c17c1d03d8e7ddaf0b98ca762add0227d074bd9a2eb682e7cb34dcf891efee56",
+          "angaria_publishing_comparison": "097bedc4445cce6f3dc2ce2d1dd205b789b3bf6040889a3474bdb095a6ca91e8",
+          "libangaria.a": "5387e0d4787a636d09649cc42252f33376da8071259a65f464d92361bd9501b5"
+        }
+      },
+      "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "diagnostics": false,
+      "host": {
+        "machine": "arm64",
+        "processor": "arm",
+        "release": "27.2.0",
+        "system": "Darwin",
+        "version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031"
+      },
+      "object_identity": {
+        "changed_runtime_objects": [
+          "src/runtime_session.cpp.o"
+        ],
+        "identical_runtime_objects": 43,
+        "runtime_objects": 44,
+        "sha256": "132d217f8c5dbd4bf83034c52375e0ab41c3f56dd366c00166a127b14811bbbf"
+      },
+      "trials": {
+        "confirm-d2-fanout": {
+          "attempts": 36,
+          "completed_utc": "2026-12-02T12:00:19.294620+00:00",
+          "manifest_sha256": "f6397b00841efe03ae85138157c357b13763a89021a3946b186804ab3a4a5bfa",
+          "planned_cpu_affinity": null,
+          "summary_sha256": "2b19b2edeabd20f9550c1c868a5b6525a6c9308a3dbb8d5a5ed55ab58bfb1f50"
+        },
+        "direct": {
+          "attempts": 36,
+          "completed_utc": "2026-12-02T11:58:01.416198+00:00",
+          "manifest_sha256": "81d5344b293e3916b7eff132640d144e3af7c2e8e95bb0dbd5c2893723bcdfd0",
+          "planned_cpu_affinity": null,
+          "summary_sha256": "c66f317c2cfa1025c52fb1877332f6d44229821ea842b52615669de98a59e7ff"
+        },
+        "small-fanout": {
+          "attempts": 72,
+          "completed_utc": "2026-12-02T11:57:02.204235+00:00",
+          "manifest_sha256": "e3c80aa50bb7a656a00dedc3fffd1f4f15be61557542c2dcfa1e2deb8387050f",
+          "planned_cpu_affinity": null,
+          "summary_sha256": "3ba38450542a72c7fd8d6f88b5709c6ff3415f5580554ba02bb24d1c9e403b1d"
+        },
+        "wide-fanout": {
+          "attempts": 72,
+          "completed_utc": "2026-12-02T11:57:44.784823+00:00",
+          "manifest_sha256": "822c725588d80ff31537e71fc3dc2e00801a88681963f20b0f65d09d7cc73c95",
+          "planned_cpu_affinity": null,
+          "summary_sha256": "8834d4d95be6e1b3ee1fcec468cb83d2649db629e074de57d4d0dd4e195f9154"
+        }
+      }
+    },
+    "strict_release": {
+      "build_type": "Release",
+      "cpp_flags": "-Wall -Wextra -Werror",
+      "diagnostics": true,
+      "failed": 0,
+      "junit_sha256": "26ffc1b4a0b6c9508dd00057b85331b1e94aee31d72898c183d98407c992939a",
+      "test_count": 1204,
+      "trading_configurations": 8
+    }
+  },
+  "main_base": "ccc2a33125bdf0739583e51214f19d5e0b53b47a",
+  "nanomsg": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "neo": {
+    "benchmark_release": {
+      "binaries_sha256": {
+        "baseline": {
+          "angaria_ipc_comparison": "df0c1f782fe26a706bdb48e9f58e5ac227a16ae10d351fa0e3599361405f9a0d",
+          "angaria_publishing_comparison": "4ea78eb0bbaded48f451958b94df43bc02e3928c8febb49eee8ae92b011d0b2d",
+          "libangaria.a": "394300ae914576abb6878c5c1839e34cc3631667a6517a8bebac3fa1f3853b03"
+        },
+        "candidate": {
+          "angaria_ipc_comparison": "a4ede35c58b072d93daec769f09f5c6ddcb76f6bd35ec3ccfe69fa365d5cb308",
+          "angaria_publishing_comparison": "dbc81cbc5365f4caa2e1541a243cbc5566ff4316dadcc0809b25e451635ad3c3",
+          "libangaria.a": "ef48a35b8e740d469f7f0a2cef2b7800cbe7d66b71f71258cf726c6122b9bfe1"
+        }
+      },
+      "compiler": "c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+      "diagnostics": false,
+      "host": {
+        "machine": "aarch64",
+        "processor": "aarch64",
+        "release": "5.15.0-203-generic",
+        "system": "Linux",
+        "version": "#213-Ubuntu SMP Fri Oct 23 13:20:09 UTC 2026"
+      },
+      "object_identity": {
+        "changed_runtime_objects": [
+          "src/runtime_session.cpp.o"
+        ],
+        "identical_runtime_objects": 43,
+        "runtime_objects": 44,
+        "sha256": "60ad5d0ddb5786737629e5cb479b577f94e3fa2cbaec2940b8901df44181a730"
+      },
+      "trials": {
+        "confirm-d2-fanout": {
+          "attempts": 36,
+          "completed_utc": "2026-12-02T12:04:50.725541+00:00",
+          "manifest_sha256": "a92c31b354e37a2b352b93ca7a2719108c77fef9742ba7ab94667ba81f9e37ef",
+          "planned_cpu_affinity": [
+            2,
+            3,
+            4
+          ],
+          "summary_sha256": "7b8128fa9bfe0d356fc8773cbf57ee8c704d800a3453767e3c3913a9d0a5d52a"
+        },
+        "direct": {
+          "attempts": 36,
+          "completed_utc": "2026-12-02T12:01:51.292122+00:00",
+          "manifest_sha256": "e7fdfc2663319238d7a7d05b6ca0f91182d819794e299b4375926d60727be0dc",
+          "planned_cpu_affinity": null,
+          "summary_sha256": "36ff301f1ddbc48c29a3eff0a2abc0f0459012ef862df21f4feadf2d80eca942"
+        },
+        "small-fanout": {
+          "attempts": 72,
+          "completed_utc": "2026-12-02T11:59:23.498134+00:00",
+          "manifest_sha256": "47865777c31e5934df0d74450a4a0a9891c04f87237c127e73f78dbcee8a7088",
+          "planned_cpu_affinity": [
+            2,
+            3,
+            4
+          ],
+          "summary_sha256": "d98c44edb116b2e40c0c010a926bbe6130aeefb38bfa02e9df0a6137116d9ed8"
+        },
+        "wide-fanout": {
+          "attempts": 72,
+          "completed_utc": "2026-12-02T12:01:24.091119+00:00",
+          "manifest_sha256": "5634c2e68382be5b03ce414d5cb46259568a455c42c996a1de3a8f696aef6b44",
+          "planned_cpu_affinity": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "summary_sha256": "1062c69a9ce96c3a158312dbf5f51c240a25db204f825373cc52bbeb9e0f6ccf"
+        }
+      }
+    },
+    "strict_release": {
+      "build_type": "Release",
+      "cpp_flags": "-Wall -Wextra -Werror",
+      "diagnostics": true,
+      "failed": 0,
+      "junit_sha256": "67fa44fbe84bfcd3edf8a54894822d54c5e2de860c7127c7c37a1b9c0cdd9344",
+      "test_count": 1204,
+      "trading_configurations": 8
+    }
+  },
+  "staging": "921fb99c4f2192f2bf70c302b1e980d36820f0c9",
+  "staging_version": "0.6.7"
+}

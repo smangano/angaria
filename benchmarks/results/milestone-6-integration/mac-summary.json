@@ -1,0 +1,726 @@
+{
+  "diagnostics_off_angaria_object_identity": {
+    "changed_runtime_objects": [
+      "src/runtime_session.cpp.o"
+    ],
+    "identical_runtime_objects": 43,
+    "runtime_objects": 44
+  },
+  "direct_ipc": [
+    {
+      "case": "credit-64",
+      "metrics": {
+        "completed_messages_per_second": {
+          "baseline": {
+            "max": 1540863.3499482742,
+            "median": 1236407.9276405526,
+            "min": 1159190.6042167821
+          },
+          "candidate": {
+            "max": 1541298.2126058326,
+            "median": 1230539.7419853495,
+            "min": 1199853.5335042109
+          },
+          "paired_change_percent": {
+            "max": 5.493357217495154,
+            "median": 0.4562210428608271,
+            "min": -8.92417803623351
+          }
+        },
+        "producer_to_delivery_p99_ns": {
+          "baseline": {
+            "max": 37000,
+            "median": 35000.0,
+            "min": 28000
+          },
+          "candidate": {
+            "max": 46000,
+            "median": 38500.0,
+            "min": 22000
+          },
+          "paired_change_percent": {
+            "max": 48.38709677419355,
+            "median": 5.518018018018012,
+            "min": -35.29411764705882
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "public-send-recorded"
+    },
+    {
+      "case": "credit-64",
+      "metrics": {
+        "completed_messages_per_second": {
+          "baseline": {
+            "max": 928956.1716845268,
+            "median": 882877.5485407137,
+            "min": 861227.9226240538
+          },
+          "candidate": {
+            "max": 1152747.4846971084,
+            "median": 893922.0083682009,
+            "min": 766610.518435336
+          },
+          "paired_change_percent": {
+            "max": 30.809821993949214,
+            "median": -0.9702638506100092,
+            "min": -15.038367958075993
+          }
+        },
+        "producer_to_acknowledgment_p99_ns": {
+          "baseline": {
+            "max": 195000,
+            "median": 111500.0,
+            "min": 108000
+          },
+          "candidate": {
+            "max": 255000,
+            "median": 106500.0,
+            "min": 94000
+          },
+          "paired_change_percent": {
+            "max": 127.67857142857144,
+            "median": -5.9054467311348,
+            "min": -44.1025641025641
+          }
+        },
+        "producer_to_delivery_p99_ns": {
+          "baseline": {
+            "max": 195000,
+            "median": 111000.0,
+            "min": 108000
+          },
+          "candidate": {
+            "max": 255000,
+            "median": 106500.0,
+            "min": 94000
+          },
+          "paired_change_percent": {
+            "max": 129.72972972972974,
+            "median": -6.364162327465084,
+            "min": -44.1025641025641
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "public-send-acknowledged"
+    },
+    {
+      "case": "credit-64",
+      "metrics": {
+        "completed_messages_per_second": {
+          "baseline": {
+            "max": 1258275.0940787958,
+            "median": 825890.7872049909,
+            "min": 743949.5073332426
+          },
+          "candidate": {
+            "max": 1280700.3830219652,
+            "median": 799623.0169707248,
+            "min": 759221.5013901761
+          },
+          "paired_change_percent": {
+            "max": 9.518126212143807,
+            "median": 2.356576072340033,
+            "min": -14.786839666357732
+          }
+        },
+        "producer_to_delivery_p99_ns": {
+          "baseline": {
+            "max": 28000,
+            "median": 17000.0,
+            "min": 16000
+          },
+          "candidate": {
+            "max": 26000,
+            "median": 17500.0,
+            "min": 12000
+          },
+          "paired_change_percent": {
+            "max": 62.5,
+            "median": -12.0,
+            "min": -46.42857142857143
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "nanomsg"
+    }
+  ],
+  "host": "Mac Studio",
+  "publishing": [
+    {
+      "case": "main-d1-p64",
+      "cohort": "small-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 5386000,
+            "median": 41000.0,
+            "min": 17000
+          },
+          "candidate": {
+            "max": 4959000,
+            "median": 32500.0,
+            "min": 14000
+          },
+          "paired_change_percent": {
+            "max": 8916.363636363636,
+            "median": 39.164086687306494,
+            "min": -99.74006683995545
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 1014489.1640866873,
+            "median": 691139.0934858246,
+            "min": 645293.4226073257
+          },
+          "candidate": {
+            "max": 1028822.6059654631,
+            "median": 742325.8598978645,
+            "min": 654391.5005791428
+          },
+          "paired_change_percent": {
+            "max": 49.676609105180546,
+            "median": 13.439014706377883,
+            "min": -35.49546670927028
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "nanomsg"
+    },
+    {
+      "case": "main-d1-p64",
+      "cohort": "small-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 7000,
+            "median": 6000.0,
+            "min": 5000
+          },
+          "candidate": {
+            "max": 7000,
+            "median": 5000.0,
+            "min": 5000
+          },
+          "paired_change_percent": {
+            "max": 39.99999999999999,
+            "median": -16.666666666666664,
+            "min": -16.666666666666664
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 799180.5277791327,
+            "median": 722276.9537983304,
+            "min": 684778.065702583
+          },
+          "candidate": {
+            "max": 1261666.4099799783,
+            "median": 737410.8979407042,
+            "min": 692125.718148023
+          },
+          "paired_change_percent": {
+            "max": 57.87001386108115,
+            "median": 4.185742582509255,
+            "min": -4.444068942210211
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-none"
+    },
+    {
+      "case": "main-d1-p64",
+      "cohort": "small-fanout",
+      "metrics": {
+        "producer_to_last_acknowledgment_p99_ns": {
+          "baseline": {
+            "max": 32000,
+            "median": 10500.0,
+            "min": 9000
+          },
+          "candidate": {
+            "max": 14000,
+            "median": 11500.0,
+            "min": 10000
+          },
+          "paired_change_percent": {
+            "max": 39.99999999999999,
+            "median": 4.545454545454541,
+            "min": -59.375
+          }
+        },
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 32000,
+            "median": 10500.0,
+            "min": 9000
+          },
+          "candidate": {
+            "max": 14000,
+            "median": 11500.0,
+            "min": 9000
+          },
+          "paired_change_percent": {
+            "max": 39.99999999999999,
+            "median": 0.0,
+            "min": -59.375
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 872928.7655176088,
+            "median": 662911.8263027738,
+            "min": 580293.2634412411
+          },
+          "candidate": {
+            "max": 953722.5682519355,
+            "median": 698839.80027505,
+            "min": 572306.832471706
+          },
+          "paired_change_percent": {
+            "max": 24.689572632523827,
+            "median": 6.925738935785142,
+            "min": -18.746876115672983
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-required"
+    },
+    {
+      "case": "main-d2-p64",
+      "cohort": "small-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 7526000,
+            "median": 53500.0,
+            "min": 35000
+          },
+          "candidate": {
+            "max": 5153000,
+            "median": 1417000.0,
+            "min": 62000
+          },
+          "paired_change_percent": {
+            "max": 12782.499999999998,
+            "median": 149.89218328840968,
+            "min": -98.88622344071281
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 470831.65699178114,
+            "median": 448469.8270843219,
+            "min": 422758.35376080504
+          },
+          "candidate": {
+            "max": 493137.4909703829,
+            "median": 460650.9290234642,
+            "min": 420490.7093727543
+          },
+          "paired_change_percent": {
+            "max": 13.541415843968219,
+            "median": 3.45502574257614,
+            "min": -10.691920747356543
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "nanomsg"
+    },
+    {
+      "case": "main-d2-p64",
+      "cohort": "small-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 11000,
+            "median": 7500.0,
+            "min": 6000
+          },
+          "candidate": {
+            "max": 16000,
+            "median": 10000.0,
+            "min": 5000
+          },
+          "paired_change_percent": {
+            "max": 128.57142857142856,
+            "median": 33.03571428571429,
+            "min": -37.5
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 939718.9561227416,
+            "median": 665707.0952266045,
+            "min": 571967.1844999128
+          },
+          "candidate": {
+            "max": 748880.1535789378,
+            "median": 682598.4096694451,
+            "min": 597062.7892569513
+          },
+          "paired_change_percent": {
+            "max": 10.184136571452541,
+            "median": 0.16235519480373162,
+            "min": -26.863542933847896
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-none"
+    },
+    {
+      "case": "main-d2-p64",
+      "cohort": "small-fanout",
+      "metrics": {
+        "producer_to_last_acknowledgment_p99_ns": {
+          "baseline": {
+            "max": 23000,
+            "median": 14500.0,
+            "min": 11000
+          },
+          "candidate": {
+            "max": 16000,
+            "median": 15500.0,
+            "min": 13000
+          },
+          "paired_change_percent": {
+            "max": 45.45454545454546,
+            "median": 3.3333333333333326,
+            "min": -34.78260869565217
+          }
+        },
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 23000,
+            "median": 14500.0,
+            "min": 11000
+          },
+          "candidate": {
+            "max": 16000,
+            "median": 15000.0,
+            "min": 12000
+          },
+          "paired_change_percent": {
+            "max": 36.36363636363635,
+            "median": -0.512820512820511,
+            "min": -34.78260869565217
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 704264.099037139,
+            "median": 535080.1570165495,
+            "min": 515625.4917387884
+          },
+          "candidate": {
+            "max": 649926.6135110477,
+            "median": 554805.2491108911,
+            "min": 505679.012345679
+          },
+          "paired_change_percent": {
+            "max": 16.755920504581702,
+            "median": -0.4044175812537021,
+            "min": -16.88163206974169
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-required"
+    },
+    {
+      "case": "main-d4-p256",
+      "cohort": "wide-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 6273000,
+            "median": 63000.0,
+            "min": 44000
+          },
+          "candidate": {
+            "max": 3512000,
+            "median": 56500.0,
+            "min": 47000
+          },
+          "paired_change_percent": {
+            "max": 9.090909090909083,
+            "median": -10.844645550527904,
+            "min": -98.99569583931134
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 222189.07226840613,
+            "median": 193068.12687711386,
+            "min": 184340.5078815018
+          },
+          "candidate": {
+            "max": 230877.62809311764,
+            "median": 200782.43284626515,
+            "min": 193000.43585303507
+          },
+          "paired_change_percent": {
+            "max": 14.323212071649039,
+            "median": 4.417087456905477,
+            "min": -8.24716612539973
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "nanomsg"
+    },
+    {
+      "case": "main-d4-p256",
+      "cohort": "wide-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 36000,
+            "median": 23500.0,
+            "min": 15000
+          },
+          "candidate": {
+            "max": 28000,
+            "median": 24500.0,
+            "min": 14000
+          },
+          "paired_change_percent": {
+            "max": 86.66666666666667,
+            "median": -9.111111111111109,
+            "min": -36.36363636363637
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 446296.7502928278,
+            "median": 425606.49931843136,
+            "min": 406560.95684756443
+          },
+          "candidate": {
+            "max": 443038.31697358104,
+            "median": 425506.6017866286,
+            "min": 401253.9184952978
+          },
+          "paired_change_percent": {
+            "max": 8.972174900624651,
+            "median": 0.021711125077805704,
+            "min": -10.092574451410663
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-none"
+    },
+    {
+      "case": "main-d4-p256",
+      "cohort": "wide-fanout",
+      "metrics": {
+        "producer_to_last_acknowledgment_p99_ns": {
+          "baseline": {
+            "max": 55000,
+            "median": 50500.0,
+            "min": 35000
+          },
+          "candidate": {
+            "max": 56000,
+            "median": 46500.0,
+            "min": 36000
+          },
+          "paired_change_percent": {
+            "max": 27.27272727272727,
+            "median": -9.709653092006032,
+            "min": -14.54545454545455
+          }
+        },
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 55000,
+            "median": 49500.0,
+            "min": 35000
+          },
+          "candidate": {
+            "max": 55000,
+            "median": 45500.0,
+            "min": 36000
+          },
+          "paired_change_percent": {
+            "max": 27.906976744186053,
+            "median": -8.081632653061222,
+            "min": -18.181818181818176
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 403875.07087041193,
+            "median": 395701.0032176637,
+            "min": 367766.5544332211
+          },
+          "candidate": {
+            "max": 426644.44560179155,
+            "median": 391699.31687317044,
+            "min": 379549.19267032685
+          },
+          "paired_change_percent": {
+            "max": 7.814697151190031,
+            "median": 0.18529457311058928,
+            "min": -3.910394514328086
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-required"
+    },
+    {
+      "case": "main-d8-p256",
+      "cohort": "wide-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 118000,
+            "median": 104000.0,
+            "min": 81000
+          },
+          "candidate": {
+            "max": 6969000,
+            "median": 119000.0,
+            "min": 85000
+          },
+          "paired_change_percent": {
+            "max": 6293.577981651376,
+            "median": 14.595496246872397,
+            "min": -6.779661016949157
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 113940.77638844457,
+            "median": 102948.7226164217,
+            "min": 92368.75338264478
+          },
+          "candidate": {
+            "max": 116108.00085040039,
+            "median": 102589.93183234174,
+            "min": 95088.85561398011
+          },
+          "paired_change_percent": {
+            "max": 9.486925093898368,
+            "median": 4.166012591955981,
+            "min": -10.609279056540256
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "nanomsg"
+    },
+    {
+      "case": "main-d8-p256",
+      "cohort": "wide-fanout",
+      "metrics": {
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 44000,
+            "median": 31000.0,
+            "min": 18000
+          },
+          "candidate": {
+            "max": 43000,
+            "median": 29500.0,
+            "min": 19000
+          },
+          "paired_change_percent": {
+            "max": 105.55555555555554,
+            "median": -14.285714285714285,
+            "min": -43.18181818181818
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 359038.4151819955,
+            "median": 328524.3545373208,
+            "min": 303407.4074074074
+          },
+          "candidate": {
+            "max": 345471.7975751186,
+            "median": 328027.59126513853,
+            "min": 310797.48084073147
+          },
+          "paired_change_percent": {
+            "max": 7.491829204006328,
+            "median": 0.8950380775567424,
+            "min": -13.436148417937632
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-none"
+    },
+    {
+      "case": "main-d8-p256",
+      "cohort": "wide-fanout",
+      "metrics": {
+        "producer_to_last_acknowledgment_p99_ns": {
+          "baseline": {
+            "max": 66000,
+            "median": 59500.0,
+            "min": 53000
+          },
+          "candidate": {
+            "max": 75000,
+            "median": 57500.0,
+            "min": 46000
+          },
+          "paired_change_percent": {
+            "max": 27.118644067796605,
+            "median": 6.446540880503149,
+            "min": -30.303030303030297
+          }
+        },
+        "producer_to_last_delivery_p99_ns": {
+          "baseline": {
+            "max": 65000,
+            "median": 59000.0,
+            "min": 52000
+          },
+          "candidate": {
+            "max": 73000,
+            "median": 55500.0,
+            "min": 43000
+          },
+          "paired_change_percent": {
+            "max": 23.728813559322038,
+            "median": 6.551499348109518,
+            "min": -33.84615384615385
+          }
+        },
+        "verified_logical_publications_per_second": {
+          "baseline": {
+            "max": 339304.57473025867,
+            "median": 320128.2381929944,
+            "min": 289710.53701837215
+          },
+          "candidate": {
+            "max": 346788.0198962853,
+            "median": 310938.77346722496,
+            "min": 278881.34266115166
+          },
+          "paired_change_percent": {
+            "max": 19.701555720182018,
+            "median": -2.0267958293524737,
+            "min": -17.80796268872662
+          }
+        }
+      },
+      "pairs": 6,
+      "profile": "native-required"
+    }
+  ]
+}

@@ -26,6 +26,8 @@ Framework **0.6.6** qualifies initial publication and retry around the producer'
 
 Framework **0.6.7** adds the [runnable five-process simulation](../primer.md#22-run-a-five-process-trading-simulation), the [completion review](milestone-6-completion.md) and [final native qualification](../../benchmarks/results/milestone-6-final-qualification/REPORT.md).
 
+Framework **0.6.8** integrates the completed Publishing profile into `main`. The [integration qualification](../../benchmarks/results/milestone-6-integration/REPORT.md) compares it with merged staging on Mac Studio and Neo.
+
 ## Correctness and recovery gates
 
 - Start the public tests from a Session with one producer and independently owned consumer Sources. Verify one immutable payload and publication identity, exact per-Queue sequence and delivery metadata, and cumulative outcomes in the original destination order. Mix direct sends and sets sharing a Queue. Exercise name and ID lookups, claim ownership and output buffers smaller than the full snapshot.

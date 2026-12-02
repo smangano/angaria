@@ -1278,7 +1278,7 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current/historical definitions, scalar/logical payloads, public recorded messaging with both acknowledgment modes, header-preserving copies, and accepted-log replay/export with exact-schema inspection. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. They are part of the [Milestone 6 completion review](milestones/milestone-6-completion.md). Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
@@ -1298,5 +1298,3 @@ The [fork-aware ownership optimization](performance-fork-aware-ownership.md) pre
 The [final qualification study](milestone-4-final-qualification.md) measures ordinary successful sends separately from a workload that looks up every accepted ID. The application rule is the same as in the examples above: a known `Accepted` result already establishes acceptance; an uncertain outcome must be resolved using its original ID. Choosing acknowledgment-free delivery still records accepted messages for replay.
 
 The [completed report](../benchmarks/results/milestone-4-final-qualification/README.md) shows both throughput and latency. Sending faster can fill a Queue sooner, so higher throughput can come with longer delivery times. It also shows how increasing credit trades more pending messages for latency, and why a slow consumer can make Spin waiting use substantial CPU. These are measured configuration choices, not promises that every application or payload beats nanomsg. The examples and public message/replay guarantees are unchanged.
-
-Framework **0.6.3** adds the all-destination Publishing lesson to the twenty lessons available at **0.5.9**.

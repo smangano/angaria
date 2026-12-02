@@ -1,6 +1,6 @@
 # Milestone 6 completion review
 
-Step 6.7, framework **0.6.7**, completes the Publishing Queue Set profile and adds the five-process trading simulation. The [milestone plan](milestone-6.md) records each step. The staging-to-`main` integration has its own version and qualified PR head. [Versioning policy](../../ROADMAP.md#versioning)
+Framework **0.6.8** is the Milestone 6 integration version. Step 6.7, framework **0.6.7**, completed the Publishing Queue Set profile and added the five-process trading simulation. The [milestone plan](milestone-6.md) records each step. [Versioning policy](../../ROADMAP.md#versioning)
 
 ## Supported Publishing profile
 
@@ -15,6 +15,8 @@ Step 6.7, framework **0.6.7**, completes the Publishing Queue Set profile and ad
 
 Native messaging uses the format and feature profiles in the [Publishing contract](../publishing-contract.md) and [producer log format](../producer-log-format.md). Recovery covers interruption of processes on a running coherent host. The current Source waiting policy is Spin.
 
+Recreate Sessions with Active partial Publishing sets sealed before **0.6.5** so their producer logs have the retry feature. The **0.6.8** framework version bump introduces no format changes. See the [Publishing compatibility rules](../publishing-contract.md#capacity-and-format-decisions).
+
 ## Verification
 
 | Requirement | Evidence |
@@ -23,6 +25,6 @@ Native messaging uses the format and feature profiles in the [Publishing contrac
 | Actual process death and replacement | [Publishing restart tests](../../test/test_recorded_publishing_restart.cpp) stop publishers at six boundaries from provisional writes through partial hints. [Live pause tests](../../test/test_recorded_publishing_live.cpp) return credit, wrap rings, and verify an unrelated producer can continue. |
 | Committed record validation | [Record validation tests](../../test/test_publishing_record_validation.cpp) deliberately damage native data and check that live delivery, writer replacement and fresh replay reject it. |
 | Public multi-process application | [Lesson 22](../primer.md#22-run-a-five-process-trading-simulation) qualifies All/Strict/reliable and Partial/Fair/loss configurations. The coordinator asserts per-Queue sequences, stable application IDs, exact gaps, audit deduplication, and bounded producer-log exhaustion. |
-| Performance | The [final native report](../../benchmarks/results/milestone-6-final-qualification/REPORT.md) compares completed delivery throughput, tail latency and recovery on Mac Studio and Neo. The [archive guide](../../benchmarks/results/milestone-6-final-qualification/ARCHIVE.md) links the raw inputs and reconstruction commands. |
+| Performance | The [0.6.7 full native report](../../benchmarks/results/milestone-6-final-qualification/REPORT.md) covers completed delivery throughput, tail latency, recovery and archive capture. The [0.6.8 integration report](../../benchmarks/results/milestone-6-integration/REPORT.md) compares the integration build with merged staging on Mac Studio and Neo. Both reports link the archived raw inputs and reconstruction commands. |
 
 The integration gate uses Linux x86_64, Linux ARM64 and macOS ARM64 on the integration PR's final head. macOS x86_64 qualification is available on request.
