@@ -63,7 +63,8 @@ namespace angaria::detail
 
     void check_policy(RuntimeAccess&, const mapped::PublishingDefinition& definition)
     {
-      if (definition._descriptor._acceptance != AcceptancePolicy::AllDestinations)
+      if (definition._descriptor._acceptance != AcceptancePolicy::AllDestinations &&
+          definition._descriptor._acceptance != AcceptancePolicy::Partial)
       {
         runtime_fail(ErrorCode::UnsupportedPolicy, "publishing_set.acceptance", "Publishing acceptance policy is not implemented by this native profile");
       }

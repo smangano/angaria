@@ -119,8 +119,8 @@ namespace angaria::detail
         return {publication, PublicationStatus::OutcomeUnknown, record->_topologyRevision, {}, count,
                 ErrorCode::OutputBufferTooSmall};
       }
-      runtime_value(recorded::copy_publication_outcomes(*record, outcomes));
-      return {publication, PublicationStatus::Accepted, record->_topologyRevision, outcomes.first(count), count,
+      const auto status = runtime_value(recorded::copy_publication_outcomes(*record, outcomes));
+      return {publication, status, record->_topologyRevision, outcomes.first(count), count,
               ErrorCode::None};
     }
   }
@@ -372,10 +372,6 @@ namespace angaria
       if (set->_state != EntityState::Active)
       {
         detail::runtime_fail(ErrorCode::NotActive, "publishing.state", "Publishing set is not Active");
-      }
-      if (set->_descriptor._acceptance == AcceptancePolicy::Partial)
-      {
-        detail::runtime_fail(ErrorCode::UnsupportedPolicy, "publishing.acceptance", "Partial acceptance is unavailable");
       }
       const auto& producer = resources->_producers.at(_state->_claim._task);
       const auto bindings = producer._options.publishing_sets();

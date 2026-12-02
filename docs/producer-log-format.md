@@ -30,7 +30,7 @@ The reserved prefix is 4,096 bytes. Its first 256 bytes are immutable metadata. 
 | 64 | 4 | Nonzero native ABI profile. |
 | 68 | 2 | Synchronization revision `2`. |
 | 70 | 2 | Atomic word width, `8` bytes. |
-| 72 | 8 | Required feature mask `1` for a direct-only producer, or `3` for a producer admitted for Publishing. Bit `1` denotes producer-owned commit. Bit `2` admits committed Publishing records in this producer file. |
+| 72 | 8 | Required feature mask `1` for direct-only, `3` for all-destination Publishing, or `7` for a producer with at least one Active partial set. Bit `1` denotes producer-owned commit, bit `2` admits Publishing records, and bit `4` admits the partial policy. |
 | 80 | 8 | Optional features, currently zero. |
 | 88 | 8 | Data beginning, `4096`. |
 | 96 | 160 | Reserved zero. |
@@ -93,9 +93,9 @@ Schema references are nonzero, at least `4096`, eight-byte aligned and within ho
 | 16 | 8 | Enqueue UTC time or zero for rejection. |
 | 24 | 8 | Reserved zero. |
 
-Acceptance status codes are `1` Accepted and `2` Rejected. Accepted rows require nonzero Queue sequence within the producer publication capacity and reason `None`; their timestamp may be zero or negative. Rejected rows require a known reason other than `None`/`OutcomeUnknown`, zero sequence and zero timestamp. There is no accepted record with zero accepted destinations. Queue IDs are nonzero and unique.
+Acceptance status codes are `1` Accepted and `2` Rejected. Accepted rows require nonzero Queue sequence within the producer publication capacity and reason `None`. Their timestamp may be zero or negative. Rejected rows require reason `QueueFull`, zero sequence and zero enqueue time. There is no accepted record with zero accepted destinations. Queue IDs are nonzero and unique.
 
-Acceptance policies, payload formats and reason codes reuse the explicit [wire-code tables](../include/angaria/detail/wire_codes.h). `AllDestinations` requires every row Accepted and `Partial` requires at least one. Direct publications have one row and `AllDestinations`. Publishing representations have a nonzero set ID. Step 6.3 admits only all-accepted Publishing records. Partial acceptance and explicit retry remain planned.
+Acceptance policies, payload formats and reason codes reuse the explicit [wire-code tables](../include/angaria/detail/wire_codes.h). `AllDestinations` requires every row Accepted and `Partial` requires at least one. Direct publications have one row and `AllDestinations`. Publishing representations have a nonzero set ID. Step 6.4 uses the same layout and requires the partial feature for a `Partial` record. Readers validate the complete ordered snapshot and advance only the accepted Queue sequences. Explicit retry records remain planned.
 
 For `D` destination rows and `P` payload bytes, the payload starts at `128 + 32*D` and total bytes are `align64(128 + 32*D + P)`. The minimum is 192 bytes. The plan includes the entire extent in producer reservation checks. Decoding requires exactly that extent, checks every destination and the canonical zero padding, and returns the payload span without copying it. The one-destination path initializes no uniqueness bitmap.
 

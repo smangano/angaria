@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect and reconstruct the matched Step 6.3 native Publishing IPC study.
+"""Collect and reconstruct native Publishing IPC studies.
 
 One logical publication completes when every required consumer verifies its
 bytes. Required also records the last processing acknowledgment. The
@@ -30,6 +30,7 @@ import source_selection_study as source
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("native-required", "native-none", "nanomsg")
+PARTIAL_PROFILES = ("partial-required", "partial-none")
 DESTINATIONS = (1, 2, 4, 8)
 PAYLOADS = (64, 256, 1024)
 (SEQUENCE, SCHEDULED, LOGICAL, CALL_BEGIN, CALL_END, COMPLETE, ACK,
@@ -41,8 +42,30 @@ SCRIPT_INPUTS = ("benchmarks/publishing_study.py", "benchmarks/source_selection_
 require, load_json, write_json, sha256 = common.require, common.load_json, common.write_json, common.sha256
 
 
+def plan_partial(messages, budget_ms):
+    require(1 <= messages <= 16384, "Partial burst must fit the reserved active Queue capacity")
+    base = dict(destinations=4, payload_bytes=256, history=0, warmup=1, messages=messages, budget_ms=budget_ms,
+                credits=messages + 1, pause_at=0, pause_ms=0, held_destinations=0, allow_loss=0)
+    cases = {
+        "partial-complete": base,
+        "partial-mixed": dict(base, held_destinations=1),
+        "partial-mixed-allowloss": dict(base, held_destinations=1, allow_loss=1),
+        "partial-all-rejected": dict(base, held_destinations=4),
+    }
+    attempts = []
+    names = tuple(cases)
+    for index in range(6):
+        for offset in range(len(cases)):
+            case = names[(index + offset) % len(cases)]
+            profiles = PARTIAL_PROFILES if (index + names.index(case)) % 2 == 0 else PARTIAL_PROFILES[::-1]
+            for position, profile in enumerate(profiles, 1):
+                attempts.append(dict(attempt=len(attempts) + 1, case=case, profile=profile,
+                                     round=index + 1, position=position))
+    return cases, attempts
+
+
 def plan(destinations=DESTINATIONS, payloads=PAYLOADS, history=8192, warmup=4096,
-         messages=16384, pressure=True, budget_ms=30000):
+         messages=16384, pressure=True, budget_ms=30000, partial=False, paired=False):
     require(destinations and len(set(destinations)) == len(destinations) and set(destinations) <= set(DESTINATIONS),
             "Invalid destination-count matrix")
     require(payloads and len(set(payloads)) == len(payloads) and set(payloads) <= set(PAYLOADS),
@@ -50,6 +73,9 @@ def plan(destinations=DESTINATIONS, payloads=PAYLOADS, history=8192, warmup=4096
     require(all(type(x) is int for x in (history, warmup, messages, budget_ms)) and
             0 <= history <= 65536 and 0 <= warmup <= 65536 and 1 <= messages <= 65536 and 20 < budget_ms <= 120000,
             "Invalid bounded cohort")
+    if partial:
+        require(not paired, "Partial measurement requires one revision")
+        return plan_partial(messages, budget_ms)
     require(not pressure or messages >= 4096, "The pressure pause requires 4,096 measured messages")
     base = dict(history=history, warmup=warmup, messages=messages, budget_ms=budget_ms,
                 credits=8, pause_at=0, pause_ms=0)
@@ -64,8 +90,15 @@ def plan(destinations=DESTINATIONS, payloads=PAYLOADS, history=8192, warmup=4096
         for round_index in range(len(orders)):
             order = orders[(index + round_index) % len(orders)]
             for position, profile in enumerate(order, 1):
-                attempts.append(dict(attempt=len(attempts) + 1, case=key, profile=profile,
-                                     round=round_index + 1, position=position))
+                request = dict(case=key, profile=profile, round=round_index + 1, position=position)
+                if paired:
+                    revisions = ("baseline", "candidate")
+                    if (index + round_index) % 2:
+                        revisions = revisions[::-1]
+                    for revision in revisions:
+                        attempts.append(dict(request, attempt=len(attempts) + 1, revision=revision))
+                else:
+                    attempts.append(dict(request, attempt=len(attempts) + 1))
     return cases, attempts
 
 
@@ -166,6 +199,9 @@ def execute(binary, request, case, output, timeout, lead_ms, cpus):
             workers.record(dict(kind="coordinator_resources", cpu_ns=coordinator_cpu_ns, observed_ns=ipc.clock_ns()))
             storage["done"] = session_storage(session, setup, output, "done")
             write_json(output / "storage.json", storage)
+            if request["profile"] in PARTIAL_PROFILES:
+                workers.send(names, "DRAIN")
+                workers.events(dict.fromkeys(names, "DRAINED"))
             workers.send(names, "FINISH")
             workers.exited()
     finally:
@@ -173,6 +209,7 @@ def execute(binary, request, case, output, timeout, lead_ms, cpus):
 
 
 def authenticate(directory, request, case, version, cpus):
+    partial = request["profile"] in PARTIAL_PROFILES
     control = [load_json(line) for line in (directory / "control.jsonl").read_text().splitlines()]
     starts = {item["worker"]: item for item in control if item["kind"] == "start"}
     names = worker_names(case)
@@ -207,22 +244,28 @@ def authenticate(directory, request, case, version, cpus):
         require(original == invocation and out.name == name + ".bin", "Unexpected worker command")
         recorded = [load_json(line) for line in (directory / (name + ".stdout.txt")).read_text().splitlines()]
         observed = [item for item in control if item["kind"] == "event" and item["worker"] == name]
+        expected_events = ["READY", "CLOCK", "PRELOADED", "WARM", "DONE"]
+        if partial:
+            expected_events.append("DRAINED")
         require(recorded == [item["value"] for item in observed] and
-                [item["event"] for item in recorded] == ["READY", "CLOCK", "PRELOADED", "WARM", "DONE"],
+                [item["event"] for item in recorded] == expected_events,
                 "Worker control transcript is incomplete or differs")
         require(all(item["role"] == role and item["actor"] == actor and item["version"] == version and
                     item["pid"] == starts[name]["pid"] for item in recorded), "Worker identity/version differs")
-        ready, clock, _, _, done = recorded
+        ready, clock, _, _, done = recorded[:5]
         cmds = [item for item in control if item["kind"] == "command" and item["worker"] == name]
-        require([item["value"].split()[0] for item in cmds] == ["CLOCK", "PRELOAD", "READY", "START", "FINISH"],
+        expected_commands = ["CLOCK", "PRELOAD", "READY", "START"] + (["DRAIN"] if partial else []) + ["FINISH"]
+        require([item["value"].split()[0] for item in cmds] == expected_commands,
                 "Unexpected benchmark barrier commands")
         require(ready["clock"] == "CLOCK_MONOTONIC" and ready["clock_resolution_ns"] > 0 and
                 clock["nonce"] == 1 and cmds[0]["value"] == "CLOCK 1" and
                 cmds[0]["sent_ns"] <= clock["clock_ns"] <= observed[1]["observed_ns"],
                 "Monotonic clock appears to have a different epoch in a worker")
         t0 = int(cmds[3]["value"].split()[1])
+        withheld = partial and 0 < actor <= case["held_destinations"]
         require(cmds[3]["sent_ns"] <= done["start_received_ns"] and
-                cmds[3]["sent_ns"] < t0 == done["t0_ns"] <= done["active_start_ns"] < done["end_ns"] <= observed[4]["observed_ns"],
+                cmds[3]["sent_ns"] < t0 == done["t0_ns"] <= done["active_start_ns"] <= done["end_ns"] <= observed[4]["observed_ns"] and
+                (withheld or done["active_start_ns"] < done["end_ns"]),
                 "Measured barrier timestamps are invalid")
         pause_begin, pause_end = done["pause_begin_ns"], done["pause_end_ns"]
         if case["pause_at"] and actor == case["destinations"]:
@@ -239,6 +282,13 @@ def authenticate(directory, request, case, version, cpus):
             require(buffers is None, "Native actor unexpectedly reported nanomsg buffers")
         timing[name] = dict(done, done_observed_ns=observed[4]["observed_ns"], start_dispatched_ns=cmds[3]["sent_ns"],
                             clock_read_mean_ns=ready["clock_read_mean_ns"], socket_buffers=buffers)
+        if partial:
+            drained = recorded[5]
+            require(drained["priming_deliveries"] == int(withheld) and
+                    observed[4]["observed_ns"] <= cmds[4]["sent_ns"] <= drained["drain_end_ns"] <=
+                    observed[5]["observed_ns"] <= cmds[5]["sent_ns"], "Post-measurement drain has invalid timing")
+            timing[name].update(drain_begin_ns=cmds[4]["sent_ns"], drain_end_ns=drained["drain_end_ns"],
+                                priming_deliveries=drained["priming_deliveries"])
     require(len({item["t0_ns"] for item in timing.values()}) == 1, "Actors did not share the measured T0")
     for name in starts:
         require(any(item["kind"] == "exit" and item["worker"] == name and item["returncode"] == 0 for item in control),
@@ -283,6 +333,8 @@ def rate(count, end, start):
 
 
 def validate_attempt(directory, request, case, version, cpus):
+    if request["profile"] in PARTIAL_PROFILES:
+        return validate_partial_attempt(directory, request, case, version, cpus)
     setup, timing, coordinator_cpu = authenticate(directory, request, case, version, cpus)
     storage = load_json((directory / "storage.json").read_text())
     native = request["profile"] != "nanomsg"
@@ -413,13 +465,109 @@ def validate_attempt(directory, request, case, version, cpus):
     return report
 
 
-def frozen_source(commit):
-    snapshot = provenance.source_snapshot(commit)
+def validate_partial_attempt(directory, request, case, version, cpus):
+    setup, timing, coordinator_cpu = authenticate(directory, request, case, version, cpus)
+    storage = load_json((directory / "storage.json").read_text())
+    required = request["profile"] == "partial-required"
+    count = case["destinations"]
+    held = case["held_destinations"]
+    total = case["messages"] + 1
+    t0 = timing["producer"]["t0_ns"]
+    complete_mask = (1 << count) - 1
+    expected_mask = complete_mask ^ ((1 << held) - 1)
+    producer = list(raw_rows(directory / "producer.bin"))
+    require(len(producer) == total, "Missing or duplicate producer operation")
+    for seq, row in enumerate(producer, 1):
+        require(row[SEQUENCE] == row[PUBLICATION] == seq and row[INCARNATION] > 0 and
+                row[SCHEDULED] == (row[LOGICAL] if seq == 1 else t0) and row[SCHEDULED] <= row[LOGICAL] <=
+                row[ID_BEGIN] <= row[ID_END] <= row[CALL_BEGIN] <= row[CALL_END] == row[COMPLETE] and
+                row[ACK] == row[QUEUE_SEQUENCE] == row[RETRIES] == 0 and
+                row[SUCCESS_NS] == row[API_NS] <= row[CALL_END] - row[CALL_BEGIN] and
+                row[DESTINATION] == (complete_mask if seq == 1 else expected_mask),
+                "Producer ID, transport call, or accepted route mask differs")
+        if seq in (1, 2, total):
+            require(row[HASH] == expected_hash(case["payload_bytes"], row), "Reference payload differs")
+    measured = producer[1:]
+    sender = timing["producer"]
+    require(sender["active_start_ns"] <= measured[0][LOGICAL] <= measured[-1][CALL_END] <= sender["end_ns"],
+            "Producer samples outside the timed cohort")
+
+    last_received = [0] * case["messages"]
+    last_verified = [0] * case["messages"]
+    last_ack = [0] * case["messages"]
+    per_dest = {}
+    for actor, name in enumerate(worker_names(case)[1:], 1):
+        consumer = list(raw_rows(directory / (name + ".bin")))
+        route_bit = 1 << (actor - 1)
+        expected = [sent for sent in producer if sent[DESTINATION] & route_bit]
+        require(len(expected) == len(consumer), "Delivery count differs from the accepted route population")
+        delivery = []
+        for local_seq, (row, sent) in enumerate(zip(consumer, expected), 1):
+            require(row[DESTINATION] == actor and row[:3] == sent[:3] and row[HASH] == sent[HASH] and
+                    row[PUBLICATION] == sent[PUBLICATION] and row[INCARNATION] == sent[INCARNATION] and
+                    row[QUEUE_SEQUENCE] == local_seq and row[CALL_BEGIN] <= row[CALL_END] and
+                    row[LOGICAL] <= row[CALL_END] <= row[COMPLETE] and
+                    row[SUCCESS_NS] <= row[API_NS] <= row[CALL_END] - row[CALL_BEGIN] and
+                    (row[ACK] >= row[COMPLETE] if required else row[ACK] == 0),
+                    "Destination delivered a wrong, extra or unacknowledged publication")
+            endpoint_end = row[ACK] or row[COMPLETE]
+            if sent[SEQUENCE] == 1:
+                phase = timing[name]
+                require((phase["drain_begin_ns"] <= row[CALL_BEGIN] <= endpoint_end <= phase["drain_end_ns"])
+                        if actor <= held else endpoint_end <= t0,
+                        "The priming publication escaped its intended phase")
+                continue
+            index = sent[SEQUENCE] - 2
+            require(timing[name]["active_start_ns"] <= row[CALL_BEGIN] <= endpoint_end <= timing[name]["end_ns"],
+                    "Delivery sample outside the timed cohort")
+            delivery.append(row[CALL_END] - row[LOGICAL])
+            last_received[index] = max(last_received[index], row[CALL_END])
+            last_verified[index] = max(last_verified[index], row[COMPLETE])
+            last_ack[index] = max(last_ack[index], row[ACK])
+        per_dest[name] = dict(accepted=len(expected) - 1, rejected=total - len(expected),
+                              delivered=len(delivery), acknowledged=len(delivery) if required else 0, skipped=0,
+                              policy="allow_loss" if case["allow_loss"] and actor == count else "recover_from_log")
+        if delivery:
+            per_dest[name]["delivery"] = quantiles(delivery)
+
+    fully_accepted = sum(row[DESTINATION] == complete_mask for row in measured)
+    fully_rejected = sum(row[DESTINATION] == 0 for row in measured)
+    accepted = len(measured) - fully_rejected
+    record_bytes = setup["bytes_per_record"]
+    for key, records in (("initial", 0), ("preloaded", 0), ("warmed", 1), ("done", 1 + accepted)):
+        committed = 4096 + record_bytes * records
+        require(4096 < setup["reserved_producer_bytes"] and record_bytes >= case["payload_bytes"] and
+                storage[key]["producer_committed_bytes"] == committed ==
+                struct.unpack("<Q", (directory / (key + ".tail.bin")).read_bytes())[0],
+                "A rejected-only operation used producer-log capacity or a retained operation missed a record")
+    counts = {key + "_routes": sum(route[key] for route in per_dest.values())
+              for key in ("accepted", "rejected", "delivered", "acknowledged", "skipped")}
+    report = dict(request=request, attempted_logical=len(measured), fully_accepted_logical=fully_accepted,
+                  partially_accepted_logical=accepted - fully_accepted, fully_rejected_logical=fully_rejected,
+                  verified_logical=sum(bool(end) for end in last_verified), per_destination=per_dest, **counts,
+                  logical_attempts_per_second=rate(len(measured), measured[-1][CALL_END], t0),
+                  producer_publish_api=quantiles([row[API_NS] for row in measured]),
+                  storage=storage, producer_reserved_bytes=setup["reserved_producer_bytes"],
+                  coordinator_cpu_ns=coordinator_cpu, participant_resources=timing,
+                  participant_cpu_ns=sum(actor["user_ns"] + actor["system_ns"] for actor in timing.values()))
+    require(report["verified_logical"] == accepted and report["accepted_routes"] == report["delivered_routes"],
+            "Logical completion did not cover every accepted route")
+    if accepted:
+        report.update(verified_logical_per_second=rate(accepted, max(last_verified), t0),
+                      delivery_to_last=quantiles([end - row[LOGICAL] for end, row in zip(last_received, measured) if end]))
+        if required:
+            report.update(acknowledged_logical_per_second=rate(accepted, max(last_ack), t0),
+                          ack_to_last=quantiles([end - row[LOGICAL] for end, row in zip(last_ack, measured) if end]))
+    return report
+
+
+def frozen_source(commit, root=ROOT):
+    snapshot = provenance.source_snapshot(commit, root=root)
     for name in SCRIPT_INPUTS:
-        original = subprocess.check_output(["git", "show", commit + ":" + name], cwd=ROOT)
-        require((ROOT / name).read_bytes() == original, "Benchmark helper is outside frozen source: " + name)
-        snapshot["sha256"][name] = sha256(ROOT / name)
-    snapshot["version"] = (ROOT / "VERSION").read_text().strip()
+        original = subprocess.check_output(["git", "show", commit + ":" + name], cwd=root)
+        require((root / name).read_bytes() == original, "Benchmark helper is outside frozen source: " + name)
+        snapshot["sha256"][name] = sha256(root / name)
+    snapshot["version"] = (root / "VERSION").read_text().strip()
     return snapshot
 
 
@@ -432,10 +580,15 @@ def archive_attempt(directory, output, number):
     return str(target.relative_to(output)), sha256(target)
 
 
-def summary(reports):
-    def spread(values):
-        return dict(median=statistics.median(values), min=min(values), max=max(values))
+def spread(values):
+    return dict(median=statistics.median(values), min=min(values), max=max(values))
 
+
+def summary(reports):
+    if "revision" in reports[0]["request"]:
+        return paired_summary(reports)
+    if reports[0]["request"]["profile"] in PARTIAL_PROFILES:
+        return partial_summary(reports)
     cells = {}
     for report in reports:
         request = report["request"]
@@ -471,13 +624,102 @@ def summary(reports):
     return result
 
 
+def latency_summary(row, runs, key):
+    values = [report[key] for report in runs]
+    for suffix in ("p50_ns", "p99_ns"):
+        if suffix in values[0]:
+            row[key + "_" + suffix] = spread([item[suffix] for item in values])
+
+
+def partial_summary(reports):
+    cells = {}
+    for report in reports:
+        request = report["request"]
+        cells.setdefault(request["case"], {}).setdefault(request["profile"], []).append(report)
+    result = {}
+    for case, profiles in cells.items():
+        result[case] = {}
+        for profile, runs in profiles.items():
+            row = dict(runs=len(runs))
+            for key in ("attempted_logical", "fully_accepted_logical", "partially_accepted_logical",
+                        "fully_rejected_logical", "verified_logical", "accepted_routes", "rejected_routes",
+                        "delivered_routes", "acknowledged_routes", "skipped_routes"):
+                require(all(run[key] == runs[0][key] for run in runs), "Partial population changed across rounds")
+                row[key] = runs[0][key]
+            row["measured_growth_bytes"] = (runs[0]["storage"]["done"]["producer_committed_bytes"] -
+                                            runs[0]["storage"]["warmed"]["producer_committed_bytes"])
+            for key in ("logical_attempts_per_second", "verified_logical_per_second",
+                        "acknowledged_logical_per_second", "participant_cpu_ns"):
+                if key in runs[0]:
+                    row[key] = spread([run[key] for run in runs])
+            for key in ("producer_publish_api", "delivery_to_last", "ack_to_last"):
+                if key in runs[0]:
+                    latency_summary(row, runs, key)
+            row["per_destination"] = {}
+            for name in runs[0]["per_destination"]:
+                routes = [run["per_destination"][name] for run in runs]
+                destination = {key: value for key, value in routes[0].items() if key != "delivery"}
+                if "delivery" in routes[0]:
+                    latency_summary(destination, routes, "delivery")
+                row["per_destination"][name] = destination
+            result[case][profile] = row
+    return result
+
+
+def paired_summary(reports):
+    revisions = ("baseline", "candidate")
+    runs = {name: [] for name in revisions}
+    cells = {}
+    for report in reports:
+        request = report["request"]
+        runs[request["revision"]].append(dict(report, request={key: value for key, value in request.items() if key != "revision"}))
+        cell = cells.setdefault(request["case"], {}).setdefault(request["profile"], {})
+        cell.setdefault(request["round"], {})[request["revision"]] = report
+    comparisons = {}
+    for case, profiles in cells.items():
+        comparisons[case] = {}
+        for profile, paired in profiles.items():
+            values = {"verified_logical_per_second": [], "delivery_to_last_p99_ns": [],
+                      "ack_to_last_p99_ns": []}
+            for pair in paired.values():
+                baseline, candidate = (pair[name] for name in revisions)
+                values["verified_logical_per_second"].append(
+                    100 * (candidate["verified_logical_per_second"] / baseline["verified_logical_per_second"] - 1))
+                for key in ("delivery_to_last", "ack_to_last"):
+                    if "p99_ns" in baseline.get(key, {}) and baseline[key]["p99_ns"] > 0:
+                        values[key + "_p99_ns"].append(100 * (candidate[key]["p99_ns"] / baseline[key]["p99_ns"] - 1))
+            comparisons[case][profile] = dict(pairs=len(paired), paired_change_percent={
+                key: spread(samples) for key, samples in values.items() if samples})
+    return dict(baseline=summary(runs["baseline"]), candidate=summary(runs["candidate"]), paired=comparisons)
+
+
+def benchmark_build_snapshot(binary, output):
+    _, build = provenance.build_snapshot(binary, output)
+    for name in ("flags.make", "link.txt"):
+        path = binary.parent / "CMakeFiles" / "angaria_publishing_comparison.dir" / name
+        if path.is_file():
+            retained = output / "provenance" / ("angaria_publishing_comparison-" + name)
+            shutil.copyfile(path, retained)
+            build["sha256"][retained.name] = sha256(retained)
+    return build
+
+
 def collect(options):
     output = options.output.resolve()
     binary = options.binary.resolve(strict=True)
     cpus = options.cpus
-    plan_options = dict(destinations=options.destinations, payloads=options.payloads, history=options.history,
-                        warmup=options.warmup, messages=options.messages, pressure=options.pressure,
-                        budget_ms=options.budget_ms)
+    paired = options.baseline_binary is not None
+    require(paired == bool(options.baseline_commit), "Provide both baseline executable and commit")
+    if options.partial:
+        require(not paired, "Partial measurement requires one revision")
+        plan_options = dict(partial=True, messages=12288 if options.messages is None else options.messages,
+                            budget_ms=options.budget_ms)
+    else:
+        plan_options = dict(destinations=options.destinations, payloads=options.payloads, history=options.history,
+                            warmup=options.warmup, messages=16384 if options.messages is None else options.messages,
+                            pressure=options.pressure, budget_ms=options.budget_ms)
+        if paired:
+            plan_options["paired"] = True
     cases, attempts = plan(**plan_options)
     max_actors = 1 + max(case["destinations"] for case in cases.values())
     require(cpus is None or (hasattr(os, "sched_getaffinity") and len(cpus) == max_actors and
@@ -486,20 +728,27 @@ def collect(options):
     require(options.timeout > 3 * (options.budget_ms / 1000) and 1 <= options.start_lead_ms <= 1000,
             "Coordinator must cover three worker phases and use a bounded start lead")
     snapshot = frozen_source(options.source_commit)
+    binaries = {"candidate": binary}
+    snapshots = {"candidate": snapshot}
+    if paired:
+        baseline = options.baseline_binary.resolve(strict=True)
+        baseline_cache = provenance.cache_values(baseline.parent / "CMakeCache.txt")
+        baseline_root = Path(baseline_cache["CMAKE_HOME_DIRECTORY"])
+        snapshots["baseline"] = frozen_source(options.baseline_commit, root=baseline_root)
+        require(snapshots["baseline"]["commit"] != snapshot["commit"], "Revision control requires different commits")
+        binaries["baseline"] = baseline
     output.mkdir(parents=True, exist_ok=False)
     (output / "raw").mkdir()
-    _, build = provenance.build_snapshot(binary, output)
-    for name in ("flags.make", "link.txt"):
-        path = binary.parent / "CMakeFiles" / "angaria_publishing_comparison.dir" / name
-        if path.is_file():
-            retained = output / "provenance" / ("angaria_publishing_comparison-" + name)
-            shutil.copyfile(path, retained)
-            build["sha256"][retained.name] = sha256(retained)
+    build = benchmark_build_snapshot(binary, output)
     manifest = dict(format="angaria-publishing-study-v1", host_label=options.host_label, source=snapshot, build=build,
                     dependency=ipc.pinned_dependency(), started_utc=datetime.now(timezone.utc).isoformat(),
                     plan_options=plan_options, cases=cases, attempts=attempts, cpus=cpus,
                     time_budget_seconds=options.timeout, start_lead_ms=options.start_lead_ms,
                     commands=sys.argv, raw_sha256={}, failures=[], complete=False)
+    if paired:
+        baseline_output = output / "baseline"
+        baseline_output.mkdir()
+        manifest["baseline"] = dict(source=snapshots["baseline"], build=benchmark_build_snapshot(baseline, baseline_output))
     write_json(output / "manifest.json", manifest)
     reports = []
     for request in attempts:
@@ -509,8 +758,9 @@ def collect(options):
             try:
                 case = cases[request["case"]]
                 require(shutil.disk_usage("/tmp").free >= 256 * 1024 * 1024, "Less than 256 MiB free in /tmp")
-                execute(binary, request, case, directory, options.timeout, options.start_lead_ms, cpus)
-                report = validate_attempt(directory, request, case, snapshot["version"], cpus)
+                revision = request.get("revision", "candidate")
+                execute(binaries[revision], request, case, directory, options.timeout, options.start_lead_ms, cpus)
+                report = validate_attempt(directory, request, case, snapshots[revision]["version"], cpus)
                 reports.append(report)
                 write_json(directory / "report.json", report)
             except BaseException as error:
@@ -527,21 +777,33 @@ def collect(options):
     manifest.update(source_after=frozen_source(options.source_commit), executable_sha256_after=sha256(binary),
                     completed_utc=datetime.now(timezone.utc).isoformat(),
                     complete=not manifest["failures"] and len(reports) == len(attempts))
+    if paired:
+        manifest["baseline"].update(source_after=frozen_source(options.baseline_commit, root=baseline_root),
+                                    executable_sha256_after=sha256(baseline))
     write_json(output / "manifest.json", manifest)
     require(manifest["complete"], "Study incomplete; all attempted evidence was retained")
     write_json(output / "summary.json", summary(reports))
+
+
+def verify_build(entry, output):
+    require(entry["source"] == entry["source_after"] and
+            entry["executable_sha256_after"] == entry["build"]["sha256"]["executable"],
+            "Source or executable provenance changed")
+    for name, digest in entry["build"]["sha256"].items():
+        if name not in ("angaria.a", "nanomsg.a", "executable"):
+            require(name == Path(name).name and sha256(output / "provenance" / name) == digest, "Build evidence changed")
 
 
 def verify(output):
     manifest = load_json((output / "manifest.json").read_text())
     require(manifest["format"] == "angaria-publishing-study-v1" and manifest["complete"] and not manifest["failures"],
             "Incomplete or failed collection")
-    require(manifest["source"] == manifest["source_after"] and manifest["executable_sha256_after"] ==
-            manifest["build"]["sha256"]["executable"] and manifest["dependency"] == ipc.pinned_dependency(),
-            "Source, executable or dependency provenance changed")
-    for name, digest in manifest["build"]["sha256"].items():
-        if name not in ("angaria.a", "nanomsg.a", "executable"):
-            require(name == Path(name).name and sha256(output / "provenance" / name) == digest, "Build evidence changed")
+    require(manifest["dependency"] == ipc.pinned_dependency(), "Dependency provenance changed")
+    verify_build(manifest, output)
+    versions = {"candidate": manifest["source"]["version"]}
+    if "baseline" in manifest:
+        verify_build(manifest["baseline"], output / "baseline")
+        versions["baseline"] = manifest["baseline"]["source"]["version"]
     cases, attempts = plan(**manifest["plan_options"])
     require(cases == manifest["cases"] and attempts == manifest["attempts"] and len(attempts) == len(manifest["raw_sha256"]),
             "Recorded plan or attempt population differs")
@@ -552,29 +814,36 @@ def verify(output):
         with tempfile.TemporaryDirectory(prefix="angaria-pub-verify-") as temporary:
             directory = Path(temporary)
             source.extract_attempt(output / name, directory)
-            report = validate_attempt(directory, request, cases[request["case"]], manifest["source"]["version"], manifest["cpus"])
+            version = versions[request.get("revision", "candidate")]
+            report = validate_attempt(directory, request, cases[request["case"]], version, manifest["cpus"])
             require(report == load_json((directory / "report.json").read_text()), "Report differs from raw reconstruction")
             reports.append(report)
     require(summary(reports) == load_json((output / "summary.json").read_text()), "Summary differs from raw reconstruction")
     print(json.dumps(dict(verified_attempts=len(reports), source=manifest["source"]["commit"])))
 
 
-def smoke(binary, output, profiles=PROFILES):
+def smoke(binary, output, profiles, partial=False):
     binary = binary.resolve(strict=True)
     output.mkdir(parents=True, exist_ok=False)
-    case = dict(destinations=2, payload_bytes=64, history=8, warmup=8, messages=24, credits=1,
-                pause_at=8, pause_ms=10, budget_ms=8000)
-    for profile in profiles:
-        directory = output / profile
-        directory.mkdir()
-        request = dict(attempt=1, case="two-actors", profile=profile, round=1, position=1)
-        execute(binary, request, case, directory, 30, 50, None)
-        version = load_json((directory / "setup.stdout.txt").read_text())["version"]
-        report = validate_attempt(directory, request, case, version, None)
-        if profile != "nanomsg":
-            require(report["producer_retries"] > 0, "One-credit pause failed to cause native backpressure")
-        write_json(directory / "report.json", report)
-        print(json.dumps(dict(profile=profile, verified=report["verified_logical"], retries=report["producer_retries"])))
+    if partial:
+        cases, _ = plan_partial(64, 8000)
+    else:
+        cases = {"two-actors": dict(destinations=2, payload_bytes=64, history=8, warmup=8, messages=24, credits=1,
+                                    pause_at=8, pause_ms=10, budget_ms=8000)}
+    allowed_profiles = PARTIAL_PROFILES if partial else PROFILES
+    require(profiles is None or set(profiles) <= set(allowed_profiles), "Invalid profile for the smoke cohort")
+    for name, case in cases.items():
+        for profile in profiles or allowed_profiles:
+            directory = output / (name + "-" + profile if partial else profile)
+            directory.mkdir()
+            request = dict(attempt=1, case=name, profile=profile, round=1, position=1)
+            execute(binary, request, case, directory, 30, 50, None)
+            version = load_json((directory / "setup.stdout.txt").read_text())["version"]
+            report = validate_attempt(directory, request, case, version, None)
+            if not partial and profile != "nanomsg":
+                require(report["producer_retries"] > 0, "One-credit pause failed to cause native backpressure")
+            write_json(directory / "report.json", report)
+            print(json.dumps(dict(case=name, profile=profile, verified=report["verified_logical"])))
 
 
 def integers(text):
@@ -588,12 +857,15 @@ def main():
     collection.add_argument("binary", type=Path)
     collection.add_argument("--output", type=Path, required=True)
     collection.add_argument("--source-commit", required=True)
+    collection.add_argument("--baseline-binary", type=Path)
+    collection.add_argument("--baseline-commit")
     collection.add_argument("--host-label", required=True)
     collection.add_argument("--cpus", type=integers)
     collection.add_argument("--destinations", type=integers, default=list(DESTINATIONS))
     collection.add_argument("--payloads", type=integers, default=list(PAYLOADS))
     collection.add_argument("--no-pressure", dest="pressure", action="store_false")
-    for name, default in (("history", 8192), ("warmup", 4096), ("messages", 16384),
+    collection.add_argument("--partial", action="store_true")
+    for name, default in (("history", 8192), ("warmup", 4096), ("messages", None),
                           ("budget-ms", 30000), ("timeout", 125), ("start-lead-ms", 60)):
         collection.add_argument("--" + name, type=int, default=default)
     verification = sub.add_parser("verify")
@@ -601,14 +873,15 @@ def main():
     smoke_test = sub.add_parser("smoke")
     smoke_test.add_argument("binary", type=Path)
     smoke_test.add_argument("output", type=Path)
-    smoke_test.add_argument("--profiles", choices=PROFILES, nargs="+", default=PROFILES)
+    smoke_test.add_argument("--partial", action="store_true")
+    smoke_test.add_argument("--profiles", choices=(*PROFILES, *PARTIAL_PROFILES), nargs="+")
     options = parser.parse_args()
     if options.command == "collect":
         collect(options)
     elif options.command == "verify":
         verify(options.output)
     else:
-        smoke(options.binary, options.output, options.profiles)
+        smoke(options.binary, options.output, options.profiles, options.partial)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,8 @@ Each step PR targets `milestone-6`. The completion PR targets `main` and receive
 
 Framework **0.6.2** implements the [private Publishing profile](../producer-log.md#private-publishing-profile) for prepared all-destination appends and Source routing. The [component report](../../benchmarks/results/milestone-6-private-publishing/REPORT.md) records Mac Studio and Neo cost checks, including the confirmed Neo direct cold-reopen increase. Framework **0.6.3** admits public all-destination Publishing with the same producer-log feature. [Lesson 21](../primer.md#21-publish-one-message-to-two-independent-consumers) shows two independent consumers and how one full Queue stops both routes before any acceptance. The [public comparison](../../benchmarks/results/milestone-6-public-publishing/REPORT.md) records the full fan-out matrix and same-host direct controls.
 
+Framework **0.6.4** admits partial acceptance for initial Publishing. The producer stores accepted and rejected rows together and advances only the accepting Queue sequences. The same lesson shows how to look up the original result after credit returns. The [qualification report](../../benchmarks/results/milestone-6-partial-publishing/REPORT.md) records complete, mixed and all-rejected runs, along with the same-host controls.
+
 ## Correctness and recovery gates
 
 - Start the public tests from a Session with one producer and independently owned consumer Sources. Verify one immutable payload and publication identity, exact per-Queue sequence and delivery metadata, and cumulative outcomes in the original destination order. Mix direct sends and sets sharing a Queue. Exercise name and ID lookups, claim ownership and output buffers smaller than the full snapshot.

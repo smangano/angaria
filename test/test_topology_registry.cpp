@@ -575,8 +575,6 @@ namespace
     feed._ringCapacity = std::numeric_limits<std::uint64_t>::max();
     expect_error(actor.register_queue(feed), ErrorCode::InvalidArgument);
     auto outputs = publishing();
-    outputs._acceptance = AcceptancePolicy::Partial;
-    expect_error(actor.register_publishing_set(outputs), ErrorCode::UnsupportedPolicy);
     outputs._acceptance = static_cast<AcceptancePolicy>(99);
     expect_error(actor.register_publishing_set(outputs), ErrorCode::InvalidArgument);
     expect_error(actor.describe_queue(QueueId::Invalid), ErrorCode::InvalidArgument);

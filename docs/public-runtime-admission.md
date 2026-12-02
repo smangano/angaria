@@ -1,6 +1,6 @@
 # Public recorded runtime
 
-Framework **0.5.8**, milestone step **5.7**, qualifies the public multi-input runtime and its multi-process example. Configured allowed loss was added in step 5.6. Framework **0.6.3** adds `PublishingQueueSet` for all-destination acceptance. Normal ID issuance, send, publish, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
+Framework **0.5.8**, milestone step **5.7**, qualifies the public multi-input runtime and its multi-process example. Configured allowed loss was added in step 5.6. Framework **0.6.3** adds `PublishingQueueSet` for all-destination acceptance. Framework **0.6.4** adds partial acceptance. Normal ID issuance, send, publish, acceptance lookup, receive, acknowledgment, and release acquire no Session administrative gate.
 
 ## Setup and admission
 
@@ -15,7 +15,7 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Facility | Current behavior |
 | --- | --- |
 | Producer ownership | One Task-owned log and ID issuer shared by outgoing Queue writers and Publishing sets, including duplicate handles. |
-| Publishing | An Active set accepts for all its destinations together. Each destination keeps independent Queue credit and processing progress. |
+| Publishing | An Active set uses all-destination or partial acceptance. Each destination keeps independent Queue credit and processing progress. |
 | Schemas | All registered supported exact Binary schemas cached at opening; selection uses `MessageHeader::_schema`. |
 | Tasks | Process Tasks and Thread Tasks with their live parent Process claims. Handles retain the required claims. |
 | Source inputs | One or several Active input Queues per Source, bounded by configured memberships; independent cursors and one shared progress owner. |
@@ -23,7 +23,7 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Processing | `required` acknowledgment by default; explicit `none` returns a `MessageView` without a processing token. |
 | Storage/wait | Two-plane native storage and Spin waiting. |
 | Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
-| Later policies | Partial Publishing acceptance, explicit retry of an accepted publication, alternative waits, segmentation, and reclamation remain planned. |
+| Later policies | Explicit retry of a rejected route on a retained publication, alternative waits, segmentation, and reclamation remain planned. |
 
 A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and all four implemented selection policies.
 
@@ -41,7 +41,11 @@ The Session's `max_log_bytes` bounds administrative Registry/journal storage. `p
 
 Open an Active set as its producer Task, then call `publish` with an ID from that Task and one message. The result describes every destination in its sealed membership order. A full recover-from-log destination returns `QueueFull`. Other eligible destinations report `AcceptanceAborted` because the whole set rejects. No Queue advances and the producer appends no record on this known rejection. If all destinations are eligible and quota remains, one producer-log commit accepts the payload and advances each destination's own Queue sequence. `publication_status` can resolve the accepted ID and recover all its original outcomes.
 
-Producers with Active all-destination sets use the Publishing producer-log feature. Recreate Sessions sealed by an earlier release if they contain such a set. Acceptance and replay use the recorded Publishing revision and exact ordered routes. A Queue-filtered replay includes the publication once for a matching Queue. Each consumer receives and acknowledges independently. [Publishing contract](publishing-contract.md) · [Primer lesson 21](primer.md#21-publish-one-message-to-two-independent-consumers)
+### Partial Publishing
+
+With `partial`, a full recover-from-log Queue reports `QueueFull` while eligible destinations can accept. AllowLoss routes remain eligible with no transport credit check. If any destination accepts, the log commits one payload and a complete ordered result. The accepted rows get Queue sequences. If every Queue is full, the attempt returns `Rejected` without a log append. Lookup and an identical repeat return the original `Partial` or `Accepted` result for a committed ID.
+
+The producer's [required log features](producer-log-format.md#producer-file-prefix) advertise the policies in its Active sets. Acceptance and replay use the recorded Publishing revision and ordered outcomes. Queue-filtered replay selects accepted rows for that Queue while returning the full snapshot. Each consumer receives and acknowledges independently. [Publishing contract](publishing-contract.md) · [Primer lesson 21](primer.md#21-publish-one-message-to-two-independent-consumers)
 
 ## Receiving and processing progress
 

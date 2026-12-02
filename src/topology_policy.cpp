@@ -45,7 +45,7 @@ namespace angaria::detail
   AcceptancePolicy resolve_publishing(const PublishingQueueSetDescriptor& descriptor, const SessionOptions& options)
   {
     const auto acceptance = descriptor._acceptance.value_or(options._defaults._acceptance);
-    if (acceptance != AcceptancePolicy::AllDestinations)
+    if (acceptance != AcceptancePolicy::AllDestinations && acceptance != AcceptancePolicy::Partial)
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "publishing_set.acceptance", "Publishing acceptance policy is not implemented by this native profile");
     }

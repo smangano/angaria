@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Partial Publishing, additional waits and log reclamation remain planned. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Explicit retry of a rejected Publishing route, additional waits and log reclamation remain planned. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -1150,11 +1150,28 @@ Audit is full. The second Tick reached neither Queue.
 After Audit returns credit, the same ID reaches both Queues at sequence 2.
 ```
 
-Each accepted Tick has one payload and one publication ID in the producer log. Each consumer sees the sequence for its own Queue and uses that Source's own token to acknowledge. The two sequences happen to match here because both Queues start empty and accept the same two publications. Mix in a direct send to one Queue and its sequence can advance ahead of the other Queue. An operation error such as `OutcomeUnknown` needs separate handling. Keep the original ID and use `Task::publication_status()` to resolve its acceptance before issuing any replacement work. The [Publishing contract](publishing-contract.md) describes the complete admission and outcome rules.
+Run the same program with partial acceptance in a fresh directory.
+
+```sh
+mkdir "$primer_workspace/21-partial"
+sed 's/acceptance = "all_destinations"/acceptance = "partial"/' examples/primer/publishing.toml \
+  > "$primer_workspace/21-partial/settings.toml"
+./build/angaria_primer_21_publishing "$primer_workspace/21-partial/settings.toml"
+```
+
+The second Tick now commits with a `Partial` result. Strategy receives it at its Queue sequence 2. Audit gets `QueueFull` and no sequence for that Tick. After Audit receives its first Tick and returns credit, both an identical repeat of `publish` and `Task::publication_status()` return the original outcomes in the same order. Audit can poll its Source and see that the second Tick never arrived. This is the expected output.
+
+```text
+Published one Tick to Audit and Strategy at Queue sequence 1.
+Audit is full. Strategy accepted the second Tick at Queue sequence 2.
+Lookup and repeated publish report the same Partial outcome. Audit received no second Tick.
+```
+
+Each committed Tick has one payload and one publication ID in the producer log. Each accepting Queue advances its own sequence. Its consumer uses that Source's own token to acknowledge. If a publish call returns an operation error such as `OutcomeUnknown`, keep the original ID and use `Task::publication_status()` to resolve its acceptance before issuing replacement work. The [Publishing contract](publishing-contract.md) describes the complete admission and outcome rules.
 
 ## What comes next
 
-The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application, policy matrix and supporting evidence. The [Milestone 6 plan](milestones/milestone-6.md) covers partial acceptance, explicit retry and a five-process trading simulation following the all-destination profile in lesson 21.
+The [milestone-5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application, policy matrix and supporting evidence. The [Milestone 6 plan](milestones/milestone-6.md) continues with explicit retry and a five-process trading simulation.
 
 Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. The lessons above use implemented public calls.
 
@@ -1176,7 +1193,7 @@ The log stores persistent definitions and updates. Registry entries can fit with
 | `Conflict` | A name or identity is already registered with a different definition, or a publication ID was reused for different content. Inspect it; repeating the changed registration will not edit it. |
 | `SchemaConflict` | An immutable message schema disagrees with the requested definition. Register an appropriate new version. |
 | `CapacityExceeded` | A reserved entity/membership count or a sequence/operation counter is exhausted. Use the error path/message to distinguish them. |
-| `QueueFull` | The connection has no transport credit. This publication was not accepted; let the consumer make progress and retry the same eligible ID. |
+| `QueueFull` | This destination had no transport credit. Check the full report for acceptance on other routes. When every route rejected, let the consumer make progress and submit the same still-eligible ID. |
 | `AcceptanceAborted` | A destination had credit when another destination in the same all-destination set was full. The whole set rejects the publication. |
 | `LogFull` | The bounded log cannot hold the required append. Count capacity alone is insufficient. |
 | `IoError` | A native file operation or stored-state check failed. Inspect its path and message; an OS growth limit can fail even when the Session's byte budget has room. |
@@ -1219,7 +1236,7 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 6 | Compare all-destination and partial acceptance, retry rejected destinations, and run the five-process trading simulation. |
+| 6 | Retry rejected destinations and run the five-process trading simulation. |
 | 7 | Compare spinning with Linux eventfd waiting and explain wakeups and endpoint replacement. |
 | 8 | Grow segmented storage and handle allocation limits and restart. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |

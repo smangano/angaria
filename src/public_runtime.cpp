@@ -61,10 +61,6 @@ namespace angaria::detail
           {
             runtime_fail(ErrorCode::NotActive, "publishing.state", "Publishing set is not Active");
           }
-          if (definition._descriptor._acceptance == AcceptancePolicy::Partial)
-          {
-            runtime_fail(ErrorCode::UnsupportedPolicy, "publishing.acceptance", "Partial acceptance is unavailable");
-          }
         }
       }
       task->_recordedResources = runtime_recorded_resources(access, admit ? task->_claim : TaskClaim{});

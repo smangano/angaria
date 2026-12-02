@@ -48,6 +48,8 @@ namespace
     std::uint64_t _pauseAt{};
     std::uint64_t _pauseMs{};
     std::uint64_t _budgetMs{30000};
+    std::uint64_t _heldDestinations{};
+    bool _allowLoss{};
 
     std::uint64_t total() const noexcept
     {
@@ -59,7 +61,11 @@ namespace
     }
     bool is_required() const noexcept
     {
-      return _profile == "native-required";
+      return _profile == "native-required" || _profile == "partial-required";
+    }
+    bool is_partial() const noexcept
+    {
+      return _profile == "partial-required" || _profile == "partial-none";
     }
   };
 
@@ -85,24 +91,39 @@ namespace
       else if (name == "--pause-at") options._pauseAt = parse_count(value, name);
       else if (name == "--pause-ms") options._pauseMs = parse_count(value, name);
       else if (name == "--budget-ms") options._budgetMs = parse_count(value, name);
+      else if (name == "--held-destinations") options._heldDestinations = parse_count(value, name);
+      else if (name == "--allow-loss")
+      {
+        const auto enabled = parse_count(value, name);
+        require(enabled <= 1, "AllowLoss must be zero or one");
+        options._allowLoss = enabled == 1;
+      }
       else require(false, "Unknown Publishing comparison option");
     }
     const bool consumer = options._role == "consumer";
     require(consumer || options._role == "producer" || options._role == "setup", "Unknown role");
-    require(options.is_nanomsg() || options.is_required() || options._profile == "native-none", "Unknown profile");
+    require(options.is_nanomsg() || options.is_partial() || options.is_required() || options._profile == "native-none",
+            "Unknown profile");
     require(!options._directory.empty() && (options._role == "setup" || !options._output.empty()), "Missing path");
     require((consumer && options._actor >= 1 && options._actor <= options._destinations) ||
                 (!consumer && options._actor == 0),
             "Invalid actor for this role");
     require(options._destinations >= 1 && options._destinations <= max_destinations &&
                 ipc::valid_payload_size(options._payloadBytes) && options._history <= 65536 && options._warmup <= 65536 &&
-                options._messages >= 1 && options._messages <= 65536 && options._credits >= 1 && options._credits <= 128 &&
+                options._messages >= 1 && options._messages <= 65536 && options._credits >= 1 &&
+                options._credits <= (options.is_partial() ? 16385 : 128) &&
                 options._budgetMs >= 1 && options._budgetMs <= 120000,
             "Invalid finite Publishing comparison bounds");
     require((options._pauseAt == 0 && options._pauseMs == 0) ||
                 (options._pauseAt >= 1 && options._pauseAt <= options._messages && options._pauseMs >= 1 &&
                     options._pauseMs <= 1000 && options._pauseMs < options._budgetMs),
             "A consumer pause requires a measured message index and bounded duration");
+    require(options.is_partial() ?
+                (options._history == 0 && options._warmup == 1 && options._pauseAt == 0 &&
+                 options._credits == options._messages + 1 && options._heldDestinations <= options._destinations &&
+                 (!options._allowLoss || options._heldDestinations < options._destinations)) :
+                (options._heldDestinations == 0 && !options._allowLoss),
+            "Partial cohorts require one priming record and enough credit on every active destination");
     return options;
   }
 
@@ -254,7 +275,7 @@ namespace
     PublishingQueueSetDescriptor publishing;
     publishing._name = "Broadcast";
     publishing._owner = producer;
-    publishing._acceptance = AcceptancePolicy::AllDestinations;
+    publishing._acceptance = options.is_partial() ? AcceptancePolicy::Partial : AcceptancePolicy::AllDestinations;
     for (std::uint64_t actor = 1; actor <= options._destinations; ++actor)
     {
       const auto consumer = value(registry.register_task(TaskDescriptor{name_for("Consumer", actor)}));
@@ -268,7 +289,12 @@ namespace
       queue._name = name_for("Queue", actor);
       queue._producer = producer;
       queue._sourceSet = sourceId;
-      queue._delivery = DeliveryPolicy::RecoverFromLog;
+      queue._delivery = options._allowLoss && actor == options._destinations ? DeliveryPolicy::AllowLoss :
+                                                                            DeliveryPolicy::RecoverFromLog;
+      if (actor <= options._heldDestinations)
+      {
+        queue._ringCapacity = 1;
+      }
       const auto queueId = value(registry.register_queue(queue));
       publishing._destinations.push_back(queueId);
       value(registry.activate_source_set(sourceId));
@@ -415,7 +441,9 @@ namespace
     std::this_thread::yield();
   }
 
-  void send_native(Endpoints& endpoints, Observation& row, std::span<const std::byte> bytes, std::uint64_t deadline)
+  template <bool Partial>
+  void send_native(const Options& options, Endpoints& endpoints, Observation& row, std::span<const std::byte> bytes,
+      std::uint64_t deadline)
   {
     row._idBegin = ipc::monotonic_ns();
     const auto id = value(endpoints._task->next_publication_id());
@@ -440,6 +468,39 @@ namespace
       }
       require(report._publication == id && report._destinations.size() == endpoints._queues.size(),
               "Public Publishing omitted the publication or a destination");
+      if constexpr (Partial)
+      {
+        // The unmeasured priming record fills one credit on each withheld
+        // route. Every other route reserves enough space for the entire burst.
+        const auto held = row._sequence == 1 ? 0 : options._heldDestinations;
+        const auto status = held == 0 ? PublicationStatus::Accepted :
+            (held == options._destinations ? PublicationStatus::Rejected : PublicationStatus::Partial);
+        require(report._status == status, "Partial transport did not observe the planned credit state");
+        std::uint64_t acceptedMask{};
+        for (std::size_t index = 0; index < endpoints._queues.size(); ++index)
+        {
+          const auto& destination = report._destinations[index];
+          require(destination._queue == endpoints._queues[index], "Partial Publishing changed destination order");
+          if (index < held)
+          {
+            require(destination._status == DestinationStatus::Rejected &&
+                        destination._reason == ErrorCode::QueueFull && !destination._queueSequence,
+                    "Withheld destination must report full credit and no sequence");
+          }
+          else
+          {
+            require(destination._status == DestinationStatus::Accepted &&
+                        destination._reason == ErrorCode::None && destination._queueSequence == row._sequence,
+                    "Eligible destination must accept with its own next Queue sequence");
+            acceptedMask |= std::uint64_t{1} << index;
+          }
+        }
+        // Partial producer sidecars use the route word for the accepted mask.
+        row._destination = acceptedMask;
+        row._callEnd = end;
+        row._successfulNs = end - begin;
+        return;
+      }
       if (report._status == PublicationStatus::Accepted)
       {
         for (std::size_t index = 0; index < endpoints._queues.size(); ++index)
@@ -505,6 +566,7 @@ namespace
     }
   }
 
+  template <bool Partial>
   void produce(const Options& options, Endpoints& endpoints, Observations& rows, std::span<std::byte> bytes,
       std::uint64_t first, std::uint64_t end, std::uint64_t scheduled, std::uint64_t deadline)
   {
@@ -518,13 +580,17 @@ namespace
       row._scheduled = scheduled ? scheduled : row._logicalStart;
       ipc::fill_payload(bytes, sequence, row._scheduled, row._logicalStart);
       row._hash = ipc::payload_hash(bytes);
-      if (options.is_nanomsg())
+      if constexpr (Partial)
+      {
+        send_native<true>(options, endpoints, row, bytes, deadline);
+      }
+      else if (options.is_nanomsg())
       {
         send_nanomsg(endpoints, rows, row, bytes, deadline);
       }
       else
       {
-        send_native(endpoints, row, bytes, deadline);
+        send_native<false>(options, endpoints, row, bytes, deadline);
       }
       row._completed = row._callEnd;
       rows.append(row);
@@ -647,6 +713,7 @@ namespace
   void peer(const Options& options)
   {
     const bool producer = options._role == "producer";
+    const bool withheld = !producer && options._actor <= options._heldDestinations;
     Endpoints endpoints{options, producer};
     Observations rows{options};
     std::array<std::byte, 1024> buffer{};
@@ -681,7 +748,14 @@ namespace
     {
       if (producer)
       {
-        produce(options, endpoints, rows, bytes, first, end, scheduled, deadline);
+        if (options.is_partial())
+        {
+          produce<true>(options, endpoints, rows, bytes, first, end, scheduled, deadline);
+        }
+        else
+        {
+          produce<false>(options, endpoints, rows, bytes, first, end, scheduled, deadline);
+        }
       }
       else
       {
@@ -691,8 +765,11 @@ namespace
     work(1, options._history + 1, 0, ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs));
     event(options, "PRELOADED");
     require(ipc::read_command()._cmd == "READY", "Expected warmup barrier");
-    work(options._history + 1, options._history + options._warmup + 1, 0,
-        ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs));
+    if (!withheld)
+    {
+      work(options._history + 1, options._history + options._warmup + 1, 0,
+          ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs));
+    }
     event(options, "WARM");
     next = ipc::read_command();
     require(next._cmd == "START" && next._t0Ns != 0, "Expected measured START barrier");
@@ -700,7 +777,10 @@ namespace
     const auto deadline = ipc::deadline_ns(next._t0Ns, options._budgetMs);
     const auto active = ipc::wait_until(next._t0Ns, deadline);
     const auto before = ipc::process_resources();
-    work(options._history + options._warmup + 1, options.total() + 1, next._t0Ns, deadline);
+    if (!withheld)
+    {
+      work(options._history + options._warmup + 1, options.total() + 1, next._t0Ns, deadline);
+    }
     const auto end = ipc::monotonic_ns();
     const auto resources = ipc::resource_difference(ipc::process_resources(), before);
     const auto threads = ipc::thread_count();
@@ -711,6 +791,21 @@ namespace
         ",\"major_faults\":" + std::to_string(resources._majorFaults) + ",\"peak_rss_bytes\":" +
         std::to_string(ipc::peak_rss_bytes()) + ",\"threads\":" + (threads ? std::to_string(*threads) : "null") +
         ",\"pause_begin_ns\":" + std::to_string(pause[0]) + ",\"pause_end_ns\":" + std::to_string(pause[1]));
+    if (options.is_partial())
+    {
+      require(ipc::read_command()._cmd == "DRAIN", "Expected post-measurement DRAIN barrier");
+      if (withheld)
+      {
+        work(1, 2, 0, ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs));
+      }
+      if (!producer)
+      {
+        require(std::holds_alternative<ReceiveTimeout>(endpoints._source->receive()),
+                "A destination retained a delivery outside the expected acceptance population");
+      }
+      event(options, "DRAINED", "\"priming_deliveries\":" + std::to_string(withheld ? 1 : 0) +
+          ",\"drain_end_ns\":" + std::to_string(ipc::monotonic_ns()));
+    }
     require(ipc::read_command()._cmd == "FINISH", "Expected FINISH barrier");
     rows.flush();
   }

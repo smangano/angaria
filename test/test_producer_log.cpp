@@ -432,6 +432,104 @@ TEST_F(ProducerLogTest, PrivatePublishingRequiresTheExplicitFeatureAndBoundCatal
   expect_error(recorded::ProducerLog::open_writer(paths, enabled), ErrorCode::InvalidArgument);
 }
 
+TEST_F(ProducerLogTest, PartialPublishingLeavesRejectedQueuesOutOfProgressAndRouting)
+{
+  support::enable_producer_publishing(_options, publishing_id, publishing_destinations, 9, AcceptancePolicy::Partial);
+  create();
+  auto producer = writer();
+  auto replay = reader();
+  auto firstRoute = require_value(replay.capture());
+  auto rejectedRoute = firstRoute;
+  auto acceptedRoute = firstRoute;
+  const auto id = require_value(producer.next_publication_id());
+  auto request = support::producer_publishing_append_request(id, payload, publishing_id, publishing_destinations);
+
+  // This is the prepared-storage seam. The public producer checks real credit
+  // and skips append for an all-full set. Invalid preparation cannot commit.
+  for (const auto eligibility : {std::array<std::uint64_t, 2>{0, 0}, std::array<std::uint64_t, 2>{0, 2}})
+  {
+    request._eligibleSequences = eligibility;
+    expect_error(producer.append(request), ErrorCode::InvalidArgument);
+    EXPECT_EQ(require_value(producer.committed_end()), recorded::producer_header_bytes);
+    EXPECT_FALSE(require_value(producer.lookup(id)));
+  }
+
+  // Queue 5 is first in set order but has no credit. Queue 4 accepts once.
+  const std::array<std::uint64_t, 2> eligibility{0, 1};
+  request._eligibleSequences = eligibility;
+  const auto result = require_value(producer.append(request));
+  const auto record = require_value(producer.view(result._reference));
+  EXPECT_EQ(record._acceptance, AcceptancePolicy::Partial);
+  ASSERT_EQ(record.destination_count(), 2u);
+  EXPECT_EQ(require_value(record.destination_at(0)), (recorded::DestinationRecord{
+      QueueId{5}, DestinationStatus::Rejected, ErrorCode::QueueFull, 0, {}}));
+  EXPECT_EQ(require_value(record.destination_at(1)), (recorded::DestinationRecord{
+      QueueId{4}, DestinationStatus::Accepted, ErrorCode::None, 1, request._publishedAt}));
+  EXPECT_TRUE(std::ranges::equal(record._payload, payload));
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{4})), 1u);
+  EXPECT_EQ(require_value(producer.queue_sequence(QueueId{5})), 0u);
+
+  const auto cut = require_value(replay.committed_end());
+  const recorded::ProducerRoute accepted{result._reference, QueueId{4}, 1};
+  const recorded::ProducerRoute rejected{result._reference, QueueId::Invalid, 0};
+  EXPECT_EQ(require_value(replay.poll_route(firstRoute, cut)), accepted);
+  EXPECT_EQ(require_value(replay.poll_route(rejectedRoute, cut, QueueId{5})), rejected);
+  EXPECT_EQ(require_value(replay.poll_route(acceptedRoute, cut, QueueId{4})), accepted);
+  EXPECT_EQ(require_value(replay.queue_sequence(QueueId{4})), 1u);
+  EXPECT_EQ(require_value(replay.queue_sequence(QueueId{5})), 0u);
+
+  producer = {};
+  auto replacement = writer();
+  EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{4})), 1u);
+  EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{5})), 0u);
+  // A retained outcome wins over transient eligibility, including a malformed
+  // new mask. A repeat cannot add a destination to the committed snapshot.
+  request._eligibleSequences = std::span{eligibility}.first(1);
+  const auto duplicate = require_value(replacement.append(request));
+  EXPECT_TRUE(duplicate._duplicate);
+  EXPECT_EQ(duplicate._reference, result._reference);
+  const auto following = require_value(replacement.append(support::producer_append_request(
+      require_value(replacement.next_publication_id()), payload, QueueId{5})));
+  EXPECT_EQ(following._queueSequence, 1u);
+  EXPECT_EQ(following._recordOrdinal, 2u);
+}
+
+TEST_F(ProducerLogTest, PartialFeatureAndCommittedPolicyMustMatchTheFrozenSet)
+{
+  auto allOnly = _options;
+  support::enable_producer_publishing(allOnly, publishing_id, publishing_destinations);
+  support::enable_producer_publishing(_options, publishing_id, publishing_destinations, 9, AcceptancePolicy::Partial);
+  auto missingFeature = _options;
+  missingFeature._header._requiredFeatures = allOnly._header._requiredFeatures;
+  expect_error(recorded::ProducerLog::create(_paths, missingFeature), ErrorCode::InvalidArgument);
+  create();
+
+  // A Publishing opener without the Partial profile detects the header
+  // mismatch before reading any record or updating the owner incarnation.
+  const auto ownerBefore = file_bytes(_paths._owner);
+  expect_error(recorded::ProducerLogReader::open(_paths._log, allOnly), ErrorCode::ConfigurationMismatch);
+  expect_error(recorded::ProducerLog::open_writer(_paths, allOnly), ErrorCode::ConfigurationMismatch);
+  EXPECT_EQ(file_bytes(_paths._owner), ownerBefore);
+
+  recorded::LogReference reference;
+  {
+    auto producer = writer();
+    reference = require_value(producer.append(support::producer_publishing_append_request(
+        require_value(producer.next_publication_id()), payload, publishing_id, publishing_destinations)))._reference;
+  }
+  auto file = require_value(mapped::NativeFile::open_existing(_paths._log, mapped::FileAccess::ReadWrite));
+  std::array<std::byte, 256> bytes{};
+  require_value(file.read_exact(reference._offset, bytes));
+  // Both rows were accepted. Changing the policy alone passes the local
+  // codec; reopening must still reject the disagreement with its frozen set.
+  support::put_integer(bytes, 78, 1, 2);
+  ASSERT_TRUE(std::holds_alternative<recorded::PublicationRecordView>(
+      recorded::decode_publication_record(bytes, _options._header, reference)));
+  require_value(file.write_exact(reference._offset, bytes));
+  expect_error(recorded::ProducerLogReader::open(_paths._log, _options), ErrorCode::IoError);
+  expect_error(recorded::ProducerLog::open_writer(_paths, _options), ErrorCode::IoError);
+}
+
 TEST_F(ProducerLogTest, PrivatePublishingCannotPartlyAppendAtByteOrRecordCapacity)
 {
   for (const bool byteLimited : {false, true})
@@ -497,15 +595,13 @@ TEST_F(ProducerLogTest, PrivatePublishingRecoveryRejectsForgedSetAndSecondQueueS
     expect_error(recorded::ProducerLog::open_writer(_paths, _options), ErrorCode::IoError);
   }
 
-  // The structural codec already understands the Partial wire policy. The
-  // first private native profile must reject it even with all rows Accepted.
+  // A Partial record requires its feature even when every row was accepted.
   auto partial = original;
   support::put_integer(partial, 78, 2, 2);
-  ASSERT_TRUE(std::holds_alternative<recorded::PublicationRecordView>(
-      recorded::decode_publication_record(partial, _options._header, reference)));
+  expect_error(recorded::decode_publication_record(partial, _options._header, reference), ErrorCode::IoError);
   require_value(file.write_exact(reference._offset, partial));
-  expect_error(recorded::ProducerLogReader::open(_paths._log, _options), ErrorCode::UnsupportedPolicy);
-  expect_error(recorded::ProducerLog::open_writer(_paths, _options), ErrorCode::UnsupportedPolicy);
+  expect_error(recorded::ProducerLogReader::open(_paths._log, _options), ErrorCode::IoError);
+  expect_error(recorded::ProducerLog::open_writer(_paths, _options), ErrorCode::IoError);
 
   require_value(file.write_exact(reference._offset, original));
   auto restored = writer();

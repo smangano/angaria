@@ -56,6 +56,7 @@ source_set = "AuditInputs"
 [[publishing_sets]]
 name = "QuoteUpdates"
 owner = "Feed"
+# Try "partial" in a fresh Session to accept for Strategy while Audit is full.
 acceptance = "all_destinations"
 destinations = ["ToAudit", "ToStrategy"]
 

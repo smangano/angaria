@@ -55,7 +55,7 @@ Step **6.2** adds a prepared all-destination append. The private caller supplies
 
 Opening a private log verifies its [required feature mask](producer-log-format.md#producer-file-prefix). Recovery validates every row of each committed Publishing record before advancing any of its derived Queue sequences. A read-only cursor may select one Queue's route per committed record, including an explicit skip when that Queue is absent. A selected delivery still checks the complete record, matching Queue sequence and schema. The set revision validates the Publishing snapshot. The Queue's own revision validates its direct records.
 
-The caller prepares schema and credit for the entire set before calling append. Step 6.3 uses this path for [public all-destination Publishing](publishing-contract.md). The public runtime checks credit across the set and publishes per-Queue hints after commitment. Routing falls back to the committed producer log when those hints are absent. Source acknowledgment, delivery loss and transport credit remain per Queue.
+The caller prepares schema and credit for the entire set before calling append. Step 6.3 uses this path for [public all-destination Publishing](publishing-contract.md). Step 6.4 binds the acceptance policy to each set and records a full ordered outcome if at least one destination accepts. Rejected rows advance no Queue sequence and get no delivery hint. Readers skip them during Queue routing. The public runtime publishes accepted per-Queue hints after commitment. Routing falls back to the committed producer log when those hints are absent. Source acknowledgment, delivery loss and transport credit remain per Queue.
 
 ## Borrowed and owning replay
 

@@ -12,7 +12,7 @@ Framework **0.5.9** is the Milestone 5 integration release. The [completion revi
 
 Framework **0.6.1** starts Milestone 6 with the [Publishing Queue Set design](docs/publishing-contract.md) and [review plan](docs/milestones/milestone-6.md). The first step specifies fan-out acceptance, explicit retry, recovery and replay before implementation.
 
-Framework **0.6.2** implements [private multi-destination append and routing](docs/producer-log.md#private-publishing-profile). Framework **0.6.3** admits public all-destination Publishing in programmatic and TOML Sessions. One producer-log commit records one payload and the ordered accepted destinations. [Lesson 21](docs/primer.md#21-publish-one-message-to-two-independent-consumers) demonstrates how one full Queue blocks acceptance across the entire set.
+Framework **0.6.2** implements [private multi-destination append and routing](docs/producer-log.md#private-publishing-profile). Framework **0.6.3** admits public all-destination Publishing in programmatic and TOML Sessions. Framework **0.6.4** adds partial acceptance and ordered lookup for mixed outcomes. [Lesson 21](docs/primer.md#21-publish-one-message-to-two-independent-consumers) compares what each policy does when one Queue fills.
 
 Framework **0.4.39** admits the independent messaging runtime through the public API. Applications can register their Tasks, schemas and connections, then send through `QueueWriter` and receive through a `SourceQueueSet` with one Active input at that release. Step 5.2 extends it to multiple inputs. Acknowledgment is enabled by default; TOML can select recorded unacknowledged delivery. Both modes retain every accepted message for inspection and replay. Established messaging uses producer/connection/consumer state without the Session administrative gate. See the [public runtime contract](docs/public-runtime-admission.md) and [latency and throughput qualification](docs/public-runtime-performance.md).
 
@@ -42,7 +42,7 @@ Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alo
 
 All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. The current native format is **5.0**, synchronization revision **2**. Earlier formats are rejected. Recreate Sessions sealed by earlier releases if their catalog contains an Active all-destination Publishing set. The producer's log must carry the Publishing feature for that topology. Pinned source and measurements for the superseded messaging engines remain in Git history.
 
-The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Partial acceptance, explicit retries of accepted publications, notification waiting and log reclamation follow later roadmap steps.
+The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Explicit retries of rejected routes on retained publications, notification waiting and log reclamation follow later roadmap steps.
 
 ## Build and test
 
@@ -58,7 +58,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its twenty-one runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration to schemas, portable captures, process exchange, Queue messaging, acknowledgment, a three-process application, replaying accepted messages, multi-input Source selection and all-destination Publishing.
+Start with the [programmer primer](docs/primer.md). Its twenty-one runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration to schemas, portable captures, process exchange, Queue messaging, acknowledgment, a three-process application, replaying accepted messages, multi-input Source selection and Publishing acceptance.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive

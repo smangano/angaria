@@ -675,6 +675,68 @@ source_set = "AuditInput"
     EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
   }
 
+  TEST_F(FileConfigurationTest, PartialPublishingAdmitsInheritedAndExplicitAcceptance)
+  {
+    for (const bool inherited : {false, true})
+    {
+      SCOPED_TRACE(inherited);
+      const std::string name = inherited ? "inherited-partial" : "explicit-partial";
+      auto text = replace_once(complete_configuration(), "directory = \"session\"", "directory = \"" + name + "\"");
+      text = replace_once(text, "ring_capacity = 8", "ring_capacity = 1");
+      text = replace_once(text, "destinations = [\"Quotes\"]",
+          inherited ? "destinations = [\"Quotes\", \"Ready\"]"
+                    : "destinations = [\"Quotes\", \"Ready\"]\nacceptance = \"partial\"");
+      if (inherited)
+      {
+        text = replace_once(text, "acceptance = \"all_destinations\"", "acceptance = \"partial\"");
+      }
+      text += R"toml(
+[[queues]]
+name = "Ready"
+producer = "Feed"
+source_set = "Inputs"
+)toml";
+      const auto file = write_configuration(text, name + ".toml");
+      {
+        const auto created = require_value(Session::create_from_file(file, "Setup"));
+        EXPECT_EQ(require_value(created._session.options())._defaults._acceptance,
+                  inherited ? AcceptancePolicy::Partial : AcceptancePolicy::AllDestinations);
+      }
+      auto session = require_value(Session::attach_from_file(file));
+      auto registry = session.registry();
+      const auto publishingId = require_value(registry.find_publishing_set("Updates"));
+      EXPECT_EQ(require_value(registry.describe_publishing_set(publishingId))._acceptance, AcceptancePolicy::Partial);
+      const auto quotes = require_value(registry.find_queue("Quotes"));
+      const auto ready = require_value(registry.find_queue("Ready"));
+      const auto schema = require_value(registry.find_message("Quote", 1));
+      const auto codec = require_value(BinaryPayloadCodec::from_registry(registry, schema, 16));
+      const auto bytes = require_value(codec.encode({std::int64_t{73}}));
+      MessageHeader header;
+      header._schema = schema;
+      header._payloadBytes = bytes.size();
+      const MessageView message{header, bytes};
+      auto producer = require_value(session.attach_task("Feed"));
+      auto direct = require_value(producer.open_writer(quotes));
+      auto publisher = require_value(producer.open_publishing_set(publishingId));
+
+      // Keep the first Queue's only credit spent. The same policy must
+      // accept the ready Queue whether inherited or given on the set.
+      const auto first = require_value(producer.next_publication_id());
+      ASSERT_EQ(require_value(direct.send(first, message))._status, AcceptanceStatus::Accepted);
+      const auto next = require_value(producer.next_publication_id());
+      const auto partial = require_value(publisher.publish(next, message));
+      EXPECT_EQ(partial._status, AcceptanceStatus::Partial);
+      ASSERT_EQ(partial._destinations.size(), 2u);
+      EXPECT_EQ(partial._destinations[0]._queue, quotes);
+      EXPECT_EQ(partial._destinations[0]._status, DestinationStatus::Rejected);
+      EXPECT_EQ(partial._destinations[0]._reason, ErrorCode::QueueFull);
+      EXPECT_FALSE(partial._destinations[0]._queueSequence);
+      EXPECT_EQ(partial._destinations[1]._queue, ready);
+      EXPECT_EQ(partial._destinations[1]._status, DestinationStatus::Accepted);
+      EXPECT_EQ(partial._destinations[1]._queueSequence, 1u);
+    }
+  }
+
   TEST_F(FileConfigurationTest, ReservesCreatorOnceAndResolvesThreadParentDeclaredLater)
   {
     auto text = replace_once(settings(), "tasks = 8", "tasks = 3");
@@ -1267,7 +1329,7 @@ fields = ["Price"]
         Policy{"storage = \"two_plane\"", "storage = \"segmented\"", "storage", ErrorCode::UnsupportedPolicy},
         Policy{"wait = \"spin\"", "wait = \"eventfd\"", "wait", ErrorCode::UnsupportedPolicy},
         Policy{"delivery = \"recover_from_log\"", "delivery = \"allow_los\"", "delivery", ErrorCode::InvalidConfiguration},
-        Policy{"acceptance = \"all_destinations\"", "acceptance = \"partial\"", "acceptance", ErrorCode::UnsupportedPolicy},
+        Policy{"acceptance = \"all_destinations\"", "acceptance = \"pratial\"", "acceptance", ErrorCode::InvalidConfiguration},
         Policy{"selection = \"strict\"", "selection = \"strcit\"", "selection", ErrorCode::InvalidConfiguration},
         Policy{"type = \"int64\"", "type = \"string\"", "type", ErrorCode::UnsupportedPolicy},
         Policy{"type = \"int64\"", "type = \"integer\"", "type", ErrorCode::InvalidConfiguration}};
