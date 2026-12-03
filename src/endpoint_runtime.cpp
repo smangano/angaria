@@ -250,7 +250,7 @@ namespace angaria
   {
     try
     {
-      detail::runtime_check_messaging_owner(_state ? _state->_task.get() : nullptr);
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
       std::lock_guard lock(_state->_task->_producerMutex);
       return _state->_producer.acknowledged_sequence();
     }
@@ -282,7 +282,7 @@ namespace angaria
   {
     try
     {
-      detail::runtime_check_messaging_owner(_state ? _state->_task.get() : nullptr);
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
       std::vector<DestinationOutcome> outcomes(1);
       const auto report = detail::send(_state, publication, message, outcomes);
       return detail::own_report(report, std::move(outcomes));
@@ -297,7 +297,7 @@ namespace angaria
   {
     try
     {
-      detail::runtime_check_messaging_owner(_state ? _state->_task.get() : nullptr);
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
       return detail::send(_state, publication, message, outcomes);
     }
     catch (...)
@@ -315,7 +315,7 @@ namespace angaria
       const bool finite = timeout.count() > 0;
       const auto start = finite ? Clock::now() : Clock::time_point{};
       const auto state = _state;
-      detail::runtime_check_messaging_owner(state ? state->_task.get() : nullptr);
+      detail::runtime_check_messaging_owner(state ? state->_task : nullptr);
       if (timeout.count() < 0 || timeout > Clock::time_point::max() - start)
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "writer.wait", "The send timeout is outside the clock range");

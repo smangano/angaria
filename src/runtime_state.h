@@ -192,11 +192,7 @@ namespace angaria::detail
   void runtime_validate_options(const SessionOptions& options, ErrorCode invalidCode);
   void runtime_check_task(const std::shared_ptr<TaskState>& task);
   void runtime_check_task_owner(const std::shared_ptr<TaskState>& task);
-  void runtime_check_messaging_owner(const TaskState* task);
-  inline void runtime_check_messaging_owner(const std::shared_ptr<TaskState>& task)
-  {
-    runtime_check_messaging_owner(task.get());
-  }
+  void runtime_check_messaging_owner(const std::shared_ptr<TaskState>& task);
   void runtime_check_task(RuntimeAccess& access, const std::shared_ptr<TaskState>& task);
 
   // Private qualification seam. The public attachment path has no observer;
