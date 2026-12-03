@@ -174,6 +174,29 @@ namespace angaria::detail::mapped
     return descriptor;
   }
 
+  Result<std::unique_ptr<CoordinationDescriptor>> open_fork_managed_descriptor(
+      int (*open)(void*) noexcept, void* context, const std::filesystem::path& diagnostic)
+  {
+    const auto token = bind_process_token(diagnostic);
+    if (const auto* error = std::get_if<Error>(&token))
+    {
+      return *error;
+    }
+    auto& registry = descriptors();
+    auto descriptor = std::make_unique<CoordinationDescriptor>();
+    descriptor->_registry = &registry;
+    std::lock_guard guard(registry._mutex);
+    descriptor->_fd = open(context);
+    if (descriptor->_fd == -1)
+    {
+      return native_io_error(diagnostic, "open coordination descriptor", errno);
+    }
+    descriptor->_next = registry._head;
+    registry._head = descriptor.get();
+    descriptor->_linked = true;
+    return descriptor;
+  }
+
   bool coordination_busy(int error) noexcept
   {
     return error == EWOULDBLOCK || error == EAGAIN;

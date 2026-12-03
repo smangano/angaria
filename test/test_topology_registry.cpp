@@ -556,8 +556,10 @@ namespace
     auto actor = created._creator.registry();
     const auto before = observe();
     auto descriptor = source();
+#if !defined(__linux__)
     descriptor._wait = WaitPolicy::EventFd;
     expect_error(actor.register_source_set(descriptor), ErrorCode::UnsupportedPolicy);
+#endif
     descriptor._wait = static_cast<WaitPolicy>(99);
     expect_error(actor.register_source_set(descriptor), ErrorCode::InvalidArgument);
     descriptor = source();

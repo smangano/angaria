@@ -2,7 +2,7 @@
 
 Milestone 3, step 3.5, framework version `0.3.5`, adds [capture stream helpers](../include/angaria/capture.h), an owning [message inspector](../include/angaria/inspection.h), and the `angaria_inspect` command. The [twelfth primer program](../examples/primer/12_capture.cpp) records Quote v1, Quote v2, Order, and Heartbeat. The generic inspector decodes them from retained Registry definitions, without including that application's message types.
 
-A **capture** is an ordinary binary stream containing consecutive [canonical message records](message-record.md). There is no additional file header, index, or schema serialization format: each entry is the existing 80-byte header followed by its declared payload. An empty stream is a valid empty capture. Portable record encoding remains version 1; current native Sessions independently use format 5.1 and synchronization revision 2.
+A **capture** is an ordinary binary stream containing consecutive [canonical message records](message-record.md). There is no additional file header, index, or schema serialization format: each entry is the existing 80-byte header followed by its declared payload. An empty stream is a valid empty capture. Portable record encoding remains version 1; current native Sessions independently use format 5.2 and synchronization revision 2.
 
 Capture order and duplicate publication IDs are preserved. They do not establish queue order, admission, delivery, or acknowledgment. Capture writes use ordinary streams; they are separate from Angaria's native journal and [direct Queue publication](direct-publication.md).
 

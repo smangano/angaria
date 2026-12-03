@@ -68,6 +68,8 @@ namespace angaria::detail
     case ErrorCode::QueueFull: return "QueueFull";
     case ErrorCode::AcceptanceAborted: return "AcceptanceAborted";
     case ErrorCode::PayloadTooLarge: return "PayloadTooLarge";
+    case ErrorCode::Cancelled: return "Cancelled";
+    case ErrorCode::OperationBusy: return "OperationBusy";
     }
     return "UnknownError";
   }

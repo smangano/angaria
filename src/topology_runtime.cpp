@@ -4,6 +4,7 @@
 #include "registry_access.h"
 #include "performance_diagnostics.h"
 #include "source_selection_policy.h"
+#include "topology_policy.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -55,7 +56,7 @@ namespace angaria::detail
         runtime_fail(ErrorCode::IoError, "source_set.acknowledgment", "Source acknowledgment mode is not resolved");
       }
       if (!descriptor._selection || !supports_source_selection(*descriptor._selection) ||
-          descriptor._wait != WaitPolicy::Spin)
+          !descriptor._wait || !supports_source_wait(*descriptor._wait))
       {
         runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Source policy is not implemented by this native profile");
       }

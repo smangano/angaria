@@ -1,5 +1,6 @@
 #include "public_runtime_storage.h"
 #include "source_selection_policy.h"
+#include "topology_policy.h"
 
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/identity_helpers.h"
@@ -156,7 +157,7 @@ namespace angaria::detail
     {
       const auto& definition = source._definition;
       if (!definition._descriptor._selection || !supports_source_selection(*definition._descriptor._selection) ||
-          definition._descriptor._wait != WaitPolicy::Spin)
+          !definition._descriptor._wait || !supports_source_wait(*definition._descriptor._wait))
       {
         runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Unsupported public Source selection or wait policy");
       }
@@ -269,6 +270,7 @@ namespace angaria::detail
       options._capacity = capacity;
       options._priority = queue._descriptor._priority;
       options._delivery = *queue._descriptor._delivery;
+      options._wait = *source->_descriptor._wait;
       options._topologyRevision = queue._registration._revision;
       options._acknowledged = source->_descriptor._acknowledgment.value_or(AcknowledgmentMode::Required) == AcknowledgmentMode::Required;
       const auto id = static_cast<std::uint16_t>(queue._id);

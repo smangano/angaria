@@ -21,11 +21,13 @@ namespace angaria::detail::mapped
   inline constexpr std::uint64_t allow_loss_feature = 16;
   // Schema bodies carry an explicit payload profile and a bounded-byte maximum.
   inline constexpr std::uint64_t bounded_bytes_feature = 32;
+  // The current format reserves a readiness word in each Queue connection.
+  inline constexpr std::uint64_t source_readiness_feature = 64;
   // Public Sessions select recorded delivery; portable framing fixtures may
   // describe administrative metadata without admitting a messaging runtime.
   inline constexpr auto metadata_features = journal_feature | basic_fields_feature | bounded_bytes_feature;
   inline constexpr auto recorded_delivery_features = metadata_features | native_delivery_feature |
-      source_progress_feature | allow_loss_feature;
+      source_progress_feature | allow_loss_feature | source_readiness_feature;
 
   // The superblock is the 4096-byte session control area at offset zero of
   // session.ang: metadata, section directory, mutable roots, and operation journal.

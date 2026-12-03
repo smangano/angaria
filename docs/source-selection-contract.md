@@ -1,6 +1,6 @@
 # Multi-input Source Queue Set contract
 
-Step **5.1** reviewed this consumer-owned selection and progress contract. Steps **5.2**, **5.4** and **5.5** implemented all four selection policies. Step **5.6**, framework **0.5.7**, adds configured AllowLoss in both acknowledgment modes. The [current profile](public-runtime-admission.md#implemented-profile) uses one Source-wide pin, separate input progress and bounded scans through fixed producer boundaries, with native format 5.0 and Source progress 3.0. Recover-from-log stays the default; Spin remains the implemented wait policy.
+Step **5.1** reviewed this consumer-owned selection and progress contract. Steps **5.2**, **5.4** and **5.5** implemented all four selection policies. Step **5.6**, framework **0.5.7**, adds configured AllowLoss in both acknowledgment modes. The [current profile](public-runtime-admission.md#implemented-profile) uses one Source-wide pin, separate input progress and bounded scans through fixed producer boundaries. Recover-from-log and Spin stay the defaults. Linux eventfd is available for Sources that should sleep when empty.
 
 
 The [Wiki](https://github.com/smangano/angaria/wiki/Angaria) defines strict priority with round-robin ties, fair selection that serves higher priorities until their budgets are spent, and random selection proportional to priority. The rules below make those policies precise. Fair is not cyclic weighted service across all priority levels. The requested plain RoundRobin policy adds equal-turn selection across all inputs, independently of priority.

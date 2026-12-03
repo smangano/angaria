@@ -35,6 +35,8 @@ namespace angaria::detail::mapped
 
     std::uint64_t load_acquire() const noexcept;
     void store_release(std::uint64_t value) noexcept;
+    // Acquire-release on success, acquire on failure. Failure updates expected.
+    bool compare_exchange(std::uint64_t& expected, std::uint64_t desired) noexcept;
     // Orders both the preceding body and effects following control publication.
     void publish_control(std::uint64_t value) noexcept;
 

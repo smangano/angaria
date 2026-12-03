@@ -129,6 +129,17 @@ namespace angaria::detail::mapped
     std::terminate();
   }
 
+  bool AtomicWord::compare_exchange(std::uint64_t& expected, std::uint64_t desired) noexcept
+  {
+#if defined(__GNUC__) || defined(__clang__)
+    if constexpr (native_atomics)
+    {
+      return __atomic_compare_exchange_n(_address, &expected, desired, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+    }
+#endif
+    std::terminate();
+  }
+
   void AtomicWord::publish_control(std::uint64_t value) noexcept
   {
 #if defined(__GNUC__) || defined(__clang__)

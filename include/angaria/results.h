@@ -35,7 +35,9 @@ namespace angaria
     OutcomeUnknown,
     QueueFull,
     AcceptanceAborted,
-    PayloadTooLarge
+    PayloadTooLarge,
+    Cancelled,
+    OperationBusy
   };
 
   struct Error

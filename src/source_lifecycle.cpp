@@ -24,7 +24,8 @@ namespace angaria::detail
         }
         const auto task = std::atomic_load_explicit(&state->_task, std::memory_order_acquire);
         runtime_check_messaging_owner(task);
-        std::lock_guard lock(state->_mutex);
+        SourceOperationScope operation(state->_operation);
+        operation.acquire_mutation();
         if (state->_reservation->_phase.load(std::memory_order_acquire) == SourcePhase::Closed)
         {
           return std::monostate{};

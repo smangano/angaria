@@ -283,6 +283,36 @@ namespace
     EXPECT_EQ(WEXITSTATUS(status), 0);
   }
 
+  TEST_F(NativeAtomicTest, IndependentProcessTransfersReadinessWithCompareExchange)
+  {
+    auto file = create_file();
+    auto region = require_value(file.map_read_write(0, 64));
+    const auto bytes = require_value(region.writable_bytes());
+    auto readiness = require_value(mapped::AtomicWord::bind(bytes, 0));
+    auto acknowledgment = require_value(mapped::AtomicWord::bind(bytes, 8));
+    readiness.store_release(2);
+    acknowledgment.store_release(0);
+    Worker worker{"readiness", _path};
+    const auto deadline = Clock::now() + std::chrono::seconds{5};
+    for (std::uint64_t generation = 1; generation <= 256; ++generation)
+    {
+      const auto pending = generation * 4 + 3;
+      auto expected = pending;
+      while (!readiness.compare_exchange(expected, generation * 4 + 2))
+      {
+        EXPECT_EQ(expected, (generation - 1) * 4 + 2);
+        ASSERT_LT(Clock::now(), deadline) << "readiness publication was not observed";
+        expected = pending;
+        std::this_thread::yield();
+      }
+      EXPECT_EQ(bytes[16], static_cast<std::byte>(generation & 0xff));
+      acknowledgment.store_release(generation);
+    }
+    const int status = worker.wait();
+    ASSERT_TRUE(WIFEXITED(status));
+    EXPECT_EQ(WEXITSTATUS(status), 0);
+  }
+
   // Sample alternating eight-byte patterns and kill their independent writer.
   // Every sample, including the retained post-kill word, must be one complete
   // pattern; this qualifies process-crash behavior on the tested host.

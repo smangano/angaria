@@ -1,5 +1,6 @@
 #include "runtime_state.h"
 #include "source_selection_policy.h"
+#include "topology_policy.h"
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -391,7 +392,7 @@ namespace angaria::detail
     }
     if (options._storage != StorageMapping::TwoPlane ||
         !supports_source_selection(defaults._selection) ||
-        defaults._wait != WaitPolicy::Spin)
+        !supports_source_wait(defaults._wait))
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "session.defaults", "Requested native policy is not implemented yet");
     }

@@ -1,0 +1,51 @@
+config_version = 3
+
+[session]
+name = "Waiting for incoming frames"
+directory = "cancelable-receive-session"
+max_log_bytes = 1048576
+producer_log_bytes = 1048576
+producer_log_publications = 64
+
+[limits]
+tasks = 2
+queues = 2
+source_sets = 1
+publishing_sets = 0
+memberships_per_set = 2
+fields = 0
+message_schemas = 1
+symbols = 0
+string_pool_bytes = 0
+
+[[tasks]]
+name = "Feed"
+
+[[tasks]]
+name = "Consumer"
+
+[[source_sets]]
+name = "Inputs"
+owner = "Consumer"
+selection = "round_robin"
+acknowledgment = "none"
+wait = "spin"
+
+[[queues]]
+name = "Prices"
+producer = "Feed"
+source_set = "Inputs"
+ring_capacity = 2
+
+[[queues]]
+name = "Status"
+producer = "Feed"
+source_set = "Inputs"
+ring_capacity = 2
+
+[[messages]]
+name = "Frame"
+type = 1
+version = 1
+payload_profile = "bounded_bytes"
+max_payload_bytes = 8

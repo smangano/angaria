@@ -44,7 +44,7 @@ int main(int argc, char** argv)
   {
     if (argc != 3)
     {
-      throw std::runtime_error("usage: native_atomic_worker publication|crash file");
+      throw std::runtime_error("usage: native_atomic_worker publication|readiness|crash file");
     }
     auto file = require_value(mapped::NativeFile::open_existing(argv[2], mapped::FileAccess::ReadWrite));
     auto region = require_value(file.map_read_write(0, 64));
@@ -68,6 +68,23 @@ int main(int argc, char** argv)
         control.publish_control(generation);
         // This following filesystem effect must not precede control publication.
         require_value(file.resize(64 + generation));
+      }
+      wait_for(acknowledgment, 256, deadline);
+      return 0;
+    }
+    if (mode == "readiness")
+    {
+      // The notifier marks each committed generation pending. An acquire RMW
+      // by the receiver then orders access to that generation's body.
+      for (std::uint64_t generation = 1; generation <= 256; ++generation)
+      {
+        wait_for(acknowledgment, generation - 1, deadline);
+        bytes[16] = static_cast<std::byte>(generation & 0xff);
+        auto expected = (generation - 1) * 4 + 2;
+        if (!control.compare_exchange(expected, generation * 4 + 3))
+        {
+          throw std::runtime_error("readiness producer lost its preceding arm");
+        }
       }
       wait_for(acknowledgment, 256, deadline);
       return 0;

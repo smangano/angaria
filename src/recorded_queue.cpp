@@ -13,8 +13,10 @@
 #include "payload_binding.h"
 #include "performance_diagnostics.h"
 #include "runtime_state.h"
+#include "source_notification.h"
 #include "source_random.h"
 #include "source_selection_policy.h"
+#include "topology_policy.h"
 
 #include <algorithm>
 #include <array>
@@ -34,10 +36,11 @@ namespace angaria::detail::recorded
     constexpr std::size_t credit_offset = 256;
     constexpr std::size_t consumer_incarnation_offset = 512;
     constexpr std::size_t acknowledged_sequence_offset = 768;
+    constexpr std::size_t readiness_offset = 1024;
     constexpr std::size_t slot_bytes = 64;
     constexpr std::string_view connection_magic = "ANGACONN";
     constexpr std::uint16_t connection_format_major = 5;
-    constexpr std::uint16_t connection_format_minor = 1;
+    constexpr std::uint16_t connection_format_minor = 2;
 
     std::filesystem::path progress_path(const RecordedQueueOptions& options)
     {
@@ -149,7 +152,8 @@ namespace angaria::detail::recorded
                   source._descriptor._owner == options._consumer &&
                   std::count(source._members.begin(), source._members.end(), options._queue) == 1 &&
                   queue._descriptor._priority == options._priority &&
-                  queue._descriptor._delivery.value_or(DeliveryPolicy::RecoverFromLog) == options._delivery,
+                  queue._descriptor._delivery.value_or(DeliveryPolicy::RecoverFromLog) == options._delivery &&
+                  source._descriptor._wait.value_or(WaitPolicy::Spin) == options._wait,
               ErrorCode::ConfigurationMismatch, "Queue/Source differs from the sealed active topology");
       for (const auto outgoing : options._log._queues)
       {
@@ -170,7 +174,7 @@ namespace angaria::detail::recorded
       require((!queue._descriptor._ringCapacity || *queue._descriptor._ringCapacity == options._capacity) &&
                   (options._delivery == DeliveryPolicy::RecoverFromLog || options._delivery == DeliveryPolicy::AllowLoss) &&
                   (!source._descriptor._selection || supports_source_selection(*source._descriptor._selection)) &&
-                  (!source._descriptor._wait || *source._descriptor._wait == WaitPolicy::Spin),
+                  supports_source_wait(options._wait),
               ErrorCode::UnsupportedPolicy, "Recorded profile does not support the configured delivery, selection or wait policy");
       require(valid_source_priority(source._descriptor._selection.value_or(SelectionPolicy::Strict), options._priority),
               ErrorCode::InvalidArgument, "Fair and WeightedRandom Sources require positive priorities");
@@ -223,6 +227,12 @@ namespace angaria::detail::recorded
 
     using ConnectionHeader = std::array<std::byte, producer_immutable_bytes>;
 
+    constexpr std::uint64_t connection_features(const RecordedQueueOptions& options) noexcept
+    {
+      return (options._acknowledged ? 7u : 5u) | (options._delivery == DeliveryPolicy::AllowLoss ? 8u : 0u) |
+          (options._wait == WaitPolicy::EventFd ? mapped::source_readiness_feature : 0u);
+    }
+
     ConnectionHeader connection_header(const RecordedQueueOptions& options, mapped::FileIdentity identity,
                                         std::span<const PayloadBinding> schemas, mapped::FileIdentity connectionIdentity,
                                         mapped::FileIdentity progressIdentity = {})
@@ -258,7 +268,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint16_t>(bytes, 126, 8);
       const auto& primary = schemas.front();
       write_unsigned_le<std::uint64_t>(bytes, 128, primary._profile == PayloadProfile::FixedBinary ? primary._payloadBytes : 0);
-      write_unsigned_le<std::uint64_t>(bytes, 136, (options._acknowledged ? 7 : 5) | (options._delivery == DeliveryPolicy::AllowLoss ? 8 : 0));
+      write_unsigned_le<std::uint64_t>(bytes, 136, connection_features(options));
       write_unsigned_le<std::uint64_t>(bytes, 144, connection_size(options));
       write_unsigned_le<std::uint64_t>(bytes, 152, connectionIdentity._device);
       write_unsigned_le<std::uint64_t>(bytes, 160, connectionIdentity._inode);
@@ -290,6 +300,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint64_t>(bytes, 208, options._priority);
       write_unsigned_le<std::uint64_t>(bytes, 216, source._members.size());
       write_unsigned_le<std::uint16_t>(bytes, 224, *wire::encode(options._delivery, wire::delivery_policies));
+      write_unsigned_le<std::uint16_t>(bytes, 226, *wire::encode(options._wait, wire::wait_policies));
       return bytes;
     }
 
@@ -338,6 +349,9 @@ namespace angaria::detail::recorded
       bool _threadBound{true};
       DeliveryPolicy _delivery; // Uses trailing padding; keep established hot-member offsets.
       std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings;
+      std::optional<mapped::AtomicWord> _readiness;
+      mapped::FileIdentity _identity;
+      mapped::FileIdentity _producerLogIdentity;
 
       void check_thread(bool allowFailed = false) const
       {
@@ -442,7 +456,7 @@ namespace angaria::detail::recorded
                   read_unsigned_le<std::uint32_t>(actual, 120) == options._log._header._liveAbiProfile &&
                   read_unsigned_le<std::uint16_t>(actual, 124) == log_synchronization_version &&
                   read_unsigned_le<std::uint16_t>(actual, 126) == 8 &&
-                  read_unsigned_le<std::uint64_t>(actual, 136) == ((options._acknowledged ? 7u : 5u) | (options._delivery == DeliveryPolicy::AllowLoss ? 8u : 0u)),
+                  read_unsigned_le<std::uint64_t>(actual, 136) == connection_features(options),
               ErrorCode::UnsupportedPolicy, "Unsupported recorded connection format, native profile or required features");
       {
         auto progress = value(mapped::NativeFile::open_existing(progress_path(options), mapped::FileAccess::ReadOnly));
@@ -459,6 +473,12 @@ namespace angaria::detail::recorded
       if (options._acknowledged)
       {
         connection->_acknowledgedSequence.emplace(value(mapped::AtomicWord::bind(bytes, acknowledged_sequence_offset)));
+      }
+      if (options._wait == WaitPolicy::EventFd)
+      {
+        connection->_readiness.emplace(value(mapped::AtomicWord::bind(bytes, readiness_offset)));
+        connection->_identity = connectionIdentity;
+        connection->_producerLogIdentity = logIdentity;
       }
       connection->_slots.reserve(static_cast<std::size_t>(options._capacity));
       for (std::size_t index = 0; index != options._capacity; ++index)
@@ -603,7 +623,7 @@ namespace angaria::detail::recorded
         auto& input = source._inputs[index];
         require(input._queue == members[index] && (index == 0 || input._queue != source._inputs[index - 1]._queue) &&
                     input._source == first._source && input._consumer == first._consumer &&
-                    input._acknowledged == first._acknowledged &&
+                    input._acknowledged == first._acknowledged && input._wait == first._wait &&
                     input._log._header._session == first._log._header._session &&
                     input._catalog._revision == first._catalog._revision &&
                     (input._progressPath.empty() || input._progressPath == source._progressPath),
@@ -714,6 +734,10 @@ namespace angaria::detail::recorded
         std::copy(header.begin(), header.end(), bytes.begin());
         value(mapped::AtomicWord::bind(bytes, credit_offset)).publish_control(0);
         value(mapped::AtomicWord::bind(bytes, consumer_incarnation_offset)).publish_control(0);
+        if (options._wait == WaitPolicy::EventFd)
+        {
+          value(mapped::AtomicWord::bind(bytes, readiness_offset)).publish_control(0);
+        }
         if (options._acknowledged)
         {
           value(mapped::AtomicWord::bind(bytes, acknowledged_sequence_offset)).publish_control(0);
@@ -730,6 +754,17 @@ namespace angaria::detail::recorded
     std::uint64_t _accepted{};
     bool _shared{};
     RecordedQueueObserver* _observer{};
+    std::unique_ptr<ProducerNotification> _notification;
+
+    void open_notification()
+    {
+      const auto& connection = *_connection;
+      if (connection._readiness)
+      {
+        _notification = value(ProducerNotification::open(connection._session,
+            {{connection._source, connection._queue, connection._producer, *connection._readiness, connection._identity}}));
+      }
+    }
 
     void check(bool allowFailed = false) const
     {
@@ -761,6 +796,7 @@ namespace angaria::detail::recorded
       state->_accepted = value(state->_log->queue_sequence(options._queue));
       state->_connection->read_credit(state->_accepted);
       state->_observer = observer;
+      state->open_notification();
       return RecordedProducer(std::move(state));
     });
   }
@@ -782,6 +818,7 @@ namespace angaria::detail::recorded
       state->_accepted = value(state->_log->queue_sequence(options._queue));
       state->_connection->read_credit(state->_accepted);
       state->_observer = observer;
+      state->open_notification();
       return RecordedProducer(std::move(state));
     });
   }
@@ -849,6 +886,7 @@ namespace angaria::detail::recorded
         request._publishedAt = UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
       }
       OperationScope scope(connection._inOperation);
+      const auto previousSequence = state._accepted;
       auto appended = state._log->append(request);
       const auto* error = std::get_if<Error>(&appended);
       accepted = !error || error->_code == ErrorCode::OutcomeUnknown;
@@ -865,6 +903,11 @@ namespace angaria::detail::recorded
         value(state._observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
       }
       publish_hint(connection, result._reference, result._queueSequence, state._accepted, state._observer);
+      if (state._notification && state._accepted != previousSequence)
+      {
+        state._notification->mark(connection._queue);
+        state._notification->flush();
+      }
       return result;
     }
     catch (const CodecFailure& failure)
@@ -933,12 +976,28 @@ namespace angaria::detail::recorded
     std::vector<DestinationOutcome> _retryOutcomes;
     std::vector<unsigned char> _requested;
     RecordedQueueObserver* _observer{};
+    std::unique_ptr<ProducerNotification> _notification;
 
     void before_hints()
     {
       if (_observer)
       {
         value(_observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
+      }
+    }
+
+    void notify() noexcept
+    {
+      if (_notification)
+      {
+        for (std::size_t index = 0; index != _connections.size(); ++index)
+        {
+          if (_sequences[index] != 0 && _connections[index]->_readiness)
+          {
+            _notification->mark(_connections[index]->_queue);
+          }
+        }
+        _notification->flush();
       }
     }
   };
@@ -971,6 +1030,7 @@ namespace angaria::detail::recorded
         state->_retryOutcomes.resize(queues.size());
         state->_requested.resize(queues.size());
       }
+      std::vector<ProducerReadiness> readiness;
       for (std::size_t index = 0; index != queues.size(); ++index)
       {
         const auto& options = *queues[index];
@@ -981,7 +1041,16 @@ namespace angaria::detail::recorded
         auto connection = open_connection(options, false);
         connection->_threadBound = false;
         connection->read_credit(value(state->_log->queue_sequence(connection->_queue)));
+        if (connection->_readiness)
+        {
+          readiness.push_back({connection->_source, connection->_queue, connection->_producer,
+              *connection->_readiness, connection->_identity});
+        }
         state->_connections.push_back(std::move(connection));
+      }
+      if (!readiness.empty())
+      {
+        state->_notification = value(ProducerNotification::open(actor._session, std::move(readiness)));
       }
       return RecordedPublishing{std::move(state)};
     });
@@ -1058,6 +1127,7 @@ namespace angaria::detail::recorded
           publish_hint(*state._connections[index], accepted._reference, sequence, sequence, state._observer);
         }
       }
+      state.notify();
       for (std::size_t index = 0; index != state._connections.size(); ++index)
       {
         const auto sequence = state._sequences[index];
@@ -1145,6 +1215,7 @@ namespace angaria::detail::recorded
             state._retryOutcomes[index] = {binding._destinations[index], DestinationStatus::Accepted, ErrorCode::None, sequence};
           }
         }
+        state.notify();
         status = std::ranges::all_of(state._retryOutcomes, [](const auto& row)
         {
           return row._status == DestinationStatus::Accepted;
@@ -1243,6 +1314,23 @@ namespace angaria::detail::recorded
     std::uint64_t _returnedGapInput{progress_no_index};
     std::uint64_t _returnedGapEntry{};
     std::optional<PendingNone> _pendingNone;
+    std::unique_ptr<SourceNotification> _notification;
+
+    static void check_receive_stop(const ReceiveControl* control)
+    {
+      require(!control || !control->_stop.stop_requested(), ErrorCode::Cancelled, "Receive was cancelled");
+    }
+
+    bool receive_expired(const ReceiveControl* control) const
+    {
+      if (_observer)
+      {
+        value(_observer->checkpoint(RecordedQueueCheckpoint::ReceiveBeforeMutation));
+      }
+      check_receive_stop(control);
+      using Clock = std::chrono::steady_clock;
+      return control && control->_deadline != Clock::time_point::max() && Clock::now() >= control->_deadline;
+    }
 
     void check(bool allowFailed = false) const
     {
@@ -2072,6 +2160,18 @@ namespace angaria::detail::recorded
         }
         connection._incarnation->publish_control(state->_actor._incarnation);
       }
+      if (first._readiness)
+      {
+        std::vector<ReadinessInput> inputs;
+        inputs.reserve(state->_inputs.size());
+        for (const auto& input : state->_inputs)
+        {
+          const auto& connection = *input._connection;
+          inputs.push_back({connection._queue, connection._producer, connection._producerLogIdentity,
+                            *connection._readiness});
+        }
+        state->_notification = value(SourceNotification::open(first._session, first._source, std::move(inputs)));
+      }
       return RecordedSource(std::move(state));
     });
   }
@@ -2088,13 +2188,37 @@ namespace angaria::detail::recorded
 
   Result<std::optional<RecordedReceive>> RecordedSource::try_receive(std::optional<UtcTimestamp> dequeuedAt)
   {
+    auto result = probe(nullptr, dequeuedAt);
+    if (auto* probe = std::get_if<RecordedProbe>(&result))
+    {
+      if (auto* received = std::get_if<RecordedReceive>(probe))
+      {
+        return std::move(*received);
+      }
+      return std::nullopt;
+    }
+    return std::get<Error>(std::move(result));
+  }
+
+  SourceNotification* RecordedSource::notification() const noexcept
+  {
+    return _state->_notification.get();
+  }
+
+  RecordedQueueObserver* RecordedSource::observer() const noexcept
+  {
+    return _state->_observer;
+  }
+
+  Result<RecordedProbe> RecordedSource::probe(const ReceiveControl* control, std::optional<UtcTimestamp> dequeuedAt)
+  {
     if (!_state)
     {
       return Error{ErrorCode::InvalidState, "Source is empty or closed", "recorded_queue"};
     }
     auto& state = *_state;
     bool prepared{}, validating{};
-    auto result = state.run<std::optional<RecordedReceive>>([&]() -> std::optional<RecordedReceive>
+    auto result = state.run<RecordedProbe>([&]() -> RecordedProbe
     {
       // None has no durable pin/scheduler operation after binding. Its retained
       // actual-inode claim and endpoint ownership check suffice on this path.
@@ -2112,6 +2236,7 @@ namespace angaria::detail::recorded
       }
       if (state._acknowledged && snapshot._source._pinSequence)
       {
+        State::check_receive_stop(control);
         require(state._pinned && state._pinned->_token == state.token(snapshot._source),
                 ErrorCode::IoError, "Current Source pin has no bound delivery");
         return RecordedReceive{*state._pinned};
@@ -2122,6 +2247,10 @@ namespace angaria::detail::recorded
       {
         const auto index = static_cast<std::size_t>(snapshot._source._pendingGapInput);
         const auto gap = value(state._progress.gap(index, snapshot._source._pendingGapEntry));
+        if (state.receive_expired(control))
+        {
+          return ReceiveProbeState::TimedOut;
+        }
         state._returnedGapInput = index;
         state._returnedGapEntry = snapshot._source._pendingGapEntry;
         return RecordedReceive{DeliveryGap{state._inputs[index]._connection->_queue, gap._first, gap._last}};
@@ -2131,7 +2260,7 @@ namespace angaria::detail::recorded
       const auto chosen = state.choose(snapshot._source, advance);
       if (!chosen)
       {
-        return std::nullopt;
+        return state._decisionActive ? ReceiveProbeState::ScanContinuation : ReceiveProbeState::Empty;
       }
       auto& input = state._inputs[*chosen];
       auto& connection = *input._connection;
@@ -2143,6 +2272,10 @@ namespace angaria::detail::recorded
         // Validate the immutable resume anchor before making any loss visible.
         (void)bound_message(connection, record, state._actor, last + 1, UtcTimestamp{});
         validating = false;
+        if (state.receive_expired(control))
+        {
+          return ReceiveProbeState::TimedOut;
+        }
         const auto update = state._progress.commit_gap(state._actor, *chosen, first, last, record._reference._offset);
         const auto& image = state.finish_update(update);
         state.repair_input(*chosen);
@@ -2156,6 +2289,10 @@ namespace angaria::detail::recorded
       const auto when = dequeuedAt ? *dequeuedAt : UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
       auto message = bound_message(connection, record, state._actor, sequence, when, input._hint);
       validating = false;
+      if (state.receive_expired(control))
+      {
+        return ReceiveProbeState::TimedOut;
+      }
       if (!state._acknowledged)
       {
         if (advance._replenishFair)
