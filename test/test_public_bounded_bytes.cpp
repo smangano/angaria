@@ -257,13 +257,16 @@ namespace
       EXPECT_TRUE(std::ranges::equal(std::get<MessageView>(delivered)._payload, original));
       EXPECT_EQ(std::get<MessageView>(delivered)._header._publication, id);
 
-      auto before = require_value(frozen->publications({._schema = schema}));
+      LogFilter filter;
+      filter._schema = schema;
+      auto before = require_value(frozen->publications(filter));
       const auto original_record = require_value(before.read_next());
       ASSERT_TRUE(original_record);
       EXPECT_EQ(original_record->_destinations.at(1)._acceptance,
                 policy == AcceptancePolicy::Partial ? DestinationStatus::Rejected : DestinationStatus::Accepted);
       auto after = require_value(LogArchive::capture_live(created._session));
-      auto cursor = require_value(after.publications({._schema = schema, ._queue = fixture.queues()[1]}));
+      filter._queue = fixture.queues()[1];
+      auto cursor = require_value(after.publications(filter));
       const auto accepted = require_value(cursor.read_next());
       ASSERT_TRUE(accepted);
       EXPECT_TRUE(std::ranges::equal(accepted->_message._payload, original));
