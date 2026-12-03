@@ -225,7 +225,7 @@ namespace angaria::detail
     check_native(task);
   }
 
-  void runtime_check_messaging_owner(const std::shared_ptr<TaskState>& task)
+  void runtime_check_messaging_owner(const TaskState* task)
   {
     // The native lease and immutable resources were authenticated at binding.
     // Their owning handles keep them alive; online replacement is unsupported.
