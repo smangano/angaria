@@ -434,11 +434,11 @@ namespace
           _writers.push_back(value(_task->open_writer(queue)));
         }
       }
-      if (producer)
+      if (producer || !options._payloadSchedule.empty())
       {
         _schema = value(registry.find_message("LossPayload", 1));
       }
-      else
+      if (!producer)
       {
         _source.emplace(value(_task->open_source_set("Inputs")));
       }
