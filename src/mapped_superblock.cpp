@@ -41,7 +41,7 @@ namespace angaria::detail::mapped
     {
       if (configuration._formatMinor != format_minor)
       {
-        return failure(code, "superblock.format", "Unsupported format version; expected 5.2");
+        return failure(code, "superblock.format", "Unsupported format version; expected 5.3");
       }
       // Unknown required bits remain available to portable metadata inspection;
       // live admission rejects them unless its adapter explicitly supports them.
@@ -50,7 +50,7 @@ namespace angaria::detail::mapped
       if (features != metadata_features && features != recorded_delivery_features)
       {
         return failure(code, "superblock.required_features",
-                       "Known required features must match the format-5.2 metadata or recorded-delivery profile");
+                       "Known required features must match the format-5.3 metadata or recorded-delivery profile");
       }
       if (configuration._session == SessionId{})
       {
@@ -170,7 +170,7 @@ namespace angaria::detail::mapped
     if (read_unsigned_le<std::uint16_t>(bytes, 8) != format_major ||
         read_unsigned_le<std::uint16_t>(bytes, 10) != format_minor)
     {
-      return malformed("superblock.format", "Unsupported format version; expected 5.2");
+      return malformed("superblock.format", "Unsupported format version; expected 5.3");
     }
     if (read_unsigned_le<std::uint32_t>(bytes, 12) != superblock_bytes)
     {

@@ -23,7 +23,8 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Processing | `required` acknowledgment by default; explicit `none` returns a `MessageView` without a processing token. |
 | Storage/wait | Two-plane native storage. Cancelable receive with Spin on Linux and macOS, or `eventfd` on Linux. |
 | Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
-| Later policies | Producer credit waits, segmentation and reclamation remain planned. |
+| Credit waiting | Direct reliable writers can wait for returned credit using Spin or Linux `eventfd`. |
+| Later policies | Segmentation and reclamation remain planned. |
 
 A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and all four implemented selection policies.
 
@@ -36,6 +37,8 @@ Call `next_publication_id()`, then `writer.send(id, view)`. The owning overload 
 IDs accepted by one Task advance in increasing order across its Queues. Accepting a later ID retires earlier still-unaccepted IDs. Multiple threads sharing a Process Task must coordinate an ID/send/retry sequence when they require that ordering; individual operations are internally serialized. Separate Thread Tasks provide independent issuers/logs. An accepted retry continues to resolve its original result.
 
 The Session's `max_log_bytes` bounds administrative Registry/journal storage. `producer_log_bytes` and `producer_log_publications` bound each producing Task's retained messages. Returning credit or acknowledging processing frees neither log bytes nor accepted-record capacity. Tasks without outgoing Queues use a minimal ID-only log rather than reserving an unused full message log.
+
+Call `QueueWriter::send_wait(id, message, timeout, stop)` for a bounded wait on a reliable direct Queue. The waiter leaves other Queue writers on the same producer Task free to progress. An accepted repeat resolves the original ID. A later original acceptance can retire an earlier absent ID, returning `PublicationSuperseded` when the waiter rechecks. Preserve the caller's ID to resolve a post-commit `OutcomeUnknown` after replacement. [Wait contract](endpoint-waits.md#direct-writer-credit-wait) · [Primer lesson 25](primer.md#25-wait-for-room-in-a-full-queue)
 
 ### All-destination Publishing
 
@@ -93,7 +96,7 @@ Public teaching tests qualify both modes, shared Task logs, exact schema version
 
 The focused public performance test measures ID/send/status/receive/selected-ACK cycles and guards buffered operations against allocation, Session gate acquisition, metadata reconstruction, mapping, native reads/stats, and file growth. Ordinary CI reports its timings without a wall-clock pass threshold. The [public performance comparison](public-runtime-performance.md) uses actual public Session/Task/endpoints in independent processes against nanomsg. Its latency/throughput figures are separate from same-process unit costs and from the prior private-binding baseline.
 
-Native public Sessions use **format 5.2**, required-feature mask **0x7f**, and synchronization revision **2**. Use matching programs, libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
+Native public Sessions use **format 5.3**, required-feature mask **0xff**, and synchronization revision **2**. Use matching programs, libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
 
 ## Source progress and scheduling lifetime
 

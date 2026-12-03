@@ -1,6 +1,6 @@
 # Reading the tests
 
-Start with the [programmer primer](../docs/primer.md) for complete applications. Public messaging uses Session format **5.2**, connection format **5.2**, and Source progress **3.0**. Recreate earlier development Sessions. [Public runtime contract](../docs/public-runtime-admission.md)
+Start with the [programmer primer](../docs/primer.md) for complete applications. Public messaging uses Session format **5.3**, connection format **5.3**, and Source progress **3.0**. Recreate earlier development Sessions. [Public runtime contract](../docs/public-runtime-admission.md)
 
 | Current example | What to learn |
 | --- | --- |

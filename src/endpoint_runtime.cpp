@@ -1,23 +1,25 @@
+#include "angaria/detail/identity_helpers.h"
 #include "public_runtime.h"
 #include "registry_access.h"
+#include "source_notification.h"
 #include "source_runtime_state.h"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
+#include <thread>
 #include <utility>
 #include <variant>
 
 namespace angaria::detail
 {
-  class QueueWriterState
+  struct ProducerCreditWait
   {
-  public:
-    std::shared_ptr<TaskState> _task;
-    QueueId _id{};
-    recorded::RecordedProducer _producer;
-    std::uint64_t _revision{};
+    std::atomic_flag _active{};
+    std::unique_ptr<recorded::CreditWaitNotification> _notification;
   };
 
   class PublishingQueueSetState
@@ -32,6 +34,105 @@ namespace angaria::detail
 
   namespace
   {
+    using WaitClock = std::chrono::steady_clock;
+    using CreditCheckpoint = recorded::RecordedQueueCheckpoint;
+
+    struct CreditWaitScope
+    {
+      std::atomic_flag& _active;
+
+      ~CreditWaitScope()
+      {
+        _active.clear(std::memory_order_release);
+      }
+    };
+
+    struct CreditArm
+    {
+      recorded::CreditWaitNotification& _notification;
+
+      ~CreditArm()
+      {
+        _notification.disarm();
+      }
+    };
+
+    void credit_checkpoint(recorded::RecordedQueueObserver* observer, CreditCheckpoint point)
+    {
+      if (observer)
+      {
+        runtime_value(observer->checkpoint(point));
+      }
+    }
+
+    recorded::RecordedSendResult wait_for_credit(QueueWriterState& writer, PublicationId publication,
+        const MessageView& message, const recorded::SendWaitControl& control, bool finite)
+    {
+      const auto attempt = [&]
+      {
+        std::unique_lock lock(writer._task->_producerMutex, std::defer_lock);
+        while (!lock.try_lock())
+        {
+          if (!finite)
+          {
+            runtime_fail(ErrorCode::OperationBusy, "writer.wait", "Task producer serialization is busy");
+          }
+          runtime_value(control.check());
+          std::this_thread::yield();
+        }
+        return writer._producer.try_wait_send(publication, message, control);
+      };
+
+      for (;;)
+      {
+        auto sent = attempt();
+        const auto* full = std::get_if<recorded::QueueCreditFull>(&sent);
+        if (!full)
+        {
+          return sent;
+        }
+        runtime_value(control.check());
+        if (!finite)
+        {
+          runtime_fail(ErrorCode::SendTimeout, "writer.wait", "No Queue credit was available for the immediate attempt");
+        }
+
+        auto* observer = writer._producer.observer();
+        credit_checkpoint(observer, CreditCheckpoint::CreditWaitBlocked);
+        if (!writer._producer.uses_credit_notification())
+        {
+          // Recheck under serialization periodically even with stable credit.
+          // Other Queues can exhaust the shared log or supersede this ID.
+          const auto recheck = std::min(control._deadline, WaitClock::now() + recorded::notification_watchdog);
+          while (writer._producer.returned_credit() == full->_returnedCredit && !control._stop.stop_requested() &&
+                 WaitClock::now() < recheck)
+          {
+            std::this_thread::yield();
+          }
+          continue;
+        }
+
+        auto& notification = writer._wait->_notification;
+        if (!notification)
+        {
+          notification = runtime_value(writer._producer.open_credit_notification());
+        }
+        runtime_value(control.check());
+        credit_checkpoint(observer, CreditCheckpoint::CreditWaitBeforeArm);
+        const CreditArm armed{*notification};
+        runtime_value(notification->arm());
+        credit_checkpoint(observer, CreditCheckpoint::CreditWaitAfterArm);
+        sent = attempt();
+        if (!std::holds_alternative<recorded::QueueCreditFull>(sent))
+        {
+          return sent;
+        }
+        credit_checkpoint(observer, CreditCheckpoint::CreditWaitBeforePoll);
+        runtime_value(control.check());
+        runtime_value(notification->park(control._deadline, control._stop, observer));
+      }
+    }
+
     template <typename State>
     auto endpoint_id(const std::shared_ptr<State>& state)
     {
@@ -205,6 +306,53 @@ namespace angaria
     }
   }
 
+  Result<PublicationOutcome> QueueWriter::send_wait(PublicationId publication, MessageView message,
+      std::chrono::nanoseconds timeout, std::stop_token stop)
+  {
+    try
+    {
+      using Clock = std::chrono::steady_clock;
+      const bool finite = timeout.count() > 0;
+      const auto start = finite ? Clock::now() : Clock::time_point{};
+      const auto state = _state;
+      detail::runtime_check_messaging_owner(state ? state->_task : nullptr);
+      if (timeout.count() < 0 || timeout > Clock::time_point::max() - start)
+      {
+        detail::runtime_fail(ErrorCode::InvalidArgument, "writer.wait", "The send timeout is outside the clock range");
+      }
+      const auto& actor = state->_task->_claim;
+      if (!detail::publication_belongs_to(publication, actor._session, actor._task) ||
+          message._header._payloadBytes != message._payload.size())
+      {
+        detail::runtime_fail(ErrorCode::InvalidArgument, "writer.wait", "Invalid publication identity or message length");
+      }
+      if (!state->_wait)
+      {
+        detail::runtime_fail(ErrorCode::UnsupportedPolicy, "writer.wait", "Credit waiting requires a reliable Queue");
+      }
+      if (state->_wait->_active.test_and_set(std::memory_order_acquire))
+      {
+        detail::runtime_fail(ErrorCode::OperationBusy, "writer.wait", "Another send wait owns the Queue reservation");
+      }
+      const detail::CreditWaitScope reservation{state->_wait->_active};
+      const detail::recorded::SendWaitControl control{finite ? start + timeout : Clock::time_point::max(), stop};
+      // Reserve the owning result before crossing an acceptance boundary.
+      std::vector<DestinationOutcome> outcomes(1);
+      auto sent = detail::wait_for_credit(*state, publication, message, control, finite);
+      if (auto* error = std::get_if<Error>(&sent))
+      {
+        return std::move(*error);
+      }
+      outcomes[0] = {state->_id, DestinationStatus::Accepted, ErrorCode::None,
+                    std::get<detail::recorded::ProducerAppendResult>(sent)._queueSequence};
+      return PublicationOutcome{publication, AcceptanceStatus::Accepted, state->_revision, std::move(outcomes)};
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
   Result<PublicationOutcome> Task::publication_status(PublicationId publication)
   {
     try
@@ -297,6 +445,16 @@ namespace angaria
       state->_revision = found->second._topologyRevision;
       state->_producer = detail::runtime_value(detail::recorded::RecordedProducer::open_shared(
           found->second, detail::runtime_producer_log(_state)));
+      if (found->second._delivery == DeliveryPolicy::RecoverFromLog)
+      {
+        auto& slot = _state->_creditWaits[queue];
+        state->_wait = slot.lock();
+        if (!state->_wait)
+        {
+          state->_wait = std::make_shared<detail::ProducerCreditWait>();
+          slot = state->_wait;
+        }
+      }
       return QueueWriter{std::move(state)};
     }
     catch (...)

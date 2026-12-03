@@ -42,10 +42,14 @@ namespace angaria::detail::recorded
 #if defined(__linux__)
     using Clock = std::chrono::steady_clock;
     using namespace std::chrono_literals;
-    constexpr auto watchdog = 10ms;
     // Cold broker exchange runs on independent workers. Its deadline includes
     // scheduling both peers and checking their local kernel lock ownership.
     constexpr auto exchange_timeout = 50ms;
+    enum class Direction : std::uint16_t
+    {
+      Readiness,
+      Credit
+    };
     constexpr std::uint64_t phase_mask = 3;
     constexpr std::uint64_t inactive = 0;
     constexpr std::uint64_t idle = 1;
@@ -134,21 +138,29 @@ namespace angaria::detail::recorded
       socklen_t _size{};
     };
 
-    Address broker_address(SessionId session, SourceQueueSetId source, std::uint64_t generation) noexcept
+    std::uint16_t broker_endpoint(SourceQueueSetId source, QueueId queue, Direction direction) noexcept
+    {
+      return direction == Direction::Readiness ? static_cast<std::uint16_t>(source) : static_cast<std::uint16_t>(queue);
+    }
+
+    Address broker_address(SessionId session, std::uint16_t endpoint, std::uint64_t generation,
+        Direction direction) noexcept
     {
       Address address;
       address._socket.sun_family = AF_UNIX;
       const auto size = std::snprintf(address._socket.sun_path + 1, sizeof(address._socket.sun_path) - 1,
-          "angaria-r1-%016llx-%016llx-%04x-%016llx",
+          "angaria-%c1-%016llx-%016llx-%04x-%016llx",
+          direction == Direction::Readiness ? 'r' : 'c',
           static_cast<unsigned long long>(session._high), static_cast<unsigned long long>(session._low),
-          static_cast<unsigned int>(source), static_cast<unsigned long long>(generation));
+          static_cast<unsigned int>(endpoint), static_cast<unsigned long long>(generation));
       address._size = static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + 1 + size);
       return address;
     }
 
-    Result<Descriptor> open_broker(SessionId session, SourceQueueSetId source, std::uint64_t generation)
+    Result<Descriptor> open_broker(SessionId session, std::uint16_t endpoint, std::uint64_t generation,
+        Direction direction)
     {
-      auto address = broker_address(session, source, generation);
+      auto address = broker_address(session, endpoint, generation, direction);
       return mapped::open_fork_managed_descriptor([](void* context) noexcept
       {
         const auto& bound = *static_cast<const Address*>(context);
@@ -166,7 +178,7 @@ namespace angaria::detail::recorded
     }
 
     Request binding_request(SessionId session, SourceQueueSetId source, std::uint64_t generation,
-        QueueId queue, TaskId producer) noexcept
+        QueueId queue, TaskId producer, Direction direction) noexcept
     {
       Request bytes{};
       write_unsigned_le<std::uint64_t>(bytes, 0, protocol);
@@ -176,6 +188,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint16_t>(bytes, 32, static_cast<std::uint16_t>(source));
       write_unsigned_le<std::uint16_t>(bytes, 34, static_cast<std::uint16_t>(queue));
       write_unsigned_le<std::uint16_t>(bytes, 36, static_cast<std::uint16_t>(producer));
+      write_unsigned_le<std::uint16_t>(bytes, 38, static_cast<std::uint16_t>(direction));
       return bytes;
     }
 
@@ -311,19 +324,21 @@ namespace angaria::detail::recorded
           std::string_view(destination.data(), expected.size()) == expected;
     }
 
-    Descriptor discover(SessionId session, const ProducerReadiness& route, std::uint64_t generation)
+    Descriptor discover(SessionId session, const ProducerReadiness& route, std::uint64_t generation,
+        Direction direction)
     {
       const auto deadline = Clock::now() + exchange_timeout;
-      const auto address = broker_address(session, route._source, generation);
+      const auto address = broker_address(session, broker_endpoint(route._source, route._queue, direction),
+          generation, direction);
       const Socket socket(::socket(AF_UNIX, SOCK_SEQPACKET | SOCK_NONBLOCK | SOCK_CLOEXEC, 0));
       if (socket._fd == -1 ||
           ::connect(socket._fd, reinterpret_cast<const sockaddr*>(&address._socket), address._size) != 0 ||
-          !owns_file_claim(socket._fd, route._connection, deadline))
+          !owns_file_claim(socket._fd, route._peerClaim, deadline))
       {
         return {};
       }
 
-      const auto request = binding_request(session, route._source, generation, route._queue, route._producer);
+      const auto request = binding_request(session, route._source, generation, route._queue, route._producer, direction);
       if (::send(socket._fd, request.data(), request.size(), MSG_NOSIGNAL) != static_cast<ssize_t>(request.size()))
       {
         return {};
@@ -453,8 +468,8 @@ namespace angaria::detail::recorded
     void answer(int client) const noexcept
     {
       const auto deadline = Clock::now() + exchange_timeout;
-      pollfd ready{client, POLLIN, 0};
-      if (wait_until(std::span{&ready, 1}, deadline) <= 0 || !(ready.revents & POLLIN))
+      std::array<pollfd, 2> ready{{{client, POLLIN, 0}, {_worker._signal->_fd, POLLIN, 0}}};
+      if (wait_until(ready, deadline) <= 0 || !(ready[0].revents & POLLIN) || _worker.stopping())
       {
         return;
       }
@@ -469,8 +484,8 @@ namespace angaria::detail::recorded
         return item._queue < id;
       });
       if (input == _inputs.end() || input->_queue != queue ||
-          request != binding_request(_session, _source, _generation, queue, input->_producer) ||
-          !owns_file_claim(client, input->_producerLog, deadline))
+          request != binding_request(_session, _source, _generation, queue, input->_producer, _direction) ||
+          !owns_file_claim(client, input->_peerClaim, deadline))
       {
         return;
       }
@@ -507,7 +522,7 @@ namespace angaria::detail::recorded
             // Leave descriptor exhaustion on the watchdog without busy
             // polling a readable listen socket that cannot accept clients.
             pollfd stop{_worker._signal->_fd, POLLIN, 0};
-            wait_until(std::span{&stop, 1}, Clock::now() + watchdog);
+            wait_until(std::span{&stop, 1}, Clock::now() + notification_watchdog);
           }
         }
       }
@@ -516,6 +531,7 @@ namespace angaria::detail::recorded
     SessionId _session;
     SourceQueueSetId _source;
     std::vector<ReadinessInput> _inputs;
+    Direction _direction{Direction::Readiness};
     std::uint64_t _generation{};
     mapped::ProcessToken _process;
     bool _registered{};
@@ -573,7 +589,7 @@ namespace angaria::detail::recorded
         {
           return;
         }
-        auto descriptor = discover(_session, cache._proof, generation);
+        auto descriptor = discover(_session, cache._proof, generation, _direction);
         const auto live = cache._proof._word.load_acquire();
         if (!descriptor || _worker.stopping() || (live & ~phase_mask) != generation || (live & phase_mask) == inactive)
         {
@@ -647,6 +663,7 @@ namespace angaria::detail::recorded
     }
 
     SessionId _session;
+    Direction _direction{Direction::Readiness};
     std::vector<std::unique_ptr<Cache>> _caches;
     std::vector<Route> _routes;
     std::vector<Cache*> _wakes;
@@ -672,6 +689,17 @@ namespace angaria::detail::recorded
   Result<std::unique_ptr<SourceNotification>> SourceNotification::open(SessionId session, SourceQueueSetId source,
       std::vector<ReadinessInput> inputs)
   {
+    auto registration = open_registration(session, source, std::move(inputs), false);
+    if (auto* error = std::get_if<Error>(&registration))
+    {
+      return std::move(*error);
+    }
+    return std::unique_ptr<SourceNotification>(new SourceNotification(std::get<std::unique_ptr<State>>(std::move(registration))));
+  }
+
+  Result<std::unique_ptr<SourceNotification::State>> SourceNotification::open_registration(SessionId session,
+      SourceQueueSetId source, std::vector<ReadinessInput> inputs, bool credit)
+  {
 #if defined(__linux__)
     if (inputs.empty())
     {
@@ -680,6 +708,7 @@ namespace angaria::detail::recorded
     auto state = std::make_unique<State>();
     state->_session = session;
     state->_source = source;
+    state->_direction = credit ? Direction::Credit : Direction::Readiness;
     state->_inputs = std::move(inputs);
     std::sort(state->_inputs.begin(), state->_inputs.end(), [](const auto& left, const auto& right)
     {
@@ -707,7 +736,8 @@ namespace angaria::detail::recorded
       return std::move(*error);
     }
     state->_event = std::move(std::get<Descriptor>(event));
-    auto broker = open_broker(session, source, state->_generation);
+    const auto endpoint = broker_endpoint(source, state->_inputs.front()._queue, state->_direction);
+    auto broker = open_broker(session, endpoint, state->_generation, state->_direction);
     if (auto* error = std::get_if<Error>(&broker))
     {
       return std::move(*error);
@@ -727,11 +757,12 @@ namespace angaria::detail::recorded
       input._word.store_release(state->_generation | idle);
     }
     state->_registered = true;
-    return std::unique_ptr<SourceNotification>(new SourceNotification(std::move(state)));
+    return state;
 #else
     static_cast<void>(session);
     static_cast<void>(source);
     static_cast<void>(inputs);
+    static_cast<void>(credit);
     return notification_error(ErrorCode::UnsupportedPolicy, "EventFd readiness requires Linux");
 #endif
   }
@@ -781,11 +812,12 @@ namespace angaria::detail::recorded
       RecordedQueueObserver* observer)
   {
 #if defined(__linux__)
-    const auto wake = std::min(deadline, Clock::now() + watchdog);
+    const auto wake = std::min(deadline, Clock::now() + notification_watchdog);
     const auto wait = [&](int stopFd) -> OperationResult
     {
       std::array<pollfd, 2> fds{{{_state->_event->_fd, POLLIN, 0}, {stopFd, POLLIN, 0}}};
-      if (wait_until(fds, wake) < 0)
+      const auto result = wait_until(fds, wake);
+      if (result < 0)
       {
         return mapped::native_io_error(diagnostic, "poll readiness", errno);
       }
@@ -795,7 +827,13 @@ namespace angaria::detail::recorded
       }
       if (observer && (fds[0].revents & POLLIN))
       {
-        return observer->checkpoint(RecordedQueueCheckpoint::ReceiveEventReady);
+        const auto checkpoint = _state->_direction == Direction::Readiness ?
+            RecordedQueueCheckpoint::ReceiveEventReady : RecordedQueueCheckpoint::CreditWaitEventReady;
+        return observer->checkpoint(checkpoint);
+      }
+      if (observer && result == 0 && wake < deadline && _state->_direction == Direction::Credit)
+      {
+        return observer->checkpoint(RecordedQueueCheckpoint::CreditWaitWatchdog);
       }
       return std::monostate{};
     };
@@ -832,6 +870,42 @@ namespace angaria::detail::recorded
 #endif
   }
 
+  CreditWaitNotification::CreditWaitNotification(std::shared_ptr<void> connectionLifetime,
+      std::unique_ptr<SourceNotification::State> state) noexcept
+      : _connectionLifetime(std::move(connectionLifetime)), _notification(std::move(state))
+  {
+  }
+
+  Result<std::unique_ptr<CreditWaitNotification>> CreditWaitNotification::open(SessionId session, SourceQueueSetId source,
+      QueueId queue, TaskId producer, mapped::FileIdentity consumerConnection, mapped::AtomicWord word,
+      std::shared_ptr<void> connectionLifetime)
+  {
+    auto registration = SourceNotification::open_registration(session, source,
+        {{queue, producer, consumerConnection, word}}, true);
+    if (auto* error = std::get_if<Error>(&registration))
+    {
+      return std::move(*error);
+    }
+    return std::unique_ptr<CreditWaitNotification>(new CreditWaitNotification(std::move(connectionLifetime),
+        std::get<std::unique_ptr<SourceNotification::State>>(std::move(registration))));
+  }
+
+  OperationResult CreditWaitNotification::arm()
+  {
+    return _notification.arm();
+  }
+
+  void CreditWaitNotification::disarm() noexcept
+  {
+    _notification.disarm();
+  }
+
+  OperationResult CreditWaitNotification::park(std::chrono::steady_clock::time_point deadline, std::stop_token stop,
+      RecordedQueueObserver* observer)
+  {
+    return _notification.park(deadline, stop, observer);
+  }
+
   ProducerNotification::ProducerNotification(std::unique_ptr<State> state) noexcept : _state(std::move(state))
   {
   }
@@ -841,9 +915,22 @@ namespace angaria::detail::recorded
   Result<std::unique_ptr<ProducerNotification>> ProducerNotification::open(SessionId session,
       std::vector<ProducerReadiness> routes)
   {
+    return open_routes(session, std::move(routes), false);
+  }
+
+  Result<std::unique_ptr<ProducerNotification>> ProducerNotification::open_credit(SessionId session,
+      std::vector<ProducerReadiness> routes)
+  {
+    return open_routes(session, std::move(routes), true);
+  }
+
+  Result<std::unique_ptr<ProducerNotification>> ProducerNotification::open_routes(SessionId session,
+      std::vector<ProducerReadiness> routes, bool credit)
+  {
 #if defined(__linux__)
     auto state = std::make_unique<State>();
     state->_session = session;
+    state->_direction = credit ? Direction::Credit : Direction::Readiness;
     std::sort(routes.begin(), routes.end(), [](const auto& left, const auto& right)
     {
       return std::pair{left._source, left._queue} < std::pair{right._source, right._queue};
@@ -851,7 +938,7 @@ namespace angaria::detail::recorded
     state->_routes.reserve(routes.size());
     for (const auto& route : routes)
     {
-      if (state->_caches.empty() || state->_caches.back()->_proof._source != route._source)
+      if (credit || state->_caches.empty() || state->_caches.back()->_proof._source != route._source)
       {
         state->_caches.push_back(std::make_unique<State::Cache>(route));
       }
@@ -875,6 +962,7 @@ namespace angaria::detail::recorded
 #else
     static_cast<void>(session);
     static_cast<void>(routes);
+    static_cast<void>(credit);
     return notification_error(ErrorCode::UnsupportedPolicy, "EventFd readiness requires Linux");
 #endif
   }

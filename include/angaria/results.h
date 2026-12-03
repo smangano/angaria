@@ -37,7 +37,9 @@ namespace angaria
     AcceptanceAborted,
     PayloadTooLarge,
     Cancelled,
-    OperationBusy
+    OperationBusy,
+    SendTimeout,
+    PublicationSuperseded
   };
 
   struct Error

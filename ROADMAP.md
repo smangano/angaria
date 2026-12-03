@@ -218,6 +218,8 @@ Step **7.1**, framework **0.7.1**, specified the [bounded-byte payload contract]
 
 Step **7.3**, framework **0.7.3**, specifies the [endpoint wait contract](docs/endpoint-waits.md). Step **7.4**, framework **0.7.4**, implements cancelable receive with Spin and Linux `eventfd`. [Runnable shutdown lesson](docs/primer.md#24-cancel-a-receive-during-shutdown)
 
+Step **7.5**, framework **0.7.5**, implements bounded direct-writer waits for Queue credit. [Runnable producer credit lesson](docs/primer.md#25-wait-for-room-in-a-full-queue)
+
 - Admit opaque variable-length bytes with an explicit maximum and an oversize result. Preserve the exact bytes and length through send, Publishing, retry, receive, capture and replay. Applications interpret the bytes.
 - Extend the existing receive deadline contract with cancellation under Spin and new Linux `eventfd` waits. Qualify resource discovery, coalesced or missing notifications and endpoint replacement. Decide whether to expose a pollable descriptor after checking how representative event loops combine a Source with timers, shutdown and application descriptors.
 - Add a bounded, cancelable direct-writer wait for Queue credit. Keep unrelated writers on the same Task moving while it waits. Define the publication ID and outcome when a wait races cancellation, timeout or replacement. Preserve explicit retry for Publishing sets.

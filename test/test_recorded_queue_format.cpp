@@ -89,7 +89,7 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
     expected[index] = static_cast<std::byte>(magic[index]);
   }
   put_integer(expected, 8, 5, 2);
-  put_integer(expected, 10, 2, 2);
+  put_integer(expected, 10, 3, 2);
   put_integer(expected, 12, 4096, 4);
   put_integer(expected, 16, 0x0102030405060708);
   put_integer(expected, 24, 0x1112131415161718);
@@ -140,14 +140,14 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
 }
 
 #if defined(__linux__)
-TEST_F(RecordedQueueFormatTest, OfflineEventFdBindingDeclaresReadinessAndAnUnregisteredWord)
+TEST_F(RecordedQueueFormatTest, OfflineReliableEventFdBindingDeclaresBothUnregisteredWords)
 {
   _options._wait = WaitPolicy::EventFd;
   _options._catalog._sources.front()._descriptor._wait = WaitPolicy::EventFd;
   create();
   auto file = require_value(mapped::NativeFile::open_existing(_options._connectionPath, mapped::FileAccess::ReadOnly));
   std::array<std::byte, 8> expected{}, actual{};
-  put_integer(expected, 0, 0x45); // None/recorded delivery plus EventFd readiness.
+  put_integer(expected, 0, 0xc5); // None/recorded delivery plus readiness and credit wakes.
   require_value(file.read_exact(136, actual));
   EXPECT_EQ(actual, expected);
   std::array<std::byte, 2> policy{};
@@ -155,6 +155,22 @@ TEST_F(RecordedQueueFormatTest, OfflineEventFdBindingDeclaresReadinessAndAnUnreg
   EXPECT_EQ(policy, (std::array{std::byte{2}, std::byte{0}}));
   require_value(file.read_exact(1024, actual));
   EXPECT_EQ(actual, (std::array<std::byte, 8>{}));
+  require_value(file.read_exact(1280, actual));
+  EXPECT_EQ(actual, (std::array<std::byte, 8>{}));
+}
+
+TEST_F(RecordedQueueFormatTest, LossyEventFdDeclaresReadinessWithoutCreditWake)
+{
+  _options._wait = WaitPolicy::EventFd;
+  _options._delivery = DeliveryPolicy::AllowLoss;
+  _options._catalog._sources.front()._descriptor._wait = WaitPolicy::EventFd;
+  _options._catalog._queues.front()._descriptor._delivery = DeliveryPolicy::AllowLoss;
+  create();
+  auto file = require_value(mapped::NativeFile::open_existing(_options._connectionPath, mapped::FileAccess::ReadOnly));
+  std::array<std::byte, 8> expected{}, actual{};
+  put_integer(expected, 0, 0x4d); // None, AllowLoss and readiness. Only reliable Queues wait for credit.
+  require_value(file.read_exact(136, actual));
+  EXPECT_EQ(actual, expected);
 }
 #endif
 
@@ -170,7 +186,7 @@ TEST_F(RecordedQueueFormatTest, UnsupportedStoredProfilesRejectBeforeOwnershipSt
     std::size_t _width;
     std::uint64_t _value;
   };
-  const std::array mutations{Mutation{8, 2, 3}, Mutation{10, 2, 0}, Mutation{10, 2, 1}, Mutation{120, 4, 0},
+  const std::array mutations{Mutation{8, 2, 3}, Mutation{10, 2, 0}, Mutation{10, 2, 2}, Mutation{120, 4, 0},
       Mutation{124, 2, 3}, Mutation{126, 2, 4}, Mutation{136, 8, 0}, Mutation{136, 8, 3}};
   for (const auto mutation : mutations)
   {

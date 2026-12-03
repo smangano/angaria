@@ -440,6 +440,7 @@ def validate_attempt(directory, request, case, version, dependency, actor_cpus=N
                         (total if name == "consumer" and ack else 0), "Worker completion count differs")
     pids = [event["pid"] for event in actors["ready"].values()]
     require(len(set(pids)) == len(pids), "Independent roles reused one process")
+    credit_study = "send_wait" in case
     produced, observed = {}, {}
     for actor_index, name in enumerate(producers):
         rows = read_samples(directory / (name + ".samples.bin"))
@@ -448,12 +449,16 @@ def validate_attempt(directory, request, case, version, dependency, actor_cpus=N
         next_sequence = {index: 1 for index in assigned}
         previous_publication = 0
         for row in rows:
-            input_index, sequence, logical, id_end, send_end, publication, incarnation, digest, backpressure, lookups, uncertain, zero = row
+            input_index, sequence, logical, id_end, send_end, publication, incarnation, digest, backpressure, lookups, uncertain, send_start = row
             require(input_index in assigned and sequence == next_sequence[input_index] and
                     sequence <= warmup + counts[input_index], "Producer FIFO/count differs")
             next_sequence[input_index] += 1
-            require(zero == 0 and 0 < logical <= id_end <= send_end and lookups == uncertain and lookups in (0, 1),
+            require(0 < logical <= id_end <= send_end and lookups == uncertain and lookups in (0, 1),
                     "Invalid producer timing/resolution boundary")
+            require((id_end <= send_start <= send_end) if credit_study else send_start == 0,
+                    "Invalid first send-call boundary")
+            if case.get("send_wait") == "native":
+                require(backpressure == 0, "Native wait performed an application-level retry")
             require(digest == packet_hash(input_index, sequence, logical, case["payload_bytes"]), "Producer payload hash differs")
             require((publication == previous_publication + 1 and incarnation == actors["ready"][name]["incarnation"] and
                      incarnation > 0) if public else (publication == 0 and incarnation == 0 and lookups == 0),
@@ -474,13 +479,18 @@ def validate_attempt(directory, request, case, version, dependency, actor_cpus=N
     require(len(consumers) == count * warmup + total, "Consumer raw count differs")
     next_sequence = [1] * count
     for ordinal, row in enumerate(consumers, 1):
-        input_index, sequence, logical, received, verified, ack_end, publication, incarnation, digest, global_ordinal, empty, zero = row
+        input_index, sequence, logical, received, verified, ack_end, publication, incarnation, digest, global_ordinal, empty, receive_start = row
         require(input_index < count and sequence == next_sequence[input_index] and global_ordinal == ordinal,
                 "Consumer input FIFO/global ordinal differs")
         next_sequence[input_index] += 1
         key = (input_index, sequence)
-        require(key in produced and key not in observed and zero == 0 and 0 < logical <= received <= verified,
+        require(key in produced and key not in observed and 0 < logical <= received <= verified,
                 "Invalid/duplicate/unaccepted consumer delivery")
+        require((0 < receive_start <= received) if credit_study else receive_start == 0,
+                "Invalid successful receive-call boundary")
+        if sequence > warmup and case.get("receive_stall_us"):
+            require(receive_start >= t0 + (sequence - warmup) * case["receive_stall_us"] * 1000,
+                    "Consumer released credit before the planned time")
         producer = produced[key]
         require((logical, publication, incarnation, digest) == (producer[2], producer[5], producer[6], producer[7]),
                 "Producer/consumer payload or publication identity differs")
@@ -514,7 +524,7 @@ def validate_attempt(directory, request, case, version, dependency, actor_cpus=N
         if "skew" in case:
             entry["first_half_service_share"] = sum(position <= count * warmup + prefix for position in positions) / prefix
         by_input.append(entry)
-    return dict(request, case_values=case, status="complete", accepted=total, delivered=total,
+    result = dict(request, case_values=case, status="complete", accepted=total, delivered=total,
                 acknowledgments=total if ack else 0, pending=0, warmup_delivered=count * warmup,
                 completed_per_second=total * 1000000000 / (end - t0),
                 local_window_cpu_ns_per_publication=cpu / total, per_input=by_input,
@@ -522,6 +532,33 @@ def validate_attempt(directory, request, case, version, dependency, actor_cpus=N
                               uncertain_outcomes=sum(row[10] for key, row in produced.items() if key[1] > warmup)),
                 local_window_resources={name: {field: event[field] for field in ("user_ns", "system_ns", "minor_faults", "major_faults")}
                            for name, event in actors["done"].items()})
+    if credit_study:
+        result["credit_wait"] = credit_observations(produced, observed, warmup, case)
+    return result
+
+
+def credit_observations(produced, observed, warmup, case):
+    """Bracket credit release with the successful receive call for n - capacity."""
+    lower, upper = [], []
+    offered_calls = [row for (_, sequence), row in produced.items() if sequence > warmup]
+    for row in offered_calls:
+        predecessor = row[1] - case["ring_slots"]
+        release = observed.get((row[0], predecessor))
+        if predecessor <= warmup or release is None:
+            continue
+        send_end, send_start = row[4], row[11]
+        receive_end, receive_start = release[3], release[11]
+        require(receive_start <= send_end, "Accepted sequence preceded the receive that made its credit available")
+        # This subset can prove the send was pending before its qualifying
+        # receive began. A release within the overlapping calls can be later
+        # than receive start and earlier than receive return.
+        if send_start <= receive_start:
+            lower.append(max(0, send_end - receive_end))
+            upper.append(send_end - receive_start)
+    require(not case.get("receive_stall_us") or upper, "The paced peer did not exercise a pending credit wait")
+    return dict(proven_credit_waits=len(upper), application_queue_full_retries=sum(row[8] for row in offered_calls),
+                credit_to_accept_lower=quantiles(lower) if lower else {},
+                credit_to_accept_upper=quantiles(upper) if upper else {})
 
 
 def archive_attempt(directory, output, number):

@@ -52,6 +52,7 @@ namespace angaria::detail::recorded
 
   class RecordedQueueObserver;
   class SourceNotification;
+  class CreditWaitNotification;
   enum class RecordedQueueCheckpoint;
 
   struct RecordedSourceOptions
@@ -118,6 +119,7 @@ namespace angaria::detail::recorded
   // caller's ID. The caller may retry that same ID when credit becomes free.
   struct QueueCreditFull
   {
+    std::uint64_t _returnedCredit{};
   };
   using RecordedSendResult = std::variant<ProducerAppendResult, QueueCreditFull, Error>;
 
@@ -135,7 +137,14 @@ namespace angaria::detail::recorded
     ReceiveAfterArmInput,
     ReceiveAfterArm,
     ReceiveBeforePoll,
-    ReceiveEventReady
+    ReceiveEventReady,
+    CreditWaitBlocked,
+    CreditWaitBeforeArm,
+    CreditWaitAfterArm,
+    CreditWaitBeforePoll,
+    CreditWaitEventReady,
+    CreditWaitWatchdog,
+    CreditBeforeNotify
   };
 
   // Qualification only; ordinary opens have no observer. Callbacks must not
@@ -177,12 +186,22 @@ namespace angaria::detail::recorded
     Result<TaskClaim> claim() const;
     Result<PublicationId> next_publication_id();
     RecordedSendResult try_send(PublicationId publication, const MessageView& message);
+    RecordedSendResult try_wait_send(PublicationId publication, const MessageView& message, const SendWaitControl& control);
+    // Readiness hints and descriptor setup use the retained connection only.
+    // The owning public Queue reserves one waiter across duplicate writers.
+    std::uint64_t returned_credit() const noexcept;
+    bool uses_credit_notification() const noexcept;
+    Result<std::unique_ptr<CreditWaitNotification>> open_credit_notification() const;
+    RecordedQueueObserver* observer() const noexcept;
+    void set_observer(RecordedQueueObserver* observer) noexcept;
     Result<std::optional<ProducerAppendResult>> lookup(PublicationId publication) const;
     // A possibly lagging committed processing watermark; never inferred from
     // transport credit. Exact latest receipt inspection belongs to its owner.
     Result<std::uint64_t> acknowledged_sequence() const;
 
   private:
+    template <bool Waiting>
+    RecordedSendResult try_direct(PublicationId publication, const MessageView& message, const SendWaitControl* control);
     struct State;
     explicit RecordedProducer(std::unique_ptr<State> state) noexcept;
     std::unique_ptr<State> _state;

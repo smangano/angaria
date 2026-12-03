@@ -70,6 +70,8 @@ namespace angaria::detail
     case ErrorCode::PayloadTooLarge: return "PayloadTooLarge";
     case ErrorCode::Cancelled: return "Cancelled";
     case ErrorCode::OperationBusy: return "OperationBusy";
+    case ErrorCode::SendTimeout: return "SendTimeout";
+    case ErrorCode::PublicationSuperseded: return "PublicationSuperseded";
     }
     return "UnknownError";
   }
