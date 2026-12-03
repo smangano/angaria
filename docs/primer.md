@@ -1302,7 +1302,7 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 7 | Cancel a receive, wait for room on a full Queue, and compare Spin with Linux event notifications. |
+| 7 | Cancel a receive, wait for room on a full Queue, and compare Spin with Linux event notifications. Keep the publication ID when sending so a replacement producer can check the result. [Planned wait behavior](endpoint-waits.md) |
 | 8 | Choose between a recorded Queue and an ephemeral Queue that lives in shared memory. Keep critical traffic moving, monitor capacity, and manage recorded history across restart. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
