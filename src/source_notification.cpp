@@ -190,7 +190,11 @@ namespace angaria::detail::recorded
       }
       // The kernel reports flock PID and inode in the mounted PID namespace.
       // An inconclusive ownership check leaves the descriptor unbound.
-      const std::unique_ptr<FILE, decltype(&std::fclose)> locks(std::fopen("/proc/locks", "re"), &std::fclose);
+      const auto close_file = [](FILE* file) noexcept
+      {
+        std::fclose(file);
+      };
+      const std::unique_ptr<FILE, decltype(close_file)> locks(std::fopen("/proc/locks", "re"), close_file);
       if (!locks)
       {
         return false;
