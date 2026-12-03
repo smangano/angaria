@@ -52,7 +52,7 @@ The current profile supports multiple outgoing Queues and exact schemas per prod
 
 ## Build and test
 
-Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. CMake fetches the pinned cpptoml TOML parser. Boost and Intel TBB may be used where warranted.
+Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. On macOS, use Xcode 26 or later for standard stop-token support. CMake fetches the pinned cpptoml TOML parser. Boost and Intel TBB may be used where warranted.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
