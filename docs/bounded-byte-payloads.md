@@ -56,6 +56,8 @@ Archive capture, replay and flat capture export return the actual bytes and coun
 
 ## Step 7.2 qualification
 
+The [qualification report](../benchmarks/results/milestone-7-bounded-bytes/REPORT.md) records the implemented profile's results and the retained native evidence.
+
 | Review gate | Evidence to collect during implementation |
 | --- | --- |
 | Registration and storage | Exercise C++ and TOML defaults, explicit profile, valid and malformed bounds, Field/profile conflicts, same-ID registration conflict, and mixed schemas after sealed attach. Use independent bytes for both Schema body variants, version and capability rejection before recovery, malformed profile/max and wrong connection binding. Preserve the existing fixed Binary payload and portable format-code goldens. |

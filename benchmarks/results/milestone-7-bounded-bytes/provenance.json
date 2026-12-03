@@ -1,0 +1,153 @@
+{
+  "archive_id": "2026-12-02-step-7-2-b78e277",
+  "baseline_source": "4c4521732936a5997487101544ded4ad6b33bbb1",
+  "mac": {
+    "benchmark": {
+      "attempts": 114,
+      "builds": {
+        "baseline": {
+          "cmake_cache_sha256": "234e7a04f8c0e7c739955428da8377a5a419d74138e79c0b60b5e8daebdeb71e",
+          "commit": "4c4521732936a5997487101544ded4ad6b33bbb1",
+          "executables_sha256": {
+            "direct": "78e828407414490e978d6c7d9272fdbdf266c84ac0a060e44a9ac5a66a87de00",
+            "publishing": "b66e3e9aa6382fd95da443d0746540eb05421e57551a667d62b2579b5711280b"
+          },
+          "source_sha256": {
+            "CMakeLists.txt": "ccba3dcebe5707a7c1c5076c204424d50f2afad9f160785217aaf51f03421f07",
+            "VERSION": "902311c7bb38fa1658ff403def6158ee7378fe9d6e2e284fa1c38735c31bd30b",
+            "benchmarks/ipc_comparison_support.h": "0bca2a04fe111462840b81daa83e557270cc33b0f618c20b181939a990881afe",
+            "benchmarks/loss_comparison.cpp": "ddd7308301407114cd8a67517ccc0b9074c2809e56de1dfa0882d22d1b7b47a8",
+            "benchmarks/publishing_retry_cost.cpp": "8343ec629fb521c09924d65e7e2cde77f13f8474283ffb46628f86b71a83743e"
+          },
+          "version": "0.7.1"
+        },
+        "candidate": {
+          "cmake_cache_sha256": "e085c8a3bdd82831739077fd9157a67586f59ff68ff696d7db0f3ea5b91d4f2a",
+          "commit": "b78e277dccbdfc28b8b3e97842b571c7c5693e56",
+          "executables_sha256": {
+            "direct": "3cc991a98c76e9325c2c8898b783d5e3b9087c4a502bd975001e8332d9279072",
+            "publishing": "8d0988f0e9e5a8cf81f997f91ecde51f66a52f8ee8b744d7f794855d296e1940"
+          },
+          "source_sha256": {
+            "CMakeLists.txt": "2b66f22537e7618964dfb23966b5394dbe3eff431ef37142e8c097ba780e6a01",
+            "VERSION": "d0176718bd214ce8474c06ed61c395ca113fdfc2acdd86d9aa9933b40d9b561e",
+            "benchmarks/bounded_payload_schedule.h": "bfecc33e57a80cfbfd8f22c7a928f16b2498ef9e6d1f82f951081c8e43ea96d4",
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/loss_comparison.cpp": "4a266bc0a3f2a37307c9ee4e3fb3784932aa68d75673b2f7eed149c3ca1b079f",
+            "benchmarks/publishing_retry_cost.cpp": "427b27688aba3a77058d3871d851689d63b0be0f4cae59c1cba5383e41939ee3"
+          },
+          "version": "0.7.2"
+        }
+      },
+      "diagnostics": false,
+      "manifest_sha256": "c33078a0cd6264bc60ca3e93ef211ba4d07be401346b5299e9ee814fb945e3ec",
+      "nanomsg": {
+        "commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "version": "1.3.0"
+      },
+      "options": {
+        "cpu_pair": null,
+        "lead_ms": 20,
+        "messages": 65536,
+        "rounds": 6,
+        "samples": 4096,
+        "timeout": 60,
+        "warmup": 8192
+      },
+      "platform": {
+        "machine": "arm64",
+        "processor": "arm",
+        "release": "27.2.0",
+        "system": "Darwin",
+        "version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031"
+      },
+      "start_utc": "2026-12-03T00:43:44.549849+00:00",
+      "summary_sha256": "e059d791a59e5aa0f1392591cf344b1b837655645b3e191706fd90eb28c3f506"
+    },
+    "strict": {
+      "compiler_flags": "-Wall -Wextra -Werror",
+      "diagnostics": true,
+      "evidence_file": "final-ctest.xml",
+      "failures": 0,
+      "junit_sha256": "bab1343eecd1d47b1e35b6dd421ddd53fc3db06bbc1f6bfea0b8428f03dd2945",
+      "tests": 1218
+    }
+  },
+  "measurement_source": "b78e277dccbdfc28b8b3e97842b571c7c5693e56",
+  "neo": {
+    "benchmark": {
+      "attempts": 114,
+      "builds": {
+        "baseline": {
+          "cmake_cache_sha256": "63b8cccbc1906a0294da7c832a23978739d9b8e109792b6ebff602b74ddd455b",
+          "commit": "4c4521732936a5997487101544ded4ad6b33bbb1",
+          "executables_sha256": {
+            "direct": "d8bd93ec1efc975f6c43a073d268200372100e201817471cf25ee425e3083c5f",
+            "publishing": "c6572ee5c2e55ccf384d7e6e5f882d57f04aae5bdbe4c104a55252f24431a3ce"
+          },
+          "source_sha256": {
+            "CMakeLists.txt": "ccba3dcebe5707a7c1c5076c204424d50f2afad9f160785217aaf51f03421f07",
+            "VERSION": "902311c7bb38fa1658ff403def6158ee7378fe9d6e2e284fa1c38735c31bd30b",
+            "benchmarks/ipc_comparison_support.h": "0bca2a04fe111462840b81daa83e557270cc33b0f618c20b181939a990881afe",
+            "benchmarks/loss_comparison.cpp": "ddd7308301407114cd8a67517ccc0b9074c2809e56de1dfa0882d22d1b7b47a8",
+            "benchmarks/publishing_retry_cost.cpp": "8343ec629fb521c09924d65e7e2cde77f13f8474283ffb46628f86b71a83743e"
+          },
+          "version": "0.7.1"
+        },
+        "candidate": {
+          "cmake_cache_sha256": "27846eb504176d97c5043df42da0cc0e05f07a081770c9fc4406305215af163b",
+          "commit": "b78e277dccbdfc28b8b3e97842b571c7c5693e56",
+          "executables_sha256": {
+            "direct": "6fb9d392191831c9bd333b579382728cd9f0a1e49b2bafff4448fa5a7752fa6d",
+            "publishing": "4197062cbf646b90b1871783e96fa8d526033ffb16d0c81ba2a6a5312c3b5b29"
+          },
+          "source_sha256": {
+            "CMakeLists.txt": "2b66f22537e7618964dfb23966b5394dbe3eff431ef37142e8c097ba780e6a01",
+            "VERSION": "d0176718bd214ce8474c06ed61c395ca113fdfc2acdd86d9aa9933b40d9b561e",
+            "benchmarks/bounded_payload_schedule.h": "bfecc33e57a80cfbfd8f22c7a928f16b2498ef9e6d1f82f951081c8e43ea96d4",
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/loss_comparison.cpp": "4a266bc0a3f2a37307c9ee4e3fb3784932aa68d75673b2f7eed149c3ca1b079f",
+            "benchmarks/publishing_retry_cost.cpp": "427b27688aba3a77058d3871d851689d63b0be0f4cae59c1cba5383e41939ee3"
+          },
+          "version": "0.7.2"
+        }
+      },
+      "diagnostics": false,
+      "manifest_sha256": "3f17b0d462ea8f779be2cf4a9d6f9aef163e689f2b988b8b30838e81d9508d93",
+      "nanomsg": {
+        "commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "version": "1.3.0"
+      },
+      "options": {
+        "cpu_pair": [
+          2,
+          3
+        ],
+        "lead_ms": 20,
+        "messages": 65536,
+        "rounds": 6,
+        "samples": 4096,
+        "timeout": 60,
+        "warmup": 8192
+      },
+      "platform": {
+        "machine": "aarch64",
+        "processor": "aarch64",
+        "release": "5.15.0-203-generic",
+        "system": "Linux",
+        "version": "#213-Ubuntu SMP Fri Oct 23 13:20:09 UTC 2026"
+      },
+      "start_utc": "2026-12-03T00:47:02.153955+00:00",
+      "summary_sha256": "addab286090aef0c579b3dac416f06a06efd3434dbecdfc957c24af8ae1f061b"
+    },
+    "strict": {
+      "compiler_flags": "-Wall -Wextra -Werror",
+      "diagnostics": true,
+      "evidence_file": "ctest.xml",
+      "failures": 0,
+      "junit_sha256": "b98aa5149f04fab12ca1d05052b7355f475b3a797d3d2a7b5052c1dc720db120",
+      "tests": 1218
+    }
+  },
+  "strict_source": "ffd56a43a884f47078379b591da023d5343a228d"
+}

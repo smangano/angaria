@@ -1,0 +1,941 @@
+{
+  "attempts": 114,
+  "cases": {
+    "constant-256-direct-none": {
+      "lanes": {
+        "binary": {
+          "actor_start_skew_ns": -40.0,
+          "completed_messages_per_second": 597779.5644833231,
+          "completion_latency": null,
+          "delivered_application_bytes": 16777216.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 127620.0,
+            "minimum_ns": 3820.0,
+            "p50_ns": 82680.0,
+            "p99_ns": 108500.0
+          },
+          "native_committed_bytes_including_warmup": 33030144.0,
+          "per_length": {
+            "256": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 65536.0,
+                "maximum_ns": 127620.0,
+                "minimum_ns": 3820.0,
+                "p50_ns": 82680.0,
+                "p99_ns": 108500.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        },
+        "bounded": {
+          "actor_start_skew_ns": -320.0,
+          "completed_messages_per_second": 600833.3605074267,
+          "completion_latency": null,
+          "delivered_application_bytes": 16777216.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 123920.0,
+            "minimum_ns": 6620.0,
+            "p50_ns": 83299.5,
+            "p99_ns": 107420.0
+          },
+          "native_committed_bytes_including_warmup": 33030144.0,
+          "per_length": {
+            "256": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 65536.0,
+                "maximum_ns": 123920.0,
+                "minimum_ns": 6620.0,
+                "p50_ns": 83299.5,
+                "p99_ns": 107420.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        }
+      },
+      "paired_change_percent": {
+        "bounded_vs_binary": {
+          "completed_messages_per_second": {
+            "maximum": 0.8753386241691752,
+            "median": 0.3904284612083808,
+            "minimum": 0.14920216543239384
+          },
+          "delivery_latency.p99_ns": {
+            "maximum": -0.1828153564899404,
+            "median": -0.8292008323180278,
+            "minimum": -5.761888233252344
+          }
+        }
+      }
+    },
+    "constant-256-direct-required": {
+      "lanes": {
+        "binary": {
+          "actor_start_skew_ns": -80.0,
+          "completed_messages_per_second": 370591.93324134784,
+          "completion_latency": {
+            "count": 65536.0,
+            "maximum_ns": 319939.5,
+            "minimum_ns": 43840.0,
+            "p50_ns": 171460.0,
+            "p99_ns": 215880.0
+          },
+          "delivered_application_bytes": 16777216.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 318519.5,
+            "minimum_ns": 39760.0,
+            "p50_ns": 170180.0,
+            "p99_ns": 214600.0
+          },
+          "native_committed_bytes_including_warmup": 33030144.0,
+          "per_length": {
+            "256": {
+              "completion_latency": {
+                "count": 65536.0,
+                "maximum_ns": 319939.5,
+                "minimum_ns": 43840.0,
+                "p50_ns": 171460.0,
+                "p99_ns": 215880.0
+              },
+              "delivery_latency": {
+                "count": 65536.0,
+                "maximum_ns": 318519.5,
+                "minimum_ns": 39760.0,
+                "p50_ns": 170180.0,
+                "p99_ns": 214600.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        },
+        "bounded": {
+          "actor_start_skew_ns": -80.0,
+          "completed_messages_per_second": 370918.28449238883,
+          "completion_latency": {
+            "count": 65536.0,
+            "maximum_ns": 315059.5,
+            "minimum_ns": 46320.0,
+            "p50_ns": 171900.0,
+            "p99_ns": 215540.0
+          },
+          "delivered_application_bytes": 16777216.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 312319.5,
+            "minimum_ns": 42100.0,
+            "p50_ns": 170599.5,
+            "p99_ns": 214240.0
+          },
+          "native_committed_bytes_including_warmup": 33030144.0,
+          "per_length": {
+            "256": {
+              "completion_latency": {
+                "count": 65536.0,
+                "maximum_ns": 315059.5,
+                "minimum_ns": 46320.0,
+                "p50_ns": 171900.0,
+                "p99_ns": 215540.0
+              },
+              "delivery_latency": {
+                "count": 65536.0,
+                "maximum_ns": 312319.5,
+                "minimum_ns": 42100.0,
+                "p50_ns": 170599.5,
+                "p99_ns": 214240.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        }
+      },
+      "paired_change_percent": {
+        "bounded_vs_binary": {
+          "completed_messages_per_second": {
+            "maximum": 1.7568462303588994,
+            "median": 0.2868194024044701,
+            "minimum": -0.8704903583393597
+          },
+          "delivery_latency.p99_ns": {
+            "maximum": 0.3559385537654558,
+            "median": -0.2317979827704264,
+            "minimum": -0.8941877794336861
+          }
+        }
+      }
+    },
+    "fixed-direct-none": {
+      "lanes": {
+        "baseline": {
+          "actor_start_skew_ns": -160.0,
+          "completed_messages_per_second": 929296.4475401249,
+          "completion_latency": null,
+          "delivered_application_bytes": 4194304.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 99320.0,
+            "minimum_ns": 1720.0,
+            "p50_ns": 50840.0,
+            "p99_ns": 70300.0
+          },
+          "native_committed_bytes_including_warmup": 18874368.0,
+          "per_length": {
+            "64": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 65536.0,
+                "maximum_ns": 99320.0,
+                "minimum_ns": 1720.0,
+                "p50_ns": 50840.0,
+                "p99_ns": 70300.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        },
+        "candidate": {
+          "actor_start_skew_ns": 20.0,
+          "completed_messages_per_second": 923569.7211265778,
+          "completion_latency": null,
+          "delivered_application_bytes": 4194304.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 94980.0,
+            "minimum_ns": 1560.0,
+            "p50_ns": 50999.5,
+            "p99_ns": 72300.0
+          },
+          "native_committed_bytes_including_warmup": 18874368.0,
+          "per_length": {
+            "64": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 65536.0,
+                "maximum_ns": 94980.0,
+                "minimum_ns": 1560.0,
+                "p50_ns": 50999.5,
+                "p99_ns": 72300.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        }
+      },
+      "paired_change_percent": {
+        "candidate_vs_baseline": {
+          "completed_messages_per_second": {
+            "maximum": 3.103116210390544,
+            "median": -0.5095446255272251,
+            "minimum": -1.8997603915520633
+          },
+          "delivery_latency.p99_ns": {
+            "maximum": 8.526908509627162,
+            "median": 1.5818248350801256,
+            "minimum": -5.036726128016788
+          }
+        }
+      }
+    },
+    "fixed-direct-required": {
+      "lanes": {
+        "baseline": {
+          "actor_start_skew_ns": 220.0,
+          "completed_messages_per_second": 485051.5344530081,
+          "completion_latency": {
+            "count": 65536.0,
+            "maximum_ns": 353760.0,
+            "minimum_ns": 43100.0,
+            "p50_ns": 131100.0,
+            "p99_ns": 172359.5
+          },
+          "delivered_application_bytes": 4194304.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 352820.0,
+            "minimum_ns": 41660.0,
+            "p50_ns": 130419.5,
+            "p99_ns": 171680.0
+          },
+          "native_committed_bytes_including_warmup": 18874368.0,
+          "per_length": {
+            "64": {
+              "completion_latency": {
+                "count": 65536.0,
+                "maximum_ns": 353760.0,
+                "minimum_ns": 43100.0,
+                "p50_ns": 131100.0,
+                "p99_ns": 172359.5
+              },
+              "delivery_latency": {
+                "count": 65536.0,
+                "maximum_ns": 352820.0,
+                "minimum_ns": 41660.0,
+                "p50_ns": 130419.5,
+                "p99_ns": 171680.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        },
+        "candidate": {
+          "actor_start_skew_ns": 1620.0,
+          "completed_messages_per_second": 477755.4033255003,
+          "completion_latency": {
+            "count": 65536.0,
+            "maximum_ns": 227520.0,
+            "minimum_ns": 41600.0,
+            "p50_ns": 133060.0,
+            "p99_ns": 174440.0
+          },
+          "delivered_application_bytes": 4194304.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 226740.0,
+            "minimum_ns": 39300.0,
+            "p50_ns": 132360.0,
+            "p99_ns": 173739.5
+          },
+          "native_committed_bytes_including_warmup": 18874368.0,
+          "per_length": {
+            "64": {
+              "completion_latency": {
+                "count": 65536.0,
+                "maximum_ns": 227520.0,
+                "minimum_ns": 41600.0,
+                "p50_ns": 133060.0,
+                "p99_ns": 174440.0
+              },
+              "delivery_latency": {
+                "count": 65536.0,
+                "maximum_ns": 226740.0,
+                "minimum_ns": 39300.0,
+                "p50_ns": 132360.0,
+                "p99_ns": 173739.5
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        }
+      },
+      "paired_change_percent": {
+        "candidate_vs_baseline": {
+          "completed_messages_per_second": {
+            "maximum": -0.6848481492068292,
+            "median": -1.1263973842356723,
+            "minimum": -2.3290403032765417
+          },
+          "delivery_latency.p99_ns": {
+            "maximum": 1.447583469530711,
+            "median": 0.9122077769375792,
+            "minimum": 0.30402245088867463
+          }
+        }
+      }
+    },
+    "fixed-publishing-none": {
+      "lanes": {
+        "baseline": {
+          "blocked_probe_ns": {
+            "p50_ns": 680.0,
+            "p99_ns": 980.0
+          },
+          "committed_bytes_per_cycle": 768.0,
+          "completed_cycles_per_second": 97005.27700147839,
+          "completion_call_ns": {
+            "p50_ns": 660.0,
+            "p99_ns": 3160.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 800.0,
+            "p99_ns": 3020.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 520.0,
+            "p99_ns": 740.0
+          },
+          "logfull_call_ns": 60640.0,
+          "replacement_reopen_ns": 5665318.0,
+          "verified_completion_ns": {
+            "p50_ns": 5960.0,
+            "p99_ns": 13240.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 5920.0,
+            "p99_ns": 13200.0
+          }
+        },
+        "candidate": {
+          "blocked_probe_ns": {
+            "p50_ns": 720.0,
+            "p99_ns": 840.0
+          },
+          "committed_bytes_per_cycle": 768.0,
+          "completed_cycles_per_second": 98499.94171147334,
+          "completion_call_ns": {
+            "p50_ns": 680.0,
+            "p99_ns": 2860.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 760.0,
+            "p99_ns": 3060.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 520.0,
+            "p99_ns": 640.0
+          },
+          "logfull_call_ns": 58800.0,
+          "replacement_reopen_ns": 5718537.5,
+          "verified_completion_ns": {
+            "p50_ns": 6000.0,
+            "p99_ns": 12240.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 5960.0,
+            "p99_ns": 12200.0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_vs_baseline": {
+          "completed_cycles_per_second": {
+            "maximum": 5.984819448062506,
+            "median": 1.7725907530277252,
+            "minimum": -2.6361452238950034
+          },
+          "completion_call_ns.p99_ns": {
+            "maximum": 10.144927536231885,
+            "median": -14.285714285714285,
+            "minimum": -22.352941176470587
+          },
+          "initial_publish_ns.p99_ns": {
+            "maximum": 12.676056338028175,
+            "median": -5.91228070175438,
+            "minimum": -16.30434782608695
+          },
+          "verified_completion_ns.p99_ns": {
+            "maximum": 17.9245283018868,
+            "median": -9.34989776544472,
+            "minimum": -23.891625615763544
+          }
+        }
+      }
+    },
+    "fixed-publishing-required": {
+      "lanes": {
+        "baseline": {
+          "blocked_probe_ns": {
+            "p50_ns": 720.0,
+            "p99_ns": 840.0
+          },
+          "committed_bytes_per_cycle": 768.0,
+          "completed_cycles_per_second": 68188.82179544689,
+          "completion_call_ns": {
+            "p50_ns": 720.0,
+            "p99_ns": 2960.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 840.0,
+            "p99_ns": 3320.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 520.0,
+            "p99_ns": 680.0
+          },
+          "logfull_call_ns": 62100.0,
+          "replacement_reopen_ns": 5708157.5,
+          "verified_completion_ns": {
+            "p50_ns": 8960.0,
+            "p99_ns": 17400.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 8440.0,
+            "p99_ns": 16820.0
+          }
+        },
+        "candidate": {
+          "blocked_probe_ns": {
+            "p50_ns": 760.0,
+            "p99_ns": 900.0
+          },
+          "committed_bytes_per_cycle": 768.0,
+          "completed_cycles_per_second": 68643.80730584348,
+          "completion_call_ns": {
+            "p50_ns": 720.0,
+            "p99_ns": 3140.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 760.0,
+            "p99_ns": 3300.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 560.0,
+            "p99_ns": 680.0
+          },
+          "logfull_call_ns": 59480.0,
+          "replacement_reopen_ns": 5750877.0,
+          "verified_completion_ns": {
+            "p50_ns": 9000.0,
+            "p99_ns": 17680.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 8480.0,
+            "p99_ns": 17020.0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "candidate_vs_baseline": {
+          "completed_cycles_per_second": {
+            "maximum": 0.836154192500782,
+            "median": -0.7632832064798811,
+            "minimum": -2.270001920694742
+          },
+          "completion_call_ns.p99_ns": {
+            "maximum": 9.459459459459453,
+            "median": 4.79962721342031,
+            "minimum": -2.8169014084507005
+          },
+          "initial_publish_ns.p99_ns": {
+            "maximum": 16.049382716049386,
+            "median": -0.5813953488372103,
+            "minimum": -9.638554216867467
+          },
+          "verified_completion_ns.p99_ns": {
+            "maximum": 12.20657276995305,
+            "median": 7.83360904328646,
+            "minimum": -7.657657657657657
+          }
+        }
+      }
+    },
+    "mixed-direct": {
+      "lanes": {
+        "nanomsg": {
+          "actor_start_skew_ns": 1920.0,
+          "completed_messages_per_second": 382791.0577917374,
+          "completion_latency": null,
+          "delivered_application_bytes": 28311552.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 50400.0,
+            "minimum_ns": 6000.0,
+            "p50_ns": 9840.0,
+            "p99_ns": 24720.0
+          },
+          "native_committed_bytes_including_warmup": null,
+          "per_length": {
+            "1024": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 38260.0,
+                "minimum_ns": 6780.0,
+                "p50_ns": 10080.0,
+                "p99_ns": 25200.0
+              }
+            },
+            "129": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 40200.0,
+                "minimum_ns": 6140.0,
+                "p50_ns": 9380.0,
+                "p99_ns": 24040.0
+              }
+            },
+            "511": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 37400.0,
+                "minimum_ns": 6160.0,
+                "p50_ns": 9480.0,
+                "p99_ns": 24880.0
+              }
+            },
+            "64": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 50400.0,
+                "minimum_ns": 7200.0,
+                "p50_ns": 10220.0,
+                "p99_ns": 24140.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        },
+        "none": {
+          "actor_start_skew_ns": 1000.0,
+          "completed_messages_per_second": 445105.38342017663,
+          "completion_latency": null,
+          "delivered_application_bytes": 28311552.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 79560.0,
+            "minimum_ns": 1520.0,
+            "p50_ns": 19420.0,
+            "p99_ns": 40340.0
+          },
+          "native_committed_bytes_including_warmup": 46006272.0,
+          "per_length": {
+            "1024": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 76060.0,
+                "minimum_ns": 1920.0,
+                "p50_ns": 19500.0,
+                "p99_ns": 41840.0
+              }
+            },
+            "129": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 79560.0,
+                "minimum_ns": 1600.0,
+                "p50_ns": 19420.0,
+                "p99_ns": 39740.0
+              }
+            },
+            "511": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 77000.0,
+                "minimum_ns": 1640.0,
+                "p50_ns": 19500.0,
+                "p99_ns": 40400.0
+              }
+            },
+            "64": {
+              "completion_latency": null,
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 73540.0,
+                "minimum_ns": 2160.0,
+                "p50_ns": 19360.0,
+                "p99_ns": 39580.0
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        },
+        "required": {
+          "actor_start_skew_ns": 3860.0,
+          "completed_messages_per_second": 305265.48440245044,
+          "completion_latency": {
+            "count": 65536.0,
+            "maximum_ns": 333360.0,
+            "minimum_ns": 30640.0,
+            "p50_ns": 209280.0,
+            "p99_ns": 252139.5
+          },
+          "delivered_application_bytes": 28311552.0,
+          "delivery_latency": {
+            "count": 65536.0,
+            "maximum_ns": 329180.0,
+            "minimum_ns": 27760.0,
+            "p50_ns": 207480.0,
+            "p99_ns": 250320.0
+          },
+          "native_committed_bytes_including_warmup": 46006272.0,
+          "per_length": {
+            "1024": {
+              "completion_latency": {
+                "count": 16384.0,
+                "maximum_ns": 333360.0,
+                "minimum_ns": 47120.0,
+                "p50_ns": 211160.0,
+                "p99_ns": 253879.5
+              },
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 327840.0,
+                "minimum_ns": 35680.0,
+                "p50_ns": 207539.5,
+                "p99_ns": 250259.0
+              }
+            },
+            "129": {
+              "completion_latency": {
+                "count": 16384.0,
+                "maximum_ns": 329940.0,
+                "minimum_ns": 30640.0,
+                "p50_ns": 208280.0,
+                "p99_ns": 251139.5
+              },
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 328020.0,
+                "minimum_ns": 27760.0,
+                "p50_ns": 207399.0,
+                "p99_ns": 250199.5
+              }
+            },
+            "511": {
+              "completion_latency": {
+                "count": 16384.0,
+                "maximum_ns": 331080.0,
+                "minimum_ns": 37880.0,
+                "p50_ns": 209500.0,
+                "p99_ns": 252380.0
+              },
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 329020.0,
+                "minimum_ns": 31140.0,
+                "p50_ns": 207420.0,
+                "p99_ns": 250319.5
+              }
+            },
+            "64": {
+              "completion_latency": {
+                "count": 16384.0,
+                "maximum_ns": 329760.0,
+                "minimum_ns": 42020.0,
+                "p50_ns": 208339.5,
+                "p99_ns": 251279.5
+              },
+              "delivery_latency": {
+                "count": 16384.0,
+                "maximum_ns": 328260.0,
+                "minimum_ns": 38640.0,
+                "p50_ns": 207600.0,
+                "p99_ns": 250519.5
+              }
+            }
+          },
+          "verified_messages": 65536.0
+        }
+      },
+      "paired_change_percent": {
+        "none_vs_nanomsg": {
+          "completed_messages_per_second": {
+            "maximum": 17.526569247724133,
+            "median": 16.243525008405534,
+            "minimum": 13.362633083118247
+          },
+          "delivery_latency.p99_ns": {
+            "maximum": 137.70226537216828,
+            "median": 64.53835590189064,
+            "minimum": -51.33607399794451
+          }
+        },
+        "required_vs_nanomsg": {
+          "completed_messages_per_second": {
+            "maximum": -15.001363799494849,
+            "median": -20.01846473792661,
+            "minimum": -22.30956659549771
+          },
+          "delivery_latency.p99_ns": {
+            "maximum": 2027.9338842975208,
+            "median": 912.6213592233009,
+            "minimum": 218.70503597122303
+          }
+        }
+      }
+    },
+    "mixed-publishing-none": {
+      "lanes": {
+        "direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 760.0,
+            "p99_ns": 920.0
+          },
+          "committed_bytes_per_cycle": 1904.0,
+          "completed_cycles_per_second": 75417.4735899988,
+          "completion_call_ns": {
+            "p50_ns": 720.0,
+            "p99_ns": 3600.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 760.0,
+            "p99_ns": 3660.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 560.0,
+            "p99_ns": 720.0
+          },
+          "logfull_call_ns": 61940.0,
+          "replacement_reopen_ns": 6382237.0,
+          "two_route_publish_ns": {
+            "p50_ns": 800.0,
+            "p99_ns": 3560.0
+          },
+          "verified_completion_ns": {
+            "p50_ns": 7560.0,
+            "p99_ns": 42620.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 7520.0,
+            "p99_ns": 42580.0
+          }
+        },
+        "retry": {
+          "blocked_probe_ns": {
+            "p50_ns": 840.0,
+            "p99_ns": 1140.0
+          },
+          "committed_bytes_per_cycle": 1472.0,
+          "completed_cycles_per_second": 65730.1742822503,
+          "completion_call_ns": {
+            "p50_ns": 1400.0,
+            "p99_ns": 3480.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 760.0,
+            "p99_ns": 4020.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 960.0,
+            "p99_ns": 1240.0
+          },
+          "logfull_call_ns": 63140.0,
+          "replacement_reopen_ns": 8111536.5,
+          "two_route_publish_ns": {
+            "p50_ns": 800.0,
+            "p99_ns": 3920.0
+          },
+          "verified_completion_ns": {
+            "p50_ns": 8740.0,
+            "p99_ns": 18480.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 8700.0,
+            "p99_ns": 18420.0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "retry_vs_direct": {
+          "completed_cycles_per_second": {
+            "maximum": -9.687644727310518,
+            "median": -13.725408279875644,
+            "minimum": -15.586114599010726
+          },
+          "completion_call_ns.p99_ns": {
+            "maximum": 13.725490196078427,
+            "median": 0.6444382179882302,
+            "minimum": -6.741573033707871
+          },
+          "initial_publish_ns.p99_ns": {
+            "maximum": 17.97752808988764,
+            "median": 10.466269841269849,
+            "minimum": 4.3010752688172005
+          },
+          "verified_completion_ns.p99_ns": {
+            "maximum": -44.77064220183487,
+            "median": -56.26947397679105,
+            "minimum": -60.09132420091324
+          }
+        }
+      }
+    },
+    "mixed-publishing-required": {
+      "lanes": {
+        "direct": {
+          "blocked_probe_ns": {
+            "p50_ns": 800.0,
+            "p99_ns": 960.0
+          },
+          "committed_bytes_per_cycle": 1904.0,
+          "completed_cycles_per_second": 56452.060886562205,
+          "completion_call_ns": {
+            "p50_ns": 760.0,
+            "p99_ns": 3820.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 800.0,
+            "p99_ns": 3760.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 600.0,
+            "p99_ns": 780.0
+          },
+          "logfull_call_ns": 62800.0,
+          "replacement_reopen_ns": 6328537.0,
+          "two_route_publish_ns": {
+            "p50_ns": 840.0,
+            "p99_ns": 3560.0
+          },
+          "verified_completion_ns": {
+            "p50_ns": 10720.0,
+            "p99_ns": 47060.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 10200.0,
+            "p99_ns": 46440.0
+          }
+        },
+        "retry": {
+          "blocked_probe_ns": {
+            "p50_ns": 840.0,
+            "p99_ns": 1040.0
+          },
+          "committed_bytes_per_cycle": 1472.0,
+          "completed_cycles_per_second": 51744.61827668152,
+          "completion_call_ns": {
+            "p50_ns": 1440.0,
+            "p99_ns": 3540.0
+          },
+          "initial_publish_ns": {
+            "p50_ns": 800.0,
+            "p99_ns": 4020.0
+          },
+          "known_probe_ns": {
+            "p50_ns": 1000.0,
+            "p99_ns": 1100.0
+          },
+          "logfull_call_ns": 65080.0,
+          "replacement_reopen_ns": 8113816.0,
+          "two_route_publish_ns": {
+            "p50_ns": 800.0,
+            "p99_ns": 4220.0
+          },
+          "verified_completion_ns": {
+            "p50_ns": 11660.0,
+            "p99_ns": 22780.0
+          },
+          "verified_delivery_ns": {
+            "p50_ns": 11140.0,
+            "p99_ns": 22180.0
+          }
+        }
+      },
+      "paired_change_percent": {
+        "retry_vs_direct": {
+          "completed_cycles_per_second": {
+            "maximum": -7.026947016175756,
+            "median": -8.900126311275946,
+            "minimum": -10.727898100479328
+          },
+          "completion_call_ns.p99_ns": {
+            "maximum": -2.1505376344086002,
+            "median": -7.716836734693877,
+            "minimum": -25.89285714285714
+          },
+          "initial_publish_ns.p99_ns": {
+            "maximum": 18.75,
+            "median": 6.932654216185618,
+            "minimum": 1.6666666666666607
+          },
+          "verified_completion_ns.p99_ns": {
+            "maximum": -37.29957805907173,
+            "median": -51.42820541383536,
+            "minimum": -56.09548167092924
+          }
+        }
+      }
+    }
+  },
+  "format": "angaria-bounded-byte-study-v1"
+}
