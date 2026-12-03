@@ -48,11 +48,11 @@ Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alo
 
 All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.2**, required-feature mask **0x7f** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
 
-The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, replacement, backlog recovery, owning Message copies and public log replay/export. Explicit retries of rejected routes on retained publications, notification waiting and log reclamation follow later roadmap steps.
+The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, explicit retry of retained Partial publications, replacement, backlog recovery, owning Message copies and public log replay/export. Framework **0.7.4** adds cancelable receive with Spin and Linux `eventfd`. [Mac Studio and Neo qualification](benchmarks/results/milestone-7-endpoint-waits/REPORT.md)
 
 ## Build and test
 
-Use CMake 3.20 or later, a C++20 compiler, Boost headers, Python 3 and GoogleTest for tests. CMake fetches the pinned cpptoml TOML parser. Boost and Intel TBB may be used where warranted.
+Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. CMake fetches the pinned cpptoml TOML parser. Boost and Intel TBB may be used where warranted.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

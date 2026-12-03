@@ -1,0 +1,937 @@
+{
+  "empty-source": {
+    "candidate eventfd rr-none": {
+      "cancel_samples": {
+        "max": 128,
+        "median": 128.0,
+        "min": 128
+      },
+      "deadline_overshoot_p99_ns": {
+        "max": 229882,
+        "median": 73225.0,
+        "min": 66382
+      },
+      "idle_cpu_pct": {
+        "max": 0.6378619450107347,
+        "median": 0.4862587671248003,
+        "min": 0.42311385995466483
+      },
+      "idle_samples": {
+        "max": 8,
+        "median": 8.0,
+        "min": 8
+      },
+      "stop_to_return_p99_ns": {
+        "max": 433788,
+        "median": 322691.5,
+        "min": 300710
+      }
+    },
+    "candidate spin rr-none": {
+      "cancel_samples": {
+        "max": 128,
+        "median": 128.0,
+        "min": 128
+      },
+      "deadline_overshoot_p99_ns": {
+        "max": 4143,
+        "median": 884.5,
+        "min": 722
+      },
+      "idle_cpu_pct": {
+        "max": 99.97367284949293,
+        "median": 99.95712955995056,
+        "min": 99.86506012120715
+      },
+      "idle_samples": {
+        "max": 8,
+        "median": 8.0,
+        "min": 8
+      },
+      "stop_to_return_p99_ns": {
+        "max": 24360,
+        "median": 22559.5,
+        "min": 21320
+      }
+    }
+  },
+  "sparse-n1-p64": {
+    "baseline spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 3998.761524199339,
+        "median": 3998.6701774526273,
+        "min": 3998.6089995138605
+      },
+      "consumer_cpu_pct": {
+        "max": 99.978524176102,
+        "median": 99.97738029750782,
+        "min": 99.97621834103504
+      },
+      "delivery_p99_ns": {
+        "max": 59478,
+        "median": 35759.0,
+        "min": 15399
+      },
+      "verified_messages": {
+        "max": 1024,
+        "median": 1024.0,
+        "min": 1024
+      }
+    },
+    "baseline spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 103917,
+        "median": 66258.0,
+        "min": 20599
+      },
+      "completed_messages_per_second": {
+        "max": 3998.721939740026,
+        "median": 3998.610123748744,
+        "min": 3995.9292875202277
+      },
+      "consumer_cpu_pct": {
+        "max": 99.97892173710144,
+        "median": 99.97638877753474,
+        "min": 99.96129019137683
+      },
+      "delivery_p99_ns": {
+        "max": 103157,
+        "median": 65438.0,
+        "min": 19639
+      },
+      "verified_messages": {
+        "max": 1024,
+        "median": 1024.0,
+        "min": 1024
+      }
+    },
+    "candidate eventfd rr-none": {
+      "completed_messages_per_second": {
+        "max": 3998.4336136318598,
+        "median": 3998.3170365150654,
+        "min": 3997.9692346506727
+      },
+      "consumer_cpu_pct": {
+        "max": 3.525557334816413,
+        "median": 3.2276861210245595,
+        "min": 2.8605431449853875
+      },
+      "delivery_p99_ns": {
+        "max": 447349,
+        "median": 346490.5,
+        "min": 285951
+      },
+      "verified_messages": {
+        "max": 1024,
+        "median": 1024.0,
+        "min": 1024
+      }
+    },
+    "candidate eventfd rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 428429,
+        "median": 403588.5,
+        "min": 260673
+      },
+      "completed_messages_per_second": {
+        "max": 3998.128984958879,
+        "median": 3997.144050235097,
+        "min": 3986.684039265287
+      },
+      "consumer_cpu_pct": {
+        "max": 5.145878874130417,
+        "median": 4.651200211727784,
+        "min": 4.3003796523839215
+      },
+      "delivery_p99_ns": {
+        "max": 426429,
+        "median": 395328.0,
+        "min": 257353
+      },
+      "verified_messages": {
+        "max": 1024,
+        "median": 1024.0,
+        "min": 1024
+      }
+    },
+    "candidate nanomsg nanomsg": {
+      "completed_messages_per_second": {
+        "max": 3997.8396517816072,
+        "median": 3997.365447315651,
+        "min": 3995.59505934838
+      },
+      "consumer_cpu_pct": {
+        "max": 5.784839686990863,
+        "median": 5.358633245135502,
+        "min": 4.923271466108669
+      },
+      "delivery_p99_ns": {
+        "max": 434789,
+        "median": 335451.0,
+        "min": 245272
+      },
+      "verified_messages": {
+        "max": 1024,
+        "median": 1024.0,
+        "min": 1024
+      }
+    },
+    "candidate spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 3998.772408111119,
+        "median": 3998.549838906382,
+        "min": 3996.55559354018
+      },
+      "consumer_cpu_pct": {
+        "max": 99.98054668491552,
+        "median": 99.97783378754455,
+        "min": 99.97535947583421
+      },
+      "delivery_p99_ns": {
+        "max": 83758,
+        "median": 49418.5,
+        "min": 21199
+      },
+      "verified_messages": {
+        "max": 1024,
+        "median": 1024.0,
+        "min": 1024
+      }
+    },
+    "candidate spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 97317,
+        "median": 49258.5,
+        "min": 27159
+      },
+      "completed_messages_per_second": {
+        "max": 3998.7131016600797,
+        "median": 3998.645084394818,
+        "min": 3996.450777042726
+      },
+      "consumer_cpu_pct": {
+        "max": 99.97629424855695,
+        "median": 99.97435296953844,
+        "min": 99.94841184598536
+      },
+      "delivery_p99_ns": {
+        "max": 96477,
+        "median": 48458.5,
+        "min": 26039
+      },
+      "verified_messages": {
+        "max": 1024,
+        "median": 1024.0,
+        "min": 1024
+      }
+    }
+  },
+  "sparse-n2-p256": {
+    "candidate eventfd rr-none": {
+      "completed_messages_per_second": {
+        "max": 7994.967823592253,
+        "median": 7994.157209745152,
+        "min": 7993.042400041804
+      },
+      "consumer_cpu_pct": {
+        "max": 7.023317774099281,
+        "median": 6.207818900475877,
+        "min": 5.684097620929958
+      },
+      "delivery_p99_ns": {
+        "max": 425826,
+        "median": 363189.5,
+        "min": 305592
+      },
+      "verified_messages": {
+        "max": 2048,
+        "median": 2048.0,
+        "min": 2048
+      }
+    },
+    "candidate eventfd rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 488588,
+        "median": 410988.5,
+        "min": 322551
+      },
+      "completed_messages_per_second": {
+        "max": 7994.096266226576,
+        "median": 7991.553662513292,
+        "min": 7990.687633903275
+      },
+      "consumer_cpu_pct": {
+        "max": 9.628610707555124,
+        "median": 9.278289325524906,
+        "min": 8.522970699463357
+      },
+      "delivery_p99_ns": {
+        "max": 483308,
+        "median": 407848.5,
+        "min": 318671
+      },
+      "verified_messages": {
+        "max": 2048,
+        "median": 2048.0,
+        "min": 2048
+      }
+    },
+    "candidate nanomsg nanomsg": {
+      "completed_messages_per_second": {
+        "max": 7992.30397323265,
+        "median": 7991.507836781985,
+        "min": 7990.409916261011
+      },
+      "consumer_cpu_pct": {
+        "max": 10.568544456072635,
+        "median": 9.393680753083444,
+        "min": 9.041293366186098
+      },
+      "delivery_p99_ns": {
+        "max": 389349,
+        "median": 266493.0,
+        "min": 188235
+      },
+      "verified_messages": {
+        "max": 2048,
+        "median": 2048.0,
+        "min": 2048
+      }
+    },
+    "candidate spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 7996.823792787395,
+        "median": 7996.544962112788,
+        "min": 7992.57898407632
+      },
+      "consumer_cpu_pct": {
+        "max": 99.9773478754509,
+        "median": 99.97701051684598,
+        "min": 99.97507036629834
+      },
+      "delivery_p99_ns": {
+        "max": 65797,
+        "median": 36259.5,
+        "min": 26520
+      },
+      "verified_messages": {
+        "max": 2048,
+        "median": 2048.0,
+        "min": 2048
+      }
+    },
+    "candidate spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 57878,
+        "median": 45539.0,
+        "min": 36399
+      },
+      "completed_messages_per_second": {
+        "max": 7996.397810202077,
+        "median": 7996.324861034032,
+        "min": 7996.272987137401
+      },
+      "consumer_cpu_pct": {
+        "max": 99.9791266832284,
+        "median": 99.97659791411266,
+        "min": 99.97365222271658
+      },
+      "delivery_p99_ns": {
+        "max": 56439,
+        "median": 44139.0,
+        "min": 34959
+      },
+      "verified_messages": {
+        "max": 2048,
+        "median": 2048.0,
+        "min": 2048
+      }
+    }
+  },
+  "sustained-n1-p1024": {
+    "candidate eventfd rr-none": {
+      "completed_messages_per_second": {
+        "max": 228975.77141733348,
+        "median": 226941.61486692767,
+        "min": 225657.62449513513
+      },
+      "consumer_cpu_pct": {
+        "max": 98.77040986784992,
+        "median": 98.13457167903425,
+        "min": 97.756688548382
+      },
+      "delivery_p99_ns": {
+        "max": 45639,
+        "median": 45259.0,
+        "min": 41159
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    },
+    "candidate eventfd rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 395269,
+        "median": 393990.5,
+        "min": 374947
+      },
+      "completed_messages_per_second": {
+        "max": 185168.72641257383,
+        "median": 184305.45432881537,
+        "min": 183831.5402951241
+      },
+      "consumer_cpu_pct": {
+        "max": 99.93524216056713,
+        "median": 99.91643134359566,
+        "min": 99.89223472932842
+      },
+      "delivery_p99_ns": {
+        "max": 391508,
+        "median": 390130.0,
+        "min": 371147
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    },
+    "candidate nanomsg nanomsg": {
+      "completed_messages_per_second": {
+        "max": 215327.28077576068,
+        "median": 214972.94900987344,
+        "min": 214310.62886801318
+      },
+      "consumer_cpu_pct": {
+        "max": 99.94546305733014,
+        "median": 99.93443083908494,
+        "min": 99.92864448122195
+      },
+      "delivery_p99_ns": {
+        "max": 540942,
+        "median": 534445.5,
+        "min": 531025
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    },
+    "candidate spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 233642.57414907485,
+        "median": 231865.75707598226,
+        "min": 229258.64158433842
+      },
+      "consumer_cpu_pct": {
+        "max": 99.96972014753385,
+        "median": 99.95711584150713,
+        "min": 99.94797029576885
+      },
+      "delivery_p99_ns": {
+        "max": 60399,
+        "median": 44279.0,
+        "min": 42638
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    },
+    "candidate spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 386751,
+        "median": 378629.0,
+        "min": 377827
+      },
+      "completed_messages_per_second": {
+        "max": 189889.91067524825,
+        "median": 189358.63941262127,
+        "min": 188561.29892586812
+      },
+      "consumer_cpu_pct": {
+        "max": 99.95871834748766,
+        "median": 99.95150817434246,
+        "min": 99.94943971122426
+      },
+      "delivery_p99_ns": {
+        "max": 382990,
+        "median": 374969.0,
+        "min": 374148
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    }
+  },
+  "sustained-n1-p256": {
+    "candidate eventfd rr-none": {
+      "completed_messages_per_second": {
+        "max": 524523.8259121301,
+        "median": 523348.1565435544,
+        "min": 521547.4475753137
+      },
+      "consumer_cpu_pct": {
+        "max": 99.92250712381532,
+        "median": 99.88521274857905,
+        "min": 99.83608364401833
+      },
+      "delivery_p99_ns": {
+        "max": 133517,
+        "median": 130475.5,
+        "min": 127916
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    },
+    "candidate eventfd rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 245594,
+        "median": 241871.5,
+        "min": 239032
+      },
+      "completed_messages_per_second": {
+        "max": 327314.6383081349,
+        "median": 324560.7717515608,
+        "min": 320026.66472171294
+      },
+      "consumer_cpu_pct": {
+        "max": 99.9275434669475,
+        "median": 99.87467105482817,
+        "min": 98.09585505942812
+      },
+      "delivery_p99_ns": {
+        "max": 244194,
+        "median": 240451.5,
+        "min": 237592
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    },
+    "candidate nanomsg nanomsg": {
+      "completed_messages_per_second": {
+        "max": 464784.06802822906,
+        "median": 460426.5967440037,
+        "min": 454860.68503396184
+      },
+      "consumer_cpu_pct": {
+        "max": 99.97383558550861,
+        "median": 99.94194162568112,
+        "min": 99.90047572323547
+      },
+      "delivery_p99_ns": {
+        "max": 23200,
+        "median": 22259.0,
+        "min": 20839
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    },
+    "candidate spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 533080.9528197327,
+        "median": 531261.5399435267,
+        "min": 529056.6884370825
+      },
+      "consumer_cpu_pct": {
+        "max": 99.98063432344607,
+        "median": 99.96393433119363,
+        "min": 99.9575373478327
+      },
+      "delivery_p99_ns": {
+        "max": 130076,
+        "median": 127856.5,
+        "min": 127317
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    },
+    "candidate spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 238473,
+        "median": 235374.0,
+        "min": 230074
+      },
+      "completed_messages_per_second": {
+        "max": 342436.2491509633,
+        "median": 341925.00336625864,
+        "min": 337207.94537988683
+      },
+      "consumer_cpu_pct": {
+        "max": 99.95583045880431,
+        "median": 99.95458197150975,
+        "min": 99.95115448701098
+      },
+      "delivery_p99_ns": {
+        "max": 237033,
+        "median": 234014.0,
+        "min": 228713
+      },
+      "verified_messages": {
+        "max": 8192,
+        "median": 8192.0,
+        "min": 8192
+      }
+    }
+  },
+  "sustained-n1-p64": {
+    "baseline spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 821797.6819276311,
+        "median": 811703.212246153,
+        "min": 807684.5585590284
+      },
+      "consumer_cpu_pct": {
+        "max": 99.95835769561565,
+        "median": 99.95251050431938,
+        "min": 99.94620506138163
+      },
+      "delivery_p99_ns": {
+        "max": 87558,
+        "median": 85337.5,
+        "min": 84758
+      },
+      "verified_messages": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    },
+    "baseline spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 192834,
+        "median": 186694.5,
+        "min": 184316
+      },
+      "completed_messages_per_second": {
+        "max": 444670.0182203703,
+        "median": 441758.1518510083,
+        "min": 439713.3275220179
+      },
+      "consumer_cpu_pct": {
+        "max": 99.9520375686433,
+        "median": 99.9479072184539,
+        "min": 99.94577674611782
+      },
+      "delivery_p99_ns": {
+        "max": 192073,
+        "median": 185934.5,
+        "min": 183556
+      },
+      "verified_messages": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    },
+    "candidate eventfd rr-none": {
+      "completed_messages_per_second": {
+        "max": 762106.0976907078,
+        "median": 761442.7221376668,
+        "min": 749878.0487023457
+      },
+      "consumer_cpu_pct": {
+        "max": 99.93811425877824,
+        "median": 99.91962123477582,
+        "min": 99.90614595266138
+      },
+      "delivery_p99_ns": {
+        "max": 93957,
+        "median": 92617.5,
+        "min": 89677
+      },
+      "verified_messages": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    },
+    "candidate eventfd rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 207673,
+        "median": 201415.0,
+        "min": 197434
+      },
+      "completed_messages_per_second": {
+        "max": 405187.2575235328,
+        "median": 403931.9479767549,
+        "min": 402025.55708659854
+      },
+      "consumer_cpu_pct": {
+        "max": 99.93752647002815,
+        "median": 99.93557416855833,
+        "min": 99.91985425280701
+      },
+      "delivery_p99_ns": {
+        "max": 206793,
+        "median": 200574.5,
+        "min": 196554
+      },
+      "verified_messages": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    },
+    "candidate nanomsg nanomsg": {
+      "completed_messages_per_second": {
+        "max": 625724.1404002912,
+        "median": 619690.0848187018,
+        "min": 612178.0042806502
+      },
+      "consumer_cpu_pct": {
+        "max": 99.97495306335549,
+        "median": 99.9678385171226,
+        "min": 99.96475497800401
+      },
+      "delivery_p99_ns": {
+        "max": 24200,
+        "median": 23679.0,
+        "min": 23359
+      },
+      "verified_messages": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    },
+    "candidate spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 782654.4587729933,
+        "median": 781204.2994937282,
+        "min": 773819.8385510677
+      },
+      "consumer_cpu_pct": {
+        "max": 99.96119313341079,
+        "median": 99.95775788821042,
+        "min": 99.95207398047667
+      },
+      "delivery_p99_ns": {
+        "max": 91037,
+        "median": 89897.0,
+        "min": 89038
+      },
+      "verified_messages": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    },
+    "candidate spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 199393,
+        "median": 191615.0,
+        "min": 188875
+      },
+      "completed_messages_per_second": {
+        "max": 430838.16746519686,
+        "median": 428537.43006081216,
+        "min": 425602.2288422973
+      },
+      "consumer_cpu_pct": {
+        "max": 99.95440457139239,
+        "median": 99.94418232159146,
+        "min": 99.9349004430085
+      },
+      "delivery_p99_ns": {
+        "max": 198593,
+        "median": 190834.5,
+        "min": 188075
+      },
+      "verified_messages": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    }
+  },
+  "sustained-n2-p64": {
+    "baseline spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 737588.7546526976,
+        "median": 723524.7016824164,
+        "min": 711595.0513393853
+      },
+      "consumer_cpu_pct": {
+        "max": 99.96407800021295,
+        "median": 99.95527856696386,
+        "min": 99.94581728240487
+      },
+      "delivery_p99_ns": {
+        "max": 197074,
+        "median": 194954.5,
+        "min": 191554
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      }
+    },
+    "baseline spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 378509,
+        "median": 367150.0,
+        "min": 362068
+      },
+      "completed_messages_per_second": {
+        "max": 414571.7412425578,
+        "median": 411581.5750515739,
+        "min": 406487.7368053433
+      },
+      "consumer_cpu_pct": {
+        "max": 99.96558553517073,
+        "median": 99.9583665421453,
+        "min": 99.95027938990253
+      },
+      "delivery_p99_ns": {
+        "max": 377630,
+        "median": 366370.0,
+        "min": 361308
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      }
+    },
+    "candidate eventfd rr-none": {
+      "completed_messages_per_second": {
+        "max": 700775.8235078296,
+        "median": 697732.9986782894,
+        "min": 689557.4429253801
+      },
+      "consumer_cpu_pct": {
+        "max": 99.92331228423974,
+        "median": 99.91108975672509,
+        "min": 99.85593793611253
+      },
+      "delivery_p99_ns": {
+        "max": 203554,
+        "median": 201933.5,
+        "min": 200313
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      }
+    },
+    "candidate eventfd rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 403749,
+        "median": 400347.5,
+        "min": 397469
+      },
+      "completed_messages_per_second": {
+        "max": 376481.5055068922,
+        "median": 373267.8317518099,
+        "min": 368606.71297078516
+      },
+      "consumer_cpu_pct": {
+        "max": 99.95858130463381,
+        "median": 99.92824487247506,
+        "min": 99.91115183815393
+      },
+      "delivery_p99_ns": {
+        "max": 402908,
+        "median": 399508.0,
+        "min": 396589
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      }
+    },
+    "candidate nanomsg nanomsg": {
+      "completed_messages_per_second": {
+        "max": 746496.8434947771,
+        "median": 744836.0061121325,
+        "min": 743647.2265371674
+      },
+      "consumer_cpu_pct": {
+        "max": 99.9288754668117,
+        "median": 99.8947533215026,
+        "min": 99.81445302734295
+      },
+      "delivery_p99_ns": {
+        "max": 939049,
+        "median": 936032.5,
+        "min": 932537
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      }
+    },
+    "candidate spin rr-none": {
+      "completed_messages_per_second": {
+        "max": 712024.4741029562,
+        "median": 707570.707152108,
+        "min": 684410.9735842177
+      },
+      "consumer_cpu_pct": {
+        "max": 99.97241887737295,
+        "median": 99.95422021420617,
+        "min": 99.9436078914641
+      },
+      "delivery_p99_ns": {
+        "max": 206915,
+        "median": 203414.0,
+        "min": 198474
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      }
+    },
+    "candidate spin rr-required": {
+      "acknowledgment_p99_ns": {
+        "max": 381149,
+        "median": 376889.5,
+        "min": 374550
+      },
+      "completed_messages_per_second": {
+        "max": 397937.7381912632,
+        "median": 395513.610464233,
+        "min": 394595.7719872261
+      },
+      "consumer_cpu_pct": {
+        "max": 99.96336571216234,
+        "median": 99.9541534708881,
+        "min": 99.93875196685465
+      },
+      "delivery_p99_ns": {
+        "max": 380309,
+        "median": 376009.5,
+        "min": 373749
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      }
+    }
+  }
+}

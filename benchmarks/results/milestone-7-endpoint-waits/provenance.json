@@ -1,0 +1,136 @@
+{
+  "archive_id": "2026-12-02-step-7-4-2e48d8f",
+  "benchmark_runtime": "2e48d8f614aba5ab8d24b2046cc4aad99d1a9a73",
+  "mac": {
+    "host": {
+      "cpu_count": 32,
+      "label": "Mac Studio",
+      "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+    },
+    "manifest_sha256": "0eb88fa0360ac16aeae8da434b3272acc27642f64797da1153a744683fceb844",
+    "measurement_configuration": {
+      "cpus": null,
+      "eventfd": false,
+      "rounds": 6,
+      "smoke": false
+    },
+    "nanomsg": {
+      "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+      "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+      "nanomsg_version": "1.3.0"
+    },
+    "qualification_attempts": 150,
+    "smoke_attempts": 25,
+    "source_and_executable_provenance": {
+      "baseline": {
+        "adapter_sha256": "e725c02748807ac186ce78bf93fae8fb9da6276745c67c8fe3572f51982c3f00",
+        "cmake_cache_sha256": "33c15bce566827842213a530d357339a3f1b559c6782ece39be4f7f7607b6995",
+        "executable_sha256": {
+          "angaria_source_selection_comparison": "366a7f754d59dde75588767fb89b04f459aa82ad50ac98aa7615c7c7e8d09543"
+        },
+        "framework_version": "0.7.3",
+        "source_commit": "9171f24f0c339a82c403a30af7037263a8f2ce82",
+        "source_hash_index_sha256": "47d87e3ca2ef539d74ee811920a0f57274f32c9947fcc7b60178e2ecd51fddcd"
+      },
+      "candidate": {
+        "adapter_sha256": "e725c02748807ac186ce78bf93fae8fb9da6276745c67c8fe3572f51982c3f00",
+        "cmake_cache_sha256": "f35a721f1b542294eb5b966102a21af1ecd3616351f2b5a4ae899b68302f5adb",
+        "executable_sha256": {
+          "angaria_receive_wait_cost": "13287fac85839441df6273b0d87956be9454b18bf53a6888f56b5f847b1f1498",
+          "angaria_source_selection_comparison": "756a86bd725fcd5cbaea4c1da0dc3961d938434131ea18f063f7293ab110117b"
+        },
+        "framework_version": "0.7.4",
+        "source_commit": "2e48d8f614aba5ab8d24b2046cc4aad99d1a9a73",
+        "source_hash_index_sha256": "9b5b3fbc663dec8d478e6d55eab5b7a0706a9158d9fe823e673412b9e2f2944f"
+      }
+    },
+    "strict_configuration": {
+      "diagnostics": true,
+      "flags": "-Wall -Wextra -Werror",
+      "mode": "Release"
+    },
+    "strict_junit_sha256": "e60592d4c67fdb0f0be441e9d31e5abe5647e94581c5eeca24d6b4d4d17da5e6",
+    "strict_test_count": 1224,
+    "summary_sha256": "37bb41d932e3409da57a54964c96d2cb45d86a899e8e9fd1b21b482165d75e9d",
+    "tool_sha256": {
+      "endpoint_wait_study.py": "ac4e3b3e8540d82ab9c570d9d5ff99808bc6eeca3058f355c471a01afa18e020",
+      "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+      "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+      "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+      "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+      "source_selection_study.py": "cf7920b10cdb82fa719d507884cec5e2dfddd7b4cf0454a83a3432d867c1a7a5"
+    },
+    "verified_completed_messages": 1837056
+  },
+  "mac_zero_vs_finite_spin": {
+    "attempts": 32,
+    "manifest_sha256": "1d38cc6f87b2a1cf75b3d727f97aaabd34463fae4967ee6b002759fd592fc584",
+    "summary_sha256": "c163740b9e75ed3074a25021cf027ed630e34609b196f4062b0e1984dc1b29c9"
+  },
+  "neo": {
+    "host": {
+      "cpu_count": 128,
+      "label": "Neo",
+      "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+    },
+    "manifest_sha256": "0d68305035cf8f9278f95b89a811e7aa0c9a554a29e09923f09bdff0ecc683b2",
+    "measurement_configuration": {
+      "cpus": [
+        3,
+        2,
+        4
+      ],
+      "eventfd": true,
+      "rounds": 6,
+      "smoke": false
+    },
+    "nanomsg": {
+      "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+      "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+      "nanomsg_version": "1.3.0"
+    },
+    "qualification_attempts": 228,
+    "smoke_attempts": 38,
+    "source_and_executable_provenance": {
+      "baseline": {
+        "adapter_sha256": "e725c02748807ac186ce78bf93fae8fb9da6276745c67c8fe3572f51982c3f00",
+        "cmake_cache_sha256": "40bc88b83f796fa61b3c876c2cde8353cd78ae242baffa0a69d07168c07824de",
+        "executable_sha256": {
+          "angaria_source_selection_comparison": "5866e95b4529fc44d60dba9fe6048979d3292b1addf71e3949a8ae8cb60f7c23"
+        },
+        "framework_version": "0.7.3",
+        "source_commit": "9171f24f0c339a82c403a30af7037263a8f2ce82",
+        "source_hash_index_sha256": "47d87e3ca2ef539d74ee811920a0f57274f32c9947fcc7b60178e2ecd51fddcd"
+      },
+      "candidate": {
+        "adapter_sha256": "e725c02748807ac186ce78bf93fae8fb9da6276745c67c8fe3572f51982c3f00",
+        "cmake_cache_sha256": "15263c6700438982ab45473da364c603f4c4ce928676a2dd03d96152c99fd100",
+        "executable_sha256": {
+          "angaria_receive_wait_cost": "7ce1584cf49330b34667d82eecda86385de0af6267cd88eb3f8d28f9b1f5c230",
+          "angaria_source_selection_comparison": "e6ed5199ba85e551dedc1910431877129a8598a33d2a60b90277d644344bcb30"
+        },
+        "framework_version": "0.7.4",
+        "source_commit": "2e48d8f614aba5ab8d24b2046cc4aad99d1a9a73",
+        "source_hash_index_sha256": "9b5b3fbc663dec8d478e6d55eab5b7a0706a9158d9fe823e673412b9e2f2944f"
+      }
+    },
+    "strict_configuration": {
+      "diagnostics": true,
+      "flags": "-Wall -Wextra -Werror",
+      "mode": "Release"
+    },
+    "strict_junit_sha256": "5b8b4ec3ddb3611afbd04bfafc3553397fef8e9b342fa6d2e75841246782192a",
+    "strict_test_count": 1234,
+    "summary_sha256": "0979b420e0ddb5bec68a0a511df05cfa5beb498e7f8815dd2d902411e19bad61",
+    "tool_sha256": {
+      "endpoint_wait_study.py": "ac4e3b3e8540d82ab9c570d9d5ff99808bc6eeca3058f355c471a01afa18e020",
+      "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+      "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+      "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+      "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+      "source_selection_study.py": "cf7920b10cdb82fa719d507884cec5e2dfddd7b4cf0454a83a3432d867c1a7a5"
+    },
+    "verified_completed_messages": 2660352
+  },
+  "strict_test_source": "efb7fa982fcdece12aac1036a0c82b6b1cc213e1"
+}

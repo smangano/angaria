@@ -118,7 +118,7 @@ Logical metadata, enum entry arrays, and labels consume immutable arena/log byte
 
 ## Compatibility boundary
 
-Step 3.3 introduced **mapped format 2.1** and Session feature **`0x2`**, `basic_fields_v1`, for logical attributes and the int8 base. Step 4.6 introduced format 2.2 native delivery with a required mask of `0x7`. The table records format-2 compatibility at that time. The current factories use [format 5.1](mapped-format.md) regardless of the accepted TOML version. Recreate development Sessions from earlier native formats.
+Step 3.3 introduced **mapped format 2.1** and Session feature **`0x2`**, `basic_fields_v1`, for logical attributes and the int8 base. Step 4.6 introduced format 2.2 native delivery with a required mask of `0x7`. The table records format-2 compatibility at that time. The factories use the [current native format](mapped-format.md) regardless of the accepted TOML version. Recreate development Sessions from earlier native formats.
 
 | Historical Session | Format-2.2 library | Earlier format-2.0 library |
 | --- | --- | --- |
