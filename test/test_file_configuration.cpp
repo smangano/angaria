@@ -362,8 +362,33 @@ priority = 255
                             ErrorCode::InvalidConfiguration, "priority");
     expect_creation_failure(replace_once(text, "priority = 7", "priority = 256"),
                             ErrorCode::InvalidConfiguration, "priority");
-    expect_creation_failure(replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nwait = \"eventfd\""),
-                            ErrorCode::UnsupportedPolicy, "wait");
+  }
+
+  TEST_F(FileConfigurationTest, EventFdDefaultsAndOverridesUseNativePlatformSupport)
+  {
+    for (const bool inherited : {true, false})
+    {
+      auto text = replace_once(complete_configuration(), "selection = \"strict\"", "selection = \"round_robin\"");
+      const std::string name = inherited ? "eventfd-default" : "eventfd-override";
+      text = replace_once(text, "directory = \"session\"", "directory = \"" + name + "\"");
+      text = inherited ? replace_once(text, "wait = \"spin\"", "wait = \"eventfd\"") :
+          replace_once(text, "owner = \"Consumer\"", "owner = \"Consumer\"\nwait = \"eventfd\"");
+#if defined(__linux__)
+      const auto file = write_configuration(text, name + ".toml");
+      auto created = require_value(Session::create_from_file(file, "Setup"));
+      auto attached = require_value(Session::attach_from_file(file));
+      auto registry = attached.registry();
+      const auto id = require_value(registry.find_source_set("Inputs"));
+      const auto descriptor = require_value(registry.describe_source_set(id));
+      EXPECT_EQ(descriptor._selection, SelectionPolicy::RoundRobin);
+      EXPECT_EQ(descriptor._wait, WaitPolicy::EventFd);
+      auto consumer = require_value(attached.attach_task("Consumer"));
+      auto source = require_value(consumer.open_source_set(id));
+      EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+#else
+      expect_creation_failure(text, ErrorCode::UnsupportedPolicy, "wait");
+#endif
+    }
   }
 
   TEST_F(FileConfigurationTest, FairDefaultsAndOverridesAdmitPositivePriorityMembership)
@@ -1327,7 +1352,7 @@ fields = ["Price"]
     const auto valid = complete_configuration();
     const std::array policies{
         Policy{"storage = \"two_plane\"", "storage = \"segmented\"", "storage", ErrorCode::UnsupportedPolicy},
-        Policy{"wait = \"spin\"", "wait = \"eventfd\"", "wait", ErrorCode::UnsupportedPolicy},
+        Policy{"wait = \"spin\"", "wait = \"event_fd\"", "wait", ErrorCode::InvalidConfiguration},
         Policy{"delivery = \"recover_from_log\"", "delivery = \"allow_los\"", "delivery", ErrorCode::InvalidConfiguration},
         Policy{"acceptance = \"all_destinations\"", "acceptance = \"pratial\"", "acceptance", ErrorCode::InvalidConfiguration},
         Policy{"selection = \"strict\"", "selection = \"strcit\"", "selection", ErrorCode::InvalidConfiguration},

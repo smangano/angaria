@@ -197,6 +197,9 @@ def verify(output):
     scenarios, requests = plan(manifest["options"])
     require(manifest["format"] == FORMAT and manifest["complete"] and manifest["failures"] == [] and
             manifest["scenarios"] == scenarios and manifest["attempts"] == requests, "Incomplete or changed study")
+    # JSON canonicalizes object keys. Rebuild the original option order for
+    # comparison against the exact argument vectors recorded by the actors.
+    manifest["scenarios"] = scenarios
     expected_archives = {f"raw/attempt-{request['attempt']:04d}.tar.gz" for request in requests}
     require(set(manifest["raw_sha256"]) == expected_archives and
             {str(path.relative_to(output)) for path in (output / "raw").iterdir()} == expected_archives,

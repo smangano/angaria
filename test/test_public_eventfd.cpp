@@ -11,9 +11,11 @@
 
 #include <algorithm>
 #include <array>
+#include <cerrno>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <csignal>
 #include <functional>
 #include <semaphore>
 #include <stop_token>
@@ -22,6 +24,11 @@
 #include <thread>
 #include <utility>
 #include <variant>
+
+#include <fcntl.h>
+#include <pthread.h>
+#include <sys/resource.h>
+#include <unistd.h>
 
 namespace
 {
@@ -32,6 +39,13 @@ namespace
   namespace mapped = angaria::detail::mapped;
   using Checkpoint = recorded::RecordedQueueCheckpoint;
   using support::require_value;
+
+  volatile std::sig_atomic_t receive_signal_seen{};
+
+  void record_receive_signal(int) noexcept
+  {
+    receive_signal_seen = 1;
+  }
 
   support::MultiSourceConfiguration eventfd_configuration()
   {
@@ -277,6 +291,154 @@ TEST(PublicEventFd, AStopRequestEndsAnActiveParkAndAllowsASecondReceive)
   stopper.join();
   EXPECT_FALSE(observer._action);
   EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive(2ms)));
+  require_value(source.close());
+}
+
+TEST(PublicEventFd, InterruptedPollingHonorsTheOriginalReceiveDeadline)
+{
+  using Clock = std::chrono::steady_clock;
+  constexpr auto timeout = 80ms;
+  support::PublicMultiSourceFixture fixture{eventfd_configuration()};
+  ReceiveBoundary observer{Checkpoint::ReceiveBeforePoll};
+  auto source = fixture.open_source();
+  observe_source(source, observer);
+
+  struct SignalScope
+  {
+    struct sigaction _previousAction{};
+    sigset_t _receiveSignal{};
+    sigset_t _previousMask{};
+    bool _actionInstalled{};
+    bool _maskInstalled{};
+
+    ~SignalScope()
+    {
+      if (_maskInstalled)
+      {
+        // The sender has joined. Drain any last targeted signal before
+        // restoring its original disposition and this thread's mask.
+        ::pthread_sigmask(SIG_BLOCK, &_receiveSignal, nullptr);
+        const timespec immediate{};
+        while (::sigtimedwait(&_receiveSignal, nullptr, &immediate) == SIGUSR1)
+        {
+        }
+      }
+      if (_actionInstalled)
+      {
+        EXPECT_EQ(::sigaction(SIGUSR1, &_previousAction, nullptr), 0);
+      }
+      if (_maskInstalled)
+      {
+        EXPECT_EQ(::pthread_sigmask(SIG_SETMASK, &_previousMask, nullptr), 0);
+      }
+    }
+  } signals;
+  receive_signal_seen = 0;
+  struct sigaction action{};
+  action.sa_handler = record_receive_signal;
+  ASSERT_EQ(::sigemptyset(&action.sa_mask), 0);
+  ASSERT_EQ(::sigaction(SIGUSR1, &action, &signals._previousAction), 0);
+  signals._actionInstalled = true;
+  ASSERT_EQ(::sigemptyset(&signals._receiveSignal), 0);
+  ASSERT_EQ(::sigaddset(&signals._receiveSignal, SIGUSR1), 0);
+  ASSERT_EQ(::pthread_sigmask(SIG_UNBLOCK, &signals._receiveSignal, &signals._previousMask), 0);
+  signals._maskInstalled = true;
+
+  std::binary_semaphore parking{0};
+  observer._action = [&] { parking.release(); };
+  const auto receiver = ::pthread_self();
+  int signalError{};
+  std::jthread interrupter([&](std::stop_token stop)
+  {
+    if (!parking.try_acquire_for(1s))
+    {
+      return;
+    }
+    // Keep interrupting longer than the receive budget. The finite campaign
+    // also lets this test finish if interrupted polls restart their timers.
+    const auto end = Clock::now() + 1200ms;
+    while (!stop.stop_requested() && Clock::now() < end)
+    {
+      signalError = ::pthread_kill(receiver, SIGUSR1);
+      if (signalError != 0)
+      {
+        return;
+      }
+      std::this_thread::sleep_for(1ms);
+    }
+  });
+  const auto start = Clock::now();
+  const auto expired = source.receive(timeout);
+  const auto elapsed = Clock::now() - start;
+  interrupter.request_stop();
+  interrupter.join();
+  EXPECT_FALSE(observer._action);
+  EXPECT_EQ(signalError, 0);
+  EXPECT_NE(receive_signal_seen, 0);
+  EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(expired));
+  EXPECT_GE(elapsed, timeout);
+  EXPECT_LT(elapsed, 800ms);
+}
+
+TEST(PublicEventFd, CancellationDescriptorExhaustionLeavesTheSourceUsable)
+{
+  support::PublicMultiSourceFixture fixture{eventfd_configuration()};
+  ReceiveBoundary observer{Checkpoint::ReceiveBeforePoll};
+  auto source = fixture.open_source();
+  observe_source(source, observer);
+  std::stop_source cancel;
+
+  {
+    struct DescriptorScope
+    {
+      rlimit _previous{};
+      std::array<int, 65> _fillers{};
+      std::size_t _opened{};
+      bool _limited{};
+
+      ~DescriptorScope()
+      {
+        for (std::size_t index = 0; index != _opened; ++index)
+        {
+          ::close(_fillers[index]);
+        }
+        if (_limited)
+        {
+          EXPECT_EQ(::setrlimit(RLIMIT_NOFILE, &_previous), 0);
+        }
+      }
+    } descriptors;
+    ASSERT_EQ(::getrlimit(RLIMIT_NOFILE, &descriptors._previous), 0);
+    auto limited = descriptors._previous;
+    limited.rlim_cur = std::min(limited.rlim_cur, rlim_t{64});
+    ASSERT_EQ(::setrlimit(RLIMIT_NOFILE, &limited), 0);
+    descriptors._limited = true;
+    int openError{};
+    for (auto& filler : descriptors._fillers)
+    {
+      filler = ::open("/dev/null", O_RDONLY | O_CLOEXEC);
+      if (filler == -1)
+      {
+        openError = errno;
+        break;
+      }
+      ++descriptors._opened;
+    }
+    ASSERT_EQ(openError, EMFILE);
+
+    // The Source's readiness descriptor is already open. The first park
+    // with a stop token needs a new local descriptor to signal cancellation.
+    const auto failed = source.receive(2s, cancel.get_token());
+    ASSERT_TRUE(std::holds_alternative<Error>(failed));
+    EXPECT_EQ(std::get<Error>(failed)._code, ErrorCode::IoError);
+    EXPECT_EQ(std::get<Error>(failed)._path, "source.notification");
+  }
+
+  // Park the same Source again with the same token. Publish after the final
+  // recheck so receive must enter the wait path with resources restored.
+  observer._action = [&] { fixture.send_value(1, 1); };
+  check_delivery(source, source.receive(1s, cancel.get_token()), fixture.queues()[1], 1, fixture);
+  EXPECT_FALSE(observer._action);
   require_value(source.close());
 }
 
