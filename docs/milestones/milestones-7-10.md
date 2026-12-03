@@ -4,14 +4,16 @@ Milestone 6 established recorded Publishing and the [five-process trading simula
 
 ## 7 Bounded byte payloads and endpoint waits
 
-| Review unit | Deliverable and exit condition |
-| --- | --- |
-| Bounded byte contract | Define schema identity, payload length and limits, public results and any versioned layout changes. Review the admission, retry and replay rules before exposing the profile. |
-| Bounded bytes | Admit opaque bytes under a configured schema maximum through public and TOML setup. Keep the exact byte length and content across direct and set publication, Partial retry, both receive modes, owning copies, capture, export and replay. |
-| Wait contract | Define monotonic deadlines, cancellation, notification lifecycle and direct-writer credit-wait outcomes. Review the effect on message and borrow lifetimes before exposing the APIs. |
-| Cancelable receive | Qualify deadlines and cancellation under Spin. Add Linux `eventfd` for independently launched peers, with generation-aware discovery and cleanup. Demonstrate cancellation and shutdown with multiple Source inputs. |
-| Bounded credit wait | Qualify the direct reliable writer's cancelable wait for transport credit and its acceptance result. Continue to exercise immediate send and Publishing with explicit retry. |
-| Native qualification | Exercise both directions of backpressure and publish a supported policy and platform matrix. Add runnable primer lessons for bounded bytes, cancellation and credit exhaustion. |
+Staging branch `milestone-7` starts from the [roadmap merge on `main`](https://github.com/smangano/angaria/pull/94). Step PRs target `milestone-7`. The completion PR targets `main`.
+
+| Step | Review unit | Deliverable and exit condition |
+| --- | --- | --- |
+| 7.1 | Bounded byte contract | Framework **0.7.1** specifies [schema identity, payload bounds, versioned layouts, admission, retry and replay](../bounded-byte-payloads.md). |
+| 7.2 | Bounded bytes | Admit opaque bytes under a configured schema maximum through public and TOML setup. Preserve exact length and content across direct and set publication, Partial retry, both receive modes, owning copies, capture, export and replay. Run the contract's correctness and performance gates and add the runnable primer lesson. |
+| 7.3 | Wait contract | Define monotonic deadlines, cancellation, notification lifecycle and direct-writer credit-wait outcomes. Review the effect on message and borrow lifetimes before exposing the APIs. |
+| 7.4 | Cancelable receive | Qualify deadlines and cancellation under Spin. Add Linux `eventfd` for independently launched peers, with generation-aware discovery and cleanup. Demonstrate cancellation and shutdown with multiple Source inputs. |
+| 7.5 | Bounded credit wait | Qualify the direct reliable writer's cancelable wait for transport credit and its acceptance result. Continue to exercise immediate send and Publishing with explicit retry. |
+| 7.6 | Native qualification | Exercise both directions of backpressure and publish a supported policy and platform matrix. Qualify the runnable primer lessons for bounded bytes, cancellation and credit exhaustion. |
 
 **Payload boundary.** Define empty-payload behavior and reject oversize input with a typed result before appending or advancing any Queue. Exercise binary zeros, lengths at alignment boundaries, the configured maximum and one byte over it. A repeated accepted ID must distinguish equal prefixes with different lengths and compare all meaningful bytes. Validate malformed length metadata before reading or allocating. Keep fixed-size Binary behavior and measurements as controls. Configure transport and archive limits independently. The current 1 MiB archive default is for a complete encoded record, including its header and destination metadata. [Current admission](../public-runtime-admission.md) · [Archive limits](../../include/angaria/log.h)
 
