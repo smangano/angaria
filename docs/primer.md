@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Additional waits and log reclamation remain planned. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.1** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Additional waits and log reclamation remain planned. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -546,7 +546,7 @@ The 11 bytes are one Boolean byte, two flag bytes, one enum byte, six ASCII byte
 
 Field definitions remain immutable. Changing an enum mapping, width, or logical meaning requires a new Field ID and name, followed by a new message-schema version referencing it. A new message version alone cannot edit a Field used by earlier schemas. The existing base codes 0 through 25 retain their meanings; signed int8 adds code 26.
 
-Current Sessions use native format **5.0** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.0**, and Source progress uses **3.0**. Older formats are rejected; this pre-1.0 runtime supplies no in-place upgrade or old-format reader. Framework version, TOML configuration version and mapped-format version have separate purposes.
+Current Sessions use native format **5.1** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.1**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
 
 This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope; Queue delivery follows its roadmap milestones.
 
@@ -1217,13 +1217,29 @@ Open `audit-trace.txt` in either workspace to see the orders, decisions and exec
 
 At the terminal, type `receive AuditInputs`. The completed trace returns `EMPTY` because the prior Audit process acknowledged its work. Press Ctrl-D to close the worker.
 
+## 23. Send bounded byte payloads
+
+A **bounded byte payload** is a message that contains a sequence of bytes up to a limit set by its schema. Use it when your application already knows how to produce and interpret the bytes. The [TOML setup](../examples/primer/bounded-bytes.toml) declares `Frame` version 1 with `payload_profile = "bounded_bytes"` and `max_payload_bytes = 8`. The [program](../examples/primer/23_bounded_bytes.cpp) loads that configuration, uses `PayloadFormat::OpaqueBytes`, and writes the actual length into the header.
+
+```sh
+mkdir "$primer_workspace/23-bytes"
+cp examples/primer/bounded-bytes.toml "$primer_workspace/23-bytes/settings.toml"
+./build/angaria_primer_23_bounded_bytes "$primer_workspace/23-bytes/settings.toml"
+```
+
+```text
+Rejected 9 bytes with PayloadTooLarge.
+Received 3 and 8 bytes. The owning copy still has 3 bytes.
+Replayed the exact 3-byte and 8-byte frames.
+```
+
+Both accepted messages use the same schema. The first includes a zero byte and a byte with all bits set. The nine-byte send returns `PayloadTooLarge` even with the two-credit Queue already full. An acknowledgment-free receive borrows the payload until the next receive begins. The example makes an owning copy before that point and checks both exact spans. Its replay loop reads accepted frames from a frozen archive. The archive has a separate size budget for complete records, which include headers as well as the original payload. [Bounded-byte contract](bounded-byte-payloads.md)
+
 ## What comes next
 
 The [Milestone 5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application and policy matrix. The [Milestone 6 completion review](milestones/milestone-6-completion.md) covers Publishing, the trading simulation and its native qualification.
 
-Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The [remaining milestone plan](milestones/milestones-7-10.md) covers bounded byte messages, cancelable waits, and separate ephemeral and recorded storage lifetimes. The lessons above use implemented public calls.
-
-The [Step 7.1 contract](bounded-byte-payloads.md) plans a schema for sending bytes as they are. A schema sets the largest allowed size. Each message carries the number of bytes it actually contains. The application decides what those bytes mean. A runnable lesson follows in Step 7.2.
+Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The [remaining milestone plan](milestones/milestones-7-10.md) covers cancelable waits and separate ephemeral and recorded storage lifetimes. The lessons above use implemented public calls.
 
 ## Understand bounds and ordinary failures
 
@@ -1286,7 +1302,7 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 7 | Send messages as bytes with a size limit. Cancel a receive, wait for room on a full Queue, and compare Spin with Linux event notifications. |
+| 7 | Cancel a receive, wait for room on a full Queue, and compare Spin with Linux event notifications. |
 | 8 | Choose between a recorded Queue and an ephemeral Queue that lives in shared memory. Keep critical traffic moving, monitor capacity, and manage recorded history across restart. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |

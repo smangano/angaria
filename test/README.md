@@ -1,10 +1,11 @@
 # Reading the tests
 
-Start with the [programmer primer](../docs/primer.md) for complete applications. For the current milestone-5 runtime, use the suites below and the [completion review](../docs/milestones/milestone-5-current-completion.md). Current native admission is Session 5.0, connection 5.0 and Source progress 3.0; old development Sessions require replacement. The [public runtime contract](../docs/public-runtime-admission.md) is the authority.
+Start with the [programmer primer](../docs/primer.md) for complete applications. Public messaging uses Session format **5.1**, connection format **5.1**, and Source progress **3.0**. Recreate earlier development Sessions. [Public runtime contract](../docs/public-runtime-admission.md)
 
 | Current example | What to learn |
 | --- | --- |
 | [Public admission](test_public_runtime_admission.cpp) | Register a bounded catalog, open endpoints and use direct recorded send/receive with explicit ownership and errors. |
+| [TOML schema tests](test_file_configuration.cpp) and [Registry schema tests](test_schema_registry.cpp) | Register fixed and bounded byte schemas, keep exact versions immutable, and verify which declarations must match on file-based attachment. The [schema codec goldens](test_schema_metadata.cpp) check the persisted representation independently of the runtime encoder. |
 | [Source policies](test_public_multi_source.cpp) | Compare exact RoundRobin, Strict, Fair and WeightedRandom behavior under declared readiness, including empty inputs and restart. |
 | [Supported-profile qualification](test_public_source_qualification.cpp) | Follow FIFO, Source-wide pins, owning copies, gaps, processing prefixes, Task replacement and credit across 1/2/4/8 inputs, shared/distinct logs and mixed delivery policies. These registered roles share one test process. |
 | [Independent-process fan-in](native_fan_in.py) | Run three actual producer processes and one public Source consumer through lesson 17, including termination, both kinds of restart, capacity rejection and retained replay. Pipes carry control only. |

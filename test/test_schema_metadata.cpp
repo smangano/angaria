@@ -100,6 +100,25 @@ namespace
     return bytes;
   }
 
+  std::vector<std::byte> golden_bounded_schema()
+  {
+    std::vector<std::byte> bytes(88);
+    put_integer(bytes, 0, 0x0000ffffffffffffu, 8);
+    put_integer(bytes, 8, 3, 2);
+    put_integer(bytes, 16, 0xfffffffffffffff7u, 8);
+    put_integer(bytes, 24, 11, 8);
+    put_integer(bytes, 32, 8344, 8);
+    put_integer(bytes, 40, 5, 8);
+    put_integer(bytes, 48, 8349, 8);
+    put_integer(bytes, 56, 2, 8);
+    put_integer(bytes, 64, 65535, 2);
+    put_integer(bytes, 66, 1, 2);
+    put_integer(bytes, 68, 0xffffffffu, 4);
+    put_integer(bytes, 72, 0x01020304u, 8);
+    append_text(bytes, "Quotev1");
+    return bytes;
+  }
+
   // A Field ID retains all 32 bits, including its 0xEE prefix. The independent
   // body and deliberately displaced host buffer expose accidental native-struct
   // layout assumptions while preserving creator/time/revision and owning strings.
@@ -132,11 +151,69 @@ namespace
     const auto decoded = require_value(mapped::decode_schema_definition(std::span{bytes}.subspan(1), record_offset));
     EXPECT_EQ(decoded._descriptor._schema, definition._descriptor._schema);
     EXPECT_EQ(decoded._descriptor._fields, definition._descriptor._fields);
+    EXPECT_EQ(decoded._descriptor._payloadProfile, PayloadProfile::FixedBinary);
+    EXPECT_FALSE(decoded._descriptor._maxPayloadBytes);
     EXPECT_EQ(decoded._descriptor._name, "Quote");
     EXPECT_EQ(decoded._descriptor._doc, "v1");
     EXPECT_EQ(decoded._registration._createdBy, TaskId{3});
     EXPECT_EQ(decoded._registration._createdAt.time_since_epoch().count(), -9);
     EXPECT_EQ(decoded._registration._revision, 11u);
+  }
+
+  // The selected profile determines whether word 72 is a Field array reference
+  // or a byte maximum. Bounded bytes start their text slices after the prefix.
+  TEST(SchemaMetadata, BoundedBytesMatchesIndependentGoldenBody)
+  {
+    auto definition = schema_definition();
+    definition._descriptor._fields.clear();
+    definition._descriptor._payloadProfile = PayloadProfile::BoundedBytes;
+    definition._descriptor._maxPayloadBytes = 0x01020304u;
+    EXPECT_EQ(require_value(mapped::encode_schema_definition(definition, record_offset)), golden_bounded_schema());
+    auto bytes = golden_bounded_schema();
+    bytes.insert(bytes.begin(), std::byte{0xa5});
+    const auto decoded = require_value(mapped::decode_schema_definition(std::span{bytes}.subspan(1), record_offset));
+    EXPECT_EQ(decoded._descriptor._schema, definition._descriptor._schema);
+    EXPECT_EQ(decoded._descriptor._payloadProfile, PayloadProfile::BoundedBytes);
+    EXPECT_EQ(decoded._descriptor._maxPayloadBytes, 0x01020304u);
+    EXPECT_TRUE(decoded._descriptor._fields.empty());
+    EXPECT_EQ(decoded._descriptor._name, "Quote");
+    EXPECT_EQ(decoded._descriptor._doc, "v1");
+    EXPECT_EQ(decoded._registration._revision, 11u);
+  }
+
+  TEST(SchemaMetadata, BoundedBytesRejectsNoncanonicalProfilesCountsAndMaximums)
+  {
+    auto bytes = golden_bounded_schema();
+    put_integer(bytes, 66, 2, 2);
+    expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
+    bytes = golden_bounded_schema();
+    put_integer(bytes, 80, 1, 8);
+    expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
+    for (const auto maximum : {std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()})
+    {
+      bytes = golden_bounded_schema();
+      put_integer(bytes, 72, maximum, 8);
+      expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
+    }
+
+    auto definition = schema_definition();
+    definition._descriptor._maxPayloadBytes = 32;
+    expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
+    definition._descriptor._payloadProfile = PayloadProfile::BoundedBytes;
+    expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
+    definition._descriptor._fields.clear();
+    definition._descriptor._maxPayloadBytes.reset();
+    expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
+
+    // The first direct record follows a 4 KiB header, has 160 bytes of
+    // framing, and rounds its total size up to a multiple of 64 bytes.
+    const auto ceiling = std::min(static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()),
+                                  static_cast<std::uint64_t>(std::numeric_limits<std::ptrdiff_t>::max()));
+    const auto greatestMaximum = (ceiling - ceiling % 64) - 4096 - 160;
+    definition._descriptor._maxPayloadBytes = greatestMaximum;
+    require_value(mapped::validate_message_descriptor(definition._descriptor));
+    definition._descriptor._maxPayloadBytes = greatestMaximum + 1;
+    expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
   }
 
   // Empty control schemas use a zero array offset/count, and optional empty docs
@@ -301,7 +378,7 @@ namespace
       body.resize(length);
       expect_error(mapped::decode_schema_definition(body, record_offset), ErrorCode::IoError);
     }
-    for (const auto offset : {10u, 15u, 66u, 67u})
+    for (const auto offset : {10u, 15u})
     {
       auto body = golden_schema();
       body[offset] = std::byte{1};

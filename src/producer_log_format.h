@@ -21,6 +21,7 @@ namespace angaria::detail::recorded
   inline constexpr std::uint64_t publishing_log_feature = 2;
   inline constexpr std::uint64_t partial_publishing_log_feature = 4;
   inline constexpr std::uint64_t publishing_retry_log_feature = 8;
+  inline constexpr std::uint64_t bounded_bytes_log_feature = 16;
   inline constexpr std::size_t producer_header_bytes = 4096;
   inline constexpr std::size_t producer_immutable_bytes = 256;
   inline constexpr std::size_t committed_tail_offset = 256;

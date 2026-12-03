@@ -41,9 +41,9 @@ namespace angaria::detail::recorded
     std::uint64_t _topologyRevision{};
     std::uint64_t _generation{1};
     std::uint64_t _capacity{32};
-    // Public admission supplies every sealed exact schema and its authoritative
-    // definition reference. An empty list retains the private single-schema
-    // fixture shorthand above, not a second public delivery engine.
+    // Public admission shares the complete schema bindings through _log.
+    // Private fixtures can supply exact schema references here or use the
+    // single-schema shorthand above.
     std::vector<RecordedSchemaBinding> _schemaBindings;
   };
 

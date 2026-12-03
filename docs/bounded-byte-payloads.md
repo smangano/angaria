@@ -1,6 +1,6 @@
 # Bounded byte payloads
 
-Step **7.1**, framework **0.7.1**, specifies the recorded bounded-byte profile for implementation in Step 7.2. A **bounded byte payload** is an application-owned sequence of bytes with a maximum length set by its exact registered schema. The application interprets the bytes. The current runtime uses the [fixed Binary profile](public-runtime-admission.md#implemented-profile). The [Milestone 7 plan](milestones/milestones-7-10.md#7-bounded-byte-payloads-and-endpoint-waits) schedules waiting and cancellation after bounded byte delivery.
+Step **7.1** specified the recorded bounded-byte profile. Step **7.2**, framework **0.7.2**, implements it alongside fixed Binary delivery. A **bounded byte payload** is an application-owned sequence of bytes with a maximum length set by its exact registered schema. The application interprets the bytes. The [Milestone 7 plan](milestones/milestones-7-10.md#7-bounded-byte-payloads-and-endpoint-waits) schedules waiting and cancellation after bounded byte delivery.
 
 ## Schema identity and configuration
 
@@ -55,6 +55,8 @@ Receive exposes the exact span, without record alignment padding. Existing ackno
 Archive capture, replay and flat capture export return the actual bytes and count. Keep the catalog with a flat capture for schema-aware inspection. The inspector can display the exact schema, opaque format and actual length under its text budget. Typed `BinaryPayloadCodec`, `Message::decode` and portable typed decode reject the opaque profile. Archives use independent encoded-record, count, storage and inspection limits. A registered maximum can exceed an archive's available budget while individual shorter records fit. [Copy and delivery lifetime](api.md#messages-and-receive-events) · [Archive limits](../include/angaria/log.h)
 
 ## Step 7.2 qualification
+
+The [qualification report](../benchmarks/results/milestone-7-bounded-bytes/REPORT.md) records the implemented profile's results and the retained native evidence.
 
 | Review gate | Evidence to collect during implementation |
 | --- | --- |

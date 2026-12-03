@@ -8,6 +8,7 @@
 #include "angaria/detail/wire_codes.h"
 
 #include "definition_metadata.h"
+#include "producer_log_format.h"
 
 #include <algorithm>
 #include <array>
@@ -191,12 +192,36 @@ namespace angaria::detail::mapped
       return checked_sum(bytes, descriptor._doc.size(), code);
     }
 
+    void check_bounded_maximum(std::uint64_t maximum, ErrorCode code)
+    {
+      const auto unaligned = checked_add(recorded::publication_fixed_bytes + recorded::destination_bytes, maximum);
+      const auto recordBytes = unaligned ? checked_align(*unaligned, recorded::publication_alignment) : std::nullopt;
+      const auto end = recordBytes ? checked_add(recorded::producer_header_bytes, *recordBytes) : std::nullopt;
+      codec_require(maximum > 0 && end && *end <= max_log_bytes && fits_host_size(*end), code,
+              "message.max_payload_bytes",
+              "Bounded-byte maximum must be positive and fit a one-destination record within the native producer limit");
+    }
+
     void check_schema(const MessageDescriptor& descriptor, ErrorCode code)
     {
       codec_require(descriptor._schema._type != MessageType::Invalid && descriptor._schema._version != 0,
               code, "message.schema", "Message type and schema version must be nonzero");
       value_or_throw<CodecFailure>(validate_metadata_text(descriptor._name, true, true, "message.name", code));
       value_or_throw<CodecFailure>(validate_metadata_text(descriptor._doc, false, false, "message.doc", code));
+      switch (descriptor._payloadProfile)
+      {
+      case PayloadProfile::FixedBinary:
+        codec_require(!descriptor._maxPayloadBytes, code, "message.max_payload_bytes",
+                "Fixed Binary schemas have no configured payload maximum");
+        break;
+      case PayloadProfile::BoundedBytes:
+        codec_require(descriptor._fields.empty(), code, "message.fields",
+                "Bounded-byte schemas cannot declare Fields");
+        check_bounded_maximum(descriptor._maxPayloadBytes.value_or(0), code);
+        break;
+      default:
+        codec_fail(code, "message.payload_profile", "Unknown schema payload profile");
+      }
       for (const auto id : descriptor._fields)
       {
         codec_require(valid_field_id(static_cast<std::uint32_t>(id)), code, "message.fields",
@@ -543,8 +568,14 @@ namespace angaria::detail::mapped
       write_common(bytes, angaria::detail::schema_key(schema),
                     definition._registration);
       write_unsigned_le<std::uint16_t>(bytes, 64, static_cast<std::uint16_t>(schema._type));
+      write_unsigned_le<std::uint16_t>(bytes, 66, *wire::encode(definition._descriptor._payloadProfile,
+          wire::payload_profiles, 0));
       write_unsigned_le<std::uint32_t>(bytes, 68, schema._version);
-      if (!definition._descriptor._fields.empty())
+      if (definition._descriptor._payloadProfile == PayloadProfile::BoundedBytes)
+      {
+        write_unsigned_le<std::uint64_t>(bytes, 72, *definition._descriptor._maxPayloadBytes);
+      }
+      else if (!definition._descriptor._fields.empty())
       {
         write_unsigned_le<std::uint64_t>(bytes, 72, recordOffset + 64 + fixed_bytes);
         write_unsigned_le<std::uint64_t>(bytes, 80, definition._descriptor._fields.size());
@@ -569,7 +600,8 @@ namespace angaria::detail::mapped
     {
       codec_require(immutableBody.size() >= fixed_bytes, ErrorCode::IoError, "message.definition", "Truncated Schema body");
       const auto begin = body_begin(recordOffset, immutableBody.size(), ErrorCode::IoError);
-      codec_require(all_zero(immutableBody.subspan(66, 2)), ErrorCode::IoError, "message.definition", "Reserved Schema bytes are nonzero");
+      const auto profile = wire::decode(read_unsigned_le<std::uint16_t>(immutableBody, 66), wire::payload_profiles, 0);
+      codec_require(profile.has_value(), ErrorCode::IoError, "message.payload_profile", "Unknown stored schema payload profile");
       SchemaDefinition definition;
       definition._registration = read_common(immutableBody);
       auto& descriptor = definition._descriptor;
@@ -580,12 +612,22 @@ namespace angaria::detail::mapped
                   read_unsigned_le<std::uint64_t>(immutableBody, 0) == expectedKey,
               ErrorCode::IoError, "message.schema", "Stored Schema key and type/version disagree");
       const auto count = read_unsigned_le<std::uint64_t>(immutableBody, 80);
+      const auto profileValue = read_unsigned_le<std::uint64_t>(immutableBody, 72);
+      descriptor._payloadProfile = *profile;
+      if (*profile == PayloadProfile::BoundedBytes)
+      {
+        codec_require(count == 0, ErrorCode::IoError, "message.fields", "Bounded-byte schemas have no stored Fields");
+        check_bounded_maximum(profileValue, ErrorCode::IoError);
+        descriptor._maxPayloadBytes = profileValue;
+      }
+      else
+      {
+        codec_require(profileValue == (count == 0 ? 0 : begin + fixed_bytes), ErrorCode::IoError,
+                "message.fields", "Schema Field array is outside its canonical owning body");
+      }
       const auto arrayBytes = checked_multiply(count, 4);
       codec_require(arrayBytes && *arrayBytes <= immutableBody.size() - fixed_bytes,
               ErrorCode::IoError, "message.fields", "Schema Field array exceeds its owning body");
-      const auto reference = read_unsigned_le<std::uint64_t>(immutableBody, 72);
-      codec_require(reference == (count == 0 ? 0 : begin + fixed_bytes), ErrorCode::IoError,
-              "message.fields", "Schema Field array is outside its canonical owning body");
       const auto cursor = fixed_bytes + host_size(*arrayBytes, ErrorCode::IoError);
       for (std::size_t index = 0; index < count; ++index)
       {

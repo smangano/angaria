@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("recover-none", "recover-required", "loss-none", "loss-required", "nanomsg")
 ROW = struct.Struct("<12Q")
 PACKET_MAGIC = 0x414E47414C4F5331
+MIXED_PAYLOAD_LENGTHS = (64, 129, 511, 1024)
 SCRIPT_INPUTS = ("benchmarks/loss_study.py", "benchmarks/source_selection_study.py",
                  "benchmarks/producer_log_append_study.py", "benchmarks/recorded_connection_study.py",
                  "benchmarks/run_ipc_comparison.py", "benchmarks/run_native.py")
@@ -81,7 +82,7 @@ def frozen_source(commit):
     return result
 
 
-def execute(binary, request, case, output, timeout, lead_ms, cpu_pair=None):
+def execute(binary, request, case, output, timeout, lead_ms, cpu_pair=None, retain_log_header=False):
     workers = source.Workers(output, timeout)
     try:
         with tempfile.TemporaryDirectory(prefix="aloss-", dir="/tmp") as temporary:
@@ -126,6 +127,17 @@ def execute(binary, request, case, output, timeout, lead_ms, cpu_pair=None):
             write_json(output / "done.json", done)
             workers.send(("consumer", "producer"), "FINISH")
             workers.exited()
+            if retain_log_header and request["profile"] != "nanomsg":
+                # Sealing also creates empty logs for Tasks with no writer.
+                headers = []
+                for path in session.glob("producer-*.messages.ang"):
+                    with path.open("rb") as log:
+                        header = log.read(4096)
+                    require(len(header) == 4096, "Truncated native producer log header")
+                    if struct.unpack_from("<Q", header, 256)[0] > len(header):
+                        headers.append(header)
+                require(len(headers) == 1, "Expected one nonempty producer log after the direct trial")
+                (output / "producer-log-header.bin").write_bytes(headers[0])
     finally:
         workers.close()
 
@@ -139,9 +151,11 @@ def raw_rows(path):
 
 
 def expected_payload_hash(case, input_id, sequence, start):
-    # Independently construct the fixed little-endian payload rather than
+    # Independently construct the little-endian payload rather than
     # accepting matching producer/consumer hash claims as byte validation.
     count = case["payload_bytes"]
+    if case.get("payload_schedule") == "mixed":
+        count = MIXED_PAYLOAD_LENGTHS[(sequence - 1) % len(MIXED_PAYLOAD_LENGTHS)]
     packet = struct.pack("<5Q", PACKET_MAGIC, input_id, sequence, start, count)
     packet += bytes((input_id * 17 + sequence * 31 + index) & 255 for index in range(40, count))
     result = 14695981039346656037

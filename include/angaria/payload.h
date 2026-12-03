@@ -14,6 +14,10 @@
 namespace angaria
 {
   class Registry;
+  namespace detail
+  {
+    struct PayloadBinding;
+  }
 
   using IntegerValue = std::variant<std::int8_t, std::uint8_t, std::int16_t, std::uint16_t,
                                      std::int32_t, std::uint32_t, std::int64_t, std::uint64_t>;
@@ -74,6 +78,9 @@ namespace angaria
     Result<std::vector<PayloadValue>> decode(std::span<const std::byte> payload) const;
 
   private:
+    friend struct detail::PayloadBinding;
+    static BinaryPayloadCodec compile(const RegistrySnapshot& snapshot, const MessageDescriptor& descriptor,
+                                     std::uint64_t maxPayloadBytes);
     BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields, std::uint64_t payloadSize);
     void check_valid() const;
 

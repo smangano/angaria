@@ -2,6 +2,7 @@
 // create/open agreement alone must not define the native representation.
 #include "recorded_queue_fixture.h"
 #include "native_file.h"
+#include "payload_binding.h"
 #include "result_assertions.h"
 #include "wire_fixture.h"
 
@@ -11,6 +12,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 namespace
@@ -26,6 +28,18 @@ namespace
   class RecordedQueueFormatTest : public testing::Test
   {
   protected:
+    void use_bounded_schema(std::uint64_t maximum)
+    {
+      auto& descriptor = _options._catalog._messages.front()._descriptor;
+      descriptor._fields.clear();
+      descriptor._payloadProfile = PayloadProfile::BoundedBytes;
+      descriptor._maxPayloadBytes = maximum;
+      _options._log._header._requiredFeatures |= recorded::bounded_bytes_log_feature;
+      _options._log._payloadBindings = std::make_shared<const std::vector<detail::PayloadBinding>>(
+          std::vector{require_value(detail::PayloadBinding::from_snapshot(_options._catalog, _options._schema,
+              _options._schemaReference, _options._log._header._fileBytes))});
+    }
+
     void create()
     {
       require_value(recorded::create_recorded_queue(_options));
@@ -75,7 +89,7 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
     expected[index] = static_cast<std::byte>(magic[index]);
   }
   put_integer(expected, 8, 5, 2);
-  put_integer(expected, 10, 0, 2);
+  put_integer(expected, 10, 1, 2);
   put_integer(expected, 12, 4096, 4);
   put_integer(expected, 16, 0x0102030405060708);
   put_integer(expected, 24, 0x1112131415161718);
@@ -109,6 +123,8 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
   const auto progressIdentity = require_value(progress.identity());
   put_integer(expected, 168, progressIdentity._device);
   put_integer(expected, 176, progressIdentity._inode);
+  put_integer(expected, 184, 1); // Bound schema count.
+  put_integer(expected, 192, 0x5be2515cd2c801dc); // Schema 1.1, reference 4096, fixed, Binary, 8 bytes.
   put_integer(expected, 200, 1, 2); // Strict policy stored code.
   put_integer(expected, 208, 1); // Queue priority.
   put_integer(expected, 216, 1); // Complete Source membership count.
@@ -134,7 +150,7 @@ TEST_F(RecordedQueueFormatTest, UnsupportedStoredProfilesRejectBeforeOwnershipSt
     std::size_t _width;
     std::uint64_t _value;
   };
-  const std::array mutations{Mutation{8, 2, 3}, Mutation{10, 2, 1}, Mutation{120, 4, 0},
+  const std::array mutations{Mutation{8, 2, 3}, Mutation{10, 2, 0}, Mutation{120, 4, 0},
       Mutation{124, 2, 3}, Mutation{126, 2, 4}, Mutation{136, 8, 0}, Mutation{136, 8, 3}};
   for (const auto mutation : mutations)
   {
@@ -147,6 +163,52 @@ TEST_F(RecordedQueueFormatTest, UnsupportedStoredProfilesRejectBeforeOwnershipSt
     require_value(file.write_exact(0, header));
     expect_rejected_without_writes(ErrorCode::UnsupportedPolicy);
   }
+}
+
+TEST_F(RecordedQueueFormatTest, BoundedPrimaryHasZeroExactWidthAndBindsItsCeiling)
+{
+  use_bounded_schema(256);
+  create();
+  auto connection = require_value(mapped::NativeFile::open_existing(_options._connectionPath, mapped::FileAccess::ReadOnly));
+  std::array<std::byte, 8> width{};
+  require_value(connection.read_exact(128, width));
+  EXPECT_EQ(width, (std::array<std::byte, 8>{}));
+  std::array<std::byte, 16> expected{};
+  put_integer(expected, 0, 1);
+  put_integer(expected, 8, 0xb3b8d59afca2810d); // Schema 1.1, reference 4096, bounded, opaque, 256 bytes.
+  std::array<std::byte, 16> binding{};
+  require_value(connection.read_exact(184, binding));
+  EXPECT_EQ(binding, expected);
+
+  // The same primary ID and profile with a different ceiling cannot attach.
+  use_bounded_schema(257);
+  expect_rejected_without_writes(ErrorCode::ConfigurationMismatch);
+}
+
+TEST_F(RecordedQueueFormatTest, CommittedPayloadOverItsBoundRejectsWriterRecoveryAndReaderOpen)
+{
+  use_bounded_schema(3);
+  create();
+  recorded::LogReference reference;
+  {
+    auto producer = require_value(recorded::RecordedProducer::open(_options));
+    const auto id = require_value(producer.next_publication_id());
+    const std::array bytes{std::byte{0xff}, std::byte{}, std::byte{0x42}};
+    MessageHeader header;
+    header._schema = _options._schema;
+    header._format = PayloadFormat::OpaqueBytes;
+    header._payloadBytes = bytes.size();
+    reference = support::require_recorded_send(producer.try_send(id, MessageView{header, bytes}))._reference;
+  }
+
+  // Offline corruption repurposes one original padding byte as payload.
+  // The committed extent and all remaining padding are still canonical.
+  auto log = require_value(mapped::NativeFile::open_existing(_options._producerPaths._log, mapped::FileAccess::ReadWrite));
+  std::array<std::byte, 8> corruptCount{};
+  put_integer(corruptCount, 0, 4);
+  require_value(log.write_exact(reference._offset + 96, corruptCount));
+  expect_rejected_without_writes(ErrorCode::IoError);
+  expect_error(recorded::ProducerLogReader::open(_options._producerPaths._log, _options._log), ErrorCode::IoError);
 }
 
 TEST_F(RecordedQueueFormatTest, MalformedMagicAndMismatchedReservedContextRejectWithoutWrites)

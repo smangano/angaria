@@ -69,7 +69,14 @@ namespace angaria
     Json,
     Xml,
     Csv,
-    Text
+    Text,
+    OpaqueBytes
+  };
+
+  enum class PayloadProfile
+  {
+    FixedBinary,
+    BoundedBytes
   };
 
   using UtcTimestamp = std::chrono::sys_time<std::chrono::nanoseconds>;
@@ -314,6 +321,8 @@ namespace angaria
     std::string _name{};
     std::vector<FieldId> _fields{};
     std::string _doc{};
+    PayloadProfile _payloadProfile{PayloadProfile::FixedBinary};
+    std::optional<std::uint64_t> _maxPayloadBytes{};
   };
   struct RegistrationMetadata
   {

@@ -3,10 +3,12 @@
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
+#include "angaria/detail/identity_helpers.h"
 #include "coordination_descriptor.h"
 #include "native_atomic.h"
 #include "native_claim.h"
 #include "native_file.h"
+#include "payload_binding.h"
 #include "performance_diagnostics.h"
 
 #include <algorithm>
@@ -129,6 +131,7 @@ namespace angaria::detail::recorded
       std::uint64_t _end{producer_header_bytes};
       std::uint64_t _acquiredEnd{producer_header_bytes};
       bool _failed{};
+      std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings;
     };
 
     bool supports_retry(const LogData& data)
@@ -250,6 +253,28 @@ namespace angaria::detail::recorded
               ErrorCode::InvalidArgument, "Producer Partial feature requires a frozen Partial set binding");
     }
 
+    void check_payload_bindings(const ProducerLogOptions& options)
+    {
+      bool hasBoundedBytes{};
+      if (options._payloadBindings)
+      {
+        require(!options._payloadBindings->empty(), ErrorCode::InvalidArgument,
+                "Producer payload binding list must contain an admitted schema");
+        std::uint64_t previous{};
+        for (const auto& binding : *options._payloadBindings)
+        {
+          const auto key = schema_key(binding._schema);
+          require(key > previous && binding._reference >= producer_header_bytes && binding._reference % 8 == 0 &&
+                      fits_host_size(binding._reference),
+                  ErrorCode::InvalidArgument, "Invalid or unordered producer payload binding");
+          previous = key;
+          hasBoundedBytes |= binding._profile == PayloadProfile::BoundedBytes;
+        }
+      }
+      require(((options._header._requiredFeatures & bounded_bytes_log_feature) != 0) == hasBoundedBytes,
+              ErrorCode::ConfigurationMismatch, "Producer bounded-byte feature differs from the sealed schema bindings");
+    }
+
     const ProducerPublishingBinding& publishing_binding(const LogData& data, PublishingQueueSetId id, ErrorCode code)
     {
       const auto found = std::lower_bound(data._publishingSets.begin(), data._publishingSets.end(), id,
@@ -361,6 +386,23 @@ namespace angaria::detail::recorded
           data._header, reference));
     }
 
+    void check_bound_payload(const LogData& data, const PublicationRecordView& record)
+    {
+      if (data._payloadBindings)
+      {
+        const auto& bindings = *data._payloadBindings;
+        const auto schema = record._header._schema;
+        const auto found = bindings.front()._schema == schema ? bindings.begin() :
+            std::ranges::lower_bound(bindings, schema_key(schema), {}, [](const auto& binding)
+            {
+              return schema_key(binding._schema);
+            });
+        require(found != bindings.end() && found->_schema == schema && found->_reference == record._schemaReference &&
+                    found->matches_shape(record._header._format, record._header._payloadBytes),
+                ErrorCode::IoError, "Committed publication differs from its sealed payload binding");
+      }
+    }
+
     const IndexEntry* find_offset(const LogData& data, std::uint64_t offset)
     {
       const auto found = std::lower_bound(data._records.begin(), data._records.end(), offset,
@@ -382,6 +424,9 @@ namespace angaria::detail::recorded
                   original._schemaReference == retry._schemaReference && original._header._schema == retry._header._schema &&
                   original._header._format == retry._header._format && original._header._flags == retry._header._flags,
               ErrorCode::IoError, "Retry metadata differs from its original publication");
+      // The original supplies the live payload for each retry. A retry's
+      // empty physical span is not a second schema-bound message.
+      check_bound_payload(data, original);
       return original;
     }
 
@@ -467,6 +512,12 @@ namespace angaria::detail::recorded
       require(record._recordOrdinal == data._records.size() + 1,
               ErrorCode::IoError, "Committed record ordinals are not contiguous");
       const bool retry = record._originalOffset != 0;
+      if (!retry)
+      {
+        // Both cold replay and incremental Source scans take this path before
+        // publishing any accepted progress to their local index.
+        check_bound_payload(data, record);
+      }
       const auto incarnation = retry ? record._retryIncarnation : record._header._publication._producer._incarnation;
       require(incarnation >= data._lastIncarnation, ErrorCode::IoError, "Committed producer claim went backward");
       const auto* last = last_original(data);
@@ -567,6 +618,8 @@ namespace angaria::detail::recorded
       data._header = options._header;
       data._queues = checked_queues(options);
       check_publishing_bindings(data, options);
+      check_payload_bindings(options);
+      data._payloadBindings = options._payloadBindings;
       const auto profile = value(mapped::qualify_native_profile());
       value(live_profile_compatibility(data._header, profile._liveAbiProfile));
       data._file = value(mapped::NativeFile::open_existing(path,
@@ -790,6 +843,7 @@ namespace angaria::detail::recorded
       LogData context;
       context._queues = checked_queues(options);
       check_publishing_bindings(context, options);
+      check_payload_bindings(options);
       const auto profile = value(mapped::qualify_native_profile());
       value(live_profile_compatibility(options._header, profile._liveAbiProfile));
       auto file = value(mapped::NativeFile::create_exclusive(paths._log, options._header._fileBytes));
@@ -916,6 +970,7 @@ namespace angaria::detail::recorded
       if (const auto* existing = find_publication(data, request._publication))
       {
         const auto accepted = decode_reference(data, existing->_reference);
+        check_bound_payload(data, accepted);
         require(accepted._publishingSet == PublishingQueueSetId::Invalid &&
                     value(accepted.destination_at(0))._queue == request._queue && same_message(accepted, request), ErrorCode::Conflict,
                 "Publication ID was accepted with different request content");
@@ -948,6 +1003,7 @@ namespace angaria::detail::recorded
       if (const auto* existing = find_publication(data, request._publication))
       {
         const auto accepted = decode_reference(data, existing->_reference);
+        check_bound_payload(data, accepted);
         require(accepted._publishingSet != PublishingQueueSetId::Invalid && accepted._publishingSet == request._publishingSet &&
                     matches_destinations(accepted, request._destinations) && same_message(accepted, request),
                 ErrorCode::Conflict, "Publication ID was accepted with different request content");
@@ -1011,6 +1067,7 @@ namespace angaria::detail::recorded
       require(original._originalOffset == 0 && original._acceptance == AcceptancePolicy::Partial &&
                   original.destination_count() == sequences.size(),
               ErrorCode::InvalidArgument, "Retry does not match the original Partial snapshot");
+      check_bound_payload(data, original);
       require(data._records.size() < data._header._publicationCapacity,
               ErrorCode::LogFull, "Producer record capacity is exhausted");
       auto prior = std::span{data._retryRows}.first(sequences.size());
@@ -1104,7 +1161,9 @@ namespace angaria::detail::recorded
     {
       require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
       _state->check();
-      return indexed_view(_state->_data, reference);
+      auto record = indexed_view(_state->_data, reference);
+      check_bound_payload(_state->_data, record);
+      return record;
     });
   }
 
@@ -1202,6 +1261,7 @@ namespace angaria::detail::recorded
         return std::nullopt;
       }
       auto record = decode_resolved_reference(data, data._records[cursor._index]._reference);
+      check_bound_payload(data, record);
       ++cursor._index;
       return record;
     });
@@ -1350,6 +1410,8 @@ namespace angaria::detail::recorded
     {
       require(bool(_state), ErrorCode::InvalidState, "Producer log reader is empty or moved-from");
       _state->check();
+      // The immutable index admitted the record's shape. At handoff, recorded
+      // receive and archive use their already selected schema to check it.
       return indexed_view(_state->_data, reference);
     });
   }
@@ -1360,7 +1422,9 @@ namespace angaria::detail::recorded
     {
       require(bool(_state), ErrorCode::InvalidState, "Producer log reader is empty or moved-from");
       _state->check();
-      return copy_view(indexed_view(_state->_data, reference), _state->_data._header, maxPayloadBytes);
+      const auto record = indexed_view(_state->_data, reference);
+      check_bound_payload(_state->_data, record);
+      return copy_view(record, _state->_data._header, maxPayloadBytes);
     });
   }
 

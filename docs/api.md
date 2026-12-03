@@ -1,6 +1,6 @@
 # Public C++ API contract
 
-Framework **0.6.3** supports producer-owned recorded messaging, including public all-destination Publishing. The native format is **5.0**, connection format **5.0**, Source progress format **3.0** and synchronization revision **2**. Recreate Sessions sealed by earlier releases if they contain Active all-destination sets. The producer log now requires the Publishing feature for that topology. [Publishing format transition](publishing-contract.md#capacity-and-format-decisions)
+Framework **0.7.2** supports fixed Binary and [bounded byte payloads](bounded-byte-payloads.md) through recorded direct send and Publishing. The native format is **5.1**, connection format **5.1**, Source progress format **3.0** and synchronization revision **2**. Recreate Sessions from earlier native formats.
 
 The [programmer primer](primer.md) contains twenty-one runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
 
@@ -58,7 +58,7 @@ These defaults apply to new programmatic sessions. TOML capacity keys remain req
 
 Register the complete catalog of Tasks, Fields, exact message schemas, Queues and Queue Sets before starting messaging. A Source can receive from several Active Queues. A Publishing Queue Set can accept one publication for several Active Queues owned by its Task. Activate complete connections in dependency order. Before messaging starts, supported Registry APIs can finish draft setup and edit permitted metadata.
 
-The first successful endpoint opening or publication-ID issuance seals an authoritative, checked catalog. New registrations and topology edits then fail rather than changing established bindings or schema caches. Exact unchanged registration retries remain idempotent. All supported registered exact Binary schemas are cached; MessageHeader selects the required decoder. A Task's outgoing QueueWriter handles share one producer-log owner and issuance/recovery state.
+The first successful endpoint opening or publication-ID issuance seals an authoritative, checked catalog. New registrations and topology edits then fail rather than changing established bindings or schema caches. Exact unchanged registration retries remain idempotent. The sealed payload bindings identify each exact schema and its validation profile. MessageHeader selects the binding. A Task's outgoing QueueWriter handles share one producer-log owner and issuance/recovery state.
 
 ## Current and historical Registry snapshots
 
@@ -88,7 +88,7 @@ Malformed or ambiguous selected definitions, invalid widths, mismatched values, 
 
 ## Canonical message records
 
-Step 3.4 implements `MessageHeader`, `MessageRecord`, `MessageRecordView`, and `MessageRecordCodec`. The header owns an exact schema, payload format/byte count, full producer `PublicationId`, initial publication UTC time, and user flags. Encoding version 1 uses an explicit 80-byte little-endian header followed immediately by the payload. This portable record has no native offsets or destination receipts and has an encoding version independent of native Session format 5.0.
+Step 3.4 implements `MessageHeader`, `MessageRecord`, `MessageRecordView`, and `MessageRecordCodec`. The header owns an exact schema, payload format/byte count, full producer `PublicationId`, initial publication UTC time, and user flags. Encoding version 1 uses an explicit 80-byte little-endian header followed immediately by the payload. This portable record has no native offsets or destination receipts and has an encoding version independent of native Session format 5.1.
 
 Every header/record encode or decode requires `maxRecordBytes`, including header and payload. `encode_header` and `decode_header` operate on exactly 80 header bytes and validate the announced total before payload allocation. `encode` returns owning record bytes; `decode_view` borrows only the input payload; `decode` owns an independent header/vector. Whole-record decoding requires exactly one complete record. `encode_into` accepts the exact output span and preserves it on errors, including overlapping payload/output spans.
 
@@ -104,7 +104,7 @@ Step 3.5 implements `MessageCaptureWriter`, `MessageCaptureReader`, and `Message
 
 `MessageInspector::from_session(session, limits)` obtains one consistent Registry snapshot. `from_snapshot(schemaSession, snapshot, limits)` accepts an independently retained Session identity and definitions. Inspectors own only Field/schema definitions and retain no Session or Task claim. Copies remain independent; moved-from inspectors return `InvalidState`. Later definitions require a new inspector. Native snapshot acquisition uses the ordinary Session API before inspector catalog preflight.
 
-`inspect(recordBytes)` or `inspect(recordView)` validates framing, source Session, and exact schema version, then returns owning ASCII text. It decodes existing binary scalar/logical Fields without application-specific types. Names, labels, and values are escaped; Field order, enum numbers/labels, bit widths, ASCII padding, and IEEE special values remain visible. Missing schemas return `NotFound`, a different Session returns `SchemaConflict`, and known nonbinary formats return `UnsupportedPolicy`.
+`inspect(recordBytes)` or `inspect(recordView)` validates framing, source Session, and exact schema version, then returns owning ASCII text. It decodes existing binary scalar/logical Fields without application-specific types. Names, labels, and values are escaped; Field order, enum numbers/labels, bit widths, ASCII padding, and IEEE special values remain visible. Missing schemas return `NotFound`, a different Session returns `SchemaConflict`, and recognized formats other than Binary and OpaqueBytes return `UnsupportedPolicy`. An opaque message renders its schema, format and actual byte count.
 
 `InspectionLimits` bounds whole-record bytes, retained/expanded catalog definitions, and per-record text. Catalog preflight precedes inspector copies; repeated Field definitions are charged before compiling a selected layout. These size budgets do not measure exact process memory. The `angaria_inspect` CLI adds aggregate capture/output limits and closes native handles before capture I/O. Native catalog attachment can recover/write the Session and requires a compatible profile. See the [complete contract](capture-inspection.md) and [primer lesson 12](primer.md#12-capture-and-inspect-multiple-message-types).
 
@@ -112,7 +112,7 @@ Step 3.6's [process qualification](process-exchange.md) uses these same APIs in 
 
 ## Messages and receive events
 
-Direct sending accepts MessageView with a registered exact Binary schema, payload byte count and flags. The explicit PublicationId and runtime clocks establish stored provenance; sending leaves the caller's input header unchanged. A valid received view has the same MessageHeader model, adding its observed Queue/consumer/time context. `copy_message(maxBytes)` preserves that observed header and owns independent bytes; it does not manufacture a token or advance processing.
+Direct sending accepts MessageView with an exact registered schema, its payload format, the actual byte count and flags. An oversized fresh bounded byte send returns `PayloadTooLarge` before credit or acceptance changes. The explicit PublicationId and runtime clocks establish stored provenance; sending leaves the caller's input header unchanged. A valid received view has the same MessageHeader model, adding its observed Queue/consumer/time context. `copy_message(maxBytes)` preserves that observed header and owns independent bytes; it does not manufacture a token or advance processing.
 
 `ReceiveResult` has `Delivery`, `MessageView`, `DeliveryGap`, `ReceiveTimeout` and `Error` alternatives. Required acknowledgment, the default, returns Delivery and retains one pin until acknowledge/release/close. None returns MessageView without processing certification; its next receive attempt ends the preceding borrow. Neither returned credit nor acknowledgment erases accepted messages. A replacement unacknowledged consumer can replay them again. `allow_loss` inputs return an exact DeliveryGap for skipped stale sequences, preserving their accepted log records. A gap does not certify processing; the conservative acknowledged prefix cannot cross it. Gap notifications can repeat after reopening. See [configured allowed loss](public-runtime-admission.md#configured-allowed-loss).
 

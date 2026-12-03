@@ -67,6 +67,7 @@ namespace angaria::detail
     case ErrorCode::OutcomeUnknown: return "OutcomeUnknown";
     case ErrorCode::QueueFull: return "QueueFull";
     case ErrorCode::AcceptanceAborted: return "AcceptanceAborted";
+    case ErrorCode::PayloadTooLarge: return "PayloadTooLarge";
     }
     return "UnknownError";
   }

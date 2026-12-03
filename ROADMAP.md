@@ -214,7 +214,7 @@ Framework **0.6.9** publishes the [Milestones 7–10 review plan](docs/milestone
 
 ## 7 Bounded byte payloads and endpoint waits
 
-Step **7.1**, framework **0.7.1**, specifies the [bounded-byte payload contract](docs/bounded-byte-payloads.md). Step 7.2 implements and qualifies that profile before work on endpoint waits.
+Step **7.1**, framework **0.7.1**, specified the [bounded-byte payload contract](docs/bounded-byte-payloads.md). Step **7.2**, framework **0.7.2**, implements that profile and adds the [runnable bounded byte lesson](docs/primer.md#23-send-bounded-byte-payloads).
 
 - Admit opaque variable-length bytes with an explicit maximum and an oversize result. Preserve the exact bytes and length through send, Publishing, retry, receive, capture and replay. Applications interpret the bytes.
 - Extend the existing receive deadline contract with cancellation under Spin and new Linux `eventfd` waits. Qualify resource discovery, coalesced or missing notifications and endpoint replacement. Decide whether to expose a pollable descriptor after checking how representative event loops combine a Source with timers, shutdown and application descriptors.

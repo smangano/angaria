@@ -1,6 +1,6 @@
-# Native format 5.0
+# Native format 5.1
 
-Framework **0.5.7**, step **5.6**, admits native **format 5.0**, synchronization revision **2**, and required-feature mask **0x1f** for public Sessions. The [public runtime guide](public-runtime-admission.md) describes ownership, lifecycle, guarantees, and supported policies. Formats 1 through 4 are retired; recreate development Sessions with matching programs/libraries. No migration or legacy runtime is supplied.
+Step **7.2**, framework **0.7.2**, uses native Session format **5.1**, synchronization revision **2**, and required-feature mask **0x3f**. The new schema capability is **0x20** and is set at Session creation. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 ## Superblock
 
@@ -25,21 +25,35 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **0**. |
+| 8 / 10 | u16 each | Major **5**, minor **1**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
 | 50 | u16 | Synchronization revision **2**. |
 | 52 | u32 | Qualified native ABI profile. |
-| 56 | u64 | Required features; public profile **0x1f**. |
+| 56 | u64 | Required features. The public profile requires **0x3f**. |
 | 72 | u64 | Committed Session-definition reference. |
 | 112 | u64 | Session-ready flag. |
 | 120 | u64 | Applied administrative generation. |
 | 184 | u64 | Catalog seal revision; zero means setup remains mutable. |
 
-The metadata-only `0x3` framing profile exists for byte/administrative fixtures. `Session::attach` requires the recorded messaging capability before entering recovery or mutable runtime access. Unknown versions, profiles, synchronization requirements, and retired required-feature masks reject explicitly; byte-preservation tests verify rejection does not repair or reinterpret the input.
+The metadata-only framing profile `0x23` is used by codec and administrative fixtures and includes the new schema capability. Public attachment also requires recorded delivery, Source progress, and allowed loss. Native Session compatibility checks run before recovery or mutable access. A format-5.0 header or a format-5.1 header missing the required schema capability fails attachment with `IoError`.
 
 The Session-definition immutable body has a **144-byte fixed prefix**. Its effective acknowledgment default is u16 at body offset **12**; `producer_log_bytes` and `producer_log_publications` are u64 at body offsets **128** and **136**. Descriptor string slices follow that prefix. A Source-definition body's u16 at **70** stores acknowledgment: **1 = required**, **2 = none**. These are body-relative offsets, not file offsets. [Session metadata](../src/session_metadata.cpp) and [topology metadata](../src/topology_metadata.cpp) own the remaining canonical field layouts.
+
+## Schema definition body
+
+The immutable Schema body has an **88-byte fixed prefix**. Its declared type and version identify one exact schema. Offsets below are relative to the beginning of that body. References contain absolute file offsets.
+
+| Offset | Width | Fixed Binary | Bounded bytes |
+| ---: | --- | --- | --- |
+| 64 | u16 | Message type | Message type |
+| 66 | u16 | Profile code `0` | Profile code `1` |
+| 68 | u32 | Schema version | Schema version |
+| 72 | u64 | Field array reference, or zero for an empty array | Positive maximum payload length in bytes |
+| 80 | u64 | Field count | Zero |
+
+The decoder reads the profile before interpreting the next words. A nonempty fixed-Binary Field array starts at byte 88 of the body and retains each full u32 Field ID in order. A bounded byte body starts its text slices at byte 88. The same canonical text and allocation-padding rules apply to both profiles. Stored unknown profiles, invalid maxima, nonzero bounded byte Field counts, and malformed slices return `IoError`. [Schema codec](../src/schema_metadata.cpp) · [Bounded byte contract](bounded-byte-payloads.md)
 
 ## Administrative commit and the seal
 
@@ -49,9 +63,9 @@ Under the administrative gate, first operational admission validates the complet
 
 ## Messages and consumer progress
 
-The [producer-log format](producer-log-format.md) defines immutable accepted Publications, per-Queue destination sequences and atomic committed-tail cuts. The [producer log](producer-log.md) and [Queue](recorded-queue.md) implementations supply append, recovery, bounded discovery, and replay. Connection headers with all-schema binding record the schema count at byte **184** and its canonical fingerprint at **192**; these offsets belong to the connection file, separately from the Session seal.
+The [producer-log format](producer-log-format.md) defines immutable accepted Publications, per-Queue destination sequences and atomic committed-tail cuts. The [producer log](producer-log.md) and [Queue](recorded-queue.md) implementations supply append, recovery, bounded discovery, and replay. Connection format **5.1** records the schema count at byte **184** and its canonical fingerprint at **192**. The fingerprint binds each schema's profile, format, exact reference, and width or maximum.
 
-The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. Strict, RoundRobin, Fair, WeightedRandom and configured AllowLoss are implemented; the producer-log header/Publication encodings remain 3.0/1, and connection headers use 5.0.
+The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. The producer-log header and Publication encoding remain **3.0** and **1**. Producers with the bounded-byte capability can record the opaque payload format.
 
 Producer byte/publication capacities are configured separately from administrative storage. They are physical reservations, not prefaulted RAM. Returning credit or acknowledgment does not reclaim accepted records. Online resource replacement, reclamation, foreign-ABI reading, and power-loss recovery are outside the admitted profile.
 

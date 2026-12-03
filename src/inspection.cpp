@@ -389,7 +389,7 @@ namespace angaria
     }
 
     std::string render_message(const MessageRecordView& record, const MessageDescriptor& message,
-                                 const BinaryPayloadCodec& codec, std::span<const PayloadValue> values,
+                                 std::span<const FieldDescriptor> fields, std::span<const PayloadValue> values,
                                  std::uint64_t textLimit)
     {
       const auto& header = record._header;
@@ -414,8 +414,12 @@ namespace angaria
       text.integer(header._publishedAt.time_since_epoch().count());
       text.append(" flags=0x");
       text.hex(header._flags, 8);
+      if (header._format == PayloadFormat::OpaqueBytes)
+      {
+        text.append(" format=opaque_bytes bytes=");
+        text.integer(header._payloadBytes);
+      }
       text.append("\n");
-      const auto fields = codec.fields();
       for (std::size_t index = 0; index < fields.size(); ++index)
       {
         text.append("  [");
@@ -552,9 +556,10 @@ namespace angaria
       {
         fail(ErrorCode::SchemaConflict, "inspection.session", "Record and schema catalog belong to different Sessions");
       }
-      if (record._header._format != PayloadFormat::Binary)
+      const bool opaque = record._header._format == PayloadFormat::OpaqueBytes;
+      if (record._header._format != PayloadFormat::Binary && !opaque)
       {
-        fail(ErrorCode::UnsupportedPolicy, "inspection.format", "Generic value inspection currently supports binary payloads only");
+        fail(ErrorCode::UnsupportedPolicy, "inspection.format", "Inspection requires Binary or OpaqueBytes payload format");
       }
       const MessageDescriptor* selected{};
       for (const auto& entry : _catalog._messages)
@@ -568,6 +573,18 @@ namespace angaria
       if (!selected)
       {
         fail(ErrorCode::NotFound, "inspection.schema", "The exact record schema is absent from the retained catalog");
+      }
+      if (opaque != (selected->_payloadProfile == PayloadProfile::BoundedBytes))
+      {
+        fail(ErrorCode::UnsupportedPolicy, "inspection.format", "Record format differs from its exact schema profile");
+      }
+      if (opaque)
+      {
+        if (record._payload.size() > *selected->_maxPayloadBytes)
+        {
+          fail(ErrorCode::PayloadTooLarge, "inspection.payload", "Record payload exceeds its schema byte limit");
+        }
+        return render_message(record, *selected, {}, {}, _limits._maxTextBytes);
       }
       std::map<FieldId, std::uint64_t> widths;
       for (const auto& field : _catalog._fields)
@@ -586,7 +603,7 @@ namespace angaria
       const auto codec = detail::value_or_throw<InspectionFailure>(BinaryPayloadCodec::from_snapshot(
           _catalog, selected->_schema, _limits._maxRecordBytes - MessageRecordCodec::header_bytes));
       const auto values = detail::value_or_throw<InspectionFailure>(MessageRecordCodec::decode_binary(record, codec, _session));
-      return render_message(record, *selected, codec, values, _limits._maxTextBytes);
+      return render_message(record, *selected, codec.fields(), values, _limits._maxTextBytes);
     }
     catch (...)
     {

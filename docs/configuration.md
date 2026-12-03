@@ -1,16 +1,16 @@
 # Angaria configuration and lifecycle contract
 
-This document defines the current configuration and lifecycle contract for framework **0.5.8**, milestone step **5.7**. TOML loading and the public file-based Session factories use the same descriptor/policy validation as programmatic setup. Public messaging uses native format **5.0**, connection format **5.0**, Source progress **3.0** and synchronization revision **2**; older Sessions are rejected and development Sessions must be recreated.
+This document describes configuration and lifecycle for Step **7.2**, framework **0.7.2**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.1** with required mask **0x3f**, connection format **5.1**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
-The current native profile supports two-plane storage, scalar/basic logical Binary Fields, multi-input Sources, Spin waiting and recorded recover-from-log or allowed-loss delivery with required or no processing acknowledgments. Acknowledgment remains required by default. Several outgoing Queues of one Task share its producer log, and exact schemas are selected by MessageHeader. Publishing delivery, segmented storage and other recognized future choices return `UnsupportedPolicy`. YAML/JSON/XML converters remain milestone 10 and will produce TOML for this same cpptoml loader.
+The current native profile supports two-plane storage, fixed Binary and bounded byte schemas, multi-input Sources, Spin waiting, and recorded direct and Publishing delivery. Recover-from-log and allowed-loss Queues support required or no processing acknowledgment. Acknowledgment is required by default. Several outgoing Queues of one Task share its producer log. The message header selects the exact schema. Segmented storage remains planned. The Milestone 10 YAML, JSON, and XML converters will emit TOML for the same loader.
 
 The example registers three process Tasks, MarketData, StrategyHost, and Risk, plus the Strategy thread Task hosted by StrategyHost. Strategy owns StrategyInputs and produces StrategyToRisk. MarketDataUpdates names the Strategy and Risk destination queues. Its capacity values illustrate a bounded configuration. The [primer's TOML lesson](primer.md#7-move-setup-into-a-toml-file) provides a smaller runnable starting point.
 
 ## File structure and values
 
-The root key `config_version` is required and must be integer `1` or `2`. Version 1 retains its scalar Field syntax. Version 2 adds the [logical Field forms](logical-fields.md#toml-version-2) and int8. Both contain `session` and `limits` tables, optional `defaults` tables, and arrays of tables declaring Tasks, Source Queue Sets, Queues, Publishing Queue Sets, Fields, and Messages. Declaration arrays may be omitted or empty. Each declared category must fit its reserved capacity.
+The root key `config_version` is required and must be the integer `1`, `2`, or `3`. Version 1 retains its scalar Field syntax. Versions 2 and 3 add the [logical Field forms](logical-fields.md#toml-version-2) and int8. Version 3 adds [bounded byte schemas](#bounded-byte-message-declarations). Each version uses `session` and `limits` tables, optional `defaults` tables, and arrays of tables declaring Tasks, Source Queue Sets, Queues, Publishing Queue Sets, Fields, and Messages. Declaration arrays may be omitted or empty. Each declared category must fit its reserved capacity.
 
 Names and references are case-sensitive strings. During creation a reference names a declared entity of the required kind; declaration order does not constrain forward references. During file-based attachment a reference may also name an entity already registered in the Session. Entity names identify one entity in their Registry namespace. Source and Publishing Queue Sets share the Queue Set namespace. Duplicate declarations and conflicting identities are configuration errors, even when duplicate descriptors are identical. The optional `doc` key supplies documentation for each declared Task, Queue, Queue Set, Field, or Message.
 
@@ -33,7 +33,7 @@ Session creation identifies a process Task as its creator, as defined by the [pu
 
 The storage mapping and allocation settings bind when a session is created. `Session::create_from_file(path, creator)` requires the creator to name a declared Process Task and consumes that declaration's entry, without adding an extra Task. It validates the complete configuration before initial registration, then registers definitions and activates complete nonempty topology through the common runtime path. The completed directory is published exclusively only after setup succeeds. A failure does not publish a partial Session or replace an existing target.
 
-`Session::attach_from_file(path)` locates the existing Session through the resolved directory, reads its recorded effective configuration, and validates compatibility. The Session name, application version, administrative log byte limit, both producer-log limits, storage/segment settings, capacity limits and effective policy defaults (including acknowledgment mode) must match or return `ConfigurationMismatch`. The actual canonical directory can differ from the recorded creation location after relocation. Attachment checks supplied declarations and references without applying registrations, changing topology, or claiming Tasks. It does not require supported runtime topology changes to match the original declaration list. Normal Session validation and interrupted recovery may still write to the underlying file. Configuration changes take effect through a new Session or explicit supported Registry APIs.
+`Session::attach_from_file(path)` locates the existing Session through the resolved directory, reads its recorded effective configuration, and validates compatibility. The Session name, application version, administrative log byte limit, both producer-log limits, storage/segment settings, capacity limits and effective policy defaults (including acknowledgment mode) must match or return `ConfigurationMismatch`. If a declaration supplies a schema type and version already registered in the Session, its payload profile and maximum must match too. The actual canonical directory can differ from the recorded creation location after relocation. Attachment checks declarations and references without applying registrations, changing topology, or claiming Tasks. Normal Session validation and interrupted recovery may still write to the underlying file. Configuration changes take effect through a new Session or explicit supported Registry APIs.
 
 ## Capacity limits
 
@@ -128,17 +128,34 @@ Each accepted publication records its destination snapshot. The first messaging 
 
 Optional `[[fields]]` declarations have required `name`, `type`, and `id` keys, plus an optional `doc` string. The type identifies a supported scalar or logical representation, such as `int64` or version-2 `bool`. The identifier is a full 32-bit value whose high byte is `0xEE`, matching the wiki's 24-bit effective Field identity. Unknown types and conflicting Field names or IDs are errors.
 
-Optional `[[messages]]` declarations have required `name`, `type`, `version`, and `fields` keys, plus an optional `doc` string. The type is an integer from 1 through 65,535. The version is an integer from 1 through 4,294,967,295. Fields are an ordered array of Field names.
+Optional `[[messages]]` declarations require `name`, `type`, and `version`, and accept an optional `doc` string. The type is an integer from 1 through 65,535. The version is an integer from 1 through 4,294,967,295. Fixed Binary is the default payload profile. It requires `fields`, an ordered array of Field names, which may be empty. It derives its exact size from the Fields.
 
 A message schema is identified by its type and version. Multiple immutable versions may share a message type and name. Conflicting names for a type, conflicting types for a name, and repeated type/version declarations are errors. Every referenced Field must resolve.
 
-Step 2.7 implements the equivalent programmatic Field/schema registrations and inspections. Field IDs use the complete `0xEE000000`–`0xEEFFFFFF` range; table capacity counts entries rather than the numeric ID. Programmatic exact re-registration is idempotent, while conflicting Field IDs/names return Conflict and conflicting schema identities/type-name pairings return SchemaConflict. Message Field order and repetition are meaningful, and an empty array is valid. Both TOML versions accept `char`, `byte`, `int16`, `uint16`, `int32`, `uint32`, `int64`, `uint64`, `float32`, and `float64`. Their sizes follow the fixed scalar wire width rather than `sizeof` a native C++ object.
+Field IDs use the complete `0xEE000000`–`0xEEFFFFFF` range. Table capacity counts entries. Programmatic exact re-registration is idempotent. Conflicting Field IDs or names return `Conflict`, and conflicting schema definitions or type-name pairings return `SchemaConflict`. Message Field order and repetition are meaningful. All three TOML versions accept `char`, `byte`, `int16`, `uint16`, `int32`, `uint32`, `int64`, `uint64`, `float32`, and `float64`. These types use fixed scalar widths in the encoded data.
 
 Applications may register definitions programmatically within the same reserved capacities. TOML declarations supply initial registrations.
 
 Step 3.3 adds version-2 `int8`, `bool`, `bits` with width 8/16/32/64, `enum` with an explicit integer base and closed value/label mapping, and `chars` with an exact positive ASCII byte size. The [logical Field contract](logical-fields.md#toml-version-2) specifies all keys, strict validation, and decimal-string enum values covering the full uint64 range. The [complete configuration](../examples/primer/logical-fields.toml) is demonstrated in [primer lesson 10](primer.md#10-encode-logical-fields-and-preserve-an-output-buffer).
 
-Current Sessions use mapped format 5.0 and synchronization revision 2. TOML configuration versions 1 and 2 remain independent of native storage version. Old native Sessions are rejected rather than upgraded. Attachment remains validation-only for supplied declarations; it does not replace definitions or reinterpret the exact Field meanings recorded by the Session.
+### Bounded byte message declarations
+
+In version 3, `payload_profile` accepts `fixed_binary` (the default) or `bounded_bytes`. For `bounded_bytes`, supply a positive integer `max_payload_bytes` and omit `fields` or set it to `[]`. The maximum must fit the native size and one-destination record bounds. A valid payload may contain any bytes, with lengths from zero through the declared maximum. A fixed Binary schema derives its width from its Fields and leaves `max_payload_bytes` absent.
+
+```toml
+config_version = 3
+
+[[messages]]
+name = "EncodedFrame"
+type = 1
+version = 1
+payload_profile = "bounded_bytes"
+max_payload_bytes = 1024
+```
+
+Use this declaration with the usual `session`, `limits`, and topology tables. The [runnable example's TOML](../examples/primer/bounded-bytes.toml) shows a complete file. Registering the schema records only its metadata. Each accepted publication consumes the actual encoded record size in the producer log. Archive limits independently bound reading and copying records. Changing the profile or maximum requires a new schema version. [Bounded byte contract](bounded-byte-payloads.md)
+
+The TOML schema version is independent of the native format. Files using versions 1, 2, or 3 all create a format-5.1 Session on this runtime.
 
 ## Registration and activation
 
@@ -160,7 +177,7 @@ Session storage, entity capacities, producer-log bounds and policy defaults bind
 
 Established ID issuance, send/status, receive, acknowledge/release/close and committed-acknowledgment watermark reads operate on producer/connection resources without the Session administrative gate. Cold setup, Task claims, catalog operations and admission still use administrative coordination. A full or paused independent connection must not become a global Session messaging gate.
 
-All four selection policies are implemented for bounded multi-input Sources. Both Publishing policies use either programmatic setup or TOML. Recreate Sessions sealed by releases before **0.6.3** if they contain an Active all-destination Publishing set. Recreate Sessions with an Active partial set sealed before **0.6.5**, which requires the explicit-retry producer-log feature. See the [Publishing contract](publishing-contract.md) for how an explicit retry uses the original publication ID and destination snapshot.
+All four selection policies are implemented for bounded multi-input Sources. Both Publishing policies use either programmatic setup or TOML. Use the [Publishing contract](publishing-contract.md) for acceptance and explicit retry of rejected destinations.
 
 ## Acknowledgment, credit and replay
 
