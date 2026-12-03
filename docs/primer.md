@@ -1223,6 +1223,8 @@ The [Milestone 5 completion review](milestones/milestone-5-current-completion.md
 
 Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The [remaining milestone plan](milestones/milestones-7-10.md) covers bounded byte messages, cancelable waits, and separate ephemeral and recorded storage lifetimes. The lessons above use implemented public calls.
 
+The [Step 7.1 contract](bounded-byte-payloads.md) plans a schema for sending bytes as they are. A schema sets the largest allowed size. Each message carries the number of bytes it actually contains. The application decides what those bytes mean. A runnable lesson follows in Step 7.2.
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
