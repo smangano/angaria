@@ -1,0 +1,181 @@
+{
+  "archive_id": "2026-12-02-step-7-5-bcbd531",
+  "benchmark_runtime": "bcbd5310aecc93da8f9fb23ab69241ba03fb937e",
+  "mac": {
+    "host": {
+      "cpu_count": 32,
+      "label": "Mac Studio",
+      "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+    },
+    "manifest_sha256": "e246df03e96fec3916ddb2babdf94fdf47f5eecdb44488c4033769f520893b58",
+    "measurement_configuration": {
+      "cpus": null,
+      "eventfd": false,
+      "rounds": 6,
+      "smoke": false
+    },
+    "nanomsg": {
+      "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+      "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+      "nanomsg_version": "1.3.0"
+    },
+    "qualification_attempts": 132,
+    "smoke_attempts": 22,
+    "source_and_executable_provenance": {
+      "baseline": {
+        "adapter_sha256": {
+          "publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+          "source_selection_comparison.cpp": "2fe7ff2033e2eacb05ce3138f0d7f3a67a756c37a1b29da85b47928eba6b9141"
+        },
+        "cmake_cache_sha256": "a3b0c8ea6839acff6139bc28db5f2699b1ba3dd294f3ea09efb893a6089f660e",
+        "executables": {
+          "angaria_publishing_comparison": {
+            "flags_sha256": "6a7f2419ab535bbb635b460a51a7baefd3f9b20aaa71b53122e12dab4621a53a",
+            "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "sha256": "e54274e51c803b446a6abd2a339bd0134a0c081ca5b51135495c72739b6d0320"
+          },
+          "angaria_source_selection_comparison": {
+            "flags_sha256": "6fa8f2cfc77edeeb9c4e2cbdc06c6c7d01b10f556bd83487234a7d030ae227b4",
+            "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+            "sha256": "10e92a3b6d0cbe3819baf8068e0fa2735d3caa1abcec0fa8584d203050107fa5"
+          }
+        },
+        "framework_version": "0.7.4",
+        "source_commit": "139d5d174f8c6a24ba0f989d48f68616f304f23a",
+        "source_hash_index_sha256": "c8e93cbc266a106b6a4cf3df3e0df58b27666d0826b23124d1093caacc831978"
+      },
+      "candidate": {
+        "adapter_sha256": {
+          "publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+          "source_selection_comparison.cpp": "2fe7ff2033e2eacb05ce3138f0d7f3a67a756c37a1b29da85b47928eba6b9141"
+        },
+        "cmake_cache_sha256": "38796bcea0b00da71ec7ef49f4c59674da21a7325fe6dd5b4e36d4687591fbbf",
+        "executables": {
+          "angaria_publishing_comparison": {
+            "flags_sha256": "f6ab62dfeee905cd0e28c639aded942861d1721a368909318775ef1edd72c50d",
+            "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+            "sha256": "66121bf4561ff838c644796e5a329b238281d6bd143addcf7d1e6eede620923d"
+          },
+          "angaria_source_selection_comparison": {
+            "flags_sha256": "4547ff69b0b87d221da9ebf2f6cf881c545f62523f03dd38262a43cc7eb0e1c6",
+            "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+            "sha256": "b867f29cc93a0ab346c8877424cfbedc313d97a8a0815cae7e7d17ef12f68838"
+          }
+        },
+        "framework_version": "0.7.5",
+        "source_commit": "bcbd5310aecc93da8f9fb23ab69241ba03fb937e",
+        "source_hash_index_sha256": "0315268f26b6f1fb45c9f5d05a73bdd64d0a6bccc56ee9ff04ee9185277ec6b4"
+      }
+    },
+    "strict_configuration": {
+      "diagnostics": true,
+      "flags": "-Wall -Wextra -Werror",
+      "mode": "Release"
+    },
+    "strict_junit_sha256": "c795a7a383256d2a4cddf87fd6c852a2fa13a7550e055b641bddbae56b8914df",
+    "strict_test_count": 1235,
+    "summary_sha256": "b73bca6103473eb422575ad91b9ceb55628a6501adad784d81ce00ca8e2ab979",
+    "tool_sha256": {
+      "credit_wait_study.py": "703e602cb5f953de07cf9dfbf3acc89202c167be3303f0730cdce8b4f673c5a9",
+      "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+      "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+      "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+      "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+      "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+      "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+    },
+    "verified_completed_publications": 1591296,
+    "verified_deliveries": 2082816
+  },
+  "neo": {
+    "host": {
+      "cpu_count": 128,
+      "label": "Neo",
+      "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+    },
+    "manifest_sha256": "08fa142cee35ceca06c4be3c74655b2a64fbcd4ae23142e47191f6f7bfef2e1c",
+    "measurement_configuration": {
+      "cpus": [
+        2,
+        3,
+        4
+      ],
+      "eventfd": true,
+      "rounds": 6,
+      "smoke": false
+    },
+    "nanomsg": {
+      "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+      "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+      "nanomsg_version": "1.3.0"
+    },
+    "qualification_attempts": 204,
+    "smoke_attempts": 34,
+    "source_and_executable_provenance": {
+      "baseline": {
+        "adapter_sha256": {
+          "publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+          "source_selection_comparison.cpp": "2fe7ff2033e2eacb05ce3138f0d7f3a67a756c37a1b29da85b47928eba6b9141"
+        },
+        "cmake_cache_sha256": "b4ee36b485755adddb07f76664d0728d8da44558eaf914645c0911ef4e47be45",
+        "executables": {
+          "angaria_publishing_comparison": {
+            "flags_sha256": "32f7739e2b108f8540e664dc73b70bd3b739df88ee13fed384d1ca228b190b07",
+            "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "sha256": "45abfceed976f20a0cd49a791b4443fe9e4ca49d7f0630a8d2aedde1ec6d23b9"
+          },
+          "angaria_source_selection_comparison": {
+            "flags_sha256": "9c7a78948c288cfb84c6891c65eeb7c3db5f8ca8e51c6506ede5f6735714c479",
+            "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+            "sha256": "ef4a8a644b6107a686e56c667dbc3f50bd8662b358fa60c9d3c261c1eec3e309"
+          }
+        },
+        "framework_version": "0.7.4",
+        "source_commit": "139d5d174f8c6a24ba0f989d48f68616f304f23a",
+        "source_hash_index_sha256": "c8e93cbc266a106b6a4cf3df3e0df58b27666d0826b23124d1093caacc831978"
+      },
+      "candidate": {
+        "adapter_sha256": {
+          "publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+          "source_selection_comparison.cpp": "2fe7ff2033e2eacb05ce3138f0d7f3a67a756c37a1b29da85b47928eba6b9141"
+        },
+        "cmake_cache_sha256": "ed6748581456bf7759b040943b4ed4b1cced469f35a1bf79584232f2c4cee02c",
+        "executables": {
+          "angaria_publishing_comparison": {
+            "flags_sha256": "b9678a62f607b6909c4366e68cd1e9197e0bad529d4623fb8c65d7a462c4670b",
+            "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+            "sha256": "a83c1f82bdc3f53ba4b528eb0a1402ae4389f3e1679e3b81a1121d22f30f481e"
+          },
+          "angaria_source_selection_comparison": {
+            "flags_sha256": "021e00b5ea58252246cf21f4853c64b6356e63b5ab19b37adf4ddad6c6d17705",
+            "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+            "sha256": "9f94228f29c2591b5128df9936d7d41b03ed207ffda20c50e46e35b70bb3b19d"
+          }
+        },
+        "framework_version": "0.7.5",
+        "source_commit": "bcbd5310aecc93da8f9fb23ab69241ba03fb937e",
+        "source_hash_index_sha256": "0315268f26b6f1fb45c9f5d05a73bdd64d0a6bccc56ee9ff04ee9185277ec6b4"
+      }
+    },
+    "strict_configuration": {
+      "diagnostics": true,
+      "flags": "-Wall -Wextra -Werror",
+      "mode": "Release"
+    },
+    "strict_junit_sha256": "7a92c67ea0595b084441727a879a7145bbe0adb99d5791da63a3254c7f86e5a9",
+    "strict_test_count": 1250,
+    "summary_sha256": "dfd5d7f982342374ddd5a60ec940a761e0cd73f182ef8d3b61673e67261b95c2",
+    "tool_sha256": {
+      "credit_wait_study.py": "703e602cb5f953de07cf9dfbf3acc89202c167be3303f0730cdce8b4f673c5a9",
+      "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+      "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+      "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+      "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+      "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+      "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+    },
+    "verified_completed_publications": 2199552,
+    "verified_deliveries": 2691072
+  },
+  "strict_test_source": "bcbd5310aecc93da8f9fb23ab69241ba03fb937e"
+}

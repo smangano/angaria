@@ -48,7 +48,7 @@ Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alo
 
 All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.3**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
 
-The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, explicit retry of retained Partial publications, replacement, backlog recovery, owning Message copies and public log replay/export. Framework **0.7.5** supports [cancelable receive and bounded direct-writer waits](docs/endpoint-waits.md) with Spin and Linux `eventfd`. [Mac Studio and Neo qualification](benchmarks/results/milestone-7-endpoint-waits/REPORT.md)
+The current profile supports multiple outgoing Queues and exact schemas per producer Task, Process and Thread Tasks, optional acknowledgment, explicit retry of retained Partial publications, replacement, backlog recovery, owning Message copies and public log replay/export. Framework **0.7.5** supports [cancelable receive and bounded direct-writer waits](docs/endpoint-waits.md) with Spin and Linux `eventfd`. [Receive qualification](benchmarks/results/milestone-7-endpoint-waits/REPORT.md) · [Producer credit-wait qualification](benchmarks/results/milestone-7-credit-waits/REPORT.md)
 
 ## Build and test
 
