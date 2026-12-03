@@ -319,6 +319,20 @@ def trading_initialization(executable, fixture, workspace):
     check(log.read_bytes() == original, "Trading setup changed an existing Session")
 
 
+def bounded_bytes_example(executable, fixture, workspace):
+    directory = workspace / "bounded-bytes"
+    directory.mkdir()
+    configuration = directory / "settings.toml"
+    shutil.copyfile(fixture, configuration)
+    output = command(executable, configuration)
+    for marker in (
+        "Rejected 9 bytes with PayloadTooLarge.",
+        "Received 3 and 8 bytes. The owning copy still has 3 bytes.",
+        "Replayed the exact 3-byte and 8-byte frames.",
+    ):
+        check(marker in output.splitlines(), f"Bounded byte lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -334,6 +348,8 @@ def main():
     parser.add_argument("publishing_configuration", type=Path, help="lesson 21 TOML fixture")
     parser.add_argument("trading", type=Path, help="lesson 22 trading simulator")
     parser.add_argument("trading_configuration", type=Path, help="lesson 22 TOML fixture")
+    parser.add_argument("bounded_bytes", type=Path, help="lesson 23 bounded byte executable")
+    parser.add_argument("bounded_bytes_configuration", type=Path, help="lesson 23 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -349,10 +365,11 @@ def main():
             allowed_loss_example(arguments.allowed_loss.resolve(), arguments.allowed_loss_configuration.resolve(), workspace)
             publishing_example(arguments.publishing.resolve(), arguments.publishing_configuration.resolve(), workspace)
             trading_initialization(arguments.trading.resolve(), arguments.trading_configuration.resolve(), workspace)
+            bounded_bytes_example(arguments.bounded_bytes.resolve(), arguments.bounded_bytes_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed: setup, ownership, TOML, recorded messaging, multi-input Source selection, allowed loss, Publishing acceptance, and trading setup.")
+    print("Primer examples passed: setup, ownership, TOML, recorded messaging, multi-input Source selection, allowed loss, Publishing acceptance, trading setup, and bounded bytes.")
     return 0
 
 

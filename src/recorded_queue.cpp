@@ -3,12 +3,14 @@
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
+#include "angaria/detail/identity_helpers.h"
 #include "angaria/detail/wire_codes.h"
 #include "fair_budget.h"
 #include "message_retention.h"
 #include "native_atomic.h"
 #include "native_claim.h"
 #include "native_file.h"
+#include "payload_binding.h"
 #include "performance_diagnostics.h"
 #include "runtime_state.h"
 #include "source_random.h"
@@ -35,7 +37,7 @@ namespace angaria::detail::recorded
     constexpr std::size_t slot_bytes = 64;
     constexpr std::string_view connection_magic = "ANGACONN";
     constexpr std::uint16_t connection_format_major = 5;
-    constexpr std::uint16_t connection_format_minor = 0;
+    constexpr std::uint16_t connection_format_minor = 1;
 
     std::filesystem::path progress_path(const RecordedQueueOptions& options)
     {
@@ -94,18 +96,11 @@ namespace angaria::detail::recorded
 
     struct BoundSchema
     {
-      SchemaId _schema;
-      std::uint64_t _reference;
-      BinaryPayloadCodec _codec;
+      const PayloadBinding* _payload;
       MessageView _messageTemplate;
     };
 
-    auto schema_key(SchemaId schema)
-    {
-      return std::pair{static_cast<std::uint16_t>(schema._type), schema._version};
-    }
-
-    std::vector<BoundSchema> checked_options(const RecordedQueueOptions& options)
+    std::shared_ptr<const std::vector<PayloadBinding>> checked_options(const RecordedQueueOptions& options)
     {
       const auto& header = options._log._header;
       value(encode_producer_header(header));
@@ -182,6 +177,13 @@ namespace angaria::detail::recorded
       require(source._descriptor._randomSeed.has_value() ==
                   (source._descriptor._selection == SelectionPolicy::WeightedRandom),
               ErrorCode::ConfigurationMismatch, "WeightedRandom Source binding must carry its recorded seed");
+      if (options._log._payloadBindings)
+      {
+        require(!options._log._payloadBindings->empty() &&
+                    options._log._payloadBindings->size() == options._catalog._messages.size(),
+                ErrorCode::ConfigurationMismatch, "Public recorded binding requires all sealed exact schemas");
+        return options._log._payloadBindings;
+      }
       auto bindings = options._schemaBindings;
       if (bindings.empty())
       {
@@ -196,18 +198,20 @@ namespace angaria::detail::recorded
       {
         return schema_key(left._schema) < schema_key(right._schema);
       });
-      std::vector<BoundSchema> schemas;
-      schemas.reserve(bindings.size());
+      auto schemas = std::make_shared<std::vector<PayloadBinding>>();
+      schemas->reserve(bindings.size());
       for (const auto& binding : bindings)
       {
         require(binding._reference >= producer_header_bytes && binding._reference % 8 == 0 &&
                     fits_host_size(binding._reference) &&
-                    (schemas.empty() || schema_key(schemas.back()._schema) < schema_key(binding._schema)),
+                    (schemas->empty() || schema_key(schemas->back()._schema) < schema_key(binding._schema)),
                 ErrorCode::InvalidArgument, "Invalid or duplicate exact schema binding");
-        schemas.push_back({binding._schema, binding._reference,
-            value(BinaryPayloadCodec::from_snapshot(options._catalog, binding._schema, header._fileBytes)), {}});
+        auto schema = value(PayloadBinding::from_snapshot(options._catalog, binding._schema, binding._reference,
+            header._fileBytes));
+        require(schema._profile == PayloadProfile::FixedBinary, ErrorCode::ConfigurationMismatch,
+                "Bounded-byte Queues require sealed producer payload bindings");
+        schemas->push_back(std::move(schema));
       }
-      require(!schemas.empty(), ErrorCode::UnsupportedPolicy, "Recorded transport requires a registered exact schema");
       return schemas;
     }
 
@@ -220,7 +224,7 @@ namespace angaria::detail::recorded
     using ConnectionHeader = std::array<std::byte, producer_immutable_bytes>;
 
     ConnectionHeader connection_header(const RecordedQueueOptions& options, mapped::FileIdentity identity,
-                                        const std::vector<BoundSchema>& schemas, mapped::FileIdentity connectionIdentity,
+                                        std::span<const PayloadBinding> schemas, mapped::FileIdentity connectionIdentity,
                                         mapped::FileIdentity progressIdentity = {})
     {
       ConnectionHeader bytes{};
@@ -252,34 +256,34 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint32_t>(bytes, 120, log._liveAbiProfile);
       write_unsigned_le<std::uint16_t>(bytes, 124, log_synchronization_version);
       write_unsigned_le<std::uint16_t>(bytes, 126, 8);
-      write_unsigned_le<std::uint64_t>(bytes, 128, schemas.front()._codec.payload_size());
+      const auto& primary = schemas.front();
+      write_unsigned_le<std::uint64_t>(bytes, 128, primary._profile == PayloadProfile::FixedBinary ? primary._payloadBytes : 0);
       write_unsigned_le<std::uint64_t>(bytes, 136, (options._acknowledged ? 7 : 5) | (options._delivery == DeliveryPolicy::AllowLoss ? 8 : 0));
       write_unsigned_le<std::uint64_t>(bytes, 144, connection_size(options));
       write_unsigned_le<std::uint64_t>(bytes, 152, connectionIdentity._device);
       write_unsigned_le<std::uint64_t>(bytes, 160, connectionIdentity._inode);
       write_unsigned_le<std::uint64_t>(bytes, 168, progressIdentity._device);
       write_unsigned_le<std::uint64_t>(bytes, 176, progressIdentity._inode);
-      if (!options._schemaBindings.empty())
+      // Bind the complete sealed schema list, including the profile and bound.
+      // The caller's catalog authority and revision remain the trust boundary.
+      std::uint64_t fingerprint = 14695981039346656037ULL;
+      for (const auto& schema : schemas)
       {
-        // This binds the complete sealed schema list, not only its first entry.
-        // The caller's catalog authority and revision remain the trust boundary.
-        std::uint64_t fingerprint = 14695981039346656037ULL;
-        for (const auto& schema : schemas)
+        const auto profile = schema._profile == PayloadProfile::BoundedBytes ? std::uint64_t{1} : std::uint64_t{0};
+        const std::array words{static_cast<std::uint64_t>(schema._schema._type),
+            static_cast<std::uint64_t>(schema._schema._version), schema._reference, profile,
+            static_cast<std::uint64_t>(*wire::encode(schema.format(), wire::payload_formats)), schema._payloadBytes};
+        for (const auto word : words)
         {
-          const std::array words{static_cast<std::uint64_t>(schema._schema._type),
-              static_cast<std::uint64_t>(schema._schema._version), schema._reference, schema._codec.payload_size()};
-          for (const auto word : words)
+          for (std::size_t byte = 0; byte != 8; ++byte)
           {
-            for (std::size_t byte = 0; byte != 8; ++byte)
-            {
-              fingerprint ^= static_cast<unsigned char>(word >> (byte * 8));
-              fingerprint *= 1099511628211ULL;
-            }
+            fingerprint ^= static_cast<unsigned char>(word >> (byte * 8));
+            fingerprint *= 1099511628211ULL;
           }
         }
-        write_unsigned_le<std::uint64_t>(bytes, 184, schemas.size());
-        write_unsigned_le<std::uint64_t>(bytes, 192, fingerprint);
       }
+      write_unsigned_le<std::uint64_t>(bytes, 184, schemas.size());
+      write_unsigned_le<std::uint64_t>(bytes, 192, fingerprint);
       const auto& source = selected_snapshot(options._catalog._sources, options._source);
       const auto selection = source._descriptor._selection.value_or(SelectionPolicy::Strict);
       write_unsigned_le<std::uint16_t>(bytes, 200, *wire::encode(selection, wire::selection_policies));
@@ -299,12 +303,12 @@ namespace angaria::detail::recorded
 
     struct Connection
     {
-      Connection(const RecordedQueueOptions& options, std::vector<BoundSchema> schemas)
-          : _schemas(std::move(schemas)), _session(options._log._header._session), _producer(options._log._header._producer), _queue(options._queue), _source(options._source),
+      Connection(const RecordedQueueOptions& options, std::shared_ptr<const std::vector<PayloadBinding>> schemas)
+          : _session(options._log._header._session), _producer(options._log._header._producer), _queue(options._queue), _source(options._source),
             _consumer(options._consumer),
             _topologyRevision(options._topologyRevision), _generation(options._generation),
             _capacity(options._capacity), _publicationCapacity(options._log._header._publicationCapacity),
-            _delivery(options._delivery)
+            _delivery(options._delivery), _payloadBindings(std::move(schemas))
       {
       }
 
@@ -333,6 +337,7 @@ namespace angaria::detail::recorded
       bool _inOperation{};
       bool _threadBound{true};
       DeliveryPolicy _delivery; // Uses trailing padding; keep established hot-member offsets.
+      std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings;
 
       void check_thread(bool allowFailed = false) const
       {
@@ -349,16 +354,16 @@ namespace angaria::detail::recorded
       {
         // The usual one-schema binding stays one comparison. No codec, Registry
         // snapshot or retention allocation is constructed while messaging.
-        if (_schemas.front()._schema == id)
+        if (_schemas.front()._payload->_schema == id)
         {
           return _schemas.front();
         }
         const auto selected = std::lower_bound(_schemas.begin(), _schemas.end(), schema_key(id),
             [](const auto& entry, const auto& key)
             {
-              return schema_key(entry._schema) < key;
+              return schema_key(entry._payload->_schema) < key;
             });
-        require(selected != _schemas.end() && selected->_schema == id, code,
+        require(selected != _schemas.end() && selected->_payload->_schema == id, code,
                 "Message schema is absent from the sealed exact-schema cache");
         return *selected;
       }
@@ -445,7 +450,7 @@ namespace angaria::detail::recorded
         require(progressIdentity != connectionIdentity && progressIdentity != logIdentity,
                 ErrorCode::ConfigurationMismatch, "Acknowledged progress aliases a connection resource");
       }
-      require(actual == connection_header(options, logIdentity, connection->_schemas, connectionIdentity, progressIdentity),
+      require(actual == connection_header(options, logIdentity, *connection->_payloadBindings, connectionIdentity, progressIdentity),
               ErrorCode::ConfigurationMismatch, "Recorded connection differs from its sealed context or generation");
       connection->_mapping = value(connection->_file.map_read_write(0, connection_size(options)));
       const auto bytes = value(connection->_mapping.writable_bytes());
@@ -463,11 +468,13 @@ namespace angaria::detail::recorded
             value(mapped::AtomicWord::bind(bytes, offset + 8)), value(mapped::AtomicWord::bind(bytes, offset + 16)),
             value(mapped::AtomicWord::bind(bytes, offset + 24))});
       }
-      for (auto& schema : connection->_schemas)
+      connection->_schemas.reserve(connection->_payloadBindings->size());
+      for (const auto& schema : *connection->_payloadBindings)
       {
         MessageHeader header;
         header._schema = schema._schema;
-        schema._messageTemplate = value(MessageAccess::bind(header, {}, connection->_session, schema._codec));
+        header._format = schema.format();
+        connection->_schemas.push_back({&schema, value(MessageAccess::bind(header, {}, connection->_session, schema))});
       }
       return connection;
     }
@@ -555,13 +562,12 @@ namespace angaria::detail::recorded
       // Prefix validation checked Publishing revisions against the sealed set
       // binding. A direct record carries this Queue's own registration revision.
       require(destination._queue == connection._queue && destination._queueSequence == sequence &&
-                  record._header._format == PayloadFormat::Binary &&
-                  record._schemaReference == schema._reference &&
+                  record._schemaReference == schema._payload->_reference &&
                   (record._topologyRevision == connection._topologyRevision ||
                    record._publishingSet != PublishingQueueSetId::Invalid) &&
                   (!hint || *hint == record._reference),
               ErrorCode::IoError, "Accepted record differs from the next bound Queue delivery");
-      value(schema._codec.validate(record._payload));
+      value(schema._payload->validate_stored_payload(record._header._format, record._payload));
       auto message = schema._messageTemplate;
       message._header = record._header;
       message._header._queue = connection._queue;
@@ -701,7 +707,7 @@ namespace angaria::detail::recorded
         auto& file = files[index];
         auto log = value(mapped::NativeFile::open_existing(options._producerPaths._log, mapped::FileAccess::ReadOnly));
         const auto schemas = checked_options(options);
-        const auto header = connection_header(options, value(log.identity()), schemas, value(file.identity()), progressIdentity);
+        const auto header = connection_header(options, value(log.identity()), *schemas, value(file.identity()), progressIdentity);
         auto mapping = value(file.map_read_write(0, connection_size(options)));
         const auto bytes = value(mapping.writable_bytes());
         std::fill(bytes.begin(), bytes.end(), std::byte{});
@@ -809,6 +815,8 @@ namespace angaria::detail::recorded
       _state->check();
       auto& state = *_state;
       auto& connection = *state._connection;
+      require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
+              "Outgoing payload length is inconsistent");
       if (state._shared)
       {
         // Another QueueWriter for this same Task/Queue may have accepted since
@@ -827,13 +835,9 @@ namespace angaria::detail::recorded
         // Credit can delay a fresh acceptance, but cannot revive a retired ID
         // or an unaccepted ID issued by a previous producer claim.
         value(state._log->check_new_publication(publication));
-        const auto& schema = connection.schema(message._header._schema);
+        const auto& schema = *connection.schema(message._header._schema)._payload;
         request._schemaReference = schema._reference;
-        require(message._header._format == PayloadFormat::Binary, ErrorCode::UnsupportedPolicy,
-                "Initial recorded Queue profile requires Binary payloads");
-        require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
-                "Outgoing payload length is inconsistent");
-        value(schema._codec.validate(message._payload));
+        value(schema.validate_fresh_payload(message._header._format, message._payload));
         const auto credit = connection._delivery == DeliveryPolicy::RecoverFromLog ?
             connection.read_credit(state._accepted) : state._accepted;
         require(state._accepted < std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
@@ -994,6 +998,8 @@ namespace angaria::detail::recorded
       const auto& binding = *state._binding;
       require(outcomes.size() >= binding._destinations.size(), ErrorCode::OutputBufferTooSmall,
               "Publishing requires space for all destinations");
+      require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
+              "Outgoing payload length is inconsistent");
       ProducerPublishingAppendRequest request{publication, binding._id, binding._destinations, message,
           0, binding._topologyRevision, {}};
       if (const auto reference = value(state._log->lookup(publication)))
@@ -1006,13 +1012,9 @@ namespace angaria::detail::recorded
 
       value(state._log->check_new_publication(publication));
       // All connections bind the same exact schema catalog at open.
-      const auto& schema = state._connections.front()->schema(message._header._schema);
+      const auto& schema = *state._connections.front()->schema(message._header._schema)._payload;
       request._schemaReference = schema._reference;
-      require(message._header._format == PayloadFormat::Binary, ErrorCode::UnsupportedPolicy,
-              "Initial recorded Publishing requires Binary payloads");
-      require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
-              "Outgoing payload length is inconsistent");
-      value(schema._codec.validate(message._payload));
+      value(schema.validate_fresh_payload(message._header._format, message._payload));
 
       std::size_t eligible{};
       for (std::size_t index = 0; index != state._connections.size(); ++index)

@@ -19,9 +19,13 @@ namespace angaria::detail::mapped
   inline constexpr std::uint64_t source_progress_feature = 8;
   // Gap ledgers and loss-aware immutable bindings are part of the current runtime.
   inline constexpr std::uint64_t allow_loss_feature = 16;
+  // Schema bodies carry an explicit payload profile and a bounded-byte maximum.
+  inline constexpr std::uint64_t bounded_bytes_feature = 32;
   // Public Sessions select recorded delivery; portable framing fixtures may
   // describe administrative metadata without admitting a messaging runtime.
-  inline constexpr std::uint16_t delivery_format_minor = 0;
+  inline constexpr auto metadata_features = journal_feature | basic_fields_feature | bounded_bytes_feature;
+  inline constexpr auto recorded_delivery_features = metadata_features | native_delivery_feature |
+      source_progress_feature | allow_loss_feature;
 
   // The superblock is the 4096-byte session control area at offset zero of
   // session.ang: metadata, section directory, mutable roots, and operation journal.
@@ -37,7 +41,7 @@ namespace angaria::detail::mapped
     StorageMapping _storage{StorageMapping::TwoPlane};
     std::uint16_t _synchronizationVersion{synchronization_version};
     std::uint32_t _liveAbiProfile{};
-    std::uint64_t _requiredFeatures{journal_feature | basic_fields_feature};
+    std::uint64_t _requiredFeatures{metadata_features};
     std::uint64_t _optionalFeatures{};
     CapacityLimits _limits{};
     std::uint64_t _segmentBytes{};
@@ -49,11 +53,10 @@ namespace angaria::detail::mapped
   {
     std::uint32_t _liveAbiProfile{};
     std::uint16_t _synchronizationVersion{synchronization_version};
-    std::uint64_t _supportedRequiredFeatures{journal_feature | basic_fields_feature | native_delivery_feature |
-        source_progress_feature | allow_loss_feature};
+    std::uint64_t _supportedRequiredFeatures{recorded_delivery_features};
     bool _segmentedStorage{};
     std::optional<CapacityLimits> _capacityCeilings{};
-    std::uint16_t _maxFormatMinor{delivery_format_minor};
+    std::uint16_t _maxFormatMinor{format_minor};
   };
 
   // Creates a provisional prefix; it does not create or publish a usable session.

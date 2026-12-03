@@ -536,6 +536,46 @@ namespace
     }
   }
 
+  // A version can change its payload profile. An earlier exact version keeps
+  // its original interpretation, including the zero-width fixed case.
+  TEST_F(SchemaRegistryTest, BoundedProfileAndMaximumAreImmutableForTheExactVersion)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    const auto fixed = message(1, 1, "Payload");
+    require_value(actor.register_message(fixed));
+    const auto fixedRevision = require_value(actor.metadata(fixed._schema))._revision;
+    auto bounded = message(1, 2, "Payload");
+    bounded._payloadProfile = PayloadProfile::BoundedBytes;
+    // A maximum above the administrative log budget consumes definition
+    // metadata only. Actual recorded payload allocations happen at send.
+    bounded._maxPayloadBytes = 4 * 1024 * 1024 + 129;
+    EXPECT_EQ(require_value(actor.register_message(bounded)), bounded._schema);
+    const auto before = observe();
+    EXPECT_EQ(require_value(actor.register_message(bounded)), bounded._schema);
+
+    auto changed = bounded;
+    changed._maxPayloadBytes = *bounded._maxPayloadBytes + 1;
+    expect_error(actor.register_message(changed), ErrorCode::SchemaConflict);
+    changed._payloadProfile = PayloadProfile::FixedBinary;
+    changed._maxPayloadBytes.reset();
+    expect_error(actor.register_message(changed), ErrorCode::SchemaConflict);
+    EXPECT_EQ(observe(), before);
+
+    auto reopened = require_value(Session::attach(_directory));
+    const auto current = require_value(reopened.registry().snapshot());
+    ASSERT_EQ(current._messages.size(), 2u);
+    EXPECT_EQ(current._messages[1]._descriptor._schema, bounded._schema);
+    EXPECT_EQ(current._messages[1]._descriptor._payloadProfile, PayloadProfile::BoundedBytes);
+    EXPECT_EQ(current._messages[1]._descriptor._maxPayloadBytes, bounded._maxPayloadBytes);
+    EXPECT_TRUE(current._messages[1]._descriptor._fields.empty());
+    const auto historical = require_value(reopened.registry().snapshot(fixedRevision));
+    ASSERT_EQ(historical._messages.size(), 1u);
+    EXPECT_EQ(historical._messages[0]._descriptor._schema, fixed._schema);
+    EXPECT_EQ(historical._messages[0]._descriptor._payloadProfile, PayloadProfile::FixedBinary);
+    EXPECT_FALSE(historical._messages[0]._descriptor._maxPayloadBytes);
+  }
+
   // Unknown wire identities and malformed text are invalid input. Recognized
   // non-scalar bases remain explicit UnsupportedPolicy until their payload
   // encodings arrive; no rejection reserves an index or changes history.
@@ -1091,9 +1131,8 @@ namespace
     }
   }
 
-  // The fixed layout and scalar definition bytes are shared with 2.0. Assemble
-  // a predecessor-profile fixture only while all native owners are closed;
-  // this is private compatibility setup, never an in-place upgrade API.
+  // A metadata-only superblock is valid for codec fixtures. This deliberately
+  // relabels a closed public Session to prove it cannot attach as messaging.
   TEST_F(SchemaRegistryTest, MissingRecordedCapabilityRejectsBeforeAnyRecoveryOrRegistryWrites)
   {
     {
@@ -1102,9 +1141,7 @@ namespace
     }
     {
       auto file = require_value(mapped::NativeFile::open_existing(_directory / "session.ang", mapped::FileAccess::ReadWrite));
-      // Format 3's metadata-only framing profile is valid for codec fixtures,
-      // but cannot be admitted as an operational public Session.
-      const std::array<std::byte, 8> features{std::byte{3}};
+      const std::array<std::byte, 8> features{std::byte{0x23}};
       require_value(file.write_exact(56, features));
     }
     const auto before = read_image();

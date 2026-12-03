@@ -1223,7 +1223,7 @@ fields = ["Price"]
     };
     const auto valid = complete_configuration();
     const std::array invalid{
-        Invalid{"config_version = 1", "config_version = 3", "config_version"},
+        Invalid{"config_version = 1", "config_version = 4", "config_version"},
         Invalid{"tasks = 8", "tasks = -1", "tasks"},
         Invalid{"tasks = 8", "tasks = 4294967296", "tasks"},
         Invalid{"priority = 7", "priority = -1", "priority"},
@@ -1523,6 +1523,79 @@ destinations = []
         {"HighBit", std::uint64_t{1} << 63}, {"AllBitsSet", std::numeric_limits<std::uint64_t>::max()}};
     EXPECT_EQ(external._logical._enumerators, unsigned_values);
     EXPECT_EQ(require_value(registry.describe_message(require_value(registry.find_message("OrderSettings", 1))))._fields.size(), 7u);
+  }
+
+  // A version-3 file can mix ordinary Field schemas and opaque schemas. File
+  // attachment compares the declared shape of an existing schema without
+  // registering it again or editing its immutable definition.
+  TEST_F(FileConfigurationTest, ConfiguresBoundedBytesBesideVersionTwoFieldSyntax)
+  {
+    const auto text = replace_once(logical_settings(), "config_version = 2", "config_version = 3") +
+        tasks() + logical_fields() + R"toml(
+[[messages]]
+name = "OrderSettings"
+type = 2
+version = 2
+payload_profile = "bounded_bytes"
+max_payload_bytes = 513
+
+[[messages]]
+name = "OrderSettings"
+type = 2
+version = 3
+payload_profile = "bounded_bytes"
+max_payload_bytes = 1
+fields = []
+)toml";
+    const auto file = write_configuration(text);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+    const auto before = read_bytes(_root / "session" / "session.ang");
+    auto attached = require_value(Session::attach_from_file(file));
+    const auto registry = attached.registry();
+    const auto fixed = require_value(registry.describe_message(SchemaId{MessageType{2}, 1}));
+    EXPECT_EQ(fixed._payloadProfile, PayloadProfile::FixedBinary);
+    EXPECT_FALSE(fixed._maxPayloadBytes);
+    EXPECT_EQ(fixed._fields.size(), 7u);
+    const auto bounded = require_value(registry.describe_message(SchemaId{MessageType{2}, 2}));
+    EXPECT_EQ(bounded._payloadProfile, PayloadProfile::BoundedBytes);
+    EXPECT_EQ(bounded._maxPayloadBytes, 513u);
+    EXPECT_TRUE(bounded._fields.empty());
+    EXPECT_EQ(require_value(registry.describe_message(SchemaId{MessageType{2}, 3}))._maxPayloadBytes, 1u);
+    EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), before);
+
+    const auto changedBound = replace_once(text, "max_payload_bytes = 513", "max_payload_bytes = 514");
+    expect_error(Session::attach_from_file(write_configuration(changedBound)), ErrorCode::ConfigurationMismatch,
+                 "messages[1].max_payload_bytes");
+    const auto changedProfile = replace_once(text, "payload_profile = \"bounded_bytes\"\nmax_payload_bytes = 513",
+                                            "payload_profile = \"fixed_binary\"\nfields = []");
+    expect_error(Session::attach_from_file(write_configuration(changedProfile)), ErrorCode::ConfigurationMismatch,
+                 "messages[1].payload_profile");
+    EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), before);
+  }
+
+  TEST_F(FileConfigurationTest, RejectsMalformedBoundedByteDeclarationsBeforePublishingASession)
+  {
+    const auto base = replace_once(complete_configuration(), "config_version = 1", "config_version = 3");
+    const auto schema = base + "\n[[messages]]\nname = \"Quote\"\ntype = 1\nversion = 3\n";
+    const std::string profile = "payload_profile = \"bounded_bytes\"\n";
+    const auto valid = schema + profile + "max_payload_bytes = 513\n";
+    for (const auto version : {"config_version = 1", "config_version = 2"})
+    {
+      expect_creation_failure(replace_once(valid, "config_version = 3", version),
+                              ErrorCode::InvalidConfiguration, "messages[2]");
+    }
+    expect_creation_failure(schema + profile, ErrorCode::InvalidConfiguration, "messages[2].max_payload_bytes");
+    for (const auto maximum : {"0", "-1", "1.5", "\"513\"", "9223372036854775807"})
+    {
+      SCOPED_TRACE(maximum);
+      expect_creation_failure(schema + profile + "max_payload_bytes = " + maximum + "\n",
+                              ErrorCode::InvalidConfiguration, "messages[2].max_payload_bytes");
+    }
+    expect_creation_failure(valid + "fields = [\"Price\"]\n", ErrorCode::InvalidConfiguration, "messages[2].fields");
+    expect_creation_failure(schema + "max_payload_bytes = 513\nfields = []\n",
+                            ErrorCode::InvalidConfiguration, "messages[2].max_payload_bytes");
+    expect_creation_failure(replace_once(valid, "bounded_bytes", "opaque"), ErrorCode::InvalidConfiguration,
+                            "messages[2].payload_profile");
   }
 
   TEST_F(FileConfigurationTest, AcceptsEveryBasicBitWidthAndMaximumFixedAsciiSizeWithoutPayloadAllocation)

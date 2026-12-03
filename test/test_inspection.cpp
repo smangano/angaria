@@ -476,9 +476,8 @@ namespace
     mapped::SuperblockBytes bytes{};
     angaria::test_support::require_value(file.read_exact(0, bytes));
     const auto profile = angaria::test_support::require_value(mapped::decode_superblock(bytes));
-    EXPECT_EQ(profile._formatMinor, 0u);
-    EXPECT_EQ(profile._requiredFeatures, mapped::journal_feature | mapped::basic_fields_feature |
-        mapped::native_delivery_feature | mapped::source_progress_feature | mapped::allow_loss_feature);
+    EXPECT_EQ(profile._formatMinor, 1u);
+    EXPECT_EQ(profile._requiredFeatures, 0x3fu);
   }
 
   // Source applications have exited before inspection. Retained schema versions

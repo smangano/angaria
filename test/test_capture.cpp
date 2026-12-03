@@ -360,7 +360,7 @@ namespace
     };
     for (const auto mutation : {Mutation{0, std::byte{}, ErrorCode::InvalidArgument},
                                 Mutation{8, std::byte{2}, ErrorCode::UnsupportedPolicy},
-                                Mutation{12, std::byte{6}, ErrorCode::InvalidArgument},
+                                Mutation{12, std::byte{7}, ErrorCode::InvalidArgument},
                                 Mutation{18, std::byte{1}, ErrorCode::InvalidArgument}})
     {
       auto bytes = golden_record();

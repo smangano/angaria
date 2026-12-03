@@ -161,6 +161,11 @@ def validate_attempt(directory, request, case, version, binary=None):
             0 <= case["warmup"] <= TOTAL_WARMUP and case["payload_bytes"] == 64 and
             case["ring_slots"] == 64 and case["budget_ms"] == 60000 and case["consumer_delay_ms"] == 0,
             "Not a separately connected, reliable matched-input case")
+    return validate_reliable_attempt(directory, request, case, version, binary)
+
+
+def validate_reliable_attempt(directory, request, case, version, binary=None, payload_lengths=None):
+    """Check every accepted and delivered row for a reliable workload."""
     done = loss.authenticated_done(directory, version)
     require(set(done) == {"producer", "consumer"}, "Unexpected matched actor population")
     validate_topology(directory, request, case, binary)
@@ -168,6 +173,9 @@ def validate_attempt(directory, request, case, version, binary=None):
     final, required = warmup + measured, request["profile"].endswith("-required")
     latencies = [array("Q") for _ in range(inputs)]
     completions = [array("Q") for _ in range(inputs)] if required else None
+    by_length = None if payload_lengths is None else {length: array("Q") for length in payload_lengths}
+    completion_by_length = None if by_length is None or not required else {
+        length: array("Q") for length in payload_lengths}
     with MappedRows(directory / "producer.bin") as accepted, MappedRows(directory / "consumer.bin") as received:
         require(len(accepted) == len(received) == final * inputs, "Missing/extra accepted or delivered matched population")
         previous_end, incarnation = 0, None
@@ -215,6 +223,11 @@ def validate_attempt(directory, request, case, version, binary=None):
                 latencies[input_id].append(observed - start)
                 if required:
                     completions[input_id].append(ack - start)
+                if by_length is not None:
+                    width = payload_lengths[(first - 1) % len(payload_lengths)]
+                    by_length[width].append(observed - start)
+                    if completion_by_length is not None:
+                        completion_by_length[width].append(ack - start)
             else:
                 require(not measured_started and previous_completed <= done["consumer"]["t0_ns"],
                         "Warmup delivery crosses measured barrier")
@@ -232,7 +245,7 @@ def validate_attempt(directory, request, case, version, binary=None):
                  for index in range(inputs)]
     require(all(item["delivery_latency"]["count"] == measured for item in per_input), "Matched latency population differs")
     total = measured * inputs
-    return dict(request=request, accepted=total, delivered=total, lost=0, nanomsg_topology="separate",
+    result = dict(request=request, accepted=total, delivered=total, lost=0, nanomsg_topology="separate",
                 pair_delivered_per_second=total * 1e9 / pair_ns, pair_interval_ns=pair_ns,
                 consumer_completed_per_second=total * 1e9 / consumer_ns, consumer_completion_interval_ns=consumer_ns,
                 producer_accepted_per_second=total * 1e9 / producer_active, producer_active_ns=producer_active,
@@ -241,6 +254,11 @@ def validate_attempt(directory, request, case, version, binary=None):
                 producer_cpu_ns=done["producer"]["cpu_ns"], consumer_cpu_ns=done["consumer"]["cpu_ns"], per_input=per_input,
                 completion_semantics="Every delivered payload was verified and its processing ACK returned" if required else
                     "Every delivered payload was verified; no processing ACK is provided")
+    if by_length is not None:
+        result["per_length"] = {str(length): dict(delivery_latency=loss.loss_quantiles(samples),
+            completion_latency=loss.loss_quantiles(completion_by_length[length]) if required else None)
+            for length, samples in by_length.items()}
+    return result
 
 
 def frozen_source(commit):

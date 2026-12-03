@@ -16,7 +16,7 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | --- | --- |
 | Producer ownership | One Task-owned log and ID issuer shared by outgoing Queue writers and Publishing sets, including duplicate handles. |
 | Publishing | An Active set uses all-destination or partial acceptance. Each destination keeps independent Queue credit and processing progress. |
-| Schemas | All registered supported exact Binary schemas cached at opening; selection uses `MessageHeader::_schema`. |
+| Schemas | One sealed binding per exact schema. `MessageHeader::_schema` selects fixed Binary or bounded opaque bytes. [Payload profiles](bounded-byte-payloads.md) |
 | Tasks | Process Tasks and Thread Tasks with their live parent Process claims. Handles retain the required claims. |
 | Source inputs | One or several Active input Queues per Source, bounded by configured memberships; independent cursors and one shared progress owner. |
 | Delivery | Default `recover_from_log` preserves every delivery. Configured `allow_loss` skips stale, unprotected sequences through explicit `DeliveryGap` results; both keep every accepted message replayable. |
@@ -91,7 +91,7 @@ Public teaching tests qualify both modes, shared Task logs, exact schema version
 
 The focused public performance test measures ID/send/status/receive/selected-ACK cycles and guards buffered operations against allocation, Session gate acquisition, metadata reconstruction, mapping, native reads/stats, and file growth. Ordinary CI reports its timings without a wall-clock pass threshold. The [public performance comparison](public-runtime-performance.md) uses actual public Session/Task/endpoints in independent processes against nanomsg. Its latency/throughput figures are separate from same-process unit costs and from the prior private-binding baseline.
 
-Native public Sessions use **format 5.0**, required-feature mask **0x1f**, and synchronization revision **2**. Use matching programs/libraries and fresh Sessions. Earlier formats, the former Session-gated engine, and the v0 integer demo are not alternate public runtimes. Historical experiments and measurements are reproduced from their pinned revisions.
+Native public Sessions use **format 5.1**, required-feature mask **0x3f**, and synchronization revision **2**. Use matching programs/libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
 
 ## Source progress and scheduling lifetime
 

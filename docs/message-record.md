@@ -11,7 +11,7 @@ These operations work in application memory. They do not send, publish, admit a 
 | Member | Meaning |
 | --- | --- |
 | `_schema` | Exact nonzero message type and schema version. There is no newest-version substitution. |
-| `_format` | A known `PayloadFormat`: Binary, Json, Xml, Csv, or Text. |
+| `_format` | A known `PayloadFormat`: Binary, Json, Xml, Csv, Text, or OpaqueBytes. |
 | `_publication` | Full `PublicationId`: Session identity, producer Task, producer incarnation, and producer-local sequence. |
 | `_publishedAt` | Initial publication UTC time, as signed nanoseconds since the Unix epoch. The caller supplies it to this codec. |
 | `_flags` | All 32 application flag bits, uninterpreted by the codec. |
@@ -30,7 +30,7 @@ All integers are explicitly little-endian. Signed UTC time uses 64-bit two's-com
 | 0 | 8 | Magic `ANGAMSG\0`, bytes `41 4e 47 41 4d 53 47 00`. |
 | 8 | 2 | Record encoding version, `1`. |
 | 10 | 2 | Header byte count, `80`. |
-| 12 | 2 | Payload format: `1` binary, `2` JSON, `3` XML, `4` CSV, `5` text. |
+| 12 | 2 | Payload format: `1` binary, `2` JSON, `3` XML, `4` CSV, `5` text, `6` opaque bytes. |
 | 14 | 2 | Producer Task ID. |
 | 16 | 2 | Message type. |
 | 18 | 2 | Reserved, zero. |
@@ -64,7 +64,7 @@ Every header/record encode or decode takes a mandatory `maxRecordBytes` budget. 
 
 Whole-record decoding rejects truncated payloads, trailing bytes, concatenated records, and inconsistent lengths. There is no implicit stream resynchronization. Step 3.5's [capture reader](capture-inspection.md) reads 80 bytes, validates its header and announced size against record/aggregate budgets, then reads that payload as one record.
 
-The codec recognizes all five stable format codes as **opaque application bytes**. It does not validate JSON/XML/CSV/text syntax or implement serializers for those formats. Recognizing their framing also does not enable future Queue policies or payload encoders. Binary value validation is a separate operation below.
+The codec recognizes all six stable format codes as **opaque application bytes**. It does not validate JSON/XML/CSV/text syntax or implement serializers for those formats. Recognizing their framing also does not enable future Queue policies or payload encoders. Binary value validation is a separate operation below.
 
 ## Decode with exact schema context
 

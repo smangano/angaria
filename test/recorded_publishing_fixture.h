@@ -4,6 +4,7 @@
 // producer-log implementations. Public applications use Session and Registry
 // to establish these bindings and never construct this catalog themselves.
 #include "recorded_queue_fixture.h"
+#include "payload_binding.h"
 
 #include <array>
 #include <cstddef>
@@ -19,16 +20,37 @@ namespace angaria::test_support
   // Deliberately differs from numeric Queue order.
   inline constexpr std::array recorded_publishing_routes{QueueId{4}, QueueId{7}, QueueId{5}};
   inline constexpr std::uint64_t recorded_publishing_test_value = 42;
+  inline constexpr std::array recorded_publishing_opaque_bytes{
+      std::byte{0xff}, std::byte{}, std::byte{0x15}, std::byte{0x81}, std::byte{}};
+
+  inline MessageView recorded_publishing_opaque_message(const detail::recorded::RecordedQueueOptions& route)
+  {
+    auto message = recorded_queue_message(route, recorded_publishing_opaque_bytes);
+    message._header._format = PayloadFormat::OpaqueBytes;
+    return message;
+  }
 
   class RecordedPublishingFixture
   {
   public:
     explicit RecordedPublishingFixture(const std::filesystem::path& directory,
         AcceptancePolicy policy = AcceptancePolicy::Partial, std::uint64_t capacity = 1,
-        DeliveryPolicy thirdDelivery = DeliveryPolicy::RecoverFromLog)
+        DeliveryPolicy thirdDelivery = DeliveryPolicy::RecoverFromLog,
+        PayloadProfile profile = PayloadProfile::FixedBinary)
     {
       namespace recorded = detail::recorded;
       auto base = recorded_queue_options(directory, capacity);
+      if (profile == PayloadProfile::BoundedBytes)
+      {
+        auto& descriptor = base._catalog._messages.front()._descriptor;
+        descriptor._fields.clear();
+        descriptor._payloadProfile = profile;
+        descriptor._maxPayloadBytes = 7;
+        base._log._header._requiredFeatures |= recorded::bounded_bytes_log_feature;
+        base._log._payloadBindings = std::make_shared<const std::vector<detail::PayloadBinding>>(
+            std::vector{require_value(detail::PayloadBinding::from_snapshot(base._catalog, base._schema,
+                base._schemaReference, base._log._header._fileBytes))});
+      }
       auto catalog = base._catalog;
       catalog._tasks.resize(1);
       catalog._sources.clear();

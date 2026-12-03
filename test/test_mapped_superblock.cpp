@@ -48,10 +48,10 @@ namespace
   mapped::SuperblockConfiguration fixture_configuration()
   {
     mapped::SuperblockConfiguration configuration;
-    // Format 5.0 separates administrative metadata from Source-coordinated progress.
-    // This fixture exercises metadata framing without a live runtime.
-    configuration._formatMinor = 0;
-    configuration._requiredFeatures = mapped::journal_feature | mapped::basic_fields_feature;
+    // Format 5.1 gives schema metadata a payload profile. This fixture
+    // exercises metadata framing without a live messaging runtime.
+    configuration._formatMinor = 1;
+    configuration._requiredFeatures = 0x23;
     configuration._session._high = 0x0807060504030201;
     configuration._session._low = 0x8877665544332211;
     configuration._maxLogBytes = 0x0000000203040506;
@@ -79,6 +79,7 @@ namespace
       bytes[i] = static_cast<std::byte>(magic[i]);
     }
     put_integer(bytes, 8, 5, 2);
+    put_integer(bytes, 10, 1, 2);
     put_integer(bytes, 12, 4096, 4);
     put_integer(bytes, 16, 0x0807060504030201, 8);
     put_integer(bytes, 24, 0x8877665544332211, 8);
@@ -87,7 +88,7 @@ namespace
     put_integer(bytes, 48, 1, 2);
     put_integer(bytes, 50, 2, 2);
     put_integer(bytes, 52, fixture_profile, 4);
-    put_integer(bytes, 56, 3, 8);
+    put_integer(bytes, 56, 0x23, 8);
     put_integer(bytes, 64, 0x1020304050607080, 8);
     put_integer(bytes, 88, fixture_arena, 8);
     put_integer(bytes, 104, 13, 4);
@@ -157,7 +158,7 @@ namespace
     EXPECT_EQ(configuration._storage, StorageMapping::TwoPlane);
     EXPECT_EQ(configuration._synchronizationVersion, 2u);
     EXPECT_EQ(configuration._liveAbiProfile, fixture_profile);
-    EXPECT_EQ(configuration._requiredFeatures, 3u);
+    EXPECT_EQ(configuration._requiredFeatures, 0x23u);
     EXPECT_EQ(configuration._optionalFeatures, 0x1020304050607080u);
     EXPECT_EQ(configuration._limits._tasks, 1u);
     EXPECT_EQ(configuration._limits._queues, 2u);
@@ -284,7 +285,7 @@ namespace
       std::size_t _width;
     };
     const std::array<Mutation, 17> mutations{{
-        {0, 0, 1}, {8, 1, 2}, {8, 2, 2}, {10, 1, 2}, {12, 4095, 4},
+        {0, 0, 1}, {8, 1, 2}, {8, 2, 2}, {10, 0, 2}, {12, 4095, 4},
         {32, 0, 8}, {32, max_unsigned, 8}, {32, fixture_arena - 1, 8},
         {40, fixture_arena + 64, 8}, {48, 3, 2}, {50, 0, 2}, {52, 0, 4},
         {104, 12, 4}, {108, 32, 1}, {109, 2, 1}, {110, 4, 1}, {160, max_unsigned, 8},
@@ -426,13 +427,13 @@ namespace
     auto bytes = golden_superblock();
     put_integer(bytes, 50, 9, 2);
     put_integer(bytes, 52, 0xfedcba98, 4);
-    put_integer(bytes, 56, 0x8000000000000003, 8);
+    put_integer(bytes, 56, 0x8000000000000023, 8);
     const auto decoded = mapped::decode_superblock(bytes);
     ASSERT_TRUE(std::holds_alternative<mapped::SuperblockConfiguration>(decoded));
     const auto& configuration = std::get<mapped::SuperblockConfiguration>(decoded);
     EXPECT_EQ(configuration._synchronizationVersion, 9u);
     EXPECT_EQ(configuration._liveAbiProfile, 0xfedcba98u);
-    EXPECT_EQ(configuration._requiredFeatures, 0x8000000000000003u);
+    EXPECT_EQ(configuration._requiredFeatures, 0x8000000000000023u);
     EXPECT_EQ(configuration._optionalFeatures, 0x1020304050607080u);
     expect_error(mapped::check_live_compatibility(configuration, fixture_support()), ErrorCode::IoError);
   }
@@ -513,17 +514,17 @@ namespace
     expect_error(mapped::check_live_compatibility(configuration, supported), ErrorCode::IoError);
   }
 
-  // The new profile advertises logical metadata before its first Field exists.
-  // Recorded delivery has one current profile; old formats are not reinterpreted.
+  // The new profile advertises bounded-byte metadata at creation, before any
+  // schema declarations. Synchronization still uses revision 2.
   TEST(MappedSuperblock, RecordedFormatHasOneCurrentVersionAndSynchronizationProtocol)
   {
     auto configuration = fixture_configuration();
-    configuration._requiredFeatures = 31;
+    configuration._requiredFeatures = 0x3f;
     auto golden = golden_superblock();
-    put_integer(golden, 56, 31, 8);
+    put_integer(golden, 56, 0x3f, 8);
     EXPECT_EQ(require_value(mapped::encode_initial_superblock(configuration)), golden);
     EXPECT_EQ(get_integer(golden, 8, 2), 5u);
-    EXPECT_EQ(get_integer(golden, 10, 2), 0u);
+    EXPECT_EQ(get_integer(golden, 10, 2), 1u);
     EXPECT_EQ(get_integer(golden, 50, 2), 2u);
     EXPECT_TRUE(std::holds_alternative<std::monostate>(mapped::check_live_compatibility(configuration, fixture_support())));
     configuration._synchronizationVersion = 1;
@@ -538,16 +539,19 @@ namespace
       put_integer(bytes, 8, major, 2);
       expect_error(mapped::decode_superblock(bytes), ErrorCode::IoError);
     }
-    auto bytes = golden_superblock();
-    put_integer(bytes, 10, 1, 2);
-    expect_error(mapped::decode_superblock(bytes), ErrorCode::IoError);
+    for (const auto minor : {0u, 2u, 65535u})
+    {
+      auto bytes = golden_superblock();
+      put_integer(bytes, 10, minor, 2);
+      expect_error(mapped::decode_superblock(bytes), ErrorCode::IoError);
+    }
   }
 
   TEST(MappedSuperblock, KnownRequiredFeaturesRequireCompleteSourceCoordinatedDelivery)
   {
     for (std::uint16_t minor = 0; minor <= 2; ++minor)
     {
-      for (std::uint64_t features = 0; features < 32; ++features)
+      for (std::uint64_t features = 0; features < 64; ++features)
       {
         SCOPED_TRACE(minor);
         SCOPED_TRACE(features);
@@ -557,7 +561,7 @@ namespace
         auto bytes = golden_superblock();
         put_integer(bytes, 10, minor, 2);
         put_integer(bytes, 56, features, 8);
-        if (minor == 0 && (features == 3 || features == 31))
+        if (minor == 1 && (features == 0x23 || features == 0x3f))
         {
           EXPECT_TRUE(std::holds_alternative<mapped::SuperblockBytes>(mapped::encode_initial_superblock(configuration)));
           EXPECT_TRUE(std::holds_alternative<mapped::SuperblockConfiguration>(mapped::decode_superblock(bytes)));
@@ -571,26 +575,22 @@ namespace
     }
   }
 
-  // A format-5 delivery image cannot silently omit the shared Source owner or loss capability.
-  // Even a reader that understands the old recording bit must explicitly
-  // support Source-coordinated progress before it can access mutable state.
-  TEST(MappedSuperblock, SourceProgressAndLossCapabilitiesAreRequiredForRecordedDelivery)
+  // Even a reader that understands recorded delivery must explicitly support
+  // Source progress, allowed loss, and bounded bytes before attachment.
+  TEST(MappedSuperblock, CurrentDeliveryCapabilitiesAreRequiredForAttachment)
   {
     auto configuration = fixture_configuration();
-    configuration._requiredFeatures = 31;
+    configuration._requiredFeatures = 0x3f;
     auto supported = fixture_support();
-    supported._supportedRequiredFeatures = 7;
-    expect_error(mapped::check_live_compatibility(configuration, supported), ErrorCode::IoError);
-    supported._supportedRequiredFeatures = 15;
-    expect_error(mapped::check_live_compatibility(configuration, supported), ErrorCode::IoError);
-    supported._supportedRequiredFeatures = 31;
-    EXPECT_TRUE(std::holds_alternative<std::monostate>(
-        mapped::check_live_compatibility(configuration, supported)));
-
-    configuration._requiredFeatures = 7;
-    expect_error(mapped::encode_initial_superblock(configuration), ErrorCode::InvalidConfiguration);
-    configuration._requiredFeatures = 15;
-    expect_error(mapped::encode_initial_superblock(configuration), ErrorCode::InvalidConfiguration);
+    EXPECT_TRUE(std::holds_alternative<std::monostate>(mapped::check_live_compatibility(configuration, supported)));
+    for (const auto incomplete : {0x37u, 0x2fu, 0x1fu})
+    {
+      supported._supportedRequiredFeatures = incomplete;
+      expect_error(mapped::check_live_compatibility(configuration, supported), ErrorCode::IoError);
+      auto incompleteConfiguration = configuration;
+      incompleteConfiguration._requiredFeatures = incomplete;
+      expect_error(mapped::encode_initial_superblock(incompleteConfiguration), ErrorCode::InvalidConfiguration);
+    }
   }
 
   TEST(MappedSuperblock, CatalogSealIsMutableWhileAdjacentHeaderBytesRemainReserved)
@@ -605,9 +605,9 @@ namespace
   TEST(MappedSuperblock, UnknownRequirementsRemainInspectableButCannotAttachLive)
   {
     auto bytes = golden_superblock();
-    put_integer(bytes, 56, (std::uint64_t{1} << 63) | 31, 8);
+    put_integer(bytes, 56, (std::uint64_t{1} << 63) | 0x3f, 8);
     const auto configuration = require_value(mapped::decode_superblock(bytes));
-    EXPECT_EQ(configuration._requiredFeatures, (std::uint64_t{1} << 63) | 31);
+    EXPECT_EQ(configuration._requiredFeatures, (std::uint64_t{1} << 63) | 0x3f);
     expect_error(mapped::check_live_compatibility(configuration, fixture_support()), ErrorCode::IoError);
   }
 } // namespace

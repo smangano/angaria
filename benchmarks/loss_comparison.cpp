@@ -2,6 +2,7 @@
 // window. Control pipes carry barriers only; every data byte uses Angaria or
 // classic nanomsg IPC. The collector verifies messages AND explicit gap ranges.
 #include "ipc_comparison_support.h"
+#include "bounded_payload_schedule.h"
 #include "build_version.h"
 #include "producer_log_format.h"
 
@@ -55,6 +56,7 @@ namespace
     std::uint64_t _messages{4096};
     std::uint64_t _warmup{256};
     std::uint64_t _payloadBytes{64};
+    std::string _payloadSchedule;
     std::uint64_t _ringSlots{64};
     std::uint64_t _consumerDelayMs{};
     std::uint64_t _budgetMs{60000};
@@ -114,6 +116,10 @@ namespace
       {
         options._payloadBytes = parse_count(argument, name);
       }
+      else if (name == "--payload-schedule")
+      {
+        options._payloadSchedule = argument;
+      }
       else if (name == "--ring-slots")
       {
         options._ringSlots = parse_count(argument, name);
@@ -143,6 +149,12 @@ namespace
         options._payloadBytes % 8 == 0 && options._ringSlots >= 1 && options._ringSlots <= 65536 &&
         options._consumerDelayMs <= 1000 && options._budgetMs >= 1 && options._budgetMs <= 120000,
         "Invalid finite loss comparison bounds");
+    require(options._payloadSchedule.empty() || options._payloadSchedule == "constant" ||
+        (options._payloadSchedule == "mixed" && options._payloadBytes == bounded_payload_lengths.back()),
+        "Use constant or mixed bounded payloads, with a 1024-byte cap for mixed");
+    require(options._payloadSchedule.empty() || (options._inputs == 1 &&
+        (nanomsg_profile(options) || options._profile.starts_with("recover-"))),
+        "Bounded payload cases use one recoverable or nanomsg input");
     return options;
   }
 
@@ -353,16 +365,24 @@ namespace
       queue._delivery = options._profile.starts_with("loss-") ? DeliveryPolicy::AllowLoss : DeliveryPolicy::RecoverFromLog;
       queues.push_back(value(registry.register_queue(queue)));
     }
-    FieldDescriptor word;
-    word._id = FieldId{0xee000001};
-    word._name = "Word";
-    word._base = EFieldBase::BASE_UINT64;
-    word._size = 8;
-    const auto field = value(registry.register_field(word));
     MessageDescriptor message;
     message._name = "LossPayload";
     message._schema = {MessageType{1}, 1};
-    message._fields.assign(options._payloadBytes / 8, field);
+    if (options._payloadSchedule.empty())
+    {
+      FieldDescriptor word;
+      word._id = FieldId{0xee000001};
+      word._name = "Word";
+      word._base = EFieldBase::BASE_UINT64;
+      word._size = 8;
+      const auto field = value(registry.register_field(word));
+      message._fields.assign(options._payloadBytes / 8, field);
+    }
+    else
+    {
+      message._payloadProfile = PayloadProfile::BoundedBytes;
+      message._maxPayloadBytes = options._payloadBytes;
+    }
     (void)value(registry.register_message(message));
     value(registry.activate_source_set(source));
     for (const auto queue : queues)
@@ -425,13 +445,15 @@ namespace
     }
   };
 
+  template<bool Bounded, bool Mixed>
   void produce_stage(const Options& options, Endpoints& endpoints, Rows& rows,
       std::uint64_t first, std::uint64_t last, std::uint64_t deadline)
   {
-    std::vector<std::byte> bytes(static_cast<std::size_t>(options._payloadBytes));
+    std::vector<std::byte> storage(static_cast<std::size_t>(options._payloadBytes));
     std::array<DestinationOutcome, 1> destinations;
     for (std::uint64_t sequence = first; sequence <= last; ++sequence)
     {
+      const auto bytes = std::span<std::byte>{storage}.first(Mixed ? bounded_payload_length(sequence) : storage.size());
       for (std::size_t input = 0; input < options._inputs; ++input)
       {
         const auto start = ipc::monotonic_ns();
@@ -459,6 +481,10 @@ namespace
           incarnation = id._producer._incarnation;
           MessageHeader header;
           header._schema = endpoints._schema;
+          if constexpr (Bounded)
+          {
+            header._format = PayloadFormat::OpaqueBytes;
+          }
           header._payloadBytes = bytes.size();
           const MessageView message{header, bytes};
           for (;;)
@@ -487,6 +513,7 @@ namespace
     }
   }
 
+  template<bool Bounded, bool Mixed>
   void consume_stage(const Options& options, Endpoints& endpoints, Rows& rows,
       std::vector<std::uint64_t>& covered, std::uint64_t last, std::uint64_t deadline)
   {
@@ -514,8 +541,16 @@ namespace
           std::this_thread::yield();
           continue;
         }
-        require(static_cast<std::size_t>(count) == received.size(), "Truncated nanomsg payload");
-        bytes = received;
+        if constexpr (Mixed)
+        {
+          require(static_cast<std::size_t>(count) <= received.size(), "Truncated nanomsg payload");
+          bytes = std::span<const std::byte>{received}.first(static_cast<std::size_t>(count));
+        }
+        else
+        {
+          require(static_cast<std::size_t>(count) == received.size(), "Truncated nanomsg payload");
+          bytes = received;
+        }
         observed = ipc::monotonic_ns();
       }
       else
@@ -556,7 +591,16 @@ namespace
         }
         require(message != nullptr && acknowledged(options) == delivery.has_value(), "Wrong receive result mode");
         bytes = message->_payload;
-        require(bytes.size() == options._payloadBytes, "Wrong message payload length");
+        if constexpr (Bounded)
+        {
+          require(bytes.size() >= packet_header_bytes && bytes.size() <= options._payloadBytes &&
+              message->_header._payloadBytes == bytes.size() && message->_header._format == PayloadFormat::OpaqueBytes &&
+              message->_header._schema == endpoints._schema, "Wrong bounded Message header or payload length");
+        }
+        else
+        {
+          require(bytes.size() == options._payloadBytes, "Wrong message payload length");
+        }
         publication = message->_header._publication._sequence;
         incarnation = message->_header._publication._producer._incarnation;
         require(message->_header._queue && message->_header._queueSequence, "Missing delivery Queue header");
@@ -564,10 +608,15 @@ namespace
         require(input < endpoints._queues.size() && message->_header._queue == endpoints._queues[input] &&
             message->_header._queueSequence == detail::read_unsigned_le<std::uint64_t>(bytes, 16), "Wrong destination header");
       }
-      require(bytes.size() == options._payloadBytes && detail::read_unsigned_le<std::uint64_t>(bytes, 0) == packet_magic &&
+      require((Mixed ? bytes.size() >= packet_header_bytes : bytes.size() == options._payloadBytes) &&
+          detail::read_unsigned_le<std::uint64_t>(bytes, 0) == packet_magic &&
           detail::read_unsigned_le<std::uint64_t>(bytes, 32) == bytes.size(), "Invalid loss packet envelope");
       const auto input = detail::read_unsigned_le<std::uint64_t>(bytes, 8);
       const auto sequence = detail::read_unsigned_le<std::uint64_t>(bytes, 16);
+      if constexpr (Mixed)
+      {
+        require(sequence != 0 && bytes.size() == bounded_payload_length(sequence), "Wrong scheduled payload length");
+      }
       const auto start = detail::read_unsigned_le<std::uint64_t>(bytes, 24);
       require(input < covered.size() && sequence == covered[input] + 1 && sequence <= last && start <= observed,
           "Missing, duplicate or reordered delivery");
@@ -594,6 +643,7 @@ namespace
     }
   }
 
+  template<bool Bounded, bool Mixed>
   void peer(const Options& options)
   {
     const bool producer = options._role == "producer";
@@ -616,11 +666,11 @@ namespace
     {
       if (producer)
       {
-        produce_stage(options, endpoints, rows, 1, options._warmup, deadline);
+        produce_stage<Bounded, Mixed>(options, endpoints, rows, 1, options._warmup, deadline);
       }
       else
       {
-        consume_stage(options, endpoints, rows, covered, options._warmup, deadline);
+        consume_stage<Bounded, Mixed>(options, endpoints, rows, covered, options._warmup, deadline);
       }
     }
     event(options, "WARM");
@@ -633,11 +683,11 @@ namespace
     const auto final = options._warmup + options._messages;
     if (producer)
     {
-      produce_stage(options, endpoints, rows, options._warmup + 1, final, deadline);
+      produce_stage<Bounded, Mixed>(options, endpoints, rows, options._warmup + 1, final, deadline);
     }
     else
     {
-      consume_stage(options, endpoints, rows, covered, final, deadline);
+      consume_stage<Bounded, Mixed>(options, endpoints, rows, covered, final, deadline);
     }
     const auto end = ipc::monotonic_ns();
     const auto cpu = ipc::process_cpu_ns() - cpuStart;
@@ -659,9 +709,17 @@ int main(int argc, char** argv)
     {
       setup(options);
     }
+    else if (options._payloadSchedule.empty())
+    {
+      peer<false, false>(options);
+    }
+    else if (options._payloadSchedule == "mixed")
+    {
+      peer<true, true>(options);
+    }
     else
     {
-      peer(options);
+      peer<true, false>(options);
     }
     return 0;
   }

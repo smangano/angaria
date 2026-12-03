@@ -2,6 +2,7 @@
 // The direct control delivers the same payload as a new publication and keeps
 // the initial Partial result. It cannot preserve the original ID on both paths.
 #include "build_version.h"
+#include "bounded_payload_schedule.h"
 #include "ipc_comparison_support.h"
 #include "producer_log_format.h"
 
@@ -46,7 +47,7 @@ namespace
   };
 
   Topology create_topology(const std::filesystem::path& directory, std::uint64_t count,
-                           std::size_t payloadBytes, bool acknowledged)
+                           std::size_t payloadBytes, bool acknowledged, bool bounded)
   {
     SessionOptions options;
     options._name = "Publishing retry cost";
@@ -65,16 +66,24 @@ namespace
     Topology topology{value(Session::create(options, TaskDescriptor{"Setup"})), {}, {}, {}, {}, {}};
     auto registry = topology._created._creator.registry();
     topology._producer = value(registry.register_task(TaskDescriptor{"Producer"}));
-    FieldDescriptor word;
-    word._id = FieldId{0xee000001};
-    word._name = "BenchmarkWord";
-    word._base = EFieldBase::BASE_UINT64;
-    word._size = 8;
-    const auto field = value(registry.register_field(word));
     MessageDescriptor schema;
     schema._name = "BenchmarkTick";
     schema._schema = tick_schema;
-    schema._fields.assign(payloadBytes / 8, field);
+    if (bounded)
+    {
+      schema._payloadProfile = PayloadProfile::BoundedBytes;
+      schema._maxPayloadBytes = payloadBytes;
+    }
+    else
+    {
+      FieldDescriptor word;
+      word._id = FieldId{0xee000001};
+      word._name = "BenchmarkWord";
+      word._base = EFieldBase::BASE_UINT64;
+      word._size = 8;
+      const auto field = value(registry.register_field(word));
+      schema._fields.assign(payloadBytes / 8, field);
+    }
     value(registry.register_message(schema));
     for (std::size_t route = 0; route < topology._queues.size(); ++route)
     {
@@ -143,6 +152,7 @@ namespace
     std::uint64_t _receivedNs;
   };
 
+  template<bool Bounded>
   Receipt receive_tick(SourceQueueSet& source, QueueId queue, PublicationId publication, std::uint64_t sequence,
                        std::size_t payloadBytes, bool acknowledged)
   {
@@ -155,7 +165,12 @@ namespace
                 view._header._queueSequence == sequence && view._header._schema == tick_schema &&
                 view._payload.size() == payloadBytes,
             "Tick identity, Queue sequence, schema or length mismatch");
-    const auto envelope = ipc::validate_payload(view._payload, sequence);
+    if constexpr (Bounded)
+    {
+      require(view._header._format == PayloadFormat::OpaqueBytes && view._header._payloadBytes == payloadBytes,
+              "Bounded Tick format or header length changed");
+    }
+    const auto envelope = ipc::validate_payload<Bounded>(view._payload, sequence);
     require(envelope._scheduledNs == 0 && envelope._logicalStartNs == 0, "Tick envelope changed in transit");
     const Receipt receipt{view._header._publishedAt, now_ns()};
     if (acknowledged)
@@ -187,8 +202,9 @@ namespace
     std::uint64_t _totalNs;
   };
 
-  Trial collect(Topology& topology, std::uint64_t count, std::span<std::byte> payload, bool retry, bool acknowledged,
-                std::vector<Sample>& samples)
+  template<bool Bounded>
+  Trial collect(Topology& topology, std::uint64_t count, std::span<std::byte> storage, bool retry, bool acknowledged,
+                std::vector<Sample>& samples, std::vector<std::uint64_t>& twoRouteSamples)
   {
     auto& session = topology._created._session;
     auto producer = value(session.attach_task(topology._producer));
@@ -204,44 +220,62 @@ namespace
     std::array<DestinationOutcome, 2> rows;
     MessageHeader header;
     header._schema = tick_schema;
-    header._payloadBytes = payload.size();
-    const MessageView tick{header, payload};
+    header._format = Bounded ? PayloadFormat::OpaqueBytes : PayloadFormat::Binary;
+    header._payloadBytes = storage.size();
+    MessageView tick{header, storage};
 
     std::uint64_t measuredBegin{};
     PublicationId completed;
     for (std::uint64_t cycle = 0; cycle < count + warmup; ++cycle)
     {
+      auto payload = storage;
+      if constexpr (Bounded)
+      {
+        payload = storage.first(bounded_payload_length(cycle + 1));
+        header._payloadBytes = payload.size();
+        tick = MessageView{header, payload};
+      }
       const auto filler = cycle * 2 + 1;
       const auto incoming = filler + 1;
       if (cycle == warmup)
       {
         measuredBegin = now_ns();
       }
-      ipc::fill_payload(payload, filler, 0, 0);
+      ipc::fill_payload<Bounded>(payload, filler, 0, 0);
       const auto gap = value(producer.next_publication_id());
-      require_complete(publisher.publish(gap, tick, rows), gap, queues, filler);
-      receive_tick(current, queues[1], gap, filler, payload.size(), acknowledged);
+      const auto beforeBoth = Bounded ? now_ns() : 0;
+      const auto both = publisher.publish(gap, tick, rows);
+      if constexpr (Bounded)
+      {
+        const auto afterBoth = now_ns();
+        if (cycle >= warmup)
+        {
+          twoRouteSamples.push_back(afterBoth - beforeBoth);
+        }
+      }
+      require_complete(both, gap, queues, filler);
+      receive_tick<Bounded>(current, queues[1], gap, filler, payload.size(), acknowledged);
 
-      ipc::fill_payload(payload, incoming, 0, 0);
+      ipc::fill_payload<Bounded>(payload, incoming, 0, 0);
       const auto original = value(producer.next_publication_id());
       const auto beforePublish = now_ns();
       const auto initial = publisher.publish(original, tick, rows);
       const auto afterPublish = now_ns();
       require_partial(initial, original, queues, incoming);
-      const auto first = receive_tick(current, queues[1], original, incoming, payload.size(), acknowledged);
+      const auto first = receive_tick<Bounded>(current, queues[1], original, incoming, payload.size(), acknowledged);
 
       const auto beforeBlocked = now_ns();
       const auto held = retry ? publisher.retry(original, blockedQueue, rows) : producer.publication_status(original, rows);
       const auto afterBlocked = now_ns();
       require_partial(held, original, queues, incoming);
-      receive_tick(delayed, queues[0], gap, filler, payload.size(), acknowledged);
+      receive_tick<Bounded>(delayed, queues[0], gap, filler, payload.size(), acknowledged);
 
       const auto beforeCompletion = now_ns();
       completed = retry ? original : value(producer.next_publication_id());
       const auto result = retry ? publisher.retry(completed, blockedQueue, rows) : writer.send(completed, tick, rows);
       const auto afterCompletion = now_ns();
       require_complete(result, completed, completedQueues, incoming);
-      const auto last = receive_tick(delayed, queues[0], completed, incoming, payload.size(), acknowledged);
+      const auto last = receive_tick<Bounded>(delayed, queues[0], completed, incoming, payload.size(), acknowledged);
       const auto completeNs = now_ns();
       require(!retry || first._publishedAt == last._publishedAt, "Retry changed the publication time");
 
@@ -267,15 +301,22 @@ namespace
     return {completed, afterFull - beforeFull, measuredEnd - measuredBegin};
   }
 
-  void write_samples(std::ostream& output, std::span<const Sample> samples)
+  void write_samples(std::ostream& output, std::span<const Sample> samples,
+                     std::span<const std::uint64_t> twoRouteSamples, bool bounded)
   {
     output << "sample,publish_offset_ns,initial_publish_ns,blocked_probe_ns,completion_call_ns,"
-              "verified_delivery_ns,verified_completion_ns,known_probe_ns\n";
-    for (const auto& sample : samples)
+              "verified_delivery_ns,verified_completion_ns,known_probe_ns";
+    output << (bounded ? ",two_route_publish_ns\n" : "\n");
+    for (std::size_t row = 0; row < samples.size(); ++row)
     {
+      const auto& sample = samples[row];
       for (std::size_t index = 0; index < sample.size(); ++index)
       {
-        output << sample[index] << (index + 1 == sample.size() ? '\n' : ',');
+        output << sample[index] << (index + 1 == sample.size() && !bounded ? '\n' : ',');
+      }
+      if (bounded)
+      {
+        output << twoRouteSamples[row] << '\n';
       }
     }
     output.flush();
@@ -287,34 +328,42 @@ int main(int argc, char** argv)
 {
   try
   {
-    require(argc == 7, "Usage: angaria_publishing_retry_cost <retry|direct> <required|none> "
+    require(argc == 7, "Usage: angaria_publishing_retry_cost <retry|direct|bounded-retry|bounded-direct> <required|none> "
                        "<payload-bytes> <samples> <fresh-session-directory> <new-samples.csv>");
     const std::string_view mode = argv[1];
     const std::string_view ack = argv[2];
-    const bool retry = mode == "retry";
+    const bool retry = mode == "retry" || mode == "bounded-retry";
+    const bool bounded = mode.starts_with("bounded-");
     const auto payloadBytes = parse_count(argv[3], "payload-bytes");
     const auto count = parse_count(argv[4], "samples");
-    require((retry || mode == "direct") && (ack == "required" || ack == "none") &&
-                ipc::valid_payload_size(payloadBytes) && count >= 1 && count <= 16'384,
+    require((retry || mode == "direct" || mode == "bounded-direct") && (ack == "required" || ack == "none") &&
+                (bounded ? payloadBytes == bounded_payload_lengths.back() : ipc::valid_payload_size(payloadBytes)) &&
+                count >= 1 && count <= 16'384,
             "Invalid retry benchmark options");
     require(!std::filesystem::exists(argv[6]), "Sample destination already exists");
     std::ofstream output(argv[6]);
     require(static_cast<bool>(output), "Could not open raw sample file");
     std::vector<Sample> samples;
     samples.reserve(count);
+    std::vector<std::uint64_t> twoRouteSamples;
+    if (bounded)
+    {
+      twoRouteSamples.reserve(count);
+    }
     std::vector<std::byte> payload(payloadBytes);
-    auto topology = create_topology(argv[5], count + warmup, payload.size(), ack == "required");
+    auto topology = create_topology(argv[5], count + warmup, payload.size(), ack == "required", bounded);
     std::optional<Trial> trial;
     try
     {
-      trial.emplace(collect(topology, count, payload, retry, ack == "required", samples));
+      trial.emplace(bounded ? collect<true>(topology, count, payload, retry, ack == "required", samples, twoRouteSamples)
+                            : collect<false>(topology, count, payload, retry, ack == "required", samples, twoRouteSamples));
     }
     catch (...)
     {
-      write_samples(output, samples);
+      write_samples(output, samples, twoRouteSamples, bounded);
       throw;
     }
-    write_samples(output, samples);
+    write_samples(output, samples, twoRouteSamples, bounded);
     const auto bytes = committed_bytes(argv[5], topology._producer);
 
     // Dropping the first owner before measuring replacement makes this an

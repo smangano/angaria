@@ -1,8 +1,9 @@
 #include "public_runtime_storage.h"
 #include "source_selection_policy.h"
 
-#include "angaria/payload.h"
 #include "angaria/detail/checked_arithmetic.h"
+#include "angaria/detail/identity_helpers.h"
+#include "payload_binding.h"
 #include "topology_state.h"
 
 #include <algorithm>
@@ -133,11 +134,9 @@ namespace angaria::detail
     {
       catalog._fields.push_back({field._definition._descriptor, field._definition._registration});
     }
-    std::vector<recorded::RecordedSchemaBinding> bindings;
     for (const auto& schema : schemas)
     {
       catalog._messages.push_back({schema._definition._descriptor, schema._definition._registration});
-      bindings.push_back({schema._definition._descriptor._schema, schema._reference});
     }
     for (const auto& queue : topology._queues)
     {
@@ -170,14 +169,23 @@ namespace angaria::detail
       catalog._publishing.push_back({definition._id, definition._descriptor, definition._registration,
                                     definition._state, definition._topologyRevision});
     }
-    if (!catalog._queues.empty() && bindings.empty())
+    if (!catalog._queues.empty() && schemas.empty())
     {
-      runtime_fail(ErrorCode::InvalidState, "message.schema", "Declare an exact Binary schema before opening messaging endpoints");
+      runtime_fail(ErrorCode::InvalidState, "message.schema", "Declare an admitted schema before opening messaging endpoints");
     }
-    for (const auto& binding : bindings)
+    auto bindings = std::make_shared<std::vector<PayloadBinding>>();
+    bindings->reserve(schemas.size());
+    bool hasBoundedBytes{};
+    for (const auto& schema : schemas)
     {
-      (void)runtime_value(BinaryPayloadCodec::from_snapshot(catalog, binding._schema, session._options._producerLogBytes));
+      const auto id = schema._definition._descriptor._schema;
+      auto binding = runtime_value(PayloadBinding::from_snapshot(catalog, id, schema._reference,
+          session._options._producerLogBytes));
+      hasBoundedBytes |= binding._profile == PayloadProfile::BoundedBytes;
+      bindings->push_back(std::move(binding));
     }
+    std::ranges::sort(*bindings, {}, [](const auto& binding) { return schema_key(binding._schema); });
+    resources->_payloadBindings = std::move(bindings);
 
     const auto& directory = access._session->_directory;
     const auto& configuration = access._session->_controller->configuration();
@@ -223,6 +231,14 @@ namespace angaria::detail
         producer._options._header._fileBytes = recorded::producer_header_bytes + recorded::minimum_publication_bytes;
         producer._options._header._publicationCapacity = 1;
       }
+      else
+      {
+        producer._options._payloadBindings = resources->_payloadBindings;
+        if (hasBoundedBytes)
+        {
+          producer._options._header._requiredFeatures |= recorded::bounded_bytes_log_feature;
+        }
+      }
       (void)runtime_value(recorded::encode_producer_header(producer._options._header));
       resources->_producers.emplace(task._id, std::move(producer));
     }
@@ -250,7 +266,6 @@ namespace angaria::detail
       options._source = source->_id;
       options._consumer = source->_descriptor._owner;
       options._catalog = catalog;
-      options._schemaBindings = bindings;
       options._capacity = capacity;
       options._priority = queue._descriptor._priority;
       options._delivery = *queue._descriptor._delivery;

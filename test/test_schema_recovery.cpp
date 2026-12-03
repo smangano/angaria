@@ -773,10 +773,10 @@ namespace
   // Restore only the deliberately altered header, then prove recovery works.
   TEST_F(SchemaRecoveryTest, UnsupportedProfileRejectsBeforeRecoveringAcceptedJournal)
   {
-    for (const auto unknownFeature : {false, true})
+    for (const auto missingCapability : {false, true})
     {
-      SCOPED_TRACE(unknownFeature);
-      const auto directory = _root / (unknownFeature ? "unknown-feature" : "unknown-format");
+      SCOPED_TRACE(missingCapability);
+      const auto directory = _root / (missingCapability ? "missing-capability" : "prior-format");
       {
         auto session = create_detached(directory);
         SchemaWorker writer(directory, "crash", true, 1, 0, 1, "Registered", "durable metadata",
@@ -793,21 +793,22 @@ namespace
       const auto original = read_raw();
       {
         auto file = require_value(mapped::NativeFile::open_existing(directory / "session.ang", mapped::FileAccess::ReadWrite));
-        if (unknownFeature)
+        if (missingCapability)
         {
-          const std::array<std::byte, 1> flag{std::byte{0x80}};
-          require_value(file.write_exact(63, flag));
+          const std::array<std::byte, 1> features{std::byte{0x1f}};
+          require_value(file.write_exact(56, features));
         }
         else
         {
-          // Core creation now uses minor 2. Pick an unequivocally unsupported
-          // minor rather than relabeling the Session with a known profile.
-          const std::array<std::byte, 2> minor{std::byte{0xff}, std::byte{0xff}};
+          const std::array<std::byte, 2> minor{};
           require_value(file.write_exact(10, minor));
         }
       }
       const auto unsupported = read_raw();
-      EXPECT_TRUE(has_error(Session::attach(directory), ErrorCode::IoError));
+      const auto attached = Session::attach(directory);
+      ASSERT_TRUE(has_error(attached, ErrorCode::IoError));
+      EXPECT_EQ(std::get<Error>(attached)._path,
+                missingCapability ? "superblock.required_features" : "superblock.format");
       EXPECT_EQ(read_raw(), unsupported);
       {
         auto file = require_value(mapped::NativeFile::open_existing(directory / "session.ang", mapped::FileAccess::ReadWrite));

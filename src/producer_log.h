@@ -11,6 +11,11 @@
 #include <type_traits>
 #include <vector>
 
+namespace angaria::detail
+{
+  struct PayloadBinding;
+}
+
 namespace angaria::detail::recorded
 {
   struct ProducerLogPaths
@@ -38,6 +43,9 @@ namespace angaria::detail::recorded
     // All Queue and Source options for a producer share the catalog's frozen
     // ordered membership. Open validates it before keeping a local index.
     std::shared_ptr<const std::vector<ProducerPublishingBinding>> _publishingSets{};
+    // Sorted exact schema bindings supplied by public sealed admission. The
+    // private prepared-storage fixtures may omit a catalog for codec tests.
+    std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings{};
 
     std::span<const ProducerPublishingBinding> publishing_sets() const noexcept
     {
