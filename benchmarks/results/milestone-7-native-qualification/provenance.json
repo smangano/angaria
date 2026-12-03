@@ -1,0 +1,1217 @@
+{
+  "archive_id": "2026-12-03-step-7-6-2290a41",
+  "mac": {
+    "first_tuning": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "de273a89cedd34a03d6dc39d1b9bb4d3cfa39cbcd5241e33a74e14b56bc543da",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "66121bf4561ff838c644796e5a329b238281d6bd143addcf7d1e6eede620923d"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "88087f303a4210146aeab59ff29537ce5fff2d8424abd4366a980d6d4aa59eeb",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "70eb63826e65ffe60981f461d2169c9d26192693d0d5e23edfe0e113516f58f9"
+            }
+          },
+          "cache_sha256": "dd49c5c4d718de56eb08ea6d3825ce61c533870ac243cb2b55863173157c5778",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "6b37aa933531447dcc54a61661598a561fa4b80b80f84cc2aec29b36ce30e94b",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "221919fbeb90fca01186868dd9dc0ed1e91de91dc907846d66c2cca3a9294a59",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "b0aaa68a366506bcf969a0c24fceb74fc202ed4cd6a94492063cce10e16b8c61"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "8ee6fa478d40c1eb6c6c7909f325e0e3f6e4c4d1fcead8be4537c745e4c62021",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "5ba6e1dc333f4bb7f10ab7508454f151b2b71f7d1cbf28382cad18b48111ba1c"
+            }
+          },
+          "cache_sha256": "6a84d17e3d45bae478f3d3820bf81aead7236745e6ffce87e1f4f89b1b653829",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "f7e30aa6569b2c6063cae305669df147de50cfcc876af8f1369f5276b4827f2a",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": null,
+        "eventfd": false,
+        "rounds": 4,
+        "smoke": false,
+        "tuning": true
+      },
+      "host": {
+        "cpu_count": 32,
+        "label": "Mac Studio",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+      },
+      "manifest_sha256": "434584c6ce4515c56c126d6140f41b357d5c24ee7f9d43b9dce6a3cbcca608b5",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "77ce25c145560754c1026de0aafdac189e0b76ed1f2f231cd06eba79d497bad1",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 80,
+      "verified_completed_publications": 1310720,
+      "verified_deliveries": 1310720
+    },
+    "mac_tail_confirmation": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "de273a89cedd34a03d6dc39d1b9bb4d3cfa39cbcd5241e33a74e14b56bc543da",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "66121bf4561ff838c644796e5a329b238281d6bd143addcf7d1e6eede620923d"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "86301f1686e68a2ede9127a79c7dbff88f85ee90c81b4cbc7e5afa14ddb61ab0",
+              "link_sha256": "f362d71b5d2d4e82e82150e1200efd775b6f03f01e7953f0d9c3e5c4f4cd0bd4",
+              "sha256": "f859e54229b9f3f1abdccfb41516af84feff2418f028ed2364e2f80a10a54a2f"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "88087f303a4210146aeab59ff29537ce5fff2d8424abd4366a980d6d4aa59eeb",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "70eb63826e65ffe60981f461d2169c9d26192693d0d5e23edfe0e113516f58f9"
+            }
+          },
+          "cache_sha256": "dd49c5c4d718de56eb08ea6d3825ce61c533870ac243cb2b55863173157c5778",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "e4e8ac5398e7b7bfc5e17e01f72ad998b220f487f099dd2407dff6350cac438c",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "221919fbeb90fca01186868dd9dc0ed1e91de91dc907846d66c2cca3a9294a59",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "b0aaa68a366506bcf969a0c24fceb74fc202ed4cd6a94492063cce10e16b8c61"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "389154d96e66ce12f763adaa3aa008e7ba9d9820d3d3684079e098c8d6491f7d",
+              "link_sha256": "f362d71b5d2d4e82e82150e1200efd775b6f03f01e7953f0d9c3e5c4f4cd0bd4",
+              "sha256": "c8449d0caea0d9837e9c45dd778b652ee582e6ebcd8b142d9e7a206f2d667a2f"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "8ee6fa478d40c1eb6c6c7909f325e0e3f6e4c4d1fcead8be4537c745e4c62021",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "5ba6e1dc333f4bb7f10ab7508454f151b2b71f7d1cbf28382cad18b48111ba1c"
+            }
+          },
+          "cache_sha256": "6a84d17e3d45bae478f3d3820bf81aead7236745e6ffce87e1f4f89b1b653829",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "02e3b15244c729e92fd5477fb02da61106b788c480161870db1f63bdb799f5a6",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": null,
+        "eventfd": false,
+        "native_qualification": true,
+        "rounds": 6,
+        "smoke": false
+      },
+      "host": {
+        "cpu_count": 32,
+        "label": "Mac Studio",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+      },
+      "manifest_sha256": "728e8af4508639a2616437e8329f364ed44ba2f033fd7acab5ede84c51418729",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "7f1e958ee9c057f0c73bc5b73707c3976ccb4ccb43c3389c5a48f4cc947c80b8",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "mac_tail_confirmation.py": "18f2acc9c071601f053b4a1dcb1fb0802fc11f29f539a38c3208a5de240af557",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 30,
+      "verified_completed_publications": 491520,
+      "verified_deliveries": 786432
+    },
+    "qualification": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "de273a89cedd34a03d6dc39d1b9bb4d3cfa39cbcd5241e33a74e14b56bc543da",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "66121bf4561ff838c644796e5a329b238281d6bd143addcf7d1e6eede620923d"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "86301f1686e68a2ede9127a79c7dbff88f85ee90c81b4cbc7e5afa14ddb61ab0",
+              "link_sha256": "f362d71b5d2d4e82e82150e1200efd775b6f03f01e7953f0d9c3e5c4f4cd0bd4",
+              "sha256": "f859e54229b9f3f1abdccfb41516af84feff2418f028ed2364e2f80a10a54a2f"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "88087f303a4210146aeab59ff29537ce5fff2d8424abd4366a980d6d4aa59eeb",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "70eb63826e65ffe60981f461d2169c9d26192693d0d5e23edfe0e113516f58f9"
+            }
+          },
+          "cache_sha256": "dd49c5c4d718de56eb08ea6d3825ce61c533870ac243cb2b55863173157c5778",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "e4e8ac5398e7b7bfc5e17e01f72ad998b220f487f099dd2407dff6350cac438c",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "221919fbeb90fca01186868dd9dc0ed1e91de91dc907846d66c2cca3a9294a59",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "b0aaa68a366506bcf969a0c24fceb74fc202ed4cd6a94492063cce10e16b8c61"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "389154d96e66ce12f763adaa3aa008e7ba9d9820d3d3684079e098c8d6491f7d",
+              "link_sha256": "f362d71b5d2d4e82e82150e1200efd775b6f03f01e7953f0d9c3e5c4f4cd0bd4",
+              "sha256": "c8449d0caea0d9837e9c45dd778b652ee582e6ebcd8b142d9e7a206f2d667a2f"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "8ee6fa478d40c1eb6c6c7909f325e0e3f6e4c4d1fcead8be4537c745e4c62021",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "5ba6e1dc333f4bb7f10ab7508454f151b2b71f7d1cbf28382cad18b48111ba1c"
+            }
+          },
+          "cache_sha256": "6a84d17e3d45bae478f3d3820bf81aead7236745e6ffce87e1f4f89b1b653829",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "02e3b15244c729e92fd5477fb02da61106b788c480161870db1f63bdb799f5a6",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": null,
+        "eventfd": false,
+        "native_qualification": true,
+        "rounds": 6,
+        "smoke": false
+      },
+      "host": {
+        "cpu_count": 32,
+        "label": "Mac Studio",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+      },
+      "manifest_sha256": "3d4d7373c06de2486fc48b695ebfc3594dc33028f7a2a4abe203063c6030d0f3",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "72f22f0e0211dbe726946f04ad83a201c7ab857e74ab71a440e49506bd1625a9",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 180,
+      "verified_completed_publications": 2985984,
+      "verified_deliveries": 3477504
+    },
+    "qualification_smoke": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "de273a89cedd34a03d6dc39d1b9bb4d3cfa39cbcd5241e33a74e14b56bc543da",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "66121bf4561ff838c644796e5a329b238281d6bd143addcf7d1e6eede620923d"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "86301f1686e68a2ede9127a79c7dbff88f85ee90c81b4cbc7e5afa14ddb61ab0",
+              "link_sha256": "f362d71b5d2d4e82e82150e1200efd775b6f03f01e7953f0d9c3e5c4f4cd0bd4",
+              "sha256": "f859e54229b9f3f1abdccfb41516af84feff2418f028ed2364e2f80a10a54a2f"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "88087f303a4210146aeab59ff29537ce5fff2d8424abd4366a980d6d4aa59eeb",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "70eb63826e65ffe60981f461d2169c9d26192693d0d5e23edfe0e113516f58f9"
+            }
+          },
+          "cache_sha256": "dd49c5c4d718de56eb08ea6d3825ce61c533870ac243cb2b55863173157c5778",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "e4e8ac5398e7b7bfc5e17e01f72ad998b220f487f099dd2407dff6350cac438c",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "221919fbeb90fca01186868dd9dc0ed1e91de91dc907846d66c2cca3a9294a59",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "b0aaa68a366506bcf969a0c24fceb74fc202ed4cd6a94492063cce10e16b8c61"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "389154d96e66ce12f763adaa3aa008e7ba9d9820d3d3684079e098c8d6491f7d",
+              "link_sha256": "f362d71b5d2d4e82e82150e1200efd775b6f03f01e7953f0d9c3e5c4f4cd0bd4",
+              "sha256": "c8449d0caea0d9837e9c45dd778b652ee582e6ebcd8b142d9e7a206f2d667a2f"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "8ee6fa478d40c1eb6c6c7909f325e0e3f6e4c4d1fcead8be4537c745e4c62021",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "5ba6e1dc333f4bb7f10ab7508454f151b2b71f7d1cbf28382cad18b48111ba1c"
+            }
+          },
+          "cache_sha256": "6a84d17e3d45bae478f3d3820bf81aead7236745e6ffce87e1f4f89b1b653829",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "02e3b15244c729e92fd5477fb02da61106b788c480161870db1f63bdb799f5a6",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": null,
+        "eventfd": false,
+        "native_qualification": true,
+        "rounds": 1,
+        "smoke": true
+      },
+      "host": {
+        "cpu_count": 32,
+        "label": "Mac Studio",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+      },
+      "manifest_sha256": "ae759bce18230d1dc9fa2963c4ad97461a7790f871794bfa5bafc9f961e39057",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "5f564c1ca5fd8b9dbf1e6649f6a3fa6bc6cdf04e10bebbebfb2bc7ba6716c62a",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 30,
+      "verified_completed_publications": 1536,
+      "verified_deliveries": 1856
+    },
+    "second_candidate_qualification": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "de273a89cedd34a03d6dc39d1b9bb4d3cfa39cbcd5241e33a74e14b56bc543da",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "66121bf4561ff838c644796e5a329b238281d6bd143addcf7d1e6eede620923d"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "86301f1686e68a2ede9127a79c7dbff88f85ee90c81b4cbc7e5afa14ddb61ab0",
+              "link_sha256": "f362d71b5d2d4e82e82150e1200efd775b6f03f01e7953f0d9c3e5c4f4cd0bd4",
+              "sha256": "f859e54229b9f3f1abdccfb41516af84feff2418f028ed2364e2f80a10a54a2f"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "88087f303a4210146aeab59ff29537ce5fff2d8424abd4366a980d6d4aa59eeb",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "70eb63826e65ffe60981f461d2169c9d26192693d0d5e23edfe0e113516f58f9"
+            }
+          },
+          "cache_sha256": "dd49c5c4d718de56eb08ea6d3825ce61c533870ac243cb2b55863173157c5778",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "e4e8ac5398e7b7bfc5e17e01f72ad998b220f487f099dd2407dff6350cac438c",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "6afc042803f02e427a143a5608e19795a23441fcf53cc07a405e25f754db19e9",
+              "link_sha256": "08496550e0e6e0746243fa9121ad58d2470347ba8b41ff709320855ade3e672a",
+              "sha256": "fc616c552d412ee3342b371bf84dd1ea85f85adec6b7aa4d6b26198c58267f22"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "6a596703e08947ffaf86e5cadec7419b9a6ac448b05ae6505237446a78265a4e",
+              "link_sha256": "f6e1c44433b1d23ec0192fb8af22b57242a9cc2cbde30b0e39a746983404473e",
+              "sha256": "24deefe8a5399bb0dba7eee872e73037846f75a2d1c650a4d21f10069448ff0c"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "bfd629261f011a81ad3ae1f6b2b8a497ed6c17f8d1e1fe7ce89b7e7215fa4cbd",
+              "link_sha256": "90c303036e852af20141a5219d4b63ea2bfc1a7f2f06467cb1aa4aff24a306d1",
+              "sha256": "1173793acf3dba71f0ce659b64291427724db56df1760ad308601cbbcb7b965e"
+            }
+          },
+          "cache_sha256": "195e9b51d2e3b347c31d996f8e94537db57ee3b45b76b3d756b4aaa2c8a45238",
+          "commit": "fbd416706b8e30e17108f4d0cd70e99bc282dd67",
+          "source_index_sha256": "1a776243fba336403146f68e4bcc32f09299cc66bec3e4793bd8db9b2e3c2b24",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": null,
+        "eventfd": false,
+        "native_qualification": true,
+        "rounds": 6,
+        "smoke": false
+      },
+      "host": {
+        "cpu_count": 32,
+        "label": "Mac Studio",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+      },
+      "manifest_sha256": "a6cc5dd6702b28b153333c64aada6b959028fcf64522d2c32d9c2dc21afd7c6b",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "7435ab0da1900bf69ef876a12b92428e1e7501441fc6fd9f1440a5376492526d",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 180,
+      "verified_completed_publications": 2985984,
+      "verified_deliveries": 3477504
+    },
+    "second_tuning": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "221919fbeb90fca01186868dd9dc0ed1e91de91dc907846d66c2cca3a9294a59",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "b0aaa68a366506bcf969a0c24fceb74fc202ed4cd6a94492063cce10e16b8c61"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "8ee6fa478d40c1eb6c6c7909f325e0e3f6e4c4d1fcead8be4537c745e4c62021",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "5ba6e1dc333f4bb7f10ab7508454f151b2b71f7d1cbf28382cad18b48111ba1c"
+            }
+          },
+          "cache_sha256": "6a84d17e3d45bae478f3d3820bf81aead7236745e6ffce87e1f4f89b1b653829",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "f7e30aa6569b2c6063cae305669df147de50cfcc876af8f1369f5276b4827f2a",
+          "version": "0.7.6"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "6afc042803f02e427a143a5608e19795a23441fcf53cc07a405e25f754db19e9",
+              "link_sha256": "08496550e0e6e0746243fa9121ad58d2470347ba8b41ff709320855ade3e672a",
+              "sha256": "fc616c552d412ee3342b371bf84dd1ea85f85adec6b7aa4d6b26198c58267f22"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "bfd629261f011a81ad3ae1f6b2b8a497ed6c17f8d1e1fe7ce89b7e7215fa4cbd",
+              "link_sha256": "90c303036e852af20141a5219d4b63ea2bfc1a7f2f06467cb1aa4aff24a306d1",
+              "sha256": "1173793acf3dba71f0ce659b64291427724db56df1760ad308601cbbcb7b965e"
+            }
+          },
+          "cache_sha256": "195e9b51d2e3b347c31d996f8e94537db57ee3b45b76b3d756b4aaa2c8a45238",
+          "commit": "fbd416706b8e30e17108f4d0cd70e99bc282dd67",
+          "source_index_sha256": "8c5519df25d4dbdcae2eaf003b4eab1009a1e1c6976a226e11bfd985a27742c5",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": null,
+        "eventfd": false,
+        "rounds": 4,
+        "smoke": false,
+        "tuning": true
+      },
+      "host": {
+        "cpu_count": 32,
+        "label": "Mac Studio",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+      },
+      "manifest_sha256": "3338524b717e31fe5979ffb586ab2d6304c7515ddb44d7fc69f69d794323899d",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "798c8f15c051a711cf27206ad8cd887f0803d07f62252ad02e8c443cd421f2c5",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 80,
+      "verified_completed_publications": 1310720,
+      "verified_deliveries": 1310720
+    },
+    "strict_configuration": {
+      "diagnostics": true,
+      "flags": "-Wall -Wextra -Werror",
+      "mode": "Release"
+    },
+    "strict_junit_sha256": "e381a6900cde4667ad663179d4f272db527abf1765b62d3b530a93ece402827a",
+    "strict_source_commit": "2290a413145587f771bb552756c86b5210aecdcc",
+    "strict_test_count": 1236,
+    "tuning_smoke": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "de273a89cedd34a03d6dc39d1b9bb4d3cfa39cbcd5241e33a74e14b56bc543da",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "66121bf4561ff838c644796e5a329b238281d6bd143addcf7d1e6eede620923d"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "88087f303a4210146aeab59ff29537ce5fff2d8424abd4366a980d6d4aa59eeb",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "70eb63826e65ffe60981f461d2169c9d26192693d0d5e23edfe0e113516f58f9"
+            }
+          },
+          "cache_sha256": "dd49c5c4d718de56eb08ea6d3825ce61c533870ac243cb2b55863173157c5778",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "6b37aa933531447dcc54a61661598a561fa4b80b80f84cc2aec29b36ce30e94b",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "221919fbeb90fca01186868dd9dc0ed1e91de91dc907846d66c2cca3a9294a59",
+              "link_sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b",
+              "sha256": "b0aaa68a366506bcf969a0c24fceb74fc202ed4cd6a94492063cce10e16b8c61"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "8ee6fa478d40c1eb6c6c7909f325e0e3f6e4c4d1fcead8be4537c745e4c62021",
+              "link_sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d",
+              "sha256": "5ba6e1dc333f4bb7f10ab7508454f151b2b71f7d1cbf28382cad18b48111ba1c"
+            }
+          },
+          "cache_sha256": "6a84d17e3d45bae478f3d3820bf81aead7236745e6ffce87e1f4f89b1b653829",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "f7e30aa6569b2c6063cae305669df147de50cfcc876af8f1369f5276b4827f2a",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": null,
+        "eventfd": false,
+        "rounds": 1,
+        "smoke": true,
+        "tuning": true
+      },
+      "host": {
+        "cpu_count": 32,
+        "label": "Mac Studio",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+      },
+      "manifest_sha256": "b13e3325c84a9c1c1a635a057f64b27c1de02ade3225b3286f3e24c7ce404959",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "e3e9d3d75d61179cdb55e2e8c9780c3bb82be77f51bae7e3b4a676bf1064de7b",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 20,
+      "verified_completed_publications": 1280,
+      "verified_deliveries": 1280
+    }
+  },
+  "neo": {
+    "first_tuning": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "c6304d8988bd53ac17e1dc77fc0eaecfaa721fa13357c031d600eb33468a57be",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "a83c1f82bdc3f53ba4b528eb0a1402ae4389f3e1679e3b81a1121d22f30f481e"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "77758c30f45f48253b77a18a6f3eb9b767a0a3e0fe33f289bf164b61f6fedb9b",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "041e179fd0e9995e77d7f5ed5a041c60251738bbd119c1813c8c2e42cb9ed329"
+            }
+          },
+          "cache_sha256": "a6b6dfa32228044baf13258790767659510bb174488d3fd40436fc5964fe0be2",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "6b37aa933531447dcc54a61661598a561fa4b80b80f84cc2aec29b36ce30e94b",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "9dfc6ac478418a38f4403cb4bbe5365fd8b81fc220df009fea5bd208dd8adf50",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "638ad502baa0255b0356d347d82fb0caf1fc66535bb595b207fc0d72f26b86c1"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "1958fbc4a55ed5919492d31d28bbe2f577df12b1660b7f8d8d302667464f1597",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "17acec3b7b8bac14650e9c3a10eae37ba31b82e8d6d6e9b80a10070f26194416"
+            }
+          },
+          "cache_sha256": "e3113ee28a357a90f03acf4f5f420994944dff5165653260ad087f35854d6ad6",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "f7e30aa6569b2c6063cae305669df147de50cfcc876af8f1369f5276b4827f2a",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": [
+          2,
+          3,
+          4
+        ],
+        "eventfd": true,
+        "rounds": 4,
+        "smoke": false,
+        "tuning": true
+      },
+      "host": {
+        "cpu_count": 128,
+        "label": "Neo",
+        "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+      },
+      "manifest_sha256": "6552529c83db24453aab4bba9f1f1a59d6dce6cbe93e78e944ec278e86e7750f",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "f642a6e4d73ad3c91b1e7e3d1b4a1686601a3e77185a0ed789d1c7937f396b86",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 112,
+      "verified_completed_publications": 1835008,
+      "verified_deliveries": 1835008
+    },
+    "independent_replay": {
+      "exit_code": 0,
+      "log": "Verified 300 original credit-wait attempts\n",
+      "log_sha256": "a873ad6850863c3ca29fad595eb6874fe85debbde1ca1f51397c5e5003cd8396"
+    },
+    "qualification": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "c6304d8988bd53ac17e1dc77fc0eaecfaa721fa13357c031d600eb33468a57be",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "a83c1f82bdc3f53ba4b528eb0a1402ae4389f3e1679e3b81a1121d22f30f481e"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "964dc40c06f06b203b7dd8d28b687fafa3dd03071aed6a986a6befa33546b88a",
+              "link_sha256": "ac9448bfa62ae8bc7b2b50e5fc0acf0ec26343996e6c6a62c4a9e4c909d24d45",
+              "sha256": "b217aeaa5ebed33bb1fb90993b0ef7100c087cb316accb6598dfaa3d02117839"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "77758c30f45f48253b77a18a6f3eb9b767a0a3e0fe33f289bf164b61f6fedb9b",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "041e179fd0e9995e77d7f5ed5a041c60251738bbd119c1813c8c2e42cb9ed329"
+            }
+          },
+          "cache_sha256": "a6b6dfa32228044baf13258790767659510bb174488d3fd40436fc5964fe0be2",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "e4e8ac5398e7b7bfc5e17e01f72ad998b220f487f099dd2407dff6350cac438c",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "9dfc6ac478418a38f4403cb4bbe5365fd8b81fc220df009fea5bd208dd8adf50",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "638ad502baa0255b0356d347d82fb0caf1fc66535bb595b207fc0d72f26b86c1"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "abac8f3a8b9da355da1be58fd16511c4feaf0ab47eec6d9ea35f2e76d9bd9474",
+              "link_sha256": "ac9448bfa62ae8bc7b2b50e5fc0acf0ec26343996e6c6a62c4a9e4c909d24d45",
+              "sha256": "9e0862e73f8dd63c644f57b87ad6788eef37d5fcd8e79d2845e1f1f013f6a43c"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "1958fbc4a55ed5919492d31d28bbe2f577df12b1660b7f8d8d302667464f1597",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "17acec3b7b8bac14650e9c3a10eae37ba31b82e8d6d6e9b80a10070f26194416"
+            }
+          },
+          "cache_sha256": "e3113ee28a357a90f03acf4f5f420994944dff5165653260ad087f35854d6ad6",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "02e3b15244c729e92fd5477fb02da61106b788c480161870db1f63bdb799f5a6",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": [
+          2,
+          3,
+          4
+        ],
+        "eventfd": true,
+        "native_qualification": true,
+        "rounds": 6,
+        "smoke": false
+      },
+      "host": {
+        "cpu_count": 128,
+        "label": "Neo",
+        "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+      },
+      "manifest_sha256": "95e7db9a317d2dafbeead3a019cd7e2eca32079fa7c54506ce8dd618d2402640",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "0cbf766f33dba512481758157d5c040e2621b0516b1eb312f7e819161ffcc472",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 300,
+      "verified_completed_publications": 4988928,
+      "verified_deliveries": 5480448
+    },
+    "qualification_smoke": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "c6304d8988bd53ac17e1dc77fc0eaecfaa721fa13357c031d600eb33468a57be",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "a83c1f82bdc3f53ba4b528eb0a1402ae4389f3e1679e3b81a1121d22f30f481e"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "964dc40c06f06b203b7dd8d28b687fafa3dd03071aed6a986a6befa33546b88a",
+              "link_sha256": "ac9448bfa62ae8bc7b2b50e5fc0acf0ec26343996e6c6a62c4a9e4c909d24d45",
+              "sha256": "b217aeaa5ebed33bb1fb90993b0ef7100c087cb316accb6598dfaa3d02117839"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "77758c30f45f48253b77a18a6f3eb9b767a0a3e0fe33f289bf164b61f6fedb9b",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "041e179fd0e9995e77d7f5ed5a041c60251738bbd119c1813c8c2e42cb9ed329"
+            }
+          },
+          "cache_sha256": "a6b6dfa32228044baf13258790767659510bb174488d3fd40436fc5964fe0be2",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "e4e8ac5398e7b7bfc5e17e01f72ad998b220f487f099dd2407dff6350cac438c",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/receive_wait_cost.cpp": "b2db121e8e616aca1c5c6aea39c4d807b870dab71c107c0f2548fda3428d1884",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "9dfc6ac478418a38f4403cb4bbe5365fd8b81fc220df009fea5bd208dd8adf50",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "638ad502baa0255b0356d347d82fb0caf1fc66535bb595b207fc0d72f26b86c1"
+            },
+            "angaria_receive_wait_cost": {
+              "flags_sha256": "abac8f3a8b9da355da1be58fd16511c4feaf0ab47eec6d9ea35f2e76d9bd9474",
+              "link_sha256": "ac9448bfa62ae8bc7b2b50e5fc0acf0ec26343996e6c6a62c4a9e4c909d24d45",
+              "sha256": "9e0862e73f8dd63c644f57b87ad6788eef37d5fcd8e79d2845e1f1f013f6a43c"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "1958fbc4a55ed5919492d31d28bbe2f577df12b1660b7f8d8d302667464f1597",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "17acec3b7b8bac14650e9c3a10eae37ba31b82e8d6d6e9b80a10070f26194416"
+            }
+          },
+          "cache_sha256": "e3113ee28a357a90f03acf4f5f420994944dff5165653260ad087f35854d6ad6",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "02e3b15244c729e92fd5477fb02da61106b788c480161870db1f63bdb799f5a6",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": [
+          2,
+          3,
+          4
+        ],
+        "eventfd": true,
+        "native_qualification": true,
+        "rounds": 1,
+        "smoke": true
+      },
+      "host": {
+        "cpu_count": 128,
+        "label": "Neo",
+        "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+      },
+      "manifest_sha256": "5cd8570def41a950bc6ea513c71705890d0da2f9aa992b54049ed2a2242043c3",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "caf89824f7894dd8543dd7580d4a3ba5feb5143e6ae3dcbee1bdaef4e61a74ee",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 50,
+      "verified_completed_publications": 2432,
+      "verified_deliveries": 2752
+    },
+    "second_candidate_smoke": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "9dfc6ac478418a38f4403cb4bbe5365fd8b81fc220df009fea5bd208dd8adf50",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "638ad502baa0255b0356d347d82fb0caf1fc66535bb595b207fc0d72f26b86c1"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "1958fbc4a55ed5919492d31d28bbe2f577df12b1660b7f8d8d302667464f1597",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "17acec3b7b8bac14650e9c3a10eae37ba31b82e8d6d6e9b80a10070f26194416"
+            }
+          },
+          "cache_sha256": "e3113ee28a357a90f03acf4f5f420994944dff5165653260ad087f35854d6ad6",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "f7e30aa6569b2c6063cae305669df147de50cfcc876af8f1369f5276b4827f2a",
+          "version": "0.7.6"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "bae78c4aa23c7482fc28754ebc310fd293124f488c03f779f615495673bcd2ed",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "173b55e2f4a0689b0cfaecd9909ef2cd349d0fcfa83c7993af29956a8e3f90c4"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "a54939813e6a449804067fa3763f524484de828ca5b93cd7b6c60bf9985310c6",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "75308ec9672ee0d519a63db70e8cc973b0805cab62b115646443ff6c64d1d5fc"
+            }
+          },
+          "cache_sha256": "6a76e325feb50bc1625af3169b8acfb12f02f15b6190c73fb1d67cc9b77bea6a",
+          "commit": "fbd416706b8e30e17108f4d0cd70e99bc282dd67",
+          "source_index_sha256": "8c5519df25d4dbdcae2eaf003b4eab1009a1e1c6976a226e11bfd985a27742c5",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": [
+          2,
+          3,
+          4
+        ],
+        "eventfd": true,
+        "rounds": 1,
+        "smoke": true,
+        "tuning": true
+      },
+      "host": {
+        "cpu_count": 128,
+        "label": "Neo",
+        "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+      },
+      "manifest_sha256": "ff92f1f3714d2a2693bce70cdf4e35e8d4d3489a2d4bbc13ce51c7f47180faf7",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "d2a24fc481db669103d2010bf624ca2c9ccb7915a313d4fade77b74379b93b9b",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 28,
+      "verified_completed_publications": 1792,
+      "verified_deliveries": 1792
+    },
+    "second_tuning": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "9dfc6ac478418a38f4403cb4bbe5365fd8b81fc220df009fea5bd208dd8adf50",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "638ad502baa0255b0356d347d82fb0caf1fc66535bb595b207fc0d72f26b86c1"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "1958fbc4a55ed5919492d31d28bbe2f577df12b1660b7f8d8d302667464f1597",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "17acec3b7b8bac14650e9c3a10eae37ba31b82e8d6d6e9b80a10070f26194416"
+            }
+          },
+          "cache_sha256": "e3113ee28a357a90f03acf4f5f420994944dff5165653260ad087f35854d6ad6",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "f7e30aa6569b2c6063cae305669df147de50cfcc876af8f1369f5276b4827f2a",
+          "version": "0.7.6"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "bae78c4aa23c7482fc28754ebc310fd293124f488c03f779f615495673bcd2ed",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "173b55e2f4a0689b0cfaecd9909ef2cd349d0fcfa83c7993af29956a8e3f90c4"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "a54939813e6a449804067fa3763f524484de828ca5b93cd7b6c60bf9985310c6",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "75308ec9672ee0d519a63db70e8cc973b0805cab62b115646443ff6c64d1d5fc"
+            }
+          },
+          "cache_sha256": "6a76e325feb50bc1625af3169b8acfb12f02f15b6190c73fb1d67cc9b77bea6a",
+          "commit": "fbd416706b8e30e17108f4d0cd70e99bc282dd67",
+          "source_index_sha256": "8c5519df25d4dbdcae2eaf003b4eab1009a1e1c6976a226e11bfd985a27742c5",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": [
+          2,
+          3,
+          4
+        ],
+        "eventfd": true,
+        "rounds": 4,
+        "smoke": false,
+        "tuning": true
+      },
+      "host": {
+        "cpu_count": 128,
+        "label": "Neo",
+        "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+      },
+      "manifest_sha256": "165bd7204f13e02ce464a1c15a9f259bcc56207e2be2e6178834360c5460e06b",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "78ada3df13d18fa4386734c4404b14232043b45d1f21e2b9bfd720e60b034a08",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 112,
+      "verified_completed_publications": 1835008,
+      "verified_deliveries": 1835008
+    },
+    "strict_configuration": {
+      "diagnostics": true,
+      "flags": "-Wall -Wextra -Werror",
+      "mode": "Release"
+    },
+    "strict_junit_sha256": "5686baf82f19188d6d3f395a76060e8df1575395d8967ae3358b1c440ab35302",
+    "strict_source_commit": "2290a413145587f771bb552756c86b5210aecdcc",
+    "strict_test_count": 1251,
+    "tuning_smoke": {
+      "builds": {
+        "baseline": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "c6304d8988bd53ac17e1dc77fc0eaecfaa721fa13357c031d600eb33468a57be",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "a83c1f82bdc3f53ba4b528eb0a1402ae4389f3e1679e3b81a1121d22f30f481e"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "77758c30f45f48253b77a18a6f3eb9b767a0a3e0fe33f289bf164b61f6fedb9b",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "041e179fd0e9995e77d7f5ed5a041c60251738bbd119c1813c8c2e42cb9ed329"
+            }
+          },
+          "cache_sha256": "a6b6dfa32228044baf13258790767659510bb174488d3fd40436fc5964fe0be2",
+          "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+          "source_index_sha256": "6b37aa933531447dcc54a61661598a561fa4b80b80f84cc2aec29b36ce30e94b",
+          "version": "0.7.5"
+        },
+        "candidate": {
+          "adapter_sha256": {
+            "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+            "benchmarks/publishing_comparison.cpp": "6992251ae5a36adaa4ab14019b46ea84a9f4b65b299ccec52160672d3486c37e",
+            "benchmarks/source_selection_comparison.cpp": "66ba8f20cb0321d82945477920195bed42d6efc60646eb90d9d3ed84c6e4ec12"
+          },
+          "binaries": {
+            "angaria_publishing_comparison": {
+              "flags_sha256": "9dfc6ac478418a38f4403cb4bbe5365fd8b81fc220df009fea5bd208dd8adf50",
+              "link_sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf",
+              "sha256": "638ad502baa0255b0356d347d82fb0caf1fc66535bb595b207fc0d72f26b86c1"
+            },
+            "angaria_source_selection_comparison": {
+              "flags_sha256": "1958fbc4a55ed5919492d31d28bbe2f577df12b1660b7f8d8d302667464f1597",
+              "link_sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb",
+              "sha256": "17acec3b7b8bac14650e9c3a10eae37ba31b82e8d6d6e9b80a10070f26194416"
+            }
+          },
+          "cache_sha256": "e3113ee28a357a90f03acf4f5f420994944dff5165653260ad087f35854d6ad6",
+          "commit": "2290a413145587f771bb552756c86b5210aecdcc",
+          "source_index_sha256": "f7e30aa6569b2c6063cae305669df147de50cfcc876af8f1369f5276b4827f2a",
+          "version": "0.7.6"
+        }
+      },
+      "configuration": {
+        "cpus": [
+          2,
+          3,
+          4
+        ],
+        "eventfd": true,
+        "rounds": 1,
+        "smoke": true,
+        "tuning": true
+      },
+      "host": {
+        "cpu_count": 128,
+        "label": "Neo",
+        "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+      },
+      "manifest_sha256": "1f103503630ac62c183f1a7b1d8999db82ac9da5d6127b1c41c367116a6ac931",
+      "nanomsg": {
+        "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+        "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+        "nanomsg_version": "1.3.0"
+      },
+      "summary_sha256": "9c02bf6fc0c455631a22981c604124304ff1b9256dea26c8de21775e22d0640b",
+      "tool_sha256": {
+        "credit_wait_study.py": "a949860eabfbe85684629506bf898e1a48b861da8bff7c1d669949d4be34afea",
+        "credit_wait_tuning.py": "8fc270247c818d1319997c25b9483e9cab2a0c4950ab7268241385e986c949de",
+        "endpoint_wait_study.py": "ac8796562c9f8286a1a9188b4b7ba3684ac5011821b5ee0e3c04a7234928b772",
+        "native_wait_qualification.py": "bf1b37d75c8be9dd880fc828725470ac8b66b59f66287e26a161581a00dd4d5f",
+        "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+        "publishing_study.py": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd",
+        "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+        "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+        "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+        "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+      },
+      "verified_attempts": 28,
+      "verified_completed_publications": 1792,
+      "verified_deliveries": 1792
+    }
+  }
+}

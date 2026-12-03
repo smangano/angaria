@@ -1239,7 +1239,7 @@ Both accepted messages use the same schema. The first includes a zero byte and a
 
 The [Milestone 5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application and policy matrix. The [Milestone 6 completion review](milestones/milestone-6-completion.md) covers Publishing, the trading simulation and its native qualification.
 
-Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The [remaining milestone plan](milestones/milestones-7-10.md) covers cancelable waits and separate ephemeral and recorded storage lifetimes. The lessons above use implemented public calls.
+Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The next two lessons show the current wait operations. The [remaining milestone plan](milestones/milestones-7-10.md#8-ephemeral-queues-isolation-and-recorded-retention) covers ephemeral Queues and recorded retention.
 
 ## 24. Cancel a receive during shutdown
 
@@ -1281,7 +1281,7 @@ Call `writer.send_wait(id, message, 1s, stop)` to wait up to one second. Keep th
 
 A waiting writer leaves other Queues on the same Task free to send. If one of them accepts a later publication first, the older unsent ID returns `PublicationSuperseded`. Issue a new ID for that still-unsent work. A second wait on the same Queue returns `OperationBusy`, even through a different writer handle. Ordinary `send` reports `QueueFull` immediately.
 
-The [TOML setup](../examples/primer/producer-credit-wait.toml) uses Spin. On Linux, choose `wait = "eventfd"` in a fresh copy to let both sides sleep while waiting. Reliable direct writers support the wait in either acknowledgment mode. [Credit and outcome rules](endpoint-waits.md#direct-writer-credit-wait)
+The [TOML setup](../examples/primer/producer-credit-wait.toml) uses Spin. On Linux, choose `wait = "eventfd"` in a fresh copy to let both sides sleep while waiting. Reliable direct writers support the wait in either acknowledgment mode. The [Milestone 7 qualification](milestones/milestone-7-native-qualification.md) shows where the three lessons work and links to the tests and measurements. [Credit and outcome rules](endpoint-waits.md#direct-writer-credit-wait)
 
 ## Understand bounds and ordinary failures
 
@@ -1348,7 +1348,6 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 7 | Qualify the bounded bytes, cancellation and credit examples together on supported native profiles. |
 | 8 | Choose between a recorded Queue and an ephemeral Queue that lives in shared memory. Keep critical traffic moving, monitor capacity, and manage recorded history across restart. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |

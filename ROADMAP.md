@@ -226,6 +226,8 @@ Step **7.5**, framework **0.7.5**, implements bounded direct-writer waits for Qu
 
 Completion requires byte-boundary and exact-replay tests, real-process waiter and peer replacement, both sides of sustained credit pressure, and verified commit outcomes at cancellation and deadline boundaries. Measure idle CPU, wakeup latency, verified throughput and message latency against the Spin and fixed-Binary controls.
 
+Step **7.6**, framework **0.7.6**, qualifies the composed native profile. See the [policy and platform matrix](docs/milestones/milestone-7-native-qualification.md) and [Mac Studio and Neo results](benchmarks/results/milestone-7-native-qualification/REPORT.md).
+
 ## 8 Ephemeral Queues, isolation and recorded retention
 
 - Establish order-path isolation first. Use separate producer Tasks and validate separate byte, record and credit budgets. Expose occupancy and remaining capacity before `LogFull`. Measure isolation while telemetry floods, a peer stalls, or a process is replaced.
