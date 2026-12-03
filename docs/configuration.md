@@ -1,6 +1,6 @@
 # Angaria configuration and lifecycle contract
 
-This document describes configuration and lifecycle for Step **7.4**, framework **0.7.4**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.2** with required mask **0x7f**, connection format **5.2**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
+This document describes configuration and lifecycle for Step **7.5**, framework **0.7.5**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.3** with required mask **0xff**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
@@ -72,7 +72,7 @@ Per-entity settings override their corresponding configuration defaults.
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, either acknowledgment mode and both Publishing acceptance policies. Select `spin` on Linux or macOS, or `eventfd` on Linux to park a receive when its Source is empty. macOS rejects the named `eventfd` policy with `UnsupportedPolicy`. Segmented storage and producer credit waits remain planned.
+The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, either acknowledgment mode and both Publishing acceptance policies. Select `spin` on Linux or macOS, or `eventfd` on Linux to park a receive when its Source is empty. macOS rejects the named `eventfd` policy with `UnsupportedPolicy`. Reliable direct writers use the same configured policy when waiting for credit. Segmented storage remains planned.
 
 ## Tasks
 
@@ -155,7 +155,7 @@ max_payload_bytes = 1024
 
 Use this declaration with the usual `session`, `limits`, and topology tables. The [runnable example's TOML](../examples/primer/bounded-bytes.toml) shows a complete file. Registering the schema records only its metadata. Each accepted publication consumes the actual encoded record size in the producer log. Archive limits independently bound reading and copying records. Changing the profile or maximum requires a new schema version. [Bounded byte contract](bounded-byte-payloads.md)
 
-The TOML schema version is independent of the native format. Files using versions 1, 2, or 3 all create a format-5.2 Session on this runtime.
+The TOML schema version is independent of the native format. Files using versions 1, 2, or 3 all create a format-5.3 Session on this runtime.
 
 ## Registration and activation
 

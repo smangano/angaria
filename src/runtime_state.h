@@ -31,6 +31,7 @@ namespace angaria::detail
     class ProducerLog;
   }
   struct RecordedSessionResources;
+  struct ProducerCreditWait;
   struct SourceReservation;
   struct RuntimeFailure
   {
@@ -76,6 +77,9 @@ namespace angaria::detail
     std::shared_ptr<const RecordedSessionResources> _recordedResources;
     std::mutex _endpointMutex;
     std::map<SourceQueueSetId, std::shared_ptr<SourceReservation>> _openSources;
+    // Writer opens share one wait reservation per reliable Queue, serialized
+    // by _producerMutex. The last writer releases its notification resources.
+    std::map<QueueId, std::weak_ptr<ProducerCreditWait>> _creditWaits;
   };
 
   inline constexpr std::uint64_t session_ready_flag = 1;

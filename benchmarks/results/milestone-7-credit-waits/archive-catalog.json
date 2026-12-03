@@ -1,0 +1,3392 @@
+{
+  "archive_id": "2026-12-02-step-7-5-bcbd531",
+  "archive_index_sha256": "ec67bf831a2ab400fc85613cbcc06c2a7002c4a885df5b95635a87cf98ea1ad4",
+  "checksums_sha256": "2f80c3b5b2f796aff544a618b5829917c8bcd2c540e2e2925080751b5a1d7a37",
+  "files": [
+    {
+      "archive_path": "mac/benchmarks/SHA256SUMS",
+      "bytes": 24006,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/SHA256SUMS",
+      "sha256": "1414568d5846aea57878092b0e567228efc71649eade5fc54e0472c327d8849a"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-quantile-failure/manifest.json",
+      "bytes": 17977,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-quantile-failure/manifest.json",
+      "sha256": "62f7bf7b5fd64f55ee59c75ea6423b479563710d33295cb7016bfba2a3349d52"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-quantile-failure/raw/attempt-0001.tar.gz",
+      "bytes": 5520,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-quantile-failure/raw/attempt-0001.tar.gz",
+      "sha256": "b72395e15cf4dc563801fedec96e15a3ce8769d6663b887e31ad0dafffe416d7"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-quantile-failure/raw/attempt-0002.tar.gz",
+      "bytes": 6317,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-quantile-failure/raw/attempt-0002.tar.gz",
+      "sha256": "94544c3bb55a3f330eda5ba6103abbfe822e4309232b706db3c6e0ed2b47c153"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-quantile-failure/raw/attempt-0003.tar.gz",
+      "bytes": 5760,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-quantile-failure/raw/attempt-0003.tar.gz",
+      "sha256": "18caa1e660c732703fc6675f1850ff84f4b9cdc1538707aa031b4ef68d665de6"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-quantile-failure/raw/attempt-0004.tar.gz",
+      "bytes": 9026,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-quantile-failure/raw/attempt-0004.tar.gz",
+      "sha256": "3e1ebb9186ffd31ae97bbf9574bef2440d7f276fd91a1cbe33df787370406612"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-quantile-failure/reports.jsonl",
+      "bytes": 1369,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-quantile-failure/reports.jsonl",
+      "sha256": "2c7b076979089661daf1977c00f761e0ef33f001ba524b143c855bb8bd1616e8"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-results/manifest.json",
+      "bytes": 17666,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-results/manifest.json",
+      "sha256": "8847c054deec6d652de971cf93ef0e7b10cbc88ca71e3776f295d8932eccb8e5"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-results/raw/attempt-0001.tar.gz",
+      "bytes": 5460,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-results/raw/attempt-0001.tar.gz",
+      "sha256": "b830d54ab6df88e416ec01eca5752d4254c9be47a9bd736c676ad6425f92faf9"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-results/raw/attempt-0002.tar.gz",
+      "bytes": 6331,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-results/raw/attempt-0002.tar.gz",
+      "sha256": "ec4a7696f81a20e874fdd4dd416efbe4a484a955ddb1764fe28c74dcb200bb21"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-results/raw/attempt-0003.tar.gz",
+      "bytes": 5779,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-results/raw/attempt-0003.tar.gz",
+      "sha256": "432eafe8fcb8187563a434809a9f12d9b79ea0e4523920d07daeff1473fe4bfb"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-results/raw/attempt-0004.tar.gz",
+      "bytes": 8648,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-results/raw/attempt-0004.tar.gz",
+      "sha256": "94094f00288711a1b1a4dcc6dcaa959eb2b2f61e035326801ce5c18df09869ad"
+    },
+    {
+      "archive_path": "mac/benchmarks/baseline-preflight-results/reports.jsonl",
+      "bytes": 1720,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/baseline-preflight-results/reports.jsonl",
+      "sha256": "2df06a738c6792dc0eba9837d12047aabd8e8c3cc44f3adae465436165f20212"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/manifest.json",
+      "bytes": 34590,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/manifest.json",
+      "sha256": "f82664667e67031157a490960802c73bd0033997802d8d9c52a96ee3333dcac9"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0001.tar.gz",
+      "bytes": 1276711,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0001.tar.gz",
+      "sha256": "4880af60d8971078fe93ed90725a8f490fe23a0bb2f0e23e547fc2c569cd56d8"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0002.tar.gz",
+      "bytes": 1282510,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0002.tar.gz",
+      "sha256": "a443fd3ea75d99a1f854155110aa363e98ca07c14411e7159b5ac3d328d60092"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0003.tar.gz",
+      "bytes": 1287105,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0003.tar.gz",
+      "sha256": "08658eba73e8bfd5ba016b8c67a1d8e3fbd16d34b988535bff9247656ce54820"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0004.tar.gz",
+      "bytes": 1279847,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0004.tar.gz",
+      "sha256": "72d3f4ae6eefdce0d2796f861233cc7012a9ef8c195d88e57c3fc898676e99f8"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0005.tar.gz",
+      "bytes": 1290003,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0005.tar.gz",
+      "sha256": "a6853f0cedf860ab8a7ad5d9ba3249be3824ef0c713078bf12fa2962e27002e6"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0006.tar.gz",
+      "bytes": 1286114,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0006.tar.gz",
+      "sha256": "d8a9a7ae9da83dcdbdfeb2911706a72174ae65c2c51a6e485e514b065cce4b3e"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0007.tar.gz",
+      "bytes": 1277487,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0007.tar.gz",
+      "sha256": "bade221e3e174486bcfd8c592ed5e4307c4a474ba98bd5352e3bd22c0dcb8f23"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0008.tar.gz",
+      "bytes": 1287478,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0008.tar.gz",
+      "sha256": "4ae2059c32b14905b2b8c4865bff29adb3eb5bff44bf3f7053a57e171fcdaeaf"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0009.tar.gz",
+      "bytes": 1284411,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0009.tar.gz",
+      "sha256": "035d611d8d0c7919ba82655764a1ad987a028b1d3b9f5d1a714cb7bd124c7bdf"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0010.tar.gz",
+      "bytes": 1290223,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0010.tar.gz",
+      "sha256": "59ce91e269f1e9e504325fe752a58c69996575fcae01fe8b768fde3b7316564b"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0011.tar.gz",
+      "bytes": 1278162,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0011.tar.gz",
+      "sha256": "46b176a4cb5efab31412069f36c00873fdf6d117eaf968c57f2800ea24c9fd94"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/raw/attempt-0012.tar.gz",
+      "bytes": 1294094,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/raw/attempt-0012.tar.gz",
+      "sha256": "14d74b778b8ace3a6fa49a0fc16c4f41ec0570fd2ca1136f4715b796d5c543ab"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/reports.jsonl",
+      "bytes": 4339,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/reports.jsonl",
+      "sha256": "554bd94ac1f72bc7c0c51946d556a29fe594299c3efa2a949060efd79cd0566f"
+    },
+    {
+      "archive_path": "mac/benchmarks/publishing-tail-confirmation/summary.json",
+      "bytes": 1974,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/publishing-tail-confirmation/summary.json",
+      "sha256": "fe178068c6cd4a3e132ab926c097fd63eb170818dd1978a7eb775669343eef10"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/manifest.json",
+      "bytes": 73642,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/manifest.json",
+      "sha256": "e246df03e96fec3916ddb2babdf94fdf47f5eecdb44488c4033769f520893b58"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0001.tar.gz",
+      "bytes": 76802,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0001.tar.gz",
+      "sha256": "d135515fa0bf94256ce82f3940065cc312851e4b310fbb3ba22d043876a1fccc"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0002.tar.gz",
+      "bytes": 77573,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0002.tar.gz",
+      "sha256": "92a06ab7c2176ee4fb4e6c6a58399d31ddf3bbb5e20635329d15de306e61fc4f"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0003.tar.gz",
+      "bytes": 75966,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0003.tar.gz",
+      "sha256": "b0e6a3c7b65736b5be192f25e9f08a05b0bb2a24edd58ed7bd9c6551edd58f68"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0004.tar.gz",
+      "bytes": 81470,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0004.tar.gz",
+      "sha256": "0c814319170a5036aa12e84b7997ba705264b15c921e9528381ecd3a88fcf195"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0005.tar.gz",
+      "bytes": 81390,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0005.tar.gz",
+      "sha256": "84748196239f8b7fa9bec7a26683b6d48a03af8a455f664a9875b6823c166410"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0006.tar.gz",
+      "bytes": 80070,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0006.tar.gz",
+      "sha256": "04ffbc115c6953e6e3479b6d999f04c2b2c28ef392fffc1319665f96329c26c2"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0007.tar.gz",
+      "bytes": 700795,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0007.tar.gz",
+      "sha256": "a330f29e18ecdb34415036a1526e1f1aa8800b660b16bd75a031efdc4580c6f9"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0008.tar.gz",
+      "bytes": 709358,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0008.tar.gz",
+      "sha256": "ecc3adef52c345a7d811a7858b76512e16543ebfa501759e0b8d67d3e86d8ee9"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0009.tar.gz",
+      "bytes": 770011,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0009.tar.gz",
+      "sha256": "589e682ca30a23473187a63290f4f85c88861b5619fb669b52d01696c2ca9d3b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0010.tar.gz",
+      "bytes": 763028,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0010.tar.gz",
+      "sha256": "2300be60bdb40409ac77ea503718c1c1da6d3c7ffd57527629bfd1aa0acc3114"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0011.tar.gz",
+      "bytes": 759079,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0011.tar.gz",
+      "sha256": "2dd7217095fd4e9638e1fed9c4d550a65e2ca1f0eef499e07ffc2df61f8b3686"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0012.tar.gz",
+      "bytes": 691087,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0012.tar.gz",
+      "sha256": "c45fe220ed718509bf565d2d7f6254d234b804a7f6a508e387af500d846999ce"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0013.tar.gz",
+      "bytes": 694930,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0013.tar.gz",
+      "sha256": "705170cc6e0468afa71f5a577b980801534eded923b2d3e244aa67a9c9d2b554"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0014.tar.gz",
+      "bytes": 702045,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0014.tar.gz",
+      "sha256": "fcf68ccce6863f9bde27f77a887a0462ccc80b7b9481fb446f259ba0643467e8"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0015.tar.gz",
+      "bytes": 665005,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0015.tar.gz",
+      "sha256": "790cfa8131f38efbc56b39e61d42306e0d17b1a198853be584ae677ef01b161a"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0016.tar.gz",
+      "bytes": 650612,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0016.tar.gz",
+      "sha256": "f7e2055b8a089650e882e3f03df4eb1fc2c26de01bcdb5ed9fcc24bafff9829c"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0017.tar.gz",
+      "bytes": 651161,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0017.tar.gz",
+      "sha256": "e7facf01844ed0275aff0ef1c19e386da2064bc141f8bb27edff9c2c5944b102"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0018.tar.gz",
+      "bytes": 1288052,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0018.tar.gz",
+      "sha256": "0d0cdfde2c5e1b59fa0edf9f8613ae151bb6315a2d8e4ef969cc121f236b857d"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0019.tar.gz",
+      "bytes": 1434567,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0019.tar.gz",
+      "sha256": "436b6688d445c7ccbf5b64a5f45d3fa42f2c71a7dff628529e1a1fafc7562397"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0020.tar.gz",
+      "bytes": 1198687,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0020.tar.gz",
+      "sha256": "b008fc919e83729bddaf21dd652036d08f682d9377779fae3e364b85ded83daa"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0021.tar.gz",
+      "bytes": 1219588,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0021.tar.gz",
+      "sha256": "27cf7a74b6dae0c259a0fc5691b0ab8b264f5f099021336578ddae1fd9ce8834"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0022.tar.gz",
+      "bytes": 1285019,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0022.tar.gz",
+      "sha256": "9e3c6472bb38c450284dd2c31f698fcdea24cf1bce252d35d233b22e015db392"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0023.tar.gz",
+      "bytes": 1210467,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0023.tar.gz",
+      "sha256": "c891566d8f5f90b8af0554b20226e6e6120ec1de1f733886e71f257675a33f25"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0024.tar.gz",
+      "bytes": 1216271,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0024.tar.gz",
+      "sha256": "f3804102d02814be7de68688b59a6b13a58494b34581a4405aa8fef9438997d8"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0025.tar.gz",
+      "bytes": 1440645,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0025.tar.gz",
+      "sha256": "ec9b862ff87b0f7af705d16c86ee768b215210bc1e58accb05481e3cdb951f9b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0026.tar.gz",
+      "bytes": 1288015,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0026.tar.gz",
+      "sha256": "e94e412dff32ef0563be470ff1436f7f73d7d666bd221e86d27f4dccc082cdb6"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0027.tar.gz",
+      "bytes": 1291092,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0027.tar.gz",
+      "sha256": "906608f0f77e18398d89260cbdf54701af13f18ddad6e2958740587055ebfc80"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0028.tar.gz",
+      "bytes": 696190,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0028.tar.gz",
+      "sha256": "44e5c890edf9b77499c1fe8ed3a98d164df24ea583182d6e0bff5d57fa21c8d4"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0029.tar.gz",
+      "bytes": 650995,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0029.tar.gz",
+      "sha256": "d59efadd2948c1877000b433d719e61d56d37d3c4136ee543eba58d9e2d5fd3a"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0030.tar.gz",
+      "bytes": 651039,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0030.tar.gz",
+      "sha256": "aee68aff87ec6cf6c1955829e9efe2ec050068fbe1aa46f8448ce19ee9a88ddf"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0031.tar.gz",
+      "bytes": 659402,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0031.tar.gz",
+      "sha256": "1bb84c816ec37451d8b20738446457e4a3e88114e06931029eed3a2ac1c0db3e"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0032.tar.gz",
+      "bytes": 698762,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0032.tar.gz",
+      "sha256": "54c2aacf2daa3d0a3cb94bcacd12e9608ef503f1005779891de9ec60f9f902c8"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0033.tar.gz",
+      "bytes": 767370,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0033.tar.gz",
+      "sha256": "54efbe75d10e821492e3d6dc05e55ca93f48116290f85279040e91a9e681c4d8"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0034.tar.gz",
+      "bytes": 770575,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0034.tar.gz",
+      "sha256": "9e5d647fe553b6fb52c8fbb13022d6e56beb8d5fc28d5ccc08215335c46d3961"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0035.tar.gz",
+      "bytes": 695954,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0035.tar.gz",
+      "sha256": "fbbce78d6dafe0bac30fd94354f09871e2ba38aa795d6bf98565abe7b9d69409"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0036.tar.gz",
+      "bytes": 691227,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0036.tar.gz",
+      "sha256": "ab2c4d7d4e99581aec6c5c8679a9afc05f77d4af93a226b5214dce72685e5e16"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0037.tar.gz",
+      "bytes": 690413,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0037.tar.gz",
+      "sha256": "093baf5d0709fdeb55fb988ada4860388d52c64ee679d2783c919a0a68b9602d"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0038.tar.gz",
+      "bytes": 761435,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0038.tar.gz",
+      "sha256": "ae32829cf4fa80dc23ed60ab9485e1fea4a7c61102e3df26e65cd9535c1f737e"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0039.tar.gz",
+      "bytes": 79945,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0039.tar.gz",
+      "sha256": "6e8b9deefb5bb697d6918592cbf53b651e061dd58cf109e1b30addb6e9cdd7bd"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0040.tar.gz",
+      "bytes": 81279,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0040.tar.gz",
+      "sha256": "b20b381b81b9b78961cd71156f2a31081fb48e1223bfdb21a04af506993d9325"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0041.tar.gz",
+      "bytes": 80931,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0041.tar.gz",
+      "sha256": "bcce778afd227004c9df1a93bd26e30e42044ba2dab3fcdb99c2fdee72ecfae5"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0042.tar.gz",
+      "bytes": 75721,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0042.tar.gz",
+      "sha256": "a2b34b9c17f091c99b94469e3c6cb7cb5cf2ebcee103a4c25e4293065938a362"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0043.tar.gz",
+      "bytes": 77281,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0043.tar.gz",
+      "sha256": "d86d35f077308326e68c09e4a17f814be82686f29e1ec7a6742c06ab909b9798"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0044.tar.gz",
+      "bytes": 77054,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0044.tar.gz",
+      "sha256": "bd8950e77cc83c402dee151affbe6e8582796a71497874976a6f451250ab53f3"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0045.tar.gz",
+      "bytes": 76887,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0045.tar.gz",
+      "sha256": "6d1d3c13d7ead6ee5fbfff91c1d3c38ddc1f50e5e605351912f0a964e7e540ca"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0046.tar.gz",
+      "bytes": 75926,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0046.tar.gz",
+      "sha256": "003f8157f5ec4909c5daacd38bfe2f961d90c24c053a8eadbc3bede395510d14"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0047.tar.gz",
+      "bytes": 81255,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0047.tar.gz",
+      "sha256": "c460c1124a9abf45d582a2eab390a7c018467d27b81f2ca0e11e8488a8877c86"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0048.tar.gz",
+      "bytes": 81684,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0048.tar.gz",
+      "sha256": "0e017e9950e770167db73583598785fe75060eaac9b51ed3fdf92b81d20d1523"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0049.tar.gz",
+      "bytes": 80196,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0049.tar.gz",
+      "sha256": "0204ea3ff05f747508d9bfcbbebb07f61b85e887ef72e26da45ef73ac810592b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0050.tar.gz",
+      "bytes": 77088,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0050.tar.gz",
+      "sha256": "6f60c20757cde7714478c40c0e9009885f62f46609ab3e408776f185aeb70eec"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0051.tar.gz",
+      "bytes": 695620,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0051.tar.gz",
+      "sha256": "6abf4140e04e3417746285ec782685c34ee5bde7f0d32711825ff884ce7e58d4"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0052.tar.gz",
+      "bytes": 770911,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0052.tar.gz",
+      "sha256": "f40ab56ccbdca5d66fbb7f02c38a5064b645a3442a37fd1bb75a62741b521cb5"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0053.tar.gz",
+      "bytes": 770834,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0053.tar.gz",
+      "sha256": "d86ca98fc611c24925f36fd22ca27bd4edd3c80a35f0086cb78905cbb1efb345"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0054.tar.gz",
+      "bytes": 765695,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0054.tar.gz",
+      "sha256": "f5981d1df2b7b783af2ac64d71afa3e60ee1501c5aa6f74a736215efd19d8b60"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0055.tar.gz",
+      "bytes": 691947,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0055.tar.gz",
+      "sha256": "53255939568ec5a7c13ae672b090dce6ce1ead55e4b313fea38d5be37943df39"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0056.tar.gz",
+      "bytes": 692450,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0056.tar.gz",
+      "sha256": "28a747b6e8b197c5654edb3c8b35a25bee77687207522270dd7633a1455d2885"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0057.tar.gz",
+      "bytes": 696392,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0057.tar.gz",
+      "sha256": "22a476f844f80527b76570367725a28f2dc617f5c8383127dd65ed19898aa78a"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0058.tar.gz",
+      "bytes": 661289,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0058.tar.gz",
+      "sha256": "63f4b0c80940a652344440de6bf0e90c90980398612f7cfd5ad31bca8c429a3c"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0059.tar.gz",
+      "bytes": 651337,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0059.tar.gz",
+      "sha256": "1a4078095426dd72a5fa7f92aa62ab21261c838bbf28c91a2a9280297fa13c62"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0060.tar.gz",
+      "bytes": 651020,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0060.tar.gz",
+      "sha256": "91e75f4e7f6e54886bbede33a030010e780d8719b09e6bda1c3fc529376f791e"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0061.tar.gz",
+      "bytes": 701161,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0061.tar.gz",
+      "sha256": "fb7773dcf90427702069ed38938958c2986c75dd86770790fa2794279eba5e96"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0062.tar.gz",
+      "bytes": 1445049,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0062.tar.gz",
+      "sha256": "03d4d38b39a564b5abf95f7a7bb81c25d9e3f09741a0dd7cdc34ddda829242b2"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0063.tar.gz",
+      "bytes": 1212701,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0063.tar.gz",
+      "sha256": "7dd60364c757f82973e02ca770c89c5b26289abe5187d2165a9504cfc101dfef"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0064.tar.gz",
+      "bytes": 1216240,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0064.tar.gz",
+      "sha256": "5bcca9beb8c7546452c101164a2bf4952eab20f57966bbaa6917b3acfdd1a19b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0065.tar.gz",
+      "bytes": 1291161,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0065.tar.gz",
+      "sha256": "54458ffc586059032ff55e81d9f5700b1a2d14d8b780fe34fda499a314b3c743"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0066.tar.gz",
+      "bytes": 1290749,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0066.tar.gz",
+      "sha256": "bfb18b986037d8836fee73503fcf12478e38722829da7e2ffd55eeafbc31ae8d"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0067.tar.gz",
+      "bytes": 1210257,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0067.tar.gz",
+      "sha256": "b81d7f67480586aa513061665d15ee1a8c42a08be520902fffa0411485734dd6"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0068.tar.gz",
+      "bytes": 1438385,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0068.tar.gz",
+      "sha256": "c4855315774d8f9ab38ced17fc7505f2887a57cc7549dd2d889a29e392630ef8"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0069.tar.gz",
+      "bytes": 1281062,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0069.tar.gz",
+      "sha256": "bef7cedf357cd87a7eeb0a672291663778fb904624f4756e99aacecb69fd5fc6"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0070.tar.gz",
+      "bytes": 1283605,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0070.tar.gz",
+      "sha256": "d3198570aceea03c4d570d6e3493a010406152e871874f99068c5cf940c83ceb"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0071.tar.gz",
+      "bytes": 1197542,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0071.tar.gz",
+      "sha256": "cc87d3eb1e5291064a490aa1b1a69caefd399225658e5db11741e71d0c6a9305"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0072.tar.gz",
+      "bytes": 650449,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0072.tar.gz",
+      "sha256": "382e3b6e610cb0536890053229cab883ad3aca94f6f6677eb4f396c9c49db317"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0073.tar.gz",
+      "bytes": 650885,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0073.tar.gz",
+      "sha256": "607baa1e6203e25a0b49bf685fa147740546aa03e1511d11cad246bdb2912ebe"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0074.tar.gz",
+      "bytes": 663410,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0074.tar.gz",
+      "sha256": "dfd18522513af0de5f6d32e8b81439ca7472e0f128c896b6e4a7110b7b8671c3"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0075.tar.gz",
+      "bytes": 698426,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0075.tar.gz",
+      "sha256": "911534eb1c36157f70842d21f64d7df4e0da5244dfc39b8a36f5a8b7fba36308"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0076.tar.gz",
+      "bytes": 701906,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0076.tar.gz",
+      "sha256": "af56e555c9597c1fd4a680c8d33057614bb7f2e8cd603617b327fb1151599fda"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0077.tar.gz",
+      "bytes": 770843,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0077.tar.gz",
+      "sha256": "c6854451772bf07ee923c4fc56c43611902b22f27b392c0edfc078445ce1567b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0078.tar.gz",
+      "bytes": 695210,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0078.tar.gz",
+      "sha256": "86259eb889da763e143e6934d63578a2421056ff7956bc44376c0f025933031c"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0079.tar.gz",
+      "bytes": 691855,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0079.tar.gz",
+      "sha256": "8090a65a6506f5549c1b4abf6e622da95eebbe50344f7c35b3e5a8251de9f7db"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0080.tar.gz",
+      "bytes": 691548,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0080.tar.gz",
+      "sha256": "83bf9babb505a9d3bd1046f85fb5bd3f84b343ce7e839f1b049a55a6990d98d0"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0081.tar.gz",
+      "bytes": 761070,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0081.tar.gz",
+      "sha256": "3de597dbdff83edc63bae0850b9bbadda71f55736c3a98ca64e6d73f51c9f5c5"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0082.tar.gz",
+      "bytes": 769371,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0082.tar.gz",
+      "sha256": "ea8e1e1cd70d2855e45c268a1854622e0a5ba26b5a99c045839c0e31147c297b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0083.tar.gz",
+      "bytes": 81355,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0083.tar.gz",
+      "sha256": "7db8bdda48d6cef86b46b41ed5ac2c2dc604b27c3c1531426532f91718b2b587"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0084.tar.gz",
+      "bytes": 81741,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0084.tar.gz",
+      "sha256": "5ae5bc7610014e779f2106f346afab6c97f534b537b905e461de85ee243a9e7d"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0085.tar.gz",
+      "bytes": 75575,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0085.tar.gz",
+      "sha256": "95e0f86b0411309f873bd45c2184914a8335c2523b4b59a066e55aa788bd0ec1"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0086.tar.gz",
+      "bytes": 76889,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0086.tar.gz",
+      "sha256": "15b8834e5e8c88e873eb0158dcbbcc3943aa7c7e2358133be5df57f54feb12ef"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0087.tar.gz",
+      "bytes": 76871,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0087.tar.gz",
+      "sha256": "36d844bc8911b7db3df86b7589f3bd2ac4e778fb7234d3d9b7cc757b40845337"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0088.tar.gz",
+      "bytes": 80358,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0088.tar.gz",
+      "sha256": "bdc6b773173456743c255a6b3e61ba34ffeaf016dd945324a4f1b407c849fc01"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0089.tar.gz",
+      "bytes": 75528,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0089.tar.gz",
+      "sha256": "6d3267ac780e8c05b0b4aadfd95cab9f0910fb4cf8d895019a8de92d0b145c3e"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0090.tar.gz",
+      "bytes": 81212,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0090.tar.gz",
+      "sha256": "2ac8bc3bc776b070622047f6331f5c285f0620b13e334aa323f5743e52b75f26"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0091.tar.gz",
+      "bytes": 81293,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0091.tar.gz",
+      "sha256": "fe6f684c8fecc11622816d07dd4378b2349354c9d8289042ce09d0c232417fe7"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0092.tar.gz",
+      "bytes": 80498,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0092.tar.gz",
+      "sha256": "65662b9ea3be04193e02166e0167e8e81a8376d0b7c3c7c77413b4f22c5f71ea"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0093.tar.gz",
+      "bytes": 77388,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0093.tar.gz",
+      "sha256": "962f22064bf13708b9a848f57eec381dd791e120e46c42d8fb09602a203fc195"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0094.tar.gz",
+      "bytes": 76990,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0094.tar.gz",
+      "sha256": "0c0c8144c08113471e1a85841f6d34f3e35aaf208262c6f67f54bca2145f60c7"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0095.tar.gz",
+      "bytes": 762660,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0095.tar.gz",
+      "sha256": "aa8e13f4b09ded68c1fea30981388e4d4f8a8322934806e82445b58d11f14673"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0096.tar.gz",
+      "bytes": 770656,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0096.tar.gz",
+      "sha256": "2f8802d2c303ead38c09e31bb75c439ac1d9e8c339f92245d025f12210177800"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0097.tar.gz",
+      "bytes": 758910,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0097.tar.gz",
+      "sha256": "6161249e54a2b37133ec824586ce5b008f57717a273b0caf91ee5f622870001b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0098.tar.gz",
+      "bytes": 691580,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0098.tar.gz",
+      "sha256": "f233a52e8f8756c03cb8ca498a11fa5755a2b3020b1c3de3557510e47bb6c9d7"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0099.tar.gz",
+      "bytes": 692791,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0099.tar.gz",
+      "sha256": "f0f65ed6c2032524007110d160cb563ab43d3032bb5170dbc41cb4b67f987f26"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0100.tar.gz",
+      "bytes": 696846,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0100.tar.gz",
+      "sha256": "5ae11a30805a5b43b097a106025cea22f7d7da54372706dccf02930cf74ba76c"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0101.tar.gz",
+      "bytes": 661834,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0101.tar.gz",
+      "sha256": "62c3edad0f36379d2d70c1cfedcc40da67b90a5d5ab419d70923f1672e86c3f5"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0102.tar.gz",
+      "bytes": 650621,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0102.tar.gz",
+      "sha256": "e5e39186728fef9ce855159c058311d7f05acdb15e49a143e8fad645df14d4a9"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0103.tar.gz",
+      "bytes": 651283,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0103.tar.gz",
+      "sha256": "1ef1f5c80f37da5e291c0dd014a02495d9de487b145750deed2526af82cc525e"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0104.tar.gz",
+      "bytes": 701548,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0104.tar.gz",
+      "sha256": "343f28b95d63a3fdd274e66fbeb8f592254623aa0964fd85d8f9a40799e685cb"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0105.tar.gz",
+      "bytes": 697084,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0105.tar.gz",
+      "sha256": "7c4474b687adb7ce09f93985a1ba43582bbf0e64f000a1437d62388ad827f5f0"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0106.tar.gz",
+      "bytes": 1223547,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0106.tar.gz",
+      "sha256": "cddb947ac2e097d81779d250bc2adf6541525097958c88414920e420e4240fd1"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0107.tar.gz",
+      "bytes": 1206808,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0107.tar.gz",
+      "sha256": "0845e472d29eb7fb00d05cb36ab64e95be03766c8437bcf59308eafbeb05ad91"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0108.tar.gz",
+      "bytes": 1279850,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0108.tar.gz",
+      "sha256": "33d2d086ed23498b929f453ab960ecab5fcb3f6d8997ec90bacd4915a0208951"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0109.tar.gz",
+      "bytes": 1287933,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0109.tar.gz",
+      "sha256": "77ada81ab29aea0afb99068a77834d401adafb77cb3339f1f5ae37a1f4363607"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0110.tar.gz",
+      "bytes": 1449432,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0110.tar.gz",
+      "sha256": "d0222a7841019221916aa56c7873629f52837d343fd2179b10f8f91e949cc276"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0111.tar.gz",
+      "bytes": 1445056,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0111.tar.gz",
+      "sha256": "31530a83df014eab1aa572d3413069facac67a03bed5d7225fb78e8f8082cad0"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0112.tar.gz",
+      "bytes": 1284944,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0112.tar.gz",
+      "sha256": "9b1e13c828068dd3e3b52cffaf399d9ec88e77d8f4d5da3810cbb50d5425090d"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0113.tar.gz",
+      "bytes": 1277955,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0113.tar.gz",
+      "sha256": "a0a8909fec7857cd6346d3b13cf2cb5af23644f86194255c6b8b145d800378c1"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0114.tar.gz",
+      "bytes": 1206995,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0114.tar.gz",
+      "sha256": "4f3d25b65c96bd084533449d71543f0e6a658b213a81eddf359abb6d96f3dae2"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0115.tar.gz",
+      "bytes": 1224611,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0115.tar.gz",
+      "sha256": "b0573c9bccca1f89c62c135f7f79417aabbbdefbb21baba337de40224f167f1c"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0116.tar.gz",
+      "bytes": 651577,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0116.tar.gz",
+      "sha256": "4a4809dc061cc5a379faadf553cb19ca61db2ad12f99654893fa3d39f855da45"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0117.tar.gz",
+      "bytes": 660952,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0117.tar.gz",
+      "sha256": "000d4f6b9f8ad831c0081d9aeed5288d581738f32968e2cc266a3719a9005f86"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0118.tar.gz",
+      "bytes": 701822,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0118.tar.gz",
+      "sha256": "03ea2c6380436f9ee466ec85284877c3630771356bac3c177414265ec493032b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0119.tar.gz",
+      "bytes": 703717,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0119.tar.gz",
+      "sha256": "a10c4089e65f5821710a6426578009ef733a5435ade3ed6247c9552675dc09c7"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0120.tar.gz",
+      "bytes": 651152,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0120.tar.gz",
+      "sha256": "2e0bd5b6617e7b1696e9d9645b8f3319c496851eefeaacd6d2daf6cc546bce5b"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0121.tar.gz",
+      "bytes": 694015,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0121.tar.gz",
+      "sha256": "4a97b7fe8d32791238d73b7b4e2a63f71af654fd27c8798f1f646212a80d1e99"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0122.tar.gz",
+      "bytes": 692508,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0122.tar.gz",
+      "sha256": "52291521fcb80fac681ba90bd1bc42c3776b3a1b4f68db9f8c5068bbbc3284c7"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0123.tar.gz",
+      "bytes": 692804,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0123.tar.gz",
+      "sha256": "9e36d23419fb3005f96bfef7e4d9d97f7268a97661a419eb622e38b4d86f3956"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0124.tar.gz",
+      "bytes": 759249,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0124.tar.gz",
+      "sha256": "b46afdff6ac88121e9fc28b0e2db2f860bfd1e21755d04b31506734e1f355b5f"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0125.tar.gz",
+      "bytes": 771907,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0125.tar.gz",
+      "sha256": "27bfc128fc0c36fdaaaffa29ed5afb3f7deb6934d6414ca58ab375afd6bc423e"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0126.tar.gz",
+      "bytes": 770427,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0126.tar.gz",
+      "sha256": "63ae2beb4fd7cba91c30328070c940eef8d78fa3a2906d5d1700dcb4ca4f6713"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0127.tar.gz",
+      "bytes": 81038,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0127.tar.gz",
+      "sha256": "b2cf474d68c57faec6a9bc16a19bd150c727cbd34d51235c8d0ce8d8a1aa6d61"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0128.tar.gz",
+      "bytes": 75480,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0128.tar.gz",
+      "sha256": "f9b70933f1f34dcc8c0a2686a7e7cad925c8d14a405f0e7dfe2ccec1bd95d1c4"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0129.tar.gz",
+      "bytes": 77125,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0129.tar.gz",
+      "sha256": "6af156825dedfbbddad6319de7748c9c2fcd56004672378c280d658bc687e702"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0130.tar.gz",
+      "bytes": 77186,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0130.tar.gz",
+      "sha256": "e0e456f7d54e69dcc1486d56da35289edf13564be24e46e4f598231bf2ed3379"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0131.tar.gz",
+      "bytes": 80072,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0131.tar.gz",
+      "sha256": "afc0674fef960a2126e3bdd8d561ae2108395a847fe11fb73e7251a677a5753e"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/raw/attempt-0132.tar.gz",
+      "bytes": 81413,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/raw/attempt-0132.tar.gz",
+      "sha256": "28f45bf75043c066703ae0ece29046d7c72a86ce9e2ecb88dee0a6febacc2f01"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/reports.jsonl",
+      "bytes": 58540,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/reports.jsonl",
+      "sha256": "5b6ed19ad73b94582f70a95e7561f4db6a3ee27b6c313e13ee98369eff69eece"
+    },
+    {
+      "archive_path": "mac/benchmarks/qualification/summary.json",
+      "bytes": 28490,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/qualification/summary.json",
+      "sha256": "b73bca6103473eb422575ad91b9ceb55628a6501adad784d81ce00ca8e2ab979"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline/CMakeCache.txt",
+      "bytes": 23385,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline/CMakeCache.txt",
+      "sha256": "a3b0c8ea6839acff6139bc28db5f2699b1ba3dd294f3ea09efb893a6089f660e"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline/angaria-flags.make",
+      "bytes": 516,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline/angaria-flags.make",
+      "sha256": "5af9c403db28d3a051d383aa66daed92c6253d7d8dff3907618a1634a78ffe2c"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline/angaria-link.txt",
+      "bytes": 2256,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline/angaria-link.txt",
+      "sha256": "d0537b97e6903dc4011838ed06e14aed7508caf58a87de735b9a27b89bdef58b"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline/angaria_publishing_comparison-flags.make",
+      "bytes": 632,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline/angaria_publishing_comparison-flags.make",
+      "sha256": "6a7f2419ab535bbb635b460a51a7baefd3f9b20aaa71b53122e12dab4621a53a"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline/angaria_publishing_comparison-link.txt",
+      "bytes": 265,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline/angaria_publishing_comparison-link.txt",
+      "sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline/angaria_source_selection_comparison-flags.make",
+      "bytes": 833,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline/angaria_source_selection_comparison-flags.make",
+      "sha256": "6fa8f2cfc77edeeb9c4e2cbdc06c6c7d01b10f556bd83487234a7d030ae227b4"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline/angaria_source_selection_comparison-link.txt",
+      "bytes": 283,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline/angaria_source_selection_comparison-link.txt",
+      "sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline-build.log",
+      "bytes": 14847,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline-build.log",
+      "sha256": "2d5b2fb5fea3ef3252cdd2b9fdc8e648394e40fa0bc853140642e0dd3a115111"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline-configure.log",
+      "bytes": 2827,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline-configure.log",
+      "sha256": "5fe3db0d405433fe4ab64633f68e208489a33a2c42a9130250b890ac5f945fb4"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline-initial-overlay-build.log",
+      "bytes": 301,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline-initial-overlay-build.log",
+      "sha256": "13d4d197fc5bb8b6e76789302a96add98ff909a1e2cde70e0e87a570245d74fa"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline-overlay-build.log",
+      "bytes": 301,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline-overlay-build.log",
+      "sha256": "13d4d197fc5bb8b6e76789302a96add98ff909a1e2cde70e0e87a570245d74fa"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline-preflight-quantile-failure.log",
+      "bytes": 1330,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline-preflight-quantile-failure.log",
+      "sha256": "651be558a5d1c29a1a4b3832b2f356b77997c9055830613c22b4eb350e2f5207"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/baseline-preflight.log",
+      "bytes": 1094,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/baseline-preflight.log",
+      "sha256": "ad798b1d6cb788c1abde2863a84eb1853d10b6ec113d77f5345b2f3dde285fc0"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/build_release.sh",
+      "bytes": 1322,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/build_release.sh",
+      "sha256": "c7ec9e1a2302abd6b778650cc6ce09e3eb0bee9f5143e19605612d51f4ad3771"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate/CMakeCache.txt",
+      "bytes": 23393,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate/CMakeCache.txt",
+      "sha256": "38796bcea0b00da71ec7ef49f4c59674da21a7325fe6dd5b4e36d4687591fbbf"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate/angaria-flags.make",
+      "bytes": 518,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate/angaria-flags.make",
+      "sha256": "4aed7bf93c9a4028e1b91ae913261e44d71028914bf33adcdab496770a90b0d6"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate/angaria-link.txt",
+      "bytes": 2256,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate/angaria-link.txt",
+      "sha256": "d0537b97e6903dc4011838ed06e14aed7508caf58a87de735b9a27b89bdef58b"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate/angaria_publishing_comparison-flags.make",
+      "bytes": 636,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate/angaria_publishing_comparison-flags.make",
+      "sha256": "f6ab62dfeee905cd0e28c639aded942861d1721a368909318775ef1edd72c50d"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate/angaria_publishing_comparison-link.txt",
+      "bytes": 265,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate/angaria_publishing_comparison-link.txt",
+      "sha256": "43859c296e3e14496a799ac23e537dac2745fa2150040bc10ab5dcdffe332a5b"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate/angaria_source_selection_comparison-flags.make",
+      "bytes": 837,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate/angaria_source_selection_comparison-flags.make",
+      "sha256": "4547ff69b0b87d221da9ebf2f6cf881c545f62523f03dd38262a43cc7eb0e1c6"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate/angaria_source_selection_comparison-link.txt",
+      "bytes": 283,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate/angaria_source_selection_comparison-link.txt",
+      "sha256": "3213dce373c743edd8ba14a60c5fb520177ba957f96f5044949a55a82768803d"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate-build.log",
+      "bytes": 14847,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate-build.log",
+      "sha256": "c1fb7afecf4257f657fbf04b2e67a99ce64fea0db5d7d3c4b092dadb3f0e73d3"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate-configure.log",
+      "bytes": 2828,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate-configure.log",
+      "sha256": "2c4d6dea58fabeeb6f6ce7f9c2d7a101443633d66eed577f1d9d1ddc300dc89f"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate-preflight-build.log",
+      "bytes": 14847,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate-preflight-build.log",
+      "sha256": "bd93909987d0f4e899d62850092f5b3ed1f7fd86beb4feb0d9dad80af99aeecd"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate-preflight-configure.log",
+      "bytes": 2838,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate-preflight-configure.log",
+      "sha256": "861318a21ad9909f25846aeafffdffda6e00b6aeefdce608afc40ee4ca9521c8"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate-preflight.log",
+      "bytes": 1091,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate-preflight.log",
+      "sha256": "21968ae12e0385eb74f9507c1763ab537dee8e7ec62a0468bc82674e8bec441e"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/candidate-source-sha256.log",
+      "bytes": 143,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/candidate-source-sha256.log",
+      "sha256": "8ba6656b3ae2febb172400e6cae1f1efa2bdf299c82f92e9ddd1207450edc35d"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/cpu.txt",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/cpu.txt",
+      "sha256": "138d1b78602d9d230bdddd3e13997cbea3d7038603a67f8eace112bf75ec72a5"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/freeze_candidate.sh",
+      "bytes": 1282,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/freeze_candidate.sh",
+      "sha256": "48a2de5911f0e94d3e9e31cd91641c4657ef657862dda91e55ffed3b681a1efb"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/host.txt",
+      "bytes": 139,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/host.txt",
+      "sha256": "afc99f5879d8327030bb4dc39c73a05259278415940682e7afa4277b7b2ec27d"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/mac-stage-sandbox-error.log",
+      "bytes": 54,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/mac-stage-sandbox-error.log",
+      "sha256": "4b48e95fc2c708e90935b4eb0c7fdbef56360fded00e57f1b083e052354d3774"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/preflight.py",
+      "bytes": 2893,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/preflight.py",
+      "sha256": "e60049d137d7a582148fbb1c428999846adb18e0aa219668ecfa13b52321b05e"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/publishing-tail-confirmation.collect.log",
+      "bytes": 993,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/publishing-tail-confirmation.collect.log",
+      "sha256": "05bdc7b49f9312a76682474240fa096c3884d61832e8936b1217f816d71040de"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/publishing-tail-confirmation.verify.log",
+      "bytes": 42,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/publishing-tail-confirmation.verify.log",
+      "sha256": "c6bca683d52b60ebbb8694bfa464a9fa37044a9417f058bc55b49e030dc807b1"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/publishing_tail_confirmation.py",
+      "bytes": 1140,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/publishing_tail_confirmation.py",
+      "sha256": "5cab61ad2535149975bffd79c9bfa526424b93e688542d52f43baa4d258da4b0"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/qualification.collect.log",
+      "bytes": 10080,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/qualification.collect.log",
+      "sha256": "921df2b19f9bf83a77edce313a2d59ee352c351c172a50fc004cf7315c75bc8b"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/qualification.verify.log",
+      "bytes": 43,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/qualification.verify.log",
+      "sha256": "955b1fde5045df3c2b29a4a6eb4116923e4bfa2218da80bdb45848a28a3502b3"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/report_tables.py",
+      "bytes": 2569,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/report_tables.py",
+      "sha256": "b2d9a0d67d96b3ba67fa53a542e1404f52da14c14bbc296afddb310dc02ca297"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/run_study.sh",
+      "bytes": 740,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/run_study.sh",
+      "sha256": "74e59f3f1ff35e73428bca8d705bba2039c6ed582e84620e39c88cca457fd4a4"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/smoke.collect.log",
+      "bytes": 1645,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/smoke.collect.log",
+      "sha256": "16a5652c31b1e93f016843abe55ccdefa58513742f2540eb5b2fbd3bd18e4bf2"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/smoke.verify.log",
+      "bytes": 42,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/smoke.verify.log",
+      "sha256": "c75fcaa57187f3998ab55d7bd87ebbb80f096e729b33d6dcf0908d675f57e572"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/stage_evidence-initial.sh",
+      "bytes": 1797,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/stage_evidence-initial.sh",
+      "sha256": "2537687d56801fc8633c910c3797f6a7b2998f0b11639546c5be316cf333d6ef"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/stage_evidence.sh",
+      "bytes": 1989,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/stage_evidence.sh",
+      "sha256": "5cc7e8ab23669915098d29c22b780616a7b6365e4b66f8b4a7ebe7d2e7b94503"
+    },
+    {
+      "archive_path": "mac/benchmarks/setup/toolchain.txt",
+      "bytes": 214,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/setup/toolchain.txt",
+      "sha256": "83b11952afa2f45f3f1f6180b6d75891e9f77e1303eff04c55f69976faca8970"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/manifest.json",
+      "bytes": 38352,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/manifest.json",
+      "sha256": "94e242dba36d71effc9ce02d196be9229b7a41a12e5c558672913e87059cea3b"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0001.tar.gz",
+      "bytes": 5505,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0001.tar.gz",
+      "sha256": "3f0504565aacfa9694ff78e4d4837465d560c8ae2567c7137a82ba544cfe14a4"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0002.tar.gz",
+      "bytes": 5496,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0002.tar.gz",
+      "sha256": "cccea1d72f2167e65d3a94b7e2cc589504bd9801255942b53e89f242d5eca1bb"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0003.tar.gz",
+      "bytes": 5466,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0003.tar.gz",
+      "sha256": "b63ef6362750008fca880b63a3aae4e8ffa732647b01e914515e6d756038553b"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0004.tar.gz",
+      "bytes": 5629,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0004.tar.gz",
+      "sha256": "c15712fd20379570339c1c491627f98219b55a05e416c582c8502bbd92e374c9"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0005.tar.gz",
+      "bytes": 5629,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0005.tar.gz",
+      "sha256": "a340a03ab0e2e211ae087aa4ead479063d98812007d9f38204a85478b44a2c40"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0006.tar.gz",
+      "bytes": 5621,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0006.tar.gz",
+      "sha256": "35de26b68190f22d15854690ff5dfa5ec6894c4022ead0e2c085dd5db818d048"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0007.tar.gz",
+      "bytes": 6133,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0007.tar.gz",
+      "sha256": "09f0435ed8d251c5336a9831478884c0bb7f9ccf2be54d2a76f08b2988593d43"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0008.tar.gz",
+      "bytes": 6119,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0008.tar.gz",
+      "sha256": "dc91127e1e2bd7a8f9772eb6b457e287640043975e85fe223e0e6ceff464233a"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0009.tar.gz",
+      "bytes": 6308,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0009.tar.gz",
+      "sha256": "bee6f80a9c24e17de8c291b8e9c9304345c6d9a61762539d9d7d7b5b42622898"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0010.tar.gz",
+      "bytes": 6273,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0010.tar.gz",
+      "sha256": "2fb855152856122c1c0596be47a84e4dfa8432f0f7c724057773e9fd95b26287"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0011.tar.gz",
+      "bytes": 6360,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0011.tar.gz",
+      "sha256": "73a409b1753c30026ae78c46ea99692d85fb8748d22f00cc579cef552ae9d38d"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0012.tar.gz",
+      "bytes": 6147,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0012.tar.gz",
+      "sha256": "f223e51be9212651d363cb0734022dc08376fa2a9b3dbd1211b970fc3886171e"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0013.tar.gz",
+      "bytes": 5862,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0013.tar.gz",
+      "sha256": "03389471ff39d32c18c7a1f303381fcc1e1cb66efceadac91f8a26ef02d91bcc"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0014.tar.gz",
+      "bytes": 5892,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0014.tar.gz",
+      "sha256": "0ff32d58c61b583ff9c886febbb463e93559d662d88282100f7f31045cfe156c"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0015.tar.gz",
+      "bytes": 5759,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0015.tar.gz",
+      "sha256": "65bb0b6abfa28349da9081a6ff7f138086ea7d8ff5ab6b6450ea3a3f825e92a2"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0016.tar.gz",
+      "bytes": 5659,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0016.tar.gz",
+      "sha256": "d3b4d51382cd16dc5a92fd984d4a454250d20d830c2f81d70697681d360b95b0"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0017.tar.gz",
+      "bytes": 5721,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0017.tar.gz",
+      "sha256": "95db56bf903f051902f6412ebc043d01104be15a8a49f4331b2bc92d3f0a3626"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0018.tar.gz",
+      "bytes": 8722,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0018.tar.gz",
+      "sha256": "6f12eaf9e284f2200647ae5701fc5dc06d6f87a88cf39b6f17ce306b210d9cc9"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0019.tar.gz",
+      "bytes": 10354,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0019.tar.gz",
+      "sha256": "d59519d4e2533f46d9c6e4cbd66b0c9a37733d3119bef386ad7075fe628a40cf"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0020.tar.gz",
+      "bytes": 8816,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0020.tar.gz",
+      "sha256": "c6402c25ae83e5e2afe9deb1af485f761ebaa817811cb60009973fa63b2aa072"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0021.tar.gz",
+      "bytes": 8684,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0021.tar.gz",
+      "sha256": "dfd0953791e3633a3f8e87f638bf5193200276c125c475d6e40f41316625114e"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/raw/attempt-0022.tar.gz",
+      "bytes": 8912,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/raw/attempt-0022.tar.gz",
+      "sha256": "0dee9bdcb2606299c69d979220531843c3104226e7683961af6c04d636558401"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/reports.jsonl",
+      "bytes": 9621,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/reports.jsonl",
+      "sha256": "7019b443a09b3fafb592e5a1730624540df6491e04d78ba3f703ff3302ce12ae"
+    },
+    {
+      "archive_path": "mac/benchmarks/smoke/summary.json",
+      "bytes": 24783,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/benchmarks/smoke/summary.json",
+      "sha256": "54d6383b2d7b9bdbd342c8d6490d0714fd6003c94f161063a21b06ad84c0ba99"
+    },
+    {
+      "archive_path": "mac/strict/CMakeCache.txt",
+      "bytes": 18054,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/CMakeCache.txt",
+      "sha256": "e256c813a5094b79d871856876c82acf2ea2afe09bd7424b26237f51ac5598f3"
+    },
+    {
+      "archive_path": "mac/strict/benchmark-transfer-checksums.log",
+      "bytes": 9684,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/benchmark-transfer-checksums.log",
+      "sha256": "b70c4ffd1af03a431b5ac7503f6279cdf3189e124363a4203eece929cec51339"
+    },
+    {
+      "archive_path": "mac/strict/build-bcbd531.log",
+      "bytes": 3320,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/build-bcbd531.log",
+      "sha256": "b9e29bfe5ee79bda460df3ae17ad80b2300b0358f80b246abf5df625de94e994"
+    },
+    {
+      "archive_path": "mac/strict/compiler.txt",
+      "bytes": 200,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/compiler.txt",
+      "sha256": "ce403379b194079b66c357f092406ba3c976e92f75e4a332c2580339788ba1b1"
+    },
+    {
+      "archive_path": "mac/strict/configure.log",
+      "bytes": 844,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/configure.log",
+      "sha256": "001102d08a174a63a87b8c7eee011cea130971d927cd37fa03c747c96b38f6b2"
+    },
+    {
+      "archive_path": "mac/strict/credit-repeat-bcbd531.log",
+      "bytes": 7637,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/credit-repeat-bcbd531.log",
+      "sha256": "7b5136baa9d1ab9e3bc483ce0b21b4b3e7f51485aff092d2613d7005f4336c52"
+    },
+    {
+      "archive_path": "mac/strict/ctest-bcbd531.log",
+      "bytes": 396216,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/ctest-bcbd531.log",
+      "sha256": "452e8b6e33b09c375e8c368da25d9995354c80139e8dd89be385d19e0e4dd355"
+    },
+    {
+      "archive_path": "mac/strict/ctest-bcbd531.xml",
+      "bytes": 1207736,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/ctest-bcbd531.xml",
+      "sha256": "c795a7a383256d2a4cddf87fd6c852a2fa13a7550e055b641bddbae56b8914df"
+    },
+    {
+      "archive_path": "mac/strict/ctest-initial.log",
+      "bytes": 395917,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/ctest-initial.log",
+      "sha256": "fe4ebb8fca8a613cc6eeafa0eddb5f558f20a9adc3978cd83a630a20205fc2b5"
+    },
+    {
+      "archive_path": "mac/strict/ctest-initial.xml",
+      "bytes": 1207004,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/ctest-initial.xml",
+      "sha256": "db36db73d1d31ebfa9d4d67804839f3d0a9846f588713a8803a5fda2174ac6f2"
+    },
+    {
+      "archive_path": "mac/strict/initial-build.log",
+      "bytes": 14312,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/initial-build.log",
+      "sha256": "9b657ee1e9e0dac80dd51afb636ff1158c64da3e4e0cf25384b4f84230087ebf"
+    },
+    {
+      "archive_path": "mac/strict/platform.txt",
+      "bytes": 13,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/platform.txt",
+      "sha256": "16b8cd028eb757aab907ab404e1656e01783846457156eec99372a91fc1b104d"
+    },
+    {
+      "archive_path": "mac/strict/rebuild-worker.log",
+      "bytes": 12330,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/rebuild-worker.log",
+      "sha256": "18636038cf44d532964645ede4efa9aeda4cb9297af50ebfbcfe107f30e45484"
+    },
+    {
+      "archive_path": "mac/strict/targeted.log",
+      "bytes": 3682,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/mac/strict/targeted.log",
+      "sha256": "b6c428c0f29889f4f33ef7d9625f437d0bc132bee6719c453af50d0eb306ad1b"
+    },
+    {
+      "archive_path": "neo/benchmarks/SHA256SUMS",
+      "bytes": 28264,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/SHA256SUMS",
+      "sha256": "8f67ba76dc84d2a599f4090dd4b33a48eac26e67c0f2c671eb806aedb5760bf6"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/manifest.json",
+      "bytes": 96763,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/manifest.json",
+      "sha256": "08fa142cee35ceca06c4be3c74655b2a64fbcd4ae23142e47191f6f7bfef2e1c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0001.tar.gz",
+      "bytes": 98232,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0001.tar.gz",
+      "sha256": "f2ca9dcd599a3dd126515142687d86c3ca3d5b85a8ae707d5ae87ba63abdb8cd"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0002.tar.gz",
+      "bytes": 98010,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0002.tar.gz",
+      "sha256": "851ee01c8e5aaa7270079a1d42020fc7751da72c93d117aced4f7b23bacf3393"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0003.tar.gz",
+      "bytes": 96969,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0003.tar.gz",
+      "sha256": "df9ddfffccf6e3279ccfa0f5756e805127f7df8a51b4ecd3587c9d20b09ca094"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0004.tar.gz",
+      "bytes": 102829,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0004.tar.gz",
+      "sha256": "742e145c0120a1c5a39b593239fb25c06a8b43ce22ef9a66d2278103dc57f898"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0005.tar.gz",
+      "bytes": 102333,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0005.tar.gz",
+      "sha256": "5e2cb314fabb969261d513d71fd07da3317a8fbeb4af00ad40ea7b1ecbf6ef9e"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0006.tar.gz",
+      "bytes": 102308,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0006.tar.gz",
+      "sha256": "dc49ec8f0be3fd6fdac752dd94a5b91e659b5bfa7359259d7029b5662fe65e53"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0007.tar.gz",
+      "bytes": 98198,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0007.tar.gz",
+      "sha256": "580ffc7a2f0e26243e6e52dfca053cf7d01f00e965cda03ee398e78fe4ae668f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0008.tar.gz",
+      "bytes": 97869,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0008.tar.gz",
+      "sha256": "8be12642b5133f5ab6b43627fdd168fda074fe1c47aaaf7879f87f4ce14c2a75"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0009.tar.gz",
+      "bytes": 98697,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0009.tar.gz",
+      "sha256": "1d79bbdd42f0bb7fec45b41c1f8f365ed5e770fc6c1e1728143766cebedd8431"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0010.tar.gz",
+      "bytes": 102865,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0010.tar.gz",
+      "sha256": "fe6035176ddcbfdbc1461e97036ee5da0becf81762268fd26575840323844551"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0011.tar.gz",
+      "bytes": 102347,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0011.tar.gz",
+      "sha256": "a5bfdf19b5c62ff67af8acae57a1b747cfcf19c5bef2c1215632211a58613c94"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0012.tar.gz",
+      "bytes": 102704,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0012.tar.gz",
+      "sha256": "a64c8f6d45226931f92b5897b2bf1070dfd38a09a24592dce21a3d28b662810f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0013.tar.gz",
+      "bytes": 1000817,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0013.tar.gz",
+      "sha256": "fff1ada2ebe0529b2cc59cb2deabde45341f8918caded90fab50a1f7d22b9c66"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0014.tar.gz",
+      "bytes": 994028,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0014.tar.gz",
+      "sha256": "ccb9aea5ceac3e703b578290d9785dd3bdfc0476ea567db8548f6298a1d3ec53"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0015.tar.gz",
+      "bytes": 1063379,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0015.tar.gz",
+      "sha256": "bbe68f679746d3e76d8317f3bd8b9ee5a61e073623d78f69b93fccb32019ae31"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0016.tar.gz",
+      "bytes": 1064015,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0016.tar.gz",
+      "sha256": "6c6b93f3c869c11770066451be68f3292e2ed42a9772faa75ff90cbf05dc20ed"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0017.tar.gz",
+      "bytes": 1063691,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0017.tar.gz",
+      "sha256": "c22ffedd06ad3ddb8df2696d470210cf240196cf0a9affbac5f05fe078d00dc5"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0018.tar.gz",
+      "bytes": 1000008,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0018.tar.gz",
+      "sha256": "45c13cb3ce5990d8a34a2f12b1bd71fd6dada475bb4f400a3545b1a9977ae055"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0019.tar.gz",
+      "bytes": 999059,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0019.tar.gz",
+      "sha256": "ae83fc92a960e3b2e9b99c5ebdf0ff67d662d2454a5a23872355c6e2d4283124"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0020.tar.gz",
+      "bytes": 967709,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0020.tar.gz",
+      "sha256": "238d7d03f253c9771186f2a4922857e36faca07decdd343bfdb2c34db3164a7e"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0021.tar.gz",
+      "bytes": 1067343,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0021.tar.gz",
+      "sha256": "f99fa62197ce998eacb484455907c30cec38c3f4a814c8a92f398b5a4ae46de3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0022.tar.gz",
+      "bytes": 1066050,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0022.tar.gz",
+      "sha256": "bb0ec1bd1831ae09b30039652ac2c48147135dc839e4d777e85d9e514f4ae656"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0023.tar.gz",
+      "bytes": 1061995,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0023.tar.gz",
+      "sha256": "3fd39f76fdad63e559618e662f356757425e4efe957173ddec82d9402f89be04"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0024.tar.gz",
+      "bytes": 1000129,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0024.tar.gz",
+      "sha256": "218d9c24813c5dab0a878b7f39c490f8a0e10f07bbd797522ccd7b52f0c37515"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0025.tar.gz",
+      "bytes": 935647,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0025.tar.gz",
+      "sha256": "1902dd3d8f649988d7b484e6d673a1abd320d2e56944b386f7a14ef0f9bb5db3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0026.tar.gz",
+      "bytes": 934665,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0026.tar.gz",
+      "sha256": "073fd928e4059b8baf49f3f11acc70e543eb5961d69c5a2e3dbb23eee5b1ae85"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0027.tar.gz",
+      "bytes": 763763,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0027.tar.gz",
+      "sha256": "1d43209ddb85af50946c2f4e39d7156415dd6a63f5bc557ca4b020179036f97b"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0028.tar.gz",
+      "bytes": 888419,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0028.tar.gz",
+      "sha256": "2591a9f8ef41d92344ca10a078bec80bd1bc22bad1815e26529500e677b9c80a"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0029.tar.gz",
+      "bytes": 887992,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0029.tar.gz",
+      "sha256": "fbfa2a771471dc66057fdd7c72813cd1ee998067dc56b077003b2eae782077d2"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0030.tar.gz",
+      "bytes": 1797142,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0030.tar.gz",
+      "sha256": "7cd895bc4d4be67a49611c4702204f1aef171b6385fd4cc38c3d0f7f239c0c65"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0031.tar.gz",
+      "bytes": 1843709,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0031.tar.gz",
+      "sha256": "a45fa8dbcee50833d54b382c8b4e9844c0dea888de18fcd75a02fb94f4003527"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0032.tar.gz",
+      "bytes": 1695805,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0032.tar.gz",
+      "sha256": "3eec447759224ad65f0c8d51143404ed0172a32a1dfbea771b53029196f6e707"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0033.tar.gz",
+      "bytes": 1691763,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0033.tar.gz",
+      "sha256": "7201cb2f3a7e129dac0d9988220b044afd9c6b1361490c9e22c6fc9b634186b1"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0034.tar.gz",
+      "bytes": 1798458,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0034.tar.gz",
+      "sha256": "ec5b7b1ad2647bfe1e01e587f89a94490dd965636ef00d5b990397928ea0f87c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0035.tar.gz",
+      "bytes": 1691265,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0035.tar.gz",
+      "sha256": "be4a54f707c93b82c69b287955db31c5e7bb3b5f24dcb426d1445299f6222771"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0036.tar.gz",
+      "bytes": 1698312,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0036.tar.gz",
+      "sha256": "3d18c4db4c5d0f0c3e7fda7cb420cc21d5398ac9f6b35b8c06d575fc9f2b2282"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0037.tar.gz",
+      "bytes": 1837214,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0037.tar.gz",
+      "sha256": "2ded3d554776f3f334d534ab6b8e56232e873884f70790682943ee7de7a74cd1"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0038.tar.gz",
+      "bytes": 1795423,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0038.tar.gz",
+      "sha256": "cad8de85e6914597908db61437574ec800365c3d43ed99671e6925101254e781"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0039.tar.gz",
+      "bytes": 1797872,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0039.tar.gz",
+      "sha256": "f470ec42e785f715e2421704c011f44fc6afa2d0379e9b770c6e8f5d6cbe8895"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0040.tar.gz",
+      "bytes": 935982,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0040.tar.gz",
+      "sha256": "9de57deff946d9c6e04d96b67f9c7f82d2def6d5642a10ab79ae308a8c86e690"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0041.tar.gz",
+      "bytes": 887361,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0041.tar.gz",
+      "sha256": "5a7264669f64011c0a58ad18bde09ad5788b0e8b91f3ab291a24f81fd6351747"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0042.tar.gz",
+      "bytes": 888476,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0042.tar.gz",
+      "sha256": "3352c23d7e8979c1f0679b6d91b7dc0f0e6b1de1e253aea28390aacb1283be7c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0043.tar.gz",
+      "bytes": 763849,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0043.tar.gz",
+      "sha256": "0618cbdc16f8403270c2dba53daa94833a445e678507b7c4575c4cd322850d18"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0044.tar.gz",
+      "bytes": 934372,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0044.tar.gz",
+      "sha256": "6c985018ea861083969a72d2865daeaf0f63acac08df5853e83bc7066f194bcb"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0045.tar.gz",
+      "bytes": 1066102,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0045.tar.gz",
+      "sha256": "99a9ab6d2b9b9938a3c6362981f312e7ff4db4deb6b7bd57814869b62934f620"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0046.tar.gz",
+      "bytes": 1066325,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0046.tar.gz",
+      "sha256": "4b49bcc10d1d075a0528419f0916893602d5095759a5d3193e4b30a99ae84844"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0047.tar.gz",
+      "bytes": 972828,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0047.tar.gz",
+      "sha256": "04ad0ebadb446b0cc3ed5c6cad7a5b60596bf5e252c02c3a2c6b641c722f6d79"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0048.tar.gz",
+      "bytes": 999549,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0048.tar.gz",
+      "sha256": "abd371a2fb257e93941b6560d4bd6c10371b778628f0d185096c6fa5183788af"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0049.tar.gz",
+      "bytes": 999463,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0049.tar.gz",
+      "sha256": "5f5eeb4f617601a53137d23e103b66ab245ebcecd20b7c29dc7d04b348da0740"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0050.tar.gz",
+      "bytes": 1063297,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0050.tar.gz",
+      "sha256": "f8fc67d728f64929a43ddf1d72a275482458ae1a4c052cd4a2b41b25c19d28da"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0051.tar.gz",
+      "bytes": 1063428,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0051.tar.gz",
+      "sha256": "e9f2c9229a6b57f6a3e5a49cd18bb3d45fba5fb4262fe6f22bcd3cde2e8018f6"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0052.tar.gz",
+      "bytes": 1063051,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0052.tar.gz",
+      "sha256": "e12e467b2f5eca2d2520ad1146559acb9b81b9c2d7de4fbff07ddb225630fc3b"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0053.tar.gz",
+      "bytes": 994292,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0053.tar.gz",
+      "sha256": "3fddac80b9ffd501d98b1e14e3b7fca8d64bc07d9c0b5a74a03cbda9d552e6af"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0054.tar.gz",
+      "bytes": 1000707,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0054.tar.gz",
+      "sha256": "70dad0bf003fabd3692bda32ac56f3ad0a5298ee626f6bc399e70670459da3b3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0055.tar.gz",
+      "bytes": 999951,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0055.tar.gz",
+      "sha256": "6b55e54569b70da4a8057519036d225874648cfc17947e27036b6337c1e40090"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0056.tar.gz",
+      "bytes": 1063497,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0056.tar.gz",
+      "sha256": "1a0888d0b7c1a8a2b98e464c5fd3725079f65f56b46fd0bcb0a1a0e8d7e8230c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0057.tar.gz",
+      "bytes": 102777,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0057.tar.gz",
+      "sha256": "2525fa9733067cd00b67747fa9a3adac9da628ce5cf2f5a649d0144ce2d8bb10"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0058.tar.gz",
+      "bytes": 102717,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0058.tar.gz",
+      "sha256": "6e699ef800a194540e34768c4f9b4b005391bfe83ea379b0a10cdb7b56313018"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0059.tar.gz",
+      "bytes": 102388,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0059.tar.gz",
+      "sha256": "0e225d0bc312482dfa059cc30585bf187889f3e8bccb3a2aaf6af04438918276"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0060.tar.gz",
+      "bytes": 98647,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0060.tar.gz",
+      "sha256": "1729032d3959a24b73b364ecbd749864f4979f20d59345b1f03b360a831611f1"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0061.tar.gz",
+      "bytes": 97739,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0061.tar.gz",
+      "sha256": "178b14ed746a7c2c8ccf7b2e29b3822842343244a7b00fc4c8c86f2497df1598"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0062.tar.gz",
+      "bytes": 97994,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0062.tar.gz",
+      "sha256": "8eae13d6cc7856c8adb4bf1918f42631481a3865af86b15fc2c0de1c545712d5"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0063.tar.gz",
+      "bytes": 102420,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0063.tar.gz",
+      "sha256": "81badd8b13f9e040b8751f4c9ca5531db67f519a54edc54a8366937ff1083478"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0064.tar.gz",
+      "bytes": 102055,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0064.tar.gz",
+      "sha256": "0d83d7c649290ec2156fe1d49b2b9f8cb72aff5b532e75d2b6ab3353f487cfad"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0065.tar.gz",
+      "bytes": 102282,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0065.tar.gz",
+      "sha256": "138d76ea05a015eb617fdf97431580bca57aca798361aa49e5716777d88443e0"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0066.tar.gz",
+      "bytes": 97893,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0066.tar.gz",
+      "sha256": "747ef35e9f689626c8a50b83cc413d78c7ea6f235b3d9704135ab8785fbefbc8"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0067.tar.gz",
+      "bytes": 98027,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0067.tar.gz",
+      "sha256": "2bfb277cf8288d1b26ffea3150155d77fc8322e6d3f971364df18b5a7db4505d"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0068.tar.gz",
+      "bytes": 97671,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0068.tar.gz",
+      "sha256": "3c9bf9ad621b4fb6fb45d57ce762fc229b0f03a5ab28af7489f71cd701fd6596"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0069.tar.gz",
+      "bytes": 98002,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0069.tar.gz",
+      "sha256": "91f883dd8931bc5b87f82360087d04cdee41fc1faac66be643b51eef9d0b8f56"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0070.tar.gz",
+      "bytes": 97490,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0070.tar.gz",
+      "sha256": "f0472f5d56b53b3ee4aa3f02bbb4579b304a74ee31044017a1b2c9770296a7f8"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0071.tar.gz",
+      "bytes": 102360,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0071.tar.gz",
+      "sha256": "e07e4264da96acdc58cc7d3dd4689ec9e483d7b4b2414fc48ee666061998b239"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0072.tar.gz",
+      "bytes": 102729,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0072.tar.gz",
+      "sha256": "b057e7421027f2b7c620763c9fe895e8b09bb7c607c15bd2556d52718794f94b"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0073.tar.gz",
+      "bytes": 102217,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0073.tar.gz",
+      "sha256": "508160ab034eeb57d83d54de42db94e7b048f89c75ceb130ebff69a2d71dc47d"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0074.tar.gz",
+      "bytes": 98257,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0074.tar.gz",
+      "sha256": "c13584f56812f0786b1353b7de511142a82c7998be5cfd7946c6168d051dfe8e"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0075.tar.gz",
+      "bytes": 97902,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0075.tar.gz",
+      "sha256": "cc53eb004cac80d418f70ac4a2fde92197e83a9850d9cef7e8502e5066c2c6c5"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0076.tar.gz",
+      "bytes": 99071,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0076.tar.gz",
+      "sha256": "bdd721502be04d75c98a84e9eb45cd59dd5c4d0129e9892d0db8db0165309de1"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0077.tar.gz",
+      "bytes": 102783,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0077.tar.gz",
+      "sha256": "844b57a2ba94857468efcd957b71e6454cb4cee032de57bff818760f20d6a047"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0078.tar.gz",
+      "bytes": 102776,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0078.tar.gz",
+      "sha256": "50cae7677a61e7e9de4821787fd58f60db5c88767fabc0b532dd37449a116e45"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0079.tar.gz",
+      "bytes": 102509,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0079.tar.gz",
+      "sha256": "0cbb49e660c2ddaceb8b9995b8702f1b59a80bedf3bf85c78295de64138d8672"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0080.tar.gz",
+      "bytes": 98019,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0080.tar.gz",
+      "sha256": "e436923ffee9ec6df954b4d00bf063fa77816763b29bc4fc6ee6f892ce365213"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0081.tar.gz",
+      "bytes": 995041,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0081.tar.gz",
+      "sha256": "9f6052b3188c6e6bc35a4b462dca2bef70b9a191f7cdfc48a049cff16b2c4bf6"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0082.tar.gz",
+      "bytes": 1067635,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0082.tar.gz",
+      "sha256": "332c4eb9fc7f3e9dfbd6718e25476e1085b1d2f3dd17255922109c0ee09690c2"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0083.tar.gz",
+      "bytes": 1069222,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0083.tar.gz",
+      "sha256": "708dad09a147c531608c1115158d0e22ab0eaba1356319fcc60f31b94e393151"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0084.tar.gz",
+      "bytes": 1067900,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0084.tar.gz",
+      "sha256": "d4342a4f2b6a809060b2688bb6088cedd6a15beffc75594f109c99fcd49b377a"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0085.tar.gz",
+      "bytes": 1007696,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0085.tar.gz",
+      "sha256": "b41be46f803d78c7aa81159a89f8cad24b76812bb2bc7a5e4e9f5c5c74fa40fa"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0086.tar.gz",
+      "bytes": 1008845,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0086.tar.gz",
+      "sha256": "bee33d805c4e9f1153dc41a87565c51b725560dd138fd15e48e4b52402494044"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0087.tar.gz",
+      "bytes": 1008720,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0087.tar.gz",
+      "sha256": "eea814852973a405dac9b945bcef2399aae1da23bceebd6d31baca65496d5566"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0088.tar.gz",
+      "bytes": 1070772,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0088.tar.gz",
+      "sha256": "5df731630735fd9ca7deec30e3e8ee08ad7c54ab7742b3a7baad304945a15869"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0089.tar.gz",
+      "bytes": 1070689,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0089.tar.gz",
+      "sha256": "8067dec7ea376557f181fe3a478197f601f18623c2e5b060719b8a304de75345"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0090.tar.gz",
+      "bytes": 1072134,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0090.tar.gz",
+      "sha256": "2d3a5e1e7987ffbe449669c52b29c181d3c19139279980aa44df6b40c87263b3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0091.tar.gz",
+      "bytes": 1007059,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0091.tar.gz",
+      "sha256": "bf32331071ceb13adc6dba9d0934036a33d5f26abdcebb178e9912b537cce4d4"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0092.tar.gz",
+      "bytes": 1008151,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0092.tar.gz",
+      "sha256": "ae74d7266d220c9a29f232c4773cc896bed1d1194cb98218818a8ffc64569257"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0093.tar.gz",
+      "bytes": 938494,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0093.tar.gz",
+      "sha256": "0da9b7d86202fdd770c3affecd756330decbcb5ecef4252a4141618a7230393c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0094.tar.gz",
+      "bytes": 768432,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0094.tar.gz",
+      "sha256": "49fdff6a31991b50ad7e0cb1ada998d34a7d55b307ccf2914f37e83c4982364f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0095.tar.gz",
+      "bytes": 892770,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0095.tar.gz",
+      "sha256": "b45daf0d7ab179996d44c11f0d4d772ba6e0c9c8af438e045d496a9b697e90bf"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0096.tar.gz",
+      "bytes": 891005,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0096.tar.gz",
+      "sha256": "7b51d4f145567b8023548ea36a8449bc54dcf11d66e6acbf66b4976fc9f4b10a"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0097.tar.gz",
+      "bytes": 941349,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0097.tar.gz",
+      "sha256": "d1449e6bc1e73ac78ee745d2d368d63b8212f267eb12f1e2cdf2b66ad4ab3af9"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0098.tar.gz",
+      "bytes": 1872489,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0098.tar.gz",
+      "sha256": "9d84b6ceb022911e92f5918794ebe3494393d1209c14dc46e4ebbcf5a7db5435"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0099.tar.gz",
+      "bytes": 1720901,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0099.tar.gz",
+      "sha256": "673c5f3abe960a21e0147a258094e1b87ef867634d47c0ff949ca6ed58fd4fb0"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0100.tar.gz",
+      "bytes": 1723078,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0100.tar.gz",
+      "sha256": "ce2e99da8086f306026734af89ab2a782dec9e0f0e897028729454dba1e0e67f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0101.tar.gz",
+      "bytes": 1818779,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0101.tar.gz",
+      "sha256": "ccb50725543c7e45c1121ef4d317ce9c53f9b659352a8a02679b1a2d512a6394"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0102.tar.gz",
+      "bytes": 1815552,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0102.tar.gz",
+      "sha256": "8e72770ca6ba42423d0516f890309a603d9022e73aef43073b547443dcf9fc1d"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0103.tar.gz",
+      "bytes": 1725673,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0103.tar.gz",
+      "sha256": "cf15fb2dd2b2fc7742b0121e43ee54acb9d9ffaa8f36131c60282b9519dfe064"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0104.tar.gz",
+      "bytes": 1868545,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0104.tar.gz",
+      "sha256": "f170aba346089f6e9ed5f20cd27bb21c4ffddebe6df7383d74af62b2d768fba7"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0105.tar.gz",
+      "bytes": 1814688,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0105.tar.gz",
+      "sha256": "fb6fbcd7d7cf467502dca511a3e4a2b273b8fa3879aa5448719dba0f3524c3c2"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0106.tar.gz",
+      "bytes": 1816419,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0106.tar.gz",
+      "sha256": "9b98542b1ad23aeb64de6c4262892e00c270ab0fdf1414e4be13dce7072241dd"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0107.tar.gz",
+      "bytes": 1716300,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0107.tar.gz",
+      "sha256": "2faa803f1f8780befcdaea1903d7180900bba90bf2132aaed226585277bd7251"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0108.tar.gz",
+      "bytes": 892477,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0108.tar.gz",
+      "sha256": "9b4236b648137997badad98f6fb7998b939a3f7f1c942a03149a4ee4be5bd2ea"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0109.tar.gz",
+      "bytes": 893373,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0109.tar.gz",
+      "sha256": "c9fc3bdedb902fddba889d4d45ce6afa321e8c2716a8cf52b06391aca36a6a1c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0110.tar.gz",
+      "bytes": 768058,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0110.tar.gz",
+      "sha256": "77f5667409addd6abac079166fabd7039d02e8669b302db1096902befeaf4bd2"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0111.tar.gz",
+      "bytes": 938437,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0111.tar.gz",
+      "sha256": "08f8a7e9eb976d6a729467248947471a9f646f62659c1c9cac9a18b26847dc59"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0112.tar.gz",
+      "bytes": 939333,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0112.tar.gz",
+      "sha256": "1131d969235b17f39e17ed359297a71296f09f20989c7be79bdf9664c4ce689e"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0113.tar.gz",
+      "bytes": 1070167,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0113.tar.gz",
+      "sha256": "76ac0e159cbdabfe73d91545433893d0799b8598c7e691f2b422d8668f3f15cf"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0114.tar.gz",
+      "bytes": 1001119,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0114.tar.gz",
+      "sha256": "590c611b47515817009896b8d9f38a488c2557194f915c38155611ee11b8b24c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0115.tar.gz",
+      "bytes": 1008570,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0115.tar.gz",
+      "sha256": "14044f246dc561c7fc2e0f6f9ffb2b47a59c42f32e315cf7f3ff66581d32f1e2"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0116.tar.gz",
+      "bytes": 1007235,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0116.tar.gz",
+      "sha256": "0eb00401294e761b62a85dae0b03a11d529eb80560622eb719190b0ae2e3c719"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0117.tar.gz",
+      "bytes": 1068029,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0117.tar.gz",
+      "sha256": "475aa5b886fb6fed0d132a6327ed3056c15d83adeb3d80b6dddc4a29c073b99d"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0118.tar.gz",
+      "bytes": 1067771,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0118.tar.gz",
+      "sha256": "e80fb461bdcabdf4aabcde0080b4f3d22b7e753b31ff9563c5ba36bcdb45b8d3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0119.tar.gz",
+      "bytes": 1068906,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0119.tar.gz",
+      "sha256": "6d5fcec102cc5f96ce95b3346fe41be028dd0c22edf00ed01db9c2f5d916f1ac"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0120.tar.gz",
+      "bytes": 1004486,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0120.tar.gz",
+      "sha256": "5b3ad787ec12058289d3cbd9e235c0abd999529e1ea05de3784c8b282a6480a1"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0121.tar.gz",
+      "bytes": 1007223,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0121.tar.gz",
+      "sha256": "76b6c9f09703af897ab773e66a660a02ea66eeea5ee13d5d3d009cbfc328ce1e"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0122.tar.gz",
+      "bytes": 1006915,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0122.tar.gz",
+      "sha256": "a2ff637b72ff14c6845f4b6640be43aacb7219fc75c30b18745d9813389230d3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0123.tar.gz",
+      "bytes": 1068164,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0123.tar.gz",
+      "sha256": "9040012d8a22ee78fc1fdb99dcfe863a54700c1acccff1e719bfd05ca1405e8f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0124.tar.gz",
+      "bytes": 1068781,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0124.tar.gz",
+      "sha256": "51110372c6ef77670058599e14b17f65fa433286fe900a0b70407b7b06a16dba"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0125.tar.gz",
+      "bytes": 102858,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0125.tar.gz",
+      "sha256": "dd9f8a8b1ba9d9aae842d5464a38fbd25fe8af6b3a2d8a6090736de163073c46"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0126.tar.gz",
+      "bytes": 102820,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0126.tar.gz",
+      "sha256": "cad00bde7aa9ed6c5b2feefe2507266627c161343a9b51f6814bc04287109c14"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0127.tar.gz",
+      "bytes": 98777,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0127.tar.gz",
+      "sha256": "6242d4c923184609c3122e72d2f475c01342d122f4b0c894338a4f98e5ed1525"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0128.tar.gz",
+      "bytes": 98447,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0128.tar.gz",
+      "sha256": "4647ac23e19143d1665111180280ad9c7e29114ae86cf4293637aa873f88a0d8"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0129.tar.gz",
+      "bytes": 98168,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0129.tar.gz",
+      "sha256": "46bbdfe10542af72f48faf51879160160998305c6fafeb809b058faf45b3cae3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0130.tar.gz",
+      "bytes": 102194,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0130.tar.gz",
+      "sha256": "e394f5d264a449330809c5587d39c60fc92181cb9a2a028d20f344b2e9bac1c8"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0131.tar.gz",
+      "bytes": 102613,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0131.tar.gz",
+      "sha256": "f0661b869d50baf53b1e6afe50d03972ccaeda9750f975b4ded140991d8b9d9b"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0132.tar.gz",
+      "bytes": 102501,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0132.tar.gz",
+      "sha256": "88a7b67deb6a5ea6d9e3420d4f91c83394b539c7f597519213413b250e4af817"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0133.tar.gz",
+      "bytes": 97822,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0133.tar.gz",
+      "sha256": "de7f051b3d60962b04ef624b4a33553438f4a3ee7e576b346edc4b5d00d81409"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0134.tar.gz",
+      "bytes": 98270,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0134.tar.gz",
+      "sha256": "809676b140005723e0d7e8fad41f83bb4c265defe9a428db4bfcffcb32daf47f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0135.tar.gz",
+      "bytes": 97922,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0135.tar.gz",
+      "sha256": "7426b745a4e5fdb442617dbed259778526031b0f960c7583e3aa51827cd81159"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0136.tar.gz",
+      "bytes": 103207,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0136.tar.gz",
+      "sha256": "ba1305c21e2b3927f49b0cdfb5d6d3f4980cb1048097cddbcbc5e4e4e54e15f8"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0137.tar.gz",
+      "bytes": 98170,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0137.tar.gz",
+      "sha256": "260705aa7f7597832e322bd32c3ebc7a6c0346164d4614575dea77361c0087a5"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0138.tar.gz",
+      "bytes": 102604,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0138.tar.gz",
+      "sha256": "f14e2ab0929cab3c8405b0e6c66aa23e2c4bdfa0dcbb2e3a60bb7d5bb413fed8"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0139.tar.gz",
+      "bytes": 102432,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0139.tar.gz",
+      "sha256": "023e80899109025cbff46176a3a3d5ac33fc75f589cbd51fc0ef0ecff1763385"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0140.tar.gz",
+      "bytes": 102295,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0140.tar.gz",
+      "sha256": "8b06ea15549d216787e5f43a6d568e44c9128cb95bc5617796aab2b37643d31c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0141.tar.gz",
+      "bytes": 98461,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0141.tar.gz",
+      "sha256": "681ba4990de909ac4fcc6416f06c5f96143c3ce31166a41741407638d1055257"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0142.tar.gz",
+      "bytes": 98395,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0142.tar.gz",
+      "sha256": "f29b449178d1ccffbab3db2001044119182acf30a553ee2f110c07ee766c4f21"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0143.tar.gz",
+      "bytes": 99059,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0143.tar.gz",
+      "sha256": "6d98813e64e44ae056f83d9b0d343391497b7dd677d0cefbdfc874a71d54a97f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0144.tar.gz",
+      "bytes": 102705,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0144.tar.gz",
+      "sha256": "1ac40b8f435e107daca726498f09aeafbe2514da5c9780416d0870dd8ea5fe05"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0145.tar.gz",
+      "bytes": 102277,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0145.tar.gz",
+      "sha256": "ceeb213a425d86291f2e97afc7b8ec214de2ade59a1964a87179e06f8bd1ee27"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0146.tar.gz",
+      "bytes": 102843,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0146.tar.gz",
+      "sha256": "6bbbcdb3f6c3b0612c6b6c51ad06a221817cccb635c4b49135cabaf0a30b69fb"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0147.tar.gz",
+      "bytes": 98353,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0147.tar.gz",
+      "sha256": "890c120b2fad1a46ff0cce4efa97789a63472e3412234c6b853d26ef6e0d4268"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0148.tar.gz",
+      "bytes": 97941,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0148.tar.gz",
+      "sha256": "af61208e0d265ca61e376d128075d1d2d113d1050d6aded412cb65e71cee26cb"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0149.tar.gz",
+      "bytes": 1068082,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0149.tar.gz",
+      "sha256": "e5a310d1f14d1ccdb23663ea2643f41c24dcd646aed9ce5f5469d81ac99c59e7"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0150.tar.gz",
+      "bytes": 1067546,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0150.tar.gz",
+      "sha256": "983e486dc212c7b7bc1ca1db7af907692051f2cb65a99577e6c9af5c00c5f771"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0151.tar.gz",
+      "bytes": 1066526,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0151.tar.gz",
+      "sha256": "05ae1ab87ea39467c4657753ed76a98b5dbbcbb9aa1151196bba8b9eeff01c0a"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0152.tar.gz",
+      "bytes": 1007753,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0152.tar.gz",
+      "sha256": "f8fd6f93897b69d24f4563bd9dc64b1567b597ffabf453a5570e2809d87dd1eb"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0153.tar.gz",
+      "bytes": 1008364,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0153.tar.gz",
+      "sha256": "4c63e46cfc07cdf7b7cfd1a6ddddc25a4c81fd1899564a8d80c01d2e0e9505a7"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0154.tar.gz",
+      "bytes": 993889,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0154.tar.gz",
+      "sha256": "203bdb239996c15a4f763123a504e9c1b0eaffc2a12e7cc1caedd3f1e60de02a"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0155.tar.gz",
+      "bytes": 1069919,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0155.tar.gz",
+      "sha256": "c728af3a476d36ccb1b60cf2ccf033e30cddb6ecbd663cffe5563e9717c457eb"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0156.tar.gz",
+      "bytes": 1069268,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0156.tar.gz",
+      "sha256": "d712269adff01b82df24b67cfbf9df30979b24b6440aaf474efe2ed51b8edcb3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0157.tar.gz",
+      "bytes": 1066907,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0157.tar.gz",
+      "sha256": "1eaaf96c5f121af0e0ea61e52ab2d7c66430276f4c5d4310ae215201960cd409"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0158.tar.gz",
+      "bytes": 1005921,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0158.tar.gz",
+      "sha256": "37cb20d2b68701f1ca89d460409dc3fcc8197a8b535356dba70d7d4435c74b9e"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0159.tar.gz",
+      "bytes": 1007411,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0159.tar.gz",
+      "sha256": "df7d784a69b8a50654b18711a0916c41e55f133091bdabd9a60fcd285c6156a8"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0160.tar.gz",
+      "bytes": 1002759,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0160.tar.gz",
+      "sha256": "6873c5c61fd46c48cac4f633e990bfc87015bb885e3c67fe55480713410c4588"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0161.tar.gz",
+      "bytes": 768408,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0161.tar.gz",
+      "sha256": "bbf6989269ab2fb6ea3dfd6ee4d2bf7e8e152de601aa1d5343b1d39a39ea5032"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0162.tar.gz",
+      "bytes": 892954,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0162.tar.gz",
+      "sha256": "92e4df338c116e21d778bdfe680b9734711be221ef2f779a98510892e17998b1"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0163.tar.gz",
+      "bytes": 892256,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0163.tar.gz",
+      "sha256": "02f41e1cf0bf9e68e8888d394ef3cb0c5cb00f3efcd5333fa3d9b8a108bc94a3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0164.tar.gz",
+      "bytes": 940872,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0164.tar.gz",
+      "sha256": "eae62c7d3dddac870ffdb02607b9e2446c9d322aa531e717420b581707dbd587"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0165.tar.gz",
+      "bytes": 938029,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0165.tar.gz",
+      "sha256": "bde62f7f9a4f87cd0db997dd2ff660b9d573c4c2bf0f72b41e7c07593e48bdb5"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0166.tar.gz",
+      "bytes": 1719002,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0166.tar.gz",
+      "sha256": "e8e6008e3ff022afa29c63893a72fef2ea5f9710a1d76832a61d2654c19c285a"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0167.tar.gz",
+      "bytes": 1726091,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0167.tar.gz",
+      "sha256": "03e815bcb745fc464f95dd0900663316c6e36b735964b3d92ae748c8724154ed"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0168.tar.gz",
+      "bytes": 1813442,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0168.tar.gz",
+      "sha256": "8de1eb54bc23de97b68173b0e7430fb41c439ed8e5fb8f3d01c385b7d66bb36f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0169.tar.gz",
+      "bytes": 1814854,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0169.tar.gz",
+      "sha256": "489759cf4c2b828bf0db6003750d63dcae1d4c08669381f2265d36409c2cb3a3"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0170.tar.gz",
+      "bytes": 1877209,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0170.tar.gz",
+      "sha256": "a87f77f14f16ed5a313889bc155ea5a671b102b970195c631894fbcadccf1175"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0171.tar.gz",
+      "bytes": 1870242,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0171.tar.gz",
+      "sha256": "1d026a11002518f9786d7f9b484a9834a0a8f60f17bb080ea42a2de770582112"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0172.tar.gz",
+      "bytes": 1808891,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0172.tar.gz",
+      "sha256": "ce9945fb4911caaf93a24514debca66960efa4a4d190a91e9702de3416db2392"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0173.tar.gz",
+      "bytes": 1812705,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0173.tar.gz",
+      "sha256": "173f8e9718bdb9933860d1c3a66cc0df0f5940bb62fc97375f6f90541aa77a3c"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0174.tar.gz",
+      "bytes": 1723958,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0174.tar.gz",
+      "sha256": "af7f4cf98583c1b3e2494440cf98050c205687540ee1cb3af694f3302b244eb6"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0175.tar.gz",
+      "bytes": 1719938,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0175.tar.gz",
+      "sha256": "c50bed33284449bdf173e93b25903f3093363a54c3c2cd9e5cb80a41857ea7b9"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0176.tar.gz",
+      "bytes": 893144,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0176.tar.gz",
+      "sha256": "ade264bfffe8bde0c33e5d49579ef467de28604cd1b4619c174f534d79fd3913"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0177.tar.gz",
+      "bytes": 768136,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0177.tar.gz",
+      "sha256": "db53dc188c6fa2f651458485e87ab97efb69dcf60a6b0bfe580986489469ad32"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0178.tar.gz",
+      "bytes": 937721,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0178.tar.gz",
+      "sha256": "f8a2bea501cbd6feda8d5fed77a79dab6d4b48c37539e1d327ff73f79632515b"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0179.tar.gz",
+      "bytes": 938255,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0179.tar.gz",
+      "sha256": "acc7113292c51c334fa0c74ecfca346872ccb5e8918f1fa23b25e11527857b29"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0180.tar.gz",
+      "bytes": 891696,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0180.tar.gz",
+      "sha256": "155f7081da0f03fe9a5fc5a58cf748b58d95b70fd8d7014f6ecf02a0efc9757b"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0181.tar.gz",
+      "bytes": 984517,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0181.tar.gz",
+      "sha256": "6ea47b93bb3eba47fa3f474374b1e92e25c01bd6dcfd0117af84b1f5ef3257a5"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0182.tar.gz",
+      "bytes": 1005379,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0182.tar.gz",
+      "sha256": "ea9bd7ee5e411817a1e69b6a4290097d6be684eec6865ed5946ec016ce3abb96"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0183.tar.gz",
+      "bytes": 1006415,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0183.tar.gz",
+      "sha256": "5065d2659802c20c1013c37606fd3ed0fc11b2fb8b0c1b99decca8fc367cb05e"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0184.tar.gz",
+      "bytes": 1066022,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0184.tar.gz",
+      "sha256": "ef5591d79989f014090fe9d57b7593d032d7aec180384f34d1078f45dc41dec1"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0185.tar.gz",
+      "bytes": 1066803,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0185.tar.gz",
+      "sha256": "ee70f9bca8055bf02af3435f5c59b0f5f7a0577dbf84aa4cd6c7050e94bb0d48"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0186.tar.gz",
+      "bytes": 1067752,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0186.tar.gz",
+      "sha256": "9d2bf81431e60d34d3e0aad7181d6e89d179f777236eaa0d0ce36a5d2dd4dd9b"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0187.tar.gz",
+      "bytes": 1000780,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0187.tar.gz",
+      "sha256": "24fa32aea6f22778a82e2f9f64e97f0c9002a7f426542de78a5a5bc6017b3990"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0188.tar.gz",
+      "bytes": 1006602,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0188.tar.gz",
+      "sha256": "5e25ca1e83ec13ed8551a51bbcf607e88a0d6eeee718e6c91a875d7eee21f1ef"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0189.tar.gz",
+      "bytes": 1009913,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0189.tar.gz",
+      "sha256": "94f73cc0664880d3fb1d45ce79d0b660be91168f6885e13bd67e7d623ae451ac"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0190.tar.gz",
+      "bytes": 1069340,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0190.tar.gz",
+      "sha256": "2633f45e5f7de161fd13bbaf01fbd4c7284957200579b1387c5e685231a869f0"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0191.tar.gz",
+      "bytes": 1069323,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0191.tar.gz",
+      "sha256": "31e9b79a9b52069cae4b23e488b160ec4b51d55629529f286fc30f60c361d7dd"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0192.tar.gz",
+      "bytes": 1069369,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0192.tar.gz",
+      "sha256": "dbf499ed045afd4647b5232eb66856b189baa06fe5ebcea11b003b19852234d6"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0193.tar.gz",
+      "bytes": 102693,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0193.tar.gz",
+      "sha256": "6385aa1d9c5726396acea9f7e238540a0fa2e1c257e46e9cadc37fe14831fdf2"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0194.tar.gz",
+      "bytes": 99373,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0194.tar.gz",
+      "sha256": "f17d4d25d5e6ae2b78315e5798a9daa4b92693fb4fbd33bb0d758167bc6706c6"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0195.tar.gz",
+      "bytes": 98120,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0195.tar.gz",
+      "sha256": "55433ade069231f76a81317c0280cf4d5a9a682aeef36d4630c2d7627f81c30d"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0196.tar.gz",
+      "bytes": 98406,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0196.tar.gz",
+      "sha256": "4afa087872db90c11f4e7b66e5ec8f3a04d1a28a6525546700dc3e6f442910c2"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0197.tar.gz",
+      "bytes": 102201,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0197.tar.gz",
+      "sha256": "01ff1cff8d64178a432a15255f2d07beff3f564e131ee952ee43cc0c9d61f2f1"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0198.tar.gz",
+      "bytes": 102178,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0198.tar.gz",
+      "sha256": "f07becaa901e6dba9eeb8ddfbd96e4d1c9542fda98d010ea80ebfe60835cb5fd"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0199.tar.gz",
+      "bytes": 102380,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0199.tar.gz",
+      "sha256": "3a0c1bf8501b5f4fa4829c9fa57f87c01d7c1c7449cbdfaac86cea2375208cd8"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0200.tar.gz",
+      "bytes": 98389,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0200.tar.gz",
+      "sha256": "a21a4e7070df5090da76d19347252557b04c84b25c1c40f779b5b359dec13f4d"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0201.tar.gz",
+      "bytes": 98597,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0201.tar.gz",
+      "sha256": "f5aaa255425acf41a649495a4d5bb9524b82b58d52e3ae1526cfc2af6793826f"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0202.tar.gz",
+      "bytes": 98532,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0202.tar.gz",
+      "sha256": "2eb29df9095d7ea4866406276d6b11a75152503c1763f8abc737e2f1ffc4e704"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0203.tar.gz",
+      "bytes": 102751,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0203.tar.gz",
+      "sha256": "236e52e84d0a460ad2f7ab7bf2901b8d1f730865644f49a494cf2f6f1d8a6682"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/raw/attempt-0204.tar.gz",
+      "bytes": 102749,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/raw/attempt-0204.tar.gz",
+      "sha256": "061539325f2a0ce17f044e278a2b1215807af8ddd9c8e3dfb06962ea1ec87a78"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/reports.jsonl",
+      "bytes": 95590,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/reports.jsonl",
+      "sha256": "e6a10f89625d56aed49084a3ee3bb7194a3e0bdc6b00360dc4da3144c869f65b"
+    },
+    {
+      "archive_path": "neo/benchmarks/qualification/summary.json",
+      "bytes": 48058,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/qualification/summary.json",
+      "sha256": "dfd5d7f982342374ddd5a60ec940a761e0cd73f182ef8d3b61673e67261b95c2"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline/CMakeCache.txt",
+      "bytes": 22917,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline/CMakeCache.txt",
+      "sha256": "b4ee36b485755adddb07f76664d0728d8da44558eaf914645c0911ef4e47be45"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline/angaria-flags.make",
+      "bytes": 490,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline/angaria-flags.make",
+      "sha256": "518f8d6116225de4d920fac468194831719f2360a9ffebb092be19f6c0b72f1f"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline/angaria-link.txt",
+      "bytes": 2256,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline/angaria-link.txt",
+      "sha256": "d0537b97e6903dc4011838ed06e14aed7508caf58a87de735b9a27b89bdef58b"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline/angaria_publishing_comparison-flags.make",
+      "bytes": 541,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline/angaria_publishing_comparison-flags.make",
+      "sha256": "32f7739e2b108f8540e664dc73b70bd3b739df88ee13fed384d1ca228b190b07"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline/angaria_publishing_comparison-link.txt",
+      "bytes": 226,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline/angaria_publishing_comparison-link.txt",
+      "sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline/angaria_source_selection_comparison-flags.make",
+      "bytes": 742,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline/angaria_source_selection_comparison-flags.make",
+      "sha256": "9c7a78948c288cfb84c6891c65eeb7c3db5f8ca8e51c6506ede5f6735714c479"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline/angaria_source_selection_comparison-link.txt",
+      "bytes": 244,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline/angaria_source_selection_comparison-link.txt",
+      "sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline-build.log",
+      "bytes": 15737,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline-build.log",
+      "sha256": "5a175c086826cd118935d03b67c952b07e1f5d573529b12c3b9606902d26ce6d"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline-configure.log",
+      "bytes": 2372,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline-configure.log",
+      "sha256": "016323553b1f49eb141238844c3a2da4d4595137f805ecbc53d1e513cbda44e6"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline-initial-overlay-build.log",
+      "bytes": 391,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline-initial-overlay-build.log",
+      "sha256": "fd88f78b12d6624c4c45916721f7f87ffc71d51c6fc5ccbf6159c1ec3c0a7d56"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/baseline-overlay-build.log",
+      "bytes": 391,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/baseline-overlay-build.log",
+      "sha256": "fd88f78b12d6624c4c45916721f7f87ffc71d51c6fc5ccbf6159c1ec3c0a7d56"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/build_release.sh",
+      "bytes": 1322,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/build_release.sh",
+      "sha256": "c7ec9e1a2302abd6b778650cc6ce09e3eb0bee9f5143e19605612d51f4ad3771"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate/CMakeCache.txt",
+      "bytes": 22924,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate/CMakeCache.txt",
+      "sha256": "ed6748581456bf7759b040943b4ed4b1cced469f35a1bf79584232f2c4cee02c"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate/angaria-flags.make",
+      "bytes": 492,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate/angaria-flags.make",
+      "sha256": "823652fcafbc88204775e368228edef06c2a96acc36a5d889ae1abb0d61dc708"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate/angaria-link.txt",
+      "bytes": 2256,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate/angaria-link.txt",
+      "sha256": "d0537b97e6903dc4011838ed06e14aed7508caf58a87de735b9a27b89bdef58b"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate/angaria_publishing_comparison-flags.make",
+      "bytes": 545,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate/angaria_publishing_comparison-flags.make",
+      "sha256": "b9678a62f607b6909c4366e68cd1e9197e0bad529d4623fb8c65d7a462c4670b"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate/angaria_publishing_comparison-link.txt",
+      "bytes": 226,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate/angaria_publishing_comparison-link.txt",
+      "sha256": "6fc5083937180dd384e8e07af125ffb80f31ff35dc0cdda1a265b7ca63ff5ebf"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate/angaria_source_selection_comparison-flags.make",
+      "bytes": 746,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate/angaria_source_selection_comparison-flags.make",
+      "sha256": "021e00b5ea58252246cf21f4853c64b6356e63b5ab19b37adf4ddad6c6d17705"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate/angaria_source_selection_comparison-link.txt",
+      "bytes": 244,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate/angaria_source_selection_comparison-link.txt",
+      "sha256": "66cf6c3d8a2082e7411c47aae06011ce543d0749b04b1c4312cc25ad20fbedcb"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate-build.log",
+      "bytes": 15737,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate-build.log",
+      "sha256": "f6ee7b1cabb4e54248546f1fd6b5cd09959adac6b9bf7f275892b582a81b2265"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate-configure.log",
+      "bytes": 2373,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate-configure.log",
+      "sha256": "03e653ba393a46b1418bca902cadd450da7bc627ffcf8d6026d9c77e3f67874f"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/candidate-source-sha256.log",
+      "bytes": 117,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/candidate-source-sha256.log",
+      "sha256": "cb7b1af6350a431d99c76b14e579c07e4d915c016b5897acbb449a8fbe86e4e2"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/cpu.txt",
+      "bytes": 2248,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/cpu.txt",
+      "sha256": "ecf1e48cb999c26a2262fee80294e80665cf8805eebe49a487cdfc5a945b7681"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/host.txt",
+      "bytes": 108,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/host.txt",
+      "sha256": "f7533cd35a1e8d310fe80252d6eb33f3ba4e7387d3e3edb68a50b29c228dff68"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/possible-affinity.txt",
+      "bytes": 42,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/possible-affinity.txt",
+      "sha256": "5f884cc4c8405e87d3fd65e5f882895f93ab1e3a61c4420441642ee3bba72374"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/qualification.collect.log",
+      "bytes": 15732,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/qualification.collect.log",
+      "sha256": "04da9b0e03ca4faa85ad8b9d3598aa59eafeb80c247099ef7a2b81931b8c0166"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/qualification.verify.log",
+      "bytes": 43,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/qualification.verify.log",
+      "sha256": "db17e62420e39dffe1bb3f1ef30a882a5dcd6f818a481acdb3690e42159a35d9"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/run_study.sh",
+      "bytes": 740,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/run_study.sh",
+      "sha256": "74e59f3f1ff35e73428bca8d705bba2039c6ed582e84620e39c88cca457fd4a4"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/smoke.collect.log",
+      "bytes": 2563,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/smoke.collect.log",
+      "sha256": "4780ccb08f60c0ae32efd58a98e6ad451eb99bd9a4921a371c59571cdc73eaa4"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/smoke.verify.log",
+      "bytes": 42,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/smoke.verify.log",
+      "sha256": "3389a8784a1ad2c89a3d245c64c5c357db01c35ad495956a4785828fb0a52235"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/stage_evidence.sh",
+      "bytes": 1908,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/stage_evidence.sh",
+      "sha256": "2353df479d7d4a5a3e9cddf44a922510a8296135ff71ba3322ce96dadcb45128"
+    },
+    {
+      "archive_path": "neo/benchmarks/setup/toolchain.txt",
+      "bytes": 261,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/setup/toolchain.txt",
+      "sha256": "8adb21fe4389967cf42ace8bdbb2b73b8a38dbfed4ca7cc988895d113d0c65d2"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/manifest.json",
+      "bytes": 42081,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/manifest.json",
+      "sha256": "21ef2b5cbae17f376d58c059de6c6d118bcb76f8ad06c56d0c5ee132abd8205f"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0001.tar.gz",
+      "bytes": 5946,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0001.tar.gz",
+      "sha256": "405de7ab7252caec382cb42b7c32499aec7d75065503ce2b1b43677a9c5b76a8"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0002.tar.gz",
+      "bytes": 5957,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0002.tar.gz",
+      "sha256": "b978383369c55671ae1e69640bcaf7d690ec7e84347d0362db855652baa39531"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0003.tar.gz",
+      "bytes": 5930,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0003.tar.gz",
+      "sha256": "b0d1aa419b421d5169f5ad14cb1ffd6db32569ce2d368b9f9479cf02cfbc940e"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0004.tar.gz",
+      "bytes": 6137,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0004.tar.gz",
+      "sha256": "7c963734e2ca94b8d442bcf70da224385a86aeff9f577265b3d0d4f6a397642b"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0005.tar.gz",
+      "bytes": 6109,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0005.tar.gz",
+      "sha256": "27d4c5bcec80d6e5b04627c247aa922b3e77f75d70bdef0b43cd7c0c4e4ff0dd"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0006.tar.gz",
+      "bytes": 6105,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0006.tar.gz",
+      "sha256": "37667e17b60cc3d55384e2cc27a406c8ee913f380cc01dbecc6f1f87eaf5ae9e"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0007.tar.gz",
+      "bytes": 5936,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0007.tar.gz",
+      "sha256": "7fc561e55f881460e77854124bd262a06d80e622f51f1ea6a2f09a06039e1eeb"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0008.tar.gz",
+      "bytes": 5948,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0008.tar.gz",
+      "sha256": "0e1562d7de9666b3a72ed0664dbd7c3b203323d1cd2590306a1cbd36081898ba"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0009.tar.gz",
+      "bytes": 5987,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0009.tar.gz",
+      "sha256": "302c83532d2a41d6a51aecd3ac6dd4d460ba47652d282cc5eed2676a97554bdf"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0010.tar.gz",
+      "bytes": 6142,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0010.tar.gz",
+      "sha256": "a8f433f7a8b866e28df0e4afa957acdfd606cf8024af6184508af87ee896d34e"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0011.tar.gz",
+      "bytes": 6079,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0011.tar.gz",
+      "sha256": "813d932e38cd1bb94a1f0b8b9f60a72a4c9ab61c91d7aeecf3388f8679d64633"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0012.tar.gz",
+      "bytes": 6104,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0012.tar.gz",
+      "sha256": "fd34c34c8146c562fed3400d9068382f9513064af2938999d5e84fc4e00eb6a4"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0013.tar.gz",
+      "bytes": 7179,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0013.tar.gz",
+      "sha256": "f0ccbd007a5e440d5be7a91dd2ac3fa2b0c5f41821e5791be00246731a249cd9"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0014.tar.gz",
+      "bytes": 7185,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0014.tar.gz",
+      "sha256": "38335eb87f9af0bad69b3589f0c5e6c9ce19999911c0ca204c40fb14cfe41764"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0015.tar.gz",
+      "bytes": 7537,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0015.tar.gz",
+      "sha256": "5010ce97d4c5aa9034fd62eabbb861ad65bc16dc3da07d4e8d18b19567c0e626"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0016.tar.gz",
+      "bytes": 7478,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0016.tar.gz",
+      "sha256": "13db29d0ba1e12d3d2a33644bf8ba5694e152f5a67ad3539bb67143773bd3f93"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0017.tar.gz",
+      "bytes": 7534,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0017.tar.gz",
+      "sha256": "fea15e71f0b86df95108d8507e403cd64c32620ecd951040109dd8e4fb76c916"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0018.tar.gz",
+      "bytes": 7139,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0018.tar.gz",
+      "sha256": "8d99954ba50034961699a2a474bd94f25af478c6b7f7bd4b707853a8eaa42581"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0019.tar.gz",
+      "bytes": 7213,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0019.tar.gz",
+      "sha256": "39019981a0ac15385419a9e85ec6d3074795218af136c8261bab582e7a44316d"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0020.tar.gz",
+      "bytes": 7123,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0020.tar.gz",
+      "sha256": "73baa94006b855f81d57a283a043c3a227eba4ac2ed400dc971e0344c9b3f8bb"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0021.tar.gz",
+      "bytes": 7554,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0021.tar.gz",
+      "sha256": "e233c5300d8d79cea85a7f6b14f9d9430b2a741a66c516069d6decc20ce3a206"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0022.tar.gz",
+      "bytes": 7528,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0022.tar.gz",
+      "sha256": "0f43efd37bcb5b0eb8bd1621931a7f46e58fde505f0ff48775993ab6bf574309"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0023.tar.gz",
+      "bytes": 7456,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0023.tar.gz",
+      "sha256": "ee2475fc3ca356d1bd24790921190d8aaa321222da46102163d79d37ee0591bb"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0024.tar.gz",
+      "bytes": 7195,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0024.tar.gz",
+      "sha256": "7fd4bf090d4804e18433fcea1b57ec9b3dc7b96fa8048f142df0c06afe6f521a"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0025.tar.gz",
+      "bytes": 6765,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0025.tar.gz",
+      "sha256": "ff42a8e24c825a26ad990401944631d26af50f9a5a470b37b7a71256b2b5633f"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0026.tar.gz",
+      "bytes": 6779,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0026.tar.gz",
+      "sha256": "04e9d26429861756f7f35611090b55854bd7476e7f9db652d2d0e7515c7509ec"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0027.tar.gz",
+      "bytes": 6133,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0027.tar.gz",
+      "sha256": "07d8e2345481d9975b30a5ac08c610ed946eb0709a16b67dc95b66d3073158bd"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0028.tar.gz",
+      "bytes": 6585,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0028.tar.gz",
+      "sha256": "08fe52f8798151d18dd25d5cf0a7160a35d1746244831be6408435e8a651e891"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0029.tar.gz",
+      "bytes": 6563,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0029.tar.gz",
+      "sha256": "dbeb3b0a8c32756726e3233fe15a1a7affb4b16f18ea2e42dbb6f841076a58a3"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0030.tar.gz",
+      "bytes": 11492,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0030.tar.gz",
+      "sha256": "1f4bb8bf33a1848f3d27838049c7b54640b6095f959f49cf45ed5256ea8caed7"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0031.tar.gz",
+      "bytes": 12665,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0031.tar.gz",
+      "sha256": "d884ac8c85511c3b0173bc2bda27c077d3a8c7fda79c640c8262d910eca9a75e"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0032.tar.gz",
+      "bytes": 11009,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0032.tar.gz",
+      "sha256": "9785a07bfe0ae27cbc6aecdf8f4dee296cda3250f5d5e042ce94b161c97612a9"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0033.tar.gz",
+      "bytes": 10993,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0033.tar.gz",
+      "sha256": "24cd64ff1ba6f41009e49156881020cf716554a28a7609da485f0be6045f8e04"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/raw/attempt-0034.tar.gz",
+      "bytes": 11485,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/raw/attempt-0034.tar.gz",
+      "sha256": "c91a106ce235f18ed1c82973c0a22d7afb1bfd38a80d54dfe396de8c58c19c21"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/reports.jsonl",
+      "bytes": 15735,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/reports.jsonl",
+      "sha256": "7f5b6126a85ec570fc1e13e3c50a6a6111c97adf8cdd603657af98b4c4e539ff"
+    },
+    {
+      "archive_path": "neo/benchmarks/smoke/summary.json",
+      "bytes": 42562,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/benchmarks/smoke/summary.json",
+      "sha256": "0b5bddcba41607cef61db9a6e1badcdc0048b308d87bba7c7e8264a024b8e4eb"
+    },
+    {
+      "archive_path": "neo/strict/CMakeCache.txt",
+      "bytes": 17133,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/CMakeCache.txt",
+      "sha256": "d76edfb017e3d2e36830e4f6d4b96183c8f3ec8dd3b471f2f3aed019524ae55c"
+    },
+    {
+      "archive_path": "neo/strict/SHA256SUMS",
+      "bytes": 1589,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/SHA256SUMS",
+      "sha256": "b896b0f05ba755bd7fd20687b1ac36f6bd2d7148a228970c01826f29f3ebfabd"
+    },
+    {
+      "archive_path": "neo/strict/build-bcbd531.log",
+      "bytes": 5015,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/build-bcbd531.log",
+      "sha256": "23c409a773bf8ecaf2b6d39dc837d403d0ffa6e55f414ea6a6f551843b24354c"
+    },
+    {
+      "archive_path": "neo/strict/build-corrected.log",
+      "bytes": 14471,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/build-corrected.log",
+      "sha256": "1aca55c91c744dcfd59cb888cf0cc5b9a7d386c9d7eac3ee14580f5a8fc03da2"
+    },
+    {
+      "archive_path": "neo/strict/build-initial.log",
+      "bytes": 16010,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/build-initial.log",
+      "sha256": "cb8db537609fbf13c07f8d81a68a2e5bc8dd43d1e764cac653a706e5e29008d2"
+    },
+    {
+      "archive_path": "neo/strict/build-targeted.log",
+      "bytes": 1782,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/build-targeted.log",
+      "sha256": "424bea62f186240a191c43922812c5b03b14320fb19cbe7cc1e299b3b2bcff52"
+    },
+    {
+      "archive_path": "neo/strict/compiler.txt",
+      "bytes": 246,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/compiler.txt",
+      "sha256": "8d6e704227c739386853b14c98257428d8ffbffd817517db0b2e088d28c773f6"
+    },
+    {
+      "archive_path": "neo/strict/configure-initial.log",
+      "bytes": 871,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/configure-initial.log",
+      "sha256": "79426d902403f5303b6d44ef0eb149f047ad4e9afa8e7246f276945a48e5e60d"
+    },
+    {
+      "archive_path": "neo/strict/credit-corrected.log",
+      "bytes": 3244,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/credit-corrected.log",
+      "sha256": "bbc34c8a40823f6b867f734528403a3b14ce2ebebdcbf680595b4a46f6639f5d"
+    },
+    {
+      "archive_path": "neo/strict/credit-corrected.xml",
+      "bytes": 12804,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/credit-corrected.xml",
+      "sha256": "b35963ad5963c9764ec2c5cc0c2fd314c1f1346429c7065eca02b3614c38098b"
+    },
+    {
+      "archive_path": "neo/strict/ctest-bcbd531.log",
+      "bytes": 400776,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/ctest-bcbd531.log",
+      "sha256": "c92d9627bf0d33cf01b6f0775a12bd264312fcd67af48b6ca1e16a3f75a1e588"
+    },
+    {
+      "archive_path": "neo/strict/ctest-bcbd531.xml",
+      "bytes": 1201006,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/ctest-bcbd531.xml",
+      "sha256": "7a92c67ea0595b084441727a879a7145bbe0adb99d5791da63a3254c7f86e5a9"
+    },
+    {
+      "archive_path": "neo/strict/ctest-corrected.log",
+      "bytes": 400477,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/ctest-corrected.log",
+      "sha256": "f236c2c1502497e146f051ebf771786362510785260cdb3096068104ab8b7f91"
+    },
+    {
+      "archive_path": "neo/strict/ctest-corrected.xml",
+      "bytes": 1200045,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/ctest-corrected.xml",
+      "sha256": "f6eae7efece68f26d5fa99a6e27877ee58055c5539e00100458d8d04df38e76b"
+    },
+    {
+      "archive_path": "neo/strict/eventfd-repeat-bcbd531.log",
+      "bytes": 7056,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/eventfd-repeat-bcbd531.log",
+      "sha256": "533bf60cc34817ee456745952cb4ede13aa0266488f7a74cc06506d8bae72dce"
+    },
+    {
+      "archive_path": "neo/strict/eventfd-repeat-corrected.log",
+      "bytes": 7056,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/eventfd-repeat-corrected.log",
+      "sha256": "2bbf0416b02c135fcc05367e42fbf1e4ede8dab013234e7ac7f77414a39316c0"
+    },
+    {
+      "archive_path": "neo/strict/neo-local-checksums.log",
+      "bytes": 11152,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/neo-local-checksums.log",
+      "sha256": "6d31d910c78ed51aaba194ff9aac91c1c941a7340f5130edd1583c6646dba45c"
+    },
+    {
+      "archive_path": "neo/strict/neo-staged-checksums.log",
+      "bytes": 11152,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/neo-staged-checksums.log",
+      "sha256": "6d31d910c78ed51aaba194ff9aac91c1c941a7340f5130edd1583c6646dba45c"
+    },
+    {
+      "archive_path": "neo/strict/pinned-source-files.sha256",
+      "bytes": 33475,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/pinned-source-files.sha256",
+      "sha256": "2fe16f1efbc3e2789af004523d44eeffc69d60aa076eb9208d4afae75ef68fe8"
+    },
+    {
+      "archive_path": "neo/strict/pinned-source-recheck.log",
+      "bytes": 11961,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/pinned-source-recheck.log",
+      "sha256": "ea480110796db9bf7e27d748e6682e04761ea7521097f118dc59c17105446de2"
+    },
+    {
+      "archive_path": "neo/strict/platform.txt",
+      "bytes": 14,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/platform.txt",
+      "sha256": "8c675c547fba3929494a135c3e737588f309e469625bba04a846247793d15995"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/initial-source-base.txt",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/initial-source-base.txt",
+      "sha256": "a886d9b9f8e0d5ba3923ce0eac2c2589347ea87ca5d42b4bfd750caafe6414f9"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/initial-source-sha256.txt",
+      "bytes": 116,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/initial-source-sha256.txt",
+      "sha256": "2cc9560c5c373a926847ddc92ac899e04fa3ef1ce9c5b58401695b56e6de0158"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/initial-source.tar",
+      "bytes": 5263872,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/initial-source.tar",
+      "sha256": "84f25d4b876bafc1208636d8571e61f173f73fda028a0f0cbc0f9fb5ec4792dc"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/pinned-commit.txt",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/pinned-commit.txt",
+      "sha256": "ad0fef8488d1bcb4396fd2a522f811be376e4246063793f646519a31394b31b4"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/pinned-source-sha256.txt",
+      "bytes": 115,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/pinned-source-sha256.txt",
+      "sha256": "4a7ce6e7adb771584b9f1b2870dd54f637c747cbc94edeff1e25381bc4fec5b2"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/pinned-source-sync.log",
+      "bytes": 81,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/pinned-source-sync.log",
+      "sha256": "d47b624853f55d66852c3cd0f76b33e6ed6b27ac48dba9f585f23d6dca3e160e"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/pinned-source.tar",
+      "bytes": 5273600,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/pinned-source.tar",
+      "sha256": "1b5cdebb2708e0f5f8584460daab8e512f509357202626487d3c5eaf890d2086"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/updated-tests-sha256.txt",
+      "bytes": 115,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/updated-tests-sha256.txt",
+      "sha256": "bd8a3c9cee4379bbb03a0c3b524a3fa2f425cb1bf52052df90625bef4e2fd790"
+    },
+    {
+      "archive_path": "neo/strict/source-provenance/updated-tests.tar",
+      "bytes": 41472,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/source-provenance/updated-tests.tar",
+      "sha256": "42aabae2c5081eb216985f709878539c38e01832fff47bd419abe2ef74ca1eea"
+    },
+    {
+      "archive_path": "neo/strict/transfer-checksums.log",
+      "bytes": 473,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/neo/strict/transfer-checksums.log",
+      "sha256": "409240235876d710134a9fd45b652e75f982d860c29cd6a3c807fdfca8df1b23"
+    },
+    {
+      "archive_path": "report-generation/render.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/report-generation/render.log",
+      "sha256": "3ccb957581dfea58452e4d7a6c418e4889309bed6822d1f9e3cceccc8dc94fa5"
+    },
+    {
+      "archive_path": "report-generation/report_tables.py",
+      "bytes": 2760,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/report-generation/report_tables.py",
+      "sha256": "ae5b412bc89b2b8363cb1cde9717c6f1a117111e7b6792d29c0434937fc80ee8"
+    },
+    {
+      "archive_path": "repository/step-7-5-implementation.bundle",
+      "bytes": 42786,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/repository/step-7-5-implementation.bundle",
+      "sha256": "ee724bc26e127bfae72dafddfed1da0effcda3d519a59a9515ee064cb3acf580"
+    },
+    {
+      "archive_path": "runner-source/credit_wait_study.py",
+      "bytes": 18211,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/runner-source/credit_wait_study.py",
+      "sha256": "703e602cb5f953de07cf9dfbf3acc89202c167be3303f0730cdce8b4f673c5a9"
+    },
+    {
+      "archive_path": "runner-source/producer_log_append_study.py",
+      "bytes": 29162,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/runner-source/producer_log_append_study.py",
+      "sha256": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545"
+    },
+    {
+      "archive_path": "runner-source/publishing_study.py",
+      "bytes": 52734,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/runner-source/publishing_study.py",
+      "sha256": "fec5809813e7b0abeb3b3be0d4fe106d2bcafb7aaa3c63551f59ed4753165ffd"
+    },
+    {
+      "archive_path": "runner-source/recorded_connection_study.py",
+      "bytes": 24639,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/runner-source/recorded_connection_study.py",
+      "sha256": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5"
+    },
+    {
+      "archive_path": "runner-source/run_ipc_comparison.py",
+      "bytes": 52186,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/runner-source/run_ipc_comparison.py",
+      "sha256": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55"
+    },
+    {
+      "archive_path": "runner-source/run_native.py",
+      "bytes": 15911,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/runner-source/run_native.py",
+      "sha256": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20"
+    },
+    {
+      "archive_path": "runner-source/source_selection_study.py",
+      "bytes": 51895,
+      "path": "benchmarks/results/milestone-7-credit-waits/raw/runner-source/source_selection_study.py",
+      "sha256": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+    }
+  ],
+  "format": "angaria-credit-waits-archive-v1"
+}

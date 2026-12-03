@@ -1,6 +1,6 @@
-# Native format 5.2
+# Native format 5.3
 
-Step **7.4**, framework **0.7.4**, uses native Session format **5.2**, synchronization revision **2**, and required-feature mask **0x7f**. Session creation sets the Source readiness layout capability **0x40**, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **7.5**, framework **0.7.5**, uses native Session format **5.3**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 ## Superblock
 
@@ -31,13 +31,13 @@ Offsets in this table are absolute bytes in the SuperBlock:
 | 32 | u64 | Administrative `max_log_bytes`. |
 | 50 | u16 | Synchronization revision **2**. |
 | 52 | u32 | Qualified native ABI profile. |
-| 56 | u64 | Required features. The public profile requires **0x7f**. |
+| 56 | u64 | Required features. The public profile requires **0xff**. |
 | 72 | u64 | Committed Session-definition reference. |
 | 112 | u64 | Session-ready flag. |
 | 120 | u64 | Applied administrative generation. |
 | 184 | u64 | Catalog seal revision; zero means setup remains mutable. |
 
-The metadata-only framing profile `0x23` is used by codec and administrative fixtures. Public attachment also requires recorded delivery, Source progress, allowed loss and the readiness layout. Native Session compatibility checks run before recovery or mutable access. Earlier format versions or a public header missing required capabilities fail attachment with `IoError`.
+The metadata-only framing profile `0x23` is used by codec and administrative fixtures. Public attachment also requires recorded delivery, Source progress, allowed loss and both notification layouts. Native Session compatibility checks run before recovery or mutable access. Earlier format versions or a public header missing required capabilities fail attachment with `IoError`.
 
 The Session-definition immutable body has a **144-byte fixed prefix**. Its effective acknowledgment default is u16 at body offset **12**; `producer_log_bytes` and `producer_log_publications` are u64 at body offsets **128** and **136**. Descriptor string slices follow that prefix. A Source-definition body's u16 at **70** stores acknowledgment: **1 = required**, **2 = none**. These are body-relative offsets, not file offsets. [Session metadata](../src/session_metadata.cpp) and [topology metadata](../src/topology_metadata.cpp) own the remaining canonical field layouts.
 
@@ -63,7 +63,7 @@ Under the administrative gate, first operational admission validates the complet
 
 ## Messages and consumer progress
 
-The [producer-log format](producer-log-format.md) defines immutable accepted Publications, per-Queue destination sequences and atomic committed-tail cuts. The [producer log](producer-log.md) and [Queue](recorded-queue.md) implementations supply append, recovery, bounded discovery, and replay. Connection format **5.2** records the schema count at byte **184** and its canonical fingerprint at **192**. It records the Source wait policy at **226** and uses the native readiness word at **1024** for Linux `eventfd`.
+The [producer-log format](producer-log-format.md) defines immutable accepted Publications, per-Queue destination sequences and atomic committed-tail cuts. The [producer log](producer-log.md) and [Queue](recorded-queue.md) implementations supply append, recovery, bounded discovery, and replay. Connection format **5.3** records the schema count at byte **184** and its canonical fingerprint at **192**. It records the Source wait policy at **226** and uses the native readiness word at **1024** for Linux `eventfd`. Reliable EventFd connections use the separate producer credit word at **1280**.
 
 The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. The producer-log header and Publication encoding remain **3.0** and **1**. Producers with the bounded-byte capability can record the opaque payload format.
 

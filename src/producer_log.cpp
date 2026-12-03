@@ -371,9 +371,7 @@ namespace angaria::detail::recorded
 
     void check_publication_identity(const LogData& data, PublicationId publication)
     {
-      require(publication._producer._session == data._header._session &&
-                  publication._producer._task == data._header._producer &&
-                  publication._producer._incarnation != 0 && publication._sequence != 0,
+      require(publication_belongs_to(publication, data._header._session, data._header._producer),
               ErrorCode::InvalidArgument, "Publication belongs to another producer or is unissued");
     }
 
@@ -733,6 +731,20 @@ namespace angaria::detail::recorded
     }
   } // namespace
 
+  OperationResult SendWaitControl::check() const
+  {
+    using Clock = std::chrono::steady_clock;
+    if (_stop.stop_requested())
+    {
+      return Error{ErrorCode::Cancelled, "The send wait was cancelled", "writer.wait"};
+    }
+    if (_deadline != Clock::time_point::max() && Clock::now() >= _deadline)
+    {
+      return Error{ErrorCode::SendTimeout, "The send wait reached its deadline", "writer.wait"};
+    }
+    return std::monostate{};
+  }
+
   struct ProducerLog::State
   {
     // Lifetime claim is destroyed last, after both writable mappings close.
@@ -759,17 +771,28 @@ namespace angaria::detail::recorded
       require(!_data._failed, ErrorCode::IoError, "Producer log requires reopening after validation failure");
     }
 
+    template <bool Waiting = false>
     void check_new_publication(PublicationId publication) const
     {
       const auto* last = last_original(_data);
-      require(publication._producer == _actor && publication._sequence != 0 && publication._sequence <= _issued &&
-                  (!last || publication_key(last->_publication) < publication_key(publication)),
-              ErrorCode::InvalidArgument, "Publication was not issued by this claim or is retired");
+      const auto issued = publication._producer == _actor && publication._sequence != 0 && publication._sequence <= _issued;
+      if constexpr (Waiting)
+      {
+        require(issued, ErrorCode::InvalidArgument, "Publication was not issued by this claim");
+        require(!last || publication_key(last->_publication) < publication_key(publication),
+                ErrorCode::PublicationSuperseded, "A later original publication committed on this Task");
+      }
+      else
+      {
+        require(issued && (!last || publication_key(last->_publication) < publication_key(publication)),
+                ErrorCode::InvalidArgument, "Publication was not issued by this claim or is retired");
+      }
     }
 
-    template <typename Install>
+    template <bool Waiting = false, typename Install>
     ProducerAppendResult commit_record(const PublicationRecordInput& input, std::uint64_t directSequence,
-                                       bool& committed, Install install, std::optional<std::size_t> retryOriginal = {})
+                                       bool& committed, Install install, std::optional<std::size_t> retryOriginal = {},
+                                       const SendWaitControl* wait = nullptr, ProducerLogObserver* operationObserver = nullptr)
     {
       struct AppendScope
       {
@@ -783,19 +806,26 @@ namespace angaria::detail::recorded
         }
         bool& _busy;
       } scope(_inAppend);
-      if (_observer)
+      auto* const observer = Waiting && operationObserver ? operationObserver : _observer;
+      if (observer)
       {
         // Only the qualification path writes this provisional prefix. It
         // has passed validation and is still outside the committed boundary.
         value(plan_publication_record(input, _data._header, _data._end));
         write_unsigned_le<std::uint64_t>(_bytes, static_cast<std::size_t>(_data._end), 1);
-        value(_observer->checkpoint(ProducerLogCheckpoint::PartialMaterialization));
+        value(observer->checkpoint(ProducerLogCheckpoint::PartialMaterialization));
       }
       const auto reference = value(encode_publication_record(input, _data._header, _data._end,
           _bytes.subspan(static_cast<std::size_t>(_data._end))));
-      if (_observer)
+      if (observer)
       {
-        value(_observer->checkpoint(ProducerLogCheckpoint::BeforeCommit));
+        value(observer->checkpoint(ProducerLogCheckpoint::BeforeCommit));
+      }
+      if constexpr (Waiting)
+      {
+        // Provisional bytes are outside the released tail until this check
+        // passes. A stopped or expired call leaves every accepted index intact.
+        value(wait->check());
       }
       _tail->store_release(reference._end);
       committed = true;
@@ -804,9 +834,9 @@ namespace angaria::detail::recorded
       install_index(_data, {input._header._publication, reference, input._recordOrdinal, directSequence},
                     _actor._incarnation, retryOriginal);
       install();
-      if (_observer)
+      if (observer)
       {
-        value(_observer->checkpoint(ProducerLogCheckpoint::AfterCommit));
+        value(observer->checkpoint(ProducerLogCheckpoint::AfterCommit));
       }
       return {reference, input._recordOrdinal, directSequence, false};
     }
@@ -957,7 +987,48 @@ namespace angaria::detail::recorded
     });
   }
 
+  OperationResult ProducerLog::check_waiting_publication(PublicationId publication) const
+  {
+    return protect<std::monostate>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
+      _state->check();
+      _state->check_new_publication<true>(publication);
+      return std::monostate{};
+    });
+  }
+
+  OperationResult ProducerLog::check_direct_capacity(const ProducerAppendRequest& request) const
+  {
+    return protect<std::monostate>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
+      _state->check();
+      auto& data = _state->_data;
+      const auto& queue = queue_progress(data, request._queue, ErrorCode::InvalidArgument);
+      require(data._records.size() < data._header._publicationCapacity, ErrorCode::LogFull, "Producer record capacity is exhausted");
+      const std::array destinations{DestinationRecord{request._queue, DestinationStatus::Accepted,
+          ErrorCode::None, queue._sequence + 1, request._publishedAt}};
+      const auto input = record_input(request, data._records.size() + 1, destinations);
+      value(plan_publication_record(input, data._header, data._end));
+      return std::monostate{};
+    });
+  }
+
   Result<ProducerAppendResult> ProducerLog::append(const ProducerAppendRequest& request)
+  {
+    return append_direct<false>(request, nullptr, nullptr);
+  }
+
+  Result<ProducerAppendResult> ProducerLog::append_wait(const ProducerAppendRequest& request, const SendWaitControl& wait,
+      ProducerLogObserver* observer)
+  {
+    return append_direct<true>(request, &wait, observer);
+  }
+
+  template <bool Waiting>
+  Result<ProducerAppendResult> ProducerLog::append_direct(const ProducerAppendRequest& request, const SendWaitControl* wait,
+      ProducerLogObserver* observer)
   {
     return append_operation([&](bool& committed) -> ProducerAppendResult
     {
@@ -977,15 +1048,15 @@ namespace angaria::detail::recorded
         return ProducerAppendResult{existing->_reference, existing->_ordinal, existing->_queueSequence, true};
       }
       auto& queue = queue_progress(data, request._queue, ErrorCode::InvalidArgument);
-      _state->check_new_publication(request._publication);
+      _state->check_new_publication<Waiting>(request._publication);
       require(data._records.size() < data._header._publicationCapacity, ErrorCode::LogFull, "Producer record capacity is exhausted");
       const std::array destinations{DestinationRecord{request._queue, DestinationStatus::Accepted,
           ErrorCode::None, queue._sequence + 1, request._publishedAt}};
       const auto input = record_input(request, data._records.size() + 1, destinations);
-      return _state->commit_record(input, destinations[0]._queueSequence, committed, [&]() noexcept
+      return _state->commit_record<Waiting>(input, destinations[0]._queueSequence, committed, [&]() noexcept
       {
         queue._sequence = destinations[0]._queueSequence;
-      });
+      }, {}, wait, observer);
     });
   }
 

@@ -350,6 +350,23 @@ def cancelable_receive_example(executable, fixture, workspace):
             check(marker in output.splitlines(), f"{policy} receive lesson omitted {marker!r}: {output!r}")
 
 
+def producer_credit_wait_example(executable, fixture, workspace):
+    configuration_text = fixture.read_text()
+    policies = ("spin", "eventfd") if sys.platform.startswith("linux") else ("spin",)
+    for policy in policies:
+        directory = workspace / f"credit-wait-{policy}"
+        directory.mkdir()
+        settings = directory / "settings.toml"
+        settings.write_text(configuration_text.replace('wait = "spin"', f'wait = "{policy}"'))
+        output = command(executable, settings)
+        for marker in (
+            "The full Queue wait returned SendTimeout.",
+            "The stop token returned Cancelled.",
+            "After receive returned credit, the same ID delivered frame 2.",
+        ):
+            check(marker in output.splitlines(), f"{policy} credit wait lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -369,6 +386,8 @@ def main():
     parser.add_argument("bounded_bytes_configuration", type=Path, help="lesson 23 TOML fixture")
     parser.add_argument("cancelable_receive", type=Path, help="lesson 24 cancelable receive executable")
     parser.add_argument("cancelable_receive_configuration", type=Path, help="lesson 24 TOML fixture")
+    parser.add_argument("producer_credit_wait", type=Path, help="lesson 25 producer credit wait executable")
+    parser.add_argument("producer_credit_wait_configuration", type=Path, help="lesson 25 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -386,10 +405,11 @@ def main():
             trading_initialization(arguments.trading.resolve(), arguments.trading_configuration.resolve(), workspace)
             bounded_bytes_example(arguments.bounded_bytes.resolve(), arguments.bounded_bytes_configuration.resolve(), workspace)
             cancelable_receive_example(arguments.cancelable_receive.resolve(), arguments.cancelable_receive_configuration.resolve(), workspace)
+            producer_credit_wait_example(arguments.producer_credit_wait.resolve(), arguments.producer_credit_wait_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed: setup, ownership, TOML, recorded messaging, multi-input Source selection, allowed loss, Publishing acceptance, trading setup, bounded bytes, and cancelable receive.")
+    print("Primer examples passed, including cancelable receive and producer credit waits.")
     return 0
 
 

@@ -20,6 +20,8 @@ The owning overload returns `PublicationOutcome`. The buffered overload returns 
 
 A Task accepts increasing IDs across its Queues. A later acceptance retires earlier still-unaccepted IDs. Process threads coordinate a multi-call ID/send/retry sequence if they need that ordering; independent Thread Tasks have separate issuers. Accepted retries return the original destination sequence even after Task replacement.
 
+`QueueWriter::send_wait(id, message, timeout, stop)` waits for Queue credit in either acknowledgment mode on a reliable direct Queue. The call returns `SendTimeout` or `Cancelled` before committing, or an accepted outcome if the tail has advanced. `OutcomeUnknown` still requires retained lookup. If a later original accepted while the wait released Task serialization, an earlier absent ID can return `PublicationSuperseded`. [Credit wait and outcome contract](endpoint-waits.md#direct-writer-credit-wait)
+
 The runtime establishes authoritative publication identity, publication time and destination metadata. It uses the input schema/format/size/flags and bytes, preserving the caller's input object. `Message` and `MessageView` expose consistent headers and copies retain exactly what was observed.
 
 Acceptance and processing completion differ. For an acknowledged Source, compare the destination sequence with `writer.acknowledged_sequence()`, a committed processing lower bound that may lag until interrupted consumer recovery. The query is unsupported in acknowledgment-free mode. Send itself does not automatically block for consumer processing.
