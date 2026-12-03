@@ -138,12 +138,15 @@ def verify_focus(directory, manifest, request, binary, case, affinity):
             "Focus worker command differs")
     require(all((directory / (name + ".stderr.txt")).stat().st_size == 0 for name in ("setup", "focus")),
             "Successful focus worker emitted stderr")
+    return read_focus_samples(directory, *focus_counts(manifest))
+
+
+def read_focus_samples(directory, idle, cancel):
     with (directory / "focus.stdout.txt").open(newline="") as stream:
         rows = csv.DictReader(stream)
         fields = ("start_ns", "deadline_ns", "cancel_ns", "finish_ns", "cpu_ns")
         require(rows.fieldnames == ["operation", *fields], "Focus sample CSV header differs")
         raw = [(row["operation"], *(int(row[field]) for field in fields)) for row in rows]
-    idle, cancel = focus_counts(manifest)
     require([row[0] for row in raw] == ["idle"] * idle + ["cancel"] * cancel, "Focus sample populations differ")
     overshoots, stop_latency = [], []
     wall, cpu_total, previous_end = 0, 0, 0
