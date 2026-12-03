@@ -37,6 +37,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes libboost-dev libgtest-dev python3
+      - name: Select Xcode with C++20 stop token support
+        if: runner.os == 'macOS'
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
+          xcodebuild -version
       - name: Install macOS dependencies
         if: runner.os == 'macOS'
         run: brew install boost googletest

@@ -1,6 +1,6 @@
 # Public C++ API contract
 
-Framework **0.7.2** supports fixed Binary and [bounded byte payloads](bounded-byte-payloads.md) through recorded direct send and Publishing. The native format is **5.1**, connection format **5.1**, Source progress format **3.0** and synchronization revision **2**. Recreate Sessions from earlier native formats.
+Framework **0.7.4** supports fixed Binary and [bounded byte payloads](bounded-byte-payloads.md) through recorded direct send and Publishing. Sources offer [cancelable receive](endpoint-waits.md) with Spin or Linux `eventfd`. The native Session and connection formats are **5.2**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats.
 
 The [programmer primer](primer.md) contains twenty-one runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
 
@@ -88,7 +88,7 @@ Malformed or ambiguous selected definitions, invalid widths, mismatched values, 
 
 ## Canonical message records
 
-Step 3.4 implements `MessageHeader`, `MessageRecord`, `MessageRecordView`, and `MessageRecordCodec`. The header owns an exact schema, payload format/byte count, full producer `PublicationId`, initial publication UTC time, and user flags. Encoding version 1 uses an explicit 80-byte little-endian header followed immediately by the payload. This portable record has no native offsets or destination receipts and has an encoding version independent of native Session format 5.1.
+Step 3.4 implements `MessageHeader`, `MessageRecord`, `MessageRecordView`, and `MessageRecordCodec`. The header owns an exact schema, payload format/byte count, full producer `PublicationId`, initial publication UTC time, and user flags. Encoding version 1 uses an explicit 80-byte little-endian header followed immediately by the payload. This portable record has its own encoding version, independent of the native Session format.
 
 Every header/record encode or decode requires `maxRecordBytes`, including header and payload. `encode_header` and `decode_header` operate on exactly 80 header bytes and validate the announced total before payload allocation. `encode` returns owning record bytes; `decode_view` borrows only the input payload; `decode` owns an independent header/vector. Whole-record decoding requires exactly one complete record. `encode_into` accepts the exact output span and preserves it on errors, including overlapping payload/output spans.
 

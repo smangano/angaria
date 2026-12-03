@@ -51,6 +51,10 @@ namespace angaria::detail::mapped
   Result<std::unique_ptr<CoordinationDescriptor>> open_coordination(
       int directory, const std::filesystem::path& name, const std::filesystem::path& diagnostic,
       bool isDirectory, bool create = false);
+  // Create a notification descriptor while forks are excluded. The registered
+  // owner performs child-side close without assigning a native inode claim.
+  Result<std::unique_ptr<CoordinationDescriptor>> open_fork_managed_descriptor(
+      int (*open)(void*) noexcept, void* context, const std::filesystem::path& diagnostic);
   bool coordination_busy(int error) noexcept;
   int lock_coordination(int descriptor, int operation) noexcept;
   bool owns_coordination(const CoordinationDescriptor& descriptor) noexcept;

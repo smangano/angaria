@@ -35,7 +35,7 @@ namespace angaria::detail
     {
       runtime_fail(ErrorCode::InvalidArgument, "source_set.random_seed", "A random seed requires weighted-random selection");
     }
-    if (!supports_source_selection(selection) || wait != WaitPolicy::Spin)
+    if (!supports_source_selection(selection) || !supports_source_wait(wait))
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.policy", "Source policy is not implemented by this native profile");
     }

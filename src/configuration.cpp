@@ -498,7 +498,7 @@ namespace angaria::detail
           {
             error._path = "defaults.source_set.selection";
           }
-          else if (options._defaults._wait != WaitPolicy::Spin)
+          else if (!supports_source_wait(options._defaults._wait))
           {
             error._path = "defaults.source_set.wait";
           }

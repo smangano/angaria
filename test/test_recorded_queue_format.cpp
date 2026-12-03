@@ -89,7 +89,7 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
     expected[index] = static_cast<std::byte>(magic[index]);
   }
   put_integer(expected, 8, 5, 2);
-  put_integer(expected, 10, 1, 2);
+  put_integer(expected, 10, 2, 2);
   put_integer(expected, 12, 4096, 4);
   put_integer(expected, 16, 0x0102030405060708);
   put_integer(expected, 24, 0x1112131415161718);
@@ -129,6 +129,7 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
   put_integer(expected, 208, 1); // Queue priority.
   put_integer(expected, 216, 1); // Complete Source membership count.
   put_integer(expected, 224, 1, 2); // RecoverFromLog delivery policy.
+  put_integer(expected, 226, 1, 2); // Spin wait policy.
   std::vector<std::byte> image(4224);
   std::copy(expected.begin(), expected.end(), image.begin());
   std::vector<std::byte> actual(static_cast<std::size_t>(require_value(connection.size())));
@@ -137,6 +138,25 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
   // reserved padding must be zero independently of the immutable header codec.
   EXPECT_EQ(actual, image);
 }
+
+#if defined(__linux__)
+TEST_F(RecordedQueueFormatTest, OfflineEventFdBindingDeclaresReadinessAndAnUnregisteredWord)
+{
+  _options._wait = WaitPolicy::EventFd;
+  _options._catalog._sources.front()._descriptor._wait = WaitPolicy::EventFd;
+  create();
+  auto file = require_value(mapped::NativeFile::open_existing(_options._connectionPath, mapped::FileAccess::ReadOnly));
+  std::array<std::byte, 8> expected{}, actual{};
+  put_integer(expected, 0, 0x45); // None/recorded delivery plus EventFd readiness.
+  require_value(file.read_exact(136, actual));
+  EXPECT_EQ(actual, expected);
+  std::array<std::byte, 2> policy{};
+  require_value(file.read_exact(226, policy));
+  EXPECT_EQ(policy, (std::array{std::byte{2}, std::byte{0}}));
+  require_value(file.read_exact(1024, actual));
+  EXPECT_EQ(actual, (std::array<std::byte, 8>{}));
+}
+#endif
 
 TEST_F(RecordedQueueFormatTest, UnsupportedStoredProfilesRejectBeforeOwnershipStateChanges)
 {
@@ -150,7 +170,7 @@ TEST_F(RecordedQueueFormatTest, UnsupportedStoredProfilesRejectBeforeOwnershipSt
     std::size_t _width;
     std::uint64_t _value;
   };
-  const std::array mutations{Mutation{8, 2, 3}, Mutation{10, 2, 0}, Mutation{120, 4, 0},
+  const std::array mutations{Mutation{8, 2, 3}, Mutation{10, 2, 0}, Mutation{10, 2, 1}, Mutation{120, 4, 0},
       Mutation{124, 2, 3}, Mutation{126, 2, 4}, Mutation{136, 8, 0}, Mutation{136, 8, 3}};
   for (const auto mutation : mutations)
   {
@@ -221,7 +241,7 @@ TEST_F(RecordedQueueFormatTest, MalformedMagicAndMismatchedReservedContextReject
   header[0] = std::byte{0xff};
   require_value(file.write_exact(0, header));
   expect_rejected_without_writes(ErrorCode::IoError);
-  for (const auto offset : {std::size_t{32}, std::size_t{168}, std::size_t{255}})
+  for (const auto offset : {std::size_t{32}, std::size_t{168}, std::size_t{226}, std::size_t{255}})
   {
     SCOPED_TRACE(offset);
     header = original;

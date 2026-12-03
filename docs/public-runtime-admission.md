@@ -21,9 +21,9 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Source inputs | One or several Active input Queues per Source, bounded by configured memberships; independent cursors and one shared progress owner. |
 | Delivery | Default `recover_from_log` preserves every delivery. Configured `allow_loss` skips stale, unprotected sequences through explicit `DeliveryGap` results; both keep every accepted message replayable. |
 | Processing | `required` acknowledgment by default; explicit `none` returns a `MessageView` without a processing token. |
-| Storage/wait | Two-plane native storage and Spin waiting. |
+| Storage/wait | Two-plane native storage. Cancelable receive with Spin on Linux and macOS, or `eventfd` on Linux. |
 | Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
-| Later policies | Alternative waits, segmentation, and reclamation remain planned. |
+| Later policies | Producer credit waits, segmentation and reclamation remain planned. |
 
 A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and all four implemented selection policies.
 
@@ -51,11 +51,13 @@ The producer's [required log features](producer-log-format.md#producer-file-pref
 
 An acknowledged Source owns one active pin across all its inputs and returns `Delivery`, with `_message` and an exact `_token`. Repeated receive keeps its pin; `acknowledge(token)` commits processing completion, while `release(token)` permits redelivery with a fresh token. Release preserves that Queue's protected Pending head, but the next scheduling decision may select a different input. Close releases an outstanding pin. Old tokens fail after release, successful close/reopen, or Task replacement. A failed close keeps the live handle available for retry; recovery of selected progress remains consumer-owned. Explicit calls on a Thread Source from another thread reject without changing its pin. Final-handle destruction within the owning process may release that pin and relinquishes its local reservation and native ownership, even on another thread; it never acknowledges processing, so the next authoritative opener can recover and redeliver the message.
 
-An acknowledgment-free Source returns `MessageView`. The next receive ends the preceding borrow, including an empty attempt. Replacement/reopening can deliver an unacknowledged message again. Both receive forms expose the same `MessageHeader`; `copy_message()` owns its bytes and preserves the complete observed header and exact decoding context after handles close.
+An acknowledgment-free Source returns `MessageView`. The next admitted receive ends the preceding borrow, including when it finds no message or is canceled after admission. Replacement/reopening can deliver an unacknowledged message again. Both receive forms expose the same `MessageHeader`. `copy_message()` owns its bytes and preserves the complete observed header and exact decoding context after handles close.
 
 Transport credit is returned at receipt, independently of processing acknowledgment. A producer can query `QueueWriter::acknowledged_sequence()` and compare its **committed lower bound** with an accepted destination sequence. It can lag after an interrupted consumer until that consumer recovers; it never certifies an uncommitted acknowledgment. The query is unsupported for acknowledgment-free Sources. It is not an automatic producer-blocking round trip per send.
 
-A positive receive timeout spins until a message, error, or its deadline. An empty attempt returns `ReceiveTimeout`; a shared producer stream can require several bounded scans to pass records addressed to other Queues. A selection decision freezes one committed-tail cut per distinct producer; a probe examines at most 32 records across the Source. Unknown readiness is not silently treated as empty. Incomplete decisions/candidates survive scan yields, so new appends cannot move their horizon forever. Negative/unrepresentable timeouts reject explicitly. The [endpoint wait contract](endpoint-waits.md) specifies the planned cancellation and notification behavior.
+`receive(timeout, stop)` returns `Cancelled` for a stop request and `ReceiveTimeout` when no result arrives within the wait budget. An overlapping operation can return `OperationBusy`. Request stop from the shutdown thread, join the waiter and then close its Source. Zero duration permits one immediate attempt. Positive waits use a monotonic deadline with either Spin or the Linux `eventfd` backend. Both reject negative and unrepresentable timeouts.
+
+A selection decision freezes one committed-tail cut per distinct producer. A probe examines at most 32 records across the Source. A shared producer stream can require several such probes to pass records for other Queues. Incomplete decisions and candidates survive scan yields. Linux `eventfd` parks only after a complete empty probe, arming the input connections and rechecking committed state. [Endpoint wait contract](endpoint-waits.md) · [Primer lesson 24](primer.md#24-cancel-a-receive-during-shutdown)
 
 ## Configured allowed loss
 
@@ -71,7 +73,7 @@ Progress images, gap rows and follow-up generation reservations are bounded and 
 
 ## Lifecycle and the critical path
 
-Attachment and binding validate native resources, ownership, parent claims, versions, and the sealed catalog. Established operations check their retained local PID/Thread ownership before taking local mutexes; the producer data owner and consumer progress owner retain native lifetime claims. The Task's producer mutex serializes its own issuer/writers, and each Source has its own operation mutex. They do not serialize other Tasks or disjoint connections.
+Attachment and binding validate native resources, ownership, parent claims, versions and the sealed catalog. Established operations check their retained local Process or Thread ownership before entering local serialization. The producer data owner and consumer progress owner retain native lifetime claims. The Task's producer mutex serializes its own issuer and writers. Each Source has its own operation reservation, independent of other Tasks and disjoint connections.
 
 The fixed-resource contract is deliberate: live resource unlink/replacement and online catalog mutation are unsupported. Repeating pathname/inode checks or Session recovery on every message would reintroduce administrative work into communication. Validating at binding and retaining the actual owners avoids that cost without weakening supported Task exclusivity. Inherited handles reject before inherited local locks are entered; a forked child must exec before attaching a fresh Session. A Thread Task retains its parent, and attachment of a replacement checks the real native claims. Stale recorded Task flags after process death are diagnostics, not proof of liveness; public status checks native ownership and parent incarnation.
 
@@ -91,7 +93,7 @@ Public teaching tests qualify both modes, shared Task logs, exact schema version
 
 The focused public performance test measures ID/send/status/receive/selected-ACK cycles and guards buffered operations against allocation, Session gate acquisition, metadata reconstruction, mapping, native reads/stats, and file growth. Ordinary CI reports its timings without a wall-clock pass threshold. The [public performance comparison](public-runtime-performance.md) uses actual public Session/Task/endpoints in independent processes against nanomsg. Its latency/throughput figures are separate from same-process unit costs and from the prior private-binding baseline.
 
-Native public Sessions use **format 5.1**, required-feature mask **0x3f**, and synchronization revision **2**. Use matching programs/libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
+Native public Sessions use **format 5.2**, required-feature mask **0x7f**, and synchronization revision **2**. Use matching programs, libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
 
 ## Source progress and scheduling lifetime
 

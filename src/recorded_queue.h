@@ -5,10 +5,12 @@
 #include "producer_log.h"
 #include "recorded_progress.h"
 
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <stop_token>
 #include <variant>
 
 namespace angaria::detail::recorded
@@ -29,6 +31,7 @@ namespace angaria::detail::recorded
     bool _acknowledged{};
     std::uint8_t _priority{1};
     DeliveryPolicy _delivery{DeliveryPolicy::RecoverFromLog};
+    WaitPolicy _wait{WaitPolicy::Spin};
     ProducerLogOptions _log;
     // Supplied by the checked, sealed catalog owner. No endpoint consults
     // Session or reconstructs this snapshot during normal communication.
@@ -48,6 +51,8 @@ namespace angaria::detail::recorded
   };
 
   class RecordedQueueObserver;
+  class SourceNotification;
+  enum class RecordedQueueCheckpoint;
 
   struct RecordedSourceOptions
   {
@@ -59,6 +64,20 @@ namespace angaria::detail::recorded
   };
 
   using RecordedReceive = std::variant<Delivery, MessageView, DeliveryGap>;
+
+  enum class ReceiveProbeState
+  {
+    Empty,
+    ScanContinuation,
+    TimedOut
+  };
+  using RecordedProbe = std::variant<RecordedReceive, ReceiveProbeState>;
+
+  struct ReceiveControl
+  {
+    std::chrono::steady_clock::time_point _deadline;
+    const std::stop_token& _stop;
+  };
 
   // One owner, scheduler and processing pin for all input connections.
   class RecordedSource
@@ -79,6 +98,9 @@ namespace angaria::detail::recorded
         std::optional<TaskClaim> actor = {});
     Result<TaskClaim> claim() const;
     Result<std::optional<RecordedReceive>> try_receive(std::optional<UtcTimestamp> dequeuedAt = {});
+    Result<RecordedProbe> probe(const ReceiveControl* control, std::optional<UtcTimestamp> dequeuedAt = {});
+    SourceNotification* notification() const noexcept;
+    RecordedQueueObserver* observer() const noexcept;
     OperationResult acknowledge(DeliveryToken token, std::optional<UtcTimestamp> acknowledgedAt = {});
     OperationResult release(DeliveryToken token);
     OperationResult close();
@@ -107,7 +129,13 @@ namespace angaria::detail::recorded
     DeliveryBeforeCredit,
     DeliveryAfterCredit,
     AcknowledgmentBeforeHint,
-    AcknowledgmentAfterHint
+    AcknowledgmentAfterHint,
+    ReceiveBeforeMutation,
+    ReceiveBeforeArm,
+    ReceiveAfterArmInput,
+    ReceiveAfterArm,
+    ReceiveBeforePoll,
+    ReceiveEventReady
   };
 
   // Qualification only; ordinary opens have no observer. Callbacks must not

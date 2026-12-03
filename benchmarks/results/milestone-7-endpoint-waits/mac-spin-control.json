@@ -1,0 +1,108 @@
+{
+  "rr-none": {
+    "lanes": {
+      "baseline finite": {
+        "delivery_p99_ns": 31000.0,
+        "throughput": 1598100.7563895443
+      },
+      "baseline zero": {
+        "delivery_p99_ns": 27000.0,
+        "throughput": 1687532.6714549265
+      },
+      "candidate finite": {
+        "delivery_p99_ns": 32000.0,
+        "throughput": 1586790.6791492952
+      },
+      "candidate zero": {
+        "delivery_p99_ns": 30000.0,
+        "throughput": 1622933.6267289834
+      }
+    },
+    "paired_revision_change_percent": {
+      "finite": {
+        "delivery_p99_ns": {
+          "maximum": 10.000000000000009,
+          "median": 3.2258064516129004,
+          "minimum": 3.2258064516129004
+        },
+        "throughput": {
+          "maximum": 0.8225673779455267,
+          "median": -1.3369636100000082,
+          "minimum": -3.0483667732868036
+        }
+      },
+      "zero": {
+        "delivery_p99_ns": {
+          "maximum": 14.814814814814813,
+          "median": 11.111111111111116,
+          "minimum": 3.571428571428581
+        },
+        "throughput": {
+          "maximum": 0.7565230816736213,
+          "median": -3.8514851287627825,
+          "minimum": -13.77485099820781
+        }
+      }
+    }
+  },
+  "rr-required": {
+    "lanes": {
+      "baseline finite": {
+        "acknowledgment_p99_ns": 149500.0,
+        "delivery_p99_ns": 149500.0,
+        "throughput": 1127592.6444994733
+      },
+      "baseline zero": {
+        "acknowledgment_p99_ns": 146500.0,
+        "delivery_p99_ns": 146500.0,
+        "throughput": 1186598.2200257387
+      },
+      "candidate finite": {
+        "acknowledgment_p99_ns": 151000.0,
+        "delivery_p99_ns": 150500.0,
+        "throughput": 1093221.7129455863
+      },
+      "candidate zero": {
+        "acknowledgment_p99_ns": 183500.0,
+        "delivery_p99_ns": 183500.0,
+        "throughput": 1177743.0392064538
+      }
+    },
+    "paired_revision_change_percent": {
+      "finite": {
+        "acknowledgment_p99_ns": {
+          "maximum": 6.000000000000005,
+          "median": -11.766670005676316,
+          "minimum": -38.51851851851852
+        },
+        "delivery_p99_ns": {
+          "maximum": 6.000000000000005,
+          "median": -12.015426224581788,
+          "minimum": -39.25925925925926
+        },
+        "throughput": {
+          "maximum": 4.853721069082972,
+          "median": -3.0342112276673774,
+          "minimum": -6.53722952212854
+        }
+      },
+      "zero": {
+        "acknowledgment_p99_ns": {
+          "maximum": 33.33333333333333,
+          "median": 8.033948582729067,
+          "minimum": -46.896551724137936
+        },
+        "delivery_p99_ns": {
+          "maximum": 33.33333333333333,
+          "median": 8.033948582729067,
+          "minimum": -46.896551724137936
+        },
+        "throughput": {
+          "maximum": 7.072290474280929,
+          "median": -1.3458281194446253,
+          "minimum": -5.244530244530243
+        }
+      }
+    }
+  }
+}

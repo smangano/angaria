@@ -1,10 +1,10 @@
 # Angaria configuration and lifecycle contract
 
-This document describes configuration and lifecycle for Step **7.2**, framework **0.7.2**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.1** with required mask **0x3f**, connection format **5.1**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
+This document describes configuration and lifecycle for Step **7.4**, framework **0.7.4**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.2** with required mask **0x7f**, connection format **5.2**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
-The current native profile supports two-plane storage, fixed Binary and bounded byte schemas, multi-input Sources, Spin waiting, and recorded direct and Publishing delivery. Recover-from-log and allowed-loss Queues support required or no processing acknowledgment. Acknowledgment is required by default. Several outgoing Queues of one Task share its producer log. The message header selects the exact schema. Segmented storage remains planned. The Milestone 10 YAML, JSON, and XML converters will emit TOML for the same loader.
+The current native profile supports two-plane storage, fixed Binary and bounded byte schemas, multi-input Sources, cancelable receive with Spin or Linux eventfd, and recorded direct and Publishing delivery. Recover-from-log and allowed-loss Queues support required or no processing acknowledgment. Acknowledgment is required by default. Several outgoing Queues of one Task share its producer log. The message header selects the exact schema. Segmented storage remains planned. The Milestone 10 YAML, JSON, and XML converters will emit TOML for the same loader.
 
 The example registers three process Tasks, MarketData, StrategyHost, and Risk, plus the Strategy thread Task hosted by StrategyHost. Strategy owns StrategyInputs and produces StrategyToRisk. MarketDataUpdates names the Strategy and Risk destination queues. Its capacity values illustrate a bounded configuration. The [primer's TOML lesson](primer.md#7-move-setup-into-a-toml-file) provides a smaller runnable starting point.
 
@@ -72,7 +72,7 @@ Per-entity settings override their corresponding configuration defaults.
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, `spin`, either acknowledgment mode, and both Publishing acceptance policies. Segmented storage and additional waits remain planned. The planned eventfd wait is Linux-specific.
+The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, either acknowledgment mode and both Publishing acceptance policies. Select `spin` on Linux or macOS, or `eventfd` on Linux to park a receive when its Source is empty. macOS rejects the named `eventfd` policy with `UnsupportedPolicy`. Segmented storage and producer credit waits remain planned.
 
 ## Tasks
 
@@ -155,7 +155,7 @@ max_payload_bytes = 1024
 
 Use this declaration with the usual `session`, `limits`, and topology tables. The [runnable example's TOML](../examples/primer/bounded-bytes.toml) shows a complete file. Registering the schema records only its metadata. Each accepted publication consumes the actual encoded record size in the producer log. Archive limits independently bound reading and copying records. Changing the profile or maximum requires a new schema version. [Bounded byte contract](bounded-byte-payloads.md)
 
-The TOML schema version is independent of the native format. Files using versions 1, 2, or 3 all create a format-5.1 Session on this runtime.
+The TOML schema version is independent of the native format. Files using versions 1, 2, or 3 all create a format-5.2 Session on this runtime.
 
 ## Registration and activation
 
@@ -201,6 +201,6 @@ The [loader tests](../test/test_file_configuration.cpp) exercise public file fac
 
 Higher numeric priority wins under Strict. `round_robin` ignores stored priorities and gives ready inputs equal message turns. `fair` uses priority as both rank and per-round message quota. `weighted_random` uses priority as the input's weight for choices among ready Queues. The [Source selection contract](source-selection-contract.md) gives TOML examples and defines when draws advance.
 
-Strict remains the default. Strict and RoundRobin accept priorities 0–255. Fair and WeightedRandom require 1–255. Specify the selection on a Source or in `[defaults.source_set]`. All four policies support `required` and `none` acknowledgment, `recover_from_log`, `allow_loss` and Spin waiting. The C++ `SourceQueueSetDescriptor::_randomSeed` accepts the full `uint64_t` range. An otherwise exact registration retry with the seed omitted retains the recorded seed. In required mode reopening keeps the current random state. With `none`, reopening starts from the recorded seed.
+Strict remains the default. Strict and RoundRobin accept priorities 0–255. Fair and WeightedRandom require 1–255. Specify the selection on a Source or in `[defaults.source_set]`. All four policies support `required` and `none` acknowledgment, `recover_from_log`, `allow_loss` and either supported receive backend. The C++ `SourceQueueSetDescriptor::_randomSeed` accepts the full `uint64_t` range. An otherwise exact registration retry with the seed omitted retains the recorded seed. In required mode reopening keeps the current random state. With `none`, reopening starts from the recorded seed.
 
 Configured `allow_loss` uses Queue `ring_capacity` as a freshness window, returns exact gap ranges and keeps every accepted message in the log. It is independent of acknowledgment mode and can be mixed with recover-from-log inputs. See [the implemented delivery contract](public-runtime-admission.md#configured-allowed-loss) and [the runnable lesson configuration](../examples/primer/allowed-loss.toml).

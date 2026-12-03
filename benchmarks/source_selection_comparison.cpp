@@ -60,6 +60,9 @@ namespace
     std::uint64_t _actor{};
     std::uint64_t _budgetMs{60000};
     std::uint64_t _skew{1};
+    std::uint64_t _burstGapUs{};
+    std::uint64_t _burstMessages{8};
+    std::string _receiveWait;
     std::optional<std::uint64_t> _randomSeed;
   };
 
@@ -147,6 +150,18 @@ namespace
       {
         options._randomSeed = parse_count(argument, name);
       }
+      else if (name == "--receive-wait")
+      {
+        options._receiveWait = argument;
+      }
+      else if (name == "--burst-gap-us")
+      {
+        options._burstGapUs = parse_count(argument, name);
+      }
+      else if (name == "--burst-messages")
+      {
+        options._burstMessages = parse_count(argument, name);
+      }
       else
       {
         require(false, "Unknown Source comparison option");
@@ -171,6 +186,12 @@ namespace
     require(options._actor < options._inputs && (options._layout != "shared" || options._actor == 0),
             "Actor does not own this producer layout");
     require(options._role == "setup" || !options._output.empty(), "A worker requires a raw sidecar path");
+    require(options._receiveWait.empty() || (is_nanomsg(options) ? options._receiveWait == "nanomsg" :
+                options._receiveWait == "spin" || options._receiveWait == "eventfd"), "Invalid receive wait policy");
+    require(options._burstMessages > 0 && options._burstMessages <= 4096 && options._burstGapUs <= 100000 &&
+                (options._burstGapUs == 0 || (options._layout == "distinct" && options._skew == 1 &&
+                    options._burstGapUs * (1 + (options._messages - 1) / options._burstMessages) <
+                        options._budgetMs * 1000)), "Invalid sparse burst schedule");
     return options;
   }
 
@@ -206,6 +227,12 @@ namespace
     if (options._randomSeed)
     {
       line += ",\"random_seed\":" + std::to_string(*options._randomSeed);
+    }
+    if (!options._receiveWait.empty())
+    {
+      line += ",\"receive_wait\":" + ipc::json_string(options._receiveWait) +
+          ",\"burst_gap_us\":" + std::to_string(options._burstGapUs) +
+          ",\"burst_messages\":" + std::to_string(options._burstMessages);
     }
     if (!more.empty())
     {
@@ -411,6 +438,7 @@ namespace
     SourceQueueSetDescriptor source;
     source._name = "Inputs";
     source._owner = consumer;
+    source._wait = options._receiveWait == "eventfd" ? WaitPolicy::EventFd : WaitPolicy::Spin;
     source._selection = SelectionPolicy::Strict;
     if (options._profile.starts_with("rr-"))
     {
@@ -623,6 +651,13 @@ namespace
     {
       for (std::uint64_t offset = 0; offset != measured; ++offset)
       {
+        if (options._burstGapUs != 0 && offset % options._burstMessages == 0)
+        {
+          // Start each measured burst at the same offered time on every lane.
+          // The first burst has a quiet lead interval as well.
+          const auto burst = 1 + offset / options._burstMessages;
+          (void)ipc::wait_until(t0 + burst * options._burstGapUs * 1000, deadline);
+        }
         send(options._actor, 0, options._warmup + offset + 1, deadline);
       }
     }
@@ -700,7 +735,9 @@ namespace
         }
         else
         {
-          auto result = source->receive(std::chrono::nanoseconds{0});
+          const auto timeout = options._receiveWait.empty() ? std::chrono::nanoseconds{0} :
+              std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::milliseconds{ipc::remaining_ms(deadline)});
+          auto result = source->receive(timeout);
           const auto ended = ipc::monotonic_ns();
           if (const auto* error = std::get_if<Error>(&result))
           {

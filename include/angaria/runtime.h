@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <memory>
 #include <span>
+#include <stop_token>
 #include <string_view>
 #include <variant>
 
@@ -66,6 +67,9 @@ namespace angaria
 
     SourceQueueSetId id() const;
     ReceiveResult receive(std::chrono::nanoseconds timeout = std::chrono::nanoseconds{0});
+    // Request cancellation with a stop source from another thread. Competing
+    // operations on this Source return OperationBusy while receive is active.
+    ReceiveResult receive(std::chrono::nanoseconds timeout, std::stop_token stop);
     OperationResult acknowledge(const DeliveryToken& token);
     OperationResult release(const DeliveryToken& token);
     OperationResult close();
