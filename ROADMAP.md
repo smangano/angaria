@@ -81,7 +81,7 @@ Milestone 1 specifies the schema and supported syntax for the selected cpptoml v
 
 ### Delivery and acceptance policies
 
-This table describes the agreed full-roadmap contract. Today's profile implements direct Queue delivery with `recover_from_log`, required acknowledgment by default and optional `none`. Configured loss is implemented in milestone 5; Publishing execution, all-destination acceptance and partial acceptance follow in milestone 6.
+This table describes the recorded delivery profile. Direct Queue delivery uses `recover_from_log`, with required acknowledgment by default and optional `none`. Milestone 5 adds configured loss, and Milestone 6 adds all-destination and partial Publishing. Milestone 8 plans a separate [ephemeral Queue](#8-ephemeral-queues-isolation-and-recorded-retention) profile.
 
 | Policy | Agreed default | Configurable alternative |
 | --- | --- | --- |
@@ -94,7 +94,7 @@ Publishing records have a persistent identity and a snapshot of their destinatio
 
 Acceptance establishes delivery obligations. In acknowledged mode, consumers acknowledge independently; transport credit in either mode does not certify processing. A destination configured to allow delivery loss can subsequently skip eligible deliveries under its reviewed policy. Committed payloads remain available for inspection under the log's retention rules.
 
-The current fixed-log profile retains all accepted records, including already acknowledged messages. Exhausting the configured log capacity returns `LogFull`; neither returned credit, processing acknowledgment nor future delivery loss alone authorizes erasing replay history. Native direct publication and delivery implement process-crash recovery; broader Publishing support follows milestone 6. Power-loss durability requires a separate contract.
+The current fixed-log profile retains all accepted records, including already acknowledged messages. Exhausting the configured log capacity returns `LogFull`. Replay history remains subject to its retention contract after credit return, processing acknowledgment or delivery loss. Native direct publication and Publishing both implement process-crash recovery. Power-loss durability requires a separate contract.
 
 ### Recorded messaging performance workstream
 
@@ -210,29 +210,25 @@ Completion requires tests for a destination that cannot accept, rejection withou
 
 Step **6.7**, framework **0.6.7**, delivered the runnable simulation and the [full native qualification](benchmarks/results/milestone-6-final-qualification/REPORT.md). Framework **0.6.8** is the integration version. The [completion review](docs/milestones/milestone-6-completion.md) describes the supported profile and links the [integration qualification](benchmarks/results/milestone-6-integration/REPORT.md).
 
-## 7 Consumer synchronization policies
+Framework **0.6.9** publishes the [Milestones 7–10 review plan](docs/milestones/milestones-7-10.md), which sequences the remaining work and sets the acceptance and measurement gates for each milestone.
 
-- Implement spinning on Source Queue Sets.
-- Implement Linux eventfd waiting, including notification-resource discovery and sharing between independently launched processes.
-- Handle notification lifetime and generation changes during endpoint attachment and replacement.
-- Define and implement the checks needed around sleeping, publication, notification coalescing, and recovery from missed notifications.
-- Record the supported platform and policy combinations.
+## 7 Bounded byte payloads and endpoint waits
 
-Completion requires the same Queue Set scenarios to work with both synchronization policies, including publication while a consumer transitions to sleep and endpoint replacement. Measure idle CPU usage and wakeup latency.
+- Admit opaque variable-length bytes with an explicit maximum and an oversize result. Preserve the exact bytes and length through send, Publishing, retry, receive, capture and replay. Applications interpret the bytes.
+- Extend the existing receive deadline contract with cancellation under Spin and new Linux `eventfd` waits. Qualify resource discovery, coalesced or missing notifications and endpoint replacement. Decide whether to expose a pollable descriptor after checking how representative event loops combine a Source with timers, shutdown and application descriptors.
+- Add a bounded, cancelable direct-writer wait for Queue credit. Keep unrelated writers on the same Task moving while it waits. Define the publication ID and outcome when a wait races cancellation, timeout or replacement. Preserve explicit retry for Publishing sets.
 
-## 8 Segmented mapping and log retention
+Completion requires byte-boundary and exact-replay tests, real-process waiter and peer replacement, both sides of sustained credit pressure, and verified commit outcomes at cancellation and deadline boundaries. Measure idle CPU, wakeup latency, verified throughput and message latency against the Spin and fixed-Binary controls.
 
-- Implement growing queue storage with configurable segment-allocation sizes.
-- Implement segment discovery, mapping, stable references, and attachment to existing segments.
-- Define owner-scoped allocation locking, capacity and filesystem-exhaustion results, and recovery from interrupted segment creation or rotation.
-- Define log rotation, explicit retention and safe reclamation, including the replay availability promised after a retained range expires. Returning transport credit or acknowledging a message alone never authorizes deleting its history.
-- Protect borrowed messages, captured replay cuts, outstanding processing obligations and every required destination while segments rotate or are reclaimed.
-- Preserve the message, acknowledgment, Source Queue Set, and Publishing Queue Set contracts across storage mappings without introducing a Session gate into normal messaging.
-- Expose segment configuration and storage usage through the Registry and tools.
+## 8 Ephemeral Queues, isolation and recorded retention
 
-Completion requires the Queue Set acceptance scenarios to pass through growth, rotation, retention boundaries, safe reclamation, resource exhaustion and restart with both mapping policies. Measure transition pauses, memory/storage use, latency and completed throughput. Until this work is implemented, current fixed producer logs return `LogFull`; finite-stream measurements do not establish indefinite operation.
+- Establish order-path isolation first. Use separate producer Tasks and validate separate byte, record and credit budgets. Expose occupancy and remaining capacity before `LogFull`. Measure isolation while telemetry floods, a peer stalls, or a process is replaced.
+- Add opt-in **ephemeral Queues**. These are bounded, same-host shared-memory Queues with no backing file for Queue data or progress and no retained payload history for replay. Start with direct sends to dedicated acknowledgment-free Sources, first-in-first-out delivery within a live generation, and explicit full-Queue behavior.
+- Grow recorded storage in configured segments. Define segment discovery, stable references, attachment, rotation and crash recovery. Reclaim expired history only after protecting borrowed messages, captured cuts, retry dependencies and unresolved delivery and processing obligations. Make the retained replay and outcome-lookup ranges visible.
 
-## 9 Complete fields pools and serialization
+Completion requires the recorded acceptance and replay scenarios to pass through growth, rotation, resource exhaustion and restart. It also requires independent-process attachment and replacement of ephemeral Queues, verification of their memory bound and absence of Queue backing files, and continued order progress within a qualified resource budget. Report latency, verified throughput, transition pauses, resets, memory and storage use. Fixed producer logs return `LogFull` at their configured limit today.
+
+## 9 Structured Fields, pools and serialization
 
 - Complete bit fields through 256 bits, date/time/timestamp representations, duration units, sequence numbers, and GUIDs.
 - Implement fixed homogeneous arrays, heterogeneous tuples, and repeating groups.
@@ -240,15 +236,15 @@ Completion requires the Queue Set acceptance scenarios to pass through growth, r
 - Complete C++ field operations and optional minimum/maximum, enumeration, regex, and units metadata.
 - Implement CSV, JSON, XML, and text representations, including defined representations for compound values.
 
-Completion requires round-trip encoding, schema-driven inspection, pool-reference lifetime checks, and validation of supported constraints across every field family, including nested structures.
+Completion requires round-trip encoding, schema-driven inspection, pool-reference lifetime checks, and validation of supported constraints across every field family, including nested structures. The bounded opaque byte profile arrives in Milestone 7 and serves as a regression control here.
 
 ## 10 Tools and release qualification
 
-- Complete Registry, topology, Task lifecycle, queue, delivery, and message inspection.
-- Implement explicit replay with defined ordering, destination, and identity semantics.
+- Complete Registry, topology, Task lifecycle, Queue, delivery and message inspection, including capacity and retained-range reporting.
+- Complete explicit replay for recorded Queues with defined ordering, destination, identity and expiration semantics. Show live status for ephemeral Queues and surface their lack of retained history.
 - Provide YAML, JSON, and XML configuration converters that emit schema-valid TOML, including tests for equivalent configurations and explicit errors for unsupported or lossy mappings.
 - Complete TOML configuration tooling and programmer, operator, best-practice, and performance documentation.
-- Publish an application example with bounded cooperating processes, both Queue Set types, and selectable policies.
+- Extend the five-process application walkthrough with recorded orders, a bounded ephemeral feed, operator-visible limits and graceful shutdown.
 - Qualify supported policy combinations under concurrency, process termination, and resource exhaustion on x86-64 and ARM64.
 - Publish latency, throughput, CPU, memory, and storage measurements with the tested platform and configuration.
 

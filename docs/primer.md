@@ -1221,7 +1221,7 @@ At the terminal, type `receive AuditInputs`. The completed trace returns `EMPTY`
 
 The [Milestone 5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application and policy matrix. The [Milestone 6 completion review](milestones/milestone-6-completion.md) covers Publishing, the trading simulation and its native qualification.
 
-Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. Milestone 7 adds waiting policies, and milestone 8 defines log growth, rotation, retention and reclamation. The lessons above use implemented public calls.
+Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The [remaining milestone plan](milestones/milestones-7-10.md) covers bounded byte messages, cancelable waits, and separate ephemeral and recorded storage lifetimes. The lessons above use implemented public calls.
 
 ## Understand bounds and ordinary failures
 
@@ -1284,10 +1284,10 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 7 | Compare spinning with Linux eventfd waiting and explain wakeups and endpoint replacement. |
-| 8 | Grow segmented storage and handle allocation limits and restart. |
+| 7 | Send messages as bytes with a size limit. Cancel a receive, wait for room on a full Queue, and compare Spin with Linux event notifications. |
+| 8 | Choose between a recorded Queue and an ephemeral Queue that lives in shared memory. Keep critical traffic moving, monitor capacity, and manage recorded history across restart. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |
-| 10 | Inspect and replay sessions, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
+| 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.
 
