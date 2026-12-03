@@ -1,0 +1,61 @@
+{
+  "archive_id": "2026-12-03-m7-backlog-a332519",
+  "builds": {
+    "baseline": {
+      "cache_sha256": "aa24fd00c79fe15d97f4cd7a68ea056ff9d2250f6e67f88dd4e611c626d716c8",
+      "commit": "e62f1204a687be6c9a0b7f00c567ef4e58c0d8f2",
+      "comparison_adapter_sha256": {
+        "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+        "benchmarks/source_selection_comparison.cpp": "200ef27d35c3d4454dc2b3caf5cb615ffd2d463db1680e02b963ee5a72f7b888"
+      },
+      "compile_flags_sha256": "23d72bb1608c19908998a6bf2d14404aaec7be6adf06429b1852841774317a16",
+      "executable_sha256": "d75dc0e5ecd58cb754a6e5caa784c976a9774822a27fc41cd1de3009cf9bb76a",
+      "link_command_sha256": "44677be38e8935a8ceeb66e3bef0084bcf2f35bf17187cdff96f31cdbee7e8a4",
+      "source_hash_index_sha256": "3b508ae29a3cfeaa87ed81fca18755afe6f936608ce2f05328d7f5a3235d210c",
+      "version": "0.7.5"
+    },
+    "candidate": {
+      "cache_sha256": "1f07b93892a44c204bd0bad3b91cd1ddfb928f3d656782aba12591b4f70a17a6",
+      "commit": "a332519c7595a7ad6c31ac04770ed7fb9a46cbd3",
+      "comparison_adapter_sha256": {
+        "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+        "benchmarks/source_selection_comparison.cpp": "200ef27d35c3d4454dc2b3caf5cb615ffd2d463db1680e02b963ee5a72f7b888"
+      },
+      "compile_flags_sha256": "8deb3a037ca82233a6d4f619413eb3dc91a0e9cabf269802b768542e17157130",
+      "executable_sha256": "66b55318487e9e97e63dac4b64cd7fee50d6f5daa3df413919198b04de32cd68",
+      "link_command_sha256": "44677be38e8935a8ceeb66e3bef0084bcf2f35bf17187cdff96f31cdbee7e8a4",
+      "source_hash_index_sha256": "c0af1298d89d2939b9e23d6a207787f36537e689c42a9417a6fa9e082d0e9ea9",
+      "version": "0.7.6"
+    }
+  },
+  "configuration": {
+    "cpus": [
+      2,
+      3
+    ],
+    "fixed_rate": 625000,
+    "pilot": false,
+    "rounds": 4
+  },
+  "dependency": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "host": {
+    "label": "Neo",
+    "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+  },
+  "manifests": {
+    "pilot": "98ecf4b6c9090be5b031ae4c77e3d77e766d2da69051a93236a879d22f27afc1",
+    "qualification": "a796d38ee265cd8df398c59d92e104e5781fe9868eed9ad3194d8dc89254e913"
+  },
+  "tool_sha256": {
+    "backlog_sweep.py": "ce96559c5794ad7c9b3e5fd624e22fd4fd112c844bbe3a3720b3984b2e4f8534",
+    "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+    "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+    "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+    "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+    "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+  }
+}
