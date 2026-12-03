@@ -936,20 +936,23 @@ namespace angaria::detail::recorded
       auto appended = Waiting ? state._log->append_wait(request, *control, state._observer) : state._log->append(request);
       const auto* error = std::get_if<Error>(&appended);
       accepted = !error || error->_code == ErrorCode::OutcomeUnknown;
-      // Includes an append whose acceptance succeeded before an injected or
-      // interrupted return. Reconcile from the authority before another send.
-      state._accepted = value(state._log->queue_sequence(connection._queue));
       if (error)
       {
+        // An interrupted result can follow a commit. Reconcile from the log
+        // before another send.
+        state._accepted = value(state._log->queue_sequence(connection._queue));
         return *error;
       }
       const auto result = std::get<ProducerAppendResult>(appended);
-      if constexpr (Waiting)
+      // The log installs this new sequence before a successful append
+      // returns. An exact retry may refer to an older accepted sequence.
+      if (!result._duplicate)
       {
-        if (result._duplicate)
-        {
-          return result;
-        }
+        state._accepted = result._queueSequence;
+      }
+      else if constexpr (Waiting)
+      {
+        return result;
       }
       if (state._observer)
       {

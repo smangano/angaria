@@ -220,6 +220,8 @@ TEST_F(RecordedQueueTest, FullCreditPreservesTheUnacceptedIdAndStillResolvesAcce
   const auto duplicate = require_recorded_send(sender.try_send(firstId, message));
   EXPECT_TRUE(duplicate._duplicate);
   EXPECT_EQ(duplicate._reference, first._reference);
+  // Resolving sequence one must preserve the latest accepted sequence.
+  EXPECT_TRUE(std::holds_alternative<recorded::QueueCreditFull>(sender.try_send(waitingId, message)));
   const auto changed = support::recorded_queue_payload(_codec, 8);
   expect_send_error(sender.try_send(firstId, outgoing(changed)), ErrorCode::Conflict);
   EXPECT_EQ(file_bytes(_options._producerPaths._log), logBefore);

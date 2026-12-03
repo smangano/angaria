@@ -65,6 +65,7 @@ namespace
     std::uint64_t _burstGapUs{};
     std::uint64_t _burstMessages{8};
     std::string _receiveWait;
+    std::uint64_t _receiveSliceUs{};
     std::string _sendWait;
     std::uint64_t _receiveStallUs{};
     std::optional<std::uint64_t> _randomSeed;
@@ -158,6 +159,11 @@ namespace
       {
         options._receiveWait = argument;
       }
+      else if (name == "--receive-slice-us")
+      {
+        options._receiveSliceUs = parse_count(argument, name);
+        require(options._receiveSliceUs > 0, "Specify a positive receive slice");
+      }
       else if (name == "--burst-gap-us")
       {
         options._burstGapUs = parse_count(argument, name);
@@ -200,14 +206,17 @@ namespace
     require(options._role == "setup" || !options._output.empty(), "A worker requires a raw sidecar path");
     require(options._receiveWait.empty() || (is_nanomsg(options) ? options._receiveWait == "nanomsg" :
                 options._receiveWait == "spin" || options._receiveWait == "eventfd"), "Invalid receive wait policy");
+    require(options._receiveSliceUs <= 100000 && (options._receiveSliceUs == 0 ||
+                (!is_nanomsg(options) && !options._receiveWait.empty())), "Invalid receive slice");
     require(options._burstMessages > 0 && options._burstMessages <= 4096 && options._burstGapUs <= 100000 &&
                 (options._burstGapUs == 0 || (options._layout == "distinct" && options._skew == 1 &&
                     options._burstGapUs * (1 + (options._messages - 1) / options._burstMessages) <
                         options._budgetMs * 1000)), "Invalid sparse burst schedule");
     require(options._sendWait.empty() ||
-                ((options._sendWait == "retry" || options._sendWait == "native") &&
+                ((options._sendWait == "retry" || options._sendWait == "owning-retry" || options._sendWait == "native") &&
                  !is_nanomsg(options) && options._inputs == 1 && options._layout == "distinct" &&
-                 !options._receiveWait.empty() && options._burstGapUs == 0), "Invalid credit comparison lane");
+                 !options._receiveWait.empty() && (options._burstGapUs == 0 || options._receiveSliceUs != 0)),
+            "Invalid credit comparison lane");
     require(options._receiveStallUs <= 100000 &&
                 (options._receiveStallUs == 0 || (!options._sendWait.empty() && options._ringSlots == 1 &&
                   options._messages * options._receiveStallUs < options._budgetMs * 1000)), "Invalid credit release schedule");
@@ -252,6 +261,10 @@ namespace
       line += ",\"receive_wait\":" + ipc::json_string(options._receiveWait) +
           ",\"burst_gap_us\":" + std::to_string(options._burstGapUs) +
           ",\"burst_messages\":" + std::to_string(options._burstMessages);
+    }
+    if (options._receiveSliceUs)
+    {
+      line += ",\"receive_slice_us\":" + std::to_string(options._receiveSliceUs);
     }
     if (!options._sendWait.empty())
     {
@@ -569,6 +582,40 @@ namespace
     }
   }
 
+  void retry_owning_send(QueueWriter& writer, Task& task, PublicationId publication, MessageView message,
+                        QueueId queue, std::uint64_t sequence, std::uint64_t deadline, Row& sample)
+  {
+    sample[11] = ipc::monotonic_ns();
+    for (;;)
+    {
+      ipc::check_deadline(deadline);
+      auto sent = writer.send(publication, message);
+      if (const auto* error = std::get_if<Error>(&sent);
+          error && (error->_code == ErrorCode::OutcomeUnknown || error->_code == ErrorCode::IoError))
+      {
+        ++sample[10];
+        ++sample[9];
+        sent = task.publication_status(publication);
+      }
+      auto outcome = value(std::move(sent));
+      require(outcome._publication == publication && outcome._destinations.size() == 1 &&
+                  outcome._destinations.front()._queue == queue, "Owning send outcome has the wrong identity");
+      const auto& destination = outcome._destinations.front();
+      if (outcome._status == AcceptanceStatus::Accepted)
+      {
+        sample[4] = ipc::monotonic_ns();
+        require(destination._status == DestinationStatus::Accepted && destination._reason == ErrorCode::None &&
+                    destination._queueSequence == sequence, "Owning send accepted the wrong Queue sequence");
+        return;
+      }
+      require(outcome._status == AcceptanceStatus::Rejected && destination._status == DestinationStatus::Rejected &&
+                  destination._reason == ErrorCode::QueueFull && !destination._queueSequence,
+              "Owning send did not report Queue credit exhaustion");
+      ++sample[8];
+      std::this_thread::yield();
+    }
+  }
+
   void produce(const Options& options)
   {
     const auto assigned = options._layout == "shared" ? options._inputs : 1;
@@ -652,6 +699,10 @@ namespace
         if (options._sendWait == "native")
         {
           wait_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline, sample);
+        }
+        else if (options._sendWait == "owning-retry")
+        {
+          retry_owning_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline, sample);
         }
         else
         {
@@ -812,8 +863,20 @@ namespace
         }
         else
         {
-          const auto timeout = options._receiveWait.empty() || !options._sendWait.empty() ? std::chrono::nanoseconds{0} :
-              std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::milliseconds{ipc::remaining_ms(deadline)});
+          auto timeout = std::chrono::nanoseconds{0};
+          if (options._receiveSliceUs != 0)
+          {
+            const auto now = ipc::monotonic_ns();
+            if (now >= deadline)
+            {
+              throw ipc::DeadlineExceeded{};
+            }
+            timeout = std::chrono::nanoseconds{std::min(deadline - now, options._receiveSliceUs * 1000)};
+          }
+          else if (!options._receiveWait.empty() && options._sendWait.empty())
+          {
+            timeout = std::chrono::milliseconds{ipc::remaining_ms(deadline)};
+          }
           if (!options._sendWait.empty())
           {
             sample[11] = ipc::monotonic_ns();

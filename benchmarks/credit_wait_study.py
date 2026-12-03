@@ -13,6 +13,9 @@ import sys
 import tempfile
 
 sys.dont_write_bytecode = True
+import credit_wait_tuning as tuning
+import endpoint_wait_study as endpoint
+import native_wait_qualification as native
 import publishing_study as publishing
 import run_ipc_comparison as ipc
 import source_selection_study as source
@@ -25,6 +28,10 @@ require, load_json, write_json, sha256 = source.require, source.load_json, sourc
 
 
 def plan(options):
+    if options.get("native_qualification"):
+        return native.plan(options)
+    if options.get("tuning"):
+        return tuning.plan(options)
     smoke = options["smoke"]
     warmup = 16 if smoke else 1024
     sustained = 64 if smoke else 16384
@@ -67,15 +74,17 @@ def check_settings(options):
     cpus = options["cpus"]
     require(cpus is None or (len(cpus) == 3 and len(set(cpus)) == 3 and
                             all(type(cpu) is int and cpu >= 0 for cpu in cpus)), "Require three distinct CPU IDs")
+    require(not (options.get("native_qualification") and options.get("tuning")), "Select only one study")
 
 
 def tool_hashes():
     directory = Path(__file__).resolve().parent
     names = {Path(__file__).name, *(Path(name).name for name in source.SCRIPT_INPUTS + publishing.SCRIPT_INPUTS)}
+    names.update(Path(module.__file__).name for module in (endpoint, native, tuning))
     return {name: sha256(directory / name) for name in sorted(names)}
 
 
-def build_snapshot(directory, commit):
+def build_snapshot(directory, commit, include_focus=False):
     require(re.fullmatch(r"[0-9a-f]{40}", commit), "Supply a full benchmark commit ID")
     cache = directory / "CMakeCache.txt"
     settings = source.provenance.cache_values(cache)
@@ -85,8 +94,12 @@ def build_snapshot(directory, commit):
     files = [*root.glob("src/*"), *root.glob("include/angaria/**/*"), root / "CMakeLists.txt", root / "VERSION",
              *(root / "benchmarks" / name for name in ("source_selection_comparison.cpp", "publishing_comparison.cpp",
                                                         "ipc_comparison_support.h"))]
+    names = (DIRECT, PUBLISHING)
+    if include_focus:
+        files.append(root / "benchmarks/receive_wait_cost.cpp")
+        names += (endpoint.FOCUS,)
     builds = {}
-    for name in (DIRECT, PUBLISHING):
+    for name in names:
         executable = directory / name
         target = directory / "CMakeFiles" / (name + ".dir")
         builds[name] = dict(path=str(executable), sha256=sha256(executable),
@@ -104,22 +117,54 @@ def workload(manifest, request):
     cpus = options["cpus"]
     binary_name = PUBLISHING if kind == "publishing" else DIRECT
     if kind == "credit":
-        case = dict(case, receive_wait=request["backend"], burst_gap_us=0, burst_messages=8,
-                    send_wait=request["method"], receive_stall_us=2000 if case["ring_slots"] == 1 else 0)
+        case = dict(case, receive_wait=request["backend"], burst_gap_us=case.get("burst_gap_us", 0),
+                    burst_messages=case.get("burst_messages", 8), send_wait=request["method"],
+                    receive_stall_us=case.get("receive_stall_us", 2000 if case["ring_slots"] == 1 else 0))
+    elif kind.endswith("-idle"):
+        case = dict(case, receive_wait=request["backend"], burst_gap_us=0, burst_messages=8)
     if kind != "publishing" and cpus is not None:
         cpus = {"producer-0": cpus[0], "consumer": cpus[1]}
     build = manifest["builds"][request["revision"]]
     return kind, case, cpus, build["binaries"][binary_name]["path"], build["version"]
 
 
+def focus_command(manifest, request, kind, session, cpus):
+    executable = manifest["builds"][request["revision"]]["binaries"][endpoint.FOCUS]["path"]
+    idle, cancel = endpoint.focus_counts(manifest)
+    args = [executable, str(session), str(idle), str(cancel)]
+    if kind == "producer-idle":
+        args.append("producer")
+    cpu = cpus["producer-0" if kind == "producer-idle" else "consumer"] if cpus else None
+    return source.with_affinity(args, cpu)
+
+
 def execute(directory, manifest, request):
     kind, case, cpus, binary, _ = workload(manifest, request)
+    if kind.endswith("-idle"):
+        with tempfile.TemporaryDirectory(prefix="awfocus-", dir="/tmp") as temporary:
+            session = Path(temporary) / "s"
+            setup = source.command(binary, "setup", request["profile"], case, session)
+            endpoint.recorded_command(directory, "setup", setup, 20)
+            endpoint.recorded_command(directory, "focus", focus_command(manifest, request, kind, session, cpus), 20)
+        return
     runner = publishing if kind == "publishing" else source
     runner.execute(binary, request, case, directory, 120, 50, cpus)
 
 
 def verify_attempt(directory, manifest, request):
     kind, case, cpus, binary, version = workload(manifest, request)
+    if kind.endswith("-idle"):
+        setup = load_json((directory / "setup.command.json").read_text())
+        session = setup[setup.index("--directory") + 1]
+        require(setup == source.command(binary, "setup", request["profile"], case, session), "Focus setup command differs")
+        event = load_json((directory / "setup.stdout.txt").read_text())
+        require(event["event"] == "SETUP" and event["version"] == version and
+                all(event[name] == value for name, value in case.items()), "Focus setup runtime or workload differs")
+        require(load_json((directory / "focus.command.json").read_text()) ==
+                focus_command(manifest, request, kind, session, cpus), "Focus worker command differs")
+        require(all((directory / (name + ".stderr.txt")).stat().st_size == 0 for name in ("setup", "focus")),
+                "Successful focus worker emitted stderr")
+        return endpoint.read_focus_samples(directory, *endpoint.focus_counts(manifest))
     if kind == "publishing":
         require(load_json((directory / "setup.command.json").read_text())[0] == binary,
                 "Publishing setup differs from the frozen benchmark binary")
@@ -131,19 +176,29 @@ def verify_attempt(directory, manifest, request):
                     acknowledgment_p99_ns=report.get("ack_to_last", {}).get("p99_ns"))
     report = source.validate_attempt(directory, request, case, version, manifest["dependency"], cpus, binary)
     observation = report["per_input"][0]
-    done = load_json((directory / "actors.json").read_text())["done"]["producer-0"]
+    done = load_json((directory / "actors.json").read_text())["done"]
+    producer = done["producer-0"]
     metrics = dict(verified_messages=report["delivered"], completed_messages_per_second=report["completed_per_second"],
                    delivery_p99_ns=observation["delivery"]["p99_ns"],
                    acknowledgment_p99_ns=observation.get("acknowledgment", {}).get("p99_ns"),
-                   producer_cpu_pct=100 * (done["user_ns"] + done["system_ns"]) /
-                   (done["phase_end_ns"] - done["phase_start_ns"]))
+                   producer_cpu_pct=process_cpu_pct(producer))
     if kind == "credit":
         credit = report["credit_wait"]
         metrics.update(proven_credit_waits=credit["proven_credit_waits"],
                        application_queue_full_retries=credit["application_queue_full_retries"],
                        credit_to_accept_lower_p99_ns=credit["credit_to_accept_lower"].get("p99_ns"),
                        credit_to_accept_upper_p99_ns=credit["credit_to_accept_upper"].get("p99_ns"))
+    if manifest["options"].get("native_qualification"):
+        metrics["consumer_cpu_pct"] = process_cpu_pct(done["consumer"])
+        if case.get("burst_gap_us"):
+            metrics.update(native.first_of_burst_metrics(directory, case))
+    if manifest["options"].get("tuning"):
+        metrics.update(tuning.producer_metrics(directory, case, producer))
     return metrics
+
+
+def process_cpu_pct(done):
+    return 100 * (done["user_ns"] + done["system_ns"]) / (done["phase_end_ns"] - done["phase_start_ns"])
 
 
 def lane_name(request):
@@ -154,7 +209,7 @@ def spread(values):
     return dict(median=statistics.median(values), min=min(values), max=max(values))
 
 
-def summarize(reports):
+def summarize(reports, native_qualification=False):
     grouped = {}
     for report in reports:
         request = report["request"]
@@ -164,8 +219,10 @@ def summarize(reports):
         summary[case] = {}
         for lane, rounds in lanes.items():
             revision, backend, method, profile = lane.split()
-            control = (f"candidate {backend} retry {profile}" if method == "native" else
-                       f"baseline {backend} {method} {profile}" if revision == "candidate" else "")
+            control = ""
+            if revision == "candidate":
+                control = (f"candidate {backend} retry {profile}" if method == "native" and not native_qualification else
+                           f"baseline {backend} {method} {profile}")
             repetitions = list(rounds.values())
             result = {}
             for field in repetitions[0]:
@@ -175,7 +232,9 @@ def summarize(reports):
             if control in lanes:
                 paired = {}
                 for field in ("completed_messages_per_second", "delivery_p99_ns", "acknowledgment_p99_ns",
-                              "producer_cpu_pct", "credit_to_accept_upper_p99_ns"):
+                              "producer_cpu_pct", "credit_to_accept_upper_p99_ns", "consumer_cpu_pct",
+                              "idle_cpu_pct", "deadline_overshoot_p99_ns", "stop_to_return_p99_ns",
+                              "first_of_burst_delivery_p99_ns"):
                     pairs = [(row.get(field), lanes[control][round_number].get(field))
                              for round_number, row in rounds.items()]
                     deltas = [100 * (candidate / baseline - 1) for candidate, baseline in pairs
@@ -212,7 +271,7 @@ def verify(output):
             reports.append(dict(request=request, metrics=verify_attempt(directory, manifest, request)))
     require(reports == [load_json(line) for line in (output / "reports.jsonl").read_text().splitlines()],
             "Reconstructed measurements differ from the retained results")
-    summary = summarize(reports)
+    summary = summarize(reports, manifest["options"].get("native_qualification", False))
     require(summary == load_json((output / "summary.json").read_text()), "Reconstructed summary differs")
     print(f"Verified {len(reports)} original credit-wait attempts")
     return manifest["host"]["label"], summary
@@ -220,16 +279,24 @@ def verify(output):
 
 def collect(args):
     options = dict(smoke=args.smoke, rounds=1 if args.smoke else args.rounds, eventfd=args.eventfd, cpus=args.cpus)
+    if args.tuning:
+        options["tuning"] = True
+    if args.native_qualification:
+        options["native_qualification"] = True
     check_settings(options)
     require(sys.platform.startswith("linux") or (not args.eventfd and args.cpus is None), "EventFd and pinning require Linux")
     output = args.output.resolve()
     output.mkdir(parents=True)
     (output / "raw").mkdir()
     def snapshots():
-        return {revision: build_snapshot(getattr(args, revision).resolve(), getattr(args, revision + "_commit"))
+        return {revision: build_snapshot(getattr(args, revision).resolve(), getattr(args, revision + "_commit"),
+                                         args.native_qualification)
                 for revision in ("baseline", "candidate")}
     builds = snapshots()
-    for name in ("source_selection_comparison.cpp", "publishing_comparison.cpp", "ipc_comparison_support.h"):
+    matched = ("source_selection_comparison.cpp", "publishing_comparison.cpp", "ipc_comparison_support.h")
+    if args.native_qualification:
+        matched += ("receive_wait_cost.cpp",)
+    for name in matched:
         require(builds["baseline"]["source_sha256"]["benchmarks/" + name] ==
                 builds["candidate"]["source_sha256"]["benchmarks/" + name], "Compared revisions must use the same adapter")
     cases, requests = plan(options)
@@ -259,7 +326,7 @@ def collect(args):
                 write_json(output / "manifest.json", manifest)
         print(f"Retained attempt {request['attempt']}/{len(requests)} {request['case']} {lane_name(request)}", flush=True)
     require(builds == snapshots() and manifest["tool_sha256"] == tool_hashes(), "Benchmark inputs changed during collection")
-    write_json(output / "summary.json", summarize(reports))
+    write_json(output / "summary.json", summarize(reports, args.native_qualification))
     manifest["complete"] = True
     manifest["completed_utc"] = datetime.now(timezone.utc).isoformat()
     write_json(output / "manifest.json", manifest)
@@ -312,6 +379,9 @@ def main():
     collection.add_argument("--host", required=True)
     collection.add_argument("--cpus", type=lambda text: [int(cpu) for cpu in text.split(",")])
     collection.add_argument("--eventfd", action="store_true")
+    profiles = collection.add_mutually_exclusive_group()
+    profiles.add_argument("--tuning", action="store_true")
+    profiles.add_argument("--native-qualification", action="store_true")
     collection.add_argument("--smoke", action="store_true")
     collection.add_argument("--rounds", type=int, default=6)
     commands.add_parser("verify").add_argument("output", type=Path)

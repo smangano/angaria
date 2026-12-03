@@ -2,18 +2,24 @@
 // coordinate execution and save an ID before a producer can accept it.
 #include "angaria/runtime.h"
 #include "native_process.h"
+#include "public_wait_frame_fixture.h"
 #include "result_helpers.h"
 #include "source_access.h"
 #include "writer_access.h"
 
+#include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <iostream>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <utility>
 #include <variant>
 
@@ -122,6 +128,84 @@ namespace
       throw std::runtime_error("Consumer did not pause at its returned-credit checkpoint");
     }
   }
+
+  void report_frame(SourceQueueSet& source, const ReceiveResult& received, bool required,
+                    std::uint64_t sequence, std::size_t size, bool finish)
+  {
+    const auto* delivery = std::get_if<Delivery>(&received);
+    const auto* view = required ? (delivery ? &delivery->_message : nullptr) : std::get_if<MessageView>(&received);
+    if (!view || view->_header._queueSequence != sequence ||
+        view->_header._schema != support::wait_frame_schema || view->_header._format != PayloadFormat::OpaqueBytes ||
+        view->_header._flags != support::wait_frame_flags || view->_header._payloadBytes != size ||
+        !std::ranges::equal(view->_payload, std::span{support::wait_frame_bytes}.first(size)))
+    {
+      throw std::runtime_error("The receiver did not get the expected opaque frame");
+    }
+    const auto id = view->_header._publication;
+    if (delivery && finish)
+    {
+      require_value(source.acknowledge(delivery->_token));
+    }
+    support::report('D');
+    support::report(&id, sizeof(id));
+  }
+
+  ReceiveResult wait_on_empty_source(SourceQueueSet& source, bool cancel)
+  {
+    using Clock = std::chrono::steady_clock;
+    ReceiveResult result;
+    std::jthread waiting([&](std::stop_token stop) { result = source.receive(2s, stop); });
+    // The public Process Task permits a receiver thread. Observe the private
+    // reservation only to order the test stimulus after receive admission on
+    // either backend, without sleeping for an assumed scheduling interval.
+    const auto& operation = detail::SourceAccess::state(source)->_operation;
+    const auto deadline = Clock::now() + 1s;
+    while (operation.load(std::memory_order_acquire) != detail::SourceOperation::Receive)
+    {
+      if (Clock::now() >= deadline)
+      {
+        throw std::runtime_error("The replacement receiver did not enter its wait");
+      }
+      std::this_thread::yield();
+    }
+    support::report(cancel ? 'C' : 'W');
+    if (cancel)
+    {
+      support::wait_for_parent();
+      waiting.request_stop();
+    }
+    waiting.join();
+    return result;
+  }
+
+  void consume_composed(Session& session, bool replacement, bool required)
+  {
+    auto receiver = require_value(session.attach_task("Receiver"));
+    auto source = require_value(receiver.open_source_set("Inputs"));
+    support::report('O');
+    if (!replacement)
+    {
+      support::wait_for_parent();
+      report_frame(source, source.receive(2s), required, 1, 32, false);
+      support::stop_for_kill();
+    }
+    // The replacement reissues the unresolved pin in Required mode and
+    // replays retained history from the beginning in None mode. The first
+    // frame has already returned credit in both cases.
+    report_frame(source, source.receive(2s), required, 1, 32, true);
+    report_frame(source, source.receive(2s), required, 2, support::wait_frame_max, true);
+    if (!std::holds_alternative<ReceiveTimeout>(source.receive(2ms)))
+    {
+      throw std::runtime_error("The replacement Source was not empty after draining the backlog");
+    }
+    const auto stopped = wait_on_empty_source(source, true);
+    const auto* error = std::get_if<Error>(&stopped);
+    if (!error || error->_code != ErrorCode::Cancelled)
+    {
+      throw std::runtime_error("The replacement receiver did not report cancellation");
+    }
+    report_frame(source, wait_on_empty_source(source, false), required, 3, 0, true);
+  }
 }
 
 int main(int argc, char** argv)
@@ -154,6 +238,10 @@ int main(int argc, char** argv)
     else if (argc == 3 && role == "consumer-before-notify")
     {
       consume(session, 1, false, recorded::RecordedQueueCheckpoint::CreditBeforeNotify);
+    }
+    else if (argc == 5 && role == "consume-composed")
+    {
+      consume_composed(session, std::string_view{argv[3]} == "replacement", std::string_view{argv[4]} == "required");
     }
     else
     {

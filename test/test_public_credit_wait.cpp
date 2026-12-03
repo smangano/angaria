@@ -2,6 +2,7 @@
 // coordinate concurrent and interrupted operations at their native boundaries.
 #include "native_process.h"
 #include "public_multi_source_fixture.h"
+#include "public_wait_frame_fixture.h"
 #include "result_assertions.h"
 #include "writer_access.h"
 
@@ -14,6 +15,7 @@
 #include <mutex>
 #include <optional>
 #include <semaphore>
+#include <span>
 #include <stop_token>
 #include <thread>
 #include <utility>
@@ -240,6 +242,87 @@ TEST(PublicCreditWait, FullQueueTimeoutCancellationAndRetainedIDLeaveTheSequence
     expect_accepted(writer.send_wait(next, fixture.message(nextBytes), 0ns), next, fixture.queues()[0], 2);
     confirm_delivery(source, next, fixture.queues()[0], 2);
     EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+  }
+}
+
+TEST(PublicCreditWait, BoundedFramesCrossBothWaitsAndConsumerReplacement)
+{
+  for (const auto backend : backends())
+  {
+    for (const auto acknowledgment : {AcknowledgmentMode::None, AcknowledgmentMode::Required})
+    {
+      SCOPED_TRACE(static_cast<int>(backend));
+      SCOPED_TRACE(static_cast<int>(acknowledgment));
+      auto options = configuration(backend, acknowledgment);
+      options._priorities = {1};
+      ObserveSend observer;
+      support::PublicMultiSourceFixture fixture{options};
+      auto& producer = fixture.producer(0);
+      const auto queue = fixture.queues()[0];
+      MessageDescriptor frame;
+      frame._name = "Frame";
+      frame._schema = support::wait_frame_schema;
+      frame._payloadProfile = PayloadProfile::BoundedBytes;
+      frame._maxPayloadBytes = support::wait_frame_max;
+      const auto schema = require_value(producer.registry().register_message(frame));
+      auto& writer = fixture.writer(0);
+      const auto message = [schema](std::size_t size)
+      {
+        MessageHeader header;
+        header._schema = schema;
+        header._format = PayloadFormat::OpaqueBytes;
+        header._flags = support::wait_frame_flags;
+        header._payloadBytes = size;
+        return MessageView{header, std::span{support::wait_frame_bytes}.first(size)};
+      };
+      const auto mode = acknowledgment == AcknowledgmentMode::Required ? "required" : "none";
+      const auto directory = fixture.directory().string();
+      support::NativeProcess original{{ANGARIA_RECORDED_CREDIT_WAIT_WORKER, "consume-composed", directory,
+          "original", mode}};
+      original.expect('O');
+
+      // A one-credit Queue has room for only the first frame. The same
+      // prefix at a different length is a conflicting retry even while full.
+      const auto first = require_value(producer.next_publication_id());
+      expect_accepted(writer.send_wait(first, message(32), 0ns), first, queue, 1);
+      expect_error(writer.send_wait(first, message(support::wait_frame_max), 0ns), ErrorCode::Conflict);
+      const auto second = require_value(producer.next_publication_id());
+      expect_error(writer.send_wait(second, message(support::wait_frame_max + 1), 1s), ErrorCode::PayloadTooLarge);
+      expect_error(writer.send_wait(second, message(support::wait_frame_max), 2ms), ErrorCode::SendTimeout);
+      observer.install(writer);
+      std::stop_source stop;
+      observer._waitAction = [&] { stop.request_stop(); };
+      expect_error(writer.send_wait(second, message(support::wait_frame_max), 1s, stop.get_token()),
+          ErrorCode::Cancelled);
+      EXPECT_EQ(require_value(producer.publication_status(second))._status, AcceptanceStatus::Rejected);
+
+      // The pipe opens the independent consumer's receive after the producer
+      // observes full credit, and after arm/recheck on the EventFd backend.
+      observer._waitPoint = backend == WaitPolicy::EventFd ? WaitPoint::CreditWaitBeforePoll : WaitPoint::CreditWaitBlocked;
+      observer._waitAction = [&] { original.proceed(); };
+      expect_accepted(writer.send_wait(second, message(support::wait_frame_max), 2s), second, queue, 2);
+      const auto expect_delivery = [](support::NativeProcess& consumer, PublicationId id)
+      {
+        consumer.expect('D');
+        EXPECT_EQ(consumer.receive<PublicationId>(), id);
+      };
+      expect_delivery(original, first);
+      original.expect('R');
+      original.terminate();
+
+      support::NativeProcess replacement{{ANGARIA_RECORDED_CREDIT_WAIT_WORKER, "consume-composed", directory,
+          "replacement", mode}};
+      replacement.expect('O');
+      expect_delivery(replacement, first);
+      expect_delivery(replacement, second);
+      replacement.expect('C');
+      replacement.proceed();
+      replacement.expect('W');
+      const auto third = require_value(producer.next_publication_id());
+      expect_accepted(writer.send_wait(third, message(0), 1s), third, queue, 3);
+      expect_delivery(replacement, third);
+      replacement.wait_success();
+    }
   }
 }
 
