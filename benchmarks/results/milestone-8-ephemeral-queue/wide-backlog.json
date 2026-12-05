@@ -1,0 +1,86 @@
+{
+  "mac": {
+    "comparison": {
+      "ephemeral-none": {
+        "attempt_p99": [
+          62,
+          62,
+          63,
+          62
+        ],
+        "median_p99": 62.0
+      },
+      "strict-none": {
+        "attempt_p99": [
+          26,
+          29,
+          26,
+          22
+        ],
+        "median_p99": 26.0
+      }
+    },
+    "wide-paced": {
+      "ephemeral-none": {
+        "attempt_p99": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "median_p99": 0.0
+      },
+      "strict-none": {
+        "attempt_p99": [
+          3,
+          4,
+          3,
+          3
+        ],
+        "median_p99": 3.0
+      }
+    }
+  },
+  "neo": {
+    "comparison": {
+      "ephemeral-none": {
+        "attempt_p99": [
+          62,
+          62,
+          62,
+          62
+        ],
+        "median_p99": 62.0
+      },
+      "strict-none": {
+        "attempt_p99": [
+          7,
+          7,
+          7,
+          7
+        ],
+        "median_p99": 7.0
+      }
+    },
+    "wide-paced": {
+      "ephemeral-none": {
+        "attempt_p99": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "median_p99": 0.0
+      },
+      "strict-none": {
+        "attempt_p99": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "median_p99": 2.0
+      }
+    }
+  }
+}

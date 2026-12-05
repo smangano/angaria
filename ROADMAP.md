@@ -81,7 +81,7 @@ Milestone 1 specifies the schema and supported syntax for the selected cpptoml v
 
 ### Delivery and acceptance policies
 
-This table describes the recorded delivery profile. Direct Queue delivery uses `recover_from_log`, with required acknowledgment by default and optional `none`. Milestone 5 adds configured loss, and Milestone 6 adds all-destination and partial Publishing. Milestone 8 plans a separate [ephemeral Queue](#8-ephemeral-queues-isolation-and-recorded-retention) profile.
+This table describes the recorded delivery profile. Direct Queue delivery uses `recover_from_log`, with required acknowledgment by default and optional `none`. Milestone 5 adds configured loss, and Milestone 6 adds all-destination and partial Publishing. Milestone 8 adds a separate [ephemeral Queue](#8-ephemeral-queues-isolation-and-recorded-retention) profile.
 
 | Policy | Agreed default | Configurable alternative |
 | --- | --- | --- |
@@ -237,7 +237,7 @@ Framework **0.7.8** integrates Milestone 7. The [completion review](docs/milesto
 Step **8.1**, framework **0.8.1**, adds [producer Task budget overrides](docs/configuration.md#tasks) and [capacity reporting](docs/api.md#producer-log-capacity). [Lesson 26](docs/primer.md#26-give-orders-and-telemetry-separate-producer-budgets) demonstrates order delivery while telemetry is backed up and after the telemetry producer reaches its log limit. See the [Mac Studio and Neo qualification](benchmarks/results/milestone-8-producer-isolation/REPORT.md).
 
 - Establish order-path isolation first. Use separate producer Tasks and validate separate byte, record and credit budgets. Expose occupancy and remaining capacity before `LogFull`. Measure isolation while telemetry floods, a peer stalls, or a process is replaced.
-- Step **8.2**, framework **0.8.2**, adds opt-in [**ephemeral Queues**](docs/ephemeral-queue.md). These are bounded, same-host shared-memory Queues with no backing file for Queue data or progress and no retained payload history for replay. Start with direct sends to dedicated acknowledgment-free Sources, first-in-first-out delivery within a live generation, and explicit full-Queue behavior.
+- Step **8.2**, framework **0.8.2**, adds opt-in [**ephemeral Queues**](docs/ephemeral-queue.md). These are bounded, same-host shared-memory Queues with no backing file for Queue data or progress and no retained payload history for replay. The initial profile provides direct sends to dedicated acknowledgment-free Sources, first-in-first-out delivery within a live generation, and explicit full-Queue behavior. See the [Mac Studio and Neo qualification](benchmarks/results/milestone-8-ephemeral-queue/REPORT.md).
 - Grow recorded storage in configured segments. Define segment discovery, stable references, attachment, rotation and crash recovery. Reclaim expired history only after protecting borrowed messages, captured cuts, retry dependencies and unresolved delivery and processing obligations. Make the retained replay and outcome-lookup ranges visible.
 
 Completion requires the recorded acceptance and replay scenarios to pass through growth, rotation, resource exhaustion and restart. It also requires independent-process attachment and replacement of ephemeral Queues, verification of their memory bound and absence of Queue backing files, and continued order progress within a qualified resource budget. Report latency, verified throughput, transition pauses, resets, memory and storage use. Fixed producer logs return `LogFull` at their configured limit today.

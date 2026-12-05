@@ -16,20 +16,25 @@ import run_ipc_comparison as ipc
 import source_selection_study as source
 
 FORMAT = "angaria-ephemeral-queue-v1"
+FIRST_COLLECTOR_SHA256 = "dabbc351490ccab27cb21d365e3a0b02f970d31c31d18caee742af473c29e7e9"
+PRIMARY_REPLAY_SHA256 = "9f7e02cc68d987d35936bc32c35db6099d24dcc8df779532d0ce6da79606d828"
 PROFILES = ("ephemeral-none", "strict-none", "nanomsg")
 CELLS = ((64, 0), (1024, 0), (64, 100_000))
+WIDE_PACED = (1024, 100_000)
 require, load_json, write_json, sha256 = source.require, source.load_json, source.write_json, source.sha256
 
 
-def plan(smoke):
+def plan(smoke, wide_paced=False):
     require(type(smoke) is bool, "Invalid smoke flag")
+    require(type(wide_paced) is bool and not (wide_paced and smoke), "Invalid wide paced cohort")
     requests = []
+    workloads = (WIDE_PACED,) if wide_paced else CELLS
     for round_index in range(1 if smoke else 4):
         # Reverse the block order on alternate rounds and rotate within each
         # block so a profile does not always run in the same position.
-        cells = CELLS if round_index % 2 == 0 else CELLS[::-1]
+        cells = workloads if round_index % 2 == 0 else workloads[::-1]
         for payload, offer_rate in cells:
-            offset = (CELLS.index((payload, offer_rate)) + round_index) % len(PROFILES)
+            offset = (workloads.index((payload, offer_rate)) + round_index) % len(PROFILES)
             profiles = PROFILES[offset:] + PROFILES[:offset]
             for position, profile in enumerate(profiles, 1):
                 requests.append(dict(attempt=len(requests) + 1, round=round_index + 1, position=position,
@@ -106,16 +111,21 @@ def summarize(rows):
                     metric: spread([100 * (round_[metric] / control[index][metric] - 1)
                                     for index, round_ in rounds.items()])
                     for metric in metrics if metric.endswith(("_ns", "_per_second"))
+                    and all(baseline[metric] > 0 for baseline in control.values())
                 }
             result[cell][profile] = entry
     return result
 
 
-def verify(output):
-    manifest = load_json((output / "manifest.json").read_text())
-    attempts = plan(manifest["options"]["smoke"])
-    require(manifest["format"] == FORMAT and manifest["complete"] and not manifest["failures"] and
-            manifest["attempts"] == attempts and manifest["tool_sha256"] == tool_hashes(),
+def prior_tool_hashes(collector=FIRST_COLLECTOR_SHA256):
+    return {**tool_hashes(), Path(__file__).name: collector}
+
+
+def replay(output, manifest):
+    attempts = plan(manifest["options"]["smoke"], manifest["options"].get("wide_paced", False))
+    allowed = (tool_hashes(), prior_tool_hashes(), prior_tool_hashes(PRIMARY_REPLAY_SHA256))
+    require(manifest["format"] == FORMAT and not manifest["failures"] and
+            manifest["attempts"] == attempts and manifest["tool_sha256"] in allowed,
             "Incomplete study or modified replay helpers")
     raw = {f"raw/attempt-{request['attempt']:04d}.tar.gz" for request in attempts}
     require(raw == set(manifest["raw_sha256"]) == {str(path.relative_to(output)) for path in (output / "raw").iterdir()},
@@ -130,17 +140,48 @@ def verify(output):
             source.extract_attempt(path, directory)
             require(load_json((directory / "request.json").read_text()) == request, "Raw attempt request differs")
             rows.append(inspect_attempt(directory, manifest, request))
-    require(rows == [load_json(line) for line in (output / "reports.jsonl").read_text().splitlines()]
-            and summarize(rows) == load_json((output / "summary.json").read_text()), "Reconstructed observations differ")
+    require(rows == [load_json(line) for line in (output / "reports.jsonl").read_text().splitlines()],
+            "Reconstructed observations differ")
+    return rows
+
+
+def verify(output):
+    manifest = load_json((output / "manifest.json").read_text())
+    require(manifest["complete"], "Collection must finish or be closed by a full raw replay")
+    if "collection_manifest_sha256" in manifest:
+        require(sha256(output / "manifest.collection.json") == manifest["collection_manifest_sha256"],
+                "Original collection manifest changed")
+    rows = replay(output, manifest)
+    summary = summarize(rows)
+    require(summary == load_json((output / "summary.json").read_text()), "Reconstructed summary differs")
     print(f"Verified {len(rows)} original ephemeral Queue attempts", flush=True)
-    return manifest, summarize(rows)
+    return manifest, summary
+
+
+def close_collection(output):
+    """Finish the original collector's summary when clock quantization produced a zero baseline."""
+    path = output / "manifest.json"
+    original = output / "manifest.collection.json"
+    manifest = load_json(path.read_text())
+    require(not manifest["complete"] and manifest["tool_sha256"] == prior_tool_hashes(),
+            "Recovery applies only to an incomplete original collector manifest")
+    rows = replay(output, manifest)
+    # The original attempt hashes and metrics remain identical. Keep the exact
+    # incomplete manifest in the archive alongside the reconstructed summary.
+    with original.open("xb") as stream:
+        stream.write(path.read_bytes())
+    write_json(output / "summary.json", summarize(rows))
+    manifest.update(complete=True, completed_utc=datetime.now(timezone.utc).isoformat(),
+                    collection_manifest_sha256=sha256(original))
+    write_json(path, manifest)
+    verify(output)
 
 
 def collect(args):
-    options = dict(smoke=args.smoke, cpus=args.cpus)
+    options = dict(smoke=args.smoke, cpus=args.cpus, wide_paced=args.wide_paced)
     cpus = actor_cpus(options)
     require(cpus is None or sys.platform.startswith("linux"), "Independent CPU affinity requires Linux")
-    attempts = plan(args.smoke)
+    attempts = plan(args.smoke, args.wide_paced)
     output = args.output.resolve()
     output.mkdir(parents=True)
     (output / "raw").mkdir()
@@ -188,14 +229,19 @@ def main():
     collection.add_argument("--commit", required=True)
     collection.add_argument("--host", required=True)
     collection.add_argument("--cpus", nargs=2, type=int, metavar=("PRODUCER", "CONSUMER"))
-    collection.add_argument("--smoke", action="store_true")
+    dimension = collection.add_mutually_exclusive_group()
+    dimension.add_argument("--smoke", action="store_true")
+    dimension.add_argument("--wide-paced", action="store_true")
     collection.add_argument("--output", type=Path, required=True)
     commands.add_parser("verify").add_argument("output", type=Path)
+    commands.add_parser("close-collection").add_argument("output", type=Path)
     args = parser.parse_args()
     if args.action == "collect":
         collect(args)
-    else:
+    elif args.action == "verify":
         verify(args.output)
+    else:
+        close_collection(args.output)
 
 
 if __name__ == "__main__":
