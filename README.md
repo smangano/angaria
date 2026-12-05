@@ -8,7 +8,7 @@
 
 Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets and producer-owned Publishing Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. A Publishing Queue Set lets a producer publish one message to several destination Queues, with all-destination acceptance or partial acceptance and explicit retry. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria).
 
-Framework **0.7.2** adds [bounded byte payloads](docs/bounded-byte-payloads.md) to recorded messaging. Register a schema maximum and send the actual byte count through direct Queues or Publishing. [Lesson 23](docs/primer.md#23-send-bounded-byte-payloads) shows oversize handling, an owning copy and replay. The [qualification report](benchmarks/results/milestone-7-bounded-bytes/REPORT.md) includes Mac Studio and Neo measurements.
+Framework **0.7.8** integrates Milestone 7. Recorded messaging accepts [bounded byte payloads](docs/bounded-byte-payloads.md) through direct Queues and Publishing. Sources support cancelable receive, and reliable direct writers support cancelable waits for Queue credit. The [completion review](docs/milestones/milestone-7-completion.md) records the supported profiles and links to the measurements.
 
 Framework **0.6.8** is the Milestone 6 integration version. The [completion review](docs/milestones/milestone-6-completion.md) describes the supported profile, and the [integration benchmark report](benchmarks/results/milestone-6-integration/REPORT.md) records the Mac Studio and Linux ARM64 checks. Start with the [two-consumer Publishing lesson](docs/primer.md#21-publish-one-message-to-two-independent-consumers), then run the [five-process trading simulation](docs/primer.md#22-run-a-five-process-trading-simulation).
 
@@ -64,7 +64,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its twenty-two runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation and registration through schemas, captures, Queue messaging, acknowledgment, replay, multi-input Source selection and Publishing to the five-process simulation.
+Start with the [programmer primer](docs/primer.md). Its 25 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to bounded byte payloads, receiver shutdown and waiting for Queue credit.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive

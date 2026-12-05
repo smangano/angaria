@@ -1,0 +1,21 @@
+# Milestone 7 completion review
+
+Framework **0.7.8** integrates bounded byte payloads, cancelable receive and bounded producer waits for Queue credit. The [native qualification matrix](milestone-7-native-qualification.md) lists the supported delivery policies, acknowledgment modes, platforms and recovery assumptions.
+
+## Using the recorded profile
+
+- Register a bounded byte schema when the application already has bytes to send and knows their length. The schema maximum governs admission. Receives, owning copies and replay expose the exact accepted length and bytes. [Bounded-byte contract](../bounded-byte-payloads.md) · [Lesson 23](../primer.md#23-send-bounded-byte-payloads)
+- Select Spin for portable cancelable waits or Linux `eventfd` to let the waiting application thread sleep. A stop token can end an empty Source receive or a reliable direct writer's full-Queue wait. The Source's backend applies to its reliable direct inputs. Keep external shutdown and timer handling in the application and use the stop token to end the Angaria wait. A public pollable descriptor remains a design question for event loops that need to wait on Angaria and other descriptors together. [Endpoint wait contract](../endpoint-waits.md) · [Lesson 24](../primer.md#24-cancel-a-receive-during-shutdown)
+- Preserve the publication ID when a process may need to resolve an uncertain result after replacement. A receive returns transport credit. Required acknowledgment certifies processing, and recorded storage retains accepted messages for replay. Wait for credit with a reliable direct writer. Publishing uses immediate outcomes and explicit retry for Partial acceptance. [Credit and outcome rules](../endpoint-waits.md#direct-writer-credit-wait) · [Lesson 25](../primer.md#25-wait-for-room-in-a-full-queue)
+
+## Completion evidence
+
+| Gate | Verification |
+| --- | --- |
+| Payload boundaries and exact replay | The bounded-byte tests cover embedded zeros, alignment boundaries, the schema maximum, oversize input, retained-ID mismatches and exact capture and replay. The qualification includes fixed Binary controls. [Bounded-byte tests](../../test/test_public_bounded_bytes.cpp) · [Step 7.2 report](../../benchmarks/results/milestone-7-bounded-bytes/REPORT.md) |
+| Cancelable receive and Linux discovery | Process tests cover independent launch, multi-input readiness, stale notification generations, peer replacement, missed signals, cancellation and deadline behavior. The benchmark includes idle CPU, wakeup latency and verified delivery. [EventFd tests](../../test/test_public_eventfd.cpp) · [Step 7.4 report](../../benchmarks/results/milestone-7-endpoint-waits/REPORT.md) |
+| Credit waits and outcomes | Tests exercise independent writers on one Task, timeout and cancellation at the commit boundary, saved-ID recovery, and credit release around consumer failure. The blocked-peer benchmark measures credit-to-accept latency and separates delivery from processing acknowledgment. [Credit wait tests](../../test/test_public_credit_wait.cpp) · [Step 7.5 report](../../benchmarks/results/milestone-7-credit-waits/REPORT.md) |
+| Both waits and runnable examples | The composed wait test joins bounded frames, full and empty waits, and consumer replacement. The primer walkthrough runs the three lessons through their supported backends. [Step 7.6 report](../../benchmarks/results/milestone-7-native-qualification/REPORT.md) · [Primer walkthrough test](../../test/primer_examples.py) |
+| Throughput, latency and Queue sizing | The native suite includes sparse, sustained, high-credit and immediate nanomsg controls. The separate fixed-rate Neo sweep measures the backlog before receive and reports latency from the scheduled and actual offer times. [Step 7.6 report](../../benchmarks/results/milestone-7-native-qualification/REPORT.md) · [Step 7.7 report](../../benchmarks/results/milestone-7-backlog-sweep/REPORT.md) |
+
+The [integration report](../../benchmarks/results/milestone-7-integration/REPORT.md) identifies the exact source and distinguishes fresh integration checks from the native evidence carried forward from Step 7.6. [Milestone 8](../../ROADMAP.md#8-ephemeral-queues-isolation-and-recorded-retention) starts with independently budgeted producer Tasks and measures their isolation under load and restart.

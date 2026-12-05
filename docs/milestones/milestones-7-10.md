@@ -4,16 +4,17 @@ Milestone 6 established recorded Publishing and the [five-process trading simula
 
 ## 7 Bounded byte payloads and endpoint waits
 
-Staging branch `milestone-7` starts from the [roadmap merge on `main`](https://github.com/smangano/angaria/pull/94). Step PRs target `milestone-7`. The completion PR targets `main`.
+Staging branch `milestone-7` starts from the [roadmap merge on `main`](https://github.com/smangano/angaria/pull/94). Step PRs target `milestone-7`. Framework **0.7.8** is the integration version for `main`. [Milestone 7 completion review](milestone-7-completion.md)
 
 | Step | Review unit | Deliverable and exit condition |
 | --- | --- | --- |
 | 7.1 | Bounded byte contract | Framework **0.7.1** specifies [schema identity, payload bounds, versioned layouts, admission, retry and replay](../bounded-byte-payloads.md). |
-| 7.2 | Bounded bytes | Admit opaque bytes under a configured schema maximum through public and TOML setup. Preserve exact length and content across direct and set publication, Partial retry, both receive modes, owning copies, capture, export and replay. Run the contract's correctness and performance gates and add the runnable primer lesson. |
+| 7.2 | Bounded bytes | Framework **0.7.2** admits opaque bytes under a configured schema maximum. It preserves exact length and content across direct and set publication, Partial retry, both receive modes, owning copies, capture, export and replay. [Runnable bounded-byte lesson](../primer.md#23-send-bounded-byte-payloads) · [Mac Studio and Neo qualification](../../benchmarks/results/milestone-7-bounded-bytes/REPORT.md) |
 | 7.3 | Wait contract | Framework **0.7.3** specifies [receive and producer credit waits](../endpoint-waits.md), including cancellation, borrow lifetimes, Linux notifications and retained-ID resolution. |
 | 7.4 | Cancelable receive | Framework **0.7.4** implements Spin cancellation and Linux `eventfd` for independently launched peers, with generation-aware discovery and cleanup. [Primer shutdown lesson](../primer.md#24-cancel-a-receive-during-shutdown) · [Mac Studio and Neo qualification](../../benchmarks/results/milestone-7-endpoint-waits/REPORT.md) |
 | 7.5 | Bounded credit wait | Framework **0.7.5** implements cancelable reliable direct-writer waits for transport credit with retained-ID resolution. [Runnable credit lesson](../primer.md#25-wait-for-room-in-a-full-queue) · [Mac Studio and Neo qualification](../../benchmarks/results/milestone-7-credit-waits/REPORT.md) |
 | 7.6 | Native qualification | Framework **0.7.6** qualifies both directions of backpressure and primer lessons 23–25. [Policy and platform matrix](milestone-7-native-qualification.md) · [Tuning and Mac Studio and Neo results](../../benchmarks/results/milestone-7-native-qualification/REPORT.md) |
+| 7.7 | Queue backlog benchmark | Framework **0.7.7** adds fixed-rate pacing and separates scheduled-offer latency, actual-offer latency and time inside receive. [Neo backlog and Queue credit study](../../benchmarks/results/milestone-7-backlog-sweep/REPORT.md) |
 
 **Payload boundary.** Define empty-payload behavior and reject oversize input with a typed result before appending or advancing any Queue. Exercise binary zeros, lengths at alignment boundaries, the configured maximum and one byte over it. A repeated accepted ID must distinguish equal prefixes with different lengths and compare all meaningful bytes. Validate malformed length metadata before reading or allocating. Keep fixed-size Binary behavior and measurements as controls. Configure transport and archive limits independently. The current 1 MiB archive default is for a complete encoded record, including its header and destination metadata. [Current admission](../public-runtime-admission.md) · [Archive limits](../../include/angaria/log.h)
 

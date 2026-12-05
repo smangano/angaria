@@ -1281,7 +1281,7 @@ Call `writer.send_wait(id, message, 1s, stop)` to wait up to one second. Keep th
 
 A waiting writer leaves other Queues on the same Task free to send. If one of them accepts a later publication first, the older unsent ID returns `PublicationSuperseded`. Issue a new ID for that still-unsent work. A second wait on the same Queue returns `OperationBusy`, even through a different writer handle. Ordinary `send` reports `QueueFull` immediately.
 
-The [TOML setup](../examples/primer/producer-credit-wait.toml) uses Spin. On Linux, choose `wait = "eventfd"` in a fresh copy to let both sides sleep while waiting. Reliable direct writers support the wait in either acknowledgment mode. The [Milestone 7 qualification](milestones/milestone-7-native-qualification.md) shows where the three lessons work and links to the tests and measurements. [Credit and outcome rules](endpoint-waits.md#direct-writer-credit-wait)
+The [TOML setup](../examples/primer/producer-credit-wait.toml) uses Spin. On Linux, choose `wait = "eventfd"` in a fresh copy to let both sides sleep while waiting. Reliable direct writers support the wait in either acknowledgment mode. A receive can make room in the Queue while the producer log is still full. If `send_wait` returns `LogFull`, waiting for another receive will leave the log full because recorded messages remain available for replay. [Milestone 7 completion and qualification](milestones/milestone-7-completion.md) · [Credit and outcome rules](endpoint-waits.md#direct-writer-credit-wait)
 
 ## Understand bounds and ordinary failures
 

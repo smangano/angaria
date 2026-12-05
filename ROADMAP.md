@@ -230,6 +230,8 @@ Step **7.6**, framework **0.7.6**, qualifies the composed native profile. See th
 
 Step **7.7**, framework **0.7.7**, adds a benchmark for Queue backlog and delivery latency at fixed offered rates. It measures latency from the actual offer and from the scheduled offer to distinguish time inside the transport from delay before the producer offers a message. See the [Neo backlog and Queue credit study](benchmarks/results/milestone-7-backlog-sweep/REPORT.md).
 
+Framework **0.7.8** integrates Milestone 7. The [completion review](docs/milestones/milestone-7-completion.md) links the supported profiles, the three runnable lessons and the native qualification evidence.
+
 ## 8 Ephemeral Queues, isolation and recorded retention
 
 - Establish order-path isolation first. Use separate producer Tasks and validate separate byte, record and credit budgets. Expose occupancy and remaining capacity before `LogFull`. Measure isolation while telemetry floods, a peer stalls, or a process is replaced.
