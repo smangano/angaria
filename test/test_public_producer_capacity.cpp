@@ -165,7 +165,11 @@ namespace
 
   TEST(PublicProducerCapacity, DistinctProducersKeepIndependentOccupancyWhileOnePeerStalls)
   {
-    PublicMultiSourceFixture fixture({._priorities = {1, 2}, ._ringCapacity = 2, ._publications = 2});
+    angaria::test_support::MultiSourceConfiguration configuration;
+    configuration._priorities = {1, 2};
+    configuration._ringCapacity = 2;
+    configuration._publications = 2;
+    PublicMultiSourceFixture fixture(configuration);
     // Leave the shared Source unopened so both Queues retain their credit use.
     fixture.send_value(0, 1);
     fixture.send_value(0, 2);
