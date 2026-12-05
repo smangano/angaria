@@ -1,8 +1,8 @@
 # Public C++ API contract
 
-Framework **0.7.5** supports fixed Binary and [bounded byte payloads](bounded-byte-payloads.md) through recorded direct send and Publishing. Sources offer [cancelable receive](endpoint-waits.md) with Spin or Linux `eventfd`. Reliable direct writers can [wait for transport credit](endpoint-waits.md#direct-writer-credit-wait). The native Session and connection formats are **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats.
+Framework **0.8.1** supports fixed Binary and [bounded byte payloads](bounded-byte-payloads.md) through recorded direct send and Publishing. Sources offer [cancelable receive](endpoint-waits.md) with Spin or Linux `eventfd`. Reliable direct writers can [wait for transport credit](endpoint-waits.md#direct-writer-credit-wait). Producer Tasks can have [independent budgets and report their capacity](#producer-log-capacity). The native Session format is **5.4**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats.
 
-The [programmer primer](primer.md) contains twenty-one runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
+The [programmer primer](primer.md) contains twenty-six runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
 
 ## Headers
 

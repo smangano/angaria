@@ -1,18 +1,27 @@
-# Restore the Step 8.1 Mac Studio evidence
+# Restore the Step 8.1 benchmark evidence
 
-Archive **`2026-12-05-m8-1-mac-8c2a698`** contains the original Mac isolation and native benchmark samples, process preflights, strict test logs, source snapshots, and the exact replay tools. Independent SHA-256 readback verified **496 payloads** totaling **718,389,621 bytes**, plus the archive index and checksum file. [Archive catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
+The two archives preserve the original isolation and native benchmark attempts, process preflights, strict test logs, source snapshots, and exact replay tools. A separate SHA-256 readback verifies each archive's payloads, index and checksum file. [Benchmark report](REPORT.md)
 
-Set `ANGARIA_BENCHMARK_ARCHIVE` to that directory. Restore `milestone-8-producer-isolation` with `benchmarks/results/milestone-8-producer-isolation/archive-catalog.json` using the [common restoration procedure](../README.md#restore-archived-evidence).
+| Host | Archive ID | Verified payloads | Bytes | Catalog |
+| --- | --- | ---: | ---: | --- |
+| Mac Studio | `2026-12-05-m8-1-mac-8c2a698` | 496 | 718,389,621 | [Mac Studio catalog](archive-catalog.json) |
+| Neo | `2026-12-05-m8-1-neo-8c2a698` | 360 | 243,998,357 | [Neo catalog](neo-archive-catalog.json) |
 
-Replay the smoke and complete native attempts before using their results. The renderer replays the formal isolation cohort before plotting and requires Matplotlib.
+Use the [common restoration procedure](../README.md#restore-archived-evidence) twice. Set `ANGARIA_BENCHMARK_ARCHIVE` to each archive in turn. Use collection argument `milestone-8-producer-isolation` and the corresponding catalog path relative to the checkout. The Mac Studio archive supplies the shared `raw/runner-source` directory. The Neo archive restores under `raw/neo`.
+
+Replay the smoke and complete native attempts before using their results. The renderer replays both formal isolation cohorts before plotting and requires Matplotlib.
 
 ```sh
 study="$PWD/benchmarks/results/milestone-8-producer-isolation"
 raw="$study/raw"
-python3 -B "$raw/runner-source/producer_isolation_study.py" verify "$raw/mac/isolation-smoke"
-for cohort in native-smoke native-comparison native-confirmation; do
-  python3 -B "$raw/runner-source/credit_wait_study.py" verify "$raw/mac/$cohort" || exit
+for host in mac neo; do
+  python3 -B "$raw/runner-source/producer_isolation_study.py" verify "$raw/$host/isolation-smoke" || exit
+  for cohort in native-smoke native-comparison; do
+    python3 -B "$raw/runner-source/credit_wait_study.py" verify "$raw/$host/$cohort" || exit
+  done
 done
+python3 -B "$raw/runner-source/credit_wait_study.py" verify "$raw/mac/native-confirmation" || exit
 PYTHONPATH="$raw/runner-source" python3 -B "$study/plot_isolation.py" \
-  "$raw/mac/isolation-comparison" --output /tmp/angaria-order-path-pressure.png
+  "$raw/mac/isolation-comparison" "$raw/neo/isolation-comparison" \
+  --output /tmp/angaria-order-path-pressure.png
 ```
