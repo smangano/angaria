@@ -380,6 +380,21 @@ def producer_capacity_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Producer capacity lesson omitted {marker!r}: {output!r}")
 
 
+def ephemeral_queue_example(executable, fixture, workspace):
+    directory = workspace / "ephemeral-queue"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "QueueFull left frame 2 unaccepted.",
+        "Borrowing frame 1 kept the Queue full.",
+        "The next receive returned the credit. Retrying delivered frame 2.",
+        "An owning copy still held frame 1 after both endpoints closed.",
+    ):
+        check(marker in output.splitlines(), f"Ephemeral Queue lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -403,6 +418,8 @@ def main():
     parser.add_argument("producer_credit_wait_configuration", type=Path, help="lesson 25 TOML fixture")
     parser.add_argument("producer_capacity", type=Path, help="lesson 26 producer capacity executable")
     parser.add_argument("producer_capacity_configuration", type=Path, help="lesson 26 TOML fixture")
+    parser.add_argument("ephemeral_queue", type=Path, help="lesson 27 ephemeral Queue executable")
+    parser.add_argument("ephemeral_queue_configuration", type=Path, help="lesson 27 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -422,10 +439,11 @@ def main():
             cancelable_receive_example(arguments.cancelable_receive.resolve(), arguments.cancelable_receive_configuration.resolve(), workspace)
             producer_credit_wait_example(arguments.producer_credit_wait.resolve(), arguments.producer_credit_wait_configuration.resolve(), workspace)
             producer_capacity_example(arguments.producer_capacity.resolve(), arguments.producer_capacity_configuration.resolve(), workspace)
+            ephemeral_queue_example(arguments.ephemeral_queue.resolve(), arguments.ephemeral_queue_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed, including cancelable waits and producer capacity isolation.")
+    print("Primer examples passed, including cancelable waits, producer capacity isolation, and ephemeral delivery.")
     return 0
 
 

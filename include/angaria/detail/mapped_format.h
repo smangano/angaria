@@ -19,7 +19,7 @@ namespace angaria::detail::mapped
   static_assert(sizeof(std::uint64_t) == 8);
 
   inline constexpr std::uint16_t format_major = 5;
-  inline constexpr std::uint16_t format_minor = 4;
+  inline constexpr std::uint16_t format_minor = 5;
   inline constexpr std::uint64_t catalog_seal_offset = 184;
   inline constexpr std::uint64_t superblock_bytes = 4096;
   inline constexpr std::uint64_t extent_header_bytes = 4096;

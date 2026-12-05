@@ -35,6 +35,11 @@ namespace angaria::detail
     void check_policy(RuntimeAccess& access, const mapped::QueueDefinition& definition)
     {
       const auto& descriptor = definition._descriptor;
+      if (descriptor._delivery == DeliveryPolicy::Ephemeral)
+      {
+        // The Queue codec already validates the complete shared-memory geometry.
+        return;
+      }
       if (descriptor._delivery != DeliveryPolicy::RecoverFromLog &&
           (descriptor._delivery != DeliveryPolicy::AllowLoss ||
            (access._session->_controller->configuration()._requiredFeatures & mapped::allow_loss_feature) == 0))
@@ -79,7 +84,8 @@ namespace angaria::detail
            old._descriptor._sourceSet != definition._descriptor._sourceSet ||
            old._descriptor._priority != definition._descriptor._priority ||
            old._descriptor._delivery != definition._descriptor._delivery ||
-           old._descriptor._ringCapacity != definition._descriptor._ringCapacity))
+           old._descriptor._ringCapacity != definition._descriptor._ringCapacity ||
+           old._descriptor._ephemeralPayloadBytes != definition._descriptor._ephemeralPayloadBytes))
       {
         runtime_fail(ErrorCode::IoError, "queue.history", "An active Queue changed its fixed ownership or policy");
       }
@@ -218,11 +224,12 @@ namespace angaria::detail
         }
         else if constexpr (std::is_same_v<Definition, mapped::QueueDefinition>)
         {
-          if (latest._definition._state == EntityState::Draft)
+          if (latest._definition._state == EntityState::Draft ||
+              latest._definition._descriptor._delivery == DeliveryPolicy::Ephemeral)
           {
             if (!all_zero(state))
             {
-              runtime_fail(ErrorCode::IoError, "queue.state", "Draft Queue contains endpoint or ring state");
+              runtime_fail(ErrorCode::IoError, "queue.state", "Draft or ephemeral Queue contains endpoint or ring state");
             }
           }
           else
@@ -390,6 +397,7 @@ namespace angaria::detail
           const auto& queue = effective_definition(effectiveQueues, destination, "publishing_set.destinations");
           if (definition._descriptor._owner == TaskId::Invalid ||
               queue._descriptor._producer != definition._descriptor._owner ||
+              queue._descriptor._delivery == DeliveryPolicy::Ephemeral ||
               (definition._state == EntityState::Active && queue._state != EntityState::Active))
           {
             runtime_fail(ErrorCode::IoError, "publishing_set.destinations", "Historical Publishing destination ownership or activation is inconsistent");
@@ -459,6 +467,11 @@ namespace angaria::detail
                 (definition->_state == EntityState::Active && queue._descriptor._producer == TaskId::Invalid))
             {
               runtime_fail(ErrorCode::IoError, "source_set.members", "Historical Source membership or active Queue completeness is inconsistent");
+            }
+            if (definition->_state == EntityState::Active && queue._descriptor._delivery == DeliveryPolicy::Ephemeral &&
+                (definition->_members.size() != 1 || !supports_ephemeral_source(definition->_descriptor)))
+            {
+              runtime_fail(ErrorCode::IoError, "source_set.members", "Invalid active ephemeral Source membership or policy");
             }
           }
           const auto* previous = previousSources.at(id);
@@ -538,7 +551,7 @@ namespace angaria::detail
       std::set<std::uint64_t> owned;
       for (const auto& queue : topology._queues)
       {
-        if (queue._definition._state != EntityState::Active)
+        if (queue._definition._state != EntityState::Active || queue._definition._descriptor._delivery == DeliveryPolicy::Ephemeral)
         {
           continue;
         }
@@ -603,13 +616,28 @@ namespace angaria::detail
 
     std::set<std::string> queueNames;
     std::map<QueueId, const LoadedQueue*> queueIds;
+    std::set<TaskId> ephemeralProducers;
     for (const auto& queue : topology._queues)
     {
       if (!queueNames.insert(queue._definition._descriptor._name).second)
       {
         runtime_fail(ErrorCode::IoError, "queue.name", "Queue names are not unique");
       }
+      const auto& definition = queue._definition;
+      if (definition._state == EntityState::Active && definition._descriptor._delivery == DeliveryPolicy::Ephemeral)
+      {
+        ephemeralProducers.insert(definition._descriptor._producer);
+      }
       queueIds.emplace(queue._definition._id, &queue);
+    }
+    if (!ephemeralProducers.empty() && std::ranges::any_of(topology._queues, [&](const auto& queue)
+        {
+          const auto& definition = queue._definition;
+          return definition._state == EntityState::Active && definition._descriptor._delivery != DeliveryPolicy::Ephemeral &&
+                 ephemeralProducers.contains(definition._descriptor._producer);
+        }))
+    {
+      runtime_fail(ErrorCode::IoError, "queue.producer", "An active producer has both ephemeral and recorded Queues");
     }
     std::set<std::uint16_t> setIds;
     std::set<std::string> setNames;

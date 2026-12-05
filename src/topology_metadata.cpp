@@ -1,4 +1,5 @@
 #include "topology_metadata.h"
+#include "ephemeral_geometry.h"
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -38,7 +39,6 @@ namespace angaria::detail::mapped
     using angaria::detail::read_unsigned_le;
     using angaria::detail::write_unsigned_le;
 
-    constexpr std::size_t queue_fixed_bytes = 80;
     constexpr std::size_t set_fixed_bytes = 96;
 
     std::uint8_t state_code(EntityState state, ErrorCode code)
@@ -120,6 +120,20 @@ namespace angaria::detail::mapped
       }
       codec_require(resolved || !descriptor._ringCapacity || *descriptor._ringCapacity != 0,
               code, "queue.ring_capacity", "An explicit Queue ring-capacity override must be positive");
+      if (descriptor._delivery == DeliveryPolicy::Ephemeral)
+      {
+        const auto capacity = descriptor._ringCapacity.value_or(1);
+        codec_require(capacity > 0 && capacity <= 65536, code, "queue.ring_capacity",
+                      "An ephemeral Queue requires 1 through 65,536 slots");
+        codec_require(descriptor._ephemeralPayloadBytes &&
+                      ephemeral_region_bytes(capacity, *descriptor._ephemeralPayloadBytes),
+                      code, "queue.ephemeral_payload_bytes", "Ephemeral Queue payload and slot geometry must fit its shared-memory bound");
+      }
+      else
+      {
+        codec_require(!descriptor._ephemeralPayloadBytes, code, "queue.ephemeral_payload_bytes",
+                      "An ephemeral payload limit requires ephemeral delivery");
+      }
     }
 
     void check_source(const SourceQueueSetDescriptor& descriptor, ErrorCode code)
@@ -316,13 +330,14 @@ namespace angaria::detail::mapped
     {
       check_queue_definition(definition, ErrorCode::InvalidArgument);
       const auto& descriptor = definition._descriptor;
-      auto bytes = encode_text(queue_fixed_bytes, descriptor._name, descriptor._doc, recordOffset);
+      auto bytes = encode_text(queue_definition_fixed_bytes, descriptor._name, descriptor._doc, recordOffset);
       write_common(bytes, static_cast<std::uint16_t>(definition._id), definition._registration, definition._state);
       write_unsigned_le<std::uint16_t>(bytes, 64, static_cast<std::uint16_t>(descriptor._producer));
       write_unsigned_le<std::uint16_t>(bytes, 66, static_cast<std::uint16_t>(descriptor._sourceSet));
       write_unsigned_le<std::uint8_t>(bytes, 68, descriptor._priority);
       write_unsigned_le<std::uint8_t>(bytes, 69, static_cast<std::uint8_t>(delivery_code(*descriptor._delivery, ErrorCode::InvalidArgument)));
       write_unsigned_le<std::uint64_t>(bytes, 72, *descriptor._ringCapacity);
+      write_unsigned_le<std::uint64_t>(bytes, 80, descriptor._ephemeralPayloadBytes.value_or(0));
       return bytes;
     }
     catch (const CodecFailure& failure)
@@ -336,7 +351,7 @@ namespace angaria::detail::mapped
   {
     try
     {
-      codec_require(immutableBody.size() >= queue_fixed_bytes, ErrorCode::IoError, "queue.definition", "Truncated Queue body");
+      codec_require(immutableBody.size() >= queue_definition_fixed_bytes, ErrorCode::IoError, "queue.definition", "Truncated Queue body");
       const auto begin = body_begin(recordOffset, immutableBody.size(), ErrorCode::IoError);
       codec_require(all_zero(immutableBody.subspan(70, 2)), ErrorCode::IoError, "queue.definition", "Reserved Queue bytes are nonzero");
       QueueDefinition definition;
@@ -347,7 +362,11 @@ namespace angaria::detail::mapped
       descriptor._priority = read_unsigned_le<std::uint8_t>(immutableBody, 68);
       descriptor._delivery = decode_delivery(read_unsigned_le<std::uint8_t>(immutableBody, 69));
       descriptor._ringCapacity = read_unsigned_le<std::uint64_t>(immutableBody, 72);
-      auto strings = decode_text(immutableBody, queue_fixed_bytes, begin, "queue.name", "queue.doc");
+      if (const auto payload = read_unsigned_le<std::uint64_t>(immutableBody, 80))
+      {
+        descriptor._ephemeralPayloadBytes = payload;
+      }
+      auto strings = decode_text(immutableBody, queue_definition_fixed_bytes, begin, "queue.name", "queue.doc");
       descriptor._name = std::move(strings[0]);
       descriptor._doc = std::move(strings[1]);
       check_queue_definition(definition, ErrorCode::IoError);

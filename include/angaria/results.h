@@ -39,7 +39,8 @@ namespace angaria
     Cancelled,
     OperationBusy,
     SendTimeout,
-    PublicationSuperseded
+    PublicationSuperseded,
+    QueueReset
   };
 
   struct Error

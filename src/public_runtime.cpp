@@ -10,7 +10,7 @@ namespace angaria::detail
 {
   std::shared_ptr<const RecordedSessionResources> runtime_task_resources(const std::shared_ptr<TaskState>& task,
       std::optional<QueueId> queue, std::optional<SourceQueueSetId> source,
-      std::optional<PublishingQueueSetId> publishing, bool admit)
+      std::optional<PublishingQueueSetId> publishing, bool admit, bool ephemeral)
   {
     runtime_check_messaging_owner(task);
     std::lock_guard lock(task->_endpointMutex);
@@ -32,6 +32,11 @@ namespace angaria::detail
           {
             runtime_fail(ErrorCode::NotActive, "writer.queue", "Queue is not Active");
           }
+          if ((selected._definition._descriptor._delivery == DeliveryPolicy::Ephemeral) != ephemeral)
+          {
+            runtime_fail(ephemeral ? ErrorCode::UnsupportedPolicy : ErrorCode::NotActive,
+                         "writer.queue", "Use the writer for the configured Queue transport profile");
+          }
         }
         if (source)
         {
@@ -47,6 +52,13 @@ namespace angaria::detail
           if (selected._definition._members.empty())
           {
             runtime_fail(ErrorCode::NotActive, "source.members", "Source requires at least one Active input");
+          }
+          const auto& first = require_registered_entity(topology._queues, selected._definition._members.front(),
+                                                        "source.members");
+          if ((first._definition._descriptor._delivery == DeliveryPolicy::Ephemeral) != ephemeral)
+          {
+            runtime_fail(ephemeral ? ErrorCode::UnsupportedPolicy : ErrorCode::NotActive,
+                         "source.members", "Use the Source endpoint for the configured Queue transport profile");
           }
         }
         if (publishing)

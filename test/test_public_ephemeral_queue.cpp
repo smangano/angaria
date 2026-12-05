@@ -1,0 +1,297 @@
+// Configure, send and receive through the public API. The process worker uses
+// test pipes only to report when an independently attached peer can be killed.
+#include "angaria/log.h"
+#include "angaria/runtime.h"
+#include "native_process.h"
+#include "producer_log_fixture.h"
+#include "result_assertions.h"
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <span>
+#include <stop_token>
+#include <string>
+#include <variant>
+
+namespace
+{
+  using namespace angaria;
+  using namespace std::chrono_literals;
+  using test_support::expect_error;
+  using test_support::require_value;
+  namespace fs = std::filesystem;
+
+  CreatedSession create_session(const fs::path& directory)
+  {
+    SessionOptions options;
+    options._name = "Ephemeral Queue test";
+    options._directory = directory;
+    options._maxLogBytes = 16 * 1024 * 1024;
+    options._producerLogBytes = 1048576;
+    options._producerLogPublications = 32;
+    options._limits = CapacityLimits::empty().tasks(3).queues(1).source_sets(1)
+                         .memberships_per_set(1).message_schemas(1);
+    return require_value(Session::create(options, TaskDescriptor{"Setup"}));
+  }
+
+  class EphemeralTopology
+  {
+  public:
+    explicit EphemeralTopology(std::uint64_t slots = 2)
+        : _created(create_session(directory()))
+    {
+      auto registry = _created._creator.registry();
+      _producer = require_value(registry.register_task(TaskDescriptor{"Producer"}));
+      const auto consumer = require_value(registry.register_task(TaskDescriptor{"Consumer"}));
+      SourceQueueSetDescriptor source;
+      source._name = "Input";
+      source._owner = consumer;
+      source._acknowledgment = AcknowledgmentMode::None;
+      _source = require_value(registry.register_source_set(source));
+      QueueDescriptor queue;
+      queue._name = "Feed";
+      queue._producer = _producer;
+      queue._sourceSet = _source;
+      queue._delivery = DeliveryPolicy::Ephemeral;
+      queue._ringCapacity = slots;
+      queue._ephemeralPayloadBytes = 8;
+      _queue = require_value(registry.register_queue(queue));
+      MessageDescriptor frame;
+      frame._name = "Frame";
+      frame._schema = {MessageType{1}, 1};
+      frame._payloadProfile = PayloadProfile::BoundedBytes;
+      frame._maxPayloadBytes = 16;
+      _schema = require_value(registry.register_message(frame));
+      require_value(registry.activate_source_set(_source));
+      require_value(registry.activate_queue(_queue));
+    }
+
+    fs::path directory() const
+    {
+      return _temporary.path() / "session";
+    }
+
+    MessageView frame(std::span<const std::byte> bytes) const
+    {
+      MessageHeader header;
+      header._schema = _schema;
+      header._payloadBytes = bytes.size();
+      header._format = PayloadFormat::OpaqueBytes;
+      header._flags = 0x12345678;
+      return {header, bytes};
+    }
+
+    test_support::ProducerLogDirectory _temporary;
+    CreatedSession _created;
+    TaskId _producer{};
+    SourceQueueSetId _source{};
+    QueueId _queue{};
+    SchemaId _schema{};
+  };
+
+  void expect_receive_error(const ReceiveResult& received, ErrorCode code)
+  {
+    const auto* error = std::get_if<Error>(&received);
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(error->_code, code) << error->_path << ": " << error->_message;
+  }
+
+  TEST(PublicEphemeralQueue, FullAndBorrowedSlotsPreserveFifoAndTheLiveOutcome)
+  {
+    EphemeralTopology topology;
+    auto& session = topology._created._session;
+    auto producer = require_value(session.attach_task("Producer"));
+    auto consumer = require_value(session.attach_task("Consumer"));
+    auto writer = require_value(producer.open_ephemeral_writer(topology._queue));
+    auto source = require_value(consumer.open_ephemeral_source(topology._source));
+    expect_error(producer.open_writer(topology._queue), ErrorCode::NotActive);
+    expect_error(consumer.open_source_set(topology._source), ErrorCode::NotActive);
+    const std::array firstBytes{std::byte{1}, std::byte{0}, std::byte{0xff}};
+    const std::array secondBytes{std::byte{2}};
+    const std::array thirdBytes{std::byte{3}};
+    const auto first = require_value(writer.next_publication_id());
+    EXPECT_EQ(require_value(writer.send(first, topology.frame(firstBytes))), 1u);
+    const auto second = require_value(writer.next_publication_id());
+    EXPECT_EQ(require_value(writer.send(second, topology.frame(secondBytes))), 2u);
+    EXPECT_EQ(require_value(writer.publication_status(second)), 2u);
+    EXPECT_EQ(require_value(writer.send(second, topology.frame(secondBytes))), 2u);
+    expect_error(writer.send(second, topology.frame(thirdBytes)), ErrorCode::Conflict);
+    expect_error(writer.publication_status(first), ErrorCode::HistoryUnavailable);
+
+    const auto third = require_value(writer.next_publication_id());
+    expect_error(writer.send(third, topology.frame(thirdBytes)), ErrorCode::QueueFull);
+    expect_error(writer.publication_status(third), ErrorCode::NotFound);
+    const auto received = source.receive();
+    const auto* borrowed = std::get_if<MessageView>(&received);
+    ASSERT_NE(borrowed, nullptr);
+    EXPECT_EQ(borrowed->_header._publication, first);
+    EXPECT_EQ(borrowed->_header._queueSequence, 1u);
+    EXPECT_EQ(borrowed->_header._flags, 0x12345678u);
+    // Receipt borrows a ring slot. A full send cannot overwrite its live bytes.
+    expect_error(writer.send(third, topology.frame(thirdBytes)), ErrorCode::QueueFull);
+    ASSERT_TRUE(std::ranges::equal(borrowed->_payload, firstBytes));
+    const auto saved = require_value(borrowed->copy_message(firstBytes.size()));
+
+    const auto next = source.receive();
+    const auto* secondView = std::get_if<MessageView>(&next);
+    ASSERT_NE(secondView, nullptr);
+    EXPECT_EQ(secondView->_header._publication, second);
+    EXPECT_EQ(secondView->_header._queueSequence, 2u);
+    EXPECT_EQ(require_value(writer.send(third, topology.frame(thirdBytes))), 3u);
+    EXPECT_TRUE(std::ranges::equal(secondView->_payload, secondBytes));
+    const auto last = source.receive();
+    const auto* thirdView = std::get_if<MessageView>(&last);
+    ASSERT_NE(thirdView, nullptr);
+    EXPECT_EQ(thirdView->_header._publication, third);
+    EXPECT_EQ(thirdView->_header._queueSequence, 3u);
+    EXPECT_TRUE(std::ranges::equal(thirdView->_payload, thirdBytes));
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+
+    // The Registry still exists, and an ordinary archive can capture its
+    // recorded streams. No live or consumed ephemeral payload enters that cut.
+    const auto archive = require_value(LogArchive::capture_live(session));
+    EXPECT_EQ(archive.publication_count(), 0u);
+    LogFilter queueFilter;
+    queueFilter._queue = topology._queue;
+    expect_error(archive.publications(queueFilter), ErrorCode::HistoryUnavailable);
+    require_value(source.close());
+    require_value(writer.close());
+    EXPECT_TRUE(std::ranges::equal(saved._payload, firstBytes));
+
+    const auto queue = std::to_string(static_cast<std::uint16_t>(topology._queue));
+    const auto input = std::to_string(static_cast<std::uint16_t>(topology._source));
+    const auto task = std::to_string(static_cast<std::uint16_t>(topology._producer));
+    EXPECT_FALSE(fs::exists(topology.directory() / ("queue-" + queue + ".transport.ang")));
+    EXPECT_FALSE(fs::exists(topology.directory() / ("source-" + input + ".progress.ang")));
+    EXPECT_FALSE(fs::exists(topology.directory() / ("producer-" + task + ".messages.ang")));
+  }
+
+  TEST(PublicEphemeralQueue, SingleSlotWrapsAndEnforcesThePayloadBound)
+  {
+    EphemeralTopology topology{1};
+    auto& session = topology._created._session;
+    auto producer = require_value(session.attach_task("Producer"));
+    auto consumer = require_value(session.attach_task("Consumer"));
+    auto source = require_value(consumer.open_ephemeral_source("Input"));
+    auto writer = require_value(producer.open_ephemeral_writer("Feed"));
+    const std::array<std::byte, 9> oversized{};
+    auto publication = require_value(writer.next_publication_id());
+    expect_error(writer.send(publication, topology.frame(oversized)), ErrorCode::PayloadTooLarge);
+    expect_error(writer.publication_status(publication), ErrorCode::NotFound);
+    for (std::uint64_t sequence = 1; sequence <= 9; ++sequence)
+    {
+      const std::array<std::byte, 8> bytes{static_cast<std::byte>(sequence), std::byte{0xff}};
+      EXPECT_EQ(require_value(writer.send(publication, topology.frame(bytes))), sequence);
+      if (sequence == 1)
+      {
+        // Stopping a wait cannot silently consume a ready message.
+        std::stop_source stop;
+        stop.request_stop();
+        expect_receive_error(source.receive(1s, stop.get_token()), ErrorCode::Cancelled);
+      }
+      const auto received = source.receive();
+      const auto* borrowed = std::get_if<MessageView>(&received);
+      ASSERT_NE(borrowed, nullptr);
+      EXPECT_EQ(borrowed->_header._publication, publication);
+      EXPECT_EQ(borrowed->_header._queueSequence, sequence);
+      EXPECT_TRUE(std::ranges::equal(borrowed->_payload, bytes));
+      publication = require_value(writer.next_publication_id());
+      expect_error(writer.send(publication, topology.frame(bytes)), ErrorCode::QueueFull);
+      // Even an empty receive ends the old borrow and returns its credit.
+      EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+    }
+    require_value(source.close());
+    require_value(writer.close());
+  }
+
+  TEST(PublicEphemeralQueue, IndependentProducerReplacementRetiresUnreadDataAndPreservesABorrow)
+  {
+    EphemeralTopology topology;
+    auto& session = topology._created._session;
+    auto consumer = require_value(session.attach_task("Consumer"));
+    auto source = require_value(consumer.open_ephemeral_source("Input"));
+    test_support::NativeProcess child({ANGARIA_PUBLIC_EPHEMERAL_WORKER, topology.directory().string(), "producer"});
+    child.expect('O');
+    const auto incarnation = child.receive<std::uint64_t>();
+    expect_error(session.attach_task("Producer"), ErrorCode::OwnershipBusy);
+    child.proceed();
+    child.expect('S');
+    const PublicationId retired{{session.identity(), topology._producer, child.receive<std::uint64_t>()},
+                                 child.receive<std::uint64_t>()};
+    child.expect('R');
+    const auto first = source.receive();
+    const auto* borrowed = std::get_if<MessageView>(&first);
+    ASSERT_NE(borrowed, nullptr);
+    EXPECT_EQ(borrowed->_header._queueSequence, 1u);
+    child.terminate();
+
+    auto replacement = require_value(session.attach_task("Producer"));
+    EXPECT_GT(replacement.claim()._incarnation, incarnation);
+    // Opening the replacement endpoint retires the still-mapped old Queue.
+    auto writer = require_value(replacement.open_ephemeral_writer("Feed"));
+    const std::array firstBytes{std::byte{1}};
+    EXPECT_TRUE(std::ranges::equal(borrowed->_payload, firstBytes));
+    expect_receive_error(source.receive(), ErrorCode::QueueReset);
+    require_value(source.close());
+
+    auto fresh = require_value(consumer.open_ephemeral_source("Input"));
+    expect_error(writer.publication_status(retired), ErrorCode::HistoryUnavailable);
+    expect_error(writer.send(retired, topology.frame(firstBytes)), ErrorCode::HistoryUnavailable);
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(fresh.receive()));
+    const auto publication = require_value(writer.next_publication_id());
+    EXPECT_EQ(require_value(writer.send(publication, topology.frame(firstBytes))), 1u);
+    const auto live = fresh.receive();
+    const auto* message = std::get_if<MessageView>(&live);
+    ASSERT_NE(message, nullptr);
+    EXPECT_EQ(message->_header._publication, publication);
+    EXPECT_NE(publication, retired);
+    require_value(fresh.close());
+    require_value(writer.close());
+  }
+
+  TEST(PublicEphemeralQueue, IndependentConsumerReplacementMakesOldAcceptanceUnavailable)
+  {
+    EphemeralTopology topology;
+    auto& session = topology._created._session;
+    auto producer = require_value(session.attach_task("Producer"));
+    auto writer = require_value(producer.open_ephemeral_writer("Feed"));
+    test_support::NativeProcess child({ANGARIA_PUBLIC_EPHEMERAL_WORKER, topology.directory().string(), "consumer"});
+    child.expect('O');
+    const auto incarnation = child.receive<std::uint64_t>();
+    expect_error(session.attach_task("Consumer"), ErrorCode::OwnershipBusy);
+    const std::array bytes{std::byte{1}};
+    const auto first = require_value(writer.next_publication_id());
+    EXPECT_EQ(require_value(writer.send(first, topology.frame(bytes))), 1u);
+    const auto retired = require_value(writer.next_publication_id());
+    EXPECT_EQ(require_value(writer.send(retired, topology.frame(bytes))), 2u);
+    child.proceed();
+    child.expect('R');
+    child.terminate();
+
+    auto replacement = require_value(session.attach_task("Consumer"));
+    EXPECT_GT(replacement.claim()._incarnation, incarnation);
+    auto fresh = require_value(replacement.open_ephemeral_source("Input"));
+    expect_error(writer.send(retired, topology.frame(bytes)), ErrorCode::QueueReset);
+    expect_error(writer.publication_status(retired), ErrorCode::HistoryUnavailable);
+    require_value(writer.close());
+
+    auto current = require_value(producer.open_ephemeral_writer("Feed"));
+    expect_error(current.publication_status(retired), ErrorCode::HistoryUnavailable);
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(fresh.receive()));
+    const auto next = require_value(current.next_publication_id());
+    ASSERT_NE(next, retired);
+    EXPECT_EQ(require_value(current.send(next, topology.frame(bytes))), 1u);
+    const auto received = fresh.receive();
+    const auto* message = std::get_if<MessageView>(&received);
+    ASSERT_NE(message, nullptr);
+    EXPECT_EQ(message->_header._publication, next);
+    require_value(fresh.close());
+    require_value(current.close());
+  }
+}

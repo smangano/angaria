@@ -5,6 +5,7 @@
 #include "registry_access.h"
 #include "source_selection_policy.h"
 #include "topology_append.h"
+#include "topology_policy.h"
 
 #include <algorithm>
 #include <array>
@@ -119,7 +120,7 @@ namespace angaria::detail
       if (queue)
       {
         const auto& descriptor = queue->_current->_definition._descriptor;
-        bodies.push_back(definition_bytes(80, descriptor._name, descriptor._doc));
+        bodies.push_back(definition_bytes(mapped::queue_definition_fixed_bytes, descriptor._name, descriptor._doc));
         commandBytes = add_bytes(commandBytes, 48);
       }
       for (const auto& source : sources)
@@ -328,6 +329,10 @@ namespace angaria::detail
       if (change._source != SourceQueueSetId::Invalid)
       {
         next = &require_entity(topology._sources, change._source, "queue.source_set");
+        if (oldSource != change._source)
+        {
+          require_source_accepts_new_queue(next->_definition, topology, *queue._definition._descriptor._delivery);
+        }
         if (!valid_source_priority(*next->_definition._descriptor._selection, change._priority))
         {
           runtime_fail(ErrorCode::InvalidArgument, "queue.priority", "Fair and WeightedRandom Sources require positive priorities");
@@ -418,6 +423,10 @@ namespace angaria::detail
         {
           runtime_fail(ErrorCode::WrongOwner, "publishing_set.destinations", "Destination Queue belongs to another producer");
         }
+        if (found->second->_definition._descriptor._delivery == DeliveryPolicy::Ephemeral)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "publishing_set.destinations", "Publishing requires recorded destinations");
+        }
         if (old._state == EntityState::Active && found->second->_definition._state != EntityState::Active)
         {
           runtime_fail(ErrorCode::NotActive, "publishing_set.destinations", "An active Publishing set requires active destination Queues");
@@ -462,6 +471,12 @@ namespace angaria::detail
         {
           runtime_fail(ErrorCode::InvalidState, "source_set.members", "Source activation requires fully configured member Queues");
         }
+        if (queue._delivery == DeliveryPolicy::Ephemeral && (source._definition._members.size() != 1 ||
+            !supports_ephemeral_source(source._definition._descriptor)))
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "source_set.members",
+                       "An ephemeral Source requires one input, strict selection, Spin, and no acknowledgment");
+        }
       }
       auto updated = source_revision(source);
       updated._state = EntityState::Active;
@@ -487,9 +502,19 @@ namespace angaria::detail
       {
         runtime_fail(ErrorCode::NotActive, "queue.source_set", "Queue activation requires an active Source");
       }
+      const bool ephemeral = descriptor._delivery == DeliveryPolicy::Ephemeral;
+      if (std::ranges::any_of(topology._queues, [&](const auto& other)
+          {
+            const auto& candidate = other._definition;
+            return candidate._state == EntityState::Active && candidate._descriptor._producer == descriptor._producer &&
+                   (candidate._descriptor._delivery == DeliveryPolicy::Ephemeral) != ephemeral;
+          }))
+      {
+        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.producer", "A producer Task cannot mix ephemeral and recorded Queues");
+      }
       auto updated = queue_revision(queue);
       updated._state = EntityState::Active;
-      return commit_revisions(access, actor, topology, updated, {}, {}, *descriptor._ringCapacity);
+      return commit_revisions(access, actor, topology, updated, {}, {}, ephemeral ? std::nullopt : descriptor._ringCapacity);
     }
 
     OperationResult activate_publishing(RuntimeAccess& access, const std::shared_ptr<TaskState>& actor,

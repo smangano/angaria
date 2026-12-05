@@ -290,6 +290,12 @@ namespace angaria
     {
       require(bool(_state), ErrorCode::InvalidState, "Log archive is empty or moved-from");
       const auto& catalog = _state->_resources->_catalog;
+      const auto& ephemeral = _state->_resources->_ephemeralQueues;
+      require((!filter._queue || !ephemeral.contains(*filter._queue)) &&
+          (!filter._producer || std::ranges::none_of(ephemeral, [&](const auto& entry)
+          {
+            return entry.second._producer == *filter._producer;
+          })), ErrorCode::HistoryUnavailable, "Ephemeral Queue payload history is unavailable");
       require(!filter._producer || _state->_resources->_producers.contains(*filter._producer),
               ErrorCode::NotFound, "Producer filter is absent from the captured catalog");
       require(!filter._schema || std::any_of(catalog._messages.begin(), catalog._messages.end(), [&](const auto& entry)

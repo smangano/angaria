@@ -77,6 +77,11 @@ namespace
     return options._profile == "nanomsg";
   }
 
+  bool is_ephemeral(const Options& options)
+  {
+    return options._profile == "ephemeral-none";
+  }
+
   bool acknowledged(const Options& options)
   {
     return options._profile.ends_with("-required");
@@ -196,7 +201,7 @@ namespace
                 options._profile == "strict-none" || options._profile == "strict-required" ||
                 options._profile == "fair-none" || options._profile == "fair-required" ||
                 options._profile == "weighted-none" || options._profile == "weighted-required" ||
-                options._profile == "nanomsg", "Unknown profile");
+                is_ephemeral(options) || is_nanomsg(options), "Unknown profile");
     require(!options._profile.starts_with("weighted-") || options._randomSeed.has_value(),
             "WeightedRandom comparisons require an explicit seed");
     require(options._layout == "shared" || options._layout == "distinct", "Unknown producer layout");
@@ -230,6 +235,9 @@ namespace
     require(options._receiveStallUs <= 100000 &&
                 (options._receiveStallUs == 0 || (!options._sendWait.empty() && options._ringSlots == 1 &&
                   options._messages * options._receiveStallUs < options._budgetMs * 1000)), "Invalid credit release schedule");
+    require(!is_ephemeral(options) || (options._inputs == 1 && options._layout == "distinct" &&
+                options._sendWait.empty() && (options._receiveWait.empty() || options._receiveWait == "spin")),
+            "The ephemeral comparison uses one distinct Queue with immediate sends and Spin receive");
     return options;
   }
 
@@ -519,6 +527,11 @@ namespace
       queue._producer = producersIds[options._layout == "shared" ? 0 : input];
       queue._sourceSet = sourceId;
       queue._priority = static_cast<std::uint8_t>(input == 0 ? options._skew : 1);
+      if (is_ephemeral(options))
+      {
+        queue._delivery = DeliveryPolicy::Ephemeral;
+        queue._ephemeralPayloadBytes = options._payloadBytes;
+      }
       queues.push_back(value(registry.register_queue(queue)));
     }
     FieldDescriptor word;
@@ -640,6 +653,7 @@ namespace
     std::optional<Task> task;
     std::vector<std::unique_ptr<Socket>> sockets;
     std::vector<QueueWriter> writers;
+    std::optional<EphemeralQueueWriter> ephemeral;
     std::vector<QueueId> queues;
     SessionId identity{};
     TaskClaim claim{};
@@ -660,11 +674,18 @@ namespace
       claim = task->claim();
       auto registry = session->registry();
       schema = value(registry.find_message("SourcePayload", 1));
-      for (std::uint64_t slot = 0; slot != assigned; ++slot)
+      if (is_ephemeral(options))
       {
-        const auto input = options._layout == "shared" ? slot : options._actor;
-        queues.push_back(value(registry.find_queue(queue_name(input))));
-        writers.push_back(value(task->open_writer(queues.back())));
+        ephemeral.emplace(value(task->open_ephemeral_writer(queue_name(0))));
+      }
+      else
+      {
+        for (std::uint64_t slot = 0; slot != assigned; ++slot)
+        {
+          const auto input = options._layout == "shared" ? slot : options._actor;
+          queues.push_back(value(registry.find_queue(queue_name(input))));
+          writers.push_back(value(task->open_writer(queues.back())));
+        }
       }
     }
     std::vector<std::byte> payload(options._payloadBytes);
@@ -702,7 +723,7 @@ namespace
       }
       else
       {
-        const auto publication = value(task->next_publication_id());
+        const auto publication = value(ephemeral ? ephemeral->next_publication_id() : task->next_publication_id());
         sample[3] = ipc::monotonic_ns();
         sample[5] = publication._sequence;
         sample[6] = publication._producer._incarnation;
@@ -710,7 +731,27 @@ namespace
         header._schema = schema;
         header._payloadBytes = payload.size();
         const MessageView message{header, payload};
-        if (options._sendWait == "native")
+        if (ephemeral)
+        {
+          for (;;)
+          {
+            ipc::check_deadline(deadline);
+            const auto result = ephemeral->send(publication, message);
+            if (const auto* accepted = std::get_if<std::uint64_t>(&result))
+            {
+              require(*accepted == sequence, "Accepted ephemeral Queue sequence differs");
+              break;
+            }
+            const auto& error = std::get<Error>(result);
+            if (error._code != ErrorCode::QueueFull)
+            {
+              throw BenchmarkFailure{error};
+            }
+            ++sample[8];
+            std::this_thread::yield();
+          }
+        }
+        else if (options._sendWait == "native")
         {
           wait_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline, sample);
         }
@@ -814,9 +855,13 @@ namespace
     const auto used = ipc::resource_difference(ipc::process_resources(), resources);
     event(options, "DONE", identity, claim,
         resource_fields(used, started, ended, t0, measured, 0));
-    // NN_LINGER=0 must not discard accepted buffered messages before the
-    // consumer confirms its complete suffix. This barrier is outside timing.
+    // Both the socket and ephemeral generation remain live until the
+    // receiver confirms its complete suffix. This barrier is outside timing.
     require(ipc::read_command()._cmd == "FINISH", "Expected FINISH after all roles completed");
+    if (ephemeral)
+    {
+      value(ephemeral->close());
+    }
     rows.flush();
   }
 
@@ -827,6 +872,7 @@ namespace
     std::optional<Session> session;
     std::optional<Task> task;
     std::optional<SourceQueueSet> source;
+    std::optional<EphemeralSource> ephemeral;
     std::optional<Socket> socket;
     std::vector<QueueId> queues;
     std::vector<TaskId> producerIds;
@@ -850,7 +896,14 @@ namespace
         queues.push_back(value(registry.find_queue(queue_name(input))));
         producerIds.push_back(value(registry.find_task(producer_name(options, input))));
       }
-      source.emplace(value(task->open_source_set("Inputs")));
+      if (is_ephemeral(options))
+      {
+        ephemeral.emplace(value(task->open_ephemeral_source("Inputs")));
+      }
+      else
+      {
+        source.emplace(value(task->open_source_set("Inputs")));
+      }
     }
     std::vector<std::byte> payload(options._payloadBytes);
     std::vector<std::uint64_t> received(options._inputs);
@@ -902,7 +955,7 @@ namespace
           {
             sample[11] = ipc::monotonic_ns();
           }
-          auto result = source->receive(timeout);
+          auto result = ephemeral ? ephemeral->receive(timeout) : source->receive(timeout);
           const auto ended = ipc::monotonic_ns();
           if (const auto* error = std::get_if<Error>(&result))
           {
@@ -1007,6 +1060,10 @@ namespace
     event(options, "DONE", identity, claim,
         resource_fields(used, started, ended, t0, measured, acknowledged(options) ? measured : 0));
     require(ipc::read_command()._cmd == "FINISH", "Expected FINISH after all roles completed");
+    if (ephemeral)
+    {
+      value(ephemeral->close());
+    }
     rows.flush();
   }
 }

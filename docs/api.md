@@ -1,8 +1,8 @@
 # Public C++ API contract
 
-Framework **0.8.1** supports fixed Binary and [bounded byte payloads](bounded-byte-payloads.md) through recorded direct send and Publishing. Sources offer [cancelable receive](endpoint-waits.md) with Spin or Linux `eventfd`. Reliable direct writers can [wait for transport credit](endpoint-waits.md#direct-writer-credit-wait). Producer Tasks can have [independent budgets and report their capacity](#producer-log-capacity). The native Session format is **5.4**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats.
+Framework **0.8.2** supports fixed Binary and [bounded byte payloads](bounded-byte-payloads.md) through recorded direct send and Publishing. Sources offer [cancelable receive](endpoint-waits.md) with Spin or Linux `eventfd`. Reliable direct writers can [wait for transport credit](endpoint-waits.md#direct-writer-credit-wait). Producer Tasks can have [independent budgets and report their capacity](#producer-log-capacity). The native Session format is **5.5**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats.
 
-The [programmer primer](primer.md) contains twenty-six runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
+The [programmer primer](primer.md) contains twenty-seven runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
 
 ## Headers
 
@@ -53,6 +53,10 @@ Unspecified capacities retain their defaults. Setters modify an existing object 
 `CapacityLimits::empty()` explicitly sets every capacity to zero. Individual facilities can also be disabled with a zero-valued setter. All settings still pass through normal validation; an empty profile cannot create a session until it has room for its creator Task and required resources.
 
 These defaults apply to new programmatic sessions. TOML capacity keys remain required. Existing-session attachment uses the recorded effective limits and validates any supplied configuration against them.
+
+## Ephemeral Queue endpoints
+
+Use `Task::open_ephemeral_writer` and `Task::open_ephemeral_source` for ephemeral Queues. The writer issues live publication IDs and returns the accepted Queue sequence. The Source delivers a borrowed MessageView and returns credit when its next receive begins. [Delivery, outcomes, and replacement](ephemeral-queue.md)
 
 ## Producer log capacity
 

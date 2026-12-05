@@ -79,7 +79,8 @@ namespace angaria::detail
     {
       return left._name == right._name && left._producer == right._producer && left._sourceSet == right._sourceSet &&
              left._priority == right._priority && left._ringCapacity == effective._capacity &&
-             left._delivery == effective._delivery && left._doc == right._doc;
+             left._delivery == effective._delivery && left._doc == right._doc &&
+             left._ephemeralPayloadBytes == right._ephemeralPayloadBytes;
     }
 
     bool same_source(const SourceQueueSetDescriptor& left, const SourceQueueSetDescriptor& right, SourcePolicy effective)
@@ -209,6 +210,7 @@ namespace angaria::detail
           runtime_fail(ErrorCode::NotFound, "queue.source_set", "Source Queue Set is not registered");
         }
         source = &*found;
+        require_source_accepts_new_queue(source->_definition, topology, effective._delivery);
         if (!valid_source_priority(*source->_definition._descriptor._selection, descriptor._priority))
         {
           runtime_fail(ErrorCode::InvalidArgument, "queue.priority", "Fair and WeightedRandom Sources require positive priorities");
@@ -230,7 +232,7 @@ namespace angaria::detail
       }
       const auto id = static_cast<QueueId>(allocate_id(occupied));
       std::vector<std::uint64_t> bodies{
-          add_bytes(add_bytes(80, descriptor._name.size()), descriptor._doc.size())};
+          add_bytes(add_bytes(mapped::queue_definition_fixed_bytes, descriptor._name.size()), descriptor._doc.size())};
       auto commandBytes = std::uint64_t{48};
       if (source)
       {
@@ -327,21 +329,25 @@ namespace angaria::detail
       {
         runtime_fail(ErrorCode::CapacityExceeded, "limits.memberships_per_set", "Publishing destinations exceed per-set capacity");
       }
-      std::map<QueueId, TaskId> producers;
+      std::map<QueueId, const QueueDescriptor*> queues;
       for (const auto& queue : topology._queues)
       {
-        producers.emplace(queue._definition._id, queue._definition._descriptor._producer);
+        queues.emplace(queue._definition._id, &queue._definition._descriptor);
       }
       for (const auto destination : descriptor._destinations)
       {
-        const auto found = producers.find(destination);
-        if (found == producers.end())
+        const auto found = queues.find(destination);
+        if (found == queues.end())
         {
           runtime_fail(ErrorCode::NotFound, "publishing_set.destinations", "Destination Queue is not registered");
         }
-        if (found->second != descriptor._owner)
+        if (found->second->_producer != descriptor._owner)
         {
           runtime_fail(ErrorCode::WrongOwner, "publishing_set.destinations", "Destination Queue belongs to a different producer");
+        }
+        if (found->second->_delivery == DeliveryPolicy::Ephemeral)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "publishing_set.destinations", "Publishing requires recorded destinations");
         }
       }
       const auto slot = allocate_slot(std::span{topology._publishing}, limits._publishingSets, "limits.publishing_sets");

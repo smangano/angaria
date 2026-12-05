@@ -1,6 +1,6 @@
 # Angaria configuration and lifecycle contract
 
-This document describes configuration and lifecycle for Step **8.1**, framework **0.8.1**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.4** with required mask **0xff**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
+This document describes configuration and lifecycle for Step **8.2**, framework **0.8.2**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.5** with required mask **0xff**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
@@ -106,6 +106,8 @@ Queue declarations provide membership and priority. The loader checks those rela
 Steps 2.8–2.9 implement programmatic Queue/Queue Set registration, effective policy inspection, membership discovery, draft adoption/assignment, and activation. Source and Publishing names/IDs share one namespace. Creating or moving a Queue commits its definition and inverse Source memberships together. Exact retries compare resolved values, and a Source registration retry remains idempotent after Queues join it. Drafts may be incomplete for later programmatic setup; TOML declarations require the complete references shown here. The step 2.10 loader resolves and validates them before application.
 
 ## Queues
+
+Use explicit `delivery = "ephemeral"` and positive `ephemeral_payload_bytes` to make a Queue fileless. Its ring capacity and per-slot byte limit bound the mapped allocation. Its Source must have one input and use `none` acknowledgment, `spin` wait and `strict` selection. Configure recorded and ephemeral outputs on separate producer Tasks. [Ephemeral Queue contract](ephemeral-queue.md)
 
 Each `[[queues]]` entry contains the following keys.
 

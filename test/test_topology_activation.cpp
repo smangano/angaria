@@ -655,6 +655,43 @@ namespace
     EXPECT_EQ(require_value(attached.registry().state(value._queue)), EntityState::Active);
   }
 
+  // The registrar can activate both ephemeral endpoints while their owners
+  // are offline. Only the immutable definitions survive Session reattachment.
+  TEST_F(TopologyActivationTest, EphemeralActivationPersistsTopologyWithoutARing)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    const auto producer = register_task(actor, "Producer");
+    const auto consumer = register_task(actor, "Consumer");
+    auto inputs = source("EphemeralInput", consumer);
+    inputs._acknowledgment = AcknowledgmentMode::None;
+    const auto ephemeralSource = require_value(actor.register_source_set(inputs));
+    auto feed = queue("EphemeralFeed", producer, ephemeralSource);
+    feed._delivery = DeliveryPolicy::Ephemeral;
+    feed._ephemeralPayloadBytes = 96;
+    const auto ephemeralQueue = require_value(actor.register_queue(feed));
+    require_value(actor.activate_source_set(ephemeralSource));
+    require_value(actor.activate_queue(ephemeralQueue));
+    EXPECT_EQ(ring_count(), 0u);
+    const auto words = queue_state(loaded_queue(ephemeralQueue));
+    EXPECT_TRUE(std::ranges::all_of(words, [](auto word) { return word == 0; }));
+
+    const auto before = observe();
+    expect_error(actor.register_queue(queue("SecondInput", producer, ephemeralSource)), ErrorCode::UnsupportedPolicy);
+    expect_error(actor.register_publishing_set(publishing("Outputs", producer, {ephemeralQueue})), ErrorCode::UnsupportedPolicy);
+    EXPECT_EQ(observe(), before);
+
+    const auto recordedSource = require_value(actor.register_source_set(source("RecordedInput", consumer)));
+    const auto recordedQueue = require_value(actor.register_queue(queue("RecordedFeed", producer, recordedSource)));
+    require_value(actor.activate_source_set(recordedSource));
+    expect_error(actor.activate_queue(recordedQueue), ErrorCode::UnsupportedPolicy);
+    EXPECT_EQ(ring_count(), 0u);
+
+    auto reopened = require_value(Session::attach(_directory));
+    EXPECT_EQ(require_value(reopened.registry().state(ephemeralQueue)), EntityState::Active);
+    EXPECT_EQ(require_value(reopened.registry().describe_queue(ephemeralQueue))._ephemeralPayloadBytes, 96u);
+  }
+
   // Incomplete definitions fail before activation; complete definitions may
   // still wait for another entity's activation. Rejection allocates no ring.
   TEST_F(TopologyActivationTest, IncompleteAndUnreadyActivationPreservesEveryDefinition)

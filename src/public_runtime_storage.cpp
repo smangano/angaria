@@ -4,6 +4,7 @@
 
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/identity_helpers.h"
+#include "ephemeral_geometry.h"
 #include "payload_binding.h"
 #include "topology_state.h"
 
@@ -147,9 +148,10 @@ namespace angaria::detail
         runtime_fail(ErrorCode::NotActive, "queue.state", "Every registered Queue must be activated before sealing the catalog");
       }
       if (definition._descriptor._delivery != DeliveryPolicy::RecoverFromLog &&
-          definition._descriptor._delivery != DeliveryPolicy::AllowLoss)
+          definition._descriptor._delivery != DeliveryPolicy::AllowLoss &&
+          definition._descriptor._delivery != DeliveryPolicy::Ephemeral)
       {
-        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.delivery", "Unknown public recorded delivery policy");
+        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.delivery", "Unknown public Queue delivery policy");
       }
       catalog._queues.push_back({definition._id, definition._descriptor, definition._registration, definition._state});
     }
@@ -179,6 +181,22 @@ namespace angaria::detail
     const auto& configuration = access._session->_controller->configuration();
     for (const auto& task : catalog._tasks)
     {
+      const auto outgoing_ephemeral = std::ranges::any_of(catalog._queues, [&](const auto& entry)
+      {
+        return entry._descriptor._producer == task._id && entry._descriptor._delivery == DeliveryPolicy::Ephemeral;
+      });
+      if (outgoing_ephemeral)
+      {
+        const auto outgoing_recorded = std::ranges::any_of(catalog._queues, [&](const auto& entry)
+        {
+          return entry._descriptor._producer == task._id && entry._descriptor._delivery != DeliveryPolicy::Ephemeral;
+        });
+        if (outgoing_recorded)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "task.producer", "Use separate producer Tasks for recorded and ephemeral Queues");
+        }
+        continue;
+      }
       RecordedProducerResources producer;
       const auto id = static_cast<std::uint16_t>(task._id);
       producer._paths = {resource_path(directory, "producer-", id, ".messages.ang"),
@@ -257,7 +275,6 @@ namespace angaria::detail
     }
     for (const auto& queue : catalog._queues)
     {
-      const auto& producer = resources->_producers.at(queue._descriptor._producer);
       const auto source = std::find_if(catalog._sources.begin(), catalog._sources.end(), [&](const auto& entry)
       {
         return entry._id == queue._descriptor._sourceSet;
@@ -268,6 +285,26 @@ namespace angaria::detail
         runtime_fail(ErrorCode::InvalidState, "queue.source_set", "Active Queue requires its exact Active Source membership");
       }
       const auto capacity = *queue._descriptor._ringCapacity;
+      if (queue._descriptor._delivery == DeliveryPolicy::Ephemeral)
+      {
+        if (source->_members.size() != 1 || source->_descriptor._acknowledgment != AcknowledgmentMode::None ||
+            source->_descriptor._wait != WaitPolicy::Spin || source->_descriptor._selection != SelectionPolicy::Strict)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "source.policy",
+                       "An ephemeral Source requires one Queue, None acknowledgment, Spin wait, and Strict selection");
+        }
+        const auto payloadBytes = queue._descriptor._ephemeralPayloadBytes.value_or(0);
+        if (!ephemeral_region_bytes(capacity, payloadBytes))
+        {
+          runtime_fail(ErrorCode::InvalidConfiguration, "queue.ephemeral_payload_bytes",
+                       "Ephemeral Queue geometry exceeds the shared-memory limit");
+        }
+        resources->_ephemeralQueues.emplace(queue._id, EphemeralQueueResources{
+            queue._id, source->_id, queue._descriptor._producer, source->_descriptor._owner, capacity, payloadBytes});
+        resources->_ephemeralSources.emplace(source->_id, queue._id);
+        continue;
+      }
+      const auto& producer = resources->_producers.at(queue._descriptor._producer);
       if (capacity == 0 || capacity > 65536 || capacity > producer._options._header._publicationCapacity)
       {
         runtime_fail(ErrorCode::InvalidConfiguration, "queue.ring_capacity", "Queue credit exceeds the recorded connection reservation");
@@ -315,9 +352,9 @@ namespace angaria::detail
     }
     for (const auto& source : catalog._sources)
     {
-      if (source._members.empty())
+      if (source._members.empty() || resources->_ephemeralSources.contains(source._id))
       {
-        continue; // Draft metadata is not an operational Source endpoint.
+        continue;
       }
       recorded::RecordedSourceOptions options;
       options._selection = source._descriptor._selection.value_or(session._options._defaults._selection);
