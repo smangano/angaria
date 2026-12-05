@@ -2,7 +2,7 @@
 """Estimate a lower bound on the later messages queued at each delivery."""
 
 import argparse
-from bisect import bisect_right
+from bisect import bisect_left
 import json
 from pathlib import Path
 import statistics
@@ -29,7 +29,8 @@ def inspect(cohort):
             source.require(sent == sorted(sent), "Serial send return times are out of order")
             warmup = study.workload(manifest["options"], request)["warmup"]
             rows = source.read_samples(directory / "consumer.samples.bin")[warmup:]
-            later = [max(0, bisect_right(sent, row[3]) - row[1]) for row in rows]
+            # Equal timestamps cannot establish an order within the clock tick.
+            later = [max(0, bisect_left(sent, row[3]) - row[1]) for row in rows]
         p99 = source.quantiles(later)["p99_ns"]  # The shared quantile helper also accepts integer counts.
         values.setdefault(request["profile"], []).append(p99)
     return {name: dict(attempt_p99=counts, median_p99=statistics.median(counts)) for name, counts in values.items()}

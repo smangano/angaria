@@ -5,19 +5,19 @@
         "attempt_p99": [
           62,
           62,
-          63,
+          62,
           62
         ],
         "median_p99": 62.0
       },
       "strict-none": {
         "attempt_p99": [
+          25,
+          28,
           26,
-          29,
-          26,
-          22
+          21
         ],
-        "median_p99": 26.0
+        "median_p99": 25.5
       }
     },
     "wide-paced": {
@@ -33,7 +33,7 @@
       "strict-none": {
         "attempt_p99": [
           3,
-          4,
+          3,
           3,
           3
         ],

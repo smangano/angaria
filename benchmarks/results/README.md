@@ -106,4 +106,17 @@ These commands reconstruct metrics from raw attempts and compare them with the p
 
 Collect complete evidence outside tracked result directories, or in ignored build output. Keep every attempt, including failures and regressions. Verify a durable external copy before publishing the small reports, plots, summaries, provenance and archive references in Git. GitHub Actions artifacts provide temporary transfer storage and currently expire after 14 days; they are not the permanent archive.
 
+Wrap benchmark collection and verification commands with [the log launcher](../run_with_log.sh). It creates a fresh log before starting the command, shows stdout and stderr together, and returns a failure when the command or log write fails. Keep the logs with the raw evidence and choose a new log path for each retry. For example, with `release_build` set to the benchmark build directory and `source_commit` set to its revision:
+
+```sh
+run="$PWD/build/ephemeral-smoke"
+mkdir -p "$run"
+bash benchmarks/run_with_log.sh "$run/collect.log" \
+  python3 -B benchmarks/ephemeral_queue_study.py collect --smoke \
+  --build "$release_build" --commit "$source_commit" --host "Mac Studio" \
+  --output "$run/results"
+bash benchmarks/run_with_log.sh "$run/verify.log" \
+  python3 -B benchmarks/ephemeral_queue_study.py verify "$run/results"
+```
+
 Removing captured files from the current tree reduces checkout size and future growth. It does not remove their objects from existing Git history. History rewriting is a separate operation and is not part of this archive cleanup.
