@@ -59,17 +59,17 @@ namespace angaria::test_support
     {
       mapped::JournalRecord record;
       record._kind = 2;
-      record._immutable.resize(76);
+      record._immutable.resize(92);
       put_integer(record._immutable, 0, 1);
       put_integer(record._immutable, 8, 1, 2);
       put_integer(record._immutable, 24, plan._newRevision);
-      put_integer(record._immutable, 32, base._tail + 64 + 72);
+      put_integer(record._immutable, 32, base._tail + 64 + 88);
       put_integer(record._immutable, 40, 4);
       put_integer(record._immutable, 64, 1, 2);
-      record._immutable[72] = std::byte{'t'};
-      record._immutable[73] = std::byte{'a'};
-      record._immutable[74] = std::byte{'s'};
-      record._immutable[75] = std::byte{'k'};
+      record._immutable[88] = std::byte{'t'};
+      record._immutable[89] = std::byte{'a'};
+      record._immutable[90] = std::byte{'s'};
+      record._immutable[91] = std::byte{'k'};
       plan._records.push_back(std::move(record));
       mapped::RedoCommand index;
       index._target = section_offset(configuration, mapped::SectionKind::TaskIndex, context);

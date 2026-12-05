@@ -367,6 +367,19 @@ def producer_credit_wait_example(executable, fixture, workspace):
             check(marker in output.splitlines(), f"{policy} credit wait lesson omitted {marker!r}: {output!r}")
 
 
+def producer_capacity_example(executable, fixture, workspace):
+    directory = workspace / "producer-capacity"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Telemetry has 1 of 2 records and 3904 bytes remaining.",
+        "Orders were delivered while the telemetry Queue was full and after telemetry returned LogFull.",
+    ):
+        check(marker in output.splitlines(), f"Producer capacity lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -388,6 +401,8 @@ def main():
     parser.add_argument("cancelable_receive_configuration", type=Path, help="lesson 24 TOML fixture")
     parser.add_argument("producer_credit_wait", type=Path, help="lesson 25 producer credit wait executable")
     parser.add_argument("producer_credit_wait_configuration", type=Path, help="lesson 25 TOML fixture")
+    parser.add_argument("producer_capacity", type=Path, help="lesson 26 producer capacity executable")
+    parser.add_argument("producer_capacity_configuration", type=Path, help="lesson 26 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -406,10 +421,11 @@ def main():
             bounded_bytes_example(arguments.bounded_bytes.resolve(), arguments.bounded_bytes_configuration.resolve(), workspace)
             cancelable_receive_example(arguments.cancelable_receive.resolve(), arguments.cancelable_receive_configuration.resolve(), workspace)
             producer_credit_wait_example(arguments.producer_credit_wait.resolve(), arguments.producer_credit_wait_configuration.resolve(), workspace)
+            producer_capacity_example(arguments.producer_capacity.resolve(), arguments.producer_capacity_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed, including cancelable receive and producer credit waits.")
+    print("Primer examples passed, including cancelable waits and producer capacity isolation.")
     return 0
 
 

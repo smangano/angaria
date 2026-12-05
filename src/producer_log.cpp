@@ -771,6 +771,13 @@ namespace angaria::detail::recorded
       require(!_data._failed, ErrorCode::IoError, "Producer log requires reopening after validation failure");
     }
 
+    std::uint64_t committed_end()
+    {
+      const auto end = acquired_end(_data);
+      require(end == _data._end, ErrorCode::IoError, "Producer tail changed outside its owner");
+      return end;
+    }
+
     template <bool Waiting = false>
     void check_new_publication(PublicationId publication) const
     {
@@ -1244,9 +1251,7 @@ namespace angaria::detail::recorded
     {
       require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
       _state->check();
-      const auto end = acquired_end(_state->_data);
-      require(end == _state->_data._end, ErrorCode::IoError, "Producer tail changed outside its owner");
-      return end;
+      return _state->committed_end();
     });
   }
 
@@ -1257,6 +1262,23 @@ namespace angaria::detail::recorded
       require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
       _state->check();
       return _state->_data._records.size();
+    });
+  }
+
+  Result<ProducerCapacity> ProducerLog::capacity() const
+  {
+    return protect<ProducerCapacity>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
+      _state->check();
+      const auto& data = _state->_data;
+      require(!data._queues.empty(), ErrorCode::NotActive, "Task has no outgoing recorded Queue");
+      const auto usedBytes = _state->committed_end() - producer_header_bytes;
+      const auto reservedBytes = data._header._fileBytes - producer_header_bytes;
+      const auto usedRecords = static_cast<std::uint64_t>(data._records.size());
+      const auto reservedRecords = data._header._publicationCapacity;
+      return ProducerCapacity{usedBytes, reservedBytes, reservedBytes - usedBytes,
+          usedRecords, reservedRecords, reservedRecords - usedRecords};
     });
   }
 

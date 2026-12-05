@@ -80,7 +80,7 @@ namespace angaria::detail
     for (std::size_t index = 1; index < configuration._tasks.size(); ++index)
     {
       const auto& entry = configuration._tasks[index];
-      budget.append({definition_bytes(72, entry._descriptor)}, 48, entry._path);
+      budget.append({definition_bytes(mapped::task_definition_fixed_bytes, entry._descriptor)}, 48, entry._path);
     }
     for (const auto& entry : configuration._fields)
     {

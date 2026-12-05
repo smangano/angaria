@@ -3,6 +3,7 @@
 // supplies application delivery latency and completed-throughput results.
 #include "allocation_capture.h"
 #include "performance_diagnostics.h"
+#include "performance_samples.h"
 #include "public_runtime_fixture.h"
 #include "public_multi_source_fixture.h"
 
@@ -235,6 +236,78 @@ namespace
                   << ",\"completed_cycles_per_second\":" << cycles * 1e9 / static_cast<double>(median)
                   << ",\"scope\":\"same-process ID/send/status/receive/selectedACK; not IPC latency\"}\n";
       }
+    }
+  }
+
+  TEST(PublicRuntimePerformance, WarmProducerCapacityDoesConstantWorkWithoutHeapFilesOrGate)
+  {
+    constexpr std::size_t queries = 8192;
+    for (const std::size_t history : {0, 512})
+    {
+      support::PublicRuntimeFixture fixture({._ringCapacity = 512, ._publications = 4096});
+      auto& producer = fixture.created()._creator;
+      auto writer = require_value(producer.open_writer(fixture.queues().front()));
+      const auto payload = fixture.payload(45);
+      std::array<DestinationOutcome, 1> outcomes;
+      for (std::size_t index = 0; index < history; ++index)
+      {
+        const auto id = require_value(producer.next_publication_id());
+        ASSERT_EQ(writer.send(id, fixture.message(payload), outcomes)._status, PublicationStatus::Accepted);
+      }
+
+      const auto count_snapshots = [&]
+      {
+        std::size_t completed{};
+        for (std::size_t index = 0; index < queries; ++index)
+        {
+          const auto result = producer.producer_capacity();
+          const auto* capacity = std::get_if<ProducerCapacity>(&result);
+          completed += capacity && capacity->_usedRecords == history && capacity->_usedBytes == history * 192;
+        }
+        return completed;
+      };
+
+      // Report warm successful queries separately from the diagnostics pass.
+      std::array<double, repetitions> elapsed{};
+      for (auto& nsPerQuery : elapsed)
+      {
+        const auto start = std::chrono::steady_clock::now();
+        const auto completed = count_snapshots();
+        const auto stop = std::chrono::steady_clock::now();
+        ASSERT_EQ(completed, queries);
+        nsPerQuery = std::chrono::duration<double, std::nano>(stop - start).count() / queries;
+      }
+
+      diagnostics::Sample work;
+      std::size_t completed{};
+      std::uint64_t allocations{};
+      {
+        support::AllocationCapture allocationCapture;
+        diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+        completed = count_snapshots();
+        allocations = allocationCapture.stop();
+      }
+      EXPECT_EQ(completed, queries);
+      EXPECT_EQ(allocations, 0u);
+      EXPECT_TRUE(work._valid);
+      EXPECT_FALSE(work._overflow);
+      for (const auto counter : {diagnostics::Counter::GateAttempts, diagnostics::Counter::GateAcquisitions,
+          diagnostics::Counter::PrefixScans, diagnostics::Counter::TopologyBuilds,
+          diagnostics::Counter::NativeReadCalls, diagnostics::Counter::NativeMapCalls,
+          diagnostics::Counter::NativeUnmapCalls, diagnostics::Counter::FileStatCalls,
+          diagnostics::Counter::FileGrowCalls, diagnostics::Counter::ProducerRecordDecodes})
+      {
+        EXPECT_EQ(work._counters[static_cast<std::size_t>(counter)], 0u)
+            << diagnostics::counter_names[static_cast<std::size_t>(counter)];
+      }
+#if defined(ANGARIA_ENABLE_DIAGNOSTICS) && ANGARIA_ENABLE_DIAGNOSTICS
+      EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerTailAcquisitions)], queries);
+#endif
+      std::cout << "PRODUCER_CAPACITY_PERFORMANCE {\"history_records\":" << history
+                << ",\"queries_per_sample\":" << queries
+                << ",\"median_ns_per_query\":" << support::median(elapsed) << ",\"samples_ns_per_query\":";
+      support::write_samples(elapsed);
+      std::cout << "}\n";
     }
   }
 

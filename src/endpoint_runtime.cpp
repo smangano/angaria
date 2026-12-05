@@ -353,6 +353,20 @@ namespace angaria
     }
   }
 
+  Result<ProducerCapacity> Task::producer_capacity() const
+  {
+    try
+    {
+      detail::runtime_check_messaging_owner(_state);
+      std::lock_guard lock(_state->_producerMutex);
+      return detail::runtime_producer_log(_state, false)->capacity();
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
   Result<PublicationOutcome> Task::publication_status(PublicationId publication)
   {
     try

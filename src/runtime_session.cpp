@@ -248,6 +248,7 @@ namespace angaria
     try
     {
       runtime_validate_options(options, ErrorCode::InvalidConfiguration);
+      (void)runtime_value(mapped::task_producer_log_limits(creator, options, ErrorCode::InvalidArgument));
       if (creator._kind != TaskKind::Process || creator._process)
       {
         runtime_fail(ErrorCode::InvalidConfiguration, "creator", "Session creator must be a Process Task without a parent");

@@ -532,6 +532,61 @@ acknowledgment = "required"
                  ErrorCode::ConfigurationMismatch, "session.producer_log_publications");
   }
 
+  TEST_F(FileConfigurationTest, TaskBudgetOverridesSurviveAttachAndSetTheActualWriterReservation)
+  {
+    auto defaults = replace_once(complete_configuration(), "config_version = 1", "config_version = 3");
+    defaults = replace_once(defaults, "max_log_bytes = 1048576",
+        "max_log_bytes = 1048576\nproducer_log_bytes = 16384\nproducer_log_publications = 16");
+    const auto configured = replace_once(defaults, "name = \"Feed\"",
+        "name = \"Feed\"\nproducer_log_bytes = 8192\nproducer_log_publications = 8");
+    const auto file = write_configuration(configured);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+
+    // An operational TOML file can name the producer without restating its budget.
+    auto attached = require_value(Session::attach_from_file(write_configuration(defaults, "operational.toml")));
+    auto registry = attached.registry();
+    const auto feedId = require_value(registry.find_task("Feed"));
+    const auto feedDescriptor = require_value(registry.describe_task(feedId));
+    EXPECT_EQ(feedDescriptor._producerLogBytes, 8192u);
+    EXPECT_EQ(feedDescriptor._producerLogPublications, 8u);
+    const auto consumerId = require_value(registry.find_task("Consumer"));
+    const auto consumerDescriptor = require_value(registry.describe_task(consumerId));
+    EXPECT_FALSE(consumerDescriptor._producerLogBytes.has_value());
+    EXPECT_FALSE(consumerDescriptor._producerLogPublications.has_value());
+    auto producer = require_value(attached.attach_task(feedId));
+    auto writer = require_value(producer.open_writer("Quotes"));
+    EXPECT_EQ(writer.id(), require_value(registry.find_queue("Quotes")));
+    const auto usage = require_value(producer.producer_capacity());
+    EXPECT_EQ(usage._reservedBytes, 4096u);
+    EXPECT_EQ(usage._reservedRecords, 8u);
+    EXPECT_EQ(usage._remainingRecords, 8u);
+
+    const auto changedBytes = replace_once(configured, "producer_log_bytes = 8192", "producer_log_bytes = 12288");
+    expect_error(Session::attach_from_file(write_configuration(changedBytes, "changed-bytes.toml")),
+                 ErrorCode::ConfigurationMismatch, "producer_log_bytes");
+    const auto changedRecords = replace_once(configured, "producer_log_publications = 8", "producer_log_publications = 9");
+    expect_error(Session::attach_from_file(write_configuration(changedRecords, "changed-records.toml")),
+                 ErrorCode::ConfigurationMismatch, "producer_log_publications");
+    EXPECT_EQ(require_value(Session::attach_from_file(file)).identity(), created._session.identity());
+    const auto future = configured + "\n[[tasks]]\nname = \"Later\"\nproducer_log_publications = 2\n";
+    auto withFuture = require_value(Session::attach_from_file(write_configuration(future, "future.toml")));
+    expect_error(withFuture.registry().find_task("Later"), ErrorCode::NotFound, "task");
+  }
+
+  TEST_F(FileConfigurationTest, ValidatesInheritedTaskLimitsAndOwnerQueueCreditBeforePublishingSession)
+  {
+    const auto defaults = replace_once(complete_configuration(), "config_version = 1", "config_version = 3");
+    const auto impossiblePair = replace_once(defaults, "name = \"Feed\"",
+        "name = \"Feed\"\nproducer_log_bytes = 4288");
+    expect_creation_failure(impossiblePair, ErrorCode::InvalidConfiguration, "producer_log");
+
+    // The Queue defaults to eight credits. The producer's own limit, rather
+    // than the Session's much larger default, must allow each reserved credit.
+    const auto excessiveCredit = replace_once(defaults, "name = \"Feed\"",
+        "name = \"Feed\"\nproducer_log_publications = 7");
+    expect_creation_failure(excessiveCredit, ErrorCode::InvalidConfiguration, "ring_capacity");
+  }
+
   TEST_F(FileConfigurationTest, InvalidAcknowledgmentNamesFailBeforePublishingASession)
   {
     const auto text = replace_once(settings(), "wait = \"spin\"", "wait = \"spin\"\nacknowledgment = \"eventual\"") + tasks();

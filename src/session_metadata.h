@@ -12,6 +12,8 @@
 
 namespace angaria::detail::mapped
 {
+  inline constexpr std::size_t task_definition_fixed_bytes = 88;
+
   // Owning process-local values. Bodies use the explicit format-2 layout, not
   // these C++ objects. The stored directory is the original diagnostic path.
   struct SessionDefinition
@@ -28,6 +30,12 @@ namespace angaria::detail::mapped
     RegistrationMetadata _registration;
   };
 
+  struct ProducerLogLimits
+  {
+    std::uint64_t _bytes{};
+    std::uint64_t _publications{};
+  };
+
   Result<std::vector<std::byte>> encode_session_definition(const SessionDefinition& definition,
                                                            std::uint64_t recordOffset);
   Result<SessionDefinition> decode_session_definition(std::span<const std::byte> immutableBody,
@@ -38,6 +46,9 @@ namespace angaria::detail::mapped
   // Shared programmatic/configuration preflight without serializing or copying
   // descriptor strings. Parent existence and actor ownership belong to runtime.
   OperationResult validate_task_descriptor(const TaskDescriptor& descriptor);
+  bool valid_producer_log_limits(ProducerLogLimits limits) noexcept;
+  Result<ProducerLogLimits> task_producer_log_limits(const TaskDescriptor& descriptor,
+                                                     const SessionOptions& defaults, ErrorCode code);
   OperationResult validate_metadata_text(std::string_view text, bool required, bool noNull,
                                          const char* path, ErrorCode code = ErrorCode::InvalidArgument);
   Result<TaskDefinition> decode_task_definition(std::span<const std::byte> immutableBody,

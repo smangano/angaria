@@ -667,7 +667,14 @@ namespace angaria::detail
         {
           const auto& table = tables[index];
           const auto path = indexed_path("tasks", index);
-          check_keys(table, path, {"name", "kind", "process", "doc"});
+          if (_version >= 3)
+          {
+            check_keys(table, path, {"name", "kind", "process", "doc", "producer_log_bytes", "producer_log_publications"});
+          }
+          else
+          {
+            check_keys(table, path, {"name", "kind", "process", "doc"});
+          }
           TaskDescriptor task;
           task._name = string_value(table, "name", path);
           check_text(task._name, path + ".name");
@@ -679,6 +686,14 @@ namespace angaria::detail
               {{"process", TaskKind::Process}, {"thread", TaskKind::Thread}}, TaskKind::Process);
           task._doc = string_value(table, "doc", path, false);
           check_text(task._doc, path + ".doc", false, false);
+          if (table->contains("producer_log_bytes"))
+          {
+            task._producerLogBytes = unsigned_value(table, "producer_log_bytes", path, 1, mapped::max_log_bytes);
+          }
+          if (table->contains("producer_log_publications"))
+          {
+            task._producerLogPublications = unsigned_value(table, "producer_log_publications", path, 1, mapped::max_log_bytes);
+          }
           std::optional<std::string> parent;
           if (task._kind == TaskKind::Thread)
           {
@@ -741,7 +756,30 @@ namespace angaria::detail
           }
           at_path(entry._path, [&]
           {
-            runtime_value(mapped::validate_task_descriptor(entry._descriptor));
+            const auto& descriptor = entry._descriptor;
+            runtime_value(mapped::validate_task_descriptor(descriptor));
+            if (!descriptor._producerLogBytes && !descriptor._producerLogPublications)
+            {
+              return;
+            }
+            const auto existing = _existing ? found(_existing->find_task(descriptor._name), entry._path) : std::nullopt;
+            if (!existing)
+            {
+              (void)runtime_value(mapped::task_producer_log_limits(descriptor, _plan._options, ErrorCode::InvalidConfiguration));
+              return;
+            }
+            const auto recorded = runtime_value(_existing->describe_task(*existing));
+            const auto limits = runtime_value(mapped::task_producer_log_limits(recorded, _plan._options, ErrorCode::IoError));
+            if (descriptor._producerLogBytes && *descriptor._producerLogBytes != limits._bytes)
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, "task.producer_log_bytes",
+                           "Supplied producer log byte reservation differs from the registered Task");
+            }
+            if (descriptor._producerLogPublications && *descriptor._producerLogPublications != limits._publications)
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, "task.producer_log_publications",
+                           "Supplied producer log record reservation differs from the registered Task");
+            }
           });
           _plan._tasks.push_back(std::move(entry));
         }
@@ -1143,6 +1181,15 @@ namespace angaria::detail
           {
             runtime_value(mapped::validate_queue_descriptor(descriptor));
             const auto policy = resolve_queue(descriptor, _plan._options, _allowLoss);
+            if (!_existing)
+            {
+              const auto& owner = _plan._tasks.at(static_cast<std::size_t>(descriptor._producer) - 1)._descriptor;
+              if (owner._producerLogPublications && policy._capacity > *owner._producerLogPublications)
+              {
+                runtime_fail(ErrorCode::InvalidConfiguration, "queue.ring_capacity",
+                             "Queue credit exceeds the producer Task's record reservation");
+              }
+            }
             descriptor._ringCapacity = policy._capacity;
             descriptor._delivery = policy._delivery;
           });
