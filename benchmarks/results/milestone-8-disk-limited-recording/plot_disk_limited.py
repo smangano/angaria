@@ -51,7 +51,7 @@ def comparison(plt, line_type, data, output):
                ("delivery_p99_ns", "Actual offer to delivery p99 (µs)"),
                ("scheduled_delivery_p99_ns", "Scheduled offer to delivery p99 (µs)"))
     fig, axes = plt.subplots(2, 3, figsize=(15.8, 6.8), sharex="col")
-    fig.subplots_adjust(left=0.16, bottom=0.16, right=0.97, top=0.78, wspace=0.34, hspace=0.47)
+    fig.subplots_adjust(left=0.177, bottom=0.16, right=0.97, top=0.78, wspace=0.34, hspace=0.47)
     fig.text(0.04, 0.94, "Disk-limited recorded producer logs", color=PALETTE["text"], fontsize=21, fontweight="bold")
     fig.text(0.04, 0.88, "One producer and one consumer · 64 Queue slots · four matched rounds · 256 KiB extents",
              color=PALETTE["muted"], fontsize=10)
@@ -62,7 +62,8 @@ def comparison(plt, line_type, data, output):
             axis = axes[row, col]
             cases = CASES if col < 2 else CASES[-1:]
             if row == 0:
-                axis.set_title(label, loc="left", fontsize=10, fontweight="bold", color=PALETTE["text"])
+                title = label if col < 2 else label + "\n1,024 B at 100k offers/s"
+                axis.set_title(title, loc="left", fontsize=10, fontweight="bold", color=PALETTE["text"])
             if col == 0:
                 axis.set_ylabel(manifest["host"]["label"], rotation=0, ha="right", va="center", labelpad=13,
                                 fontsize=10, fontweight="bold", color=PALETTE["text"])
