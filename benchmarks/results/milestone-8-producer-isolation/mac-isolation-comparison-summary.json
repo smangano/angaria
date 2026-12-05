@@ -1,0 +1,502 @@
+{
+  "attempts": 24,
+  "format": "angaria-producer-isolation-v1",
+  "profiles": {
+    "bytes": {
+      "burst": {
+        "acknowledgment_p99_ns": {
+          "control": {
+            "maximum": 250000,
+            "median": 93500.0,
+            "minimum": 86000
+          },
+          "paired_percent": {
+            "maximum": 889.655172413793,
+            "median": 3.813953488372091,
+            "minimum": -62.4
+          },
+          "pressure": {
+            "maximum": 861000,
+            "median": 96000.0,
+            "minimum": 94000
+          }
+        },
+        "delivery_p99_ns": {
+          "control": {
+            "maximum": 250000,
+            "median": 93500.0,
+            "minimum": 86000
+          },
+          "paired_percent": {
+            "maximum": 888.5057471264367,
+            "median": 3.813953488372091,
+            "minimum": -62.4
+          },
+          "pressure": {
+            "maximum": 860000,
+            "median": 96000.0,
+            "minimum": 94000
+          }
+        },
+        "maximum_acknowledgment_gap_ns": {
+          "control": {
+            "maximum": 1613000,
+            "median": 669000.0,
+            "minimum": 94000
+          },
+          "paired_percent": {
+            "maximum": 771.2765957446809,
+            "median": 338.475625672986,
+            "minimum": -88.1956155143339
+          },
+          "pressure": {
+            "maximum": 1220000,
+            "median": 1018500.0,
+            "minimum": 140000
+          }
+        },
+        "throughput_orders_per_second": {
+          "control": {
+            "maximum": 1237462.2356495468,
+            "median": 1037027.7652337775,
+            "minimum": 750320.5715332478
+          },
+          "paired_percent": {
+            "maximum": 25.186368477103294,
+            "median": -6.412769977172218,
+            "minimum": -31.413178615830915
+          },
+          "pressure": {
+            "maximum": 1090521.8317358892,
+            "median": 881306.8732081709,
+            "minimum": 834385.821959666
+          }
+        }
+      },
+      "exhausted": {
+        "acknowledgment_p99_ns": {
+          "control": {
+            "maximum": 246000,
+            "median": 88500.0,
+            "minimum": 81000
+          },
+          "paired_percent": {
+            "maximum": 151.61290322580646,
+            "median": 1.8959435626102306,
+            "minimum": -67.07317073170731
+          },
+          "pressure": {
+            "maximum": 234000,
+            "median": 84000.0,
+            "minimum": 81000
+          }
+        },
+        "delivery_p99_ns": {
+          "control": {
+            "maximum": 246000,
+            "median": 88500.0,
+            "minimum": 80000
+          },
+          "paired_percent": {
+            "maximum": 151.61290322580646,
+            "median": 1.9642857142857129,
+            "minimum": -67.07317073170731
+          },
+          "pressure": {
+            "maximum": 234000,
+            "median": 83500.0,
+            "minimum": 81000
+          }
+        },
+        "maximum_acknowledgment_gap_ns": {
+          "control": {
+            "maximum": 202000,
+            "median": 83000.0,
+            "minimum": 39000
+          },
+          "paired_percent": {
+            "maximum": 348.71794871794873,
+            "median": 167.35507246376807,
+            "minimum": -52.475247524752476
+          },
+          "pressure": {
+            "maximum": 190000,
+            "median": 160500.0,
+            "minimum": 96000
+          }
+        },
+        "throughput_orders_per_second": {
+          "control": {
+            "maximum": 1425191.3709116215,
+            "median": 1286698.281429067,
+            "minimum": 1104043.126684636
+          },
+          "paired_percent": {
+            "maximum": 14.470842332613397,
+            "median": -13.661268855368236,
+            "minimum": -20.453916412953234
+          },
+          "pressure": {
+            "maximum": 1263807.466831225,
+            "median": 1123363.698720803,
+            "minimum": 1099892.588614393
+          }
+        }
+      }
+    },
+    "records": {
+      "burst": {
+        "acknowledgment_p99_ns": {
+          "control": {
+            "maximum": 95000,
+            "median": 84500.0,
+            "minimum": 72000
+          },
+          "paired_percent": {
+            "maximum": 31.944444444444443,
+            "median": 19.568801521876978,
+            "minimum": 6.976744186046502
+          },
+          "pressure": {
+            "maximum": 107000,
+            "median": 100000.0,
+            "minimum": 92000
+          }
+        },
+        "delivery_p99_ns": {
+          "control": {
+            "maximum": 95000,
+            "median": 84000.0,
+            "minimum": 72000
+          },
+          "paired_percent": {
+            "maximum": 31.944444444444443,
+            "median": 19.813863928112962,
+            "minimum": 5.813953488372103
+          },
+          "pressure": {
+            "maximum": 106000,
+            "median": 100000.0,
+            "minimum": 91000
+          }
+        },
+        "maximum_acknowledgment_gap_ns": {
+          "control": {
+            "maximum": 1378000,
+            "median": 715000.0,
+            "minimum": 80000
+          },
+          "paired_percent": {
+            "maximum": 1026.086956521739,
+            "median": -16.223859315589355,
+            "minimum": -96.37155297532655
+          },
+          "pressure": {
+            "maximum": 1295000,
+            "median": 90500.0,
+            "minimum": 50000
+          }
+        },
+        "throughput_orders_per_second": {
+          "control": {
+            "maximum": 1432668.7653025533,
+            "median": 1018573.240520505,
+            "minimum": 781083.1426392067
+          },
+          "paired_percent": {
+            "maximum": 61.353846153846135,
+            "median": 9.290678786219614,
+            "minimum": -28.947897807282242
+          },
+          "pressure": {
+            "maximum": 1275217.9327521792,
+            "median": 1154878.4169967873,
+            "minimum": 823979.078656206
+          }
+        }
+      },
+      "exhausted": {
+        "acknowledgment_p99_ns": {
+          "control": {
+            "maximum": 89000,
+            "median": 88000.0,
+            "minimum": 82000
+          },
+          "paired_percent": {
+            "maximum": 50.56179775280898,
+            "median": -10.72616407982262,
+            "minimum": -17.04545454545454
+          },
+          "pressure": {
+            "maximum": 134000,
+            "median": 77500.0,
+            "minimum": 70000
+          }
+        },
+        "delivery_p99_ns": {
+          "control": {
+            "maximum": 89000,
+            "median": 88000.0,
+            "minimum": 81000
+          },
+          "paired_percent": {
+            "maximum": 50.56179775280898,
+            "median": -10.199214365881037,
+            "minimum": -17.04545454545454
+          },
+          "pressure": {
+            "maximum": 134000,
+            "median": 77500.0,
+            "minimum": 70000
+          }
+        },
+        "maximum_acknowledgment_gap_ns": {
+          "control": {
+            "maximum": 133000,
+            "median": 101000.0,
+            "minimum": 40000
+          },
+          "paired_percent": {
+            "maximum": 332.5,
+            "median": -19.101161995898842,
+            "minimum": -64.13043478260869
+          },
+          "pressure": {
+            "maximum": 173000,
+            "median": 98500.0,
+            "minimum": 33000
+          }
+        },
+        "throughput_orders_per_second": {
+          "control": {
+            "maximum": 1404663.9231824416,
+            "median": 1219240.9767206048,
+            "minimum": 1137146.0299833426
+          },
+          "paired_percent": {
+            "maximum": 28.354898336414045,
+            "median": 6.641165147782003,
+            "minimum": -17.85915492957747
+          },
+          "pressure": {
+            "maximum": 1514232.9020332717,
+            "median": 1275599.4301371223,
+            "minimum": 1153802.8169014084
+          }
+        }
+      }
+    },
+    "stall-replace": {
+      "absent": {
+        "acknowledgment_p99_ns": {
+          "control": {
+            "maximum": 87000,
+            "median": 85500.0,
+            "minimum": 82000
+          },
+          "paired_percent": {
+            "maximum": 52.941176470588225,
+            "median": 0.7231990924560447,
+            "minimum": -11.494252873563216
+          },
+          "pressure": {
+            "maximum": 130000,
+            "median": 84500.0,
+            "minimum": 77000
+          }
+        },
+        "delivery_p99_ns": {
+          "control": {
+            "maximum": 87000,
+            "median": 85500.0,
+            "minimum": 82000
+          },
+          "paired_percent": {
+            "maximum": 52.941176470588225,
+            "median": 0.7231990924560447,
+            "minimum": -11.494252873563216
+          },
+          "pressure": {
+            "maximum": 130000,
+            "median": 84500.0,
+            "minimum": 77000
+          }
+        },
+        "maximum_acknowledgment_gap_ns": {
+          "control": {
+            "maximum": 189000,
+            "median": 157500.0,
+            "minimum": 42000
+          },
+          "paired_percent": {
+            "maximum": 216.66666666666666,
+            "median": -10.530520933205496,
+            "minimum": -77.10843373493977
+          },
+          "pressure": {
+            "maximum": 153000,
+            "median": 139500.0,
+            "minimum": 38000
+          }
+        },
+        "throughput_orders_per_second": {
+          "control": {
+            "maximum": 1384251.436296046,
+            "median": 1147802.4584495414,
+            "minimum": 1073938.1227058207
+          },
+          "paired_percent": {
+            "maximum": 24.626865671641806,
+            "median": 2.742459288297222,
+            "minimum": -7.991293532338317
+          },
+          "pressure": {
+            "maximum": 1389416.5535956582,
+            "median": 1221624.601151865,
+            "minimum": 1140311.8040089086
+          }
+        }
+      },
+      "replacement": {
+        "acknowledgment_p99_ns": {
+          "control": {
+            "maximum": 91000,
+            "median": 87000.0,
+            "minimum": 85000
+          },
+          "paired_percent": {
+            "maximum": 4.545454545454541,
+            "median": -0.5813953488372103,
+            "minimum": -25.274725274725274
+          },
+          "pressure": {
+            "maximum": 92000,
+            "median": 85000.0,
+            "minimum": 68000
+          }
+        },
+        "delivery_p99_ns": {
+          "control": {
+            "maximum": 91000,
+            "median": 87000.0,
+            "minimum": 85000
+          },
+          "paired_percent": {
+            "maximum": 4.545454545454541,
+            "median": -1.1696306429548553,
+            "minimum": -25.274725274725274
+          },
+          "pressure": {
+            "maximum": 92000,
+            "median": 84500.0,
+            "minimum": 68000
+          }
+        },
+        "maximum_acknowledgment_gap_ns": {
+          "control": {
+            "maximum": 180000,
+            "median": 151500.0,
+            "minimum": 45000
+          },
+          "paired_percent": {
+            "maximum": 202.22222222222223,
+            "median": 0.4468177855274593,
+            "minimum": -78.33333333333333
+          },
+          "pressure": {
+            "maximum": 170000,
+            "median": 135500.0,
+            "minimum": 39000
+          }
+        },
+        "throughput_orders_per_second": {
+          "control": {
+            "maximum": 1519851.5769944342,
+            "median": 1150097.7570237753,
+            "minimum": 1083884.6255623181
+          },
+          "paired_percent": {
+            "maximum": 27.30742539902844,
+            "median": 6.643299772506561,
+            "minimum": -22.311905448255985
+          },
+          "pressure": {
+            "maximum": 1421235.253296322,
+            "median": 1221496.6724867981,
+            "minimum": 1156082.4160316116
+          }
+        }
+      },
+      "stalled": {
+        "acknowledgment_p99_ns": {
+          "control": {
+            "maximum": 90000,
+            "median": 87500.0,
+            "minimum": 85000
+          },
+          "paired_percent": {
+            "maximum": 10.344827586206895,
+            "median": -0.5080213903743247,
+            "minimum": -18.88888888888889
+          },
+          "pressure": {
+            "maximum": 96000,
+            "median": 86000.0,
+            "minimum": 73000
+          }
+        },
+        "delivery_p99_ns": {
+          "control": {
+            "maximum": 90000,
+            "median": 87500.0,
+            "minimum": 85000
+          },
+          "paired_percent": {
+            "maximum": 10.344827586206895,
+            "median": -1.0762032085561422,
+            "minimum": -19.999999999999996
+          },
+          "pressure": {
+            "maximum": 96000,
+            "median": 85500.0,
+            "minimum": 72000
+          }
+        },
+        "maximum_acknowledgment_gap_ns": {
+          "control": {
+            "maximum": 1173000,
+            "median": 679000.0,
+            "minimum": 44000
+          },
+          "paired_percent": {
+            "maximum": 2165.909090909091,
+            "median": -30.96942580164057,
+            "minimum": -86.95652173913044
+          },
+          "pressure": {
+            "maximum": 1238000,
+            "median": 575000.0,
+            "minimum": 61000
+          }
+        },
+        "throughput_orders_per_second": {
+          "control": {
+            "maximum": 1344714.3795141168,
+            "median": 971868.4583319878,
+            "minimum": 845407.636738906
+          },
+          "paired_percent": {
+            "maximum": 34.54595945570675,
+            "median": 16.771525450672193,
+            "minimum": -28.64839540876083
+          },
+          "pressure": {
+            "maximum": 1363061.5640599001,
+            "median": 1048468.5515573125,
+            "minimum": 922938.2604776927
+          }
+        }
+      }
+    }
+  }
+}
