@@ -36,7 +36,7 @@ Call `next_publication_id()`, then `writer.send(id, view)`. The owning overload 
 
 IDs accepted by one Task advance in increasing order across its Queues. Accepting a later ID retires earlier still-unaccepted IDs. Multiple threads sharing a Process Task must coordinate an ID/send/retry sequence when they require that ordering; individual operations are internally serialized. Separate Thread Tasks provide independent issuers/logs. An accepted retry continues to resolve its original result.
 
-The Session's `max_log_bytes` bounds administrative Registry/journal storage. `producer_log_bytes` and `producer_log_publications` bound each producing Task's retained messages. Returning credit or acknowledging processing frees neither log bytes nor accepted-record capacity. Tasks without outgoing Queues use a minimal ID-only log rather than reserving an unused full message log.
+The Session's `max_log_bytes` bounds administrative Registry/journal storage. `producer_log_bytes` and `producer_log_publications` supply defaults for producing Tasks. An explicit Task override takes precedence for that Task and is recorded in its immutable definition. A producing Task can sample its used, reserved and remaining byte and record counts with `producer_capacity()`. Returning credit or acknowledging processing frees neither log bytes nor accepted-record capacity. Tasks without outgoing Queues use a minimal ID-only log. [Capacity API](api.md#producer-log-capacity)
 
 Call `QueueWriter::send_wait(id, message, timeout, stop)` for a bounded wait on a reliable direct Queue. The waiter leaves other Queue writers on the same producer Task free to progress. An accepted repeat resolves the original ID. A later original acceptance can retire an earlier absent ID, returning `PublicationSuperseded` when the waiter rechecks. Preserve the caller's ID to resolve a post-commit `OutcomeUnknown` after replacement. [Wait contract](endpoint-waits.md#direct-writer-credit-wait) · [Primer lesson 25](primer.md#25-wait-for-room-in-a-full-queue)
 
@@ -96,7 +96,7 @@ Public teaching tests qualify both modes, shared Task logs, exact schema version
 
 The focused public performance test measures ID/send/status/receive/selected-ACK cycles and guards buffered operations against allocation, Session gate acquisition, metadata reconstruction, mapping, native reads/stats, and file growth. Ordinary CI reports its timings without a wall-clock pass threshold. The [public performance comparison](public-runtime-performance.md) uses actual public Session/Task/endpoints in independent processes against nanomsg. Its latency/throughput figures are separate from same-process unit costs and from the prior private-binding baseline.
 
-Native public Sessions use **format 5.3**, required-feature mask **0xff**, and synchronization revision **2**. Use matching programs, libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
+Native public Sessions use **format 5.4**, required-feature mask **0xff**, and synchronization revision **2**. Use matching programs, libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
 
 ## Source progress and scheduling lifetime
 

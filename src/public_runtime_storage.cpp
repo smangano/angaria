@@ -107,7 +107,7 @@ namespace angaria::detail
     const auto sealed = seal_revision(access);
     if (sealed == 0 && (actor._task == TaskId::Invalid || actor._session == SessionId{} || actor._incarnation == 0))
     {
-      runtime_fail(ErrorCode::InvalidState, "registry.seal", "Read-only capture requires an already sealed messaging catalog");
+      runtime_fail(ErrorCode::InvalidState, "registry.seal", "This operation requires an already sealed messaging catalog");
     }
     if (const auto& cached = access._session->_recordedResources; cached && sealed != 0)
     {
@@ -174,20 +174,7 @@ namespace angaria::detail
     {
       runtime_fail(ErrorCode::InvalidState, "message.schema", "Declare an admitted schema before opening messaging endpoints");
     }
-    auto bindings = std::make_shared<std::vector<PayloadBinding>>();
-    bindings->reserve(schemas.size());
-    bool hasBoundedBytes{};
-    for (const auto& schema : schemas)
-    {
-      const auto id = schema._definition._descriptor._schema;
-      auto binding = runtime_value(PayloadBinding::from_snapshot(catalog, id, schema._reference,
-          session._options._producerLogBytes));
-      hasBoundedBytes |= binding._profile == PayloadProfile::BoundedBytes;
-      bindings->push_back(std::move(binding));
-    }
-    std::ranges::sort(*bindings, {}, [](const auto& binding) { return schema_key(binding._schema); });
-    resources->_payloadBindings = std::move(bindings);
-
+    auto fixedPayloadLimit = session._options._producerLogBytes;
     const auto& directory = access._session->_directory;
     const auto& configuration = access._session->_controller->configuration();
     for (const auto& task : catalog._tasks)
@@ -196,8 +183,9 @@ namespace angaria::detail
       const auto id = static_cast<std::uint16_t>(task._id);
       producer._paths = {resource_path(directory, "producer-", id, ".messages.ang"),
                          resource_path(directory, "producer-", id, ".owner.ang")};
+      const auto limits = runtime_value(mapped::task_producer_log_limits(task._descriptor, session._options, ErrorCode::IoError));
       producer._options._header = {configuration._session, task._id, catalog._revision,
-          session._options._producerLogBytes, session._options._producerLogPublications, configuration._liveAbiProfile};
+          limits._bytes, limits._publications, configuration._liveAbiProfile};
       for (const auto& queue : catalog._queues)
       {
         if (queue._descriptor._producer == task._id)
@@ -234,6 +222,31 @@ namespace angaria::detail
       }
       else
       {
+        fixedPayloadLimit = std::max(fixedPayloadLimit, limits._bytes);
+      }
+      resources->_producers.emplace(task._id, std::move(producer));
+    }
+
+    // The shared catalog admits schemas for all producers. A specific append
+    // still has to fit its own producer's byte and record reservation.
+    auto bindings = std::make_shared<std::vector<PayloadBinding>>();
+    bindings->reserve(schemas.size());
+    bool hasBoundedBytes{};
+    for (const auto& schema : schemas)
+    {
+      const auto id = schema._definition._descriptor._schema;
+      auto binding = runtime_value(PayloadBinding::from_snapshot(catalog, id, schema._reference, fixedPayloadLimit));
+      hasBoundedBytes |= binding._profile == PayloadProfile::BoundedBytes;
+      bindings->push_back(std::move(binding));
+    }
+    std::ranges::sort(*bindings, {}, [](const auto& binding) { return schema_key(binding._schema); });
+    resources->_payloadBindings = std::move(bindings);
+
+    for (auto& [id, producer] : resources->_producers)
+    {
+      (void)id;
+      if (!producer._options._queues.empty())
+      {
         producer._options._payloadBindings = resources->_payloadBindings;
         if (hasBoundedBytes)
         {
@@ -241,7 +254,6 @@ namespace angaria::detail
         }
       }
       (void)runtime_value(recorded::encode_producer_header(producer._options._header));
-      resources->_producers.emplace(task._id, std::move(producer));
     }
     for (const auto& queue : catalog._queues)
     {
@@ -256,7 +268,7 @@ namespace angaria::detail
         runtime_fail(ErrorCode::InvalidState, "queue.source_set", "Active Queue requires its exact Active Source membership");
       }
       const auto capacity = *queue._descriptor._ringCapacity;
-      if (capacity == 0 || capacity > 65536 || capacity > session._options._producerLogPublications)
+      if (capacity == 0 || capacity > 65536 || capacity > producer._options._header._publicationCapacity)
       {
         runtime_fail(ErrorCode::InvalidConfiguration, "queue.ring_capacity", "Queue credit exceeds the recorded connection reservation");
       }

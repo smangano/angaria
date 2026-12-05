@@ -110,6 +110,10 @@ if(ANGARIA_BUILD_BENCHMARKS)
   target_include_directories(angaria_publishing_recovery_cost PRIVATE src test "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_publishing_recovery_cost PRIVATE angaria)
 
+  add_executable(angaria_producer_isolation_cost benchmarks/producer_isolation_cost.cpp)
+  target_include_directories(angaria_producer_isolation_cost PRIVATE src test "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(angaria_producer_isolation_cost PRIVATE angaria)
+
   add_executable(angaria_receive_wait_cost benchmarks/receive_wait_cost.cpp)
   target_include_directories(angaria_receive_wait_cost PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_receive_wait_cost PRIVATE angaria)
@@ -187,7 +191,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -229,6 +233,7 @@ if(BUILD_TESTING)
 
   add_executable(angaria_public_runtime_tests
     test/test_public_runtime_admission.cpp
+    test/test_public_producer_capacity.cpp
     test/test_public_bounded_bytes.cpp
     test/test_public_publishing.cpp
     test/test_public_multi_source.cpp
@@ -535,6 +540,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/cancelable-receive.toml"
             "$<TARGET_FILE:angaria_primer_25_producer_credit_wait>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/producer-credit-wait.toml"
+            "$<TARGET_FILE:angaria_primer_26_producer_capacity>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/producer-capacity.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

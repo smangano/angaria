@@ -28,7 +28,7 @@ Measure receive and writer CPU while idle or credit-blocked, wakeup and cancella
 
 | Review unit | Deliverable and exit condition |
 | --- | --- |
-| Isolation and usage baseline | On the current fixed-log runtime, split orders and telemetry into separate producer Tasks. Measure independent progress using the current per-producer reservations. Add per-Task byte and record budget settings and publish used, reserved and remaining capacity early enough to act before `LogFull`. Verify isolation during a telemetry burst, blocked consumer and peer replacement. |
+| 8.1 · Isolation and capacity | Framework **0.8.1** adds optional byte and record limits per producer Task and an owned query for used, reserved and remaining capacity before `LogFull`. The qualification exercises separate order and telemetry producers and Sources during log exhaustion, a stalled consumer, and peer replacement. [Task settings](../configuration.md#tasks) · [Runnable example](../primer.md#26-give-orders-and-telemetry-separate-producer-budgets) |
 | Ephemeral transport | Add the opt-in shared-memory profile for direct sends and dedicated acknowledgment-free Sources. Qualify independent attachment, bounded memory, full-Queue results, borrowing, peer replacement, and absence of Queue backing files. |
 | Recorded segmentation | Add bounded segment growth, stable references, attachment, rotation, and recovery from partial creation or filesystem exhaustion. Qualify the fixed and segmented recorded profiles. |
 | Retention and reclamation | Define retention and expiry, protect outstanding references and obligations, and measure reclaimed space during sustained use and restart. Expose retained replay and outcome-lookup ranges and expiry results. |

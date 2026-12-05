@@ -1,4 +1,5 @@
 #include "session_metadata.h"
+#include "producer_log_format.h"
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -29,6 +30,18 @@ namespace angaria::detail::mapped
     using angaria::detail::codec_require;
     using angaria::detail::read_unsigned_le;
     using angaria::detail::write_unsigned_le;
+
+    bool valid_producer_log_bytes(std::uint64_t bytes) noexcept
+    {
+      return bytes >= recorded::producer_header_bytes + recorded::minimum_publication_bytes &&
+             bytes <= max_log_bytes && bytes % recorded::publication_alignment == 0;
+    }
+
+    bool valid_producer_log_publications(std::uint64_t bytes, std::uint64_t publications) noexcept
+    {
+      return publications != 0 &&
+             publications <= (bytes - recorded::producer_header_bytes) / recorded::minimum_publication_bytes;
+    }
 
     bool valid_utf8(std::string_view text)
     {
@@ -211,9 +224,7 @@ namespace angaria::detail::mapped
     {
       const auto& options = definition._options;
       const auto& metadata = definition._metadata;
-      codec_require(options._producerLogBytes >= 4096 + 192 && options._producerLogBytes <= max_log_bytes &&
-                    options._producerLogBytes % 64 == 0 && options._producerLogPublications != 0 &&
-                    options._producerLogPublications <= (options._producerLogBytes - 4096) / 192,
+      codec_require(valid_producer_log_limits({options._producerLogBytes, options._producerLogPublications}),
                     code, "session.producer_log", "Invalid per-Task recording reservations");
       codec_require(wire::encode(options._defaults._acknowledgment, wire::acknowledgment_modes).has_value(),
                     code, "session.defaults.acknowledgment", "Unknown acknowledgment mode");
@@ -254,6 +265,11 @@ namespace angaria::detail::mapped
     {
       check_text(descriptor._name, true, true, code, "task.name");
       check_text(descriptor._doc, false, false, code, "task.doc");
+      codec_require(!descriptor._producerLogBytes || valid_producer_log_bytes(*descriptor._producerLogBytes),
+                    code, "task.producer_log_bytes", "Invalid producer log byte reservation");
+      codec_require(!descriptor._producerLogPublications || valid_producer_log_publications(
+                      descriptor._producerLogBytes.value_or(max_log_bytes), *descriptor._producerLogPublications),
+                    code, "task.producer_log_publications", "Invalid producer log record reservation");
       switch (descriptor._kind)
       {
       case TaskKind::Process:
@@ -279,6 +295,28 @@ namespace angaria::detail::mapped
               code, "task.process", "A thread Task needs a distinct parent Process Task");
     }
   } // namespace
+
+  bool valid_producer_log_limits(ProducerLogLimits limits) noexcept
+  {
+    return valid_producer_log_bytes(limits._bytes) && valid_producer_log_publications(limits._bytes, limits._publications);
+  }
+
+  Result<ProducerLogLimits> task_producer_log_limits(const TaskDescriptor& descriptor,
+                                                     const SessionOptions& defaults, ErrorCode code)
+  {
+    const ProducerLogLimits limits{descriptor._producerLogBytes.value_or(defaults._producerLogBytes),
+                                   descriptor._producerLogPublications.value_or(defaults._producerLogPublications)};
+    if (!valid_producer_log_bytes(limits._bytes))
+    {
+      return Error{code, "Invalid producer log byte reservation", "task.producer_log_bytes"};
+    }
+    if (!valid_producer_log_publications(limits._bytes, limits._publications))
+    {
+      return Error{code, "The effective record reservation does not fit the effective byte reservation",
+                   "task.producer_log_publications"};
+    }
+    return limits;
+  }
 
   OperationResult validate_metadata_text(std::string_view text, bool required, bool noNull,
                                          const char* path, ErrorCode code)
@@ -418,13 +456,15 @@ namespace angaria::detail::mapped
     {
       check_task(definition, ErrorCode::InvalidArgument);
       const std::array<std::string_view, 2> strings{definition._descriptor._name, definition._descriptor._doc};
-      auto bytes = encode_strings(72, 32, strings, recordOffset, "task.definition");
+      auto bytes = encode_strings(task_definition_fixed_bytes, 32, strings, recordOffset, "task.definition");
       write_unsigned_le<std::uint64_t>(bytes, 0, static_cast<std::uint16_t>(definition._id));
       write_unsigned_le<std::uint16_t>(bytes, 8, static_cast<std::uint16_t>(definition._registration._createdBy));
       write_unsigned_le<std::uint64_t>(bytes, 16, static_cast<std::uint64_t>(definition._registration._createdAt.time_since_epoch().count()));
       write_unsigned_le<std::uint64_t>(bytes, 24, definition._registration._revision);
       write_unsigned_le<std::uint16_t>(bytes, 64, *wire::encode(definition._descriptor._kind, wire::task_kinds));
       write_unsigned_le<std::uint16_t>(bytes, 66, static_cast<std::uint16_t>(definition._descriptor._process.value_or(TaskId::Invalid)));
+      write_unsigned_le<std::uint64_t>(bytes, 72, definition._descriptor._producerLogBytes.value_or(0));
+      write_unsigned_le<std::uint64_t>(bytes, 80, definition._descriptor._producerLogPublications.value_or(0));
       return bytes;
     }
     catch (const CodecFailure& failure)
@@ -438,7 +478,7 @@ namespace angaria::detail::mapped
   {
     try
     {
-      const auto strings = decode_strings<2>(immutableBody, 72, 32, recordOffset, "task.definition");
+      const auto strings = decode_strings<2>(immutableBody, task_definition_fixed_bytes, 32, recordOffset, "task.definition");
       codec_require(all_zero(immutableBody.subspan(10, 6)) && all_zero(immutableBody.subspan(68, 4)),
               ErrorCode::IoError, "task.definition", "Task state/reserved bytes are nonzero");
       const auto id = read_unsigned_le<std::uint64_t>(immutableBody, 0);
@@ -453,6 +493,14 @@ namespace angaria::detail::mapped
       if (parent != 0)
       {
         definition._descriptor._process = static_cast<TaskId>(parent);
+      }
+      if (const auto bytes = read_unsigned_le<std::uint64_t>(immutableBody, 72))
+      {
+        definition._descriptor._producerLogBytes = bytes;
+      }
+      if (const auto publications = read_unsigned_le<std::uint64_t>(immutableBody, 80))
+      {
+        definition._descriptor._producerLogPublications = publications;
       }
       definition._registration._createdBy = static_cast<TaskId>(read_unsigned_le<std::uint16_t>(immutableBody, 8));
       definition._registration._createdAt = UtcTimestamp{std::chrono::nanoseconds{

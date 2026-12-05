@@ -242,6 +242,8 @@ namespace angaria
     TaskKind _kind{TaskKind::Process};
     std::optional<TaskId> _process{};
     std::string _doc{};
+    std::optional<std::uint64_t> _producerLogBytes{};
+    std::optional<std::uint64_t> _producerLogPublications{};
   };
 
   // Empty policy overrides inherit the recorded session defaults before activation.
@@ -390,6 +392,18 @@ namespace angaria
     std::vector<PublishingSnapshot> _publishing;
     std::vector<FieldSnapshot> _fields;
     std::vector<MessageSnapshot> _messages;
+  };
+
+  // One producer's fixed record-area reservation and committed occupancy.
+  // Bytes exclude the file header. Records include committed Partial retries.
+  struct ProducerCapacity
+  {
+    std::uint64_t _usedBytes{};
+    std::uint64_t _reservedBytes{};
+    std::uint64_t _remainingBytes{};
+    std::uint64_t _usedRecords{};
+    std::uint64_t _reservedRecords{};
+    std::uint64_t _remainingRecords{};
   };
 
   struct TaskRuntimeInfo

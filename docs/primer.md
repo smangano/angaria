@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.3** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.4** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -546,7 +546,7 @@ The 11 bytes are one Boolean byte, two flag bytes, one enum byte, six ASCII byte
 
 Field definitions remain immutable. Changing an enum mapping, width, or logical meaning requires a new Field ID and name, followed by a new message-schema version referencing it. A new message version alone cannot edit a Field used by earlier schemas. The existing base codes 0 through 25 retain their meanings; signed int8 adds code 26.
 
-Current Sessions use native format **5.3** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
+Current Sessions use native format **5.4** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
 
 This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope; Queue delivery follows its roadmap milestones.
 
@@ -1282,6 +1282,25 @@ Call `writer.send_wait(id, message, 1s, stop)` to wait up to one second. Keep th
 A waiting writer leaves other Queues on the same Task free to send. If one of them accepts a later publication first, the older unsent ID returns `PublicationSuperseded`. Issue a new ID for that still-unsent work. A second wait on the same Queue returns `OperationBusy`, even through a different writer handle. Ordinary `send` reports `QueueFull` immediately.
 
 The [TOML setup](../examples/primer/producer-credit-wait.toml) uses Spin. On Linux, choose `wait = "eventfd"` in a fresh copy to let both sides sleep while waiting. Reliable direct writers support the wait in either acknowledgment mode. A receive can make room in the Queue while the producer log is still full. If `send_wait` returns `LogFull`, waiting for another receive will leave the log full because recorded messages remain available for replay. [Milestone 7 completion and qualification](milestones/milestone-7-completion.md) · [Credit and outcome rules](endpoint-waits.md#direct-writer-credit-wait)
+
+## 26. Give orders and telemetry separate producer budgets
+
+A producer Task keeps accepted frames in its own recorded log. The [TOML setup](../examples/primer/producer-capacity.toml) gives `Orders` the Session's default budget. `Telemetry` has a smaller log and a limit of two records. Each Task has a one-credit Queue feeding a separate Source. The [program](../examples/primer/26_producer_capacity.cpp) leaves the first telemetry frame unread while it sends and receives an order. It then drains the telemetry Queue and reaches the telemetry record limit. An order still goes through.
+
+```sh
+mkdir "$primer_workspace/26-capacity"
+cp examples/primer/producer-capacity.toml "$primer_workspace/26-capacity/settings.toml"
+./build/angaria_primer_26_producer_capacity "$primer_workspace/26-capacity/settings.toml"
+```
+
+```text
+Telemetry has 1 of 2 records and 3904 bytes remaining.
+Orders were delivered while the telemetry Queue was full and after telemetry returned LogFull.
+```
+
+After opening a writer, call `producer.producer_capacity()` on its owning Task. The result describes the bytes and record slots used, reserved, and remaining in that log. The configured byte budget includes a file header. The byte counts returned by the query cover the area where records are written. The lesson reports the remaining record and byte counts before telemetry reaches `LogFull`.
+
+A receive returns Queue credit. The accepted frame stays in the recorded log. A send needs enough credit for its destination and enough space for its complete encoded record in the producer log. Splitting Tasks gives orders and telemetry separate logs. Separate Sources give their receivers separate progress and outstanding deliveries. Both paths still share the host's CPU, memory, and storage. [Task budget settings](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
 
 ## Understand bounds and ordinary failures
 

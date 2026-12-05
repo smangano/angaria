@@ -364,9 +364,7 @@ namespace angaria::detail
   void runtime_validate_options(const SessionOptions& options, ErrorCode invalidCode)
   {
     if (!mapped::valid_log_limit(options._maxLogBytes) || !mapped::valid_capacities(options._limits) ||
-        options._producerLogBytes < 4096 + 192 || options._producerLogBytes % 64 != 0 ||
-        !mapped::valid_log_limit(options._producerLogBytes) || options._producerLogPublications == 0 ||
-        options._producerLogPublications > (options._producerLogBytes - 4096) / 192 ||
+        !mapped::valid_producer_log_limits({options._producerLogBytes, options._producerLogPublications}) ||
         options._limits._tasks == 0 || !mapped::make_fixed_layout(options._limits) ||
         !mapped::ring_storage_bytes(options._defaults._ringCapacity))
     {
@@ -413,13 +411,25 @@ namespace angaria::detail
     {
       runtime_fail(ErrorCode::UnsupportedPolicy, "session.policy_features", "Session requires unsupported policy features");
     }
-    const auto creator = runtime_task(access, definition._metadata._createdBy);
-    if (creator._definition._descriptor._kind != TaskKind::Process ||
-        creator._definition._registration._createdBy != definition._metadata._createdBy ||
-        creator._definition._registration._revision != 1 ||
-        creator._definition._registration._createdAt != definition._metadata._createdAt)
+    const auto tasks = runtime_tasks(access);
+    const auto creator = std::ranges::find_if(tasks, [&](const auto& task)
+    {
+      return task._definition._id == definition._metadata._createdBy;
+    });
+    if (creator == tasks.end() || creator->_definition._descriptor._kind != TaskKind::Process ||
+        creator->_definition._registration._createdBy != definition._metadata._createdBy ||
+        creator->_definition._registration._revision != 1 ||
+        creator->_definition._registration._createdAt != definition._metadata._createdAt)
     {
       runtime_fail(ErrorCode::IoError, "session.creator", "Session creator registration is inconsistent");
+    }
+    for (const auto& task : tasks)
+    {
+      const auto& descriptor = task._definition._descriptor;
+      if (descriptor._producerLogBytes || descriptor._producerLogPublications)
+      {
+        (void)runtime_value(mapped::task_producer_log_limits(descriptor, definition._options, ErrorCode::IoError));
+      }
     }
     return definition;
   }

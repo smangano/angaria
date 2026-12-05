@@ -1,6 +1,6 @@
-# Native format 5.3
+# Native Session format 5.4
 
-Step **7.5**, framework **0.7.5**, uses native Session format **5.3**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **8.1**, framework **0.8.1**, uses native Session format **5.4**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 ## Superblock
 
@@ -25,7 +25,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **1**. |
+| 8 / 10 | u16 each | Major **5**, minor **4**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -40,6 +40,8 @@ Offsets in this table are absolute bytes in the SuperBlock:
 The metadata-only framing profile `0x23` is used by codec and administrative fixtures. Public attachment also requires recorded delivery, Source progress, allowed loss and both notification layouts. Native Session compatibility checks run before recovery or mutable access. Earlier format versions or a public header missing required capabilities fail attachment with `IoError`.
 
 The Session-definition immutable body has a **144-byte fixed prefix**. Its effective acknowledgment default is u16 at body offset **12**; `producer_log_bytes` and `producer_log_publications` are u64 at body offsets **128** and **136**. Descriptor string slices follow that prefix. A Source-definition body's u16 at **70** stores acknowledgment: **1 = required**, **2 = none**. These are body-relative offsets, not file offsets. [Session metadata](../src/session_metadata.cpp) and [topology metadata](../src/topology_metadata.cpp) own the remaining canonical field layouts.
+
+The immutable Task body has an **88-byte fixed prefix**. Optional producer log byte and record limits are u64 at body offsets **72** and **80**. Zero encodes an absent override. Canonical name and documentation slices follow the prefix. The decoder validates supplied fields and resolves inherited limits against the Session defaults before use. At seal the effective values bind that Task's producer-log header and its outgoing Queue and Source reservations. [Task codec](../src/session_metadata.cpp) · [Effective limits](configuration.md#tasks)
 
 ## Schema definition body
 
@@ -67,6 +69,6 @@ The [producer-log format](producer-log-format.md) defines immutable accepted Pub
 
 The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. The producer-log header and Publication encoding remain **3.0** and **1**. Producers with the bounded-byte capability can record the opaque payload format.
 
-Producer byte/publication capacities are configured separately from administrative storage. They are physical reservations, not prefaulted RAM. Returning credit or acknowledgment does not reclaim accepted records. Online resource replacement, reclamation, foreign-ABI reading, and power-loss recovery are outside the admitted profile.
+Producer byte and record limits are configured separately from administrative storage. They define reserved file extents and index capacities. Files can be sparse and the paths share host memory and filesystem space. Returning credit or acknowledgment does not reclaim accepted records. Online resource replacement, reclamation, foreign-ABI reading, and power-loss recovery are outside the admitted profile.
 
 The retired layout and historical performance data remain available at [the pre-admission revision](https://github.com/smangano/angaria/blob/b4ec8ae/docs/mapped-format.md); those byte layouts are not readers maintained by the current runtime.

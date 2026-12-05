@@ -215,6 +215,8 @@ namespace angaria::detail::recorded
     Result<PublicationRecordView> view(const LogReference& reference) const;
     Result<std::uint64_t> committed_end() const;
     Result<std::size_t> record_count() const;
+    // The public Task holds its producer mutex while reading this snapshot.
+    Result<ProducerCapacity> capacity() const;
     // Derived accepted Queue progress, rebuilt at open and advanced at commit.
     // Reading it does not inspect files or traverse retained Publications.
     Result<std::uint64_t> queue_sequence(QueueId queue) const;

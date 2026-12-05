@@ -130,6 +130,10 @@ namespace angaria
     Result<PublishingQueueSet> open_publishing_set(PublishingQueueSetId publisher);
     Result<PublishingQueueSet> open_publishing_set(std::string_view publisher);
     Result<PublicationId> next_publication_id();
+    // Snapshot the attached Task's recorded producer capacity in a sealed
+    // Session. This reports retained storage, independently of Queue credit.
+    // A Task with no outgoing recorded Queue returns NotActive.
+    Result<ProducerCapacity> producer_capacity() const;
     Result<PublicationOutcome> publication_status(PublicationId publication);
     PublicationReport publication_status(PublicationId publication, std::span<DestinationOutcome> outcomes);
 

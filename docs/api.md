@@ -54,6 +54,14 @@ Unspecified capacities retain their defaults. Setters modify an existing object 
 
 These defaults apply to new programmatic sessions. TOML capacity keys remain required. Existing-session attachment uses the recorded effective limits and validates any supplied configuration against them.
 
+## Producer log capacity
+
+Set optional `TaskDescriptor::_producerLogBytes` and `_producerLogPublications` overrides when registering a producer Task. Omitted fields inherit the corresponding `SessionOptions` defaults. Each Task owns a separate log. Every outgoing Queue and Publishing set for that Task uses the same log. [Configuration and effective budget rules](configuration.md#tasks)
+
+`Task::producer_capacity()` returns a `ProducerCapacity` with `_usedBytes`, `_reservedBytes`, `_remainingBytes`, `_usedRecords`, `_reservedRecords`, and `_remainingRecords`. The byte counts cover the record area, excluding the producer header. Used bytes include record framing and alignment. Each initial append and each Partial retry that accepts new destinations consume a record. Exact repeats and rejected sends leave the counts unchanged. Returning Queue credit and acknowledging delivery also leave them unchanged.
+
+Read capacity using an attached owning Task after the catalog is sealed. Before the seal the query returns `InvalidState` and leaves setup open. A Task without an outgoing Queue returns `NotActive` once the catalog is sealed. The first read after replacement can open and recover the owned log. A warm query samples the committed tail and record count under that Task's producer lock. The counts describe one instant. A later sender may consume capacity, and the next message still needs enough bytes for its complete encoded record and Queue credit for its destination. [Runnable example](primer.md#26-give-orders-and-telemetry-separate-producer-budgets)
+
 ## Registration and activation
 
 Register the complete catalog of Tasks, Fields, exact message schemas, Queues and Queue Sets before starting messaging. A Source can receive from several Active Queues. A Publishing Queue Set can accept one publication for several Active Queues owned by its Task. Activate complete connections in dependency order. Before messaging starts, supported Registry APIs can finish draft setup and edit permitted metadata.
