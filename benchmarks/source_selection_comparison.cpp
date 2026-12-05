@@ -64,6 +64,7 @@ namespace
     std::uint64_t _skew{1};
     std::uint64_t _burstGapUs{};
     std::uint64_t _burstMessages{8};
+    std::uint64_t _offerRate{};
     std::string _receiveWait;
     std::uint64_t _receiveSliceUs{};
     std::string _sendWait;
@@ -172,6 +173,11 @@ namespace
       {
         options._burstMessages = parse_count(argument, name);
       }
+      else if (name == "--offer-rate")
+      {
+        options._offerRate = parse_count(argument, name);
+        require(options._offerRate > 0, "Specify a positive offer rate");
+      }
       else if (name == "--send-wait")
       {
         options._sendWait = argument;
@@ -212,6 +218,10 @@ namespace
                 (options._burstGapUs == 0 || (options._layout == "distinct" && options._skew == 1 &&
                     options._burstGapUs * (1 + (options._messages - 1) / options._burstMessages) <
                         options._budgetMs * 1000)), "Invalid sparse burst schedule");
+    require(options._offerRate == 0 || (options._offerRate <= ipc::nanoseconds_per_second &&
+                options._inputs == 1 && options._layout == "distinct" && options._burstGapUs == 0 &&
+                options._messages * ipc::nanoseconds_per_second / options._offerRate <
+                    options._budgetMs * ipc::nanoseconds_per_millisecond), "Invalid uniform offer schedule");
     require(options._sendWait.empty() ||
                 ((options._sendWait == "retry" || options._sendWait == "owning-retry" || options._sendWait == "native") &&
                  !is_nanomsg(options) && options._inputs == 1 && options._layout == "distinct" &&
@@ -265,6 +275,10 @@ namespace
     if (options._receiveSliceUs)
     {
       line += ",\"receive_slice_us\":" + std::to_string(options._receiveSliceUs);
+    }
+    if (options._offerRate)
+    {
+      line += ",\"offer_rate\":" + std::to_string(options._offerRate);
     }
     if (!options._sendWait.empty())
     {
@@ -779,7 +793,14 @@ namespace
     {
       for (std::uint64_t offset = 0; offset != measured; ++offset)
       {
-        if (options._burstGapUs != 0 && offset % options._burstMessages == 0)
+        if (options._offerRate != 0)
+        {
+          // Tight send intervals share one absolute schedule. A late send
+          // keeps its actual start timestamp so the collector can measure lag.
+          const auto planned = t0 + (offset + 1) * ipc::nanoseconds_per_second / options._offerRate;
+          (void)ipc::spin_until(planned, deadline);
+        }
+        else if (options._burstGapUs != 0 && offset % options._burstMessages == 0)
         {
           // Start each measured burst at the same offered time on every lane.
           // The first burst has a quiet lead interval as well.
