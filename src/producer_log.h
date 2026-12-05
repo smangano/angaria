@@ -56,6 +56,13 @@ namespace angaria::detail::recorded
     }
   };
 
+  // Limits for an archive's bounded-memory scan of retained disk history.
+  struct ProducerScanBounds
+  {
+    std::uint64_t _bytes;
+    std::uint64_t _records;
+  };
+
   struct ProducerAppendRequest
   {
     PublicationId _publication{};
@@ -244,7 +251,8 @@ namespace angaria::detail::recorded
     // Unbound thread affinity requires external serialization (public Task or
     // archive cursor); process/fork ownership is still checked in both modes.
     static Result<ProducerLogReader> open(const std::filesystem::path& logPath,
-                                          const ProducerLogOptions& options, bool threadBound = true);
+                                          const ProducerLogOptions& options, bool threadBound = true,
+                                          std::optional<ProducerScanBounds> bounds = {});
     // Validate only newly acquired committed ranges and freeze an explicit cut.
     Result<ProducerReplayCursor> capture();
     Result<std::optional<PublicationRecordView>> next(ProducerReplayCursor& cursor) const;

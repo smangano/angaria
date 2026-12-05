@@ -69,7 +69,7 @@ namespace angaria::detail::mapped
 
     Result<std::shared_ptr<NativeFileState>> open_file(const std::filesystem::path& path,
                                                       FileAccess access, std::uint64_t maxBytes,
-                                                      bool create)
+                                                      bool create, StorageExhaustion exhaustion)
     {
       // A fork child must reject the inherited registry before touching its mutex.
       auto& registry = inode_registry();
@@ -95,6 +95,7 @@ namespace angaria::detail::mapped
       state->_ownerPid = registry._ownerPid;
       state->_path = path;
       state->_access = access;
+      state->_exhaustion = exhaustion;
       state->_maxBytes = maxBytes;
       int flags = access == FileAccess::ReadOnly ? O_RDONLY : O_RDWR;
       flags |= O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK;
@@ -113,7 +114,7 @@ namespace angaria::detail::mapped
         {
           return storage_error(ErrorCode::Conflict, path, "Exclusive file creation found an existing path");
         }
-        return native_io_error(path, create ? "create native file" : "open native file", error);
+        return native_io_error(path, create ? "create native file" : "open native file", error, exhaustion);
       }
 
       struct stat info{};
@@ -171,9 +172,17 @@ namespace angaria::detail::mapped
     return Error{code, std::move(message), path.empty() ? "native_file" : path.string()};
   }
 
-  Error native_io_error(const std::filesystem::path& path, std::string_view operation, int error)
+  bool is_native_storage_exhaustion(int error) noexcept
   {
-    return storage_error(ErrorCode::IoError, path,
+    return error == ENOSPC || error == EDQUOT;
+  }
+
+  Error native_io_error(const std::filesystem::path& path, std::string_view operation, int error,
+                        StorageExhaustion exhaustion)
+  {
+    const auto code = exhaustion == StorageExhaustion::LogFull && is_native_storage_exhaustion(error)
+        ? ErrorCode::LogFull : ErrorCode::IoError;
+    return storage_error(code, path,
                          std::string{operation} + ": " + std::error_code(error, std::generic_category()).message());
   }
 
@@ -222,9 +231,9 @@ namespace angaria::detail::mapped
   }
 
   Result<NativeFile> NativeFile::create_exclusive(const std::filesystem::path& path,
-                                                 std::uint64_t maxBytes)
+                                                 std::uint64_t maxBytes, StorageExhaustion exhaustion)
   {
-    auto opened = open_file(path, FileAccess::ReadWrite, maxBytes, true);
+    auto opened = open_file(path, FileAccess::ReadWrite, maxBytes, true, exhaustion);
     if (const auto error = std::get_if<Error>(&opened))
     {
       return *error;
@@ -235,7 +244,7 @@ namespace angaria::detail::mapped
   Result<NativeFile> NativeFile::open_existing(const std::filesystem::path& path, FileAccess access,
                                               std::uint64_t maxBytes)
   {
-    auto opened = open_file(path, access, maxBytes, false);
+    auto opened = open_file(path, access, maxBytes, false, StorageExhaustion::IoError);
     if (const auto error = std::get_if<Error>(&opened))
     {
       return *error;
@@ -390,7 +399,7 @@ namespace angaria::detail::mapped
       }
       else if (errno != EINTR)
       {
-        return native_io_error(_state->_path, "write native file", errno);
+        return native_io_error(_state->_path, "write native file", errno, _state->_exhaustion);
       }
     }
     return std::monostate{};

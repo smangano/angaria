@@ -198,7 +198,7 @@ namespace angaria::detail
         if (task._descriptor._producerLogSegmentBytes)
         {
           runtime_fail(ErrorCode::UnsupportedPolicy, "task.producer_log_segment_bytes",
-                       "A segmented producer budget requires recorded Queues");
+                       "A segmented producer requires recorded Queues");
         }
         continue;
       }
@@ -221,6 +221,11 @@ namespace angaria::detail
       {
         if (set._descriptor._owner == task._id && set._state == EntityState::Active)
         {
+          if (limits._diskLimited)
+          {
+            runtime_fail(ErrorCode::UnsupportedPolicy, "task.producer_log_disk_limited",
+                         "Disk-limited producers do not support active Publishing sets");
+          }
           const auto acceptance = set._descriptor._acceptance.value_or(AcceptancePolicy::AllDestinations);
           publishingSets.push_back({set._id, set._topologyRevision, set._descriptor._destinations, acceptance});
           if (acceptance == AcceptancePolicy::Partial)
@@ -245,11 +250,15 @@ namespace angaria::detail
       }
       else
       {
-        fixedPayloadLimit = std::max(fixedPayloadLimit, limits._bytes);
+        fixedPayloadLimit = std::max(fixedPayloadLimit, limits._diskLimited ? limits._segmentBytes : limits._bytes);
         if (limits._segmentBytes != 0)
         {
           producer._options._header._segmentBytes = limits._segmentBytes;
           producer._options._header._requiredFeatures |= recorded::segmented_log_feature;
+        }
+        if (limits._diskLimited)
+        {
+          producer._options._header._requiredFeatures |= recorded::disk_limited_log_feature;
         }
       }
       resources->_producers.emplace(task._id, std::move(producer));
@@ -315,6 +324,13 @@ namespace angaria::detail
         continue;
       }
       const auto& producer = resources->_producers.at(queue._descriptor._producer);
+      const auto acknowledged = source->_descriptor._acknowledgment.value_or(AcknowledgmentMode::Required) == AcknowledgmentMode::Required;
+      if (recorded::disk_limited_log(producer._options._header) &&
+          (queue._descriptor._delivery != DeliveryPolicy::RecoverFromLog || acknowledged))
+      {
+        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.producer",
+                     "A disk-limited producer requires reliable recorded Queues and None acknowledgment");
+      }
       if (capacity == 0 || capacity > 65536 || capacity > producer._options._header._publicationCapacity)
       {
         runtime_fail(ErrorCode::InvalidConfiguration, "queue.ring_capacity", "Queue credit exceeds the recorded connection reservation");
@@ -331,7 +347,7 @@ namespace angaria::detail
       options._delivery = *queue._descriptor._delivery;
       options._wait = *source->_descriptor._wait;
       options._topologyRevision = queue._registration._revision;
-      options._acknowledged = source->_descriptor._acknowledgment.value_or(AcknowledgmentMode::Required) == AcknowledgmentMode::Required;
+      options._acknowledged = acknowledged;
       const auto id = static_cast<std::uint16_t>(queue._id);
       options._connectionPath = resource_path(directory, "queue-", id, ".transport.ang");
       options._progressPath = resource_path(directory, "source-",
@@ -352,7 +368,17 @@ namespace angaria::detail
     for (const auto& [id, producer] : resources->_producers)
     {
       (void)id;
-      account(producer._options._header._fileBytes);
+      const auto& header = producer._options._header;
+      if (recorded::disk_limited_log(header))
+      {
+        // Only the control file is reserved at setup. Segment windows are
+        // mapped on demand under the producer's configured quantum.
+        account(recorded::producer_header_bytes);
+      }
+      else
+      {
+        account(header._fileBytes);
+      }
       account(4096); // Conservative owner/control-file allowance.
     }
     for (const auto& [id, queue] : resources->_queues)

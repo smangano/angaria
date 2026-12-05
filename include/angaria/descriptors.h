@@ -247,6 +247,7 @@ namespace angaria
     std::optional<std::uint64_t> _producerLogPublications{};
     // When present, recorded storage is allocated in this quantum on demand.
     std::optional<std::uint64_t> _producerLogSegmentBytes{};
+    bool _producerLogDiskLimited{};
   };
 
   // Empty policy overrides inherit the recorded session defaults before activation.
@@ -399,7 +400,8 @@ namespace angaria
     std::vector<MessageSnapshot> _messages;
   };
 
-  // One producer's record-area budget and committed occupancy.
+  // One producer's record-area budget and committed occupancy. The four
+  // reserved/remaining counts are zero for disk-limited recording.
   // Bytes exclude the main file header and include committed segment overhead.
   // Records include committed Partial retries.
   struct ProducerCapacity
@@ -410,6 +412,9 @@ namespace angaria
     std::uint64_t _usedRecords{};
     std::uint64_t _reservedRecords{};
     std::uint64_t _remainingRecords{};
+    bool _diskLimited{};
+    std::optional<std::uint64_t> _allocatedBytes{};
+    std::optional<std::uint64_t> _filesystemAvailableBytes{};
   };
 
   struct TaskRuntimeInfo

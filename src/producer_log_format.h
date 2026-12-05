@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <utility>
 
@@ -15,7 +16,7 @@ namespace angaria::detail::recorded
   // Private format-3 codecs for local byte snapshots. They never read live
   // atomic words, open files, establish ownership, or prove record commitment.
   inline constexpr std::uint16_t log_format_major = 3;
-  inline constexpr std::uint16_t log_format_minor = 1;
+  inline constexpr std::uint16_t log_format_minor = 2;
   inline constexpr std::uint16_t log_synchronization_version = 2;
   inline constexpr std::uint64_t owned_log_feature = 1;
   inline constexpr std::uint64_t publishing_log_feature = 2;
@@ -23,6 +24,7 @@ namespace angaria::detail::recorded
   inline constexpr std::uint64_t publishing_retry_log_feature = 8;
   inline constexpr std::uint64_t bounded_bytes_log_feature = 16;
   inline constexpr std::uint64_t segmented_log_feature = 32;
+  inline constexpr std::uint64_t disk_limited_log_feature = 64;
   inline constexpr std::size_t producer_header_bytes = 4096;
   inline constexpr std::size_t producer_segment_header_bytes = 4096;
   inline constexpr std::size_t producer_immutable_bytes = 256;
@@ -34,6 +36,11 @@ namespace angaria::detail::recorded
   inline constexpr std::size_t publication_alignment = 64;
   inline constexpr std::size_t minimum_publication_bytes = 192;
   inline constexpr std::uint64_t max_producer_segments = 65536;
+  // A wire/address bound for signed 64-bit native offsets. The disk-limited
+  // profile never reserves a file, cache, or index of either theoretical size.
+  inline constexpr std::uint64_t disk_log_file_bytes = (std::uint64_t{1} << 63) - publication_alignment;
+  inline constexpr std::uint64_t disk_log_publication_capacity =
+      (disk_log_file_bytes - producer_header_bytes) / minimum_publication_bytes;
 
   constexpr bool valid_log_segment_quantum(std::uint64_t segmentBytes) noexcept
   {
@@ -42,11 +49,12 @@ namespace angaria::detail::recorded
   }
 
   constexpr bool valid_segmented_log_geometry(std::uint64_t fileBytes,
-                                               std::uint64_t segmentBytes) noexcept
+                                               std::uint64_t segmentBytes,
+                                               bool diskLimited = false) noexcept
   {
     return fileBytes > producer_header_bytes && valid_log_segment_quantum(segmentBytes) &&
            segmentBytes <= fileBytes - producer_header_bytes &&
-           (fileBytes - producer_header_bytes - 1) / segmentBytes < max_producer_segments;
+           (diskLimited || (fileBytes - producer_header_bytes - 1) / segmentBytes < max_producer_segments);
   }
 
   struct ProducerLogHeader
@@ -62,6 +70,11 @@ namespace angaria::detail::recorded
 
     bool operator==(const ProducerLogHeader&) const = default;
   };
+
+  constexpr bool disk_limited_log(const ProducerLogHeader& header) noexcept
+  {
+    return (header._requiredFeatures & disk_limited_log_feature) != 0;
+  }
 
   struct LogReference
   {
@@ -125,6 +138,9 @@ namespace angaria::detail::recorded
     std::span<const std::byte> _payload;
     std::uint64_t _originalOffset{};
     std::uint64_t _retryIncarnation{};
+    // Runtime-only lease for disk-limited segment windows. The byte codec
+    // itself only borrows its input and leaves this empty.
+    std::shared_ptr<const void> _storagePin;
 
     std::size_t destination_count() const noexcept;
     Result<DestinationRecord> destination_at(std::size_t index) const;

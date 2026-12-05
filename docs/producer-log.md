@@ -1,6 +1,6 @@
 # Producer-owned append, recovery and replay
 
-**Current status — 0.8.3.** The producer log is the [public runtime](public-runtime-admission.md)'s acceptance and replay authority. One Task shares its owner across outgoing writers. Public Task claims authorize incarnations. Recorded Tasks can use either fixed reservation or [on-demand segments](#on-demand-producer-segments).
+**Current status — 0.8.4.** The producer log is the [public runtime](public-runtime-admission.md)'s acceptance and replay authority. One Task shares its owner across outgoing writers. Public Task claims authorize incarnations. Recorded Tasks can use fixed reservation, [bounded segments](#on-demand-producer-segments), or the [disk-limited profile](#disk-limited-recording).
 
 Framework **0.4.34**, milestone step **4.32**, implements step 3 of the [independent messaging plan](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review). These are private storage primitives, not a new public Session or send/receive mode. The current public runtime and the seventeen [primer programs](primer.md) continue to use their existing protocol. Ring delivery, logical Queue credit, consumer progress, application acknowledgments and public admission follow in later steps.
 
@@ -10,13 +10,23 @@ A **producer stream** is one logical Task's append-only message log. Its **commi
 
 ## On-demand producer segments
 
-Framework **0.8.3** lets a recorded producer Task set `producer_log_segment_bytes` in its [TOML Task entry](configuration.md#tasks), or set `TaskDescriptor::_producerLogSegmentBytes`. Omit it for the fixed profile. Different producers in one Session can use different profiles. The Task's byte and record limits continue to bound its producer stream. Use fresh development Sessions with native Session format **5.6**.
+Framework **0.8.3** lets a recorded producer Task set `producer_log_segment_bytes` in its [TOML Task entry](configuration.md#tasks), or set `TaskDescriptor::_producerLogSegmentBytes`. Omit it for the fixed profile. Different producers in one Session can use different profiles. In the bounded segmented profile the Task's byte and record limits continue to bound its producer stream.
 
 In the segmented profile, the original producer log path is a 4 KiB **control file**. Its inode anchors the producer claim, Queue connections, replay cuts, and the atomic tail. Numbered extent files hold the records. A record fits entirely in one extent. For quantum `Q`, extent `n` covers logical offsets starting at `4096 + n * Q`. Its first 4 KiB hold an identity header, and the last extent can be shorter when the producer's byte budget ends. The configured producer byte limit covers the sum of logical file lengths. Capacity consumed through the tail includes segment headers and any space skipped at the end of a rotated segment. The logical tail of an empty stream remains 4,096.
 
 The writer reserves the next extent under its existing producer claim. It writes and validates its header under a provisional name, then publishes the final name with a no-replace rename. A reader opens an extent only when a committed cut reaches its records. It validates the extent's size and its binding to the control inode and sealed producer identity. A rotation past unused space writes a checked padding marker at the old tail. The same release-store that accepts the next record makes that marker visible. Existing references continue to name the same bytes, and the reader pins its older mappings for borrowed payloads and frozen cuts.
 
 After an interruption, a replacement validates the committed prefix first. A provisional file becomes eligible for cleanup when a later append needs that extent. A fully published extent beyond the tail can be reused after validation. An allocation or preparation error before the tail store leaves the accepted prefix unchanged. A missing or damaged committed extent fails the open or read. No timeout displaces the current producer claim, and established messaging never takes the Session administrative gate. Returning credit or acknowledging processing leaves recorded bytes available for replay. Reclamation remains a later step.
+
+## Disk-limited recording
+
+Framework **0.8.4** accepts `producer_log_disk_limited = true` with `producer_log_segment_bytes` on a recorded producer Task. Use fresh development Sessions with native format **5.7** and producer log format **3.2**. The option supports reliable direct Queues with acknowledgment disabled on their Sources. Those Queues keep their configured credit limits. The filesystem governs cumulative storage growth, and returning credit keeps previously accepted bytes available for replay.
+
+Writers prepare a fixed-width ordinal index row on disk before the producer tail release. Each writer or reader keeps two payload extent mappings and two index extent mappings as its cache. A Source can hold one candidate per input and the delivered record until the next receive. A private record view holds its extent lease when needed. This bounds the working set by the configured segment size and active topology as more history accumulates. Owning copies held by the application and the operating system's filesystem cache have separate lifetimes.
+
+Append uses the cached latest publication ID to avoid history lookup for a fresh ID. Older IDs and offsets use the ordered index. Replacement validates the committed prefix sequentially with the same bounded mapping cache. Archive capture validates its bounded committed cut, and cursors stream that cut using the on-disk index. Any index rows beyond the committed tail are ignored and can be replaced by a later append. [Index encoding and commit rules](producer-log-format.md#disk-limited-index-extents)
+
+Target filesystem and quota exhaustion during allocation report `LogFull`. Existing committed data and Queue credit remain usable. An encoded record too large for the configured segment reports `PayloadTooLarge`. The disk-limited capacity query reports used bytes and records, reserved file bytes, and an advisory estimate of available filesystem bytes. [Capacity API](api.md#producer-log-capacity) · [Runnable example](primer.md#29-keep-the-queue-small-as-the-recording-grows)
 
 The fixed-profile mechanics below also describe the shared record encoding, acceptance, and replay contracts.
 
@@ -28,14 +38,14 @@ The checked catalog owner supplies the Session/Task identity, exact catalog revi
 
 `open_writer` takes a nonblocking native lifetime claim on the **actual data inode**, using a separate registered descriptor from the mapping descriptors. A second writer fails with `OwnershipBusy`, including another open in the same process or an alternate owner-file argument. Multiply linked files reject earlier with `IoError`, preserving the existing native single-link rule. A paused owner keeps its claim. No timeout displaces it. Fork handling closes the inherited claim descriptor in the child without unlocking the parent's claim; inherited endpoint calls fail with `WrongOwner`. The owning handle and its normal operations are confined to the opening thread.
 
-Opening validates the headers and reserved file sizes, maps the fixed data file or the control file and committed segments, reserves a bounded local index, and validates every record through an acquired committed tail. The owner file is bound to the data file's device/inode identity as well as its logical Session/Task. Renaming a resource does not change that identity; copying or replacing individual files does. External changes, unlink/replacement of live resources and portable relocation are outside this native profile. Session bootstrap must retain the original resources and sealed catalog for the stream's lifetime.
+Opening validates the headers and file sizes, then validates every record through an acquired committed tail. Bounded profiles reserve their local index at open, and disk-limited readers validate using their extent caches. The owner file is bound to the data file's device/inode identity as well as its logical Session/Task. Renaming a resource preserves that identity. Session bootstrap must retain the original resources and sealed catalog for the stream's lifetime.
 
 The owner file is 4,096 bytes:
 
 | Offset | Bytes | Meaning |
 | ---: | ---: | --- |
 | 0 | 8 | `ANGAOWNR` magic. |
-| 8 / 10 | 2 each | Format major/minor, 3.0. |
+| 8 / 10 | 2 each | Format major/minor, 3.2. |
 | 12 | 4 | Owner file length, 4,096. |
 | 16 / 24 | 8 each | Session high/low identity. |
 | 32 | 2 | Producer Task identity. |

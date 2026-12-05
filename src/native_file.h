@@ -28,6 +28,14 @@ namespace angaria::detail::mapped
   struct NativeFileState;
   struct MappedRegionState;
 
+  enum class StorageExhaustion
+  {
+    IoError,
+    LogFull
+  };
+
+  bool is_native_storage_exhaustion(int error) noexcept;
+
   // A move-only owner of a shared file mapping. Returned spans borrow its
   // lifetime; the mapping retains the file and protects its exposed range.
   class MappedRegion
@@ -63,7 +71,8 @@ namespace angaria::detail::mapped
 
     // Creates an empty regular file exclusively. Growth is a separate resize.
     static Result<NativeFile> create_exclusive(const std::filesystem::path& path,
-                                               std::uint64_t maxBytes = max_log_bytes);
+                                               std::uint64_t maxBytes = max_log_bytes,
+                                               StorageExhaustion exhaustion = StorageExhaustion::IoError);
     static Result<NativeFile> open_existing(const std::filesystem::path& path, FileAccess access,
                                             std::uint64_t maxBytes = max_log_bytes);
 

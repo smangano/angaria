@@ -150,6 +150,16 @@ namespace angaria::detail
       return static_cast<std::uint64_t>(integer);
     }
 
+    bool boolean_value(const Table& table, const std::string& key, const std::string& path)
+    {
+      const auto value = required_node(table, key, path)->as<bool>();
+      if (!value)
+      {
+        invalid(key_path(path, key), "Expected a TOML boolean");
+      }
+      return value->get();
+    }
+
     template <typename T>
     T enum_value(const Table& table, const std::string& key, const std::string& path,
                      std::initializer_list<std::pair<std::string_view, T>> choices, T fallback)
@@ -519,6 +529,7 @@ namespace angaria::detail
       SourceQueueSetId _id{};
       SelectionPolicy _selection{};
       bool _supportsEphemeral{};
+      AcknowledgmentMode _acknowledgment{AcknowledgmentMode::Required};
     };
 
     struct QueueReference
@@ -606,7 +617,8 @@ namespace angaria::detail
             const auto descriptor = runtime_value(_existing->describe_source_set(*id));
             check_count(_sources.size() + 1, mapped::max_entity_id, path, "Referenced Source Queue Set names");
             const SourceReference reference{static_cast<SourceQueueSetId>(_sources.size() + 1),
-                descriptor._selection.value_or(_plan._options._defaults._selection), supports_ephemeral_source(descriptor)};
+                descriptor._selection.value_or(_plan._options._defaults._selection), supports_ephemeral_source(descriptor),
+                descriptor._acknowledgment.value_or(_plan._options._defaults._acknowledgment)};
             _sources.emplace(name, reference);
             return reference;
           }
@@ -673,7 +685,7 @@ namespace angaria::detail
           if (_version >= 3)
           {
             check_keys(table, path, {"name", "kind", "process", "doc", "producer_log_bytes",
-                                     "producer_log_publications", "producer_log_segment_bytes"});
+                                     "producer_log_publications", "producer_log_segment_bytes", "producer_log_disk_limited"});
           }
           else
           {
@@ -701,6 +713,10 @@ namespace angaria::detail
           if (table->contains("producer_log_segment_bytes"))
           {
             task._producerLogSegmentBytes = unsigned_value(table, "producer_log_segment_bytes", path, 1, mapped::max_log_bytes);
+          }
+          if (table->contains("producer_log_disk_limited"))
+          {
+            task._producerLogDiskLimited = boolean_value(table, "producer_log_disk_limited", path);
           }
           std::optional<std::string> parent;
           if (task._kind == TaskKind::Thread)
@@ -764,27 +780,34 @@ namespace angaria::detail
           }
           at_path(entry._path, [&]
           {
-            const auto& descriptor = entry._descriptor;
-            runtime_value(mapped::validate_task_descriptor(descriptor));
+            auto& descriptor = entry._descriptor;
+            const bool modeSpecified = tables[index]->contains("producer_log_disk_limited");
             if (!descriptor._producerLogBytes && !descriptor._producerLogPublications &&
-                !descriptor._producerLogSegmentBytes)
+                !descriptor._producerLogSegmentBytes && !modeSpecified)
             {
+              runtime_value(mapped::validate_task_descriptor(descriptor));
               return;
             }
             const auto existing = _existing ? found(_existing->find_task(descriptor._name), entry._path) : std::nullopt;
             if (!existing)
             {
+              runtime_value(mapped::validate_task_descriptor(descriptor));
               (void)runtime_value(mapped::task_producer_log_limits(descriptor, _plan._options, ErrorCode::InvalidConfiguration));
               return;
             }
             const auto recorded = runtime_value(_existing->describe_task(*existing));
             const auto limits = runtime_value(mapped::task_producer_log_limits(recorded, _plan._options, ErrorCode::IoError));
-            if (descriptor._producerLogBytes && *descriptor._producerLogBytes != limits._bytes)
+            if (modeSpecified && descriptor._producerLogDiskLimited != limits._diskLimited)
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, "task.producer_log_disk_limited",
+                           "Supplied producer storage mode differs from the registered Task");
+            }
+            if (descriptor._producerLogBytes && (limits._diskLimited || *descriptor._producerLogBytes != limits._bytes))
             {
               runtime_fail(ErrorCode::ConfigurationMismatch, "task.producer_log_bytes",
                            "Supplied producer log byte reservation differs from the registered Task");
             }
-            if (descriptor._producerLogPublications && *descriptor._producerLogPublications != limits._publications)
+            if (descriptor._producerLogPublications && (limits._diskLimited || *descriptor._producerLogPublications != limits._publications))
             {
               runtime_fail(ErrorCode::ConfigurationMismatch, "task.producer_log_publications",
                            "Supplied producer log record reservation differs from the registered Task");
@@ -794,6 +817,11 @@ namespace angaria::detail
               runtime_fail(ErrorCode::ConfigurationMismatch, "task.producer_log_segment_bytes",
                            "Supplied producer log segment size differs from the registered Task");
             }
+            if (descriptor._producerLogDiskLimited && !descriptor._producerLogSegmentBytes)
+            {
+              descriptor._producerLogSegmentBytes = recorded._producerLogSegmentBytes;
+            }
+            runtime_value(mapped::validate_task_descriptor(descriptor));
           });
           _plan._tasks.push_back(std::move(entry));
         }
@@ -1151,7 +1179,8 @@ namespace angaria::detail
           descriptor._acknowledgment = policy._acknowledgment;
           descriptor._wait = policy._wait;
           const auto id = static_cast<SourceQueueSetId>(index + 1);
-          _sources.emplace(descriptor._name, SourceReference{id, policy._selection, supports_ephemeral_source(descriptor)});
+          _sources.emplace(descriptor._name, SourceReference{id, policy._selection, supports_ephemeral_source(descriptor),
+                                                               policy._acknowledgment});
           _plan._sources.push_back({std::move(descriptor), path});
         }
       }
@@ -1206,6 +1235,12 @@ namespace angaria::detail
             if (!_existing)
             {
               const auto& owner = _plan._tasks.at(static_cast<std::size_t>(descriptor._producer) - 1)._descriptor;
+              if (owner._producerLogDiskLimited &&
+                  (policy._delivery != DeliveryPolicy::RecoverFromLog || source._acknowledgment != AcknowledgmentMode::None))
+              {
+                runtime_fail(ErrorCode::UnsupportedPolicy, "queue.producer",
+                             "A disk-limited producer requires reliable recorded Queues and None acknowledgment");
+              }
               if (policy._delivery == DeliveryPolicy::Ephemeral && owner._producerLogSegmentBytes)
               {
                 runtime_fail(ErrorCode::InvalidConfiguration, "queue.producer",
@@ -1287,6 +1322,12 @@ namespace angaria::detail
             invalid(path + ".name", "Duplicate Queue Set name '" + descriptor._name + "'");
           }
           const auto destinations = string_array(table, "destinations", path);
+          if (!_existing && !destinations.empty() &&
+              _plan._tasks.at(static_cast<std::size_t>(descriptor._owner) - 1)._descriptor._producerLogDiskLimited)
+          {
+            runtime_fail(ErrorCode::UnsupportedPolicy, path + ".owner",
+                         "Disk-limited producers do not support active Publishing sets");
+          }
           check_count(destinations.size(), _plan._options._limits._membershipsPerSet,
                           "limits.memberships_per_set", "Publishing set '" + descriptor._name + "' membership");
           std::set<std::string> unique;

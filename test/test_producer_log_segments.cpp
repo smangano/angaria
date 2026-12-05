@@ -1,6 +1,8 @@
 // Private record fixtures exercise actual independent producer files and tail
 // publication. Public TOML admission is covered in the configuration tests.
+#include "angaria/log.h"
 #include "native_process.h"
+#include "performance_diagnostics.h"
 #include "producer_log_fixture.h"
 #include "producer_log_segments.h"
 #include "result_assertions.h"
@@ -11,7 +13,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
+#include <iostream>
 #include <span>
 #include <string>
 #include <string_view>
@@ -21,6 +25,7 @@ namespace
 {
   using namespace angaria;
   namespace recorded = angaria::detail::recorded;
+  namespace diagnostics = angaria::detail::diagnostics;
   namespace support = angaria::test_support;
   using support::expect_error;
   using support::require_value;
@@ -241,5 +246,222 @@ namespace
     std::filesystem::rename(moved, segment);
     auto restored = require_value(recorded::ProducerLogReader::open(paths._log, options));
     EXPECT_EQ(require_value(restored.capture()).record_count(), 2u);
+  }
+
+  TEST(DiskLimitedProducerLog, ExactHistoryAndBorrowSurviveMappingTurnoverAndReopen)
+  {
+    support::ProducerLogDirectory directory;
+    const auto paths = support::producer_log_paths(directory.path());
+    const auto options = support::disk_limited_producer_log_options();
+    require_value(recorded::ProducerLog::create(paths, options));
+    auto writer = require_value(recorded::ProducerLog::open_writer(paths, options));
+    auto reader = require_value(recorded::ProducerLogReader::open(paths._log, options));
+    auto cursor = require_value(reader.capture());
+
+    const auto oldest = require_value(writer.next_publication_id());
+    std::array<std::byte, nearly_full_payload> payload{};
+    payload.front() = std::byte{0x41};
+    const auto first = require_value(writer.append(support::producer_append_request(oldest, payload)));
+    const auto borrowed = require_value(reader.poll_next(cursor));
+    ASSERT_TRUE(borrowed);
+    auto frozen = require_value(reader.capture());
+
+    // Cross both payload extents and the second and third index extents.
+    // Holding one earlier private view must pin just its own mapped extent.
+    diagnostics::Sample mappings;
+    constexpr std::size_t total = 224;
+    {
+      diagnostics::Capture capture(mappings, diagnostics::Collection::Counts);
+      for (std::size_t ordinal = 2; ordinal <= total; ++ordinal)
+      {
+        payload.front() = static_cast<std::byte>(ordinal);
+        const auto sent = append(writer, payload);
+        const auto read = require_value(reader.poll_next(cursor));
+        ASSERT_TRUE(read);
+        EXPECT_EQ(read->_recordOrdinal, ordinal);
+        EXPECT_EQ(read->_reference, sent._reference);
+        EXPECT_TRUE(std::ranges::equal(read->_payload, payload));
+      }
+    }
+    if constexpr (diagnostics::instrumentation_enabled)
+    {
+      const auto maps = mappings._counters[static_cast<std::size_t>(diagnostics::Counter::NativeMapCalls)];
+      const auto unmaps = mappings._counters[static_cast<std::size_t>(diagnostics::Counter::NativeUnmapCalls)];
+      ASSERT_TRUE(mappings._valid);
+      EXPECT_GT(maps, total);
+      EXPECT_LE(maps, unmaps + 8);
+    }
+    ASSERT_TRUE(require_value(reader.next(frozen)));
+    EXPECT_FALSE(require_value(reader.next(frozen)));
+    EXPECT_EQ(borrowed->_payload.front(), std::byte{0x41});
+    EXPECT_EQ(require_value(reader.view(first._reference))._header._publication, oldest);
+
+    const auto usage = require_value(writer.capacity());
+    EXPECT_TRUE(usage._diskLimited);
+    EXPECT_EQ(usage._usedRecords, total);
+    EXPECT_EQ(usage._reservedRecords, 0u);
+    ASSERT_TRUE(usage._allocatedBytes);
+    EXPECT_GE(*usage._allocatedBytes, usage._usedBytes);
+    writer = {};
+    auto replacement = require_value(recorded::ProducerLog::open_writer(paths, options));
+    EXPECT_EQ(require_value(replacement.lookup(oldest)), first._reference);
+    EXPECT_EQ(require_value(replacement.record_count()), total);
+    payload.front() = std::byte{0x41};
+    EXPECT_TRUE(require_value(replacement.append(support::producer_append_request(oldest, payload)))._duplicate);
+    payload.front() = std::byte{0xfe};
+    expect_error(replacement.append(support::producer_append_request(oldest, payload)), ErrorCode::Conflict);
+    EXPECT_EQ(append(replacement, payload)._queueSequence, total + 1);
+  }
+
+  TEST(DiskLimitedProducerLog, TailPublishesTheRecordAndIndexTogetherAcrossProcessDeath)
+  {
+    for (const std::string_view mode : {"disk-before-tail", "disk-after-tail"})
+    {
+      SCOPED_TRACE(mode);
+      support::ProducerLogDirectory directory;
+      const auto paths = support::producer_log_paths(directory.path());
+      const auto options = support::disk_limited_producer_log_options();
+      require_value(recorded::ProducerLog::create(paths, options));
+      {
+        auto writer = require_value(recorded::ProducerLog::open_writer(paths, options));
+        const std::array<std::byte, nearly_full_payload> large{};
+        (void)append(writer, large);
+      }
+      support::NativeProcess worker({ANGARIA_PRODUCER_LOG_WORKER, directory.path().string(), std::string{mode}});
+      worker.expect('O');
+      const TaskClaim stopped{options._header._session, options._header._producer, worker.receive<std::uint64_t>()};
+      worker.expect('R');
+      const bool committed = mode == "disk-after-tail";
+      auto reader = require_value(recorded::ProducerLogReader::open(paths._log, options));
+      EXPECT_EQ(require_value(reader.capture()).record_count(), committed ? 2u : 1u);
+      worker.terminate();
+
+      auto replacement = require_value(recorded::ProducerLog::open_writer(paths, options));
+      EXPECT_EQ(require_value(replacement.lookup({stopped, 1})).has_value(), committed);
+      EXPECT_EQ(append(replacement, short_payload)._queueSequence, committed ? 3u : 2u);
+      EXPECT_EQ(require_value(reader.capture()).record_count(), committed ? 3u : 2u);
+    }
+  }
+
+  TEST(DiskLimitedProducerLog, CapacityLimitedVolumePreservesPublicReceiveReplayAndRetry)
+  {
+    const auto* optIn = std::getenv("ANGARIA_ISOLATED_DISK_TEST");
+    if (!optIn || std::string_view{optIn} != "1")
+    {
+      GTEST_SKIP() << "Set TMPDIR to a disposable small filesystem and opt in to real exhaustion";
+    }
+
+    namespace fs = std::filesystem;
+    const auto volume = fs::space(fs::temp_directory_path());
+    ASSERT_LE(volume.capacity, 96 * 1024 * 1024) << "Test requires an isolated volume no larger than 96 MiB";
+    ASSERT_GE(volume.available, 4 * 1024 * 1024);
+    support::ProducerLogDirectory directory;
+    constexpr std::uint64_t extentBytes = 256 * 1024;
+    constexpr std::size_t frameBytes = 60'000;
+
+    // Keep a real allocation that can later be removed to make space for the
+    // exact rejected ID. No host volume or other process supplies the pressure.
+    const auto pressurePath = directory.path() / "test-reserve";
+    auto pressure = require_value(angaria::detail::mapped::NativeFile::create_exclusive(pressurePath));
+    require_value(pressure.reserve(1024 * 1024));
+
+    SessionOptions options;
+    options._name = "Disk volume qualification";
+    options._directory = directory.path() / "session";
+    options._maxLogBytes = 1024 * 1024;
+    options._limits = CapacityLimits::empty().tasks(2).queues(1).source_sets(1)
+                         .memberships_per_set(1).message_schemas(1);
+    TaskDescriptor producerDescriptor{"Producer"};
+    producerDescriptor._producerLogDiskLimited = true;
+    producerDescriptor._producerLogSegmentBytes = extentBytes;
+    auto created = require_value(Session::create(options, producerDescriptor));
+    auto registry = created._creator.registry();
+    const auto consumerId = require_value(registry.register_task(TaskDescriptor{"Consumer"}));
+    SourceQueueSetDescriptor input;
+    input._name = "Input";
+    input._owner = consumerId;
+    input._acknowledgment = AcknowledgmentMode::None;
+    const auto inputId = require_value(registry.register_source_set(input));
+    QueueDescriptor queue;
+    queue._name = "Frames";
+    queue._producer = created._creator.claim()._task;
+    queue._sourceSet = inputId;
+    queue._ringCapacity = 2;
+    const auto queueId = require_value(registry.register_queue(queue));
+    MessageDescriptor frame;
+    frame._name = "Frame";
+    frame._schema = {MessageType{1}, 1};
+    frame._payloadProfile = PayloadProfile::BoundedBytes;
+    frame._maxPayloadBytes = frameBytes;
+    const auto schema = require_value(registry.register_message(frame));
+    require_value(registry.activate_source_set(inputId));
+    require_value(registry.activate_queue(queueId));
+
+    auto consumer = require_value(created._session.attach_task(consumerId));
+    auto receiver = require_value(consumer.open_source_set(inputId));
+    auto writer = require_value(created._creator.open_writer(queueId));
+    MessageHeader header;
+    header._schema = schema;
+    header._format = PayloadFormat::OpaqueBytes;
+    header._payloadBytes = frameBytes;
+    std::array<std::byte, frameBytes> payload{};
+    const MessageView outgoing{header, payload};
+    const auto check_receive = [&](std::uint64_t sequence)
+    {
+      const auto result = receiver.receive();
+      const auto* received = std::get_if<MessageView>(&result);
+      ASSERT_NE(received, nullptr) << sequence;
+      EXPECT_EQ(received->_header._queueSequence, sequence);
+      EXPECT_EQ(received->_payload.front(), static_cast<std::byte>(sequence & 255));
+    };
+    PublicationId oldest;
+    PublicationId rejected;
+    std::uint64_t accepted{};
+    for (std::uint64_t sequence = 1; sequence <= volume.capacity / frameBytes + 8; ++sequence)
+    {
+      payload.front() = static_cast<std::byte>(sequence & 255);
+      const auto issued = require_value(created._creator.next_publication_id());
+      if (sequence == 1)
+      {
+        oldest = issued;
+      }
+      const auto result = writer.send(issued, outgoing);
+      if (const auto* error = std::get_if<Error>(&result))
+      {
+        ASSERT_EQ(error->_code, ErrorCode::LogFull) << error->_path << ": " << error->_message;
+        rejected = issued;
+        break;
+      }
+      ASSERT_EQ(std::get<PublicationOutcome>(result)._status, AcceptanceStatus::Accepted);
+      ++accepted;
+      if (accepted > 1)
+      {
+        // Keep one committed frame in the Queue so exhaustion must leave a
+        // live credit return available on the full volume.
+        check_receive(accepted - 1);
+      }
+    }
+    ASSERT_GT(accepted, 4u);
+    ASSERT_NE(rejected._sequence, 0u);
+    EXPECT_EQ(require_value(created._creator.producer_capacity())._usedRecords, accepted);
+    EXPECT_EQ(require_value(created._creator.publication_status(rejected))._status, AcceptanceStatus::Rejected);
+    check_receive(accepted);
+
+    auto archive = require_value(LogArchive::capture_live(created._session));
+    EXPECT_EQ(archive.publication_count(), accepted);
+    auto replay = require_value(archive.publications());
+    const auto first = require_value(replay.read_next());
+    ASSERT_TRUE(first);
+    EXPECT_EQ(first->_message._header._publication, oldest);
+    EXPECT_EQ(first->_message._payload.front(), std::byte{1});
+
+    pressure = {};
+    ASSERT_TRUE(fs::remove(pressurePath));
+    ASSERT_EQ(require_value(writer.send(rejected, outgoing))._status, AcceptanceStatus::Accepted);
+    check_receive(accepted + 1);
+    EXPECT_EQ(require_value(created._creator.producer_capacity())._usedRecords, accepted + 1);
+    EXPECT_EQ(archive.publication_count(), accepted);
+    std::cout << "Known-unaccepted send at real volume exhaustion after " << accepted
+              << " frames. Existing credit and replay worked, and the exact ID succeeded after freeing space.\n";
   }
 }

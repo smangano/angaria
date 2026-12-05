@@ -25,7 +25,8 @@ namespace angaria::detail
              left._process == right._process && left._doc == right._doc &&
              left._producerLogBytes == right._producerLogBytes &&
              left._producerLogPublications == right._producerLogPublications &&
-             left._producerLogSegmentBytes == right._producerLogSegmentBytes;
+             left._producerLogSegmentBytes == right._producerLogSegmentBytes &&
+             left._producerLogDiskLimited == right._producerLogDiskLimited;
     }
 
     std::uint64_t registration_bytes(std::uint64_t left, std::uint64_t right)
@@ -123,7 +124,8 @@ namespace angaria::detail
       runtime_check_task(access, actor);
       runtime_require_unsealed(access);
       runtime_value(mapped::validate_task_descriptor(descriptor));
-      if (descriptor._producerLogBytes || descriptor._producerLogPublications || descriptor._producerLogSegmentBytes)
+      if (descriptor._producerLogBytes || descriptor._producerLogPublications || descriptor._producerLogSegmentBytes ||
+          descriptor._producerLogDiskLimited)
       {
         const auto options = runtime_session_definition(access)._options;
         (void)runtime_value(mapped::task_producer_log_limits(descriptor, options, ErrorCode::InvalidArgument));

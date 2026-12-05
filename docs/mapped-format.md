@@ -1,6 +1,6 @@
-# Native Session format 5.6
+# Native Session format 5.7
 
-Step **8.3**, framework **0.8.3**, uses native Session format **5.6**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **8.4**, framework **0.8.4**, uses native Session format **5.7**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
@@ -28,7 +28,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **6**. |
+| 8 / 10 | u16 each | Major **5**, minor **7**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -44,7 +44,7 @@ The metadata-only framing profile `0x23` is used by codec and administrative fix
 
 The Session-definition immutable body has a **144-byte fixed prefix**. Its effective acknowledgment default is u16 at body offset **12**; `producer_log_bytes` and `producer_log_publications` are u64 at body offsets **128** and **136**. Descriptor string slices follow that prefix. A Source-definition body's u16 at **70** stores acknowledgment: **1 = required**, **2 = none**. These are body-relative offsets, not file offsets. [Session metadata](../src/session_metadata.cpp) and [topology metadata](../src/topology_metadata.cpp) own the remaining canonical field layouts.
 
-The immutable Task body has a **96-byte fixed prefix**. Optional producer log byte limit, record limit and segment size are u64 at body offsets **72**, **80**, and **88**, respectively. Zero encodes an absent setting. Missing limits inherit the Session defaults. A missing segment size selects a fixed producer file. Canonical name and documentation slices follow the prefix. At seal the effective values bind that Task's producer-log header and its outgoing Queue and Source reservations. [Task codec](../src/session_metadata.cpp) · [Effective limits](configuration.md#tasks)
+The immutable Task body has a **96-byte fixed prefix**. The producer profile at body offset **68** is u32. Its valid values are **0** for bounded recording and **1** for disk-limited recording. Optional producer log byte limit, record limit, and segment size are u64 at body offsets **72**, **80**, and **88**. Zero encodes an absent setting. Bounded producers inherit missing limits and use a fixed file when segment size is absent. Disk-limited producers require a segment size and omit both cumulative limits. Canonical name and documentation slices follow the prefix. Sealing binds the profile and effective values to the producer-log header and outgoing Queue and Source reservations. [Task codec](../src/session_metadata.cpp) · [Effective settings](configuration.md#tasks)
 
 ## Schema definition body
 
@@ -70,8 +70,8 @@ Under the administrative gate, first operational admission validates the complet
 
 The [producer-log format](producer-log-format.md) defines immutable accepted Publications, per-Queue destination sequences and atomic committed-tail cuts. The [producer log](producer-log.md) and [Queue](recorded-queue.md) implementations supply append, recovery, bounded discovery, and replay. Connection format **5.3** records the schema count at byte **184** and its canonical fingerprint at **192**. It records the Source wait policy at **226** and uses the native readiness word at **1024** for Linux `eventfd`. Reliable EventFd connections use the separate producer credit word at **1280**.
 
-The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. The producer-log header uses **3.1**. Publication and cross-log references retain encoding **1**. Producers with the bounded-byte capability can record the opaque payload format.
+The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. The producer-log header uses **3.2**. Publication and cross-log references retain encoding **1**. Producers with the bounded-byte capability can record the opaque payload format.
 
-Producer byte and record limits are configured separately from administrative storage. The byte limit bounds the physical reservation across a producer's control file and segments, or its single fixed file. The record limit bounds index capacities. Segmented allocation can encounter a filesystem limit at append time. Accepted records remain available for replay after credit returns or processing is acknowledged. Online resource replacement, reclamation, foreign-ABI reading, and power-loss recovery are outside the admitted profile.
+Bounded producer byte and record limits are configured separately from administrative storage. Disk-limited producer headers require feature `0x40` alongside the segmented capability, and use canonical address and ordinal bounds derived from signed native file offsets. These fields establish format bounds. Persisted index and payload files grow on demand, and only bounded windows enter the runtime working set. Accepting the record advances the producer's committed tail. Accepted records remain available for replay after credit returns. Online resource replacement, reclamation, foreign-ABI reading, and power-loss recovery are outside the admitted profile.
 
 The retired layout and historical performance data remain available at [the pre-admission revision](https://github.com/smangano/angaria/blob/b4ec8ae/docs/mapped-format.md); those byte layouts are not readers maintained by the current runtime.
