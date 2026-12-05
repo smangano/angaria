@@ -48,7 +48,8 @@ namespace angaria
   enum class DeliveryPolicy
   {
     RecoverFromLog,
-    AllowLoss
+    AllowLoss,
+    Ephemeral
   };
 
   enum class AcceptancePolicy
@@ -267,6 +268,8 @@ namespace angaria
     std::optional<std::uint64_t> _ringCapacity{};
     std::optional<DeliveryPolicy> _delivery{};
     std::string _doc{};
+    // Required for Ephemeral delivery. Each slot reserves this payload bound.
+    std::optional<std::uint64_t> _ephemeralPayloadBytes{};
   };
 
   struct PublishingQueueSetDescriptor

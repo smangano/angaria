@@ -93,15 +93,15 @@ namespace
   // valid because the codec never dereferences native integer structures.
   std::vector<std::byte> golden_queue()
   {
-    std::vector<std::byte> bytes(80);
+    std::vector<std::byte> bytes(88);
     put_integer(bytes, 0, 65535, 8);
     put_integer(bytes, 8, 7, 2);
     put_integer(bytes, 10, 1, 1);
     put_integer(bytes, 16, 0xfffffffffffffff7ull, 8);
     put_integer(bytes, 24, 11, 8);
-    put_integer(bytes, 32, 8336, 8);
+    put_integer(bytes, 32, 8344, 8);
     put_integer(bytes, 40, 4, 8);
-    put_integer(bytes, 48, 8340, 8);
+    put_integer(bytes, 48, 8348, 8);
     put_integer(bytes, 56, 1, 8);
     put_integer(bytes, 64, 3, 2);
     put_integer(bytes, 66, 12, 2);
@@ -174,10 +174,39 @@ namespace
     EXPECT_EQ(decoded._descriptor._priority, 255);
     EXPECT_EQ(decoded._descriptor._delivery, DeliveryPolicy::AllowLoss);
     EXPECT_EQ(decoded._descriptor._ringCapacity, 1024u);
+    EXPECT_FALSE(decoded._descriptor._ephemeralPayloadBytes);
     EXPECT_EQ(decoded._registration._createdBy, TaskId{7});
     EXPECT_EQ(decoded._registration._createdAt.time_since_epoch().count(), -9);
     EXPECT_EQ(decoded._registration._revision, 11u);
     EXPECT_EQ(decoded._state, EntityState::Draft);
+  }
+
+  // The page-independent size limit covers headers, aligned slot strides and
+  // the maximum payload in every slot. The stored limit belongs to ephemeral
+  // Queues and must be present before exposing an ephemeral descriptor.
+  TEST(TopologyMetadata, EphemeralQueueEnforcesItsIndependentlyEncodedGeometry)
+  {
+    auto queue = queue_definition();
+    queue._descriptor._delivery = DeliveryPolicy::Ephemeral;
+    queue._descriptor._ephemeralPayloadBytes = 192;
+    auto body = golden_queue();
+    put_integer(body, 69, 3, 1);
+    put_integer(body, 80, 192, 8);
+    EXPECT_EQ(require_value(mapped::encode_queue_definition(queue, record_offset)), body);
+    const auto decoded = require_value(mapped::decode_queue_definition(body, record_offset));
+    EXPECT_EQ(decoded._descriptor._delivery, DeliveryPolicy::Ephemeral);
+    EXPECT_EQ(decoded._descriptor._ephemeralPayloadBytes, 192u);
+
+    put_integer(body, 80, 0, 8);
+    expect_error(mapped::decode_queue_definition(body, record_offset), ErrorCode::IoError);
+    put_integer(body, 80, 65536, 8);
+    expect_error(mapped::decode_queue_definition(body, record_offset), ErrorCode::IoError);
+    put_integer(body, 80, 192, 8);
+    put_integer(body, 69, 2, 1);
+    expect_error(mapped::decode_queue_definition(body, record_offset), ErrorCode::IoError);
+
+    queue._descriptor._ringCapacity = 65537;
+    expect_error(mapped::encode_queue_definition(queue, record_offset), ErrorCode::InvalidArgument);
   }
 
   TEST(TopologyMetadata, SourceMatchesIndependentGoldenBodyWithOrderedMembershipAndSeed)
@@ -447,7 +476,7 @@ namespace
     expect_error(mapped::validate_publishing_set_descriptor(publishing._descriptor), ErrorCode::InvalidArgument);
 
     auto body = golden_queue();
-    put_integer(body, 69, 3, 1);
+    put_integer(body, 69, 99, 1);
     expect_error(mapped::decode_queue_definition(body, record_offset), ErrorCode::IoError);
     for (const auto offset : {66u, 68u})
     {
@@ -558,7 +587,7 @@ namespace
   {
     for (const auto& [offset, value] : std::array<std::pair<std::size_t, std::uint64_t>, 5>{
              std::pair{32u, 1ull}, {40u, 0ull}, {40u, std::numeric_limits<std::uint64_t>::max()},
-             {48u, 8336ull}, {56u, 0ull}})
+             {48u, 8344ull}, {56u, 0ull}})
     {
       auto body = golden_queue();
       put_integer(body, offset, value, 8);
@@ -595,7 +624,7 @@ namespace
       expect_error(mapped::validate_publishing_set_descriptor(publishing._descriptor), ErrorCode::InvalidArgument);
     }
     body = golden_queue();
-    body[80] = std::byte{};
+    body[88] = std::byte{};
     expect_error(mapped::decode_queue_definition(body, record_offset), ErrorCode::IoError);
   }
 

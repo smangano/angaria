@@ -226,6 +226,8 @@ namespace angaria::detail::mapped
       const auto& metadata = definition._metadata;
       codec_require(valid_producer_log_limits({options._producerLogBytes, options._producerLogPublications}),
                     code, "session.producer_log", "Invalid per-Task recording reservations");
+      codec_require(options._defaults._delivery != DeliveryPolicy::Ephemeral, code, "session.defaults.delivery",
+                    "Ephemeral delivery must be selected on an individual Queue");
       codec_require(wire::encode(options._defaults._acknowledgment, wire::acknowledgment_modes).has_value(),
                     code, "session.defaults.acknowledgment", "Unknown acknowledgment mode");
       codec_require(metadata._session != SessionId{}, code, "session.identity", "Session identity is zero");

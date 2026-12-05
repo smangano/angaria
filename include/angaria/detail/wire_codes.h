@@ -44,7 +44,8 @@ namespace angaria::detail::wire
   }
 
   inline constexpr std::array storage_mappings{StorageMapping::TwoPlane, StorageMapping::Segmented};
-  inline constexpr std::array delivery_policies{DeliveryPolicy::RecoverFromLog, DeliveryPolicy::AllowLoss};
+  inline constexpr std::array delivery_policies{DeliveryPolicy::RecoverFromLog, DeliveryPolicy::AllowLoss,
+      DeliveryPolicy::Ephemeral};
   inline constexpr std::array selection_policies{SelectionPolicy::Strict, SelectionPolicy::Fair,
                                                  SelectionPolicy::WeightedRandom, SelectionPolicy::RoundRobin};
   inline constexpr std::array wait_policies{WaitPolicy::Spin, WaitPolicy::EventFd};

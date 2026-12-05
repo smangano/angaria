@@ -1,6 +1,8 @@
-# Native Session format 5.4
+# Native Session format 5.5
 
-Step **8.1**, framework **0.8.1**, uses native Session format **5.4**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **8.2**, framework **0.8.2**, uses native Session format **5.5**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+
+Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
 ## Superblock
 

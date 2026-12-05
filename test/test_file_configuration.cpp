@@ -587,6 +587,66 @@ acknowledgment = "required"
     expect_creation_failure(excessiveCredit, ErrorCode::InvalidConfiguration, "ring_capacity");
   }
 
+  TEST_F(FileConfigurationTest, EphemeralQueueRequiresExplicitBudgetAndADedicatedSource)
+  {
+    const auto configuration = settings() + tasks() + schemas() + R"toml(
+[[source_sets]]
+name = "TelemetryInput"
+owner = "Consumer"
+acknowledgment = "none"
+
+[[queues]]
+name = "Telemetry"
+producer = "Feed"
+source_set = "TelemetryInput"
+delivery = "ephemeral"
+ephemeral_payload_bytes = 1024
+)toml";
+    expect_creation_failure(replace_once(configuration, "delivery = \"recover_from_log\"", "delivery = \"ephemeral\""),
+                            ErrorCode::InvalidConfiguration, "defaults.queue.delivery");
+    expect_creation_failure(replace_once(configuration, "ephemeral_payload_bytes = 1024", ""),
+                            ErrorCode::InvalidConfiguration, "ephemeral_payload_bytes");
+    expect_creation_failure(replace_once(configuration, "ephemeral_payload_bytes = 1024", "ephemeral_payload_bytes = 67108864"),
+                            ErrorCode::InvalidConfiguration, "ephemeral_payload_bytes");
+    expect_creation_failure(replace_once(configuration, "acknowledgment = \"none\"", "acknowledgment = \"required\""),
+                            ErrorCode::InvalidConfiguration, "source_set");
+    expect_creation_failure(configuration + R"toml(
+[[queues]]
+name = "SecondInput"
+producer = "Setup"
+source_set = "TelemetryInput"
+)toml", ErrorCode::InvalidConfiguration, "source_set");
+    expect_creation_failure(configuration + R"toml(
+[[source_sets]]
+name = "RecordedInput"
+owner = "Consumer"
+
+[[queues]]
+name = "Recorded"
+producer = "Feed"
+source_set = "RecordedInput"
+)toml", ErrorCode::InvalidConfiguration, "producer");
+    expect_creation_failure(configuration + R"toml(
+[[publishing_sets]]
+name = "Outputs"
+owner = "Feed"
+destinations = ["Telemetry"]
+)toml", ErrorCode::InvalidConfiguration, "destinations");
+
+    const auto file = write_configuration(configuration);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+    auto attached = require_value(Session::attach_from_file(file));
+    EXPECT_EQ(created._session.identity(), attached.identity());
+    auto registry = attached.registry();
+    const auto queue = require_value(registry.find_queue("Telemetry"));
+    const auto descriptor = require_value(registry.describe_queue(queue));
+    EXPECT_EQ(descriptor._delivery, DeliveryPolicy::Ephemeral);
+    EXPECT_EQ(descriptor._ephemeralPayloadBytes, 1024u);
+    const auto different = replace_once(configuration, "ephemeral_payload_bytes = 1024", "ephemeral_payload_bytes = 2048");
+    expect_error(Session::attach_from_file(write_configuration(different, "different.toml")),
+                 ErrorCode::ConfigurationMismatch, "ephemeral_payload_bytes");
+  }
+
   TEST_F(FileConfigurationTest, InvalidAcknowledgmentNamesFailBeforePublishingASession)
   {
     const auto text = replace_once(settings(), "wait = \"spin\"", "wait = \"spin\"\nacknowledgment = \"eventual\"") + tasks();

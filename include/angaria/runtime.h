@@ -20,6 +20,7 @@ namespace angaria
     class QueueWriterState;
     class SourceQueueSetState;
     class PublishingQueueSetState;
+    class EphemeralEndpointState;
     struct SourceAccess;
     struct WriterAccess;
     struct ConfigurationPlan;
@@ -31,6 +32,47 @@ namespace angaria
   // borrowed MessageView. Both expose the same MessageHeader and owning copy.
   // AllowLoss inputs can also report an exact skipped Queue sequence range.
   using ReceiveResult = std::variant<Delivery, MessageView, DeliveryGap, ReceiveTimeout, Error>;
+
+  // Direct, acknowledgment-free shared-memory delivery. The writer issues
+  // publication IDs for this live generation and returns the accepted Queue
+  // sequence. Retain the ID to retry a full Queue or check live acceptance.
+  class EphemeralQueueWriter
+  {
+  public:
+    EphemeralQueueWriter(EphemeralQueueWriter&&) noexcept = default;
+    EphemeralQueueWriter& operator=(EphemeralQueueWriter&&) noexcept = default;
+    EphemeralQueueWriter(const EphemeralQueueWriter&) = delete;
+    EphemeralQueueWriter& operator=(const EphemeralQueueWriter&) = delete;
+
+    Result<PublicationId> next_publication_id();
+    Result<std::uint64_t> send(PublicationId publication, MessageView message);
+    Result<std::uint64_t> publication_status(PublicationId publication);
+    OperationResult close();
+
+  private:
+    friend class Task;
+    explicit EphemeralQueueWriter(std::shared_ptr<detail::EphemeralEndpointState> state);
+    std::shared_ptr<detail::EphemeralEndpointState> _state;
+  };
+
+  class EphemeralSource
+  {
+  public:
+    EphemeralSource(EphemeralSource&&) noexcept = default;
+    EphemeralSource& operator=(EphemeralSource&&) noexcept = default;
+    EphemeralSource(const EphemeralSource&) = delete;
+    EphemeralSource& operator=(const EphemeralSource&) = delete;
+
+    // The borrowed payload holds its slot until the next receive or close.
+    ReceiveResult receive(std::chrono::nanoseconds timeout = std::chrono::nanoseconds{0},
+                          std::stop_token stop = {});
+    OperationResult close();
+
+  private:
+    friend class Task;
+    explicit EphemeralSource(std::shared_ptr<detail::EphemeralEndpointState> state);
+    std::shared_ptr<detail::EphemeralEndpointState> _state;
+  };
 
   class QueueWriter
   {
@@ -127,6 +169,10 @@ namespace angaria
     Result<QueueWriter> open_writer(std::string_view queue);
     Result<SourceQueueSet> open_source_set(SourceQueueSetId source);
     Result<SourceQueueSet> open_source_set(std::string_view source);
+    Result<EphemeralQueueWriter> open_ephemeral_writer(QueueId queue);
+    Result<EphemeralQueueWriter> open_ephemeral_writer(std::string_view queue);
+    Result<EphemeralSource> open_ephemeral_source(SourceQueueSetId source);
+    Result<EphemeralSource> open_ephemeral_source(std::string_view source);
     Result<PublishingQueueSet> open_publishing_set(PublishingQueueSetId publisher);
     Result<PublishingQueueSet> open_publishing_set(std::string_view publisher);
     Result<PublicationId> next_publication_id();

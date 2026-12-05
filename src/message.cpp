@@ -147,4 +147,12 @@ namespace angaria::detail
       return runtime_caught_error();
     }
   }
+
+  MessageView MessageAccess::borrow_checked(MessageHeader header, std::span<const std::byte> payload,
+      const std::shared_ptr<const MessageRetention>& retention) noexcept
+  {
+    MessageView result{std::move(header), payload};
+    result._retention = retention;
+    return result;
+  }
 } // namespace angaria::detail

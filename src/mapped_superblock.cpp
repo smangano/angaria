@@ -50,7 +50,7 @@ namespace angaria::detail::mapped
       if (features != metadata_features && features != recorded_delivery_features)
       {
         return failure(code, "superblock.required_features",
-                       "Known required features must match the format-5.4 metadata or recorded-delivery profile");
+                       "Known required features must match the format-5.5 metadata or delivery profile");
       }
       if (configuration._session == SessionId{})
       {

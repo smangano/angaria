@@ -31,6 +31,7 @@ namespace angaria::detail
     class ProducerLog;
   }
   struct RecordedSessionResources;
+  class EphemeralEndpointState;
   struct ProducerCreditWait;
   struct SourceReservation;
   struct RuntimeFailure
@@ -76,6 +77,10 @@ namespace angaria::detail
     std::shared_ptr<recorded::ProducerLog> _producerLog;
     std::shared_ptr<const RecordedSessionResources> _recordedResources;
     std::mutex _endpointMutex;
+    // IDs are unique across ephemeral writers for this Task incarnation.
+    std::atomic<std::uint64_t> _ephemeralSequence{0};
+    std::map<QueueId, std::weak_ptr<EphemeralEndpointState>> _ephemeralWriters;
+    std::map<QueueId, std::weak_ptr<EphemeralEndpointState>> _ephemeralSources;
     std::map<SourceQueueSetId, std::shared_ptr<SourceReservation>> _openSources;
     // Writer opens share one wait reservation per reliable Queue, serialized
     // by _producerMutex. The last writer releases its notification resources.
