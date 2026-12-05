@@ -423,7 +423,8 @@ namespace
 
       auto crossing = plan._records.front();
       crossing._previous = base._tail;
-      put_integer(crossing._immutable, 32, crossing_reference + mapped::record_envelope_bytes + 88);
+      put_integer(crossing._immutable, 32, crossing_reference + mapped::record_envelope_bytes +
+                  angaria::test_support::journal_task_fixed_body_bytes);
       plan._records.push_back(std::move(crossing));
 
       mapped::JournalRecord ring;
@@ -776,7 +777,7 @@ namespace
   }
 
   // Deliberately shorten a committed Task's declared immutable body below its
-  // 88-byte fixed header. The scan must pass only the declared bytes to the
+  // 96-byte fixed header. The scan must pass only the declared bytes to the
   // validator, reject the prefix without writes, and inspect repaired bytes anew.
   TEST_F(MutationJournalTest, PrefixScanRejectsAShortDeclaredFixedBodyWithoutWrites)
   {

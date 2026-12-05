@@ -272,6 +272,14 @@ namespace angaria::detail::mapped
       codec_require(!descriptor._producerLogPublications || valid_producer_log_publications(
                       descriptor._producerLogBytes.value_or(max_log_bytes), *descriptor._producerLogPublications),
                     code, "task.producer_log_publications", "Invalid producer log record reservation");
+      if (const auto segment = descriptor._producerLogSegmentBytes)
+      {
+        codec_require(recorded::valid_log_segment_quantum(*segment) && *segment <= max_log_bytes,
+                      code, "task.producer_log_segment_bytes", "Invalid producer log segment size");
+        codec_require(!descriptor._producerLogBytes ||
+                        recorded::valid_segmented_log_geometry(*descriptor._producerLogBytes, *segment),
+                      code, "task.producer_log_segment_bytes", "Segment geometry exceeds the producer log budget or segment count");
+      }
       switch (descriptor._kind)
       {
       case TaskKind::Process:
@@ -300,14 +308,16 @@ namespace angaria::detail::mapped
 
   bool valid_producer_log_limits(ProducerLogLimits limits) noexcept
   {
-    return valid_producer_log_bytes(limits._bytes) && valid_producer_log_publications(limits._bytes, limits._publications);
+    return valid_producer_log_bytes(limits._bytes) && valid_producer_log_publications(limits._bytes, limits._publications) &&
+           (limits._segmentBytes == 0 || recorded::valid_segmented_log_geometry(limits._bytes, limits._segmentBytes));
   }
 
   Result<ProducerLogLimits> task_producer_log_limits(const TaskDescriptor& descriptor,
                                                      const SessionOptions& defaults, ErrorCode code)
   {
     const ProducerLogLimits limits{descriptor._producerLogBytes.value_or(defaults._producerLogBytes),
-                                   descriptor._producerLogPublications.value_or(defaults._producerLogPublications)};
+                                   descriptor._producerLogPublications.value_or(defaults._producerLogPublications),
+                                   descriptor._producerLogSegmentBytes.value_or(0)};
     if (!valid_producer_log_bytes(limits._bytes))
     {
       return Error{code, "Invalid producer log byte reservation", "task.producer_log_bytes"};
@@ -316,6 +326,12 @@ namespace angaria::detail::mapped
     {
       return Error{code, "The effective record reservation does not fit the effective byte reservation",
                    "task.producer_log_publications"};
+    }
+    if (descriptor._producerLogSegmentBytes &&
+        !recorded::valid_segmented_log_geometry(limits._bytes, limits._segmentBytes))
+    {
+      return Error{code, "Segment geometry exceeds the effective byte reservation or segment count",
+                   "task.producer_log_segment_bytes"};
     }
     return limits;
   }
@@ -467,6 +483,7 @@ namespace angaria::detail::mapped
       write_unsigned_le<std::uint16_t>(bytes, 66, static_cast<std::uint16_t>(definition._descriptor._process.value_or(TaskId::Invalid)));
       write_unsigned_le<std::uint64_t>(bytes, 72, definition._descriptor._producerLogBytes.value_or(0));
       write_unsigned_le<std::uint64_t>(bytes, 80, definition._descriptor._producerLogPublications.value_or(0));
+      write_unsigned_le<std::uint64_t>(bytes, 88, definition._descriptor._producerLogSegmentBytes.value_or(0));
       return bytes;
     }
     catch (const CodecFailure& failure)
@@ -503,6 +520,10 @@ namespace angaria::detail::mapped
       if (const auto publications = read_unsigned_le<std::uint64_t>(immutableBody, 80))
       {
         definition._descriptor._producerLogPublications = publications;
+      }
+      if (const auto segment = read_unsigned_le<std::uint64_t>(immutableBody, 88))
+      {
+        definition._descriptor._producerLogSegmentBytes = segment;
       }
       definition._registration._createdBy = static_cast<TaskId>(read_unsigned_le<std::uint16_t>(immutableBody, 8));
       definition._registration._createdAt = UtcTimestamp{std::chrono::nanoseconds{

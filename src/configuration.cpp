@@ -672,7 +672,8 @@ namespace angaria::detail
           const auto path = indexed_path("tasks", index);
           if (_version >= 3)
           {
-            check_keys(table, path, {"name", "kind", "process", "doc", "producer_log_bytes", "producer_log_publications"});
+            check_keys(table, path, {"name", "kind", "process", "doc", "producer_log_bytes",
+                                     "producer_log_publications", "producer_log_segment_bytes"});
           }
           else
           {
@@ -696,6 +697,10 @@ namespace angaria::detail
           if (table->contains("producer_log_publications"))
           {
             task._producerLogPublications = unsigned_value(table, "producer_log_publications", path, 1, mapped::max_log_bytes);
+          }
+          if (table->contains("producer_log_segment_bytes"))
+          {
+            task._producerLogSegmentBytes = unsigned_value(table, "producer_log_segment_bytes", path, 1, mapped::max_log_bytes);
           }
           std::optional<std::string> parent;
           if (task._kind == TaskKind::Thread)
@@ -761,7 +766,8 @@ namespace angaria::detail
           {
             const auto& descriptor = entry._descriptor;
             runtime_value(mapped::validate_task_descriptor(descriptor));
-            if (!descriptor._producerLogBytes && !descriptor._producerLogPublications)
+            if (!descriptor._producerLogBytes && !descriptor._producerLogPublications &&
+                !descriptor._producerLogSegmentBytes)
             {
               return;
             }
@@ -782,6 +788,11 @@ namespace angaria::detail
             {
               runtime_fail(ErrorCode::ConfigurationMismatch, "task.producer_log_publications",
                            "Supplied producer log record reservation differs from the registered Task");
+            }
+            if (descriptor._producerLogSegmentBytes && *descriptor._producerLogSegmentBytes != limits._segmentBytes)
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, "task.producer_log_segment_bytes",
+                           "Supplied producer log segment size differs from the registered Task");
             }
           });
           _plan._tasks.push_back(std::move(entry));
@@ -1192,10 +1203,16 @@ namespace angaria::detail
           {
             runtime_value(mapped::validate_queue_descriptor(descriptor));
             const auto policy = resolve_queue(descriptor, _plan._options, _allowLoss);
-            if (!_existing && policy._delivery != DeliveryPolicy::Ephemeral)
+            if (!_existing)
             {
               const auto& owner = _plan._tasks.at(static_cast<std::size_t>(descriptor._producer) - 1)._descriptor;
-              if (owner._producerLogPublications && policy._capacity > *owner._producerLogPublications)
+              if (policy._delivery == DeliveryPolicy::Ephemeral && owner._producerLogSegmentBytes)
+              {
+                runtime_fail(ErrorCode::InvalidConfiguration, "queue.producer",
+                             "A segmented producer budget requires recorded Queues");
+              }
+              if (policy._delivery != DeliveryPolicy::Ephemeral && owner._producerLogPublications &&
+                  policy._capacity > *owner._producerLogPublications)
               {
                 runtime_fail(ErrorCode::InvalidConfiguration, "queue.ring_capacity",
                              "Queue credit exceeds the producer Task's record reservation");

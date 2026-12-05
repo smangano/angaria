@@ -2,7 +2,7 @@
 
 Milestone 4 step **4.31**, framework **0.4.33**, implements step 2 of the [independent messaging workstream](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review): local byte codecs for producer-log headers, cross-log references and immutable Publication records. The [protocol design](independent-messaging-protocol.md) assigns ownership and commit/recovery behavior.
 
-**Current status — 0.7.2.** These codecs underlie the [public recorded runtime](public-runtime-admission.md), including explicit Publishing retry and [bounded byte payloads](bounded-byte-payloads.md). The private [producer_log_format.h](../src/producer_log_format.h) remains an implementation detail. Applications use the public API and [primer](primer.md). Producer-owned append, recovery, and connection progress establish live acceptance and delivery.
+**Current status — 0.8.3.** These codecs underlie the [public recorded runtime](public-runtime-admission.md), including segmented producer logs, explicit Publishing retry and [bounded byte payloads](bounded-byte-payloads.md). Applications use the public API and [primer](primer.md). Producer-owned append, recovery, and connection progress establish live acceptance and delivery. [Private codecs](../src/producer_log_format.h)
 
 ## Representation and boundaries
 
@@ -14,38 +14,60 @@ Successful codec operations allocate no heap storage. The encoder validates the 
 
 ## Producer file prefix
 
-The reserved prefix is 4,096 bytes. Its first 256 bytes are immutable metadata. The live committed-tail word starts at byte 256 in a separate 256-byte control region; the local header codec excludes that word entirely. Later storage code initializes and accesses it through the native atomic adapter. Data records begin at byte 4,096.
+The reserved prefix is 4,096 bytes. Its first 256 bytes are immutable metadata. The storage code initializes and accesses the committed tail through the native atomic adapter at byte 256 in a separate 256-byte control region. A fixed producer file stores records beginning at byte 4,096. For a segmented producer, byte 4,096 is the start of the first segment in logical addresses.
 
 | Offset | Bytes | Immutable field |
 | ---: | ---: | --- |
 | 0 | 8 | ASCII magic `ANGAPLOG`. |
-| 8 / 10 | 2 each | Format major `3`, minor `0`. |
+| 8 / 10 | 2 each | Format major `3`, minor `1`. |
 | 12 | 4 | Complete reserved prefix bytes, `4096`. |
 | 16 / 24 | 8 each | Session identity high/low halves. At least one half is nonzero. |
 | 32 | 2 | Nonzero producer Task ID. |
 | 34 | 6 | Reserved zero. |
 | 40 | 8 | Nonzero sealed catalog revision. |
-| 48 | 8 | Total reserved producer file bytes, including prefix. |
+| 48 | 8 | Total producer byte budget, including the prefix and any segment headers. |
 | 56 | 8 | Nonzero record capacity. An initial acceptance and a successful retry each use one slot. |
 | 64 | 4 | Nonzero native ABI profile. |
 | 68 | 2 | Synchronization revision `2`. |
 | 70 | 2 | Atomic word width, `8` bytes. |
-| 72 | 8 | Required feature mask `1` for direct-only, `3` for all-destination Publishing, or `15` for a producer with at least one Active partial set. Add `0x10` for a producing stream whose sealed schema catalog permits bounded bytes. Bit `1` denotes producer-owned commit, bit `2` admits Publishing records, bit `4` admits the partial policy, and bit `8` admits retry records. |
+| 72 | 8 | Required feature mask `1` for direct-only, `3` for all-destination Publishing, or `15` for a producer with at least one Active partial set. Add `0x10` for bounded bytes and `0x20` for a segmented producer log. Bit `1` denotes producer-owned commit, bit `2` admits Publishing records, bit `4` admits the partial policy, and bit `8` admits retry records. |
 | 80 | 8 | Optional features, currently zero. |
-| 88 | 8 | Data beginning, `4096`. |
-| 96 | 160 | Reserved zero. |
+| 88 | 8 | Logical range start after the producer prefix, `4096`. |
+| 96 | 8 | Segment size in bytes, including its header. Zero selects a fixed log and requires feature bit `0x20` to be clear. |
+| 104 | 152 | Reserved zero. |
 
-The file reservation is a multiple of 64, fits the host's addressable range, and contains at least one minimum 192-byte record after the prefix. Publication capacity cannot exceed `(file_bytes - 4096) / 192`; byte and record-count limits remain independent at runtime. The header does not store a current producer incarnation: retained records can belong to earlier claims of the same Task.
+The byte budget is a multiple of 64, fits the host's addressable range, and contains room for at least one 192-byte minimum record. Publication capacity cannot exceed `(budget - 4096) / 192`. Segment headers and rollover padding consume additional byte capacity. The record-count limit remains independent at runtime. Retained records can belong to earlier claims of the same Task. The current incarnation lives in the owner file.
 
 `decode_producer_header()` requires exactly the immutable 256 bytes. It rejects unsupported format/synchronization/feature encodings separately from malformed bytes. It permits a foreign nonzero ABI for offline inspection. `live_profile_compatibility()` separately requires equality with an already qualified native profile; decoding alone admits no live access.
 
-Opening compares the decoded header with the expected sealed catalog profile before mapping the data. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. The producer layout stays at 3.0. Step 7.2 uses Session and connection format 5.1, Source progress 3.0, and fresh development Sessions.
+Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 8.3 uses Session format 5.6 and producer log format 3.1. Recreate Sessions from earlier formats.
 
-`validate_committed_tail()` checks a previously acquired value: aligned to 64 and between `4096` and the reserved file end, inclusive. It does not load the word, walk records or certify that this value is the end of a valid committed prefix. There is no creation of an old-format reader or migration path.
+`validate_committed_tail()` checks that a previously acquired value is aligned to 64 and lies between `4096` and the byte budget, inclusive. Recovery walks records and validates that the tail marks the end of a complete committed prefix.
+
+## Producer segments
+
+For a segmented log, `producer-N.messages.ang` holds the 4,096-byte prefix. Segment `K` resides in `producer-N.messages.ang.segment-K` and begins at logical offset `4096 + K * segment_size`, with zero-based decimal `K`. The file length is the smaller of the segment size and the bytes remaining in the budget. The writer allocates a segment on first use. Each file begins with a 4,096-byte immutable header.
+
+| Offset | Bytes | Immutable field |
+| ---: | ---: | --- |
+| 0 | 8 | ASCII magic `ANGASEGM`. |
+| 8 | 2 | Segment format version `1`. |
+| 12 | 4 | Header bytes, `4096`. |
+| 16 / 24 | 8 each | Session identity high/low halves. |
+| 32 | 2 | Producer Task ID. |
+| 40 | 8 | Sealed catalog revision. |
+| 48 / 56 | 8 each | Producer control file device and inode. |
+| 64 | 8 | Segment index. |
+| 72 | 8 | Logical segment start. |
+| 80 | 8 | Exact file length. |
+| 88 | 8 | Configured segment size. |
+| 96 | 8 | Total producer byte budget. |
+
+The remaining header bytes are zero. A record lies entirely within an extent after that extent's header. If the previous committed tail leaves too little space in an extent, the writer places ASCII `ANSEGPAD` and the extent's exclusive logical end in the first 16 bytes of the skipped suffix. The new record begins after the next segment's header. At an exact extent boundary, the writer advances past the new header without a padding marker. The writer's single tail update commits the new record and any preceding padding. Readers validate the segment bindings and padding while scanning through a captured tail.
 
 ## Cross-log reference
 
-A **log reference** identifies a Session/producer file and the exclusive range of one record. It deliberately omits incarnation: the referenced record supplies the producing claim and remains in the same retained file across Task replacement.
+A **log reference** identifies a Session and producer, and gives the logical start and exclusive end of a record. The referenced record supplies the producing claim and retains its offsets across Task replacement. The same reference encoding serves both producer log layouts.
 
 | Offset | Bytes | Field |
 | ---: | ---: | --- |
@@ -56,11 +78,11 @@ A **log reference** identifies a Session/producer file and the exclusive range o
 | 24 / 32 | 8 each | Record offset and exclusive end. |
 | 40 | 8 | Reserved zero. |
 
-The 48-byte codec binds both identities to the supplied producer header. Offset/end are 64-byte aligned, offset is at or after `4096`, end is within reserved file bytes, and the extent is at least 192 bytes. Empty, reversed, overflowing and wrong-log references reject. A ring can later use a smaller prebound descriptor; this standalone encoding does not define live ring synchronization.
+The 48-byte codec binds both identities to the supplied producer header. Offset/end are 64-byte aligned, offset is at or after `4096`, end is within the producer byte budget, and the range is at least 192 bytes. Empty, reversed, overflowing and wrong-log references reject. Readers validate each indexed boundary before using a reference for live delivery or replay.
 
 ## Publication records
 
-A record consists of a 128-byte prefix, ordered 32-byte destination rows, application payload bytes and zero padding to 64-byte allocation alignment. All offsets in this table are relative to the record; the stored record offset is relative to its producer file. There is no format-2 envelope, mutable receipt suffix, readiness word or Session manifest.
+A record consists of a 128-byte prefix, ordered 32-byte destination rows, application payload bytes and zero padding to 64-byte allocation alignment. Table offsets are relative to the record. The stored record offset is a logical producer address.
 
 | Offset | Bytes | Fixed field |
 | ---: | ---: | --- |

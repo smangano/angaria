@@ -587,6 +587,35 @@ acknowledgment = "required"
     expect_creation_failure(excessiveCredit, ErrorCode::InvalidConfiguration, "ring_capacity");
   }
 
+  TEST_F(FileConfigurationTest, TaskSegmentQuantumSurvivesAttachmentAndRejectsAnExplicitMismatch)
+  {
+    const auto defaults = replace_once(complete_configuration(), "config_version = 1", "config_version = 3");
+    const auto configured = replace_once(defaults, "name = \"Feed\"",
+        "name = \"Feed\"\nproducer_log_bytes = 32768\nproducer_log_publications = 32\nproducer_log_segment_bytes = 8192");
+    for (const auto malformed : {"4096", "8193", "32768"})
+    {
+      const auto invalid = replace_once(configured, "producer_log_segment_bytes = 8192",
+          std::string{"producer_log_segment_bytes = "} + malformed);
+      expect_creation_failure(invalid, ErrorCode::InvalidConfiguration, "producer_log_segment_bytes");
+    }
+
+    const auto file = write_configuration(configured);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+    // An operational TOML file can omit producer geometry. The registered
+    // Task's quantum still determines how its writer opens the same files.
+    auto attached = require_value(Session::attach_from_file(write_configuration(defaults, "operational.toml")));
+    auto registry = attached.registry();
+    const auto producer = require_value(registry.find_task("Feed"));
+    const auto consumer = require_value(registry.find_task("Consumer"));
+    EXPECT_EQ(require_value(registry.describe_task(producer))._producerLogSegmentBytes, 8192u);
+    EXPECT_FALSE(require_value(registry.describe_task(consumer))._producerLogSegmentBytes);
+    EXPECT_EQ(attached.identity(), created._session.identity());
+
+    const auto changed = replace_once(configured, "producer_log_segment_bytes = 8192", "producer_log_segment_bytes = 12288");
+    expect_error(Session::attach_from_file(write_configuration(changed, "changed-segment.toml")),
+                 ErrorCode::ConfigurationMismatch, "producer_log_segment_bytes");
+  }
+
   TEST_F(FileConfigurationTest, EphemeralQueueRequiresExplicitBudgetAndADedicatedSource)
   {
     const auto configuration = settings() + tasks() + schemas() + R"toml(

@@ -1,6 +1,6 @@
-# Native Session format 5.5
+# Native Session format 5.6
 
-Step **8.2**, framework **0.8.2**, uses native Session format **5.5**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **8.3**, framework **0.8.3**, uses native Session format **5.6**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
@@ -15,7 +15,8 @@ Integers are fixed-width little-endian values in eight-bit bytes. Native atomics
 | File | Owner and purpose |
 | --- | --- |
 | `session.ang` and coordination/Task claim files | Administrative Registry, Task diagnostics, topology, setup seal, and administrative redo/recovery. |
-| `producer-N.messages.ang` and `producer-N.owner.ang` | One producer log/issuer per Task. All its outgoing Queues share this owner. |
+| `producer-N.messages.ang` and `producer-N.owner.ang` | One producer log and issuer per Task. All its outgoing recorded Queues share this owner. The message file holds the committed tail for either log layout, and also holds all records in the fixed layout. |
+| `producer-N.messages.ang.segment-K` | A segmented producer's zero-based segment K, reserved on first use. |
 | `queue-N.transport.ang` | Fixed Queue descriptor hints, returned credit, incarnation and acknowledgment hints. Accepted bytes remain in the producer log. |
 | `source-N.progress.ang` | One Source owner, scheduler and pin, with separate input rows; required mode adds receipt ledgers, while None also reserves gap rows and rare loss-settlement images for AllowLoss. |
 
@@ -27,7 +28,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **4**. |
+| 8 / 10 | u16 each | Major **5**, minor **6**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -43,7 +44,7 @@ The metadata-only framing profile `0x23` is used by codec and administrative fix
 
 The Session-definition immutable body has a **144-byte fixed prefix**. Its effective acknowledgment default is u16 at body offset **12**; `producer_log_bytes` and `producer_log_publications` are u64 at body offsets **128** and **136**. Descriptor string slices follow that prefix. A Source-definition body's u16 at **70** stores acknowledgment: **1 = required**, **2 = none**. These are body-relative offsets, not file offsets. [Session metadata](../src/session_metadata.cpp) and [topology metadata](../src/topology_metadata.cpp) own the remaining canonical field layouts.
 
-The immutable Task body has an **88-byte fixed prefix**. Optional producer log byte and record limits are u64 at body offsets **72** and **80**. Zero encodes an absent override. Canonical name and documentation slices follow the prefix. The decoder validates supplied fields and resolves inherited limits against the Session defaults before use. At seal the effective values bind that Task's producer-log header and its outgoing Queue and Source reservations. [Task codec](../src/session_metadata.cpp) · [Effective limits](configuration.md#tasks)
+The immutable Task body has a **96-byte fixed prefix**. Optional producer log byte limit, record limit and segment size are u64 at body offsets **72**, **80**, and **88**, respectively. Zero encodes an absent setting. Missing limits inherit the Session defaults. A missing segment size selects a fixed producer file. Canonical name and documentation slices follow the prefix. At seal the effective values bind that Task's producer-log header and its outgoing Queue and Source reservations. [Task codec](../src/session_metadata.cpp) · [Effective limits](configuration.md#tasks)
 
 ## Schema definition body
 
@@ -69,8 +70,8 @@ Under the administrative gate, first operational admission validates the complet
 
 The [producer-log format](producer-log-format.md) defines immutable accepted Publications, per-Queue destination sequences and atomic committed-tail cuts. The [producer log](producer-log.md) and [Queue](recorded-queue.md) implementations supply append, recovery, bounded discovery, and replay. Connection format **5.3** records the schema count at byte **184** and its canonical fingerprint at **192**. It records the Source wait policy at **226** and uses the native readiness word at **1024** for Linux `eventfd`. Reliable EventFd connections use the separate producer credit word at **1280**.
 
-The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. The producer-log header and Publication encoding remain **3.0** and **1**. Producers with the bounded-byte capability can record the opaque payload format.
+The [consumer progress format](recorded-acknowledged-progress.md) has its own reserved operation images and receipt rows. Its selected operation commits processing progress independently of the producer log and returned credit. All inputs of a Source bind one shared progress-3.0 file. Acknowledgment-free Sources reserve no receipt ledger and use no ordinary per-message image writes. Loss-enabled bindings also reserve gap rows and rare notification/anchor-settlement images. Required mode has one global pin and separate input/group rows. The producer-log header uses **3.1**. Publication and cross-log references retain encoding **1**. Producers with the bounded-byte capability can record the opaque payload format.
 
-Producer byte and record limits are configured separately from administrative storage. They define reserved file extents and index capacities. Files can be sparse and the paths share host memory and filesystem space. Returning credit or acknowledgment does not reclaim accepted records. Online resource replacement, reclamation, foreign-ABI reading, and power-loss recovery are outside the admitted profile.
+Producer byte and record limits are configured separately from administrative storage. The byte limit bounds the physical reservation across a producer's control file and segments, or its single fixed file. The record limit bounds index capacities. Segmented allocation can encounter a filesystem limit at append time. Accepted records remain available for replay after credit returns or processing is acknowledged. Online resource replacement, reclamation, foreign-ABI reading, and power-loss recovery are outside the admitted profile.
 
 The retired layout and historical performance data remain available at [the pre-admission revision](https://github.com/smangano/angaria/blob/b4ec8ae/docs/mapped-format.md); those byte layouts are not readers maintained by the current runtime.

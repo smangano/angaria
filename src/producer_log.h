@@ -116,7 +116,8 @@ namespace angaria::detail::recorded
     RecoveryBeforeScan,
     PartialMaterialization,
     BeforeCommit,
-    AfterCommit
+    AfterCommit,
+    SegmentBeforePublish
   };
 
   // Private qualification seam, absent from ordinary opens. RecoveryBeforeScan

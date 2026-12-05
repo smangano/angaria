@@ -1,10 +1,10 @@
 # Angaria configuration and lifecycle contract
 
-This document describes configuration and lifecycle for Step **8.2**, framework **0.8.2**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.5** with required mask **0xff**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
+This document describes configuration and lifecycle for Step **8.3**, framework **0.8.3**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.6** with required mask **0xff**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
-The current native profile supports two-plane storage, fixed Binary and bounded byte schemas, multi-input Sources, cancelable receive with Spin or Linux eventfd, and recorded direct and Publishing delivery. Recover-from-log and allowed-loss Queues support required or no processing acknowledgment. Acknowledgment is required by default. Several outgoing Queues of one Task share its producer log. The message header selects the exact schema. Segmented storage remains planned. The Milestone 10 YAML, JSON, and XML converters will emit TOML for the same loader.
+The current native profile supports two-plane administrative storage, fixed Binary and bounded byte schemas, multi-input Sources, cancelable receive with Spin or Linux eventfd, and recorded direct and Publishing delivery. Recover-from-log and allowed-loss Queues support required or no processing acknowledgment. Acknowledgment is required by default. Several outgoing recorded Queues of one Task share its fixed or segmented producer log. The message header selects the exact schema. The Milestone 10 YAML, JSON, and XML converters will emit TOML for the same loader.
 
 The example registers three process Tasks, MarketData, StrategyHost, and Risk, plus the Strategy thread Task hosted by StrategyHost. Strategy owns StrategyInputs and produces StrategyToRisk. MarketDataUpdates names the Strategy and Risk destination queues. Its capacity values illustrate a bounded configuration. The [primer's TOML lesson](primer.md#7-move-setup-into-a-toml-file) provides a smaller runnable starting point.
 
@@ -24,10 +24,10 @@ TOML integers are signed 64-bit values. The loader validates sign and the destin
 | `session.application_version` | String | Optional application version, defaulting to an empty string. |
 | `session.directory` | String | Required directory for session files. A relative path resolves from the TOML file's parent directory. |
 | `session.max_log_bytes` | Integer | Required positive limit for the administrative Session file: Registry definitions, topology and administrative journal. Message recording uses the independent per-producer limits below. |
-| `session.producer_log_bytes` | Integer | Default byte limit for a producing Task's accepted-message file. Optional, default **67,108,864** (64 MiB), at least 4,288, a multiple of 64, and within the build's supported geometry. |
+| `session.producer_log_bytes` | Integer | Default byte limit for a producing Task's recorded log. Optional, default **67,108,864** (64 MiB), at least 4,288, a multiple of 64, and within the build's supported geometry. |
 | `session.producer_log_publications` | Integer | Default committed-record bound for a producing Task's message log and dependent indexes/progress. An initial publication and a retry that accepts new destinations each consume one record. Optional positive integer, default **65,536**, no larger than `(producer_log_bytes - 4096) / 192`. |
-| `session.storage` | String | Defaults to `two_plane`. The alternative is `segmented`. |
-| `session.segment_bytes` | Integer | Allocation quantum for `segmented`, defaulting to 1,048,576 bytes. Segmented storage is a recognized future option and is unsupported by this runtime. Specifying this key with two-plane storage is an error. |
+| `session.storage` | String | Administrative storage layout. Defaults to `two_plane`. The reserved value `segmented` returns `UnsupportedPolicy`. |
+| `session.segment_bytes` | Integer | Reserved allocation unit for the future segmented administrative layout. Specifying this key with `two_plane` is an error. |
 
 Session creation identifies a process Task as its creator, as defined by the [public API contract](api.md). That Task consumes a reserved entry and supplies initial registration attribution.
 
@@ -72,7 +72,7 @@ Per-entity settings override their corresponding configuration defaults.
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, either acknowledgment mode and both Publishing acceptance policies. Select `spin` on Linux or macOS, or `eventfd` on Linux to park a receive when its Source is empty. macOS rejects the named `eventfd` policy with `UnsupportedPolicy`. Reliable direct writers use the same configured policy when waiting for credit. Segmented storage remains planned.
+The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, either acknowledgment mode and both Publishing acceptance policies. Select `spin` on Linux or macOS, or `eventfd` on Linux to park a receive when its Source is empty. macOS rejects the named `eventfd` policy with `UnsupportedPolicy`. Reliable direct writers use the same configured policy when waiting for credit.
 
 ## Tasks
 
@@ -82,7 +82,9 @@ A thread Task also specifies `process`, naming its parent process Task. A proces
 
 In TOML version 3, `[[tasks]]` can specify `producer_log_bytes` and `producer_log_publications` for a producer. The equivalent `TaskDescriptor` fields are `_producerLogBytes` and `_producerLogPublications`. An omitted key independently inherits the Session default. After inheritance, the effective byte limit includes the 4,096-byte header, and the effective record count must fit at least 192 bytes per reserved record. For example, a small log with a lower byte limit will usually need a lower explicit record count as well. Each outgoing Queue's credit limit must fit the producer's effective record count. The bound applies to each Queue separately because accepted records draw from the shared Task budget.
 
-An explicitly supplied budget for an already registered Task must match that Task's effective value on attachment. Operational files may omit the Task budget keys or contain validated declarations for Tasks they would register on creation. Task definitions and their budget overrides remain fixed after registration. The catalog seal binds the effective budgets to each producer log. A Task with no outgoing Queues retains its minimal ID-only recording resource. [Capacity query](api.md#producer-log-capacity)
+In version 3, set `producer_log_segment_bytes` on a recorded producer Task to reserve a segment file when an append first needs it. The equivalent descriptor field is `TaskDescriptor::_producerLogSegmentBytes`. Omission selects a single preallocated producer log file. The segment size must be at least 4,288 bytes, a multiple of 64, and at most the Task's effective `producer_log_bytes` less the 4,096-byte control file. The resulting layout may have at most 65,536 segments. Its final segment can be shorter. The total byte budget covers the control file, each segment's 4,096-byte header, encoded records and unused space skipped when advancing to the next segment. A record must fit entirely within one segment. Record count remains a separate limit. Each profile retains accepted data for replay. [Runnable example](primer.md#28-record-and-replay-through-producer-log-segments)
+
+An explicitly supplied budget or segment size for an already registered Task must match that Task's effective value on attachment. Operational files may omit the Task budget keys or contain validated declarations for Tasks they would register on creation. Task definitions and their budget overrides remain fixed after registration. The catalog seal binds the effective budgets and layout to each producer log. A Task with no outgoing Queues retains its minimal ID-only recording resource. A Task with ephemeral output rejects a configured segment size. [Capacity query](api.md#producer-log-capacity)
 
 Programmatic Task registration uses the parent's typed Task ID. The parent must already be a registered Process Task and can be unattached. Exact re-registration compares name, kind, parent, documentation, and producer budget overrides, preserving the original registration metadata. A different descriptor under that name returns `Conflict`. File-based creation resolves parent names and registers Process Tasks before their Threads, independently of declaration order.
 
@@ -120,7 +122,7 @@ Each `[[queues]]` entry contains the following keys.
 | `ring_capacity` | Optional positive override of the queue ring-capacity default for `two_plane` storage. |
 | `delivery` | Optional override of the queue delivery default. |
 
-Explicit `ring_capacity` settings apply to two-plane storage and are rejected for segmented storage. Segmented allocation uses `session.segment_bytes`.
+`ring_capacity` applies to the admitted two-plane Session layout with either recorded producer log layout.
 
 An active queue has one producer owner and one Source Queue Set membership. The Source Queue Set identifies the consumer owner. The same queue can be referenced by several Publishing Queue Sets belonging to its producer.
 
