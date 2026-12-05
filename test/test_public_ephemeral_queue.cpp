@@ -157,7 +157,9 @@ namespace
     // recorded streams. No live or consumed ephemeral payload enters that cut.
     const auto archive = require_value(LogArchive::capture_live(session));
     EXPECT_EQ(archive.publication_count(), 0u);
-    expect_error(archive.publications(LogFilter{._queue = topology._queue}), ErrorCode::HistoryUnavailable);
+    LogFilter queueFilter;
+    queueFilter._queue = topology._queue;
+    expect_error(archive.publications(queueFilter), ErrorCode::HistoryUnavailable);
     require_value(source.close());
     require_value(writer.close());
     EXPECT_TRUE(std::ranges::equal(saved._payload, firstBytes));
