@@ -41,7 +41,7 @@ namespace angaria::detail::mapped
     {
       if (configuration._formatMinor != format_minor)
       {
-        return failure(code, "superblock.format", "Unsupported format version; expected 5.3");
+        return failure(code, "superblock.format", "Unsupported format version; expected 5.6");
       }
       // Unknown required bits remain available to portable metadata inspection;
       // live admission rejects them unless its adapter explicitly supports them.
@@ -50,7 +50,7 @@ namespace angaria::detail::mapped
       if (features != metadata_features && features != recorded_delivery_features)
       {
         return failure(code, "superblock.required_features",
-                       "Known required features must match the format-5.5 metadata or delivery profile");
+                       "Known required features must match the format-5.6 metadata or delivery profile");
       }
       if (configuration._session == SessionId{})
       {

@@ -245,6 +245,8 @@ namespace angaria
     std::string _doc{};
     std::optional<std::uint64_t> _producerLogBytes{};
     std::optional<std::uint64_t> _producerLogPublications{};
+    // When present, recorded storage is allocated in this quantum on demand.
+    std::optional<std::uint64_t> _producerLogSegmentBytes{};
   };
 
   // Empty policy overrides inherit the recorded session defaults before activation.
@@ -397,8 +399,9 @@ namespace angaria
     std::vector<MessageSnapshot> _messages;
   };
 
-  // One producer's fixed record-area reservation and committed occupancy.
-  // Bytes exclude the file header. Records include committed Partial retries.
+  // One producer's record-area budget and committed occupancy.
+  // Bytes exclude the main file header and include committed segment overhead.
+  // Records include committed Partial retries.
   struct ProducerCapacity
   {
     std::uint64_t _usedBytes{};

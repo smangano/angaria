@@ -15,14 +15,16 @@ namespace angaria::detail::recorded
   // Private format-3 codecs for local byte snapshots. They never read live
   // atomic words, open files, establish ownership, or prove record commitment.
   inline constexpr std::uint16_t log_format_major = 3;
-  inline constexpr std::uint16_t log_format_minor = 0;
+  inline constexpr std::uint16_t log_format_minor = 1;
   inline constexpr std::uint16_t log_synchronization_version = 2;
   inline constexpr std::uint64_t owned_log_feature = 1;
   inline constexpr std::uint64_t publishing_log_feature = 2;
   inline constexpr std::uint64_t partial_publishing_log_feature = 4;
   inline constexpr std::uint64_t publishing_retry_log_feature = 8;
   inline constexpr std::uint64_t bounded_bytes_log_feature = 16;
+  inline constexpr std::uint64_t segmented_log_feature = 32;
   inline constexpr std::size_t producer_header_bytes = 4096;
+  inline constexpr std::size_t producer_segment_header_bytes = 4096;
   inline constexpr std::size_t producer_immutable_bytes = 256;
   inline constexpr std::size_t committed_tail_offset = 256;
   inline constexpr std::size_t control_alignment = 256;
@@ -31,6 +33,21 @@ namespace angaria::detail::recorded
   inline constexpr std::size_t destination_bytes = 32;
   inline constexpr std::size_t publication_alignment = 64;
   inline constexpr std::size_t minimum_publication_bytes = 192;
+  inline constexpr std::uint64_t max_producer_segments = 65536;
+
+  constexpr bool valid_log_segment_quantum(std::uint64_t segmentBytes) noexcept
+  {
+    return segmentBytes >= producer_segment_header_bytes + minimum_publication_bytes &&
+           segmentBytes % publication_alignment == 0;
+  }
+
+  constexpr bool valid_segmented_log_geometry(std::uint64_t fileBytes,
+                                               std::uint64_t segmentBytes) noexcept
+  {
+    return fileBytes > producer_header_bytes && valid_log_segment_quantum(segmentBytes) &&
+           segmentBytes <= fileBytes - producer_header_bytes &&
+           (fileBytes - producer_header_bytes - 1) / segmentBytes < max_producer_segments;
+  }
 
   struct ProducerLogHeader
   {
@@ -41,6 +58,7 @@ namespace angaria::detail::recorded
     std::uint64_t _publicationCapacity{};
     std::uint32_t _liveAbiProfile{};
     std::uint64_t _requiredFeatures{owned_log_feature};
+    std::uint64_t _segmentBytes{};
 
     bool operator==(const ProducerLogHeader&) const = default;
   };

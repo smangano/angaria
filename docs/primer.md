@@ -2,7 +2,7 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry messages between those participants.
 
-Framework **0.8.2** adds ephemeral Queues for direct same-host delivery in bounded shared memory. The twenty-seven lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
+Framework **0.8.3** adds segmented recording for a producer Task. The twenty-eight lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
 
 Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings. Lesson 21 publishes one message to two independent consumers and shows what happens when one Queue fills. Lesson 22 puts these calls together in five cooperating processes.
 
@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default for recorded Sources. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Recorded Queues retain accepted messages for replay in either acknowledgment mode. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay. Ephemeral Queues carry live messages without a processing acknowledgment or replay history. [Lesson 27](#27-send-live-telemetry-through-an-ephemeral-queue) demonstrates the shared-memory profile.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.5** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.6** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_27_ephemeral_queue`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_28_segmented_recording`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -546,7 +546,7 @@ The 11 bytes are one Boolean byte, two flag bytes, one enum byte, six ASCII byte
 
 Field definitions remain immutable. Changing an enum mapping, width, or logical meaning requires a new Field ID and name, followed by a new message-schema version referencing it. A new message version alone cannot edit a Field used by earlier schemas. The existing base codes 0 through 25 retain their meanings; signed int8 adds code 26.
 
-Current Sessions use native format **5.5** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
+Current Sessions use native format **5.6** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
 
 This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope; Queue delivery follows its roadmap milestones.
 
@@ -1326,6 +1326,24 @@ The writer issues a publication ID and submits it with the frame. A successful `
 A **generation** is one live instance of the Queue. Within that generation, an identical retry of the last accepted ID returns its original sequence. Use the writer's `publication_status()` for that last acceptance or the newest issued ID. `NotFound` means the newest issued ID remains unaccepted. `HistoryUnavailable` means the writer cannot recover the requested outcome from its live window.
 
 Closing either endpoint retires that generation. After a crash, opening the replacement endpoint retires the old generation. Old endpoints report `QueueReset`. The surviving peer closes its old handle and opens a new one before exchanging messages again. Unread frames from the old generation are lost. A previously borrowed frame remains readable until the consumer's next receive or close. Choose a recorded Queue when the application needs recovery and replay after a restart.
+
+## 28. Record and replay through producer log segments
+
+A **segment** is a file for part of a producer Task's recording. The Session creates the recording's control file up front and reserves each segment when an append first needs it. The [TOML setup](../examples/primer/segmented-recording.toml) sets `producer_log_segment_bytes = 8192` on `Recorder`. Omitting this key uses a single preallocated producer log file.
+
+Each 3,000-byte frame in the [program](../examples/primer/28_segmented_recording.cpp) fits in one segment after its header and the record's framing. Only one frame fits per segment, so each send opens a new segment. The program closes the writer and Session, attaches again, and verifies the three publication IDs and payloads through `LogArchive`.
+
+```sh
+mkdir "$primer_workspace/28-segments"
+cp examples/primer/segmented-recording.toml "$primer_workspace/28-segments/settings.toml"
+./build/angaria_primer_28_segmented_recording "$primer_workspace/28-segments/settings.toml"
+```
+
+```text
+The archive replayed three frames after the writer closed.
+```
+
+`producer_log_bytes` is the total budget for the control file and all segment files. Segment headers and unused space skipped when an append advances to the next segment count toward that budget. A single encoded record must fit inside one segment. `send()` can return `LogFull` while the Queue still has credit. Receiving or acknowledging a frame leaves its accepted bytes available for replay. [Task storage settings](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
 
 ## Understand bounds and ordinary failures
 

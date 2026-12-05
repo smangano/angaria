@@ -39,17 +39,18 @@ Framework **0.4.39** admits this protocol through the public API. The [public re
 | **Superblock prefix** | The first 4,096 bytes of the session file. Step 2.1's encoder produces this prefix provisionally, before file allocation, bootstrap, or session publication. For the reserved region that includes the fixed sections too, use **fixed reservation**. |
 | **Arena** | Administrative storage for variable-sized allocations beyond the Session's fixed reservation, including definitions, transaction manifests and topology reservations. Current message records, connection descriptors and processing receipts live in separate producer/connection/progress files. |
 | **Committed prefix** | A sequence of committed records ending at its owning stream's authoritative tail. The administrative Session arena and each producer log have separate tails and recovery rules; a Session scan does not establish message acceptance. |
-| **Logical offset** | An unsigned 64-bit byte address within the session's storage layout. Two-plane storage uses file offsets; segmented storage translates the address into its owning extent. Zero denotes a null reference. |
+| **Logical offset** | An unsigned 64-bit byte address within a storage layout. Session metadata and fixed producer logs use file offsets. A segmented producer log translates its logical offset into a segment and an offset in that file. Zero denotes a null reference. |
 | **Root** | A top-level stored reference or control value identifying current state, such as the latest manifest reference, Registry revision, or allocation tail. A root is not necessarily a pointer or offset. |
-| **Extent** | A contiguous file allocation representing one logical address interval in segmented storage. It has its own header and can occupy multiple allocation quanta. |
-| **Segment allocation quantum** | The configured `segment_bytes` unit used to size new extents. It is an allocation increment, rather than a maximum message size. |
+| **Extent** | A contiguous file allocation representing one logical address interval. Each producer segment occupies one extent and has its own immutable header. |
+| **Producer segment size** | The `producer_log_segment_bytes` value for a Task. It defines the spacing of segment addresses and includes each segment's header. The last segment's size is limited by the remaining producer byte budget. [Task storage configuration](configuration.md#tasks) |
+| **Administrative segment allocation quantum** | The `session.segment_bytes` unit reserved for a future administrative storage layout. |
 
 ## Encoding and native resources
 
 | Term | Meaning in Angaria |
 | --- | --- |
 | **Codec** | Code that encodes process-local values into specified bytes and decodes those bytes into values. The superblock codec also validates immutable metadata and section geometry. It does not serialize native C++ object layouts. |
-| **Required capability** | A bit in the immutable superblock required-feature mask. Live binaries must understand the required format, capabilities and synchronization revision before mutable access. Current public Sessions use format **5.5**, required-feature mask **0xff** and synchronization revision **2**. |
+| **Required capability** | A bit in an immutable header's required-feature mask. Live binaries must understand the required format, capabilities and synchronization revision before mutable access. Current public Sessions use format **5.6**, required-feature mask **0xff** and synchronization revision **2**. |
 | **Message record** | A portable 80-byte header plus application payload, defined by the [message-record contract](message-record.md). It carries a complete publication identity and exact schema context without native offsets or destination receipt state. Encoding it does not admit a publication. |
 | **Message / MessageView / Delivery** | Message owns its header, payload bytes, and bound decoding context. MessageView owns the same MessageHeader value and borrows bytes. Delivery combines a MessageView with its active acknowledgment/release token. Copying a message preserves its entire header but does not retain the delivery obligation; see the [API contract](api.md#messages-and-receive-events). |
 | **Log archive** | An owning public view of accepted publications within captured per-producer cuts and their exact schema catalog. `LogArchive::capture_live` does not attach a Task, seal setup, acknowledge processing or capture receipts/execution traces. |

@@ -75,7 +75,7 @@ Notify each newly accepting destination on direct send, all-destination or parti
 
 ### Format and exposure
 
-Native Session **5.5** and connection **5.3** use required readiness capability `0x40` and producer credit capability `0x80` (public mask `0xff`). The aligned Queue connection control word at offset **1024** stores Source readiness and the word at **1280** stores producer credit notification state on reliable EventFd connections. Session creation sets the current capabilities. Attachment checks them before recovery or mutable access. Connection binding checks include the sealed wait policy and version. Source progress, producer log, portable records and synchronization revision **2** retain their formats. Recreate development Sessions from older formats.
+Native Session **5.6** and connection **5.3** use required readiness capability `0x40` and producer credit capability `0x80` (public mask `0xff`). The aligned Queue connection control word at offset **1024** stores Source readiness and the word at **1280** stores producer credit notification state on reliable EventFd connections. Session creation sets the current capabilities. Attachment checks them before recovery or mutable access. Connection binding checks include the sealed wait policy and version. Source progress, portable records and synchronization revision **2** retain their formats. Producer logs use format **3.1**. Recreate development Sessions from older formats.
 
 Use `wait = "eventfd"` on a Source to select Linux eventfd for its receive and its reliable input writers. Spin is the default. The capability bits identify layout support. macOS creates and opens current-format Spin Sessions and rejects an `eventfd` policy with `UnsupportedPolicy`.
 

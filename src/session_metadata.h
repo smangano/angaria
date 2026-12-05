@@ -12,7 +12,7 @@
 
 namespace angaria::detail::mapped
 {
-  inline constexpr std::size_t task_definition_fixed_bytes = 88;
+  inline constexpr std::size_t task_definition_fixed_bytes = 96;
 
   // Owning process-local values. Bodies use the explicit format-2 layout, not
   // these C++ objects. The stored directory is the original diagnostic path.
@@ -34,6 +34,7 @@ namespace angaria::detail::mapped
   {
     std::uint64_t _bytes{};
     std::uint64_t _publications{};
+    std::uint64_t _segmentBytes{};
   };
 
   Result<std::vector<std::byte>> encode_session_definition(const SessionDefinition& definition,

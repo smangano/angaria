@@ -38,6 +38,7 @@ add_library(angaria STATIC
   src/message.cpp
   src/producer_log_format.cpp
   src/producer_log.cpp
+  src/producer_log_segments.cpp
   src/recorded_queue.cpp
   src/recorded_progress.cpp
   src/payload.cpp
@@ -193,7 +194,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -438,6 +439,7 @@ if(BUILD_TESTING)
     test/test_message.cpp
     test/test_producer_log_format.cpp
     test/test_producer_log.cpp
+    test/test_producer_log_segments.cpp
     test/test_producer_log_routes.cpp
     test/test_recorded_queue.cpp
     test/test_recorded_queue_restart.cpp
@@ -551,6 +553,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/producer-capacity.toml"
             "$<TARGET_FILE:angaria_primer_27_ephemeral_queue>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/ephemeral-queue.toml"
+            "$<TARGET_FILE:angaria_primer_28_segmented_recording>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/segmented-recording.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

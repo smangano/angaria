@@ -426,7 +426,7 @@ namespace angaria::detail
     for (const auto& task : tasks)
     {
       const auto& descriptor = task._definition._descriptor;
-      if (descriptor._producerLogBytes || descriptor._producerLogPublications)
+      if (descriptor._producerLogBytes || descriptor._producerLogPublications || descriptor._producerLogSegmentBytes)
       {
         (void)runtime_value(mapped::task_producer_log_limits(descriptor, definition._options, ErrorCode::IoError));
       }

@@ -195,6 +195,11 @@ namespace angaria::detail
         {
           runtime_fail(ErrorCode::UnsupportedPolicy, "task.producer", "Use separate producer Tasks for recorded and ephemeral Queues");
         }
+        if (task._descriptor._producerLogSegmentBytes)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "task.producer_log_segment_bytes",
+                       "A segmented producer budget requires recorded Queues");
+        }
         continue;
       }
       RecordedProducerResources producer;
@@ -241,6 +246,11 @@ namespace angaria::detail
       else
       {
         fixedPayloadLimit = std::max(fixedPayloadLimit, limits._bytes);
+        if (limits._segmentBytes != 0)
+        {
+          producer._options._header._segmentBytes = limits._segmentBytes;
+          producer._options._header._requiredFeatures |= recorded::segmented_log_feature;
+        }
       }
       resources->_producers.emplace(task._id, std::move(producer));
     }

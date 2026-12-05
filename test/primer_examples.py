@@ -395,6 +395,16 @@ def ephemeral_queue_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Ephemeral Queue lesson omitted {marker!r}: {output!r}")
 
 
+def segmented_recording_example(executable, fixture, workspace):
+    directory = workspace / "segmented-recording"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    marker = "The archive replayed three frames after the writer closed."
+    check(marker in output.splitlines(), f"Segmented recording lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -420,6 +430,8 @@ def main():
     parser.add_argument("producer_capacity_configuration", type=Path, help="lesson 26 TOML fixture")
     parser.add_argument("ephemeral_queue", type=Path, help="lesson 27 ephemeral Queue executable")
     parser.add_argument("ephemeral_queue_configuration", type=Path, help="lesson 27 TOML fixture")
+    parser.add_argument("segmented_recording", type=Path, help="lesson 28 segmented recording executable")
+    parser.add_argument("segmented_recording_configuration", type=Path, help="lesson 28 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -440,10 +452,11 @@ def main():
             producer_credit_wait_example(arguments.producer_credit_wait.resolve(), arguments.producer_credit_wait_configuration.resolve(), workspace)
             producer_capacity_example(arguments.producer_capacity.resolve(), arguments.producer_capacity_configuration.resolve(), workspace)
             ephemeral_queue_example(arguments.ephemeral_queue.resolve(), arguments.ephemeral_queue_configuration.resolve(), workspace)
+            segmented_recording_example(arguments.segmented_recording.resolve(), arguments.segmented_recording_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed, including cancelable waits, producer capacity isolation, and ephemeral delivery.")
+    print("Primer examples passed, including segmented recording and replay.")
     return 0
 
 

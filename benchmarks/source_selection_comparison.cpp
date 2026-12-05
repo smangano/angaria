@@ -26,6 +26,7 @@
 #include <variant>
 #include <vector>
 
+#include <sys/stat.h>
 #include <unistd.h>
 
 namespace
@@ -70,6 +71,8 @@ namespace
     std::string _sendWait;
     std::uint64_t _receiveStallUs{};
     std::optional<std::uint64_t> _randomSeed;
+    std::uint64_t _segmentBytes{};
+    bool _storageSnapshot{};
   };
 
   bool is_nanomsg(const Options& options)
@@ -191,6 +194,16 @@ namespace
       {
         options._receiveStallUs = parse_count(argument, name);
       }
+      else if (name == "--segment-bytes")
+      {
+        options._segmentBytes = parse_count(argument, name);
+        require(options._segmentBytes > 0, "Specify a positive producer segment size");
+      }
+      else if (name == "--storage-snapshot")
+      {
+        require(argument == "1", "Enable the producer storage snapshot with 1");
+        options._storageSnapshot = true;
+      }
       else
       {
         require(false, "Unknown Source comparison option");
@@ -238,6 +251,10 @@ namespace
     require(!is_ephemeral(options) || (options._inputs == 1 && options._layout == "distinct" &&
                 options._sendWait.empty() && (options._receiveWait.empty() || options._receiveWait == "spin")),
             "The ephemeral comparison uses one distinct Queue with immediate sends and Spin receive");
+    require(!options._segmentBytes || (!is_ephemeral(options) && !is_nanomsg(options)),
+            "Only recorded producers can use segment storage");
+    require(!options._storageSnapshot || (options._inputs == 1 && options._layout == "distinct" && !is_ephemeral(options)),
+            "A storage snapshot needs the single-input recorded or nanomsg lane");
     return options;
   }
 
@@ -287,6 +304,14 @@ namespace
     if (options._offerRate)
     {
       line += ",\"offer_rate\":" + std::to_string(options._offerRate);
+    }
+    if (options._segmentBytes)
+    {
+      line += ",\"segment_bytes\":" + std::to_string(options._segmentBytes);
+    }
+    if (options._storageSnapshot)
+    {
+      line += ",\"storage_snapshot\":1";
     }
     if (!options._sendWait.empty())
     {
@@ -452,6 +477,23 @@ namespace
     int _fd{-1};
   };
 
+  template <typename Descriptor>
+  void set_producer_segment_bytes(Descriptor& descriptor, std::uint64_t bytes)
+  {
+    if (bytes == 0)
+    {
+      return;
+    }
+    if constexpr (requires { descriptor._producerLogSegmentBytes = bytes; })
+    {
+      descriptor._producerLogSegmentBytes = bytes;
+    }
+    else
+    {
+      require(false, "This revision does not support producer log segments");
+    }
+  }
+
   void setup(const Options& options)
   {
     if (is_nanomsg(options))
@@ -489,6 +531,7 @@ namespace
     {
       TaskDescriptor descriptor;
       descriptor._name = producer_name(options, input);
+      set_producer_segment_bytes(descriptor, options._segmentBytes);
       producersIds.push_back(value(registry.register_task(descriptor)));
     }
     TaskDescriptor sink;
@@ -572,6 +615,70 @@ namespace
         ",\"user_ns\":" + std::to_string(resources._userNs) + ",\"system_ns\":" + std::to_string(resources._systemNs) +
         ",\"minor_faults\":" + std::to_string(resources._minorFaults) +
         ",\"major_faults\":" + std::to_string(resources._majorFaults);
+  }
+
+  std::string peak_rss_field(const Options& options)
+  {
+    return options._storageSnapshot ? ",\"peak_rss_bytes\":" + std::to_string(ipc::peak_rss_bytes()) : "";
+  }
+
+  // Capture the raw control/header bytes and the first record header at the
+  // end of the run. The replay script reads the actual extent and record
+  // identities without an extra clock read or a filesystem call per send.
+  void write_storage_snapshot(const Options& options, TaskClaim claim)
+  {
+    if (!options._storageSnapshot)
+    {
+      return;
+    }
+    auto outputPath = options._output;
+    outputPath.replace_extension(".storage.json");
+    std::ofstream output{outputPath, std::ios::binary};
+    std::vector<std::filesystem::path> paths;
+    if (!is_nanomsg(options))
+    {
+      const auto control = "producer-" + std::to_string(static_cast<std::uint16_t>(claim._task)) + ".messages.ang";
+      for (const auto& entry : std::filesystem::directory_iterator(options._directory))
+      {
+        const auto name = entry.path().filename().string();
+        if (name == control || name.starts_with(control + ".segment-"))
+        {
+          paths.push_back(entry.path());
+        }
+      }
+      require(!paths.empty(), "Recorded benchmark did not leave its producer storage files");
+    }
+    std::ranges::sort(paths);
+    output << "{\"files\":[";
+    bool first = true;
+    for (const auto& path : paths)
+    {
+      struct stat file{};
+      require(::lstat(path.c_str(), &file) == 0 && S_ISREG(file.st_mode) && file.st_size > 0 && file.st_blocks >= 0,
+              "Cannot inspect the retained producer storage file");
+      constexpr std::size_t prefixLimit = 4096 + 128;
+      std::array<char, prefixLimit> prefix{};
+      const auto prefixBytes = std::min(static_cast<std::uint64_t>(file.st_size), static_cast<std::uint64_t>(prefix.size()));
+      std::ifstream input{path, std::ios::binary};
+      require(static_cast<bool>(input.read(prefix.data(), static_cast<std::streamsize>(prefixBytes))),
+              "Cannot read the producer storage header");
+      output << (first ? "" : ",") << "{\"name\":" << ipc::json_string(path.filename().string())
+             << ",\"file_bytes\":" << file.st_size
+             << ",\"allocated_bytes\":" << ipc::checked_multiply(static_cast<std::uint64_t>(file.st_blocks), 512)
+             << ",\"device\":" << static_cast<std::uint64_t>(file.st_dev)
+             << ",\"inode\":" << static_cast<std::uint64_t>(file.st_ino)
+             << ",\"prefix_hex\":\"";
+      first = false;
+      for (std::size_t index = 0; index < prefixBytes; ++index)
+      {
+        const auto byte = static_cast<unsigned char>(prefix[index]);
+        output << detail::hex_digit(byte >> 4) << detail::hex_digit(byte);
+      }
+      output << "\"}";
+    }
+    output << "]}\n";
+    output.close();
+    require(static_cast<bool>(output), "Cannot save the producer storage snapshot");
   }
 
   // The same adapter source builds against the baseline headers, which expose
@@ -854,7 +961,7 @@ namespace
     const auto ended = ipc::monotonic_ns();
     const auto used = ipc::resource_difference(ipc::process_resources(), resources);
     event(options, "DONE", identity, claim,
-        resource_fields(used, started, ended, t0, measured, 0));
+        resource_fields(used, started, ended, t0, measured, 0) + peak_rss_field(options));
     // Both the socket and ephemeral generation remain live until the
     // receiver confirms its complete suffix. This barrier is outside timing.
     require(ipc::read_command()._cmd == "FINISH", "Expected FINISH after all roles completed");
@@ -863,6 +970,7 @@ namespace
       value(ephemeral->close());
     }
     rows.flush();
+    write_storage_snapshot(options, claim);
   }
 
   void consume(const Options& options)
@@ -1058,7 +1166,7 @@ namespace
       value(source->close());
     }
     event(options, "DONE", identity, claim,
-        resource_fields(used, started, ended, t0, measured, acknowledged(options) ? measured : 0));
+        resource_fields(used, started, ended, t0, measured, acknowledged(options) ? measured : 0) + peak_rss_field(options));
     require(ipc::read_command()._cmd == "FINISH", "Expected FINISH after all roles completed");
     if (ephemeral)
     {

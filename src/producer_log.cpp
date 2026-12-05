@@ -10,6 +10,7 @@
 #include "native_file.h"
 #include "payload_binding.h"
 #include "performance_diagnostics.h"
+#include "producer_log_segments.h"
 
 #include <algorithm>
 #include <array>
@@ -33,6 +34,8 @@ namespace angaria::detail::recorded
     constexpr std::size_t owner_file_bytes = 4096;
     constexpr std::size_t owner_incarnation_offset = 256;
     constexpr std::string_view owner_magic = "ANGAOWNR";
+    constexpr std::uint64_t segment_padding_magic = 0x4441504745534e41; // ANSEGPAD
+    constexpr std::size_t segment_prefix_bytes = 16;
 
     template <typename T>
     T value(Result<T> result)
@@ -114,6 +117,7 @@ namespace angaria::detail::recorded
       mapped::NativeFile _file;
       mapped::MappedRegion _mapping;
       std::span<const std::byte> _bytes;
+      std::unique_ptr<ProducerLogSegments> _segments;
       std::optional<mapped::AtomicReadWord> _tail;
       ProducerLogHeader _header;
       mapped::FileIdentity _identity;
@@ -133,6 +137,78 @@ namespace angaria::detail::recorded
       bool _failed{};
       std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings;
     };
+
+    std::span<const std::byte> record_bytes(const LogData& data, std::uint64_t offset, std::uint64_t bytes)
+    {
+      if (data._segments)
+      {
+        return data._segments->read(offset, bytes);
+      }
+      return data._bytes.subspan(static_cast<std::size_t>(offset), static_cast<std::size_t>(bytes));
+    }
+
+    std::uint64_t control_file_bytes(const ProducerLogHeader& header)
+    {
+      return header._segmentBytes == 0 ? header._fileBytes : producer_header_bytes;
+    }
+
+    struct SegmentRange
+    {
+      std::uint64_t _begin;
+      std::uint64_t _end;
+    };
+
+    SegmentRange segment_at(const ProducerLogHeader& header, std::uint64_t position)
+    {
+      const auto displacement = (position - producer_header_bytes) % header._segmentBytes;
+      const auto base = position - displacement;
+      return {base, base + std::min(header._segmentBytes, header._fileBytes - base)};
+    }
+
+    struct SegmentPlacement
+    {
+      std::uint64_t _offset;
+      std::uint64_t _bytes;
+      std::uint64_t _paddingEnd; // Zero when no marker is needed at the old tail.
+    };
+
+    SegmentPlacement place_segment_record(const LogData& data, std::uint64_t recordBytes)
+    {
+      const auto& header = data._header;
+      require(recordBytes <= header._segmentBytes - producer_segment_header_bytes,
+              ErrorCode::LogFull, "Publication cannot fit in a producer segment");
+      const auto current = segment_at(header, data._end);
+      const auto start = std::max(data._end, current._begin + producer_segment_header_bytes);
+      if (contains_range(current._end, start, recordBytes))
+      {
+        return {start, recordBytes, 0};
+      }
+      const auto first = current._end + producer_segment_header_bytes;
+      require(contains_range(header._fileBytes, first, recordBytes),
+              ErrorCode::LogFull, "Producer has no segment with room for the next publication");
+      return {first, recordBytes, current._end};
+    }
+
+    std::uint64_t next_segment_record(const LogData& data, std::uint64_t cut)
+    {
+      const auto segment = segment_at(data._header, data._end);
+      if (data._end == segment._begin)
+      {
+        return data._end + producer_segment_header_bytes;
+      }
+      require(contains_range(std::min(cut, segment._end), data._end, segment_prefix_bytes),
+              ErrorCode::IoError, "Committed producer tail splits a segment record prefix");
+      const auto prefix = record_bytes(data, data._end, segment_prefix_bytes);
+      if (read_unsigned_le<std::uint64_t>(prefix, 0) != segment_padding_magic)
+      {
+        return data._end;
+      }
+      const auto next = segment._end + producer_segment_header_bytes;
+      require(read_unsigned_le<std::uint64_t>(prefix, 8) == segment._end &&
+                  contains_range(cut, next, minimum_publication_bytes),
+              ErrorCode::IoError, "Invalid padding before the next committed producer segment");
+      return next;
+    }
 
     bool supports_retry(const LogData& data)
     {
@@ -379,8 +455,7 @@ namespace angaria::detail::recorded
     {
       ANGARIA_DIAGNOSTIC_COUNT(ProducerRecordDecodes, 1);
       return value(decode_publication_record(
-          data._bytes.subspan(static_cast<std::size_t>(reference._offset),
-                              static_cast<std::size_t>(reference._end - reference._offset)),
+          record_bytes(data, reference._offset, reference._end - reference._offset),
           data._header, reference));
     }
 
@@ -498,14 +573,15 @@ namespace angaria::detail::recorded
 
     PublicationRecordView index_next(LogData& data, std::uint64_t cut)
     {
+      const auto offset = data._segments ? next_segment_record(data, cut) : data._end;
       require(data._records.size() < data._header._publicationCapacity &&
-                  contains_range(cut, data._end, publication_fixed_bytes),
+                  contains_range(cut, offset, publication_fixed_bytes),
               ErrorCode::IoError, "Committed prefix exceeds its count or record bounds");
-      const auto bytes = read_unsigned_le<std::uint64_t>(data._bytes, static_cast<std::size_t>(data._end + 8));
+      const auto bytes = read_unsigned_le<std::uint64_t>(record_bytes(data, offset + 8, 8), 0);
       require(bytes >= minimum_publication_bytes && bytes % publication_alignment == 0 &&
-                  contains_range(cut, data._end, bytes),
+                  contains_range(cut, offset, bytes),
               ErrorCode::IoError, "Malformed record in the committed prefix");
-      const LogReference reference{data._header._session, data._header._producer, data._end, data._end + bytes};
+      const LogReference reference{data._header._session, data._header._producer, offset, offset + bytes};
       auto record = decode_reference(data, reference);
       require(record._recordOrdinal == data._records.size() + 1,
               ErrorCode::IoError, "Committed record ordinals are not contiguous");
@@ -622,17 +698,22 @@ namespace angaria::detail::recorded
       value(live_profile_compatibility(data._header, profile._liveAbiProfile));
       data._file = value(mapped::NativeFile::open_existing(path,
           writable ? mapped::FileAccess::ReadWrite : mapped::FileAccess::ReadOnly, data._header._fileBytes));
-      require(value(data._file.size()) == data._header._fileBytes, ErrorCode::ConfigurationMismatch,
-              "Producer file size differs from its fixed reservation");
+      const auto controlBytes = control_file_bytes(data._header);
+      require(value(data._file.size()) == controlBytes, ErrorCode::ConfigurationMismatch,
+              "Producer file size differs from its control file reservation");
       ProducerLogHeaderBytes bytes{};
       value(data._file.read_exact(0, bytes));
       require(value(decode_producer_header(bytes)) == data._header, ErrorCode::ConfigurationMismatch,
               "Producer header differs from the checked catalog context");
       data._identity = value(data._file.identity());
-      data._mapping = writable ? value(data._file.map_read_write(0, data._header._fileBytes))
-                               : value(data._file.map_read_only(0, data._header._fileBytes));
+      data._mapping = writable ? value(data._file.map_read_write(0, controlBytes))
+                               : value(data._file.map_read_only(0, controlBytes));
       data._bytes = value(data._mapping.bytes());
       data._tail.emplace(value(mapped::AtomicReadWord::bind(data._bytes, committed_tail_offset)));
+      if (data._header._segmentBytes != 0)
+      {
+        data._segments = std::make_unique<ProducerLogSegments>(path, data._header, data._identity, writable);
+      }
       data._records.reserve(static_cast<std::size_t>(data._header._publicationCapacity));
       if (supports_retry(data))
       {
@@ -814,16 +895,39 @@ namespace angaria::detail::recorded
         bool& _busy;
       } scope(_inAppend);
       auto* const observer = Waiting && operationObserver ? operationObserver : _observer;
+      auto offset = _data._end;
+      std::span<std::byte> output;
+      if (_data._segments)
+      {
+        const auto layout = value(plan_publication_record(input, _data._header, offset));
+        const auto placement = place_segment_record(_data, layout._bytes);
+        offset = placement._offset;
+        output = _data._segments->write(offset, placement._bytes, observer);
+        if (placement._paddingEnd != 0)
+        {
+          // The old tail still hides the padding marker and the new record.
+          // They become observable together through the one tail store.
+          const auto padding = _data._segments->write(_data._end, segment_prefix_bytes);
+          write_unsigned_le<std::uint64_t>(padding, 0, segment_padding_magic);
+          write_unsigned_le<std::uint64_t>(padding, 8, placement._paddingEnd);
+        }
+      }
+      else
+      {
+        if (observer)
+        {
+          value(plan_publication_record(input, _data._header, offset));
+        }
+        output = _bytes.subspan(static_cast<std::size_t>(offset));
+      }
       if (observer)
       {
         // Only the qualification path writes this provisional prefix. It
         // has passed validation and is still outside the committed boundary.
-        value(plan_publication_record(input, _data._header, _data._end));
-        write_unsigned_le<std::uint64_t>(_bytes, static_cast<std::size_t>(_data._end), 1);
+        write_unsigned_le<std::uint64_t>(output, 0, 1);
         value(observer->checkpoint(ProducerLogCheckpoint::PartialMaterialization));
       }
-      const auto reference = value(encode_publication_record(input, _data._header, _data._end,
-          _bytes.subspan(static_cast<std::size_t>(_data._end))));
+      const auto reference = value(encode_publication_record(input, _data._header, offset, output));
       if (observer)
       {
         value(observer->checkpoint(ProducerLogCheckpoint::BeforeCommit));
@@ -884,10 +988,11 @@ namespace angaria::detail::recorded
       const auto profile = value(mapped::qualify_native_profile());
       value(live_profile_compatibility(options._header, profile._liveAbiProfile));
       auto file = value(mapped::NativeFile::create_exclusive(paths._log, options._header._fileBytes));
-      value(file.reserve(options._header._fileBytes));
+      const auto controlBytes = control_file_bytes(options._header);
+      value(file.reserve(controlBytes));
       auto owner = value(mapped::NativeFile::create_exclusive(paths._owner, owner_file_bytes));
       value(owner.reserve(owner_file_bytes));
-      auto dataMapping = value(file.map_read_write(0, options._header._fileBytes));
+      auto dataMapping = value(file.map_read_write(0, controlBytes));
       auto ownerMapping = value(owner.map_read_write(0, owner_file_bytes));
       auto dataBytes = value(dataMapping.writable_bytes());
       auto ownerBytes = value(ownerMapping.writable_bytes());
@@ -1017,7 +1122,11 @@ namespace angaria::detail::recorded
       const std::array destinations{DestinationRecord{request._queue, DestinationStatus::Accepted,
           ErrorCode::None, queue._sequence + 1, request._publishedAt}};
       const auto input = record_input(request, data._records.size() + 1, destinations);
-      value(plan_publication_record(input, data._header, data._end));
+      const auto layout = value(plan_publication_record(input, data._header, data._end));
+      if (data._segments)
+      {
+        (void)place_segment_record(data, layout._bytes);
+      }
       return std::monostate{};
     });
   }
@@ -1455,13 +1564,12 @@ namespace angaria::detail::recorded
           // route words from the held mapping without decoding payload again.
           if (entry._queueSequence == 0)
           {
-            const auto [queue, sequence] = indexed_publication_route(data._bytes.subspan(
-                static_cast<std::size_t>(reference._offset),
-                static_cast<std::size_t>(reference._end - reference._offset)), requestedQueue);
+            const auto [queue, sequence] = indexed_publication_route(
+                record_bytes(data, reference._offset, reference._end - reference._offset), requestedQueue);
             return {reference, queue, sequence};
           }
-          const auto queue = QueueId{read_unsigned_le<std::uint16_t>(data._bytes,
-              static_cast<std::size_t>(reference._offset + publication_fixed_bytes))};
+          const auto route = record_bytes(data, reference._offset + publication_fixed_bytes, sizeof(std::uint16_t));
+          const auto queue = QueueId{read_unsigned_le<std::uint16_t>(route, 0)};
           if (requestedQueue != QueueId::Invalid && requestedQueue != queue)
           {
             return {reference, QueueId::Invalid, 0};

@@ -1,6 +1,6 @@
 # Reading the tests
 
-Start with the [programmer primer](../docs/primer.md) for complete applications. Public messaging uses Session format **5.5**, connection format **5.3**, and Source progress **3.0**. Recreate earlier development Sessions. [Public runtime contract](../docs/public-runtime-admission.md)
+Start with the [programmer primer](../docs/primer.md) for complete applications. Public messaging uses Session format **5.6**, producer log format **3.1**, connection format **5.3**, and Source progress **3.0**. Recreate earlier development Sessions. [Public runtime contract](../docs/public-runtime-admission.md)
 
 The [producer capacity tests](test_public_producer_capacity.cpp) distinguish byte and record exhaustion, exercise capacity observations across producer replacement, and verify that a full producer log leaves a separate Task able to publish. The [public performance guard](test_public_runtime_performance.cpp) checks that a warm capacity query does constant work before and after a retained prefix accumulates.
 

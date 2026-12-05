@@ -111,14 +111,14 @@ namespace
   {
     // The Task key is widened to u64; common definition fields precede the
     // explicit Process code at byte 64. No native structure is copied here.
-    std::vector<std::byte> bytes(88);
+    std::vector<std::byte> bytes(96);
     put_integer(bytes, 0, 3, 8);
     put_integer(bytes, 8, 1, 2);
     put_integer(bytes, 16, 0xfffffffffffffff7, 8);
     put_integer(bytes, 24, 7, 8);
-    put_integer(bytes, 32, 8344, 8);
+    put_integer(bytes, 32, 8352, 8);
     put_integer(bytes, 40, 4, 8);
-    put_integer(bytes, 48, 8348, 8);
+    put_integer(bytes, 48, 8356, 8);
     put_integer(bytes, 56, 3, 8);
     put_integer(bytes, 64, 1, 2);
     append_text(bytes, "taskdoc");
@@ -166,6 +166,7 @@ namespace
     EXPECT_FALSE(result._descriptor._process);
     EXPECT_FALSE(result._descriptor._producerLogBytes);
     EXPECT_FALSE(result._descriptor._producerLogPublications);
+    EXPECT_FALSE(result._descriptor._producerLogSegmentBytes);
     EXPECT_EQ(result._registration._createdBy, static_cast<TaskId>(1));
     EXPECT_EQ(result._registration._createdAt.time_since_epoch().count(), -9);
     EXPECT_EQ(result._registration._revision, 7u);
@@ -199,6 +200,38 @@ namespace
     task._descriptor._producerLogBytes.reset();
     task._descriptor._producerLogPublications = 0;
     expect_error(mapped::encode_task_definition(task, record_offset), ErrorCode::InvalidArgument);
+  }
+
+  // A segmented writer binds its quantum in the immutable Task definition.
+  // An omitted quantum keeps fixed storage even when byte limits are explicit.
+  TEST(SessionMetadata, TaskSegmentQuantumRoundTripsAndChecksTheEffectiveBudget)
+  {
+    auto task = task_definition();
+    task._descriptor._producerLogBytes = 16384;
+    task._descriptor._producerLogPublications = 32;
+    task._descriptor._producerLogSegmentBytes = 8192;
+    auto bytes = golden_task();
+    put_integer(bytes, 72, 16384, 8);
+    put_integer(bytes, 80, 32, 8);
+    put_integer(bytes, 88, 8192, 8);
+    EXPECT_EQ(require_value(mapped::encode_task_definition(task, record_offset)), bytes);
+    const auto decoded = require_value(mapped::decode_task_definition(bytes, record_offset));
+    EXPECT_EQ(decoded._descriptor._producerLogSegmentBytes, 8192u);
+
+    put_integer(bytes, 88, 0, 8);
+    EXPECT_FALSE(require_value(mapped::decode_task_definition(bytes, record_offset))._descriptor._producerLogSegmentBytes);
+    for (const auto malformed : {4096u, 8193u, 16384u})
+    {
+      put_integer(bytes, 88, malformed, 8);
+      expect_error(mapped::decode_task_definition(bytes, record_offset), ErrorCode::IoError);
+    }
+    task._descriptor._producerLogBytes.reset();
+    auto options = SessionOptions{};
+    options._producerLogBytes = 8192;
+    options._producerLogPublications = 8;
+    task._descriptor._producerLogPublications.reset();
+    expect_error(mapped::task_producer_log_limits(task._descriptor, options, ErrorCode::InvalidConfiguration),
+                 ErrorCode::InvalidConfiguration);
   }
 
   // Empty application versions/docs use zero offset-and-length slices. Up to
@@ -300,7 +333,7 @@ namespace
   // and references into another record rather than reading unrelated bytes.
   TEST(SessionMetadata, SlicesMustBeCanonicalOwnedAndBounded)
   {
-    for (const auto offset : {body_offset, std::uint64_t{8343}, std::uint64_t{8345},
+    for (const auto offset : {body_offset, std::uint64_t{8351}, std::uint64_t{8353},
                               std::numeric_limits<std::uint64_t>::max()})
     {
       auto body = golden_task();
@@ -311,7 +344,7 @@ namespace
     put_integer(body, 40, std::numeric_limits<std::uint64_t>::max(), 8);
     expect_error(mapped::decode_task_definition(body, record_offset), ErrorCode::IoError);
     body = golden_task();
-    put_integer(body, 48, 8344, 8); // Documentation overlaps the name.
+    put_integer(body, 48, 8352, 8); // Documentation overlaps the name.
     expect_error(mapped::decode_task_definition(body, record_offset), ErrorCode::IoError);
     body = golden_task();
     put_integer(body, 56, 0, 8); // An empty slice still has a nonzero offset.
@@ -340,7 +373,7 @@ namespace
       expect_error(mapped::encode_session_definition(session, record_offset), ErrorCode::InvalidArgument);
     }
     auto body = golden_task();
-    body[88] = std::byte{0xff};
+    body[96] = std::byte{0xff};
     expect_error(mapped::decode_task_definition(body, record_offset), ErrorCode::IoError);
     body = golden_session();
     body[138] = std::byte{0xff};

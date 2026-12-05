@@ -6,7 +6,19 @@ Framework **0.4.34**, milestone step **4.32**, implements step 3 of the [indepen
 
 Step **4.33**, framework **0.4.35**, adds private [recorded point-to-point endpoints](recorded-queue.md). It extends this storage API with cached `queue_sequence()` and explicitly live `poll_next(cursor)`. Live polling consumes one already validated record or validates at most one newly committed record after the cursor's cut is exhausted; independent cursor copies stay frozen. Ordinary `next()` and `capture()` retain their replay-cut behavior. Consumer progress with application acknowledgments and public admission remain later work.
 
-A **producer stream** is one logical Task's append-only message log. Its **committed tail** is the atomic byte offset immediately after its last accepted record. The physical file is reserved in advance; its length says nothing about how many messages have been accepted. Publication records and the data header use the [format-3 codecs](producer-log-format.md).
+A **producer stream** is one logical Task's append-only message log. Its **committed tail** is the atomic logical byte offset immediately after its last accepted record. The fixed profile reserves its file in advance. A producer configured for [segmentation](#on-demand-producer-segments) reserves space as it grows. Publication records and the data header use the [format-3 codecs](producer-log-format.md).
+
+## On-demand producer segments
+
+Framework **0.8.3** lets a recorded producer Task set `producer_log_segment_bytes` in its [TOML Task entry](configuration.md#tasks), or set `TaskDescriptor::_producerLogSegmentBytes`. Omit it for the fixed profile. Different producers in one Session can use different profiles. The Task's byte and record limits continue to bound its producer stream. Use fresh development Sessions with native Session format **5.6**.
+
+In the segmented profile, the original producer log path is a 4 KiB **control file**. Its inode anchors the producer claim, Queue connections, replay cuts, and the atomic tail. Numbered extent files hold the records. A record fits entirely in one extent. For quantum `Q`, extent `n` covers logical offsets starting at `4096 + n * Q`. Its first 4 KiB hold an identity header, and the last extent can be shorter when the producer's byte budget ends. The configured producer byte limit covers the sum of logical file lengths. Capacity consumed through the tail includes segment headers and any space skipped at the end of a rotated segment. The logical tail of an empty stream remains 4,096.
+
+The writer reserves the next extent under its existing producer claim. It writes and validates its header under a provisional name, then publishes the final name with a no-replace rename. A reader opens an extent only when a committed cut reaches its records. It validates the extent's size and its binding to the control inode and sealed producer identity. A rotation past unused space writes a checked padding marker at the old tail. The same release-store that accepts the next record makes that marker visible. Existing references continue to name the same bytes, and the reader pins its older mappings for borrowed payloads and frozen cuts.
+
+After an interruption, a replacement validates the committed prefix first. A provisional file becomes eligible for cleanup when a later append needs that extent. A fully published extent beyond the tail can be reused after validation. An allocation or preparation error before the tail store leaves the accepted prefix unchanged. A missing or damaged committed extent fails the open or read. No timeout displaces the current producer claim, and established messaging never takes the Session administrative gate. Returning credit or acknowledging processing leaves recorded bytes available for replay. Reclamation remains a later step.
+
+The fixed-profile mechanics below also describe the shared record encoding, acceptance, and replay contracts.
 
 ## Ownership and opening
 
