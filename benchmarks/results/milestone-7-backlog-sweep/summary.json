@@ -1,0 +1,4784 @@
+{
+  "cells": [
+    {
+      "credits": 8,
+      "offer_rate": 0,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 1,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 16.666666666666675,
+            "median": 0.0,
+            "min": 0.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 2240,
+            "median": 700.0,
+            "min": -400
+          },
+          "percent": {
+            "max": 22.672064777327925,
+            "median": 7.141064257028118,
+            "min": -3.2573289902280145
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 13078.098064669874,
+            "median": 10626.442826637242,
+            "min": 5706.358945436892
+          },
+          "percent": {
+            "max": 1.901898215885045,
+            "median": 1.531560406049548,
+            "min": 0.8302387433396508
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.011382079257998612,
+            "median": -0.0070207860392486054,
+            "min": -0.014093090802234087
+          },
+          "percent": {
+            "max": 0.011388023045677542,
+            "median": -0.007024269177485776,
+            "min": -0.014098237515824952
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 2680,
+            "median": 1040.0,
+            "min": -520
+          },
+          "percent": {
+            "max": 24.27536231884058,
+            "median": 9.26957382290623,
+            "min": -3.735632183908044
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": -40,
+            "median": -40.0,
+            "min": -80
+          },
+          "percent": {
+            "max": -1.6129032258064502,
+            "median": -1.6530054644808778,
+            "min": -3.2258064516129004
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": -0.00451405755649148,
+            "median": -0.008662180287558385,
+            "min": -0.01557333728590038
+          },
+          "percent": {
+            "max": -0.004516521328767897,
+            "median": -0.008667121955613366,
+            "min": -0.015579653353225975
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 16,
+            "median": 8.5,
+            "min": -5
+          },
+          "percent": {
+            "max": 150.0,
+            "median": 101.2987012987013,
+            "min": -19.23076923076923
+          }
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 7,
+            "median": 6.0,
+            "min": 6
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 7,
+            "median": 7.0,
+            "min": 7
+          },
+          "before_receive_p99_ns": {
+            "max": 12280,
+            "median": 9920.0,
+            "min": 9600
+          },
+          "completed_messages_per_second": {
+            "max": 696329.9958170899,
+            "median": 689778.8811838597,
+            "min": 687315.4247756362
+          },
+          "consumer_cpu_pct": {
+            "max": 99.9634939219654,
+            "median": 99.94956735373,
+            "min": 99.93645577605118
+          },
+          "delivery_p99_ns": {
+            "max": 13920,
+            "median": 11380.0,
+            "min": 10760
+          },
+          "in_receive_p99_ns": {
+            "max": 2480,
+            "median": 2460.0,
+            "min": 2400
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.95945951311374,
+            "median": 99.94647817583356,
+            "min": 99.94123535955244
+          },
+          "proven_credit_waits": {
+            "max": 26,
+            "median": 12.5,
+            "min": 6
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 7,
+            "median": 6.5,
+            "min": 6
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 7,
+            "median": 7.0,
+            "min": 7
+          },
+          "before_receive_p99_ns": {
+            "max": 12120,
+            "median": 11320.0,
+            "min": 10200
+          },
+          "completed_messages_per_second": {
+            "max": 705562.94871224,
+            "median": 702327.8965952569,
+            "min": 693021.7837210731
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95918875599955,
+            "median": 99.94377563891109,
+            "min": 99.9355917880321
+          },
+          "delivery_p99_ns": {
+            "max": 13720,
+            "median": 13080.0,
+            "min": 11800
+          },
+          "in_receive_p99_ns": {
+            "max": 2440,
+            "median": 2400.0,
+            "min": 2360
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.94388617582784,
+            "median": 99.94180605602827,
+            "min": 99.92874118103141
+          },
+          "proven_credit_waits": {
+            "max": 27,
+            "median": 21.5,
+            "min": 15
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 16,
+      "offer_rate": 0,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 9,
+            "median": 3.0,
+            "min": 2
+          },
+          "percent": {
+            "max": 179.99999999999997,
+            "median": 32.38636363636363,
+            "min": 25.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 10,
+            "median": 3.0,
+            "min": 3
+          },
+          "percent": {
+            "max": 200.0,
+            "median": 37.5,
+            "min": 25.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 12000,
+            "median": 4680.0,
+            "min": 3560
+          },
+          "percent": {
+            "max": 147.05882352941177,
+            "median": 33.06472491909385,
+            "min": 29.966329966329972
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 48741.06018487376,
+            "median": 13071.991234370566,
+            "min": 7932.329154258361
+          },
+          "percent": {
+            "max": 7.373409340317827,
+            "median": 1.886968534370359,
+            "min": 1.1509996000944378
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.0275004897250426,
+            "median": 0.0005354907934673747,
+            "min": -0.03723325240689235
+          },
+          "percent": {
+            "max": 0.027518500089174225,
+            "median": 0.000535885854913154,
+            "min": -0.03725672830401372
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 12000,
+            "median": 5420.0,
+            "min": 3480
+          },
+          "percent": {
+            "max": 126.58227848101266,
+            "median": 34.84736948740461,
+            "min": 26.363636363636367
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 0,
+            "median": -20.0,
+            "min": -360
+          },
+          "percent": {
+            "max": 0.0,
+            "median": -0.8196721311475419,
+            "min": -13.043478260869568
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.008244958405242642,
+            "median": -0.004704838998172534,
+            "min": -0.025314211454130486
+          },
+          "percent": {
+            "max": 0.008250303843460038,
+            "median": -0.0047076666750967,
+            "min": -0.025325106556595145
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 25,
+            "median": 6.5,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 11,
+            "median": 8.0,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 12,
+            "median": 8.0,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 16480,
+            "median": 11940.0,
+            "min": 8160
+          },
+          "completed_messages_per_second": {
+            "max": 694673.2839271835,
+            "median": 690014.0261578693,
+            "min": 661038.3058262817
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94559731020215,
+            "median": 99.93983351370872,
+            "min": 99.93455179580484
+          },
+          "delivery_p99_ns": {
+            "max": 17680,
+            "median": 13300.0,
+            "min": 9480
+          },
+          "in_receive_p99_ns": {
+            "max": 2760,
+            "median": 2440.0,
+            "min": 2440
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.95697904591492,
+            "median": 99.93952484712727,
+            "min": 99.93520919571854
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 14,
+            "median": 12.5,
+            "min": 10
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 15,
+            "median": 13.0,
+            "min": 11
+          },
+          "before_receive_p99_ns": {
+            "max": 21720,
+            "median": 18140.0,
+            "min": 15440
+          },
+          "completed_messages_per_second": {
+            "max": 709779.3660111554,
+            "median": 705838.3018283607,
+            "min": 697101.0442092003
+          },
+          "consumer_cpu_pct": {
+            "max": 99.96205228552988,
+            "median": 99.94467324018618,
+            "min": 99.89975558642726
+          },
+          "delivery_p99_ns": {
+            "max": 23880,
+            "median": 19760.0,
+            "min": 16680
+          },
+          "in_receive_p99_ns": {
+            "max": 2440,
+            "median": 2420.0,
+            "min": 2400
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.94345415412378,
+            "median": 99.93583339471468,
+            "min": 99.92963806128962
+          },
+          "proven_credit_waits": {
+            "max": 25,
+            "median": 6.5,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 32,
+      "offer_rate": 0,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 9,
+            "median": 3.5,
+            "min": 2
+          },
+          "percent": {
+            "max": 112.5,
+            "median": 45.238095238095234,
+            "min": 25.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 8,
+            "median": 3.5,
+            "min": 2
+          },
+          "percent": {
+            "max": 88.88888888888889,
+            "median": 40.0,
+            "min": 22.222222222222232
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 10560,
+            "median": 4960.0,
+            "min": 1840
+          },
+          "percent": {
+            "max": 81.98757763975155,
+            "median": 42.092544819253504,
+            "min": 13.939393939393941
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 18972.728724474087,
+            "median": 13644.811528704537,
+            "min": 11262.489350223215
+          },
+          "percent": {
+            "max": 2.772618169446006,
+            "median": 1.9882865304371444,
+            "min": 1.6306254012159238
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.010798560828419568,
+            "median": -0.002581095243030518,
+            "min": -0.008702490701196552
+          },
+          "percent": {
+            "max": 0.0108060466389448,
+            "median": -0.002582463918021638,
+            "min": -0.00870687314747931
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 10360,
+            "median": 5120.0,
+            "min": 1640
+          },
+          "percent": {
+            "max": 72.54901960784315,
+            "median": 39.42713477597198,
+            "min": 11.202185792349727
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": -40,
+            "median": -60.0,
+            "min": -120
+          },
+          "percent": {
+            "max": -1.6129032258064502,
+            "median": -2.432575356953992,
+            "min": -4.6875
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.012246276563004699,
+            "median": 0.0011937819930949445,
+            "min": -0.02975130551774896
+          },
+          "percent": {
+            "max": 0.012254774167441695,
+            "median": 0.0011944924564744053,
+            "min": -0.02976252288366954
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 9,
+            "median": 8.0,
+            "min": 7
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 10,
+            "median": 9.0,
+            "min": 8
+          },
+          "before_receive_p99_ns": {
+            "max": 13560,
+            "median": 13040.0,
+            "min": 10840
+          },
+          "completed_messages_per_second": {
+            "max": 690685.2635697374,
+            "median": 686926.245808516,
+            "min": 682297.8846600079
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94966681828313,
+            "median": 99.93705430816979,
+            "min": 99.9307257244825
+          },
+          "delivery_p99_ns": {
+            "max": 14800,
+            "median": 14460.0,
+            "min": 12040
+          },
+          "in_receive_p99_ns": {
+            "max": 2560,
+            "median": 2480.0,
+            "min": 2440
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.9623104332639,
+            "median": 99.94209151746645,
+            "min": 99.93065882470886
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 17,
+            "median": 11.5,
+            "min": 10
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 17,
+            "median": 12.5,
+            "min": 11
+          },
+          "before_receive_p99_ns": {
+            "max": 23440,
+            "median": 17160.0,
+            "min": 15040
+          },
+          "completed_messages_per_second": {
+            "max": 704516.4366922601,
+            "median": 702604.8774972531,
+            "min": 694634.2892921175
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94152428531092,
+            "median": 99.93781736387643,
+            "min": 99.93427602568259
+          },
+          "delivery_p99_ns": {
+            "max": 24640,
+            "median": 18540.0,
+            "min": 16280
+          },
+          "in_receive_p99_ns": {
+            "max": 2440,
+            "median": 2420.0,
+            "min": 2400
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.94840013318425,
+            "median": 99.94053778350336,
+            "min": 99.93255912774615
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 64,
+      "offer_rate": 0,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 7,
+            "median": 5.0,
+            "min": 3
+          },
+          "percent": {
+            "max": 83.33333333333333,
+            "median": 70.13888888888889,
+            "min": 27.27272727272727
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 7,
+            "median": 5.5,
+            "min": 3
+          },
+          "percent": {
+            "max": 100.0,
+            "median": 62.77777777777778,
+            "min": 25.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 9720,
+            "median": 6460.0,
+            "min": 3320
+          },
+          "percent": {
+            "max": 74.45887445887448,
+            "median": 59.360957185785566,
+            "min": 19.90407673860912
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 20446.29797188926,
+            "median": 20005.79011207272,
+            "min": 17764.83546985651
+          },
+          "percent": {
+            "max": 2.9965921818194685,
+            "median": 2.9220148166268056,
+            "min": 2.554952266668198
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.007642840195799749,
+            "median": 0.003131040013485631,
+            "min": -0.005871677527508723
+          },
+          "percent": {
+            "max": 0.007648076019006744,
+            "median": 0.0031333281671652724,
+            "min": -0.005875170786651118
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 9880,
+            "median": 6320.0,
+            "min": 3920
+          },
+          "percent": {
+            "max": 66.93766937669376,
+            "median": 52.59581105169341,
+            "min": 21.826280623608007
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": -80,
+            "median": -100.0,
+            "min": -120
+          },
+          "percent": {
+            "max": -3.1746031746031744,
+            "median": -3.9938556067588338,
+            "min": -4.761904761904767
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.023920054553386194,
+            "median": 0.000895147024245091,
+            "min": -0.028782419134088855
+          },
+          "percent": {
+            "max": 0.02393573800894,
+            "median": 0.0008960060805141001,
+            "min": -0.028797416444781287
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 11,
+            "median": 8.5,
+            "min": 6
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 12,
+            "median": 9.5,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 16680,
+            "median": 13200.0,
+            "min": 9240
+          },
+          "completed_messages_per_second": {
+            "max": 695309.8772770003,
+            "median": 684764.4600819487,
+            "min": 682156.385267304
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94054199833847,
+            "median": 99.93517062050144,
+            "min": 99.92830545261897
+          },
+          "delivery_p99_ns": {
+            "max": 17960,
+            "median": 14520.0,
+            "min": 10560
+          },
+          "in_receive_p99_ns": {
+            "max": 2520,
+            "median": 2520.0,
+            "min": 2480
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.95810796209975,
+            "median": 99.9470981009539,
+            "min": 99.9344768247741
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 16,
+            "median": 13.5,
+            "min": 11
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 17,
+            "median": 14.5,
+            "min": 12
+          },
+          "before_receive_p99_ns": {
+            "max": 23280,
+            "median": 19440.0,
+            "min": 16120
+          },
+          "completed_messages_per_second": {
+            "max": 713074.7127468569,
+            "median": 704772.6767256148,
+            "min": 702597.8301760064
+          },
+          "consumer_cpu_pct": {
+            "max": 99.93918348912999,
+            "median": 99.93668406235732,
+            "min": 99.93467032081097
+          },
+          "delivery_p99_ns": {
+            "max": 24640,
+            "median": 21020.0,
+            "min": 17320
+          },
+          "in_receive_p99_ns": {
+            "max": 2440,
+            "median": 2400.0,
+            "min": 2400
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.95839687932748,
+            "median": 99.9530865626555,
+            "min": 99.91913891361092
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "rate",
+        "credit"
+      ]
+    },
+    {
+      "credits": 128,
+      "offer_rate": 0,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 6,
+            "median": 5.0,
+            "min": 4
+          },
+          "percent": {
+            "max": 75.0,
+            "median": 63.49206349206349,
+            "min": 39.99999999999999
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 5,
+            "median": 5.0,
+            "min": 4
+          },
+          "percent": {
+            "max": 62.5,
+            "median": 52.77777777777778,
+            "min": 36.36363636363635
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 6800,
+            "median": 5860.0,
+            "min": 4800
+          },
+          "percent": {
+            "max": 58.823529411764696,
+            "median": 43.40452479267151,
+            "min": 30.76923076923077
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 22798.260701023042,
+            "median": 14721.985578294727,
+            "min": 10930.840272072819
+          },
+          "percent": {
+            "max": 3.3509953360030265,
+            "median": 2.1201002835082305,
+            "min": 1.585308657975415
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.009136285357655538,
+            "median": -0.008762997552366869,
+            "min": -0.015958766080331088
+          },
+          "percent": {
+            "max": 0.00914204111681638,
+            "median": -0.00876808252378014,
+            "min": -0.015965960550701208
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 6600,
+            "median": 5880.0,
+            "min": 4600
+          },
+          "percent": {
+            "max": 50.61349693251533,
+            "median": 39.57659987071752,
+            "min": 27.122641509433954
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": -40,
+            "median": -80.0,
+            "min": -120
+          },
+          "percent": {
+            "max": -1.6129032258064502,
+            "median": -3.252247488101534,
+            "min": -4.761904761904767
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.021596674324683818,
+            "median": -0.0003217327260784941,
+            "min": -0.01101699208679463
+          },
+          "percent": {
+            "max": 0.021613506938944482,
+            "median": -0.00032179847860303035,
+            "min": -0.011022266897542377
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 10,
+            "median": 8.5,
+            "min": 7
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 11,
+            "median": 9.5,
+            "min": 8
+          },
+          "before_receive_p99_ns": {
+            "max": 15600,
+            "median": 13600.0,
+            "min": 11560
+          },
+          "completed_messages_per_second": {
+            "max": 695987.4015405518,
+            "median": 691020.6460205624,
+            "min": 680342.9553028299
+          },
+          "consumer_cpu_pct": {
+            "max": 99.954938693797,
+            "median": 99.94364044627618,
+            "min": 99.93704076478632
+          },
+          "delivery_p99_ns": {
+            "max": 16960,
+            "median": 14940.0,
+            "min": 13040
+          },
+          "in_receive_p99_ns": {
+            "max": 2520,
+            "median": 2480.0,
+            "min": 2440
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.95214404810622,
+            "median": 99.94441611859034,
+            "min": 99.92211993029393
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 14,
+            "median": 14.0,
+            "min": 12
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 15,
+            "median": 14.5,
+            "min": 13
+          },
+          "before_receive_p99_ns": {
+            "max": 20400,
+            "median": 19460.0,
+            "min": 18360
+          },
+          "completed_messages_per_second": {
+            "max": 711942.4522454519,
+            "median": 704581.3909472653,
+            "min": 700439.486874209
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94617705014397,
+            "median": 99.94071952438878,
+            "min": 99.92729577638674
+          },
+          "delivery_p99_ns": {
+            "max": 21560,
+            "median": 20820.0,
+            "min": 19640
+          },
+          "in_receive_p99_ns": {
+            "max": 2440,
+            "median": 2400.0,
+            "min": 2360
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.94436708529177,
+            "median": 99.94376914552768,
+            "min": 99.94112705601943
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 256,
+      "offer_rate": 0,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 4,
+            "median": 2.5,
+            "min": 1
+          },
+          "percent": {
+            "max": 44.44444444444444,
+            "median": 29.166666666666664,
+            "min": 6.666666666666665
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 4,
+            "median": 3.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 44.44444444444444,
+            "median": 31.111111111111114,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 4840,
+            "median": 3340.0,
+            "min": 240
+          },
+          "percent": {
+            "max": 34.87031700288183,
+            "median": 25.722477064220186,
+            "min": 1.098901098901095
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 16297.079803789966,
+            "median": 9739.772874303977,
+            "min": -2838.410757213249
+          },
+          "percent": {
+            "max": 2.3431802383024003,
+            "median": 1.4182017621947374,
+            "min": -0.4037997914823066
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.00942256927422136,
+            "median": 0.005267818530526824,
+            "min": 0.0024476279795351275
+          },
+          "percent": {
+            "max": 0.009428184000248585,
+            "median": 0.005271701390618944,
+            "min": 0.002449068026733059
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 5120,
+            "median": 3580.0,
+            "min": 40
+          },
+          "percent": {
+            "max": 33.68421052631578,
+            "median": 24.809523809523803,
+            "min": 0.1718213058419238
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 0,
+            "median": -40.0,
+            "min": -80
+          },
+          "percent": {
+            "max": 0.0,
+            "median": -1.6269841269841323,
+            "min": -3.2258064516129004
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": -0.0017874596035767354,
+            "median": -0.011047750185319671,
+            "min": -0.01868265362148236
+          },
+          "percent": {
+            "max": -0.0017886937340616527,
+            "median": -0.011053970581315076,
+            "min": -0.018692294534894405
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": null,
+          "percent": null
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 15,
+            "median": 9.0,
+            "min": 8
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 16,
+            "median": 9.5,
+            "min": 9
+          },
+          "before_receive_p99_ns": {
+            "max": 21840,
+            "median": 13480.0,
+            "min": 12800
+          },
+          "completed_messages_per_second": {
+            "max": 702925.2657099549,
+            "median": 694073.4539675917,
+            "min": 681291.2673400198
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94120019568378,
+            "median": 99.93693009636078,
+            "min": 99.9241595288467
+          },
+          "delivery_p99_ns": {
+            "max": 23280,
+            "median": 14920.0,
+            "min": 14000
+          },
+          "in_receive_p99_ns": {
+            "max": 2520,
+            "median": 2460.0,
+            "min": 2400
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.94842306066556,
+            "median": 99.94380201070382,
+            "min": 99.93100381206008
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 16,
+            "median": 12.5,
+            "min": 10
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 16,
+            "median": 13.5,
+            "min": 11
+          },
+          "before_receive_p99_ns": {
+            "max": 22080,
+            "median": 18120.0,
+            "min": 15040
+          },
+          "completed_messages_per_second": {
+            "max": 711808.2290270781,
+            "median": 701104.5399008424,
+            "min": 691284.3469515801
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94986999765669,
+            "median": 99.93977468421804,
+            "min": 99.93220638547406
+          },
+          "delivery_p99_ns": {
+            "max": 23320,
+            "median": 19920.0,
+            "min": 16280
+          },
+          "in_receive_p99_ns": {
+            "max": 2480,
+            "median": 2420.0,
+            "min": 2360
+          },
+          "offer_lag_p99_ns": null,
+          "producer_cpu_pct": {
+            "max": 99.93682797481956,
+            "median": 99.9294783797503,
+            "min": 99.92868054621742
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": null,
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 64,
+      "offer_rate": 200000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 360,
+            "median": 80.0,
+            "min": -40
+          },
+          "percent": {
+            "max": 9.375,
+            "median": 2.05133599831685,
+            "min": -0.92592592592593
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 0.9276764282840304,
+            "median": -0.02319210022687912,
+            "min": -3.9547643256082665
+          },
+          "percent": {
+            "max": 0.0004638537763890227,
+            "median": -1.1596363475030458e-05,
+            "min": -0.0019774410594419756
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.007690618141410255,
+            "median": 0.0021124082962984403,
+            "min": -0.000219019355341743
+          },
+          "percent": {
+            "max": 0.007694515039369243,
+            "median": 0.0021133645428772496,
+            "min": -0.00021911435065247176
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 480,
+            "median": 180.0,
+            "min": -520
+          },
+          "percent": {
+            "max": 8.391608391608397,
+            "median": 3.172138420585624,
+            "min": -8.441558441558438
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 320,
+            "median": -40.0,
+            "min": -440
+          },
+          "percent": {
+            "max": 7.272727272727275,
+            "median": -0.7833273445921718,
+            "min": -8.730158730158733
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": 568,
+            "median": -206.0,
+            "min": -2052
+          },
+          "percent": {
+            "max": 2.2495049504950515,
+            "median": -0.6527225066926934,
+            "min": -9.673769564397517
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.019898143638698684,
+            "median": -3.587361437951131e-05,
+            "min": -0.004053152551392714
+          },
+          "percent": {
+            "max": 0.019910324112215605,
+            "median": -3.5851957352894814e-05,
+            "min": -0.004054780444961992
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": 884,
+            "median": -133.0,
+            "min": -1800
+          },
+          "percent": {
+            "max": 2.6612679955703156,
+            "median": -0.20267881098511298,
+            "min": -6.076564715414223
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 2,
+            "median": 2.0,
+            "min": 2
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 2,
+            "median": 2.0,
+            "min": 2
+          },
+          "before_receive_p99_ns": {
+            "max": 4320,
+            "median": 3900.0,
+            "min": 3840
+          },
+          "completed_messages_per_second": {
+            "max": 199994.5924313692,
+            "median": 199994.26102917886,
+            "min": 199993.2900200486
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95664578089327,
+            "median": 99.95523610309635,
+            "min": 99.94935485947319
+          },
+          "delivery_p99_ns": {
+            "max": 6160,
+            "median": 5800.0,
+            "min": 5520
+          },
+          "in_receive_p99_ns": {
+            "max": 5040,
+            "median": 4720.0,
+            "min": 4400
+          },
+          "offer_lag_p99_ns": {
+            "max": 25313,
+            "median": 23231.0,
+            "min": 20416
+          },
+          "producer_cpu_pct": {
+            "max": 99.96200567320912,
+            "median": 99.95732080014422,
+            "min": 99.93882332881462
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 34076,
+            "median": 31604.5,
+            "min": 28896
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 2,
+            "median": 2.0,
+            "min": 2
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 2,
+            "median": 2.0,
+            "min": 2
+          },
+          "before_receive_p99_ns": {
+            "max": 4280,
+            "median": 4100.0,
+            "min": 3960
+          },
+          "completed_messages_per_second": {
+            "max": 199994.54482653303,
+            "median": 199994.34891464724,
+            "min": 199990.08838185022
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95779291303624,
+            "median": 99.95697479368184,
+            "min": 99.95642676153793
+          },
+          "delivery_p99_ns": {
+            "max": 6200,
+            "median": 5880.0,
+            "min": 5640
+          },
+          "in_receive_p99_ns": {
+            "max": 4720,
+            "median": 4680.0,
+            "min": 4600
+          },
+          "offer_lag_p99_ns": {
+            "max": 25818,
+            "median": 22658.5,
+            "min": 19160
+          },
+          "producer_cpu_pct": {
+            "max": 99.96095665181277,
+            "median": 99.95726040273284,
+            "min": 99.95576638889227
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 34471,
+            "median": 31353.0,
+            "min": 27822
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "rate"
+      ]
+    },
+    {
+      "credits": 64,
+      "offer_rate": 400000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 1,
+            "median": 0.5,
+            "min": -1
+          },
+          "percent": {
+            "max": 25.0,
+            "median": 12.5,
+            "min": -19.999999999999996
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 1,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 25.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 880,
+            "median": 599.5,
+            "min": -680
+          },
+          "percent": {
+            "max": 13.017751479289942,
+            "median": 8.272512143479894,
+            "min": -8.0952380952381
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 4.684112097718753,
+            "median": -3.0252700952114537,
+            "min": -15.224335548118688
+          },
+          "percent": {
+            "max": 0.0011714582971888987,
+            "median": -0.0007565709621848438,
+            "min": -0.0038072661332488877
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.00883605207832261,
+            "median": -0.001122041897289705,
+            "min": -0.0080995330239233
+          },
+          "percent": {
+            "max": 0.008841649341562174,
+            "median": -0.0011226781803708175,
+            "min": -0.00810349625907092
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 720,
+            "median": 400.0,
+            "min": -880
+          },
+          "percent": {
+            "max": 8.61244019138756,
+            "median": 4.54434250764526,
+            "min": -8.870967741935488
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 80,
+            "median": 20.0,
+            "min": -160
+          },
+          "percent": {
+            "max": 1.9230769230769162,
+            "median": 0.462962962962965,
+            "min": -3.6036036036036
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": 1633,
+            "median": 816.0,
+            "min": 143
+          },
+          "percent": {
+            "max": 4.853330163164626,
+            "median": 2.159709636717144,
+            "min": 0.4156735073542306
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.004588688349045356,
+            "median": 0.00026994167799898605,
+            "min": -0.012494128744435784
+          },
+          "percent": {
+            "max": 0.004591285059074579,
+            "median": 0.0002700351773576859,
+            "min": -0.012500669946258203
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": 1876,
+            "median": 811.0,
+            "min": 207
+          },
+          "percent": {
+            "max": 4.768925720677197,
+            "median": 1.8478373789189595,
+            "min": 0.513163766175806
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 5,
+            "median": 4.0,
+            "min": 4
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 5,
+            "median": 5.0,
+            "min": 4
+          },
+          "before_receive_p99_ns": {
+            "max": 8400,
+            "median": 7280.5,
+            "min": 6760
+          },
+          "completed_messages_per_second": {
+            "max": 399875.79053508356,
+            "median": 399859.5440704285,
+            "min": 399851.3980003403
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95109228133298,
+            "median": 99.94414904726187,
+            "min": 99.9366943538312
+          },
+          "delivery_p99_ns": {
+            "max": 9920,
+            "median": 8860.0,
+            "min": 8360
+          },
+          "in_receive_p99_ns": {
+            "max": 4440,
+            "median": 4320.0,
+            "min": 4160
+          },
+          "offer_lag_p99_ns": {
+            "max": 37813,
+            "median": 36058.0,
+            "min": 33647
+          },
+          "producer_cpu_pct": {
+            "max": 99.94825936394518,
+            "median": 99.94555791047758,
+            "min": 99.9428490045805
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 44038,
+            "median": 41971.5,
+            "min": 39338
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 5,
+            "median": 4.5,
+            "min": 4
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 5,
+            "median": 5.0,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 7920,
+            "median": 7780.0,
+            "min": 7640
+          },
+          "completed_messages_per_second": {
+            "max": 399860.56619953545,
+            "median": 399858.8608563822,
+            "min": 399851.3980003403
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94553040590952,
+            "median": 99.94411854535119,
+            "min": 99.94080966833585
+          },
+          "delivery_p99_ns": {
+            "max": 9280,
+            "median": 9160.0,
+            "min": 9040
+          },
+          "in_receive_p99_ns": {
+            "max": 4360,
+            "median": 4300.0,
+            "min": 4240
+          },
+          "offer_lag_p99_ns": {
+            "max": 38949,
+            "median": 36745.0,
+            "min": 34545
+          },
+          "producer_cpu_pct": {
+            "max": 99.95050679161143,
+            "median": 99.94458638981123,
+            "min": 99.93517906120755
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 45106,
+            "median": 42686.5,
+            "min": 40545
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "rate"
+      ]
+    },
+    {
+      "credits": 64,
+      "offer_rate": 550000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 2,
+            "median": 0.5,
+            "min": -1
+          },
+          "percent": {
+            "max": 39.99999999999999,
+            "median": 9.999999999999998,
+            "min": -16.666666666666664
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 2,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 33.33333333333333,
+            "median": 18.333333333333336,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 2520,
+            "median": 920.0,
+            "min": -400
+          },
+          "percent": {
+            "max": 26.80851063829788,
+            "median": 10.511089681774344,
+            "min": -4.23728813559322
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 237.7711076469859,
+            "median": 0.7381393595132977,
+            "min": -32.45495249016676
+          },
+          "percent": {
+            "max": 0.04327712289258212,
+            "median": 0.0001342715170105091,
+            "min": -0.005904376343879303
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.03321244801291812,
+            "median": 0.019963357973686868,
+            "min": -0.04021968714701529
+          },
+          "percent": {
+            "max": 0.03323915256741028,
+            "median": 0.01998000022643831,
+            "min": -0.040244473384531965
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 2080,
+            "median": 1220.0,
+            "min": -40
+          },
+          "percent": {
+            "max": 17.993079584775096,
+            "median": 11.726723447623211,
+            "min": -0.36496350364964014
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 0,
+            "median": -100.0,
+            "min": -240
+          },
+          "percent": {
+            "max": 0.0,
+            "median": -2.6830663615560635,
+            "min": -6.451612903225811
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": 277763,
+            "median": -268.0,
+            "min": -1288
+          },
+          "percent": {
+            "max": 611.6780444835939,
+            "median": -0.681119682341691,
+            "min": -2.898550724637683
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.01771622233131609,
+            "median": 0.001343373716586882,
+            "min": -0.022708657335641647
+          },
+          "percent": {
+            "max": 0.017728930482596716,
+            "median": 0.0013455938566941938,
+            "min": -0.0227232478651751
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": 275904,
+            "median": 244.5,
+            "min": -434
+          },
+          "percent": {
+            "max": 538.8013357548773,
+            "median": 0.5475567742523058,
+            "min": -0.961112587474533
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 6,
+            "median": 5.0,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 6,
+            "median": 6.0,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 9760,
+            "median": 9420.0,
+            "min": 8160
+          },
+          "completed_messages_per_second": {
+            "max": 549676.216418638,
+            "median": 549639.1794100065,
+            "min": 549415.237785483
+          },
+          "consumer_cpu_pct": {
+            "max": 99.93841082902988,
+            "median": 99.92471383816687,
+            "min": 99.91322971637052
+          },
+          "delivery_p99_ns": {
+            "max": 11560,
+            "median": 11180.0,
+            "min": 9640
+          },
+          "in_receive_p99_ns": {
+            "max": 3800,
+            "median": 3740.0,
+            "min": 3680
+          },
+          "offer_lag_p99_ns": {
+            "max": 45410,
+            "median": 41902.0,
+            "min": 39355
+          },
+          "producer_cpu_pct": {
+            "max": 99.9400309483591,
+            "median": 99.93205499738733,
+            "min": 99.91844573319702
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 51207,
+            "median": 47850.5,
+            "min": 45156
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 7,
+            "median": 5.5,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 8,
+            "median": 6.5,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 11920,
+            "median": 9880.0,
+            "min": 9040
+          },
+          "completed_messages_per_second": {
+            "max": 549658.5962231403,
+            "median": 549648.3851796389,
+            "min": 549621.2388755918
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95287178818285,
+            "median": 99.94146238424085,
+            "min": 99.89819114188286
+          },
+          "delivery_p99_ns": {
+            "max": 13640,
+            "median": 11740.0,
+            "min": 10920
+          },
+          "in_receive_p99_ns": {
+            "max": 3760,
+            "median": 3640.0,
+            "min": 3480
+          },
+          "offer_lag_p99_ns": {
+            "max": 323173,
+            "median": 41423.5,
+            "min": 38488
+          },
+          "producer_cpu_pct": {
+            "max": 99.94603591819893,
+            "median": 99.93058171449465,
+            "min": 99.91308164157141
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 327111,
+            "median": 48095.0,
+            "min": 44722
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "rate"
+      ]
+    },
+    {
+      "credits": 8,
+      "offer_rate": 625000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 1,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 19.999999999999996,
+            "median": 0.0,
+            "min": 0.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 2,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 39.99999999999999,
+            "median": 19.999999999999996,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 1800,
+            "median": 640.0,
+            "min": -120
+          },
+          "percent": {
+            "max": 21.95121951219512,
+            "median": 7.920792079207928,
+            "min": -1.2820512820512775
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 89.48422816966195,
+            "median": 40.474962709937245,
+            "min": -47.604325325693935
+          },
+          "percent": {
+            "max": 0.014331390146749001,
+            "median": 0.006481881280134827,
+            "min": -0.007622750097657782
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": -0.0013817328610485902,
+            "median": -0.006936286128578217,
+            "min": -0.012044529594291475
+          },
+          "percent": {
+            "max": -0.0013826720483667287,
+            "median": -0.0069403757032904245,
+            "min": -0.012051663886203379
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 1680,
+            "median": 640.0,
+            "min": -40
+          },
+          "percent": {
+            "max": 17.796610169491522,
+            "median": 6.8085106382978715,
+            "min": -0.37735849056603765
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 80,
+            "median": -40.0,
+            "min": -40
+          },
+          "percent": {
+            "max": 2.4096385542168752,
+            "median": -1.17647058823529,
+            "min": -1.2195121951219523
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": 19874,
+            "median": -1082.5,
+            "min": -14990
+          },
+          "percent": {
+            "max": 40.83251150558842,
+            "median": -2.2895828943735985,
+            "min": -22.938377021836597
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.005723926119159728,
+            "median": -0.0019480540879257546,
+            "min": -0.019146541243870274
+          },
+          "percent": {
+            "max": 0.005728013967143397,
+            "median": -0.0019490246434716862,
+            "min": -0.019159176704952596
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 4,
+            "median": 2.0,
+            "min": 1
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": 19628,
+            "median": -192.5,
+            "min": -13938
+          },
+          "percent": {
+            "max": 36.24210642933639,
+            "median": -0.45754969601555784,
+            "min": -19.718190306425598
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 5,
+            "median": 5.0,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 6,
+            "median": 5.0,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 9360,
+            "median": 8140.0,
+            "min": 8080
+          },
+          "completed_messages_per_second": {
+            "max": 624503.2923261642,
+            "median": 624453.2193618609,
+            "min": 624393.2183365965
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94723752383153,
+            "median": 99.94040072868873,
+            "min": 99.93207447022499
+          },
+          "delivery_p99_ns": {
+            "max": 10600,
+            "median": 9420.0,
+            "min": 9400
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3360.0,
+            "min": 3280
+          },
+          "offer_lag_p99_ns": {
+            "max": 65349,
+            "median": 50241.5,
+            "min": 48672
+          },
+          "producer_cpu_pct": {
+            "max": 99.94636350327347,
+            "median": 99.93831701415462,
+            "min": 99.92863411303883
+          },
+          "proven_credit_waits": {
+            "max": 3,
+            "median": 1.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 70686,
+            "median": 55881.5,
+            "min": 54158
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 6,
+            "median": 5.0,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 7,
+            "median": 6.0,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 10000,
+            "median": 9020.0,
+            "min": 8640
+          },
+          "completed_messages_per_second": {
+            "max": 624516.1110309904,
+            "median": 624476.9900914587,
+            "min": 624455.6880008385
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94517414190156,
+            "median": 99.92972531992305,
+            "min": 99.92818983497384
+          },
+          "delivery_p99_ns": {
+            "max": 11120,
+            "median": 10360.0,
+            "min": 9920
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3360.0,
+            "min": 3240
+          },
+          "offer_lag_p99_ns": {
+            "max": 68546,
+            "median": 51627.5,
+            "min": 45422
+          },
+          "producer_cpu_pct": {
+            "max": 99.94654155174968,
+            "median": 99.93643391378413,
+            "min": 99.91490354200306
+          },
+          "proven_credit_waits": {
+            "max": 7,
+            "median": 2.5,
+            "min": 2
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 73786,
+            "median": 58123.0,
+            "min": 51880
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 16,
+      "offer_rate": 625000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 2,
+            "median": 0.5,
+            "min": 0
+          },
+          "percent": {
+            "max": 33.33333333333333,
+            "median": 9.999999999999998,
+            "min": 0.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 2,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 33.33333333333333,
+            "median": 0.0,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 2680,
+            "median": 660.0,
+            "min": -440
+          },
+          "percent": {
+            "max": 28.270042194092838,
+            "median": 7.591754650578187,
+            "min": -4.296875
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 71.87215133209247,
+            "median": -43.082703105174005,
+            "min": -65.70706347655505
+          },
+          "percent": {
+            "max": 0.011510622675325877,
+            "median": -0.006898663530241489,
+            "min": -0.010521243879724196
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.012661709298100732,
+            "median": -0.0005351932586776798,
+            "min": -0.013031681522022609
+          },
+          "percent": {
+            "max": 0.012670732537989338,
+            "median": -0.0005356252963328867,
+            "min": -0.013038943159271454
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 2440,
+            "median": 520.0,
+            "min": -600
+          },
+          "percent": {
+            "max": 21.70818505338079,
+            "median": 5.179282868525892,
+            "min": -5.067567567567566
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 40,
+            "median": 20.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 1.2499999999999956,
+            "median": 0.5952380952380931,
+            "min": 0.0
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": 7439,
+            "median": 4508.5,
+            "min": -3005
+          },
+          "percent": {
+            "max": 14.706812700170024,
+            "median": 9.385827408869819,
+            "min": -5.926437234986692
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.010139528504666373,
+            "median": -0.007621783894578016,
+            "min": -0.03057977839513626
+          },
+          "percent": {
+            "max": 0.010145774581071798,
+            "median": -0.0076260209373846255,
+            "min": -0.030597205655913395
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": 7298,
+            "median": 4654.0,
+            "min": -2647
+          },
+          "percent": {
+            "max": 12.97491421764716,
+            "median": 8.609409231412835,
+            "min": -4.701014083506494
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 6,
+            "median": 5.5,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 7,
+            "median": 6.0,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 10240,
+            "median": 9160.0,
+            "min": 8640
+          },
+          "completed_messages_per_second": {
+            "max": 624518.0154331499,
+            "median": 624506.7856187051,
+            "min": 624398.4653075368
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94563855188053,
+            "median": 99.94112248836174,
+            "min": 99.92878675428675
+          },
+          "delivery_p99_ns": {
+            "max": 11840,
+            "median": 10960.0,
+            "min": 10040
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3380.0,
+            "min": 3200
+          },
+          "offer_lag_p99_ns": {
+            "max": 50705,
+            "median": 50093.5,
+            "min": 47223
+          },
+          "producer_cpu_pct": {
+            "max": 99.94753878804516,
+            "median": 99.94073981942677,
+            "min": 99.92687380234479
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 56307,
+            "median": 55535.0,
+            "min": 53502
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 8,
+            "median": 6.0,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 8,
+            "median": 6.5,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 12160,
+            "median": 9700.0,
+            "min": 9200
+          },
+          "completed_messages_per_second": {
+            "max": 624470.3374588689,
+            "median": 624463.7029155999,
+            "min": 624452.3083696733
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94822391169443,
+            "median": 99.93786480490283,
+            "min": 99.93127640264939
+          },
+          "delivery_p99_ns": {
+            "max": 13680,
+            "median": 11160.0,
+            "min": 10680
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3400.0,
+            "min": 3240
+          },
+          "offer_lag_p99_ns": {
+            "max": 58021,
+            "median": 52922.5,
+            "min": 47700
+          },
+          "producer_cpu_pct": {
+            "max": 99.94857620118789,
+            "median": 99.92958451130039,
+            "min": 99.91246318777519
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 63545,
+            "median": 58816.5,
+            "min": 53660
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 32,
+      "offer_rate": 625000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 2,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 50.0,
+            "median": 19.999999999999996,
+            "min": 0.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 1,
+            "median": 0.5,
+            "min": 0
+          },
+          "percent": {
+            "max": 19.999999999999996,
+            "median": 9.999999999999998,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 1920,
+            "median": 760.0,
+            "min": 240
+          },
+          "percent": {
+            "max": 25.945945945945947,
+            "median": 8.907820008737444,
+            "min": 2.764976958525356
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 26.662970761884935,
+            "median": 3.088528125488665,
+            "min": -2.856484992080368
+          },
+          "percent": {
+            "max": 0.004269358069985962,
+            "median": 0.0004945618633178661,
+            "min": -0.000457399445152884
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.013871257227151546,
+            "median": -0.006289792163876484,
+            "min": -0.01075037987179428
+          },
+          "percent": {
+            "max": 0.013881068359000714,
+            "median": -0.0062933366519191125,
+            "min": -0.010756867332595288
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 2120,
+            "median": 799.5,
+            "min": 480
+          },
+          "percent": {
+            "max": 23.98190045248869,
+            "median": 7.983672367844008,
+            "min": 4.800000000000004
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": -1566,
+            "median": -5864.0,
+            "min": -23021
+          },
+          "percent": {
+            "max": -3.0214510707938125,
+            "median": -10.14443800754266,
+            "min": -31.25135751520417
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.028667755198910072,
+            "median": 0.016620292579403895,
+            "min": 0.0007589491684143468
+          },
+          "percent": {
+            "max": 0.028691844338601946,
+            "median": 0.016632895016133187,
+            "min": 0.0007594112690023636
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": -916,
+            "median": -6028.5,
+            "min": -23282
+          },
+          "percent": {
+            "max": -1.6106344070896061,
+            "median": -9.560539756914139,
+            "min": -29.56669714517931
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 5,
+            "median": 5.0,
+            "min": 4
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 6,
+            "median": 5.5,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 8720,
+            "median": 8540.0,
+            "min": 7400
+          },
+          "completed_messages_per_second": {
+            "max": 624527.0734049163,
+            "median": 624512.4987270238,
+            "min": 624479.5011573586
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94762669651004,
+            "median": 99.9409441839656,
+            "min": 99.92932005234697
+          },
+          "delivery_p99_ns": {
+            "max": 10200,
+            "median": 9940.5,
+            "min": 8840
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3400.0,
+            "min": 3280
+          },
+          "offer_lag_p99_ns": {
+            "max": 73664,
+            "median": 57432.5,
+            "min": 51516
+          },
+          "producer_cpu_pct": {
+            "max": 99.93915015276889,
+            "median": 99.92542789542514,
+            "min": 99.91559108296286
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 78744,
+            "median": 62890.5,
+            "min": 56872
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 6,
+            "median": 6.0,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 6,
+            "median": 6.0,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 9360,
+            "median": 9300.0,
+            "min": 8920
+          },
+          "completed_messages_per_second": {
+            "max": 624546.0948105495,
+            "median": 624516.0815611356,
+            "min": 624483.2976255227
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94419591806863,
+            "median": 99.9381204084676,
+            "min": 99.928939674812
+          },
+          "delivery_p99_ns": {
+            "max": 10960,
+            "median": 10840.0,
+            "min": 10480
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3400.0,
+            "min": 3280
+          },
+          "offer_lag_p99_ns": {
+            "max": 55110,
+            "median": 50296.5,
+            "min": 48027
+          },
+          "producer_cpu_pct": {
+            "max": 99.9497573255954,
+            "median": 99.94230935708947,
+            "min": 99.93388827633382
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 59516,
+            "median": 55709.0,
+            "min": 54208
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 64,
+      "offer_rate": 625000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 3,
+            "median": 0.5,
+            "min": -1
+          },
+          "percent": {
+            "max": 60.00000000000001,
+            "median": 9.999999999999998,
+            "min": -12.5
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 2,
+            "median": 0.5,
+            "min": 0
+          },
+          "percent": {
+            "max": 33.33333333333333,
+            "median": 8.333333333333337,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 3240,
+            "median": 1100.0,
+            "min": -400
+          },
+          "percent": {
+            "max": 35.682819383259925,
+            "median": 13.129946787103696,
+            "min": -3.194888178913735
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 39.99224874214269,
+            "median": 22.382251453003846,
+            "min": -108.03578734630719
+          },
+          "percent": {
+            "max": 0.0064039287187789284,
+            "median": 0.00358402922366885,
+            "min": -0.017299768517686775
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.01044502507718903,
+            "median": 0.006446761817549884,
+            "min": -0.011134262421961694
+          },
+          "percent": {
+            "max": 0.010452117518355841,
+            "median": 0.006450908084310036,
+            "min": -0.011139753331823599
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 3720,
+            "median": 1320.0,
+            "min": 160
+          },
+          "percent": {
+            "max": 35.63218390804597,
+            "median": 12.511326567596948,
+            "min": 1.6129032258064502
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 80,
+            "median": 0.0,
+            "min": -40
+          },
+          "percent": {
+            "max": 2.4390243902439046,
+            "median": 0.0,
+            "min": -1.17647058823529
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": -1606,
+            "median": -2524.5,
+            "min": -6586
+          },
+          "percent": {
+            "max": -3.3229934803202243,
+            "median": -5.505570597261372,
+            "min": -11.748755730774029
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.01594298581774467,
+            "median": 0.00994763852798286,
+            "min": -0.003201834146437932
+          },
+          "percent": {
+            "max": 0.01595402083676145,
+            "median": 0.009953804214646311,
+            "min": -0.003203553833153183
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": 241,
+            "median": -2006.0,
+            "min": -5200
+          },
+          "percent": {
+            "max": 0.41044331283954794,
+            "median": -3.9454333332193894,
+            "min": -8.228499090117891
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 8,
+            "median": 5.0,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 8,
+            "median": 6.0,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 12520,
+            "median": 8820.0,
+            "min": 8360
+          },
+          "completed_messages_per_second": {
+            "max": 624514.2304452555,
+            "median": 624494.104129425,
+            "min": 624488.9269563882
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95070887393886,
+            "median": 99.93568171404556,
+            "min": 99.93214349959237
+          },
+          "delivery_p99_ns": {
+            "max": 14240,
+            "median": 10180.0,
+            "min": 9920
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3400.0,
+            "min": 3280
+          },
+          "offer_lag_p99_ns": {
+            "max": 56057,
+            "median": 49204.0,
+            "min": 43441
+          },
+          "producer_cpu_pct": {
+            "max": 99.94631940635615,
+            "median": 99.9383312316518,
+            "min": 99.93083236423229
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 63195,
+            "median": 54889.5,
+            "min": 50039
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 8,
+            "median": 6.5,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 8,
+            "median": 7.5,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 12320,
+            "median": 11240.0,
+            "min": 8760
+          },
+          "completed_messages_per_second": {
+            "max": 624535.5245747715,
+            "median": 624523.9609522749,
+            "min": 624384.6401454743
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94319884702502,
+            "median": 99.94182331468538,
+            "min": 99.9395746115169
+          },
+          "delivery_p99_ns": {
+            "max": 14760,
+            "median": 13100.0,
+            "min": 10080
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3380.0,
+            "min": 3360
+          },
+          "offer_lag_p99_ns": {
+            "max": 52048,
+            "median": 45653.0,
+            "min": 41311
+          },
+          "producer_cpu_pct": {
+            "max": 99.94894755757849,
+            "median": 99.94719276641555,
+            "min": 99.94311757220972
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 58958,
+            "median": 53595.5,
+            "min": 47893
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "rate",
+        "credit"
+      ]
+    },
+    {
+      "credits": 128,
+      "offer_rate": 625000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 3,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 75.0,
+            "median": 18.333333333333336,
+            "min": 0.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 3,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 60.00000000000001,
+            "median": 18.333333333333336,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 3280,
+            "median": 1000.0,
+            "min": 760
+          },
+          "percent": {
+            "max": 42.48704663212435,
+            "median": 10.98251028806584,
+            "min": 9.45273631840795
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 58.557292950106785,
+            "median": 3.3326474315836094,
+            "min": -20.47096157085616
+          },
+          "percent": {
+            "max": 0.0093770976967944,
+            "median": 0.0005336475600359325,
+            "min": -0.0032779419586237424
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.02028086132504825,
+            "median": 0.0024017932400468567,
+            "min": -0.00892667269796732
+          },
+          "percent": {
+            "max": 0.020294431928657986,
+            "median": 0.002403559013786083,
+            "min": -0.0089323519459783
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 3280,
+            "median": 1240.0,
+            "min": 600
+          },
+          "percent": {
+            "max": 36.28318584070796,
+            "median": 11.56161398902219,
+            "min": 6.355932203389836
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 0,
+            "median": -40.0,
+            "min": -120
+          },
+          "percent": {
+            "max": 0.0,
+            "median": -1.1764705882352955,
+            "min": -3.4482758620689613
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": 1606,
+            "median": 145.0,
+            "min": -16579
+          },
+          "percent": {
+            "max": 3.2895680137645655,
+            "median": 0.31627099175040585,
+            "min": -25.419726775118445
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.0011440610178823363,
+            "median": -0.0033581665497450786,
+            "min": -0.010674774071560478
+          },
+          "percent": {
+            "max": 0.0011446729437869507,
+            "median": -0.0033603221804179295,
+            "min": -0.010680809259377977
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": 2600,
+            "median": -9.5,
+            "min": -13659
+          },
+          "percent": {
+            "max": 4.865451551330513,
+            "median": -0.011745298830329043,
+            "min": -19.540492982933
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 6,
+            "median": 5.0,
+            "min": 4
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 6,
+            "median": 5.5,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 9720,
+            "median": 8340.0,
+            "min": 7720
+          },
+          "completed_messages_per_second": {
+            "max": 624545.6424733121,
+            "median": 624512.0226051507,
+            "min": 624471.3966258572
+          },
+          "consumer_cpu_pct": {
+            "max": 99.93641934348422,
+            "median": 99.93297712279136,
+            "min": 99.92520143046642
+          },
+          "delivery_p99_ns": {
+            "max": 11320,
+            "median": 9780.0,
+            "min": 9040
+          },
+          "in_receive_p99_ns": {
+            "max": 3480,
+            "median": 3400.0,
+            "min": 3400
+          },
+          "offer_lag_p99_ns": {
+            "max": 65221,
+            "median": 48677.0,
+            "min": 47862
+          },
+          "producer_cpu_pct": {
+            "max": 99.94693600859254,
+            "median": 99.94501822563831,
+            "min": 99.93457531579772
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 69901,
+            "median": 54294.0,
+            "min": 53438
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 7,
+            "median": 6.5,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 8,
+            "median": 6.5,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 11000,
+            "median": 10180.0,
+            "min": 8800
+          },
+          "completed_messages_per_second": {
+            "max": 624542.3094822897,
+            "median": 624528.7338655759,
+            "min": 624486.0587222719
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95341225586655,
+            "median": 99.93141393399385,
+            "min": 99.92749267078625
+          },
+          "delivery_p99_ns": {
+            "max": 12640,
+            "median": 11800.0,
+            "min": 10040
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3380.0,
+            "min": 3320
+          },
+          "offer_lag_p99_ns": {
+            "max": 50427,
+            "median": 48858.0,
+            "min": 47611
+          },
+          "producer_cpu_pct": {
+            "max": 99.94768547990537,
+            "median": 99.93953165799167,
+            "min": 99.92855193362502
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 56242,
+            "median": 55277.0,
+            "min": 54053
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 256,
+      "offer_rate": 625000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 1,
+            "median": 1.0,
+            "min": 1
+          },
+          "percent": {
+            "max": 25.0,
+            "median": 22.5,
+            "min": 16.666666666666675
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 2,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 39.99999999999999,
+            "median": 19.999999999999996,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 2360,
+            "median": 1160.0,
+            "min": 840
+          },
+          "percent": {
+            "max": 28.640776699029136,
+            "median": 15.300837136377632,
+            "min": 7.954545454545459
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 24.756172135239467,
+            "median": 10.47452042833902,
+            "min": -30.472187283914536
+          },
+          "percent": {
+            "max": 0.003964213670970551,
+            "median": 0.001677231398378165,
+            "min": -0.004879060850915273
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.00823111196825721,
+            "median": -0.006671319985592561,
+            "min": -0.013568407681745498
+          },
+          "percent": {
+            "max": 0.008236638518188677,
+            "median": -0.006674985973736947,
+            "min": -0.013575928204911936
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 2440,
+            "median": 1320.0,
+            "min": 840
+          },
+          "percent": {
+            "max": 24.696356275303643,
+            "median": 12.421350889620397,
+            "min": 9.375
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 40,
+            "median": -20.0,
+            "min": -40
+          },
+          "percent": {
+            "max": 1.2048192771084265,
+            "median": -0.5813953488372103,
+            "min": -1.17647058823529
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": 1186,
+            "median": 783.0,
+            "min": -3119
+          },
+          "percent": {
+            "max": 2.280549947120458,
+            "median": 1.6285851983158461,
+            "min": -5.495647883849597
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.0019845500479362954,
+            "median": -0.0010684856553169197,
+            "min": -0.01433859048856334
+          },
+          "percent": {
+            "max": 0.0019857137141920944,
+            "median": -0.00106908837276265,
+            "min": -0.014346915857110787
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": 2633,
+            "median": 510.5,
+            "min": -1632
+          },
+          "percent": {
+            "max": 4.616139834148569,
+            "median": 1.0287421237510475,
+            "min": -2.6496087281228653
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 6,
+            "median": 4.5,
+            "min": 4
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 7,
+            "median": 5.0,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 10560,
+            "median": 7940.0,
+            "min": 7480
+          },
+          "completed_messages_per_second": {
+            "max": 624550.2611053891,
+            "median": 624504.6492173834,
+            "min": 624491.3667613326
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94578352451155,
+            "median": 99.94313979013097,
+            "min": 99.93290284727199
+          },
+          "delivery_p99_ns": {
+            "max": 12360,
+            "median": 9600.0,
+            "min": 8960
+          },
+          "in_receive_p99_ns": {
+            "max": 3440,
+            "median": 3400.0,
+            "min": 3320
+          },
+          "offer_lag_p99_ns": {
+            "max": 56754,
+            "median": 51550.0,
+            "min": 42828
+          },
+          "producer_cpu_pct": {
+            "max": 99.94319511956073,
+            "median": 99.94208341697035,
+            "min": 99.94139808504046
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 61594,
+            "median": 56905.5,
+            "min": 48828
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 7,
+            "median": 5.5,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 7,
+            "median": 6.5,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 11400,
+            "median": 9860.0,
+            "min": 8320
+          },
+          "completed_messages_per_second": {
+            "max": 624534.6556411244,
+            "median": 624517.9559257865,
+            "min": 624495.591834499
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94113395924025,
+            "median": 99.93705823970188,
+            "min": 99.9310355777168
+          },
+          "delivery_p99_ns": {
+            "max": 13680,
+            "median": 11480.0,
+            "min": 9800
+          },
+          "in_receive_p99_ns": {
+            "max": 3400,
+            "median": 3380.0,
+            "min": 3360
+          },
+          "offer_lag_p99_ns": {
+            "max": 53635,
+            "median": 52671.5,
+            "min": 43337
+          },
+          "producer_cpu_pct": {
+            "max": 99.9433826350884,
+            "median": 99.9416269797363,
+            "min": 99.92763243222966
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 59962,
+            "median": 58280.5,
+            "min": 49732
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "credit"
+      ]
+    },
+    {
+      "credits": 64,
+      "offer_rate": 675000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 1,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 19.999999999999996,
+            "median": 15.476190476190478,
+            "min": 0.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 2,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 39.99999999999999,
+            "median": 13.392857142857139,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 2280,
+            "median": 1240.0,
+            "min": 40
+          },
+          "percent": {
+            "max": 27.941176470588225,
+            "median": 11.71258028384683,
+            "min": 0.42735042735042583
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 13886.207874453627,
+            "median": 8461.331956819107,
+            "min": 359.0858790638158
+          },
+          "percent": {
+            "max": 2.104195623541405,
+            "median": 1.2718495093699378,
+            "min": 0.0532697140239069
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.05962331377942576,
+            "median": -0.0030100629664318035,
+            "min": -0.012129807093899103
+          },
+          "percent": {
+            "max": 0.05970091121700882,
+            "median": -0.003011954997794719,
+            "min": -0.012135794101431063
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 1840,
+            "median": 700.5,
+            "min": -1400
+          },
+          "percent": {
+            "max": 18.32669322709164,
+            "median": 6.080729166666665,
+            "min": -9.186351706036744
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": 160,
+            "median": 20.0,
+            "min": -40
+          },
+          "percent": {
+            "max": 5.970149253731338,
+            "median": 0.7352941176470562,
+            "min": -1.5151515151515138
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": -61820,
+            "median": -585269.0,
+            "min": -981644
+          },
+          "percent": {
+            "max": -46.69184290030211,
+            "median": -85.53953895864836,
+            "min": -90.4021962254907
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.013711581917149829,
+            "median": 0.000796307509361327,
+            "min": -0.02358250557146846
+          },
+          "percent": {
+            "max": 0.01372149104694742,
+            "median": 0.0007967684745535664,
+            "min": -0.02359666607678612
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": -62615,
+            "median": -581993.0,
+            "min": -980341
+          },
+          "percent": {
+            "max": -45.37549006109005,
+            "median": -84.6639496645733,
+            "min": -89.9655405002363
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 7,
+            "median": 6.0,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 8,
+            "median": 6.5,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 11240,
+            "median": 9700.0,
+            "min": 8160
+          },
+          "completed_messages_per_second": {
+            "max": 674090.1197680486,
+            "median": 665362.2352356697,
+            "min": 659929.5103124861
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95066653664686,
+            "median": 99.9360593812425,
+            "min": 99.87002302645574
+          },
+          "delivery_p99_ns": {
+            "max": 15240,
+            "median": 11160.0,
+            "min": 10040
+          },
+          "in_receive_p99_ns": {
+            "max": 2720,
+            "median": 2660.0,
+            "min": 2640
+          },
+          "offer_lag_p99_ns": {
+            "max": 1085863,
+            "median": 685941.5,
+            "min": 132400
+          },
+          "producer_cpu_pct": {
+            "max": 99.94474708516358,
+            "median": 99.94118564793635,
+            "min": 99.92778387008504
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 1089685,
+            "median": 689127.5,
+            "min": 137993
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 8,
+            "median": 6.5,
+            "min": 6
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 9,
+            "median": 7.5,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 12440,
+            "median": 10880.0,
+            "min": 9400
+          },
+          "completed_messages_per_second": {
+            "max": 674449.2056471125,
+            "median": 674126.9925415614,
+            "min": 673208.8674887945
+          },
+          "consumer_cpu_pct": {
+            "max": 99.93853672955296,
+            "median": 99.93304931827606,
+            "min": 99.92964634023517
+          },
+          "delivery_p99_ns": {
+            "max": 13840,
+            "median": 12400.5,
+            "min": 10800
+          },
+          "in_receive_p99_ns": {
+            "max": 2840,
+            "median": 2700.0,
+            "min": 2600
+          },
+          "offer_lag_p99_ns": {
+            "max": 124946,
+            "median": 90309.0,
+            "min": 70580
+          },
+          "producer_cpu_pct": {
+            "max": 99.94458799160557,
+            "median": 99.94281453761377,
+            "min": 99.91640687565263
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 131966,
+            "median": 95823.5,
+            "min": 75378
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "rate"
+      ]
+    },
+    {
+      "credits": 64,
+      "offer_rate": 725000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 3,
+            "median": 3.0,
+            "min": 2
+          },
+          "percent": {
+            "max": 75.0,
+            "median": 60.00000000000001,
+            "min": 39.99999999999999
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 3,
+            "median": 2.5,
+            "min": 2
+          },
+          "percent": {
+            "max": 50.0,
+            "median": 45.0,
+            "min": 33.33333333333333
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 3880,
+            "median": 3080.0,
+            "min": 1800
+          },
+          "percent": {
+            "max": 43.1111111111111,
+            "median": 36.47400516335797,
+            "min": 19.65065502183405
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 24946.10788817983,
+            "median": 19701.598679131188,
+            "min": 12799.971947443555
+          },
+          "percent": {
+            "max": 3.7720587371363745,
+            "median": 2.9825558303766986,
+            "min": 1.9135606499698588
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.009740269390746903,
+            "median": -0.0019419934714690612,
+            "min": -0.007164839636004672
+          },
+          "percent": {
+            "max": 0.009746644524555315,
+            "median": -0.0019433127487866741,
+            "min": -0.007168746165053808
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 3920,
+            "median": 2920.0,
+            "min": 1720
+          },
+          "percent": {
+            "max": 37.98449612403101,
+            "median": 29.38442822384428,
+            "min": 16.104868913857672
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": -120,
+            "median": -180.0,
+            "min": -240
+          },
+          "percent": {
+            "max": -4.411764705882348,
+            "median": -6.719457013574659,
+            "min": -8.823529411764708
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": -913666,
+            "median": -1423864.0,
+            "min": -1789199
+          },
+          "percent": {
+            "max": -24.456749264690924,
+            "median": -33.052371389275024,
+            "min": -41.667468173577284
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.007171207841196292,
+            "median": -0.0124560208131399,
+            "min": -0.022610823822262205
+          },
+          "percent": {
+            "max": 0.007175563177042044,
+            "median": -0.012463333000184429,
+            "min": -0.022622312345499385
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": -912576,
+            "median": -1423112.5,
+            "min": -1788334
+          },
+          "percent": {
+            "max": -24.408102654738496,
+            "median": -33.00627299713345,
+            "min": -41.616697559199054
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 5,
+            "median": 5.0,
+            "min": 4
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 6,
+            "median": 6.0,
+            "min": 5
+          },
+          "before_receive_p99_ns": {
+            "max": 9560,
+            "median": 9080.0,
+            "min": 7520
+          },
+          "completed_messages_per_second": {
+            "max": 668908.6101161812,
+            "median": 664430.5875656735,
+            "min": 654908.0086887234
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94550610446072,
+            "median": 99.9356981595156,
+            "min": 99.93246785486224
+          },
+          "delivery_p99_ns": {
+            "max": 10960,
+            "median": 10500.0,
+            "min": 9000
+          },
+          "in_receive_p99_ns": {
+            "max": 2720,
+            "median": 2720.0,
+            "min": 2600
+          },
+          "offer_lag_p99_ns": {
+            "max": 4777975,
+            "median": 4065625.0,
+            "min": 3735844
+          },
+          "producer_cpu_pct": {
+            "max": 99.94921596404315,
+            "median": 99.94299221477667,
+            "min": 99.93930321934805
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 4780815,
+            "median": 4069470.0,
+            "min": 3738824
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 8,
+            "median": 7.5,
+            "min": 7
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 9,
+            "median": 8.5,
+            "min": 7
+          },
+          "before_receive_p99_ns": {
+            "max": 12880,
+            "median": 11840.0,
+            "min": 10520
+          },
+          "completed_messages_per_second": {
+            "max": 686285.4354702883,
+            "median": 683537.5823559056,
+            "min": 676466.470948038
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94433177108293,
+            "median": 99.9377324188559,
+            "min": 99.92826511237124
+          },
+          "delivery_p99_ns": {
+            "max": 14240,
+            "median": 13220.0,
+            "min": 11760
+          },
+          "in_receive_p99_ns": {
+            "max": 2600,
+            "median": 2480.0,
+            "min": 2480
+          },
+          "offer_lag_p99_ns": {
+            "max": 3197775,
+            "median": 2695952.5,
+            "min": 2504796
+          },
+          "producer_cpu_pct": {
+            "max": 99.94647442718924,
+            "median": 99.93424568262398,
+            "min": 99.91918616289996
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 3201695,
+            "median": 2700464.0,
+            "min": 2508821
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "rate"
+      ]
+    },
+    {
+      "credits": 64,
+      "offer_rate": 800000,
+      "paired_change": {
+        "accepted_backlog_lower_p99": {
+          "delta": {
+            "max": 2,
+            "median": 0.5,
+            "min": 0
+          },
+          "percent": {
+            "max": 39.99999999999999,
+            "median": 9.999999999999998,
+            "min": 0.0
+          }
+        },
+        "accepted_backlog_upper_p99": {
+          "delta": {
+            "max": 1,
+            "median": 1.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 16.666666666666675,
+            "median": 14.583333333333337,
+            "min": 0.0
+          }
+        },
+        "before_receive_p99_ns": {
+          "delta": {
+            "max": 1920,
+            "median": 460.0,
+            "min": 160
+          },
+          "percent": {
+            "max": 21.71945701357465,
+            "median": 4.366678095891197,
+            "min": 1.6949152542372836
+          }
+        },
+        "completed_messages_per_second": {
+          "delta": {
+            "max": 15430.418098066584,
+            "median": 12602.342214420554,
+            "min": 6438.15451574733
+          },
+          "percent": {
+            "max": 2.304776962802757,
+            "median": 1.8950593000628624,
+            "min": 0.9593742233514169
+          }
+        },
+        "consumer_cpu_pct": {
+          "delta": {
+            "max": 0.0018215064430080474,
+            "median": -0.004962015742648873,
+            "min": -0.01933747376013173
+          },
+          "percent": {
+            "max": 0.0018224229230812128,
+            "median": -0.004964929877926405,
+            "min": -0.019349326761775032
+          }
+        },
+        "delivery_p99_ns": {
+          "delta": {
+            "max": 1760,
+            "median": 680.0,
+            "min": 40
+          },
+          "percent": {
+            "max": 16.988416988417,
+            "median": 5.68501406187224,
+            "min": 0.366300366300365
+          }
+        },
+        "in_receive_p99_ns": {
+          "delta": {
+            "max": -40,
+            "median": -120.0,
+            "min": -200
+          },
+          "percent": {
+            "max": -1.5625,
+            "median": -4.523536165327208,
+            "min": -7.352941176470584
+          }
+        },
+        "offer_lag_p99_ns": {
+          "delta": {
+            "max": -456010,
+            "median": -902006.0,
+            "min": -1092391
+          },
+          "percent": {
+            "max": -5.863753028253416,
+            "median": -10.976607094906939,
+            "min": -13.842224708650697
+          }
+        },
+        "producer_cpu_pct": {
+          "delta": {
+            "max": 0.0057704585026669974,
+            "median": -0.006418187633293826,
+            "min": -0.032819306642423385
+          },
+          "percent": {
+            "max": 0.005774266410529805,
+            "median": -0.006421315477705969,
+            "min": -0.03283483318132774
+          }
+        },
+        "proven_credit_waits": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": null
+        },
+        "scheduled_delivery_p99_ns": {
+          "delta": {
+            "max": -456120,
+            "median": -902081.0,
+            "min": -1092321
+          },
+          "percent": {
+            "max": -5.862958549762265,
+            "median": -10.973656119367742,
+            "min": -13.836340881972188
+          }
+        },
+        "verified_messages": {
+          "delta": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "percent": {
+            "max": 0.0,
+            "median": 0.0,
+            "min": 0.0
+          }
+        }
+      },
+      "revisions": {
+        "baseline": {
+          "accepted_backlog_lower_p99": {
+            "max": 8,
+            "median": 5.5,
+            "min": 5
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 8,
+            "median": 6.0,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 12280,
+            "median": 9280.0,
+            "min": 8840
+          },
+          "completed_messages_per_second": {
+            "max": 671078.5383889773,
+            "median": 667524.2252920852,
+            "min": 664291.4247777944
+          },
+          "consumer_cpu_pct": {
+            "max": 99.94971090103651,
+            "median": 99.94065786046013,
+            "min": 99.93849750005619
+          },
+          "delivery_p99_ns": {
+            "max": 13680,
+            "median": 10700.0,
+            "min": 10360
+          },
+          "in_receive_p99_ns": {
+            "max": 2720,
+            "median": 2640.0,
+            "min": 2560
+          },
+          "offer_lag_p99_ns": {
+            "max": 8265687,
+            "median": 8036744.0,
+            "min": 7776760
+          },
+          "producer_cpu_pct": {
+            "max": 99.95271320912767,
+            "median": 99.94036019858464,
+            "min": 99.93260582499829
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 8268497,
+            "median": 8039654.0,
+            "min": 7779690
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        },
+        "candidate": {
+          "accepted_backlog_lower_p99": {
+            "max": 8,
+            "median": 6.5,
+            "min": 6
+          },
+          "accepted_backlog_upper_p99": {
+            "max": 9,
+            "median": 7.0,
+            "min": 6
+          },
+          "before_receive_p99_ns": {
+            "max": 12760,
+            "median": 10180.0,
+            "min": 9560
+          },
+          "completed_messages_per_second": {
+            "max": 684927.6556659986,
+            "median": 678732.5126488081,
+            "min": 675098.9898299823
+          },
+          "consumer_cpu_pct": {
+            "max": 99.95153240747952,
+            "median": 99.93557357162238,
+            "min": 99.91940457248627
+          },
+          "delivery_p99_ns": {
+            "max": 14400,
+            "median": 11620.0,
+            "min": 10960
+          },
+          "in_receive_p99_ns": {
+            "max": 2520,
+            "median": 2520.0,
+            "min": 2520
+          },
+          "offer_lag_p99_ns": {
+            "max": 7492276,
+            "median": 7235953.5,
+            "min": 6799339
+          },
+          "producer_cpu_pct": {
+            "max": 99.93982428295,
+            "median": 99.93321801122683,
+            "min": 99.91989390248524
+          },
+          "proven_credit_waits": {
+            "max": 0,
+            "median": 0.0,
+            "min": 0
+          },
+          "scheduled_delivery_p99_ns": {
+            "max": 7495216,
+            "median": 7238708.5,
+            "min": 6802259
+          },
+          "verified_messages": {
+            "max": 32768,
+            "median": 32768.0,
+            "min": 32768
+          }
+        }
+      },
+      "sweeps": [
+        "rate"
+      ]
+    }
+  ],
+  "configuration": {
+    "cpus": [
+      2,
+      3
+    ],
+    "fixed_rate": 625000,
+    "pilot": false,
+    "rounds": 4
+  },
+  "evidence_manifest_sha256": "a796d38ee265cd8df398c59d92e104e5781fe9868eed9ad3194d8dc89254e913",
+  "host": {
+    "label": "Neo",
+    "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+  },
+  "verified_attempts": 144,
+  "verified_deliveries": 4718592
+}

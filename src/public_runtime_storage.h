@@ -19,6 +19,7 @@ namespace angaria::detail
   struct RecordedSessionResources
   {
     RegistrySnapshot _catalog;
+    std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings;
     std::map<TaskId, RecordedProducerResources> _producers;
     std::map<QueueId, recorded::RecordedQueueOptions> _queues;
     std::map<SourceQueueSetId, recorded::RecordedSourceOptions> _sources;

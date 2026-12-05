@@ -36,6 +36,7 @@ namespace angaria::detail
   {
     using Table = std::shared_ptr<cpptoml::table>;
     using Node = std::shared_ptr<cpptoml::base>;
+    constexpr std::uint64_t latest_configuration_version = 3;
 
     [[noreturn]] void invalid(const std::string& path, const std::string& message)
     {
@@ -361,7 +362,7 @@ namespace angaria::detail
         }
         check_keys(root, "", {"config_version", "session", "limits", "defaults", "tasks", "fields",
                                "messages", "source_sets", "queues", "publishing_sets"});
-        (void)unsigned_value(root, "config_version", "", 1, 2);
+        (void)unsigned_value(root, "config_version", "", 1, latest_configuration_version);
         return root;
       }
       catch (const cpptoml::parse_exception& error)
@@ -497,7 +498,7 @@ namespace angaria::detail
           {
             error._path = "defaults.source_set.selection";
           }
-          else if (options._defaults._wait != WaitPolicy::Spin)
+          else if (!supports_source_wait(options._defaults._wait))
           {
             error._path = "defaults.source_set.wait";
           }
@@ -529,7 +530,9 @@ namespace angaria::detail
     {
     public:
       PlanParser(Table root, SessionOptions options, const Registry* existing, bool allowLoss)
-          : _root(std::move(root)), _existing(existing), _allowLoss(allowLoss)
+          : _root(std::move(root)),
+            _version(unsigned_value(_root, "config_version", "", 1, latest_configuration_version)),
+            _existing(existing), _allowLoss(allowLoss)
       {
         _plan._options = std::move(options);
         if (_plan._options._defaults._delivery == DeliveryPolicy::AllowLoss && !_allowLoss)
@@ -840,14 +843,13 @@ namespace angaria::detail
       {
         const auto tables = declaration_tables(_root, "fields");
         check_count(tables.size(), _plan._options._limits._fields, "limits.fields", "Field declarations");
-        const auto version = unsigned_value(_root, "config_version", "", 1, 2);
         std::set<FieldId> identities;
         for (std::size_t index = 0; index < tables.size(); ++index)
         {
           const auto& table = tables[index];
           const auto path = indexed_path("fields", index);
           const auto type = string_value(table, "type", path);
-          if (version == 1)
+          if (_version == 1)
           {
             for (const auto* key : {"bits", "size", "underlying", "enumerators"})
             {
@@ -861,15 +863,15 @@ namespace angaria::detail
               invalid(path + ".type", "Field type '" + type + "' requires config_version = 2");
             }
           }
-          if (version == 2 && type == "bits")
+          if (_version >= 2 && type == "bits")
           {
             check_keys(table, path, {"name", "type", "id", "doc", "bits"});
           }
-          else if (version == 2 && type == "enum")
+          else if (_version >= 2 && type == "enum")
           {
             check_keys(table, path, {"name", "type", "id", "doc", "underlying", "enumerators"});
           }
-          else if (version == 2 && type == "chars")
+          else if (_version >= 2 && type == "chars")
           {
             check_keys(table, path, {"name", "type", "id", "doc", "size"});
           }
@@ -920,7 +922,7 @@ namespace angaria::detail
             descriptor._logical._kind = FieldLogicalKind::Enumeration;
             parse_enumerators(table, descriptor, path, fieldName, fieldDoc);
           }
-          else if (version == 2 && type == "chars")
+          else if (_version >= 2 && type == "chars")
           {
             descriptor._base = EFieldBase::BASE_CHARS;
             descriptor._size = static_cast<std::uint32_t>(unsigned_value(table, "size", path, 1,
@@ -956,6 +958,8 @@ namespace angaria::detail
       {
         const auto tables = declaration_tables(_root, "messages");
         check_count(tables.size(), _plan._options._limits._messageSchemas, "limits.message_schemas", "Message schema declarations");
+        const auto registered = _existing && !tables.empty()
+            ? runtime_value(_existing->snapshot())._messages : std::vector<MessageSnapshot>{};
         std::map<MessageType, std::string> names;
         std::map<std::string, MessageType> types;
         std::set<std::pair<MessageType, std::uint32_t>> identities;
@@ -963,17 +967,34 @@ namespace angaria::detail
         {
           const auto& table = tables[index];
           const auto path = indexed_path("messages", index);
-          check_keys(table, path, {"name", "type", "version", "fields", "doc"});
+          if (_version >= 3)
+          {
+            check_keys(table, path, {"name", "type", "version", "fields", "doc", "payload_profile", "max_payload_bytes"});
+          }
+          else
+          {
+            check_keys(table, path, {"name", "type", "version", "fields", "doc"});
+          }
           MessageDescriptor descriptor;
           descriptor._name = string_value(table, "name", path);
           descriptor._doc = string_value(table, "doc", path, false);
           descriptor._schema._type = static_cast<MessageType>(unsigned_value(table, "type", path, 1, mapped::max_entity_id));
           descriptor._schema._version = static_cast<std::uint32_t>(unsigned_value(table, "version", path, 1,
                                                                                     std::numeric_limits<std::uint32_t>::max()));
-          const auto fields = string_array(table, "fields", path);
-          for (std::size_t field = 0; field < fields.size(); ++field)
+          descriptor._payloadProfile = enum_value<PayloadProfile>(table, "payload_profile", path,
+              {{"fixed_binary", PayloadProfile::FixedBinary}, {"bounded_bytes", PayloadProfile::BoundedBytes}},
+              PayloadProfile::FixedBinary);
+          if (descriptor._payloadProfile == PayloadProfile::BoundedBytes || table->contains("max_payload_bytes"))
           {
-            descriptor._fields.push_back(field_reference(fields[field], path + ".fields[" + std::to_string(field) + "]"));
+            descriptor._maxPayloadBytes = unsigned_value(table, "max_payload_bytes", path, 1, mapped::max_log_bytes);
+          }
+          if (descriptor._payloadProfile == PayloadProfile::FixedBinary || table->contains("fields"))
+          {
+            const auto fields = string_array(table, "fields", path);
+            for (std::size_t field = 0; field < fields.size(); ++field)
+            {
+              descriptor._fields.push_back(field_reference(fields[field], path + ".fields[" + std::to_string(field) + "]"));
+            }
           }
           at_path(path, [&]
           {
@@ -993,6 +1014,24 @@ namespace angaria::detail
           }
           names.emplace(descriptor._schema._type, descriptor._name);
           types.emplace(descriptor._name, descriptor._schema._type);
+          const auto existing = std::ranges::lower_bound(registered, schema_key(descriptor._schema), {},
+                                                       [](const MessageSnapshot& entry)
+          {
+            return schema_key(entry._descriptor._schema);
+          });
+          if (existing != registered.end() && existing->_descriptor._schema == descriptor._schema)
+          {
+            if (descriptor._payloadProfile != existing->_descriptor._payloadProfile)
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, path + ".payload_profile",
+                           "Supplied payload profile differs from the registered schema");
+            }
+            if (descriptor._maxPayloadBytes != existing->_descriptor._maxPayloadBytes)
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, path + ".max_payload_bytes",
+                           "Supplied payload maximum differs from the registered schema");
+            }
+          }
           _plan._messages.push_back({std::move(descriptor), path});
         }
       }
@@ -1171,6 +1210,7 @@ namespace angaria::detail
       }
 
       Table _root;
+      std::uint64_t _version;
       const Registry* _existing{};
       bool _allowLoss{};
       ConfigurationPlan _plan;

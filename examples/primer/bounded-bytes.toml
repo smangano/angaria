@@ -1,0 +1,43 @@
+config_version = 3
+
+[session]
+name = "Recorded byte messages"
+directory = "bounded-bytes-session"
+max_log_bytes = 1048576
+producer_log_bytes = 1048576
+producer_log_publications = 64
+
+[limits]
+tasks = 2
+queues = 1
+source_sets = 1
+publishing_sets = 0
+memberships_per_set = 1
+fields = 0
+message_schemas = 1
+symbols = 0
+string_pool_bytes = 0
+
+[[tasks]]
+name = "Feed"
+
+[[tasks]]
+name = "Consumer"
+
+[[source_sets]]
+name = "ConsumerInputs"
+owner = "Consumer"
+acknowledgment = "none"
+
+[[queues]]
+name = "Frames"
+producer = "Feed"
+source_set = "ConsumerInputs"
+ring_capacity = 2
+
+[[messages]]
+name = "Frame"
+type = 1
+version = 1
+payload_profile = "bounded_bytes"
+max_payload_bytes = 8

@@ -152,6 +152,9 @@ namespace angaria::detail::recorded
       require(ordinal != 0 && ordinal <= header._publicationCapacity,
               code, "Publication ordinal exceeds its reservation");
       encode_code(message._format, wire::payload_formats, code);
+      require(message._format != PayloadFormat::OpaqueBytes ||
+                  (header._requiredFeatures & bounded_bytes_log_feature) != 0,
+              code, "Opaque publication format requires the bounded-byte producer feature");
       encode_code(acceptance, wire::acceptance_policies, code);
       require(destinations != 0 && destinations <= std::numeric_limits<std::uint16_t>::max() &&
                   (publishing == PublishingQueueSetId::Invalid
@@ -265,6 +268,7 @@ namespace angaria::detail::recorded
 
   static constexpr bool supports_producer_features(std::uint64_t features)
   {
+    features &= ~bounded_bytes_log_feature;
     return features == owned_log_feature || features == (owned_log_feature | publishing_log_feature) ||
            features == partial_log_features || features == retry_log_features;
   }

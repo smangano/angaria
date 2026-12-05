@@ -5,10 +5,12 @@
 #include "producer_log.h"
 #include "recorded_progress.h"
 
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <stop_token>
 #include <variant>
 
 namespace angaria::detail::recorded
@@ -29,6 +31,7 @@ namespace angaria::detail::recorded
     bool _acknowledged{};
     std::uint8_t _priority{1};
     DeliveryPolicy _delivery{DeliveryPolicy::RecoverFromLog};
+    WaitPolicy _wait{WaitPolicy::Spin};
     ProducerLogOptions _log;
     // Supplied by the checked, sealed catalog owner. No endpoint consults
     // Session or reconstructs this snapshot during normal communication.
@@ -41,13 +44,16 @@ namespace angaria::detail::recorded
     std::uint64_t _topologyRevision{};
     std::uint64_t _generation{1};
     std::uint64_t _capacity{32};
-    // Public admission supplies every sealed exact schema and its authoritative
-    // definition reference. An empty list retains the private single-schema
-    // fixture shorthand above, not a second public delivery engine.
+    // Public admission shares the complete schema bindings through _log.
+    // Private fixtures can supply exact schema references here or use the
+    // single-schema shorthand above.
     std::vector<RecordedSchemaBinding> _schemaBindings;
   };
 
   class RecordedQueueObserver;
+  class SourceNotification;
+  class CreditWaitNotification;
+  enum class RecordedQueueCheckpoint;
 
   struct RecordedSourceOptions
   {
@@ -59,6 +65,20 @@ namespace angaria::detail::recorded
   };
 
   using RecordedReceive = std::variant<Delivery, MessageView, DeliveryGap>;
+
+  enum class ReceiveProbeState
+  {
+    Empty,
+    ScanContinuation,
+    TimedOut
+  };
+  using RecordedProbe = std::variant<RecordedReceive, ReceiveProbeState>;
+
+  struct ReceiveControl
+  {
+    std::chrono::steady_clock::time_point _deadline;
+    const std::stop_token& _stop;
+  };
 
   // One owner, scheduler and processing pin for all input connections.
   class RecordedSource
@@ -79,6 +99,9 @@ namespace angaria::detail::recorded
         std::optional<TaskClaim> actor = {});
     Result<TaskClaim> claim() const;
     Result<std::optional<RecordedReceive>> try_receive(std::optional<UtcTimestamp> dequeuedAt = {});
+    Result<RecordedProbe> probe(const ReceiveControl* control, std::optional<UtcTimestamp> dequeuedAt = {});
+    SourceNotification* notification() const noexcept;
+    RecordedQueueObserver* observer() const noexcept;
     OperationResult acknowledge(DeliveryToken token, std::optional<UtcTimestamp> acknowledgedAt = {});
     OperationResult release(DeliveryToken token);
     OperationResult close();
@@ -96,6 +119,7 @@ namespace angaria::detail::recorded
   // caller's ID. The caller may retry that same ID when credit becomes free.
   struct QueueCreditFull
   {
+    std::uint64_t _returnedCredit{};
   };
   using RecordedSendResult = std::variant<ProducerAppendResult, QueueCreditFull, Error>;
 
@@ -107,7 +131,20 @@ namespace angaria::detail::recorded
     DeliveryBeforeCredit,
     DeliveryAfterCredit,
     AcknowledgmentBeforeHint,
-    AcknowledgmentAfterHint
+    AcknowledgmentAfterHint,
+    ReceiveBeforeMutation,
+    ReceiveBeforeArm,
+    ReceiveAfterArmInput,
+    ReceiveAfterArm,
+    ReceiveBeforePoll,
+    ReceiveEventReady,
+    CreditWaitBlocked,
+    CreditWaitBeforeArm,
+    CreditWaitAfterArm,
+    CreditWaitBeforePoll,
+    CreditWaitEventReady,
+    CreditWaitWatchdog,
+    CreditBeforeNotify
   };
 
   // Qualification only; ordinary opens have no observer. Callbacks must not
@@ -149,12 +186,22 @@ namespace angaria::detail::recorded
     Result<TaskClaim> claim() const;
     Result<PublicationId> next_publication_id();
     RecordedSendResult try_send(PublicationId publication, const MessageView& message);
+    RecordedSendResult try_wait_send(PublicationId publication, const MessageView& message, const SendWaitControl& control);
+    // Readiness hints and descriptor setup use the retained connection only.
+    // The owning public Queue reserves one waiter across duplicate writers.
+    std::uint64_t returned_credit() const noexcept;
+    bool uses_credit_notification() const noexcept;
+    Result<std::unique_ptr<CreditWaitNotification>> open_credit_notification() const;
+    RecordedQueueObserver* observer() const noexcept;
+    void set_observer(RecordedQueueObserver* observer) noexcept;
     Result<std::optional<ProducerAppendResult>> lookup(PublicationId publication) const;
     // A possibly lagging committed processing watermark; never inferred from
     // transport credit. Exact latest receipt inspection belongs to its owner.
     Result<std::uint64_t> acknowledged_sequence() const;
 
   private:
+    template <bool Waiting>
+    RecordedSendResult try_direct(PublicationId publication, const MessageView& message, const SendWaitControl* control);
     struct State;
     explicit RecordedProducer(std::unique_ptr<State> state) noexcept;
     std::unique_ptr<State> _state;

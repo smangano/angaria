@@ -99,7 +99,8 @@ namespace
     const std::string_view policy{argv[2]};
     const std::string_view operation{argv[3]};
     const std::string_view stop{argv[4]};
-    if ((policy != "all" && policy != "all-loss" && policy != "partial" && policy != "partial-loss") ||
+    const bool opaque = policy == "all-opaque";
+    if ((policy != "all" && policy != "all-loss" && policy != "partial" && policy != "partial-loss" && !opaque) ||
         (operation != "publish" && operation != "retry" && operation != "recover") ||
         (operation == "retry") != (argc == 7) ||
         (operation == "recover") != (stop == "before-scan"))
@@ -108,7 +109,8 @@ namespace
     }
     const auto acceptance = policy.starts_with("all") ? AcceptancePolicy::AllDestinations : AcceptancePolicy::Partial;
     const auto delivery = policy.ends_with("-loss") ? DeliveryPolicy::AllowLoss : DeliveryPolicy::RecoverFromLog;
-    const support::RecordedPublishingFixture fixture(std::filesystem::path{argv[1]}, acceptance, 1, delivery);
+    const auto profile = opaque ? PayloadProfile::BoundedBytes : PayloadProfile::FixedBinary;
+    const support::RecordedPublishingFixture fixture(std::filesystem::path{argv[1]}, acceptance, 1, delivery, profile);
     PausedPublishing observer(checkpoint_named(stop));
     const auto log = fixture.open_writer(&observer);
     const auto claim = support::require_value(log->claim());
@@ -134,6 +136,11 @@ namespace
       // Request the rejected subset in the opposite order of the snapshot.
       const std::array subset{support::recorded_publishing_routes[2], support::recorded_publishing_routes[1]};
       status = support::require_value(publisher.retry(publication, subset, rows));
+    }
+    else if (opaque)
+    {
+      status = support::require_value(publisher.publish(publication,
+          support::recorded_publishing_opaque_message(fixture.queue(0)), rows));
     }
     else
     {

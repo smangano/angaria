@@ -44,20 +44,24 @@ def attempt_path(root, request):
 
 
 def run_attempt(options, request):
-    directory = attempt_path(options.output, request)
-    directory.mkdir()
     lane = request["lane"]
     worker = options.baseline if lane == "baseline_direct" else options.candidate
     mode = "retry" if lane == "candidate_retry" else "direct"
+    return execute_attempt(attempt_path(options.output, request), request, worker, mode,
+                           options.samples, options.cpu, options.timeout)
+
+
+def execute_attempt(directory, request, worker, mode, samples, cpu, timeout):
+    directory.mkdir()
     with tempfile.TemporaryDirectory(prefix="angaria-retry-") as scratch:
         command = [str(worker), mode, request["acknowledgment"], str(request["payload_bytes"]),
-                   str(options.samples), str(Path(scratch) / "session"), str(directory / "samples.csv")]
-        if options.cpu is not None:
-            command[:0] = ["taskset", "-c", str(options.cpu)]
+                   str(samples), str(Path(scratch) / "session"), str(directory / "samples.csv")]
+        if cpu is not None:
+            command[:0] = ["taskset", "-c", str(cpu)]
         write_json(directory / "request.json", {"request": request, "command": command})
         with (directory / "stdout.txt").open("w") as stdout, (directory / "stderr.txt").open("w") as stderr:
             try:
-                process = subprocess.run(command, stdout=stdout, stderr=stderr, timeout=options.timeout, check=False)
+                process = subprocess.run(command, stdout=stdout, stderr=stderr, timeout=timeout, check=False)
                 result = dict(return_code=process.returncode, timed_out=False)
             except subprocess.TimeoutExpired:
                 result = dict(return_code=None, timed_out=True)
@@ -80,33 +84,43 @@ def read_attempt(root, manifest, request):
     directory = attempt_path(root, request)
     require(load_json((directory / "request.json").read_text())["request"] == request,
             f"{directory}: attempt request mismatch")
+    lane = request["lane"]
+    version = manifest["builds"]["baseline" if lane == "baseline_direct" else "candidate"]["version"]
+    mode = "retry" if lane == "candidate_retry" else "direct"
+    return verify_attempt(directory, request, manifest["samples"], version, mode)
+
+
+def verify_attempt(directory, request, count, version, mode, payload_lengths=None):
     result = load_json((directory / "result.json").read_text())
     require(result == dict(return_code=0, timed_out=False), f"{directory}: attempt failed: {result}")
     metadata = load_json((directory / "stdout.txt").read_text())
-    count, payload = manifest["samples"], request["payload_bytes"]
-    lane = request["lane"]
-    retry = lane == "candidate_retry"
-    version = manifest["builds"]["baseline" if lane == "baseline_direct" else "candidate"]["version"]
+    payload = request["payload_bytes"]
+    retry = mode.endswith("retry")
     # Native encoding is independently expected to use two 128+2*32-byte
     # initial headers and one 128+32-byte completion header per cycle. The
     # retry completion adds no payload and every record aligns to 64 bytes.
-    cycle_bytes = 2 * aligned_size(192 + payload) + aligned_size(160 + (0 if retry else payload))
-    expected = dict(framework=version, mode="retry" if retry else "direct",
+    widths = payload_lengths or (payload,)
+    cycle_sizes = [2 * aligned_size(192 + width) + aligned_size(160 + (0 if retry else width)) for width in widths]
+    periods, remaining = divmod(count + WARMUP, len(cycle_sizes))
+    committed_bytes = periods * sum(cycle_sizes) + sum(cycle_sizes[:remaining])
+    expected = dict(framework=version, mode=mode,
                     acknowledgment=request["acknowledgment"], payload_bytes=payload, warmup_cycles=WARMUP,
                     verified_logical=count, verified_measured_deliveries=4 * count,
-                    committed_bytes=cycle_bytes * (count + WARMUP), record_count=3 * (count + WARMUP))
+                    committed_bytes=committed_bytes, record_count=3 * (count + WARMUP))
     for name, value in expected.items():
         require(metadata[name] == value, f"{directory}: invalid {name}: {metadata[name]}, expected {value}")
     for name in ("measured_ns", "logfull_call_ns", "replacement_reopen_ns"):
         require(type(metadata[name]) is int and metadata[name] > 0, f"{directory}: invalid {name}")
-    values = {name: [] for name in TIMINGS}
+    timings = (*TIMINGS, "two_route_publish_ns") if payload_lengths else TIMINGS
+    columns = (*COLUMNS, "two_route_publish_ns") if payload_lengths else COLUMNS
+    values = {name: [] for name in timings}
     previous_completion = 0
     with (directory / "samples.csv").open(newline="") as source:
         reader = csv.DictReader(source)
-        require(tuple(reader.fieldnames or ()) == COLUMNS, f"{directory}: sample columns mismatch")
+        require(tuple(reader.fieldnames or ()) == columns, f"{directory}: sample columns mismatch")
         total = 0
         for total, row in enumerate(reader, 1):
-            require(row.keys() == set(COLUMNS), f"{directory}: malformed sample row")
+            require(row.keys() == set(columns), f"{directory}: malformed sample row")
             sample = {name: int(value) for name, value in row.items()}
             require(sample["sample"] == total and all(value >= 0 for value in sample.values()),
                     f"{directory}: missing or invalid sample")
@@ -114,17 +128,18 @@ def read_attempt(root, manifest, request):
             delivery = sample["verified_delivery_ns"]
             completion = sample["verified_completion_ns"]
             calls = sum(sample[name] for name in ("initial_publish_ns", "blocked_probe_ns", "completion_call_ns"))
-            require(previous_completion <= offset and calls <= delivery <= completion and
+            require(previous_completion + sample.get("two_route_publish_ns", 0) <= offset and
+                    calls <= delivery <= completion and
                     offset + completion + sample["known_probe_ns"] <= metadata["measured_ns"],
                     f"{directory}: inconsistent timing bounds")
             previous_completion = offset + completion + sample["known_probe_ns"]
-            for name in TIMINGS:
+            for name in timings:
                 values[name].append(sample[name])
         require(total == count, f"{directory}: incomplete measured sample population")
     measurements = {name: latency(samples) for name, samples in values.items()}
     measurements.update(logfull_call_ns=metadata["logfull_call_ns"], replacement_reopen_ns=metadata["replacement_reopen_ns"],
                         completed_cycles_per_second=count * 1_000_000_000 / metadata["measured_ns"],
-                        committed_bytes_per_cycle=cycle_bytes)
+                        committed_bytes_per_cycle=committed_bytes / (count + WARMUP) if payload_lengths else cycle_sizes[0])
     return measurements
 
 

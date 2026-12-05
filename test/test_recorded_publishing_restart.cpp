@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -269,6 +270,89 @@ TEST_P(InitialPublishingDeath, RealStopPreservesAtomicAcceptanceAndQueueProgress
     EXPECT_FALSE(require_value(sources[index].try_receive()));
   }
   check_outcomes(results, continued);
+}
+
+TEST(RecordedOpaquePublishingDeath, ReplacementPreservesExactPayloadOnlyAfterTheTailCommit)
+{
+  for (const auto& stop : {stops[1], stops[2]})
+  {
+    SCOPED_TRACE(stop._name);
+    support::ProducerLogDirectory directory;
+    const support::RecordedPublishingFixture fixture(directory.path(), AcceptancePolicy::AllDestinations, 1,
+        DeliveryPolicy::RecoverFromLog, PayloadProfile::BoundedBytes);
+    fixture.create();
+    auto sources = open_sources(fixture);
+    auto reader = open_reader(fixture);
+    auto frozen = require_value(reader.capture());
+    const auto& route = fixture.queue(0);
+
+    support::NativeProcess worker({ANGARIA_RECORDED_PUBLISHING_WORKER, directory.path().string(),
+                                  "all-opaque", "publish", stop._mode});
+    worker.expect('O');
+    const auto claim = TaskClaim{route._log._header._session, route._log._header._producer, worker.receive<std::uint64_t>()};
+    const auto id = PublicationId{claim, worker.receive<std::uint64_t>()};
+    worker.expect('R');
+    worker.terminate();
+
+    auto cut = require_value(reader.capture());
+    EXPECT_FALSE(require_value(reader.next(frozen)));
+    const auto original = require_value(reader.next(cut));
+    ASSERT_EQ(bool(original), stop._committed);
+    EXPECT_FALSE(require_value(reader.next(cut)));
+    if (original)
+    {
+      EXPECT_EQ(original->_header._publication, id);
+      EXPECT_EQ(original->_header._format, PayloadFormat::OpaqueBytes);
+      EXPECT_EQ(original->_header._payloadBytes, support::recorded_publishing_opaque_bytes.size());
+      EXPECT_TRUE(std::ranges::equal(original->_payload, support::recorded_publishing_opaque_bytes));
+    }
+
+    const auto replacement = fixture.open_writer();
+    EXPECT_GT(require_value(replacement->claim())._incarnation, claim._incarnation);
+    EXPECT_EQ(bool(require_value(replacement->lookup(id))), stop._committed);
+    auto publisher = fixture.open_publisher(replacement);
+    const auto message = support::recorded_publishing_opaque_message(route);
+    Outcomes outcomes;
+    if (stop._committed)
+    {
+      EXPECT_EQ(require_value(publisher.publish(id, message, outcomes)), PublicationStatus::Accepted);
+      check_outcomes(outcomes, {1, 1, 1});
+    }
+    else
+    {
+      expect_error(publisher.publish(id, message, outcomes), ErrorCode::InvalidArgument);
+    }
+    EXPECT_EQ(require_value(replacement->committed_end()), cut.committed_end());
+
+    for (std::size_t index = 0; index != sources.size(); ++index)
+    {
+      // Neither fault boundary installed a descriptor. The acquired log tail
+      // alone determines whether the exact payload reaches each Source.
+      EXPECT_EQ(recorded_publishing_ring_stamp(fixture.queue(index), 1), 0u);
+      const auto event = require_value(sources[index].try_receive());
+      ASSERT_EQ(bool(event), stop._committed);
+      if (event)
+      {
+        const auto* delivery = std::get_if<Delivery>(&*event);
+        const auto* view = delivery ? &delivery->_message : std::get_if<MessageView>(&*event);
+        ASSERT_NE(view, nullptr);
+        EXPECT_EQ(delivery != nullptr, fixture.queue(index)._acknowledged);
+        EXPECT_EQ(view->_header._publication, id);
+        EXPECT_EQ(view->_header._format, PayloadFormat::OpaqueBytes);
+        EXPECT_EQ(view->_header._payloadBytes, support::recorded_publishing_opaque_bytes.size());
+        EXPECT_TRUE(std::ranges::equal(view->_payload, support::recorded_publishing_opaque_bytes));
+        if (delivery)
+        {
+          require_value(sources[index].acknowledge(delivery->_token));
+        }
+      }
+    }
+
+    const auto next = require_value(replacement->next_publication_id());
+    EXPECT_EQ(require_value(publisher.publish(next, message, outcomes)), PublicationStatus::Accepted);
+    const std::uint64_t sequence = stop._committed ? 2 : 1;
+    check_outcomes(outcomes, {sequence, sequence, sequence});
+  }
 }
 
 TEST_P(RetryPublishingDeath, ReplacementResolvesOlderRetryAndDoesNotSpendCreditTwice)

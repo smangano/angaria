@@ -12,6 +12,12 @@ namespace angaria::detail
     return (std::uint64_t{static_cast<std::uint16_t>(schema._type)} << 32) | schema._version;
   }
 
+  constexpr bool publication_belongs_to(PublicationId id, SessionId session, TaskId producer)
+  {
+    return id._producer._session == session && id._producer._task == producer &&
+        id._producer._incarnation != 0 && id._sequence != 0;
+  }
+
   constexpr bool valid_field_id(std::uint32_t value)
   {
     return (value & 0xff000000u) == 0xee000000u;

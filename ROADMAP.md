@@ -214,11 +214,23 @@ Framework **0.6.9** publishes the [Milestones 7–10 review plan](docs/milestone
 
 ## 7 Bounded byte payloads and endpoint waits
 
+Step **7.1**, framework **0.7.1**, specified the [bounded-byte payload contract](docs/bounded-byte-payloads.md). Step **7.2**, framework **0.7.2**, implements that profile and adds the [runnable bounded byte lesson](docs/primer.md#23-send-bounded-byte-payloads).
+
+Step **7.3**, framework **0.7.3**, specifies the [endpoint wait contract](docs/endpoint-waits.md). Step **7.4**, framework **0.7.4**, implements cancelable receive with Spin and Linux `eventfd`. [Runnable shutdown lesson](docs/primer.md#24-cancel-a-receive-during-shutdown)
+
+Step **7.5**, framework **0.7.5**, implements bounded direct-writer waits for Queue credit. [Runnable producer credit lesson](docs/primer.md#25-wait-for-room-in-a-full-queue)
+
 - Admit opaque variable-length bytes with an explicit maximum and an oversize result. Preserve the exact bytes and length through send, Publishing, retry, receive, capture and replay. Applications interpret the bytes.
 - Extend the existing receive deadline contract with cancellation under Spin and new Linux `eventfd` waits. Qualify resource discovery, coalesced or missing notifications and endpoint replacement. Decide whether to expose a pollable descriptor after checking how representative event loops combine a Source with timers, shutdown and application descriptors.
 - Add a bounded, cancelable direct-writer wait for Queue credit. Keep unrelated writers on the same Task moving while it waits. Define the publication ID and outcome when a wait races cancellation, timeout or replacement. Preserve explicit retry for Publishing sets.
 
 Completion requires byte-boundary and exact-replay tests, real-process waiter and peer replacement, both sides of sustained credit pressure, and verified commit outcomes at cancellation and deadline boundaries. Measure idle CPU, wakeup latency, verified throughput and message latency against the Spin and fixed-Binary controls.
+
+Step **7.6**, framework **0.7.6**, qualifies the composed native profile. See the [policy and platform matrix](docs/milestones/milestone-7-native-qualification.md) and [Mac Studio and Neo results](benchmarks/results/milestone-7-native-qualification/REPORT.md).
+
+Step **7.7**, framework **0.7.7**, adds a benchmark for Queue backlog and delivery latency at fixed offered rates. It measures latency from the actual offer and from the scheduled offer to distinguish time inside the transport from delay before the producer offers a message. See the [Neo backlog and Queue credit study](benchmarks/results/milestone-7-backlog-sweep/REPORT.md).
+
+Framework **0.7.8** integrates Milestone 7. The [completion review](docs/milestones/milestone-7-completion.md) links the supported profiles, the three runnable lessons and the native qualification evidence.
 
 ## 8 Ephemeral Queues, isolation and recorded retention
 

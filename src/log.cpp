@@ -22,9 +22,7 @@ namespace angaria::detail
 {
   struct ArchiveSchema
   {
-    SchemaId _schema;
-    std::uint64_t _reference;
-    BinaryPayloadCodec _codec;
+    const PayloadBinding* _binding;
     MessageView _messageTemplate;
   };
 
@@ -111,7 +109,7 @@ namespace angaria
     {
       const auto selected = std::find_if(archive._schemas.begin(), archive._schemas.end(), [&](const auto& entry)
       {
-        return entry._schema == id;
+        return entry._binding->_schema == id;
       });
       require(selected != archive._schemas.end(), ErrorCode::IoError, "Recorded schema is absent from its sealed catalog");
       return *selected;
@@ -170,9 +168,9 @@ namespace angaria
                   record._reference._end - record._reference._offset <= archive._limits._maxRecordBytes,
               ErrorCode::CapacityExceeded, "Publication exceeds the archive record-copy limit");
       const auto& cached = schema(archive, record._header._schema);
-      require(record._schemaReference == cached._reference && record._header._format == PayloadFormat::Binary,
+      require(record._schemaReference == cached._binding->_reference,
               ErrorCode::IoError, "Publication differs from its sealed schema binding");
-      runtime_value(cached._codec.validate(record._payload));
+      runtime_value(cached._binding->validate_stored_payload(record._header._format, record._payload));
       auto view = cached._messageTemplate;
       view._header = record._header;
       view._payload = record._payload;
@@ -252,16 +250,15 @@ namespace angaria
       }
       if (!state->_resources->_queues.empty())
       {
-        const auto& bindings = state->_resources->_queues.begin()->second._schemaBindings;
+        const auto& bindings = *state->_resources->_payloadBindings;
         state->_schemas.reserve(bindings.size());
         for (const auto& binding : bindings)
         {
-          auto codec = runtime_value(BinaryPayloadCodec::from_snapshot(state->_resources->_catalog,
-              binding._schema, limits._maxArchiveBytes));
           MessageHeader header;
           header._schema = binding._schema;
-          auto message = runtime_value(MessageAccess::bind(header, {}, state->_session, codec));
-          state->_schemas.push_back({binding._schema, binding._reference, std::move(codec), std::move(message)});
+          header._format = binding.format();
+          auto message = runtime_value(MessageAccess::bind(header, {}, state->_session, binding));
+          state->_schemas.push_back({&binding, std::move(message)});
         }
       }
       return LogArchive{std::move(state)};

@@ -2,14 +2,21 @@
 
 #include "producer_log_format.h"
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <span>
+#include <stop_token>
 #include <type_traits>
 #include <vector>
+
+namespace angaria::detail
+{
+  struct PayloadBinding;
+}
 
 namespace angaria::detail::recorded
 {
@@ -38,6 +45,9 @@ namespace angaria::detail::recorded
     // All Queue and Source options for a producer share the catalog's frozen
     // ordered membership. Open validates it before keeping a local index.
     std::shared_ptr<const std::vector<ProducerPublishingBinding>> _publishingSets{};
+    // Sorted exact schema bindings supplied by public sealed admission. The
+    // private prepared-storage fixtures may omit a catalog for codec tests.
+    std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings{};
 
     std::span<const ProducerPublishingBinding> publishing_sets() const noexcept
     {
@@ -65,6 +75,15 @@ namespace angaria::detail::recorded
     std::uint64_t _recordOrdinal{};
     std::uint64_t _queueSequence{}; // Direct sequence only. A Publishing result uses zero.
     bool _duplicate{};
+  };
+
+  struct SendWaitControl
+  {
+    std::chrono::steady_clock::time_point _deadline;
+    const std::stop_token& _stop;
+
+    // The maximum time point represents a nonblocking, zero-duration attempt.
+    OperationResult check() const;
   };
 
   struct ProducerPublishingAppendRequest
@@ -174,10 +193,16 @@ namespace angaria::detail::recorded
     // ID-only admission for a new append, without reserving or retiring the ID.
     // Resolve accepted retries through lookup before applying this check.
     OperationResult check_new_publication(PublicationId publication) const;
+    OperationResult check_waiting_publication(PublicationId publication) const;
+    // A full Queue can still fail permanently if this direct record cannot
+    // fit in the remaining reserved byte or record capacity.
+    OperationResult check_direct_capacity(const ProducerAppendRequest& request) const;
     // Direct point-to-point prepared append. Assigns record/Queue sequence and
     // records one Accepted destination. Schema/payload semantic validation and
     // ring-credit admission remain the upper layer's responsibility.
     Result<ProducerAppendResult> append(const ProducerAppendRequest& request);
+    Result<ProducerAppendResult> append_wait(const ProducerAppendRequest& request, const SendWaitControl& wait,
+                                            ProducerLogObserver* observer);
     // The caller already checked schema and credit for the entire ordered set.
     // Commits one immutable snapshot and advances only eligible Queue sequences.
     Result<ProducerAppendResult> append(const ProducerPublishingAppendRequest& request);
@@ -195,6 +220,9 @@ namespace angaria::detail::recorded
     Result<std::uint64_t> queue_sequence(QueueId queue) const;
 
   private:
+    template <bool Waiting>
+    Result<ProducerAppendResult> append_direct(const ProducerAppendRequest& request, const SendWaitControl* wait,
+                                               ProducerLogObserver* observer);
     struct State;
     explicit ProducerLog(std::unique_ptr<State> state) noexcept;
     std::unique_ptr<State> _state;

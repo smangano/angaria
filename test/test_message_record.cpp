@@ -168,7 +168,7 @@ namespace
   TEST(MessageRecordTest, EveryStablePayloadFormatPreservesOpaqueBytes)
   {
     const std::array formats{PayloadFormat::Binary, PayloadFormat::Json, PayloadFormat::Xml,
-                             PayloadFormat::Csv, PayloadFormat::Text};
+                             PayloadFormat::Csv, PayloadFormat::Text, PayloadFormat::OpaqueBytes};
     for (std::size_t index = 0; index < formats.size(); ++index)
     {
       SCOPED_TRACE(index);
@@ -337,7 +337,7 @@ namespace
       put_integer(changed, 10, size, 2);
       expect_error(MessageRecordCodec::decode_header(changed, 83), ErrorCode::InvalidArgument);
     }
-    for (const auto format : {0u, 6u, 0xffffu})
+    for (const auto format : {0u, 7u, 0xffffu})
     {
       auto changed = golden_header();
       put_integer(changed, 12, format, 2);
@@ -545,7 +545,8 @@ namespace
     auto codec = scalar_codec();
     const auto payload = octets({0xff, 0xff});
     const MessageRecordView valid{sample_header(2), payload};
-    for (const auto format : {PayloadFormat::Json, PayloadFormat::Xml, PayloadFormat::Csv, PayloadFormat::Text})
+    for (const auto format : {PayloadFormat::Json, PayloadFormat::Xml, PayloadFormat::Csv,
+                              PayloadFormat::Text, PayloadFormat::OpaqueBytes})
     {
       auto record = valid;
       record._header._format = format;

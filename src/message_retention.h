@@ -1,24 +1,21 @@
 #pragma once
 
 #include "angaria/message.h"
-
-#include <utility>
+#include "payload_binding.h"
 
 namespace angaria::detail
 {
-  // Current scalar/logical Fields are self-contained. Retain their resolved
-  // codec independently of Session handles; later pool-backed Fields extend
-  // this private context without making a Message own a delivery pin.
+  // Retain the exact schema independently of Session handles and delivery pins.
   class MessageRetention
   {
   public:
-    MessageRetention(SessionId session, BinaryPayloadCodec codec)
-        : _session(session), _codec(std::move(codec))
+    MessageRetention(SessionId session, const PayloadBinding& binding)
+        : _session(session), _binding(binding)
     {
     }
 
     SessionId _session;
-    BinaryPayloadCodec _codec;
+    PayloadBinding _binding;
   };
 
   struct MessageAccess
@@ -27,5 +24,7 @@ namespace angaria::detail
     // private binding does not take ownership of the borrowed payload bytes.
     static Result<MessageView> bind(MessageHeader header, std::span<const std::byte> payload,
                                       SessionId session, BinaryPayloadCodec codec);
+    static Result<MessageView> bind(MessageHeader header, std::span<const std::byte> payload,
+                                      SessionId session, const PayloadBinding& binding);
   };
 } // namespace angaria::detail

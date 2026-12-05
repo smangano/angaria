@@ -100,6 +100,10 @@ def command(binary, role, profile, case, session, output=None, actor=0):
     return args
 
 
+def with_affinity(args, cpu):
+    return args if cpu is None else ["taskset", "--cpu-list", str(cpu), *args]
+
+
 def frozen_source(commit):
     result = provenance.source_snapshot(commit)
     for name in SCRIPT_INPUTS:
@@ -215,7 +219,7 @@ class Workers:
         self.control.close()
 
 
-def execute(binary, request, case, output, timeout, lead_ms):
+def execute(binary, request, case, output, timeout, lead_ms, actor_cpus=None):
     # Live resources stay out of retained evidence. Raw samples, command lines,
     # original actor output and every control event are retained in output.
     workers = Workers(output, timeout)
@@ -243,15 +247,21 @@ def execute(binary, request, case, output, timeout, lead_ms):
             setup_event = load_json(lines[0])
             require(setup_event.get("event") == "SETUP", "Missing setup result")
             write_json(output / "setup.json", setup_event)
-            workers.start("consumer", command(binary, "consumer", request["profile"], case, session,
-                                               output / "consumer.samples.bin"))
+            cpus = actor_cpus or {}
+            workers.start("consumer", with_affinity(command(binary, "consumer", request["profile"], case, session,
+                                                             output / "consumer.samples.bin"), cpus.get("consumer")))
             ready = workers.events({"consumer": "READY"})
             producers = ["producer-" + str(index) for index in range(case["inputs"] if case["layout"] == "distinct" else 1)]
             for index, name in enumerate(producers):
-                workers.start(name, command(binary, "producer", request["profile"], case, session,
-                                             output / (name + ".samples.bin"), index))
+                workers.start(name, with_affinity(command(binary, "producer", request["profile"], case, session,
+                                                           output / (name + ".samples.bin"), index), cpus.get(name)))
             ready.update(workers.events({name: "READY" for name in producers}))
             names = ["consumer", *producers]
+            if actor_cpus is not None:
+                require(set(actor_cpus) == set(names), "Unexpected actor affinity request")
+                observed = {name: sorted(os.sched_getaffinity(ready[name]["pid"])) for name in names}
+                require(observed == {name: [cpu] for name, cpu in actor_cpus.items()}, "Actor CPU affinity differs")
+                write_json(output / "affinity.json", observed)
             workers.send(names, "PRELOAD")
             warm = workers.events({name: "WARM" for name in names})
             t0 = ipc.clock_ns() + lead_ms * 1000000
@@ -294,7 +304,7 @@ def quantiles(values):
     return result
 
 
-def validate_transcripts(directory, actors, request, case):
+def validate_transcripts(directory, actors, request, case, actor_cpus=None, expected_binary=None):
     """Authenticate reconstructed events against original stdout and coordinator control.
 
     This does not make the archive tamper proof; it prevents a derived JSON
@@ -310,6 +320,11 @@ def validate_transcripts(directory, actors, request, case):
     require(type(setup_args) is list and len(setup_args) >= 2 and "--directory" in setup_args, "Invalid setup command")
     session = Path(setup_args[setup_args.index("--directory") + 1])
     binary = setup_args[0]
+    require(expected_binary is None or binary == str(expected_binary), "Setup binary differs from frozen source build")
+    if actor_cpus is not None:
+        observed = load_json((directory / "affinity.json").read_text())
+        require(set(actor_cpus) == set(names) and observed == {name: [cpu] for name, cpu in actor_cpus.items()},
+                "Retained actor CPU affinity differs")
     starts, exits, event_positions, command_positions = {}, {}, {}, {}
     previous = 0
     for position, row in enumerate(controls):
@@ -345,7 +360,8 @@ def validate_transcripts(directory, actors, request, case):
         raw_path = None if name == "setup" else Path(args[args.index("--output") + 1])
         if raw_path is not None:
             require(raw_path.name == name + ".samples.bin", "Wrong original raw output path")
-        expected_args = command(binary, role, request["profile"], case, session, raw_path, actor)
+        expected_args = with_affinity(command(binary, role, request["profile"], case, session, raw_path, actor),
+                                      (actor_cpus or {}).get(name))
         require(args == expected_args and starts[name]["argv"] == args, "Original executed command differs")
         if name == "setup":
             require(name not in event_positions and name not in command_positions and
@@ -367,7 +383,7 @@ def validate_transcripts(directory, actors, request, case):
             "A transport was allowed to close before all roles completed")
 
 
-def validate_attempt(directory, request, case, version, dependency):
+def validate_attempt(directory, request, case, version, dependency, actor_cpus=None, expected_binary=None):
     actors = load_json((directory / "actors.json").read_text())
     count, warmup = case["inputs"], case["warmup"]
     counts = measured_counts(case)
@@ -388,7 +404,7 @@ def validate_attempt(directory, request, case, version, dependency):
     for field, expected in {**case, **dependency}.items():
         require(setup[field] == expected, "Setup dimensions/dependency differ")
     integer(setup["pid"], "setup PID", 1)
-    validate_transcripts(directory, actors, request, case)
+    validate_transcripts(directory, actors, request, case, actor_cpus, expected_binary)
     for stage, event_name in (("ready", "READY"), ("warm", "WARM"), ("done", "DONE")):
         require(set(actors[stage]) == names, "Actor population changed")
         for name, event in actors[stage].items():
@@ -424,6 +440,7 @@ def validate_attempt(directory, request, case, version, dependency):
                         (total if name == "consumer" and ack else 0), "Worker completion count differs")
     pids = [event["pid"] for event in actors["ready"].values()]
     require(len(set(pids)) == len(pids), "Independent roles reused one process")
+    credit_study = "send_wait" in case
     produced, observed = {}, {}
     for actor_index, name in enumerate(producers):
         rows = read_samples(directory / (name + ".samples.bin"))
@@ -432,12 +449,16 @@ def validate_attempt(directory, request, case, version, dependency):
         next_sequence = {index: 1 for index in assigned}
         previous_publication = 0
         for row in rows:
-            input_index, sequence, logical, id_end, send_end, publication, incarnation, digest, backpressure, lookups, uncertain, zero = row
+            input_index, sequence, logical, id_end, send_end, publication, incarnation, digest, backpressure, lookups, uncertain, send_start = row
             require(input_index in assigned and sequence == next_sequence[input_index] and
                     sequence <= warmup + counts[input_index], "Producer FIFO/count differs")
             next_sequence[input_index] += 1
-            require(zero == 0 and 0 < logical <= id_end <= send_end and lookups == uncertain and lookups in (0, 1),
+            require(0 < logical <= id_end <= send_end and lookups == uncertain and lookups in (0, 1),
                     "Invalid producer timing/resolution boundary")
+            require((id_end <= send_start <= send_end) if credit_study else send_start == 0,
+                    "Invalid first send-call boundary")
+            if case.get("send_wait") == "native":
+                require(backpressure == 0, "Native wait performed an application-level retry")
             require(digest == packet_hash(input_index, sequence, logical, case["payload_bytes"]), "Producer payload hash differs")
             require((publication == previous_publication + 1 and incarnation == actors["ready"][name]["incarnation"] and
                      incarnation > 0) if public else (publication == 0 and incarnation == 0 and lookups == 0),
@@ -448,6 +469,9 @@ def validate_attempt(directory, request, case, version, dependency):
             else:
                 require(actors["done"][name]["phase_start_ns"] <= logical <= send_end <=
                         actors["done"][name]["phase_end_ns"], "Producer sample outside measured window")
+                if case.get("burst_gap_us"):
+                    burst = 1 + (sequence - warmup - 1) // case["burst_messages"]
+                    require(logical >= t0 + burst * case["burst_gap_us"] * 1000, "Publication preceded its offered burst")
             key = (input_index, sequence)
             require(key not in produced, "Duplicate producer acceptance")
             produced[key] = row
@@ -455,13 +479,18 @@ def validate_attempt(directory, request, case, version, dependency):
     require(len(consumers) == count * warmup + total, "Consumer raw count differs")
     next_sequence = [1] * count
     for ordinal, row in enumerate(consumers, 1):
-        input_index, sequence, logical, received, verified, ack_end, publication, incarnation, digest, global_ordinal, empty, zero = row
+        input_index, sequence, logical, received, verified, ack_end, publication, incarnation, digest, global_ordinal, empty, receive_start = row
         require(input_index < count and sequence == next_sequence[input_index] and global_ordinal == ordinal,
                 "Consumer input FIFO/global ordinal differs")
         next_sequence[input_index] += 1
         key = (input_index, sequence)
-        require(key in produced and key not in observed and zero == 0 and 0 < logical <= received <= verified,
+        require(key in produced and key not in observed and 0 < logical <= received <= verified,
                 "Invalid/duplicate/unaccepted consumer delivery")
+        require((0 < receive_start <= received) if credit_study else receive_start == 0,
+                "Invalid successful receive-call boundary")
+        if sequence > warmup and case.get("receive_stall_us"):
+            require(receive_start >= t0 + (sequence - warmup) * case["receive_stall_us"] * 1000,
+                    "Consumer released credit before the planned time")
         producer = produced[key]
         require((logical, publication, incarnation, digest) == (producer[2], producer[5], producer[6], producer[7]),
                 "Producer/consumer payload or publication identity differs")
@@ -495,7 +524,7 @@ def validate_attempt(directory, request, case, version, dependency):
         if "skew" in case:
             entry["first_half_service_share"] = sum(position <= count * warmup + prefix for position in positions) / prefix
         by_input.append(entry)
-    return dict(request, case_values=case, status="complete", accepted=total, delivered=total,
+    result = dict(request, case_values=case, status="complete", accepted=total, delivered=total,
                 acknowledgments=total if ack else 0, pending=0, warmup_delivered=count * warmup,
                 completed_per_second=total * 1000000000 / (end - t0),
                 local_window_cpu_ns_per_publication=cpu / total, per_input=by_input,
@@ -503,6 +532,33 @@ def validate_attempt(directory, request, case, version, dependency):
                               uncertain_outcomes=sum(row[10] for key, row in produced.items() if key[1] > warmup)),
                 local_window_resources={name: {field: event[field] for field in ("user_ns", "system_ns", "minor_faults", "major_faults")}
                            for name, event in actors["done"].items()})
+    if credit_study:
+        result["credit_wait"] = credit_observations(produced, observed, warmup, case)
+    return result
+
+
+def credit_observations(produced, observed, warmup, case):
+    """Bracket credit release with the successful receive call for n - capacity."""
+    lower, upper = [], []
+    offered_calls = [row for (_, sequence), row in produced.items() if sequence > warmup]
+    for row in offered_calls:
+        predecessor = row[1] - case["ring_slots"]
+        release = observed.get((row[0], predecessor))
+        if predecessor <= warmup or release is None:
+            continue
+        send_end, send_start = row[4], row[11]
+        receive_end, receive_start = release[3], release[11]
+        require(receive_start <= send_end, "Accepted sequence preceded the receive that made its credit available")
+        # This subset can prove the send was pending before its qualifying
+        # receive began. A release within the overlapping calls can be later
+        # than receive start and earlier than receive return.
+        if send_start <= receive_start:
+            lower.append(max(0, send_end - receive_end))
+            upper.append(send_end - receive_start)
+    require(not case.get("receive_stall_us") or upper, "The paced peer did not exercise a pending credit wait")
+    return dict(proven_credit_waits=len(upper), application_queue_full_retries=sum(row[8] for row in offered_calls),
+                credit_to_accept_lower=quantiles(lower) if lower else {},
+                credit_to_accept_upper=quantiles(upper) if upper else {})
 
 
 def archive_attempt(directory, output, number):

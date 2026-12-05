@@ -1,0 +1,78 @@
+{
+  "ordinary-publishing": {
+    "baseline spin immediate native-required": {
+      "acknowledgment_p99_ns": {
+        "max": 297000,
+        "median": 217500.0,
+        "min": 119000
+      },
+      "completed_messages_per_second": {
+        "max": 925754.3225223189,
+        "median": 588506.1153597357,
+        "min": 561019.0384878784
+      },
+      "delivery_p99_ns": {
+        "max": 297000,
+        "median": 217500.0,
+        "min": 119000
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      },
+      "verified_routes": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    },
+    "candidate spin immediate native-required": {
+      "acknowledgment_p99_ns": {
+        "max": 235000,
+        "median": 169500.0,
+        "min": 102000
+      },
+      "comparison": {
+        "control": "baseline spin immediate native-required",
+        "paired_change_percent": {
+          "acknowledgment_p99_ns": {
+            "max": 97.47899159663866,
+            "median": -26.33797653958944,
+            "min": -48.484848484848484
+          },
+          "completed_messages_per_second": {
+            "max": 3.5933453939200444,
+            "median": 1.080683539689753,
+            "min": -34.580268362104015
+          },
+          "delivery_p99_ns": {
+            "max": 97.47899159663866,
+            "median": -26.33797653958944,
+            "min": -48.484848484848484
+          }
+        }
+      },
+      "completed_messages_per_second": {
+        "max": 605625.9934203231,
+        "median": 597756.5193023562,
+        "min": 581178.390266397
+      },
+      "delivery_p99_ns": {
+        "max": 235000,
+        "median": 169000.0,
+        "min": 102000
+      },
+      "verified_messages": {
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      },
+      "verified_routes": {
+        "max": 32768,
+        "median": 32768.0,
+        "min": 32768
+      }
+    }
+  }
+}

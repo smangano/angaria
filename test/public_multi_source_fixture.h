@@ -20,6 +20,7 @@ namespace angaria::test_support
     std::uint64_t _publications{512};
     std::optional<std::uint64_t> _randomSeed;
     std::vector<DeliveryPolicy> _deliveries;
+    std::optional<WaitPolicy> _wait{};
   };
 
   class PublicMultiSourceFixture
@@ -46,6 +47,7 @@ namespace angaria::test_support
       source._selection = _configuration._selection;
       source._acknowledgment = _configuration._acknowledgment;
       source._randomSeed = _configuration._randomSeed;
+      source._wait = _configuration._wait;
       _source = require_value(registry.register_source_set(source));
       FieldDescriptor field;
       field._id = FieldId{0xee000001};

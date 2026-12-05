@@ -553,10 +553,12 @@ namespace angaria::benchmarks::ipc
     std::uint64_t _logicalStartNs{};
   };
 
+  template<bool VariableLength = false>
   inline void fill_payload(std::span<std::byte> bytes, std::uint64_t sequence,
                            std::uint64_t scheduledNs, std::uint64_t logicalStartNs)
   {
-    require(valid_payload_size(bytes.size()) && sequence != 0, "Invalid IPC benchmark payload geometry");
+    require((VariableLength ? bytes.size() >= envelope_bytes : valid_payload_size(bytes.size())) && sequence != 0,
+            "Invalid IPC benchmark payload geometry");
     detail::write_unsigned_le<std::uint16_t>(bytes, 0, 1);
     detail::write_unsigned_le<std::uint16_t>(bytes, 2, 1);
     detail::write_unsigned_le<std::uint32_t>(bytes, 4, 0);
@@ -569,9 +571,11 @@ namespace angaria::benchmarks::ipc
     }
   }
 
+  template<bool VariableLength = false>
   inline Envelope validate_payload(std::span<const std::byte> bytes, std::uint64_t expectedSequence)
   {
-    require(valid_payload_size(bytes.size()), "Unexpected IPC benchmark payload length");
+    require(VariableLength ? bytes.size() >= envelope_bytes : valid_payload_size(bytes.size()),
+            "Unexpected IPC benchmark payload length");
     require(detail::read_unsigned_le<std::uint16_t>(bytes, 0) == 1 &&
                 detail::read_unsigned_le<std::uint16_t>(bytes, 2) == 1 &&
                 detail::read_unsigned_le<std::uint32_t>(bytes, 4) == 0,

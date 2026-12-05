@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <memory>
 #include <span>
+#include <stop_token>
 #include <string_view>
 #include <variant>
 
@@ -20,6 +21,7 @@ namespace angaria
     class SourceQueueSetState;
     class PublishingQueueSetState;
     struct SourceAccess;
+    struct WriterAccess;
     struct ConfigurationPlan;
   } // namespace detail
 
@@ -48,9 +50,14 @@ namespace angaria
     Result<PublicationOutcome> send(PublicationId publication, MessageView message);
     PublicationReport send(PublicationId publication, MessageView message,
                            std::span<DestinationOutcome> outcomes);
+    // A bounded reliable-Queue wait. Keep the borrowed payload unchanged
+    // through return and retain the caller-issued ID to resolve uncertainty.
+    Result<PublicationOutcome> send_wait(PublicationId publication, MessageView message,
+                                         std::chrono::nanoseconds timeout, std::stop_token stop = {});
 
   private:
     friend class Task;
+    friend struct detail::WriterAccess;
     explicit QueueWriter(std::shared_ptr<detail::QueueWriterState> state);
     std::shared_ptr<detail::QueueWriterState> _state;
   };
@@ -66,6 +73,9 @@ namespace angaria
 
     SourceQueueSetId id() const;
     ReceiveResult receive(std::chrono::nanoseconds timeout = std::chrono::nanoseconds{0});
+    // Request cancellation with a stop source from another thread. Competing
+    // operations on this Source return OperationBusy while receive is active.
+    ReceiveResult receive(std::chrono::nanoseconds timeout, std::stop_token stop);
     OperationResult acknowledge(const DeliveryToken& token);
     OperationResult release(const DeliveryToken& token);
     OperationResult close();

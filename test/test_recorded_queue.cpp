@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -16,6 +17,7 @@
 #include <stdexcept>
 #include <optional>
 #include <span>
+#include <stop_token>
 #include <thread>
 #include <type_traits>
 #include <utility>
@@ -105,6 +107,27 @@ namespace
 
     std::variant<recorded::ProducerLogCheckpoint, recorded::RecordedQueueCheckpoint> _point;
     bool _fired{};
+  };
+
+  class StopReceiveAt final : public recorded::RecordedQueueObserver
+  {
+  public:
+    StopReceiveAt(recorded::RecordedQueueCheckpoint point, std::stop_source& stop) : _point(point), _stop(stop)
+    {
+    }
+
+    OperationResult checkpoint(recorded::RecordedQueueCheckpoint point) override
+    {
+      if (point == _point)
+      {
+        _stop.request_stop();
+      }
+      return std::monostate{};
+    }
+
+  private:
+    recorded::RecordedQueueCheckpoint _point;
+    std::stop_source& _stop;
   };
 
   class RecordedQueueTest : public testing::Test
@@ -197,6 +220,8 @@ TEST_F(RecordedQueueTest, FullCreditPreservesTheUnacceptedIdAndStillResolvesAcce
   const auto duplicate = require_recorded_send(sender.try_send(firstId, message));
   EXPECT_TRUE(duplicate._duplicate);
   EXPECT_EQ(duplicate._reference, first._reference);
+  // Resolving sequence one must preserve the latest accepted sequence.
+  EXPECT_TRUE(std::holds_alternative<recorded::QueueCreditFull>(sender.try_send(waitingId, message)));
   const auto changed = support::recorded_queue_payload(_codec, 8);
   expect_send_error(sender.try_send(firstId, outgoing(changed)), ErrorCode::Conflict);
   EXPECT_EQ(file_bytes(_options._producerPaths._log), logBefore);
@@ -737,6 +762,63 @@ TEST_F(RecordedQueueTest, InterruptedDeliveryClosesTheHandleAndReplacementNeverR
       EXPECT_EQ(control_word(options._connectionPath, credit_offset), sequence);
     }
     EXPECT_FALSE(require_value(replacement.try_receive()));
+  }
+}
+
+TEST_F(RecordedQueueTest, StopAndDeadlineCheckPrecedesFreshCreditAndPinMutation)
+{
+  using Clock = std::chrono::steady_clock;
+  for (const bool acknowledged : {false, true})
+  {
+    for (const auto point : {recorded::RecordedQueueCheckpoint::ReceiveBeforeMutation,
+                             recorded::RecordedQueueCheckpoint::DeliveryAfterCredit})
+    {
+      SCOPED_TRACE(::testing::Message{} << "acknowledged=" << acknowledged << " checkpoint=" << static_cast<int>(point));
+      support::ProducerLogDirectory directory;
+      auto options = support::recorded_queue_options(directory.path());
+      options._acknowledged = acknowledged;
+      require_value(recorded::create_recorded_queue(options));
+      auto sender = require_value(recorded::RecordedProducer::open(options));
+      const auto bytes = support::recorded_queue_payload(_codec, 42);
+      const auto id = require_value(sender.next_publication_id());
+      require_recorded_send(sender.try_send(id, support::recorded_queue_message(options, bytes)));
+
+      // The private observer injects stop on either side of the transport
+      // mutation. Credit and the returned publication show which side won.
+      std::stop_source stop;
+      StopReceiveAt observer{point, stop};
+      const recorded::RecordedSourceOptions binding{{options}, SelectionPolicy::Strict, {}};
+      auto receiver = require_value(recorded::RecordedSource::open(binding, &observer));
+      const std::stop_token token = stop.get_token();
+      const recorded::ReceiveControl live{Clock::time_point::max(), token};
+      auto probed = receiver.probe(&live);
+      ASSERT_TRUE(token.stop_requested());
+      if (point == recorded::RecordedQueueCheckpoint::ReceiveBeforeMutation)
+      {
+        expect_error(probed, ErrorCode::Cancelled);
+        EXPECT_EQ(control_word(options._connectionPath, credit_offset), 0u);
+        EXPECT_EQ(require_value(receiver.progress())._source._pinSequence, 0u);
+        const std::stop_token unstopped;
+        const recorded::ReceiveControl expired{Clock::now(), unstopped};
+        EXPECT_EQ(std::get<recorded::ReceiveProbeState>(require_value(receiver.probe(&expired))),
+                  recorded::ReceiveProbeState::TimedOut);
+        EXPECT_EQ(control_word(options._connectionPath, credit_offset), 0u);
+        EXPECT_EQ(require_value(receiver.progress())._source._pinSequence, 0u);
+        probed = receiver.probe(nullptr);
+      }
+      const auto received = std::get<recorded::RecordedReceive>(require_value(std::move(probed)));
+      EXPECT_EQ(control_word(options._connectionPath, credit_offset), 1u);
+      if (acknowledged)
+      {
+        const auto& delivery = std::get<Delivery>(received);
+        EXPECT_EQ(delivery._message._header._publication, id);
+        require_value(receiver.acknowledge(delivery._token));
+      }
+      else
+      {
+        EXPECT_EQ(std::get<MessageView>(received)._header._publication, id);
+      }
+    }
   }
 }
 

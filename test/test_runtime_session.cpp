@@ -556,10 +556,12 @@ namespace
         {
           value._defaults._selection = static_cast<SelectionPolicy>(99);
         }},
+#if !defined(__linux__)
         {"eventfd", ErrorCode::UnsupportedPolicy, [](auto& value, auto&)
         {
           value._defaults._wait = WaitPolicy::EventFd;
         }},
+#endif
     };
     for (const auto& example : cases)
     {

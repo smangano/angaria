@@ -1,6 +1,6 @@
 # Direct recorded publication
 
-Framework **0.4.39** supplies producer-owned publication through public `Task` and `QueueWriter` handles. Complete all definitions/activation before first opening or ID issuance; that operation seals setup. Every outgoing writer for a Task shares one producer log, ID issuer and producer mutex, with all registered exact Binary schemas cached once at opening.
+Framework **0.4.39** supplies producer-owned publication through public `Task` and `QueueWriter` handles. Complete all definitions/activation before first opening or ID issuance; that operation seals setup. Every outgoing writer for a Task shares one producer log, ID issuer and producer mutex, with the exact registered payload profiles bound from the sealed catalog.
 
 1. Attach the producer Task and open its named Queue writer.
 2. Prepare encoded bytes and a `MessageView` with schema, format, payload byte count and flags.
@@ -13,11 +13,14 @@ The owning overload returns `PublicationOutcome`. The buffered overload returns 
 | --- | --- |
 | Accepted destination | Immutable replayable message accepted; `_queueSequence` names its Queue position. |
 | Rejected destination, `QueueFull` reason | Known unaccepted: no record appended, no destination sequence; retry after credit returns. |
+| `PayloadTooLarge` | A fresh bounded-byte send exceeds its schema maximum. The Queue sequence, credit and log are untouched. |
 | `LogFull` | Producer byte/publication reservation exhausted. Receiving/acknowledging does not reclaim it. |
 | `Conflict` | An accepted ID is being reused with changed meaningful input or destination. |
 | `OutcomeUnknown` / uncertain I/O | Retain the ID and resolve its recorded outcome rather than assuming rejection. |
 
 A Task accepts increasing IDs across its Queues. A later acceptance retires earlier still-unaccepted IDs. Process threads coordinate a multi-call ID/send/retry sequence if they need that ordering; independent Thread Tasks have separate issuers. Accepted retries return the original destination sequence even after Task replacement.
+
+`QueueWriter::send_wait(id, message, timeout, stop)` waits for Queue credit in either acknowledgment mode on a reliable direct Queue. The call returns `SendTimeout` or `Cancelled` before committing, or an accepted outcome if the tail has advanced. `OutcomeUnknown` still requires retained lookup. If a later original accepted while the wait released Task serialization, an earlier absent ID can return `PublicationSuperseded`. [Credit wait and outcome contract](endpoint-waits.md#direct-writer-credit-wait)
 
 The runtime establishes authoritative publication identity, publication time and destination metadata. It uses the input schema/format/size/flags and bytes, preserving the caller's input object. `Message` and `MessageView` expose consistent headers and copies retain exactly what was observed.
 

@@ -1,6 +1,6 @@
 # Basic logical Field contract
 
-**Implemented in milestone 3, step 3.3, framework version `0.3.3`.** Step 3.2 reviewed this contract before implementation. `FieldDescriptor`, TOML version 2, persisted definitions, and `BinaryPayloadCodec` now support the representations below. Current factories use mapped format 2.2/`0xf`, which includes the basic-Field capability introduced in 2.1. Existing format-2.0 Sessions retain scalar behavior. The [tenth primer program](../examples/primer/10_logical_fields.cpp) demonstrates the public API and its [TOML configuration](../examples/primer/logical-fields.toml).
+**Implemented in Milestone 3, Step 3.3, framework `0.3.3`.** The representations below are supported by `FieldDescriptor`, TOML versions 2 and 3, persisted definitions, and `BinaryPayloadCodec`. The current [native Session format](mapped-format.md) retains these logical Field encodings. The [tenth primer program](../examples/primer/10_logical_fields.cpp) demonstrates the public API and its [TOML configuration](../examples/primer/logical-fields.toml).
 
 The [Wiki's Fields section](https://github.com/smangano/angaria/wiki/Angaria#fields) calls for booleans, bit fields, user-defined enumerations, and fixed-length ASCII sequences. A **logical representation** describes what a Field's bytes mean and which values are valid. Its **storage base** describes the underlying integer or character bytes. For example, a Boolean and a byte both occupy one byte, but only a Boolean restricts that byte to zero or one.
 
@@ -35,7 +35,7 @@ Logical kind, storage base, size, enum labels/values, name, and documentation ar
 
 ## TOML version 2
 
-`config_version = 2` is supported alongside existing version-1 scalar configurations. Version 2 retains the existing Session, capacity, topology, and message keys. It adds the Field forms below and the `int8` scalar type. Unknown or inapplicable keys are errors; the loader never ignores a logical constraint.
+Version 2 introduces the Field forms below and the `int8` scalar type. Version 3 keeps the same Field syntax and adds [bounded byte message schemas](configuration.md#bounded-byte-message-declarations). Version 1 keeps its scalar syntax. Unknown or inapplicable keys are configuration errors.
 
 | Field `type` | Additional required keys | Effective metadata |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ cpptoml at the project's pinned revision remains the sole loader. YAML, JSON, an
 
 ## Persisted metadata
 
-Format 2.1 retains the Field body's existing 88-byte fixed prefix and explicit storage-base codes. Ordinary scalar definitions retain flags zero, an empty attributes slice, and their exact earlier body layout. An `int8` scalar also has no attributes, but uses new base code 26 and the required compatibility profile below.
+The Field body retains the 88-byte fixed prefix and explicit storage-base codes introduced in format 2.1. Ordinary scalar definitions use flags zero and an empty attributes slice. The `int8` scalar uses the same shape with base code 26.
 
 Every logical Field sets **Field flag `0x0001`**, meaning required logical metadata. Its `attributes:ByteSlice` owns the following block immediately after the 88-byte prefix, before the Field name and documentation. This is a Field-local flag; it is separate from the Session's feature mask.
 
@@ -118,18 +118,16 @@ Logical metadata, enum entry arrays, and labels consume immutable arena/log byte
 
 ## Compatibility boundary
 
-Step 3.3 introduces **mapped format 2.1** and required Session feature bit **`0x2`**, `basic_fields_v1`, for logical attributes and the int8 base. The existing journal bit is `0x1`; retained 2.1 Sessions require mask `0x3`. The feature is selected at Session creation, even before a logical Field is registered. Step 4.6 now creates core format 2.2/`0x7`, adding native delivery while retaining basic-Field support. Both programmatic creation and creation from either accepted TOML version use that current profile. Configuration version and mapped format remain independent: a version-1 scalar TOML file now creates a format-2.2 Session.
+Step 3.3 introduced **mapped format 2.1** and Session feature **`0x2`**, `basic_fields_v1`, for logical attributes and the int8 base. Step 4.6 introduced format 2.2 native delivery with a required mask of `0x7`. The table records format-2 compatibility at that time. The factories use the [current native format](mapped-format.md) regardless of the accepted TOML version. Recreate development Sessions from earlier native formats.
 
-| Session | Current library | Earlier format-2.0 library |
+| Historical Session | Format-2.2 library | Earlier format-2.0 library |
 | --- | --- | --- |
 | Existing format 2.0, journal feature only | Attach and retain scalar behavior; reject logical/int8 registration with `UnsupportedPolicy` and no state change. | Existing behavior. |
 | Existing format 2.1, required mask `0x3` | Validate metadata and use supported scalar/logical Fields; native send/status return `UnsupportedPolicy`. | Reject unsupported format/features before recovery or mutation. |
 | New core format 2.2, required mask `0x7` | Use supported scalar/logical Fields and direct Queue send/status. | Reject unsupported format/features before recovery or mutation. |
 | Unsupported format or unknown required feature | Reject before recovery or mutation. | Reject before recovery or mutation. |
 
-The current library retains a checked 2.0 decoder/validation path. Format 2.1 requires `basic_fields_v1`; 2.0 cannot advertise it. Logical attributes or base code 26 in a 2.0 file are invalid stored data. The record envelope, ABI profile, synchronization version, Field IDs, and message-schema identity rules are unchanged.
-
-There is no in-place upgrade, rewriting of retained definitions, or dynamic change to an existing Session's immutable feature words. Using new representations with old history requires a new Session and explicit application mapping; general migration tooling remains milestone 10 work. Already compiled scalar codecs and their captured descriptors retain their meaning independently of file attachment.
+Format 2.0 recorded ordinary scalar definitions and treated logical attributes or base code 26 as invalid stored data. Format 2.1 required `basic_fields_v1` at creation. Format 5.1 keeps this feature as part of its required mask. Already compiled scalar codecs and captured descriptors retain their meaning independently of file attachment.
 
 ## Implementation and qualification
 

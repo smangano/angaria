@@ -1,8 +1,8 @@
 # Recorded point-to-point delivery
 
-**Current status — 0.5.7.** Public connections use connection format 5.0 and one progress-3.0 file per Source, including None mode. `RecordedSource` handles one or several inputs under all four Source selection policies. Private message-only single-input facades retain recover-from-log behavior; loss notifications require the complete RecordedSource result. See [public runtime admission](public-runtime-admission.md), [Source selection](source-selection-contract.md), and [progress/recovery](recorded-acknowledged-progress.md).
+**Current status — 0.7.5.** Public connections use connection format 5.3 and one progress-3.0 file per Source, including None mode. `RecordedSource` handles one or several inputs under all four Source selection policies. A sealed catalog can contain both fixed Binary and [bounded byte schemas](bounded-byte-payloads.md). See [public runtime admission](public-runtime-admission.md), [Source selection](source-selection-contract.md), and [progress/recovery](recorded-acknowledged-progress.md).
 
-Connection header version bytes 8/10 are 5/0, independent of unchanged producer-log header 3.0. Features at 136 are 5 for Source-coordinated None and 7 for required ACK, plus bit 0x8 for AllowLoss (13/15 respectively). Both bind Source progress device/inode at 168/176. Selection code (Strict 1 / Fair 2 / WeightedRandom 3 / RoundRobin 4), Queue priority and Source member count occupy 200 (u16), 208 (u64) and 216 (u64). Delivery policy at 224 (u16) uses RecoverFromLog 1 / AllowLoss 2. All-schema count/fingerprint remain at 184/192. Credit/incarnation/ACK atomics remain at 256/512/768; descriptor slots start at 4096 with stride 64. Reserved bytes are zero and exact catalog/inode context is validated before ownership mutation.
+Connection header version bytes 8/10 are 5/1, independent of producer-log header 3.0. The connection binds the complete sealed schema list, including each payload profile and size or ceiling. Opening validates the catalog and file identities before changing ownership state. Credit, incarnation and acknowledgment atomics remain at 256, 512 and 768. Descriptor slots start at 4096 with stride 64.
 
 ## Loss-enabled routing
 
@@ -48,7 +48,7 @@ The native file has a 4,096-byte prefix followed by `capacity * 64` descriptor b
 | Offset | Bytes | Immutable field |
 | ---: | ---: | --- |
 | 0 | 8 | ASCII `ANGACONN`. |
-| 8 / 10 | 2 each | Format major/minor, 3.0. |
+| 8 / 10 | 2 each | Format major/minor, 5.3. |
 | 12 | 4 | Prefix length, 4,096. |
 | 16 / 24 | 8 each | Session identity high/low halves. |
 | 32 / 34 / 36 / 38 | 2 each | Queue, producer Task, consumer Task and Source Queue Set IDs. |
@@ -60,19 +60,24 @@ The native file has a 4,096-byte prefix followed by `capacity * 64` descriptor b
 | 104 / 112 | 8 each | Producer log byte reservation and publication capacity. |
 | 120 | 4 | Qualified native ABI profile. |
 | 124 / 126 | 2 each | Synchronization revision 2 and atomic width 8. |
-| 128 | 8 | First binding's exact Binary payload size. |
-| 136 | 8 | Required feature mask: 1 for recorded/unacknowledged, 3 for recorded with acknowledged progress. |
+| 128 | 8 | First binding's exact Binary payload size or zero for a bounded byte schema. |
+| 136 | 8 | Required feature mask `5` for None or `7` for Required acknowledgment, plus `0x8` for AllowLoss, `0x40` for EventFd readiness and `0x80` for reliable EventFd credit notifications. |
 | 144 | 8 | Complete connection file length. |
 | 152 / 160 | 8 each | Connection file's own device/inode identity. |
-| 168 / 176 | 8 each | Acknowledged progress file device/inode; zero for unacknowledged bindings. |
+| 168 / 176 | 8 each | Source progress file device/inode in either acknowledgment mode. |
 | 184 / 192 | 8 each | Complete canonical schema-binding count and fingerprint. Public admission supplies every exact schema. |
-| 200 | 56 | Reserved zero. |
+| 200 | 2 | Source selection code. Strict `1`, Fair `2`, WeightedRandom `3`, RoundRobin `4`. |
+| 208 / 216 | 8 each | Queue priority and complete Source member count. |
+| 224 | 2 | Delivery policy. RecoverFromLog `1`, AllowLoss `2`. |
+| 226 | 2 | Source wait policy. Spin `1`, EventFd `2`. |
 
-Public bindings are sorted by message type/version. The fingerprint folds each binding's type, version, definition reference and payload size as four little-endian 64-bit words, using FNV-1a seed `14695981039346656037` and multiplier `1099511628211` with unsigned wrap. It detects a mismatched complete binding list; validated catalog authority and revision establish its provenance. The private one-schema fixture form leaves count/fingerprint zero. Public reopening reconstructs and checks the complete nonzero binding header; it does not admit the earlier private header as an alternative public format.
+Unused header bytes are zero.
+
+Bindings are sorted by message type/version. The fingerprint folds each binding's type, version, definition reference, profile, payload format code and size or ceiling as six little-endian 64-bit words. The profile word is `0` for fixed Binary or `1` for bounded bytes. The checksum uses the FNV-1a seed `14695981039346656037` and multiplier `1099511628211` with unsigned wrap. The fingerprint detects a mismatched binding list. The validated catalog and revision establish the list's authority. Opening reconstructs and checks the complete header against the admitted bindings.
 
 The **connection generation** distinguishes the fixed checked connection setup; it does not advance on ring wrap or owner replacement. The file is not reconfigured while endpoints are live. Unsupported format, native ABI, synchronization, atomic-width or feature requirements return `UnsupportedPolicy` before control-word binding or ownership-state writes. Malformed magic returns `IoError`; a supported-format header with different context or reserved bytes returns `ConfigurationMismatch` before ownership-state writes.
 
-Mutable words start in distinct 256-byte regions: returned credit at offset **256**, consumer incarnation at **512**, and, for acknowledged bindings, a separately committed processing-watermark hint at **768**. The incarnation advances under the consumer's claim before its identity can appear in returned messages and never wraps. Other prefix bytes are initialized to zero. The processing hint may lag committed progress and is never inferred from returned credit. Descriptors start at **4096**, with a 64-byte stride:
+Mutable words start in distinct 256-byte regions: returned credit at offset **256**, consumer incarnation at **512**, and, for acknowledged bindings, a separately committed processing-watermark hint at **768**. The incarnation advances under the consumer's claim before its identity can appear in returned messages and never wraps. At offset **1024**, Linux EventFd binds the Source readiness generation and phase. The word stays zero for Spin. At offset **1280**, reliable EventFd connections bind a separate generation and phase word for producer credit. Spin and AllowLoss leave the credit word zero. Unused prefix bytes are initialized to zero. The processing hint may lag committed progress and is never inferred from returned credit. Descriptors start at **4096**, with a 64-byte stride:
 
 | Offset within slot | Bytes | Live field |
 | ---: | ---: | --- |

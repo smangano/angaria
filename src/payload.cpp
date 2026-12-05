@@ -1,4 +1,4 @@
-#include "angaria/payload.h"
+#include "payload_binding.h"
 
 #include "performance_diagnostics.h"
 
@@ -411,6 +411,39 @@ namespace angaria
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
     }
+    const MessageDescriptor& select_schema(const RegistrySnapshot& snapshot, SchemaId schema)
+    {
+      if (schema._type == MessageType::Invalid || schema._version == 0)
+      {
+        detail::runtime_fail(ErrorCode::InvalidArgument, "message.schema", "Message type and version must be nonzero");
+      }
+      const MessageDescriptor* selected{};
+      for (const auto& message : snapshot._messages)
+      {
+        if (message._descriptor._schema == schema)
+        {
+          if (selected)
+          {
+            detail::runtime_fail(ErrorCode::InvalidArgument, "message.schema", "Snapshot has duplicate definitions for the exact schema");
+          }
+          selected = &message._descriptor;
+        }
+      }
+      if (!selected)
+      {
+        detail::runtime_fail(ErrorCode::NotFound, "message.schema", "Exact message schema is not present in the snapshot");
+      }
+      detail::runtime_value(detail::mapped::validate_message_descriptor(*selected));
+      for (const auto& message : snapshot._messages)
+      {
+        const auto& candidate = message._descriptor;
+        if ((candidate._schema._type == schema._type) != (candidate._name == selected->_name))
+        {
+          detail::runtime_fail(ErrorCode::InvalidArgument, "message.schema", "Message type and name disagree within the selected schema family");
+        }
+      }
+      return *selected;
+    }
   } // namespace
 
   BinaryPayloadCodec::BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields,
@@ -473,104 +506,104 @@ namespace angaria
   Result<BinaryPayloadCodec> BinaryPayloadCodec::from_snapshot(const RegistrySnapshot& snapshot, SchemaId schema,
                                                                std::uint64_t maxPayloadBytes)
   {
-    ANGARIA_DIAGNOSTIC_SCOPE(CodecBuild);
     try
     {
-      if (schema._type == MessageType::Invalid || schema._version == 0)
-      {
-        detail::runtime_fail(ErrorCode::InvalidArgument, "message.schema", "Message type and version must be nonzero");
-      }
-      const MessageDescriptor* selected{};
-      for (const auto& message : snapshot._messages)
-      {
-        if (message._descriptor._schema == schema)
-        {
-          if (selected)
-          {
-            detail::runtime_fail(ErrorCode::InvalidArgument, "message.schema", "Snapshot has duplicate definitions for the exact schema");
-          }
-          selected = &message._descriptor;
-        }
-      }
-      if (!selected)
-      {
-        detail::runtime_fail(ErrorCode::NotFound, "message.schema", "Exact message schema is not present in the snapshot");
-      }
-      detail::runtime_value(detail::mapped::validate_message_descriptor(*selected));
-      for (const auto& message : snapshot._messages)
-      {
-        const auto& candidate = message._descriptor;
-        if ((candidate._schema._type == schema._type) != (candidate._name == selected->_name))
-        {
-          detail::runtime_fail(ErrorCode::InvalidArgument, "message.schema", "Message type and name disagree within the selected schema family");
-        }
-      }
+      return compile(snapshot, select_schema(snapshot, schema), maxPayloadBytes);
+    }
+    catch (...)
+    {
+      return payload_error();
+    }
+  }
 
-      std::map<FieldId, const FieldDescriptor*> referenced;
-      for (const auto field : selected->_fields)
+  BinaryPayloadCodec BinaryPayloadCodec::compile(const RegistrySnapshot& snapshot, const MessageDescriptor& selected,
+                                                  std::uint64_t maxPayloadBytes)
+  {
+    ANGARIA_DIAGNOSTIC_SCOPE(CodecBuild);
+    if (selected._payloadProfile != PayloadProfile::FixedBinary)
+    {
+      detail::runtime_fail(ErrorCode::UnsupportedPolicy, "payload.profile", "Field decoding requires a FixedBinary schema");
+    }
+    std::map<FieldId, const FieldDescriptor*> referenced;
+    for (const auto field : selected._fields)
+    {
+      referenced.try_emplace(field, nullptr);
+    }
+    std::map<std::string_view, FieldId> names;
+    for (const auto& field : snapshot._fields)
+    {
+      const auto& descriptor = field._descriptor;
+      const auto needed = referenced.find(descriptor._id);
+      if (needed == referenced.end())
       {
-        referenced.try_emplace(field, nullptr);
+        continue;
       }
-      std::map<std::string_view, FieldId> names;
-      for (const auto& field : snapshot._fields)
+      if (needed->second)
       {
-        const auto& descriptor = field._descriptor;
-        const auto needed = referenced.find(descriptor._id);
-        if (needed == referenced.end())
-        {
-          continue;
-        }
-        if (needed->second)
-        {
-          detail::runtime_fail(ErrorCode::InvalidArgument, "message.fields", "Snapshot has duplicate definitions for a referenced Field ID");
-        }
-        detail::runtime_value(detail::mapped::validate_field_descriptor(descriptor));
-        detail::runtime_validate_field_policy(descriptor, ErrorCode::InvalidArgument);
-        if (!names.emplace(descriptor._name, descriptor._id).second)
-        {
-          detail::runtime_fail(ErrorCode::InvalidArgument, "field.name", "Referenced Field names must identify unique definitions");
-        }
-        if (descriptor._base == EFieldBase::BASE_FLOAT32)
-        {
-          check_float_representation<float>();
-        }
-        else if (descriptor._base == EFieldBase::BASE_FLOAT64)
-        {
-          check_float_representation<double>();
-        }
-        needed->second = &descriptor;
+        detail::runtime_fail(ErrorCode::InvalidArgument, "message.fields", "Snapshot has duplicate definitions for a referenced Field ID");
       }
+      detail::runtime_value(detail::mapped::validate_field_descriptor(descriptor));
+      detail::runtime_validate_field_policy(descriptor, ErrorCode::InvalidArgument);
+      if (!names.emplace(descriptor._name, descriptor._id).second)
+      {
+        detail::runtime_fail(ErrorCode::InvalidArgument, "field.name", "Referenced Field names must identify unique definitions");
+      }
+      if (descriptor._base == EFieldBase::BASE_FLOAT32)
+      {
+        check_float_representation<float>();
+      }
+      else if (descriptor._base == EFieldBase::BASE_FLOAT64)
+      {
+        check_float_representation<double>();
+      }
+      needed->second = &descriptor;
+    }
 
-      std::uint64_t size{};
-      for (const auto id : selected->_fields)
+    std::uint64_t size{};
+    for (const auto id : selected._fields)
+    {
+      const auto* field = referenced.at(id);
+      if (!field)
       {
-        const auto* field = referenced.at(id);
-        if (!field)
-        {
-          detail::runtime_fail(ErrorCode::NotFound, "message.fields", "A referenced Field is absent from the snapshot");
-        }
-        const auto next = detail::checked_add(size, field->_size);
-        if (!next || *next > maxPayloadBytes)
-        {
-          detail::runtime_fail(ErrorCode::CapacityExceeded, "payload.capacity", "Schema payload exceeds its configured byte limit");
-        }
-        size = *next;
+        detail::runtime_fail(ErrorCode::NotFound, "message.fields", "A referenced Field is absent from the snapshot");
       }
-      if (!detail::fits_size_t(size) || size > std::vector<std::byte>{}.max_size() ||
-          selected->_fields.size() > std::vector<FieldDescriptor>{}.max_size())
+      const auto next = detail::checked_add(size, field->_size);
+      if (!next || *next > maxPayloadBytes)
       {
-        detail::runtime_fail(ErrorCode::CapacityExceeded, "payload.capacity", "Schema payload or layout exceeds host container capacity");
+        detail::runtime_fail(ErrorCode::CapacityExceeded, "payload.capacity", "Schema payload exceeds its configured byte limit");
       }
-      // Validate the whole byte budget before duplicating the ordered metadata,
-      // particularly when one registered Field appears many times in a schema.
-      std::vector<FieldDescriptor> ordered;
-      ordered.reserve(selected->_fields.size());
-      for (const auto id : selected->_fields)
+      size = *next;
+    }
+    if (!detail::fits_size_t(size) || size > std::vector<std::byte>{}.max_size() ||
+        selected._fields.size() > std::vector<FieldDescriptor>{}.max_size())
+    {
+      detail::runtime_fail(ErrorCode::CapacityExceeded, "payload.capacity", "Schema payload or layout exceeds host container capacity");
+    }
+    // Validate the whole byte budget before duplicating the ordered metadata,
+    // particularly when one registered Field appears many times in a schema.
+    std::vector<FieldDescriptor> ordered;
+    ordered.reserve(selected._fields.size());
+    for (const auto id : selected._fields)
+    {
+      ordered.push_back(detail::runtime_value(
+          detail::mapped::canonicalize_field_descriptor(*referenced.at(id))));
+    }
+    return BinaryPayloadCodec{selected._schema, std::move(ordered), size};
+  }
+
+  Result<detail::PayloadBinding> detail::PayloadBinding::from_snapshot(const RegistrySnapshot& snapshot, SchemaId schema,
+                                                                      std::uint64_t reference, std::uint64_t fixedLimit)
+  {
+    try
+    {
+      const auto& descriptor = select_schema(snapshot, schema);
+      if (descriptor._payloadProfile == PayloadProfile::BoundedBytes)
       {
-        ordered.push_back(detail::runtime_value(
-            detail::mapped::canonicalize_field_descriptor(*referenced.at(id))));
+        return PayloadBinding{schema, reference, descriptor._payloadProfile, *descriptor._maxPayloadBytes, std::nullopt};
       }
-      return BinaryPayloadCodec{schema, std::move(ordered), size};
+      auto codec = BinaryPayloadCodec::compile(snapshot, descriptor, fixedLimit);
+      const auto size = codec.payload_size();
+      return PayloadBinding{schema, reference, descriptor._payloadProfile, size, std::move(codec)};
     }
     catch (...)
     {

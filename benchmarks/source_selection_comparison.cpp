@@ -39,10 +39,12 @@ namespace
   // The sidecar has explicit little-endian words, independently decoded by
   // the collector. Producer rows: input, Queue sequence, logical start, ID end,
   // accepted send end, Publication sequence/incarnation, payload hash,
-  // backpressure count, status-lookup count, uncertain-send count, zero.
+  // backpressure count, status-lookup count, uncertain-send count, first
+  // send-call start (credit study) or zero.
   // Consumer rows: input, Queue sequence, logical start, receive end, verified
   // end, ACK end (zero in None/nanomsg), Publication sequence/incarnation,
-  // payload hash, global delivery ordinal, empty-probe count, zero.
+  // payload hash, global delivery ordinal, empty-probe count, successful
+  // receive-call start (credit study) or zero.
   using Row = std::array<std::uint64_t, row_words>;
 
   struct Options
@@ -60,6 +62,13 @@ namespace
     std::uint64_t _actor{};
     std::uint64_t _budgetMs{60000};
     std::uint64_t _skew{1};
+    std::uint64_t _burstGapUs{};
+    std::uint64_t _burstMessages{8};
+    std::uint64_t _offerRate{};
+    std::string _receiveWait;
+    std::uint64_t _receiveSliceUs{};
+    std::string _sendWait;
+    std::uint64_t _receiveStallUs{};
     std::optional<std::uint64_t> _randomSeed;
   };
 
@@ -147,6 +156,36 @@ namespace
       {
         options._randomSeed = parse_count(argument, name);
       }
+      else if (name == "--receive-wait")
+      {
+        options._receiveWait = argument;
+      }
+      else if (name == "--receive-slice-us")
+      {
+        options._receiveSliceUs = parse_count(argument, name);
+        require(options._receiveSliceUs > 0, "Specify a positive receive slice");
+      }
+      else if (name == "--burst-gap-us")
+      {
+        options._burstGapUs = parse_count(argument, name);
+      }
+      else if (name == "--burst-messages")
+      {
+        options._burstMessages = parse_count(argument, name);
+      }
+      else if (name == "--offer-rate")
+      {
+        options._offerRate = parse_count(argument, name);
+        require(options._offerRate > 0, "Specify a positive offer rate");
+      }
+      else if (name == "--send-wait")
+      {
+        options._sendWait = argument;
+      }
+      else if (name == "--receive-stall-us")
+      {
+        options._receiveStallUs = parse_count(argument, name);
+      }
       else
       {
         require(false, "Unknown Source comparison option");
@@ -171,6 +210,26 @@ namespace
     require(options._actor < options._inputs && (options._layout != "shared" || options._actor == 0),
             "Actor does not own this producer layout");
     require(options._role == "setup" || !options._output.empty(), "A worker requires a raw sidecar path");
+    require(options._receiveWait.empty() || (is_nanomsg(options) ? options._receiveWait == "nanomsg" :
+                options._receiveWait == "spin" || options._receiveWait == "eventfd"), "Invalid receive wait policy");
+    require(options._receiveSliceUs <= 100000 && (options._receiveSliceUs == 0 ||
+                (!is_nanomsg(options) && !options._receiveWait.empty())), "Invalid receive slice");
+    require(options._burstMessages > 0 && options._burstMessages <= 4096 && options._burstGapUs <= 100000 &&
+                (options._burstGapUs == 0 || (options._layout == "distinct" && options._skew == 1 &&
+                    options._burstGapUs * (1 + (options._messages - 1) / options._burstMessages) <
+                        options._budgetMs * 1000)), "Invalid sparse burst schedule");
+    require(options._offerRate == 0 || (options._offerRate <= ipc::nanoseconds_per_second &&
+                options._inputs == 1 && options._layout == "distinct" && options._burstGapUs == 0 &&
+                options._messages * ipc::nanoseconds_per_second / options._offerRate <
+                    options._budgetMs * ipc::nanoseconds_per_millisecond), "Invalid uniform offer schedule");
+    require(options._sendWait.empty() ||
+                ((options._sendWait == "retry" || options._sendWait == "owning-retry" || options._sendWait == "native") &&
+                 !is_nanomsg(options) && options._inputs == 1 && options._layout == "distinct" &&
+                 !options._receiveWait.empty() && (options._burstGapUs == 0 || options._receiveSliceUs != 0)),
+            "Invalid credit comparison lane");
+    require(options._receiveStallUs <= 100000 &&
+                (options._receiveStallUs == 0 || (!options._sendWait.empty() && options._ringSlots == 1 &&
+                  options._messages * options._receiveStallUs < options._budgetMs * 1000)), "Invalid credit release schedule");
     return options;
   }
 
@@ -206,6 +265,25 @@ namespace
     if (options._randomSeed)
     {
       line += ",\"random_seed\":" + std::to_string(*options._randomSeed);
+    }
+    if (!options._receiveWait.empty())
+    {
+      line += ",\"receive_wait\":" + ipc::json_string(options._receiveWait) +
+          ",\"burst_gap_us\":" + std::to_string(options._burstGapUs) +
+          ",\"burst_messages\":" + std::to_string(options._burstMessages);
+    }
+    if (options._receiveSliceUs)
+    {
+      line += ",\"receive_slice_us\":" + std::to_string(options._receiveSliceUs);
+    }
+    if (options._offerRate)
+    {
+      line += ",\"offer_rate\":" + std::to_string(options._offerRate);
+    }
+    if (!options._sendWait.empty())
+    {
+      line += ",\"send_wait\":" + ipc::json_string(options._sendWait) +
+          ",\"receive_stall_us\":" + std::to_string(options._receiveStallUs);
     }
     if (!more.empty())
     {
@@ -411,6 +489,7 @@ namespace
     SourceQueueSetDescriptor source;
     source._name = "Inputs";
     source._owner = consumer;
+    source._wait = options._receiveWait == "eventfd" ? WaitPolicy::EventFd : WaitPolicy::Spin;
     source._selection = SelectionPolicy::Strict;
     if (options._profile.starts_with("rr-"))
     {
@@ -480,6 +559,75 @@ namespace
         ",\"user_ns\":" + std::to_string(resources._userNs) + ",\"system_ns\":" + std::to_string(resources._systemNs) +
         ",\"minor_faults\":" + std::to_string(resources._minorFaults) +
         ",\"major_faults\":" + std::to_string(resources._majorFaults);
+  }
+
+  // The same adapter source builds against the baseline headers, which expose
+  // only immediate send. Only the candidate runs this explicitly selected lane.
+  template <typename Writer>
+  void wait_send(Writer& writer, Task& task, PublicationId publication, MessageView message,
+                 QueueId queue, std::uint64_t sequence, std::uint64_t deadline, Row& sample)
+  {
+    if constexpr (requires { writer.send_wait(publication, message, std::chrono::nanoseconds{}); })
+    {
+      sample[11] = ipc::monotonic_ns();
+      if (sample[11] >= deadline)
+      {
+        throw ipc::DeadlineExceeded{};
+      }
+      auto outcome = writer.send_wait(publication, message, std::chrono::nanoseconds{deadline - sample[11]});
+      if (const auto* error = std::get_if<Error>(&outcome); error && error->_code == ErrorCode::OutcomeUnknown)
+      {
+        ++sample[10];
+        ++sample[9];
+        outcome = task.publication_status(publication);
+      }
+      sample[4] = ipc::monotonic_ns();
+      const auto accepted = value(std::move(outcome));
+      require(accepted._publication == publication && accepted._status == AcceptanceStatus::Accepted &&
+                  accepted._destinations.size() == 1 && accepted._destinations.front()._queue == queue &&
+                  accepted._destinations.front()._status == DestinationStatus::Accepted &&
+                  accepted._destinations.front()._reason == ErrorCode::None &&
+                  accepted._destinations.front()._queueSequence == sequence,
+              "Bounded send did not accept into the expected Queue sequence");
+    }
+    else
+    {
+      throw std::invalid_argument("The selected benchmark runtime does not expose send_wait");
+    }
+  }
+
+  void retry_owning_send(QueueWriter& writer, Task& task, PublicationId publication, MessageView message,
+                        QueueId queue, std::uint64_t sequence, std::uint64_t deadline, Row& sample)
+  {
+    sample[11] = ipc::monotonic_ns();
+    for (;;)
+    {
+      ipc::check_deadline(deadline);
+      auto sent = writer.send(publication, message);
+      if (const auto* error = std::get_if<Error>(&sent);
+          error && (error->_code == ErrorCode::OutcomeUnknown || error->_code == ErrorCode::IoError))
+      {
+        ++sample[10];
+        ++sample[9];
+        sent = task.publication_status(publication);
+      }
+      auto outcome = value(std::move(sent));
+      require(outcome._publication == publication && outcome._destinations.size() == 1 &&
+                  outcome._destinations.front()._queue == queue, "Owning send outcome has the wrong identity");
+      const auto& destination = outcome._destinations.front();
+      if (outcome._status == AcceptanceStatus::Accepted)
+      {
+        sample[4] = ipc::monotonic_ns();
+        require(destination._status == DestinationStatus::Accepted && destination._reason == ErrorCode::None &&
+                    destination._queueSequence == sequence, "Owning send accepted the wrong Queue sequence");
+        return;
+      }
+      require(outcome._status == AcceptanceStatus::Rejected && destination._status == DestinationStatus::Rejected &&
+                  destination._reason == ErrorCode::QueueFull && !destination._queueSequence,
+              "Owning send did not report Queue credit exhaustion");
+      ++sample[8];
+      std::this_thread::yield();
+    }
   }
 
   void produce(const Options& options)
@@ -562,34 +710,56 @@ namespace
         header._schema = schema;
         header._payloadBytes = payload.size();
         const MessageView message{header, payload};
-        std::array<DestinationOutcome, 1> destinations;
-        for (;;)
+        if (options._sendWait == "native")
         {
-          ipc::check_deadline(deadline);
-          auto report = writers[slot].send(publication, message, destinations);
-          if (ipc::is_uncertain_public_send(report))
+          wait_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline, sample);
+        }
+        else if (options._sendWait == "owning-retry")
+        {
+          retry_owning_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline, sample);
+        }
+        else
+        {
+          if (!options._sendWait.empty())
           {
-            ++sample[10]; // One uncertain send, resolved using its original ID.
-            ++sample[9];  // One public status lookup; ordinary acceptance uses none.
-            report = task->publication_status(publication, destinations);
-            check_report(report, publication, queues[slot]);
+            sample[11] = ipc::monotonic_ns();
           }
-          if (report._error == ErrorCode::None && report._status == PublicationStatus::Accepted)
+          std::array<DestinationOutcome, 1> destinations;
+          for (;;)
           {
-            check_report(report, publication, queues[slot]);
-            require(report._destinations.front()._queueSequence == sequence, "Accepted Queue sequence differs");
-            break;
+            ipc::check_deadline(deadline);
+            auto report = writers[slot].send(publication, message, destinations);
+            if (ipc::is_uncertain_public_send(report))
+            {
+              ++sample[10]; // One uncertain send, resolved using its original ID.
+              ++sample[9];  // One public status lookup; ordinary acceptance uses none.
+              report = task->publication_status(publication, destinations);
+              check_report(report, publication, queues[slot]);
+            }
+            if (report._error == ErrorCode::None && report._status == PublicationStatus::Accepted)
+            {
+              if (!options._sendWait.empty())
+              {
+                sample[4] = ipc::monotonic_ns();
+              }
+              check_report(report, publication, queues[slot]);
+              require(report._destinations.front()._queueSequence == sequence, "Accepted Queue sequence differs");
+              break;
+            }
+            const auto full = report._error == ErrorCode::QueueFull ||
+                (report._error == ErrorCode::None && report._status == PublicationStatus::Rejected &&
+                 report._destinations.size() == 1 && report._destinations.front()._queue == queues[slot] &&
+                 report._destinations.front()._reason == ErrorCode::QueueFull);
+            require(full, "Public Source comparison send was not accepted or credit-rejected");
+            ++sample[8];
+            std::this_thread::yield();
           }
-          const auto full = report._error == ErrorCode::QueueFull ||
-              (report._error == ErrorCode::None && report._status == PublicationStatus::Rejected &&
-               report._destinations.size() == 1 && report._destinations.front()._queue == queues[slot] &&
-               report._destinations.front()._reason == ErrorCode::QueueFull);
-          require(full, "Public Source comparison send was not accepted or credit-rejected");
-          ++sample[8];
-          std::this_thread::yield();
         }
       }
-      sample[4] = ipc::monotonic_ns();
+      if (options._sendWait.empty())
+      {
+        sample[4] = ipc::monotonic_ns();
+      }
       rows.append(sample);
     };
     auto deadline = ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs);
@@ -623,6 +793,20 @@ namespace
     {
       for (std::uint64_t offset = 0; offset != measured; ++offset)
       {
+        if (options._offerRate != 0)
+        {
+          // Tight send intervals share one absolute schedule. A late send
+          // keeps its actual start timestamp so the collector can measure lag.
+          const auto planned = t0 + (offset + 1) * ipc::nanoseconds_per_second / options._offerRate;
+          (void)ipc::spin_until(planned, deadline);
+        }
+        else if (options._burstGapUs != 0 && offset % options._burstMessages == 0)
+        {
+          // Start each measured burst at the same offered time on every lane.
+          // The first burst has a quiet lead interval as well.
+          const auto burst = 1 + offset / options._burstMessages;
+          (void)ipc::wait_until(t0 + burst * options._burstGapUs * 1000, deadline);
+        }
         send(options._actor, 0, options._warmup + offset + 1, deadline);
       }
     }
@@ -700,7 +884,25 @@ namespace
         }
         else
         {
-          auto result = source->receive(std::chrono::nanoseconds{0});
+          auto timeout = std::chrono::nanoseconds{0};
+          if (options._receiveSliceUs != 0)
+          {
+            const auto now = ipc::monotonic_ns();
+            if (now >= deadline)
+            {
+              throw ipc::DeadlineExceeded{};
+            }
+            timeout = std::chrono::nanoseconds{std::min(deadline - now, options._receiveSliceUs * 1000)};
+          }
+          else if (!options._receiveWait.empty() && options._sendWait.empty())
+          {
+            timeout = std::chrono::milliseconds{ipc::remaining_ms(deadline)};
+          }
+          if (!options._sendWait.empty())
+          {
+            sample[11] = ipc::monotonic_ns();
+          }
+          auto result = source->receive(timeout);
           const auto ended = ipc::monotonic_ns();
           if (const auto* error = std::get_if<Error>(&result))
           {
@@ -784,6 +986,12 @@ namespace
     deadline = ipc::deadline_ns(t0, options._budgetMs);
     for (std::uint64_t count = 0; count != measured; ++count)
     {
+      if (options._receiveStallUs != 0)
+      {
+        // Pace the consumer, so the producer's next send encounters an
+        // occupied credit at the same offered times in both lanes.
+        (void)ipc::wait_until(t0 + (count + 1) * options._receiveStallUs * 1000, deadline);
+      }
       receive(deadline);
     }
     const auto ended = ipc::monotonic_ns();

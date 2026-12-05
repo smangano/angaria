@@ -6,7 +6,7 @@
 #include "result_assertions.h"
 #include "native_fixture.h"
 #include "process_support.h"
-#include "source_runtime_state.h"
+#include "source_access.h"
 
 #include <gtest/gtest.h>
 
@@ -19,6 +19,7 @@
 #include <mutex>
 #include <optional>
 #include <span>
+#include <stop_token>
 #include <string>
 #include <thread>
 #include <utility>
@@ -29,19 +30,6 @@
 #include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
-
-namespace angaria::detail
-{
-  // Existing private friend, defined only in this test translation unit. It
-  // exposes real retained state to hold locks, not a different messaging path.
-  struct SourceAccess
-  {
-    static const std::shared_ptr<SourceQueueSetState>& state(const SourceQueueSet& source)
-    {
-      return source._state;
-    }
-  };
-}
 
 namespace
 {
@@ -289,6 +277,7 @@ namespace
     require_value(writer1.send(wanted, fixture.message(bytes)));
     // A bounded nonblocking poll may first scan records for Queue0. A timed
     // receive continues that cursor until it reaches this Queue's message.
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
     const auto result = source.receive(std::chrono::seconds{1});
     ASSERT_TRUE(std::holds_alternative<MessageView>(result));
     EXPECT_EQ(std::get<MessageView>(result)._header._publication, wanted);
@@ -515,6 +504,89 @@ namespace
     EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
     EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive(std::chrono::milliseconds{1})));
     expect_receive_error(source.receive(std::chrono::nanoseconds{-1}), ErrorCode::InvalidArgument);
+    expect_receive_error(source.receive(std::chrono::nanoseconds::max(), {}), ErrorCode::InvalidArgument);
+  }
+
+  TEST(PublicRuntimeAdmission, APreStoppedReceiveLeavesReadyDataAndExistingBorrowsInPlace)
+  {
+    using namespace std::chrono_literals;
+    for (const auto mode : {AcknowledgmentMode::None, AcknowledgmentMode::Required})
+    {
+      PublicRuntimeFixture fixture({._mode = mode});
+      auto& producer = fixture.created()._creator;
+      auto writer = require_value(producer.open_writer(fixture.queues()[0]));
+      auto consumer = require_value(fixture.created()._session.attach_task(fixture.consumer_ids()[0]));
+      auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+      const auto bytes = fixture.payload(7);
+      const auto id = require_value(producer.next_publication_id());
+      require_value(writer.send(id, fixture.message(bytes)));
+      std::stop_source stop;
+      ASSERT_TRUE(stop.request_stop());
+
+      // A stop requested before admission consumes neither the ready message
+      // nor the logical validity of a borrow from an earlier call.
+      expect_receive_error(source.receive(0ns, stop.get_token()), ErrorCode::Cancelled);
+      const auto received = source.receive(0ns, {});
+      EXPECT_EQ(public_message(received)._header._publication, id);
+      expect_receive_error(source.receive(1s, stop.get_token()), ErrorCode::Cancelled);
+      if (const auto* delivery = std::get_if<Delivery>(&received))
+      {
+        EXPECT_EQ(std::get<Delivery>(source.receive())._token, delivery->_token);
+        require_value(source.acknowledge(delivery->_token));
+      }
+      else
+      {
+        const auto copy = require_value(std::get<MessageView>(received).copy_message(bytes.size()));
+        EXPECT_EQ(copy._payload, bytes);
+      }
+      EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+    }
+  }
+
+  TEST(PublicRuntimeAdmission, AnActiveSpinReceiveCanBeCancelledBeforeClosingTheSource)
+  {
+    using namespace std::chrono_literals;
+    PublicRuntimeFixture fixture;
+    auto consumer = require_value(fixture.created()._session.attach_task(fixture.consumer_ids()[0]));
+    auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+    const auto& state = angaria::detail::SourceAccess::state(source);
+    ReceiveResult result{ReceiveTimeout{}};
+    std::jthread receiver([&](std::stop_token stop) { result = source.receive(5s, stop); });
+
+    // Observe admission through the actual private reservation. The remaining
+    // calls demonstrate the public shutdown sequence for a Process Task.
+    const auto limit = std::chrono::steady_clock::now() + 2s;
+    while (state->_operation.load(std::memory_order_acquire) != angaria::detail::SourceOperation::Receive &&
+           std::chrono::steady_clock::now() < limit)
+    {
+      std::this_thread::yield();
+    }
+    ASSERT_EQ(state->_operation.load(std::memory_order_acquire), angaria::detail::SourceOperation::Receive);
+    expect_receive_error(source.receive(0ns), ErrorCode::OperationBusy);
+    expect_receive_error(source.receive(1s), ErrorCode::OperationBusy);
+    expect_error(source.acknowledge({}), ErrorCode::OperationBusy);
+    expect_error(source.release({}), ErrorCode::OperationBusy);
+    expect_error(source.close(), ErrorCode::OperationBusy);
+    receiver.request_stop();
+    receiver.join();
+    expect_receive_error(result, ErrorCode::Cancelled);
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive(0ns)));
+    require_value(source.close());
+  }
+
+  TEST(PublicRuntimeAdmission, SourceMutationContentionConsumesTheReceiveBudget)
+  {
+    using namespace std::chrono_literals;
+    PublicRuntimeFixture fixture;
+    auto consumer = require_value(fixture.created()._session.attach_task(fixture.consumer_ids()[0]));
+    auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+    const auto& state = angaria::detail::SourceAccess::state(source);
+    // A held private slot stands in for a Source mutation that has entered
+    // transport code and is still allowed to finish.
+    angaria::detail::SourceOperationScope mutation(state->_operation);
+    mutation.acquire_mutation();
+    expect_receive_error(source.receive(0ns), ErrorCode::OperationBusy);
+    EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive(1ms)));
   }
 
   TEST(PublicRuntimeAdmission, TooSmallOutcomeStorageCannotAccidentallyAcceptAMessage)
@@ -761,11 +833,10 @@ namespace
     EXPECT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
   }
 
-  TEST(PublicRuntimeAdmission, InheritedHandlesRejectBeforeHeldLocalLocksAndSourceTaskValidation)
+  TEST(PublicRuntimeAdmission, InheritedHandlesRejectBeforeLocalSynchronizationAndSourceTaskValidation)
   {
-    // One real self-loop exposes both operation locks through the Source's
-    // retained Task. Another thread holds them when fork copies this process;
-    // no thread in the child could ever unlock those inherited mutexes.
+    // One real self-loop exposes producer serialization and the Source
+    // reservation. The holder is absent in the child after fork.
     PublicRuntimeFixture fixture({._loopback = true});
     auto& task = fixture.created()._creator;
     auto writer = require_value(task.open_writer(fixture.queues()[0]));
@@ -780,7 +851,9 @@ namespace
     std::atomic<bool> stop{};
     std::thread holder([&]
     {
-      std::scoped_lock locks(taskState->_producerMutex, sourceState->_mutex);
+      std::lock_guard lock(taskState->_producerMutex);
+      angaria::detail::SourceOperationScope operation(sourceState->_operation);
+      operation.acquire_mutation();
       locked.store(true, std::memory_order_release);
       while (!stop.load(std::memory_order_acquire))
       {

@@ -3,16 +3,20 @@
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
+#include "angaria/detail/identity_helpers.h"
 #include "angaria/detail/wire_codes.h"
 #include "fair_budget.h"
 #include "message_retention.h"
 #include "native_atomic.h"
 #include "native_claim.h"
 #include "native_file.h"
+#include "payload_binding.h"
 #include "performance_diagnostics.h"
 #include "runtime_state.h"
+#include "source_notification.h"
 #include "source_random.h"
 #include "source_selection_policy.h"
+#include "topology_policy.h"
 
 #include <algorithm>
 #include <array>
@@ -32,10 +36,12 @@ namespace angaria::detail::recorded
     constexpr std::size_t credit_offset = 256;
     constexpr std::size_t consumer_incarnation_offset = 512;
     constexpr std::size_t acknowledged_sequence_offset = 768;
+    constexpr std::size_t readiness_offset = 1024;
+    constexpr std::size_t credit_wake_offset = 1280;
     constexpr std::size_t slot_bytes = 64;
     constexpr std::string_view connection_magic = "ANGACONN";
     constexpr std::uint16_t connection_format_major = 5;
-    constexpr std::uint16_t connection_format_minor = 0;
+    constexpr std::uint16_t connection_format_minor = 3;
 
     std::filesystem::path progress_path(const RecordedQueueOptions& options)
     {
@@ -94,18 +100,11 @@ namespace angaria::detail::recorded
 
     struct BoundSchema
     {
-      SchemaId _schema;
-      std::uint64_t _reference;
-      BinaryPayloadCodec _codec;
+      const PayloadBinding* _payload;
       MessageView _messageTemplate;
     };
 
-    auto schema_key(SchemaId schema)
-    {
-      return std::pair{static_cast<std::uint16_t>(schema._type), schema._version};
-    }
-
-    std::vector<BoundSchema> checked_options(const RecordedQueueOptions& options)
+    std::shared_ptr<const std::vector<PayloadBinding>> checked_options(const RecordedQueueOptions& options)
     {
       const auto& header = options._log._header;
       value(encode_producer_header(header));
@@ -154,7 +153,8 @@ namespace angaria::detail::recorded
                   source._descriptor._owner == options._consumer &&
                   std::count(source._members.begin(), source._members.end(), options._queue) == 1 &&
                   queue._descriptor._priority == options._priority &&
-                  queue._descriptor._delivery.value_or(DeliveryPolicy::RecoverFromLog) == options._delivery,
+                  queue._descriptor._delivery.value_or(DeliveryPolicy::RecoverFromLog) == options._delivery &&
+                  source._descriptor._wait.value_or(WaitPolicy::Spin) == options._wait,
               ErrorCode::ConfigurationMismatch, "Queue/Source differs from the sealed active topology");
       for (const auto outgoing : options._log._queues)
       {
@@ -175,13 +175,20 @@ namespace angaria::detail::recorded
       require((!queue._descriptor._ringCapacity || *queue._descriptor._ringCapacity == options._capacity) &&
                   (options._delivery == DeliveryPolicy::RecoverFromLog || options._delivery == DeliveryPolicy::AllowLoss) &&
                   (!source._descriptor._selection || supports_source_selection(*source._descriptor._selection)) &&
-                  (!source._descriptor._wait || *source._descriptor._wait == WaitPolicy::Spin),
+                  supports_source_wait(options._wait),
               ErrorCode::UnsupportedPolicy, "Recorded profile does not support the configured delivery, selection or wait policy");
       require(valid_source_priority(source._descriptor._selection.value_or(SelectionPolicy::Strict), options._priority),
               ErrorCode::InvalidArgument, "Fair and WeightedRandom Sources require positive priorities");
       require(source._descriptor._randomSeed.has_value() ==
                   (source._descriptor._selection == SelectionPolicy::WeightedRandom),
               ErrorCode::ConfigurationMismatch, "WeightedRandom Source binding must carry its recorded seed");
+      if (options._log._payloadBindings)
+      {
+        require(!options._log._payloadBindings->empty() &&
+                    options._log._payloadBindings->size() == options._catalog._messages.size(),
+                ErrorCode::ConfigurationMismatch, "Public recorded binding requires all sealed exact schemas");
+        return options._log._payloadBindings;
+      }
       auto bindings = options._schemaBindings;
       if (bindings.empty())
       {
@@ -196,18 +203,20 @@ namespace angaria::detail::recorded
       {
         return schema_key(left._schema) < schema_key(right._schema);
       });
-      std::vector<BoundSchema> schemas;
-      schemas.reserve(bindings.size());
+      auto schemas = std::make_shared<std::vector<PayloadBinding>>();
+      schemas->reserve(bindings.size());
       for (const auto& binding : bindings)
       {
         require(binding._reference >= producer_header_bytes && binding._reference % 8 == 0 &&
                     fits_host_size(binding._reference) &&
-                    (schemas.empty() || schema_key(schemas.back()._schema) < schema_key(binding._schema)),
+                    (schemas->empty() || schema_key(schemas->back()._schema) < schema_key(binding._schema)),
                 ErrorCode::InvalidArgument, "Invalid or duplicate exact schema binding");
-        schemas.push_back({binding._schema, binding._reference,
-            value(BinaryPayloadCodec::from_snapshot(options._catalog, binding._schema, header._fileBytes)), {}});
+        auto schema = value(PayloadBinding::from_snapshot(options._catalog, binding._schema, binding._reference,
+            header._fileBytes));
+        require(schema._profile == PayloadProfile::FixedBinary, ErrorCode::ConfigurationMismatch,
+                "Bounded-byte Queues require sealed producer payload bindings");
+        schemas->push_back(std::move(schema));
       }
-      require(!schemas.empty(), ErrorCode::UnsupportedPolicy, "Recorded transport requires a registered exact schema");
       return schemas;
     }
 
@@ -219,8 +228,20 @@ namespace angaria::detail::recorded
 
     using ConnectionHeader = std::array<std::byte, producer_immutable_bytes>;
 
+    constexpr bool uses_credit_wake(const RecordedQueueOptions& options) noexcept
+    {
+      return options._wait == WaitPolicy::EventFd && options._delivery == DeliveryPolicy::RecoverFromLog;
+    }
+
+    constexpr std::uint64_t connection_features(const RecordedQueueOptions& options) noexcept
+    {
+      return (options._acknowledged ? 7u : 5u) | (options._delivery == DeliveryPolicy::AllowLoss ? 8u : 0u) |
+          (options._wait == WaitPolicy::EventFd ? mapped::source_readiness_feature : 0u) |
+          (uses_credit_wake(options) ? mapped::queue_credit_wait_feature : 0u);
+    }
+
     ConnectionHeader connection_header(const RecordedQueueOptions& options, mapped::FileIdentity identity,
-                                        const std::vector<BoundSchema>& schemas, mapped::FileIdentity connectionIdentity,
+                                        std::span<const PayloadBinding> schemas, mapped::FileIdentity connectionIdentity,
                                         mapped::FileIdentity progressIdentity = {})
     {
       ConnectionHeader bytes{};
@@ -252,40 +273,41 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint32_t>(bytes, 120, log._liveAbiProfile);
       write_unsigned_le<std::uint16_t>(bytes, 124, log_synchronization_version);
       write_unsigned_le<std::uint16_t>(bytes, 126, 8);
-      write_unsigned_le<std::uint64_t>(bytes, 128, schemas.front()._codec.payload_size());
-      write_unsigned_le<std::uint64_t>(bytes, 136, (options._acknowledged ? 7 : 5) | (options._delivery == DeliveryPolicy::AllowLoss ? 8 : 0));
+      const auto& primary = schemas.front();
+      write_unsigned_le<std::uint64_t>(bytes, 128, primary._profile == PayloadProfile::FixedBinary ? primary._payloadBytes : 0);
+      write_unsigned_le<std::uint64_t>(bytes, 136, connection_features(options));
       write_unsigned_le<std::uint64_t>(bytes, 144, connection_size(options));
       write_unsigned_le<std::uint64_t>(bytes, 152, connectionIdentity._device);
       write_unsigned_le<std::uint64_t>(bytes, 160, connectionIdentity._inode);
       write_unsigned_le<std::uint64_t>(bytes, 168, progressIdentity._device);
       write_unsigned_le<std::uint64_t>(bytes, 176, progressIdentity._inode);
-      if (!options._schemaBindings.empty())
+      // Bind the complete sealed schema list, including the profile and bound.
+      // The caller's catalog authority and revision remain the trust boundary.
+      std::uint64_t fingerprint = 14695981039346656037ULL;
+      for (const auto& schema : schemas)
       {
-        // This binds the complete sealed schema list, not only its first entry.
-        // The caller's catalog authority and revision remain the trust boundary.
-        std::uint64_t fingerprint = 14695981039346656037ULL;
-        for (const auto& schema : schemas)
+        const auto profile = schema._profile == PayloadProfile::BoundedBytes ? std::uint64_t{1} : std::uint64_t{0};
+        const std::array words{static_cast<std::uint64_t>(schema._schema._type),
+            static_cast<std::uint64_t>(schema._schema._version), schema._reference, profile,
+            static_cast<std::uint64_t>(*wire::encode(schema.format(), wire::payload_formats)), schema._payloadBytes};
+        for (const auto word : words)
         {
-          const std::array words{static_cast<std::uint64_t>(schema._schema._type),
-              static_cast<std::uint64_t>(schema._schema._version), schema._reference, schema._codec.payload_size()};
-          for (const auto word : words)
+          for (std::size_t byte = 0; byte != 8; ++byte)
           {
-            for (std::size_t byte = 0; byte != 8; ++byte)
-            {
-              fingerprint ^= static_cast<unsigned char>(word >> (byte * 8));
-              fingerprint *= 1099511628211ULL;
-            }
+            fingerprint ^= static_cast<unsigned char>(word >> (byte * 8));
+            fingerprint *= 1099511628211ULL;
           }
         }
-        write_unsigned_le<std::uint64_t>(bytes, 184, schemas.size());
-        write_unsigned_le<std::uint64_t>(bytes, 192, fingerprint);
       }
+      write_unsigned_le<std::uint64_t>(bytes, 184, schemas.size());
+      write_unsigned_le<std::uint64_t>(bytes, 192, fingerprint);
       const auto& source = selected_snapshot(options._catalog._sources, options._source);
       const auto selection = source._descriptor._selection.value_or(SelectionPolicy::Strict);
       write_unsigned_le<std::uint16_t>(bytes, 200, *wire::encode(selection, wire::selection_policies));
       write_unsigned_le<std::uint64_t>(bytes, 208, options._priority);
       write_unsigned_le<std::uint64_t>(bytes, 216, source._members.size());
       write_unsigned_le<std::uint16_t>(bytes, 224, *wire::encode(options._delivery, wire::delivery_policies));
+      write_unsigned_le<std::uint16_t>(bytes, 226, *wire::encode(options._wait, wire::wait_policies));
       return bytes;
     }
 
@@ -299,12 +321,12 @@ namespace angaria::detail::recorded
 
     struct Connection
     {
-      Connection(const RecordedQueueOptions& options, std::vector<BoundSchema> schemas)
-          : _schemas(std::move(schemas)), _session(options._log._header._session), _producer(options._log._header._producer), _queue(options._queue), _source(options._source),
+      Connection(const RecordedQueueOptions& options, std::shared_ptr<const std::vector<PayloadBinding>> schemas)
+          : _session(options._log._header._session), _producer(options._log._header._producer), _queue(options._queue), _source(options._source),
             _consumer(options._consumer),
             _topologyRevision(options._topologyRevision), _generation(options._generation),
             _capacity(options._capacity), _publicationCapacity(options._log._header._publicationCapacity),
-            _delivery(options._delivery)
+            _delivery(options._delivery), _payloadBindings(std::move(schemas))
       {
       }
 
@@ -333,6 +355,11 @@ namespace angaria::detail::recorded
       bool _inOperation{};
       bool _threadBound{true};
       DeliveryPolicy _delivery; // Uses trailing padding; keep established hot-member offsets.
+      std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings;
+      std::optional<mapped::AtomicWord> _readiness;
+      std::optional<mapped::AtomicWord> _creditWake;
+      mapped::FileIdentity _identity;
+      mapped::FileIdentity _producerLogIdentity;
 
       void check_thread(bool allowFailed = false) const
       {
@@ -349,16 +376,16 @@ namespace angaria::detail::recorded
       {
         // The usual one-schema binding stays one comparison. No codec, Registry
         // snapshot or retention allocation is constructed while messaging.
-        if (_schemas.front()._schema == id)
+        if (_schemas.front()._payload->_schema == id)
         {
           return _schemas.front();
         }
         const auto selected = std::lower_bound(_schemas.begin(), _schemas.end(), schema_key(id),
             [](const auto& entry, const auto& key)
             {
-              return schema_key(entry._schema) < key;
+              return schema_key(entry._payload->_schema) < key;
             });
-        require(selected != _schemas.end() && selected->_schema == id, code,
+        require(selected != _schemas.end() && selected->_payload->_schema == id, code,
                 "Message schema is absent from the sealed exact-schema cache");
         return *selected;
       }
@@ -437,7 +464,7 @@ namespace angaria::detail::recorded
                   read_unsigned_le<std::uint32_t>(actual, 120) == options._log._header._liveAbiProfile &&
                   read_unsigned_le<std::uint16_t>(actual, 124) == log_synchronization_version &&
                   read_unsigned_le<std::uint16_t>(actual, 126) == 8 &&
-                  read_unsigned_le<std::uint64_t>(actual, 136) == ((options._acknowledged ? 7u : 5u) | (options._delivery == DeliveryPolicy::AllowLoss ? 8u : 0u)),
+                  read_unsigned_le<std::uint64_t>(actual, 136) == connection_features(options),
               ErrorCode::UnsupportedPolicy, "Unsupported recorded connection format, native profile or required features");
       {
         auto progress = value(mapped::NativeFile::open_existing(progress_path(options), mapped::FileAccess::ReadOnly));
@@ -445,7 +472,7 @@ namespace angaria::detail::recorded
         require(progressIdentity != connectionIdentity && progressIdentity != logIdentity,
                 ErrorCode::ConfigurationMismatch, "Acknowledged progress aliases a connection resource");
       }
-      require(actual == connection_header(options, logIdentity, connection->_schemas, connectionIdentity, progressIdentity),
+      require(actual == connection_header(options, logIdentity, *connection->_payloadBindings, connectionIdentity, progressIdentity),
               ErrorCode::ConfigurationMismatch, "Recorded connection differs from its sealed context or generation");
       connection->_mapping = value(connection->_file.map_read_write(0, connection_size(options)));
       const auto bytes = value(connection->_mapping.writable_bytes());
@@ -455,6 +482,16 @@ namespace angaria::detail::recorded
       {
         connection->_acknowledgedSequence.emplace(value(mapped::AtomicWord::bind(bytes, acknowledged_sequence_offset)));
       }
+      if (options._wait == WaitPolicy::EventFd)
+      {
+        connection->_readiness.emplace(value(mapped::AtomicWord::bind(bytes, readiness_offset)));
+        connection->_identity = connectionIdentity;
+        connection->_producerLogIdentity = logIdentity;
+      }
+      if (uses_credit_wake(options))
+      {
+        connection->_creditWake.emplace(value(mapped::AtomicWord::bind(bytes, credit_wake_offset)));
+      }
       connection->_slots.reserve(static_cast<std::size_t>(options._capacity));
       for (std::size_t index = 0; index != options._capacity; ++index)
       {
@@ -463,11 +500,13 @@ namespace angaria::detail::recorded
             value(mapped::AtomicWord::bind(bytes, offset + 8)), value(mapped::AtomicWord::bind(bytes, offset + 16)),
             value(mapped::AtomicWord::bind(bytes, offset + 24))});
       }
-      for (auto& schema : connection->_schemas)
+      connection->_schemas.reserve(connection->_payloadBindings->size());
+      for (const auto& schema : *connection->_payloadBindings)
       {
         MessageHeader header;
         header._schema = schema._schema;
-        schema._messageTemplate = value(MessageAccess::bind(header, {}, connection->_session, schema._codec));
+        header._format = schema.format();
+        connection->_schemas.push_back({&schema, value(MessageAccess::bind(header, {}, connection->_session, schema))});
       }
       return connection;
     }
@@ -555,13 +594,12 @@ namespace angaria::detail::recorded
       // Prefix validation checked Publishing revisions against the sealed set
       // binding. A direct record carries this Queue's own registration revision.
       require(destination._queue == connection._queue && destination._queueSequence == sequence &&
-                  record._header._format == PayloadFormat::Binary &&
-                  record._schemaReference == schema._reference &&
+                  record._schemaReference == schema._payload->_reference &&
                   (record._topologyRevision == connection._topologyRevision ||
                    record._publishingSet != PublishingQueueSetId::Invalid) &&
                   (!hint || *hint == record._reference),
               ErrorCode::IoError, "Accepted record differs from the next bound Queue delivery");
-      value(schema._codec.validate(record._payload));
+      value(schema._payload->validate_stored_payload(record._header._format, record._payload));
       auto message = schema._messageTemplate;
       message._header = record._header;
       message._header._queue = connection._queue;
@@ -597,7 +635,7 @@ namespace angaria::detail::recorded
         auto& input = source._inputs[index];
         require(input._queue == members[index] && (index == 0 || input._queue != source._inputs[index - 1]._queue) &&
                     input._source == first._source && input._consumer == first._consumer &&
-                    input._acknowledged == first._acknowledged &&
+                    input._acknowledged == first._acknowledged && input._wait == first._wait &&
                     input._log._header._session == first._log._header._session &&
                     input._catalog._revision == first._catalog._revision &&
                     (input._progressPath.empty() || input._progressPath == source._progressPath),
@@ -701,13 +739,21 @@ namespace angaria::detail::recorded
         auto& file = files[index];
         auto log = value(mapped::NativeFile::open_existing(options._producerPaths._log, mapped::FileAccess::ReadOnly));
         const auto schemas = checked_options(options);
-        const auto header = connection_header(options, value(log.identity()), schemas, value(file.identity()), progressIdentity);
+        const auto header = connection_header(options, value(log.identity()), *schemas, value(file.identity()), progressIdentity);
         auto mapping = value(file.map_read_write(0, connection_size(options)));
         const auto bytes = value(mapping.writable_bytes());
         std::fill(bytes.begin(), bytes.end(), std::byte{});
         std::copy(header.begin(), header.end(), bytes.begin());
         value(mapped::AtomicWord::bind(bytes, credit_offset)).publish_control(0);
         value(mapped::AtomicWord::bind(bytes, consumer_incarnation_offset)).publish_control(0);
+        if (options._wait == WaitPolicy::EventFd)
+        {
+          value(mapped::AtomicWord::bind(bytes, readiness_offset)).publish_control(0);
+        }
+        if (uses_credit_wake(options))
+        {
+          value(mapped::AtomicWord::bind(bytes, credit_wake_offset)).publish_control(0);
+        }
         if (options._acknowledged)
         {
           value(mapped::AtomicWord::bind(bytes, acknowledged_sequence_offset)).publish_control(0);
@@ -719,11 +765,22 @@ namespace angaria::detail::recorded
 
   struct RecordedProducer::State
   {
-    std::unique_ptr<Connection> _connection;
+    std::shared_ptr<Connection> _connection;
     std::shared_ptr<ProducerLog> _log;
     std::uint64_t _accepted{};
     bool _shared{};
     RecordedQueueObserver* _observer{};
+    std::unique_ptr<ProducerNotification> _notification;
+
+    void open_notification()
+    {
+      const auto& connection = *_connection;
+      if (connection._readiness)
+      {
+        _notification = value(ProducerNotification::open(connection._session,
+            {{connection._source, connection._queue, connection._producer, *connection._readiness, connection._identity}}));
+      }
+    }
 
     void check(bool allowFailed = false) const
     {
@@ -755,6 +812,7 @@ namespace angaria::detail::recorded
       state->_accepted = value(state->_log->queue_sequence(options._queue));
       state->_connection->read_credit(state->_accepted);
       state->_observer = observer;
+      state->open_notification();
       return RecordedProducer(std::move(state));
     });
   }
@@ -776,6 +834,7 @@ namespace angaria::detail::recorded
       state->_accepted = value(state->_log->queue_sequence(options._queue));
       state->_connection->read_credit(state->_accepted);
       state->_observer = observer;
+      state->open_notification();
       return RecordedProducer(std::move(state));
     });
   }
@@ -802,6 +861,19 @@ namespace angaria::detail::recorded
 
   RecordedSendResult RecordedProducer::try_send(PublicationId publication, const MessageView& message)
   {
+    return try_direct<false>(publication, message, nullptr);
+  }
+
+  RecordedSendResult RecordedProducer::try_wait_send(PublicationId publication, const MessageView& message,
+      const SendWaitControl& control)
+  {
+    return try_direct<true>(publication, message, &control);
+  }
+
+  template <bool Waiting>
+  RecordedSendResult RecordedProducer::try_direct(PublicationId publication, const MessageView& message,
+      const SendWaitControl* control)
+  {
     bool accepted{};
     try
     {
@@ -809,6 +881,13 @@ namespace angaria::detail::recorded
       _state->check();
       auto& state = *_state;
       auto& connection = *state._connection;
+      if constexpr (Waiting)
+      {
+        require(connection._delivery == DeliveryPolicy::RecoverFromLog, ErrorCode::UnsupportedPolicy,
+                "Credit waiting requires a reliable Queue");
+      }
+      require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
+              "Outgoing payload length is inconsistent");
       if (state._shared)
       {
         // Another QueueWriter for this same Task/Queue may have accepted since
@@ -826,41 +905,65 @@ namespace angaria::detail::recorded
       {
         // Credit can delay a fresh acceptance, but cannot revive a retired ID
         // or an unaccepted ID issued by a previous producer claim.
-        value(state._log->check_new_publication(publication));
-        const auto& schema = connection.schema(message._header._schema);
+        if constexpr (Waiting)
+        {
+          value(control->check());
+          value(state._log->check_waiting_publication(publication));
+        }
+        else
+        {
+          value(state._log->check_new_publication(publication));
+        }
+        const auto& schema = *connection.schema(message._header._schema)._payload;
         request._schemaReference = schema._reference;
-        require(message._header._format == PayloadFormat::Binary, ErrorCode::UnsupportedPolicy,
-                "Initial recorded Queue profile requires Binary payloads");
-        require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
-                "Outgoing payload length is inconsistent");
-        value(schema._codec.validate(message._payload));
+        value(schema.validate_fresh_payload(message._header._format, message._payload));
         const auto credit = connection._delivery == DeliveryPolicy::RecoverFromLog ?
             connection.read_credit(state._accepted) : state._accepted;
         require(state._accepted < std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
                 "Recorded Queue sequence is exhausted");
         if (connection._delivery == DeliveryPolicy::RecoverFromLog && state._accepted + 1 - credit > connection._capacity)
         {
-          return QueueCreditFull{};
+          if constexpr (Waiting)
+          {
+            value(state._log->check_direct_capacity(request));
+          }
+          return QueueCreditFull{credit};
         }
         request._publishedAt = UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
       }
       OperationScope scope(connection._inOperation);
-      auto appended = state._log->append(request);
+      const auto previousSequence = state._accepted;
+      auto appended = Waiting ? state._log->append_wait(request, *control, state._observer) : state._log->append(request);
       const auto* error = std::get_if<Error>(&appended);
       accepted = !error || error->_code == ErrorCode::OutcomeUnknown;
-      // Includes an append whose acceptance succeeded before an injected or
-      // interrupted return. Reconcile from the authority before another send.
-      state._accepted = value(state._log->queue_sequence(connection._queue));
       if (error)
       {
+        // An interrupted result can follow a commit. Reconcile from the log
+        // before another send.
+        state._accepted = value(state._log->queue_sequence(connection._queue));
         return *error;
       }
       const auto result = std::get<ProducerAppendResult>(appended);
+      // The log installs this new sequence before a successful append
+      // returns. An exact retry may refer to an older accepted sequence.
+      if (!result._duplicate)
+      {
+        state._accepted = result._queueSequence;
+      }
+      else if constexpr (Waiting)
+      {
+        return result;
+      }
       if (state._observer)
       {
         value(state._observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
       }
       publish_hint(connection, result._reference, result._queueSequence, state._accepted, state._observer);
+      if (state._notification && state._accepted != previousSequence)
+      {
+        state._notification->mark(connection._queue);
+        state._notification->flush();
+      }
       return result;
     }
     catch (const CodecFailure& failure)
@@ -873,6 +976,37 @@ namespace angaria::detail::recorded
       return accepted ? Error{ErrorCode::OutcomeUnknown, "Accepted publication requires outcome lookup", "recorded_queue"}
                       : runtime_caught_error();
     }
+  }
+
+  std::uint64_t RecordedProducer::returned_credit() const noexcept
+  {
+    return _state->_connection->_credit->load_acquire();
+  }
+
+  bool RecordedProducer::uses_credit_notification() const noexcept
+  {
+    return _state->_connection->_creditWake.has_value();
+  }
+
+  Result<std::unique_ptr<CreditWaitNotification>> RecordedProducer::open_credit_notification() const
+  {
+    const auto& connection = _state->_connection;
+    if (!connection->_creditWake)
+    {
+      return Error{ErrorCode::UnsupportedPolicy, "This Queue has no credit notification binding", "writer.wait"};
+    }
+    return CreditWaitNotification::open(connection->_session, connection->_source, connection->_queue,
+        connection->_producer, connection->_identity, *connection->_creditWake, connection);
+  }
+
+  RecordedQueueObserver* RecordedProducer::observer() const noexcept
+  {
+    return _state->_observer;
+  }
+
+  void RecordedProducer::set_observer(RecordedQueueObserver* observer) noexcept
+  {
+    _state->_observer = observer;
   }
 
   Result<std::optional<ProducerAppendResult>> RecordedProducer::lookup(PublicationId publication) const
@@ -929,12 +1063,28 @@ namespace angaria::detail::recorded
     std::vector<DestinationOutcome> _retryOutcomes;
     std::vector<unsigned char> _requested;
     RecordedQueueObserver* _observer{};
+    std::unique_ptr<ProducerNotification> _notification;
 
     void before_hints()
     {
       if (_observer)
       {
         value(_observer->checkpoint(RecordedQueueCheckpoint::CommittedBeforeHint));
+      }
+    }
+
+    void notify() noexcept
+    {
+      if (_notification)
+      {
+        for (std::size_t index = 0; index != _connections.size(); ++index)
+        {
+          if (_sequences[index] != 0 && _connections[index]->_readiness)
+          {
+            _notification->mark(_connections[index]->_queue);
+          }
+        }
+        _notification->flush();
       }
     }
   };
@@ -967,6 +1117,7 @@ namespace angaria::detail::recorded
         state->_retryOutcomes.resize(queues.size());
         state->_requested.resize(queues.size());
       }
+      std::vector<ProducerReadiness> readiness;
       for (std::size_t index = 0; index != queues.size(); ++index)
       {
         const auto& options = *queues[index];
@@ -977,7 +1128,16 @@ namespace angaria::detail::recorded
         auto connection = open_connection(options, false);
         connection->_threadBound = false;
         connection->read_credit(value(state->_log->queue_sequence(connection->_queue)));
+        if (connection->_readiness)
+        {
+          readiness.push_back({connection->_source, connection->_queue, connection->_producer,
+              *connection->_readiness, connection->_identity});
+        }
         state->_connections.push_back(std::move(connection));
+      }
+      if (!readiness.empty())
+      {
+        state->_notification = value(ProducerNotification::open(actor._session, std::move(readiness)));
       }
       return RecordedPublishing{std::move(state)};
     });
@@ -994,6 +1154,8 @@ namespace angaria::detail::recorded
       const auto& binding = *state._binding;
       require(outcomes.size() >= binding._destinations.size(), ErrorCode::OutputBufferTooSmall,
               "Publishing requires space for all destinations");
+      require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
+              "Outgoing payload length is inconsistent");
       ProducerPublishingAppendRequest request{publication, binding._id, binding._destinations, message,
           0, binding._topologyRevision, {}};
       if (const auto reference = value(state._log->lookup(publication)))
@@ -1006,13 +1168,9 @@ namespace angaria::detail::recorded
 
       value(state._log->check_new_publication(publication));
       // All connections bind the same exact schema catalog at open.
-      const auto& schema = state._connections.front()->schema(message._header._schema);
+      const auto& schema = *state._connections.front()->schema(message._header._schema)._payload;
       request._schemaReference = schema._reference;
-      require(message._header._format == PayloadFormat::Binary, ErrorCode::UnsupportedPolicy,
-              "Initial recorded Publishing requires Binary payloads");
-      require(message._header._payloadBytes == message._payload.size(), ErrorCode::InvalidArgument,
-              "Outgoing payload length is inconsistent");
-      value(schema._codec.validate(message._payload));
+      value(schema.validate_fresh_payload(message._header._format, message._payload));
 
       std::size_t eligible{};
       for (std::size_t index = 0; index != state._connections.size(); ++index)
@@ -1056,6 +1214,7 @@ namespace angaria::detail::recorded
           publish_hint(*state._connections[index], accepted._reference, sequence, sequence, state._observer);
         }
       }
+      state.notify();
       for (std::size_t index = 0; index != state._connections.size(); ++index)
       {
         const auto sequence = state._sequences[index];
@@ -1143,6 +1302,7 @@ namespace angaria::detail::recorded
             state._retryOutcomes[index] = {binding._destinations[index], DestinationStatus::Accepted, ErrorCode::None, sequence};
           }
         }
+        state.notify();
         status = std::ranges::all_of(state._retryOutcomes, [](const auto& row)
         {
           return row._status == DestinationStatus::Accepted;
@@ -1241,6 +1401,24 @@ namespace angaria::detail::recorded
     std::uint64_t _returnedGapInput{progress_no_index};
     std::uint64_t _returnedGapEntry{};
     std::optional<PendingNone> _pendingNone;
+    std::unique_ptr<SourceNotification> _notification;
+    std::unique_ptr<ProducerNotification> _creditNotifier;
+
+    static void check_receive_stop(const ReceiveControl* control)
+    {
+      require(!control || !control->_stop.stop_requested(), ErrorCode::Cancelled, "Receive was cancelled");
+    }
+
+    bool receive_expired(const ReceiveControl* control) const
+    {
+      if (_observer)
+      {
+        value(_observer->checkpoint(RecordedQueueCheckpoint::ReceiveBeforeMutation));
+      }
+      check_receive_stop(control);
+      using Clock = std::chrono::steady_clock;
+      return control && control->_deadline != Clock::time_point::max() && Clock::now() >= control->_deadline;
+    }
 
     void check(bool allowFailed = false) const
     {
@@ -1307,6 +1485,20 @@ namespace angaria::detail::recorded
       return *update._image;
     }
 
+    void publish_credit(Connection& connection, std::uint64_t credit)
+    {
+      connection._credit->store_release(credit);
+      if (_creditNotifier && connection._delivery == DeliveryPolicy::RecoverFromLog)
+      {
+        if (_observer)
+        {
+          value(_observer->checkpoint(RecordedQueueCheckpoint::CreditBeforeNotify));
+        }
+        _creditNotifier->mark(connection._queue);
+        _creditNotifier->flush();
+      }
+    }
+
     void repair_input(std::size_t index, const ProgressInputState& progress)
     {
       auto& input = _inputs[index];
@@ -1321,7 +1513,7 @@ namespace angaria::detail::recorded
               ErrorCode::IoError, "Connection hints exceed committed Source input progress");
       if (credit != progress._credit)
       {
-        connection._credit->store_release(progress._credit);
+        publish_credit(connection, progress._credit);
       }
       connection._observedCredit = progress._credit;
       if (acknowledged != progress._acknowledged)
@@ -1480,7 +1672,7 @@ namespace angaria::detail::recorded
       if (sequence > credit)
       {
         require(sequence == credit + 1, ErrorCode::IoError, "Returned credit skips an input delivery");
-        connection._credit->store_release(sequence);
+        publish_credit(connection, sequence);
         connection._observedCredit = sequence;
       }
       if (_observer)
@@ -1981,6 +2173,27 @@ namespace angaria::detail::recorded
                    snapshot._source._actorIncarnation <= state->_actor._incarnation &&
                    snapshot._source._issuance == 0 && snapshot._source._pinSequence == 0),
               ErrorCode::IoError, "Source owner differs from its published input incarnation");
+      if (first._readiness)
+      {
+        std::vector<ProducerReadiness> creditRoutes;
+        for (const auto& input : state->_inputs)
+        {
+          const auto& connection = *input._connection;
+          if (connection._creditWake)
+          {
+            if (creditRoutes.empty())
+            {
+              creditRoutes.reserve(state->_inputs.size());
+            }
+            creditRoutes.push_back({connection._source, connection._queue, connection._producer,
+                *connection._creditWake, connection._producerLogIdentity});
+          }
+        }
+        if (!creditRoutes.empty())
+        {
+          state->_creditNotifier = value(ProducerNotification::open_credit(first._session, std::move(creditRoutes)));
+        }
+      }
       // A selected attachment whose incarnation never reached any connection
       // hint exposed no handle. Reuse that exact candidate rather than spending
       // another incarnation/generation on every interrupted cold attachment.
@@ -2070,6 +2283,18 @@ namespace angaria::detail::recorded
         }
         connection._incarnation->publish_control(state->_actor._incarnation);
       }
+      if (first._readiness)
+      {
+        std::vector<ReadinessInput> inputs;
+        inputs.reserve(state->_inputs.size());
+        for (const auto& input : state->_inputs)
+        {
+          const auto& connection = *input._connection;
+          inputs.push_back({connection._queue, connection._producer, connection._producerLogIdentity,
+                            *connection._readiness});
+        }
+        state->_notification = value(SourceNotification::open(first._session, first._source, std::move(inputs)));
+      }
       return RecordedSource(std::move(state));
     });
   }
@@ -2086,13 +2311,37 @@ namespace angaria::detail::recorded
 
   Result<std::optional<RecordedReceive>> RecordedSource::try_receive(std::optional<UtcTimestamp> dequeuedAt)
   {
+    auto result = probe(nullptr, dequeuedAt);
+    if (auto* probe = std::get_if<RecordedProbe>(&result))
+    {
+      if (auto* received = std::get_if<RecordedReceive>(probe))
+      {
+        return std::move(*received);
+      }
+      return std::nullopt;
+    }
+    return std::get<Error>(std::move(result));
+  }
+
+  SourceNotification* RecordedSource::notification() const noexcept
+  {
+    return _state->_notification.get();
+  }
+
+  RecordedQueueObserver* RecordedSource::observer() const noexcept
+  {
+    return _state->_observer;
+  }
+
+  Result<RecordedProbe> RecordedSource::probe(const ReceiveControl* control, std::optional<UtcTimestamp> dequeuedAt)
+  {
     if (!_state)
     {
       return Error{ErrorCode::InvalidState, "Source is empty or closed", "recorded_queue"};
     }
     auto& state = *_state;
     bool prepared{}, validating{};
-    auto result = state.run<std::optional<RecordedReceive>>([&]() -> std::optional<RecordedReceive>
+    auto result = state.run<RecordedProbe>([&]() -> RecordedProbe
     {
       // None has no durable pin/scheduler operation after binding. Its retained
       // actual-inode claim and endpoint ownership check suffice on this path.
@@ -2110,6 +2359,7 @@ namespace angaria::detail::recorded
       }
       if (state._acknowledged && snapshot._source._pinSequence)
       {
+        State::check_receive_stop(control);
         require(state._pinned && state._pinned->_token == state.token(snapshot._source),
                 ErrorCode::IoError, "Current Source pin has no bound delivery");
         return RecordedReceive{*state._pinned};
@@ -2120,6 +2370,10 @@ namespace angaria::detail::recorded
       {
         const auto index = static_cast<std::size_t>(snapshot._source._pendingGapInput);
         const auto gap = value(state._progress.gap(index, snapshot._source._pendingGapEntry));
+        if (state.receive_expired(control))
+        {
+          return ReceiveProbeState::TimedOut;
+        }
         state._returnedGapInput = index;
         state._returnedGapEntry = snapshot._source._pendingGapEntry;
         return RecordedReceive{DeliveryGap{state._inputs[index]._connection->_queue, gap._first, gap._last}};
@@ -2129,7 +2383,7 @@ namespace angaria::detail::recorded
       const auto chosen = state.choose(snapshot._source, advance);
       if (!chosen)
       {
-        return std::nullopt;
+        return state._decisionActive ? ReceiveProbeState::ScanContinuation : ReceiveProbeState::Empty;
       }
       auto& input = state._inputs[*chosen];
       auto& connection = *input._connection;
@@ -2141,6 +2395,10 @@ namespace angaria::detail::recorded
         // Validate the immutable resume anchor before making any loss visible.
         (void)bound_message(connection, record, state._actor, last + 1, UtcTimestamp{});
         validating = false;
+        if (state.receive_expired(control))
+        {
+          return ReceiveProbeState::TimedOut;
+        }
         const auto update = state._progress.commit_gap(state._actor, *chosen, first, last, record._reference._offset);
         const auto& image = state.finish_update(update);
         state.repair_input(*chosen);
@@ -2154,6 +2412,10 @@ namespace angaria::detail::recorded
       const auto when = dequeuedAt ? *dequeuedAt : UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}};
       auto message = bound_message(connection, record, state._actor, sequence, when, input._hint);
       validating = false;
+      if (state.receive_expired(control))
+      {
+        return ReceiveProbeState::TimedOut;
+      }
       if (!state._acknowledged)
       {
         if (advance._replenishFair)

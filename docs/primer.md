@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.0** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Additional waits and log reclamation remain planned. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.3** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_21_publishing`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_25_producer_credit_wait`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -546,7 +546,7 @@ The 11 bytes are one Boolean byte, two flag bytes, one enum byte, six ASCII byte
 
 Field definitions remain immutable. Changing an enum mapping, width, or logical meaning requires a new Field ID and name, followed by a new message-schema version referencing it. A new message version alone cannot edit a Field used by earlier schemas. The existing base codes 0 through 25 retain their meanings; signed int8 adds code 26.
 
-Current Sessions use native format **5.0** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.0**, and Source progress uses **3.0**. Older formats are rejected; this pre-1.0 runtime supplies no in-place upgrade or old-format reader. Framework version, TOML configuration version and mapped-format version have separate purposes.
+Current Sessions use native format **5.3** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
 
 This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope; Queue delivery follows its roadmap milestones.
 
@@ -1217,11 +1217,71 @@ Open `audit-trace.txt` in either workspace to see the orders, decisions and exec
 
 At the terminal, type `receive AuditInputs`. The completed trace returns `EMPTY` because the prior Audit process acknowledged its work. Press Ctrl-D to close the worker.
 
+## 23. Send bounded byte payloads
+
+A **bounded byte payload** is a message that contains a sequence of bytes up to a limit set by its schema. Use it when your application already knows how to produce and interpret the bytes. The [TOML setup](../examples/primer/bounded-bytes.toml) declares `Frame` version 1 with `payload_profile = "bounded_bytes"` and `max_payload_bytes = 8`. The [program](../examples/primer/23_bounded_bytes.cpp) loads that configuration, uses `PayloadFormat::OpaqueBytes`, and writes the actual length into the header.
+
+```sh
+mkdir "$primer_workspace/23-bytes"
+cp examples/primer/bounded-bytes.toml "$primer_workspace/23-bytes/settings.toml"
+./build/angaria_primer_23_bounded_bytes "$primer_workspace/23-bytes/settings.toml"
+```
+
+```text
+Rejected 9 bytes with PayloadTooLarge.
+Received 3 and 8 bytes. The owning copy still has 3 bytes.
+Replayed the exact 3-byte and 8-byte frames.
+```
+
+Both accepted messages use the same schema. The first includes a zero byte and a byte with all bits set. The nine-byte send returns `PayloadTooLarge` even with the two-credit Queue already full. An acknowledgment-free receive borrows the payload until the next receive begins. The example makes an owning copy before that point and checks both exact spans. Its replay loop reads accepted frames from a frozen archive. The archive has a separate size budget for complete records, which include headers as well as the original payload. [Bounded-byte contract](bounded-byte-payloads.md)
+
 ## What comes next
 
 The [Milestone 5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application and policy matrix. The [Milestone 6 completion review](milestones/milestone-6-completion.md) covers Publishing, the trading simulation and its native qualification.
 
-Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The [remaining milestone plan](milestones/milestones-7-10.md) covers bounded byte messages, cancelable waits, and separate ephemeral and recorded storage lifetimes. The lessons above use implemented public calls.
+Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The next two lessons show the current wait operations. The [remaining milestone plan](milestones/milestones-7-10.md#8-ephemeral-queues-isolation-and-recorded-retention) covers ephemeral Queues and recorded retention.
+
+## 24. Cancel a receive during shutdown
+
+One Source can wait for messages from several input Queues. A **deadline** is the latest time the call can begin taking a fresh delivery. Pass a duration such as `1s` to set the deadline relative to the start of your call. A **stop token** carries a request from another thread to end the wait early. The [program](../examples/primer/24_cancelable_receive.cpp) receives from `Prices` and `Status`, then starts an empty receive and requests shutdown.
+
+```sh
+mkdir -p "$primer_workspace/24-waits"
+cp examples/primer/cancelable-receive.toml "$primer_workspace/24-waits/settings.toml"
+./build/angaria_primer_24_cancelable_receive "$primer_workspace/24-waits/settings.toml"
+```
+
+```text
+One Source received frames from both Queues.
+Shutdown cancelled the receive.
+Joined the worker and closed the Source.
+```
+
+The worker reads `source.receive(2s, shutdown.get_token())`. The main thread calls `shutdown.request_stop()`, joins the worker, checks for `ErrorCode::Cancelled`, then closes the Source. Use the stop request for a shutdown signal or timer. Closing or acknowledging on the same Source while a receive owns it can return `OperationBusy`. A Required delivery token that was already issued remains valid when a receive is canceled. With `none`, a receive that starts ends the previous borrowed view, even if the call later expires or is canceled. Copy bytes first when they must outlive the borrow.
+
+The [TOML setup](../examples/primer/cancelable-receive.toml) selects `wait = "spin"`, which repeatedly checks for work. On Linux, run the exercise again in a fresh directory with `wait = "eventfd"`. This setting lets the application thread sleep when the Source confirms all its inputs are empty. It can wake after a producer commits work or when shutdown requests stop. Both settings return `ReceiveTimeout` when the deadline expires without a new result. [Receive contract](endpoint-waits.md#receive-progress-and-borrows)
+
+## 25. Wait for room in a full Queue
+
+**Transport credit** is the room a reliable Queue has for new messages. A one-credit Queue becomes full after one send. A receive returns the credit, even if processing acknowledgment will come later. The [program](../examples/primer/25_producer_credit_wait.cpp) fills a Queue and keeps the second frame's publication ID through expiry, cancellation and eventual acceptance.
+
+```sh
+mkdir -p "$primer_workspace/25-credit"
+cp examples/primer/producer-credit-wait.toml "$primer_workspace/25-credit/settings.toml"
+./build/angaria_primer_25_producer_credit_wait "$primer_workspace/25-credit/settings.toml"
+```
+
+```text
+The full Queue wait returned SendTimeout.
+The stop token returned Cancelled.
+After receive returned credit, the same ID delivered frame 2.
+```
+
+Call `writer.send_wait(id, message, 1s, stop)` to wait up to one second. Keep the `MessageView` bytes alive and unchanged until the call returns. `SendTimeout` and `Cancelled` mean this call made no committed append. The lesson keeps the same ID and retries after the first frame is received. On `OutcomeUnknown`, use `Task::publication_status(id)` to find the retained result.
+
+A waiting writer leaves other Queues on the same Task free to send. If one of them accepts a later publication first, the older unsent ID returns `PublicationSuperseded`. Issue a new ID for that still-unsent work. A second wait on the same Queue returns `OperationBusy`, even through a different writer handle. Ordinary `send` reports `QueueFull` immediately.
+
+The [TOML setup](../examples/primer/producer-credit-wait.toml) uses Spin. On Linux, choose `wait = "eventfd"` in a fresh copy to let both sides sleep while waiting. Reliable direct writers support the wait in either acknowledgment mode. A receive can make room in the Queue while the producer log is still full. If `send_wait` returns `LogFull`, waiting for another receive will leave the log full because recorded messages remain available for replay. [Milestone 7 completion and qualification](milestones/milestone-7-completion.md) · [Credit and outcome rules](endpoint-waits.md#direct-writer-credit-wait)
 
 ## Understand bounds and ordinary failures
 
@@ -1238,6 +1298,10 @@ The log stores persistent definitions and updates. Registry entries can fit with
 | Result | What to check |
 | --- | --- |
 | `OwnershipBusy` | Another live claim owns this Task, or this claim already has the Source open. Close the relevant owners before retrying. |
+| `OperationBusy` | Another operation is using the Source or Queue wait slot. For shutdown, request stop and let the active operation return. |
+| `Cancelled` | A stop request ended the operation. Keep the saved publication ID for a send. Receive cancellation preserves any Required token already held. |
+| `SendTimeout` | The producer wait budget expired before this call committed an append. Use the same still-eligible ID for a later attempt. |
+| `PublicationSuperseded` | A later original was accepted on the Task before this absent ID could commit. Issue a fresh ID for the unsent work. |
 | `Conflict` | A name or identity is already registered with a different definition, or a publication ID was reused for different content. Inspect it; repeating the changed registration will not edit it. |
 | `SchemaConflict` | An immutable message schema disagrees with the requested definition. Register an appropriate new version. |
 | `CapacityExceeded` | A reserved entity/membership count or a sequence/operation counter is exhausted. Use the error path/message to distinguish them. |
@@ -1284,7 +1348,6 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 7 | Send messages as bytes with a size limit. Cancel a receive, wait for room on a full Queue, and compare Spin with Linux event notifications. |
 | 8 | Choose between a recorded Queue and an ephemeral Queue that lives in shared memory. Keep critical traffic moving, monitor capacity, and manage recorded history across restart. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |

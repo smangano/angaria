@@ -23,7 +23,7 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "message.payload", "Declared payload length must equal the supplied bytes");
       }
-      if (header._schema != retention->_codec.schema())
+      if (header._schema != retention->_binding._schema)
       {
         detail::runtime_fail(ErrorCode::SchemaConflict, "message.schema", "Message schema differs from its retained decoding context");
       }
@@ -31,6 +31,10 @@ namespace angaria
           header._publication._producer._session != retention->_session)
       {
         detail::runtime_fail(ErrorCode::SchemaConflict, "message.session", "Message publication belongs to a different schema Session");
+      }
+      if (retention->_binding._profile == PayloadProfile::BoundedBytes)
+      {
+        detail::runtime_value(retention->_binding.validate_fresh_payload(header._format, payload));
       }
     }
 
@@ -82,13 +86,14 @@ namespace angaria
     try
     {
       check_bound_message(_header, _payload, _retention);
-      if (_header._format != PayloadFormat::Binary)
+      const auto& retained = _retention->_binding._codec;
+      if (_header._format != PayloadFormat::Binary || !retained)
       {
         detail::runtime_fail(ErrorCode::UnsupportedPolicy, "message.format", "Binary decoding requires the Binary payload format");
       }
-      const auto expected = _retention->_codec.fields();
+      const auto expected = retained->fields();
       const auto supplied = codec.fields();
-      if (codec.schema() != _header._schema || codec.payload_size() != _retention->_codec.payload_size() ||
+      if (codec.schema() != _header._schema || codec.payload_size() != retained->payload_size() ||
           !std::equal(expected.begin(), expected.end(), supplied.begin(), supplied.end(), same_field))
       {
         detail::runtime_fail(ErrorCode::SchemaConflict, "message.codec", "Codec differs from the exact retained schema definitions");
@@ -119,14 +124,21 @@ namespace angaria::detail
   Result<MessageView> MessageAccess::bind(MessageHeader header, std::span<const std::byte> payload,
                                            SessionId session, BinaryPayloadCodec codec)
   {
+    const PayloadBinding binding{codec.schema(), 0, PayloadProfile::FixedBinary, codec.payload_size(), std::move(codec)};
+    return bind(std::move(header), payload, session, binding);
+  }
+
+  Result<MessageView> MessageAccess::bind(MessageHeader header, std::span<const std::byte> payload,
+                                           SessionId session, const PayloadBinding& binding)
+  {
     try
     {
-      if (session == SessionId{} || codec.schema()._type == MessageType::Invalid || codec.schema()._version == 0)
+      if (session == SessionId{} || binding._schema._type == MessageType::Invalid || binding._schema._version == 0)
       {
         runtime_fail(ErrorCode::InvalidState, "message.context", "Binding requires a Session and an exact resolved schema");
       }
       MessageView result{std::move(header), payload};
-      result._retention = std::make_shared<const MessageRetention>(session, std::move(codec));
+      result._retention = std::make_shared<const MessageRetention>(session, binding);
       check_bound_message(result._header, result._payload, result._retention);
       return result;
     }

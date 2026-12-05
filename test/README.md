@@ -1,13 +1,15 @@
 # Reading the tests
 
-Start with the [programmer primer](../docs/primer.md) for complete applications. For the current milestone-5 runtime, use the suites below and the [completion review](../docs/milestones/milestone-5-current-completion.md). Current native admission is Session 5.0, connection 5.0 and Source progress 3.0; old development Sessions require replacement. The [public runtime contract](../docs/public-runtime-admission.md) is the authority.
+Start with the [programmer primer](../docs/primer.md) for complete applications. Public messaging uses Session format **5.3**, connection format **5.3**, and Source progress **3.0**. Recreate earlier development Sessions. [Public runtime contract](../docs/public-runtime-admission.md)
 
 | Current example | What to learn |
 | --- | --- |
 | [Public admission](test_public_runtime_admission.cpp) | Register a bounded catalog, open endpoints and use direct recorded send/receive with explicit ownership and errors. |
+| [TOML schema tests](test_file_configuration.cpp) and [Registry schema tests](test_schema_registry.cpp) | Register fixed and bounded byte schemas, keep exact versions immutable, and verify which declarations must match on file-based attachment. The [schema codec goldens](test_schema_metadata.cpp) check the persisted representation independently of the runtime encoder. |
 | [Source policies](test_public_multi_source.cpp) | Compare exact RoundRobin, Strict, Fair and WeightedRandom behavior under declared readiness, including empty inputs and restart. |
 | [Supported-profile qualification](test_public_source_qualification.cpp) | Follow FIFO, Source-wide pins, owning copies, gaps, processing prefixes, Task replacement and credit across 1/2/4/8 inputs, shared/distinct logs and mixed delivery policies. These registered roles share one test process. |
 | [Independent-process fan-in](native_fan_in.py) | Run three actual producer processes and one public Source consumer through lesson 17, including termination, both kinds of restart, capacity rejection and retained replay. Pipes carry control only. |
+| [Composed endpoint waits](test_public_credit_wait.cpp) | Send bounded opaque frames through a full Queue, replace its independent consumer, then cancel and restart an empty receive. The worker uses test-only synchronization to order the waits. |
 | [Allowed loss](test_public_allowed_loss.cpp) | Keep skipped delivery separate from certified processing, protect resume anchors and retain accepted messages for replay. |
 | [Recovery](test_recorded_multi_source_recovery.cpp), [loss recovery](test_recorded_loss_recovery.cpp), [independence](test_recorded_multi_source_independence.cpp) | Deliberately terminate private checkpoint workers and verify repair or unrelated connection progress. Fault hooks and byte edits are qualification tools, not application APIs. |
 | [Performance guards](test_public_runtime_performance.cpp) | Check bounded scans and absence of hot allocation, native metadata work, Session gating and direct Linux PID calls. Same-process clock observations are distinct from [IPC latency/throughput evidence](../benchmarks/results/milestone-5-matched-inputs/REPORT.md). |

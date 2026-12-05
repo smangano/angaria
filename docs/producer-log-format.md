@@ -2,7 +2,7 @@
 
 Milestone 4 step **4.31**, framework **0.4.33**, implements step 2 of the [independent messaging workstream](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review): local byte codecs for producer-log headers, cross-log references and immutable Publication records. The [protocol design](independent-messaging-protocol.md) assigns ownership and commit/recovery behavior.
 
-**Current status — 0.6.5:** these codecs underlie the [public recorded runtime](public-runtime-admission.md), including explicit Publishing retry. The private [producer_log_format.h](../src/producer_log_format.h) remains an implementation detail. Applications use the public API and [primer](primer.md). Producer-owned append, recovery, and connection progress establish live acceptance and delivery.
+**Current status — 0.7.2.** These codecs underlie the [public recorded runtime](public-runtime-admission.md), including explicit Publishing retry and [bounded byte payloads](bounded-byte-payloads.md). The private [producer_log_format.h](../src/producer_log_format.h) remains an implementation detail. Applications use the public API and [primer](primer.md). Producer-owned append, recovery, and connection progress establish live acceptance and delivery.
 
 ## Representation and boundaries
 
@@ -30,7 +30,7 @@ The reserved prefix is 4,096 bytes. Its first 256 bytes are immutable metadata. 
 | 64 | 4 | Nonzero native ABI profile. |
 | 68 | 2 | Synchronization revision `2`. |
 | 70 | 2 | Atomic word width, `8` bytes. |
-| 72 | 8 | Required feature mask `1` for direct-only, `3` for all-destination Publishing, or `15` for a producer with at least one Active partial set. Bit `1` denotes producer-owned commit, bit `2` admits Publishing records, bit `4` admits the partial policy, and bit `8` admits retry records. |
+| 72 | 8 | Required feature mask `1` for direct-only, `3` for all-destination Publishing, or `15` for a producer with at least one Active partial set. Add `0x10` for a producing stream whose sealed schema catalog permits bounded bytes. Bit `1` denotes producer-owned commit, bit `2` admits Publishing records, bit `4` admits the partial policy, and bit `8` admits retry records. |
 | 80 | 8 | Optional features, currently zero. |
 | 88 | 8 | Data beginning, `4096`. |
 | 96 | 160 | Reserved zero. |
@@ -39,7 +39,7 @@ The file reservation is a multiple of 64, fits the host's addressable range, and
 
 `decode_producer_header()` requires exactly the immutable 256 bytes. It rejects unsupported format/synchronization/feature encodings separately from malformed bytes. It permits a foreign nonzero ABI for offline inspection. `live_profile_compatibility()` separately requires equality with an already qualified native profile; decoding alone admits no live access.
 
-Step 6.2 introduces mask `3` with explicitly supplied frozen Publishing set bindings. Step 6.3 derives those bindings from Active all-destination sets in the sealed catalog. Step 6.5 requires mask `15` for any producer with an Active partial set. Open compares the decoded header with the expected profile before mapping the data. The local codec can decode the earlier mask `7` for private fixtures. Public Sessions with that earlier profile require recreation. The producer layout stays at 3.0, and the Session 5.0, connection 5.0, Source progress 3.0 and portable record encodings keep their existing versions.
+Opening compares the decoded header with the expected sealed catalog profile before mapping the data. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. The producer layout stays at 3.0. Step 7.2 uses Session and connection format 5.1, Source progress 3.0, and fresh development Sessions.
 
 `validate_committed_tail()` checks a previously acquired value: aligned to 64 and between `4096` and the reserved file end, inclusive. It does not load the word, walk records or certify that this value is the end of a valid committed prefix. There is no creation of an old-format reader or migration path.
 
@@ -103,6 +103,8 @@ A retry requires the retry feature and `Partial` policy, with every row Accepted
 For `D` destination rows and `P` payload bytes, the payload starts at `128 + 32*D` and total bytes are `align64(128 + 32*D + P)`. The minimum is 192 bytes. The plan includes the entire extent in producer reservation checks. Decoding requires exactly that extent, checks every destination and the canonical zero padding, and returns the payload span without copying it. The one-destination path initializes no uniqueness bitmap.
 
 The private input/output uses the common `MessageHeader` value. An initial record stores the schema, format, publication ID and time, payload length, and flags. Input containing delivery-specific header fields rejects. Accepted destination context is stored in its row, and receive supplies consumer and dequeue context. The byte codec alone decodes a retry's physical record. Resolving its backward reference supplies the complete logical `MessageHeader` and payload.
+
+OpaqueBytes uses format code `6` in both initial and retry records. The codec requires producer feature `0x10` for that code. During live open and committed-prefix indexing, the runtime checks each original's schema reference, format and payload length against its sealed binding. A retry resolves the original and keeps its exact byte span. The retry's physical zero-length field continues to describe the retry record itself.
 
 ## Error and performance evidence
 
