@@ -14,3 +14,17 @@ PYTHONPATH="$raw/runner-source" python3 -B "$study/plot_backlog_sweep.py" \
   "$raw/neo/qualification" --output-dir /tmp/angaria-backlog-figures
 python3 -B "$raw/reproduction/summarize.py" "$raw/neo/qualification" /tmp/angaria-backlog-summary.json
 ```
+
+## Collect a new comparison
+
+On Linux, build `angaria_source_selection_comparison` in Release with `ANGARIA_BUILD_IPC_COMPARISON=ON` and diagnostics and Cachegrind disabled. Build both revisions with the same comparison adapter and `ipc_comparison_support.h`. Pass their build directories and full Git commit IDs. Choose two available CPUs for the producer and consumer, in that order, and a fresh output directory.
+
+```sh
+python3 -B benchmarks/backlog_sweep.py collect \
+  --baseline "$baseline_build" --baseline-commit "$baseline_commit" \
+  --candidate "$candidate_build" --candidate-commit "$candidate_commit" \
+  --host "$(hostname)" --cpus 2 3 --pilot --output /tmp/angaria-backlog-pilot
+python3 -B benchmarks/backlog_sweep.py verify /tmp/angaria-backlog-pilot
+```
+
+Omit `--pilot` and choose a new output directory for the four-round measurement. The default credit sweep compares continuous offers with 625,000 scheduled offers per second. Use `--fixed-rate` to select another positive rate from the runner's rate sweep.
