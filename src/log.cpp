@@ -253,7 +253,7 @@ namespace angaria
         auto cut = runtime_value(reader.capture());
         if (bounds)
         {
-          fileBytes = bounded_sum(fileBytes, cut.committed_end(), limits._maxArchiveBytes);
+          fileBytes = bounded_sum(fileBytes, cut.retained_bytes(), limits._maxArchiveBytes);
           capacities = bounded_sum(capacities, cut.record_count(), limits._maxRecords);
         }
         detail::ArchiveStream stream{task, std::move(reader), cut, {}};

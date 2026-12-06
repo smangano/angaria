@@ -90,6 +90,13 @@ namespace angaria::test_support
     return options;
   }
 
+  inline detail::recorded::ProducerLogOptions retained_producer_log_options()
+  {
+    auto options = disk_limited_producer_log_options();
+    options._queues.resize(1);
+    return options;
+  }
+
   inline detail::recorded::ProducerAppendRequest producer_append_request(
       PublicationId publication, std::span<const std::byte> payload, QueueId queue = QueueId{4},
       UtcTimestamp publishedAt = UtcTimestamp{std::chrono::nanoseconds{-7}})

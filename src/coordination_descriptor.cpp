@@ -50,7 +50,7 @@ namespace angaria::detail::mapped
         ::close(descriptor->_fd);
         descriptor->_fd = -1;
         descriptor->_linked = false;
-        descriptor->_exclusiveClaim = false;
+        descriptor->_claim = CoordinationDescriptor::Claim::None;
       }
       descriptorRegistry->_head = nullptr;
       descriptorRegistry->_inheritedChild = true;
@@ -220,7 +220,7 @@ namespace angaria::detail::mapped
   }
 
   OperationResult claim_coordination(CoordinationDescriptor& descriptor,
-                                     const std::filesystem::path& diagnostic)
+                                     const std::filesystem::path& diagnostic, bool shared)
   {
     if (!owns_coordination(descriptor))
     {
@@ -230,12 +230,14 @@ namespace angaria::detail::mapped
     std::lock_guard guard(registry._mutex);
     for (auto other = registry._head; other != nullptr; other = other->_next)
     {
-      if (other->_exclusiveClaim && other->_identity == descriptor._identity)
+      if ((other->_claim == CoordinationDescriptor::Claim::Exclusive ||
+           (!shared && other->_claim == CoordinationDescriptor::Claim::Shared)) &&
+          other->_identity == descriptor._identity)
       {
         return storage_error(ErrorCode::OwnershipBusy, diagnostic, "Native claim is already held in this process");
       }
     }
-    if (lock_coordination(descriptor._fd, LOCK_EX | LOCK_NB) == -1)
+    if (lock_coordination(descriptor._fd, (shared ? LOCK_SH : LOCK_EX) | LOCK_NB) == -1)
     {
       const auto error = errno;
       if (coordination_busy(error))
@@ -244,7 +246,7 @@ namespace angaria::detail::mapped
       }
       return native_io_error(diagnostic, "acquire native claim", error);
     }
-    descriptor._exclusiveClaim = true;
+    descriptor._claim = shared ? CoordinationDescriptor::Claim::Shared : CoordinationDescriptor::Claim::Exclusive;
     return std::monostate{};
   }
 } // namespace angaria::detail::mapped

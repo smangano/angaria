@@ -87,6 +87,12 @@ namespace angaria
     // consumer interruption and cannot cross a skipped sequence under AllowLoss.
     // Unacknowledged Sources return UnsupportedPolicy.
     Result<std::uint64_t> acknowledged_sequence() const;
+    // Disk-limited producers with one reliable unacknowledged Queue expose
+    // the range retained for replay and exact publication outcome lookup.
+    Result<RecordedRetainedRange> recorded_retained_range() const;
+    // Remove complete segments through returned Queue credit. Sources and
+    // archives holding this producer open cause OwnershipBusy.
+    Result<RecordedReclamation> reclaim_recorded_prefix(std::uint64_t throughQueueSequence);
     // Reads schema/format/payloadBytes/flags and borrowed bytes. Explicit ID
     // and runtime clocks establish stored provenance; input header is unchanged.
     Result<PublicationOutcome> send(PublicationId publication, MessageView message);

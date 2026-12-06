@@ -1054,6 +1054,34 @@ namespace angaria::detail::recorded
     });
   }
 
+  Result<RecordedRetainedRange> RecordedProducer::recorded_retained_range() const
+  {
+    return protect<RecordedRetainedRange>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Recorded producer is empty or moved-from");
+      _state->check();
+      const auto& connection = *_state->_connection;
+      require(connection._delivery == DeliveryPolicy::RecoverFromLog && !connection._acknowledgedSequence,
+              ErrorCode::UnsupportedPolicy, "Retention requires reliable unacknowledged delivery");
+      return value(_state->_log->retained_range());
+    });
+  }
+
+  Result<RecordedReclamation> RecordedProducer::reclaim_recorded_prefix(std::uint64_t throughQueueSequence)
+  {
+    return protect<RecordedReclamation>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Recorded producer is empty or moved-from");
+      _state->check();
+      auto& connection = *_state->_connection;
+      require(connection._delivery == DeliveryPolicy::RecoverFromLog && !connection._acknowledgedSequence,
+              ErrorCode::UnsupportedPolicy, "Retention requires reliable unacknowledged delivery");
+      const auto accepted = value(_state->_log->queue_sequence(connection._queue));
+      const auto credit = connection.read_credit(accepted);
+      return value(_state->_log->reclaim_recorded_prefix(throughQueueSequence, credit));
+    });
+  }
+
   struct RecordedPublishing::State
   {
     std::shared_ptr<const ProducerPublishingBinding> _binding;
@@ -2156,6 +2184,7 @@ namespace angaria::detail::recorded
           selected._reader = static_cast<std::size_t>(found - state->_readers.begin());
           selected._cursor = value(found->_log.capture());
         }
+        selected._nextSequence = selected._cursor.first_ordinal();
         if (binding._delivery == DeliveryPolicy::AllowLoss)
         {
           selected._loss = std::make_unique<State::LossInput>();

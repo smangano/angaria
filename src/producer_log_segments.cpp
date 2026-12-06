@@ -35,6 +35,7 @@ namespace angaria::detail::recorded
 
     constexpr std::string_view segment_magic = "ANGASEGM";
     constexpr std::string_view index_magic = "ANGAINDX";
+    constexpr std::string_view index_suffix = ".index-";
     constexpr std::uint16_t segment_version = 1;
     constexpr std::uint64_t index_row_bytes = 40;
     using SegmentHeader = std::array<std::byte, producer_segment_header_bytes>;
@@ -111,14 +112,8 @@ namespace angaria::detail::recorded
       return length.value_or(0);
     }
 
-    void remove_unpublished(const fs::path& path)
+    bool unlink_if_present(const fs::path& path, std::string_view operation)
     {
-      // Only the exclusive producer owner may restart creation of this
-      // deterministic provisional file. Final names are never removed here.
-      if (!regular_file_size(path))
-      {
-        return;
-      }
       int result;
       do
       {
@@ -126,7 +121,18 @@ namespace angaria::detail::recorded
       } while (result == -1 && errno == EINTR);
       if (result == -1 && errno != ENOENT)
       {
-        fail_io(path, "Remove unpublished producer segment", errno);
+        fail_io(path, operation, errno);
+      }
+      return result == 0;
+    }
+
+    void remove_unpublished(const fs::path& path)
+    {
+      // Only the exclusive producer owner may restart creation of this
+      // deterministic provisional file. Final names are never removed here.
+      if (regular_file_size(path))
+      {
+        (void)unlink_if_present(path, "Remove unpublished producer segment");
       }
     }
 
@@ -243,7 +249,7 @@ namespace angaria::detail::recorded
       bool create, ProducerLogObserver* observer) const
   {
     const bool isIndex = kind == ExtentKind::Index;
-    const auto final = isIndex ? extent_path(_logPath, ".index-", index) : producer_segment_path(_logPath, index);
+    const auto final = isIndex ? extent_path(_logPath, index_suffix, index) : producer_segment_path(_logPath, index);
     const auto expected = segment_header(isIndex ? index_magic : segment_magic,
                                          _header, _controlIdentity, index, start, length);
     if (!create || regular_file_size(final))
@@ -369,6 +375,21 @@ namespace angaria::detail::recorded
     return (_header._segmentBytes - producer_segment_header_bytes) / index_row_bytes;
   }
 
+  std::uint64_t ProducerLogSegments::payload_segment(std::uint64_t logicalOffset) const
+  {
+    codec_require(_header._segmentBytes != 0 && logicalOffset >= producer_header_bytes &&
+                      logicalOffset < _header._fileBytes,
+                  ErrorCode::IoError, "producer_log.segment", "Producer offset is outside its segment range");
+    return (logicalOffset - producer_header_bytes) / _header._segmentBytes;
+  }
+
+  std::uint64_t ProducerLogSegments::index_segment(std::uint64_t ordinal) const
+  {
+    codec_require(disk_limited_log(_header) && ordinal != 0 && ordinal <= _header._publicationCapacity,
+                  ErrorCode::IoError, "producer_log.index", "Producer disk index ordinal is outside its format range");
+    return (ordinal - 1) / index_rows_per_extent();
+  }
+
   std::span<std::byte> ProducerLogSegments::index_row(std::uint64_t ordinal, bool create) const
   {
     codec_require(disk_limited_log(_header) && ordinal != 0 && ordinal <= _header._publicationCapacity,
@@ -400,7 +421,46 @@ namespace angaria::detail::recorded
     write_unsigned_le<std::uint64_t>(bytes, 32, entry._queueSequence);
   }
 
-  std::uint64_t ProducerLogSegments::allocated_bytes(std::uint64_t committedEnd, std::uint64_t recordCount) const
+  std::uint64_t ProducerLogSegments::remove_extent(ExtentKind kind, std::uint64_t index)
+  {
+    codec_require(_writable && disk_limited_log(_header), ErrorCode::InvalidState, "producer_log.retention",
+                  "Extent removal requires a writable disk-limited producer");
+    const bool payload = kind == ExtentKind::Payload;
+    const auto last = payload ? payload_segment(_header._fileBytes - 1) : index_segment(_header._publicationCapacity);
+    codec_require(index <= last, ErrorCode::IoError, "producer_log.retention", "Producer extent index is out of range");
+
+    const auto path = payload ? producer_segment_path(_logPath, index) : extent_path(_logPath, index_suffix, index);
+    const auto length = payload ? std::min(_header._segmentBytes,
+        _header._fileBytes - producer_header_bytes - index * _header._segmentBytes) : _header._segmentBytes;
+    const auto reserved = reserved_extent_bytes(path, length);
+
+    auto& windows = payload ? _payloadWindows : _indexWindows;
+    for (auto& window : windows)
+    {
+      if (window._extent && window._index == index)
+      {
+        if (payload && !_cachedData.empty() && payload_segment(_cachedStart) == index)
+        {
+          _cachedData = {};
+        }
+        window = {};
+      }
+    }
+    return reserved && unlink_if_present(path, "Remove retired producer extent") ? reserved : 0;
+  }
+
+  std::uint64_t ProducerLogSegments::remove_payload(std::uint64_t index)
+  {
+    return remove_extent(ExtentKind::Payload, index);
+  }
+
+  std::uint64_t ProducerLogSegments::remove_index(std::uint64_t index)
+  {
+    return remove_extent(ExtentKind::Index, index);
+  }
+
+  std::uint64_t ProducerLogSegments::allocated_bytes(std::uint64_t committedEnd, std::uint64_t recordCount,
+                                                    std::uint64_t removedPayload, std::uint64_t removedIndex) const
   {
     codec_require(disk_limited_log(_header) && committedEnd >= producer_header_bytes &&
                       committedEnd <= _header._fileBytes && recordCount <= _header._publicationCapacity,
@@ -411,17 +471,32 @@ namespace angaria::detail::recorded
     const auto rowsPerExtent = index_rows_per_extent();
     const auto dataExtents = committedBytes == 0 ? 0 : (committedBytes - 1) / segmentBytes + 1;
     const auto indexExtents = recordCount == 0 ? 0 : (recordCount - 1) / rowsPerExtent + 1;
+    codec_require(removedPayload <= dataExtents && removedIndex <= indexExtents,
+                  ErrorCode::IoError, "producer_log.capacity", "Extent cleanup is beyond the committed prefix");
+    // A failed process may have unlinked one extent before advancing its
+    // removal counter. All earlier indices are already accounted for.
+    if (removedPayload < dataExtents && !reserved_extent_bytes(producer_segment_path(_logPath, removedPayload),
+        std::min(segmentBytes, dataLimit - removedPayload * segmentBytes)))
+    {
+      ++removedPayload;
+    }
+    if (removedIndex < indexExtents &&
+        !reserved_extent_bytes(extent_path(_logPath, index_suffix, removedIndex), segmentBytes))
+    {
+      ++removedIndex;
+    }
     // Only one append can be in preparation. The committed prefix therefore
     // tells us all allocated extents except each stream's possible next file.
-    auto payloadBytes = std::min(dataLimit, dataExtents * segmentBytes);
-    if (payloadBytes < dataLimit)
+    const auto committedPayloadBytes = std::min(dataLimit, dataExtents * segmentBytes);
+    auto payloadBytes = committedPayloadBytes - std::min(dataLimit, removedPayload * segmentBytes);
+    if (committedPayloadBytes < dataLimit)
     {
       payloadBytes += reserved_extent_bytes(producer_segment_path(_logPath, dataExtents),
-                                             std::min(segmentBytes, dataLimit - payloadBytes));
+                                             std::min(segmentBytes, dataLimit - committedPayloadBytes));
     }
-    const auto indexBytes = checked_multiply(indexExtents, segmentBytes);
+    const auto indexBytes = checked_multiply(indexExtents - removedIndex, segmentBytes);
     const auto prefix = indexBytes ? checked_add(producer_header_bytes + payloadBytes, *indexBytes) : std::nullopt;
-    const auto nextIndex = reserved_extent_bytes(extent_path(_logPath, ".index-", indexExtents), segmentBytes);
+    const auto nextIndex = reserved_extent_bytes(extent_path(_logPath, index_suffix, indexExtents), segmentBytes);
     const auto total = prefix ? checked_add(*prefix, nextIndex) : std::nullopt;
     codec_require(total.has_value(), ErrorCode::CapacityExceeded, "producer_log.capacity",
                   "Producer physical reservation exceeds its reporting range");

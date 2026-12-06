@@ -16,7 +16,7 @@ namespace angaria::detail::recorded
   // Private format-3 codecs for local byte snapshots. They never read live
   // atomic words, open files, establish ownership, or prove record commitment.
   inline constexpr std::uint16_t log_format_major = 3;
-  inline constexpr std::uint16_t log_format_minor = 2;
+  inline constexpr std::uint16_t log_format_minor = 3;
   inline constexpr std::uint16_t log_synchronization_version = 2;
   inline constexpr std::uint64_t owned_log_feature = 1;
   inline constexpr std::uint64_t publishing_log_feature = 2;
@@ -29,6 +29,9 @@ namespace angaria::detail::recorded
   inline constexpr std::size_t producer_segment_header_bytes = 4096;
   inline constexpr std::size_t producer_immutable_bytes = 256;
   inline constexpr std::size_t committed_tail_offset = 256;
+  inline constexpr std::size_t retained_ordinal_offset = 512;
+  inline constexpr std::size_t removed_payload_offset = 768;
+  inline constexpr std::size_t removed_index_offset = 1024;
   inline constexpr std::size_t control_alignment = 256;
   inline constexpr std::size_t log_reference_bytes = 48;
   inline constexpr std::size_t publication_fixed_bytes = 128;

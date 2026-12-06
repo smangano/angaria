@@ -1,0 +1,9 @@
+# Step 8.5 recorded retention qualification
+
+Framework **0.8.5** adds explicit reclamation for a disk-limited producer with one reliable direct Queue and acknowledgment disabled. A caller selects the returned Queue sequence through which history may expire. The producer preserves the payload extent that contains the first ineligible record and removes whole older payload and index extents once all Source and replay readers have closed. Use fresh development Sessions with native format **5.8** and producer format **3.3**. [Retention contract](../../../docs/producer-log.md#recorded-retention-and-reclamation) · [Runnable lesson](../../../docs/primer.md#30-reclaim-consumed-recorded-history)
+
+## Measurement
+
+The focused test uses the public API in a single process to measure a caller's reclamation and restart costs. Both lanes send and receive the same 6,144 frames of 1,024 bytes using a small Queue and 32 KiB extents. They close and reopen the Source after each 512-frame cycle. The baseline retains all history. The reclaim lane explicitly expires the consumed prefix before reopening. The test verifies IDs, payloads, absolute Queue sequence, and expected replay in both lanes, and it reverses lane order in the middle round. Each host runs three matched pairs.
+
+Completed wall throughput includes the Source closes, calls, opens, and retained replay between cycles. Transport-only throughput times fresh deliveries separately. Delivery p99 measures one synchronous send and receive, including validation and payload transfer through the public Queue. The test reports both names and units and keeps the original per-message and per-cycle timings. Expected behavior is bounded disk use and shorter reopen and replay work as history accumulates. The reclaim call adds a synchronous maintenance pause. This workload measures the explicit maintenance cycle and short direct round-trip, with separate transport conclusions for concurrent IPC in earlier studies.

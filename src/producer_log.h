@@ -124,7 +124,10 @@ namespace angaria::detail::recorded
     PartialMaterialization,
     BeforeCommit,
     AfterCommit,
-    SegmentBeforePublish
+    SegmentBeforePublish,
+    RetentionBeforePublish,
+    RetentionAfterPublish,
+    RetentionAfterUnlink
   };
 
   // Private qualification seam, absent from ordinary opens. RecoveryBeforeScan
@@ -159,6 +162,8 @@ namespace angaria::detail::recorded
   {
   public:
     std::uint64_t committed_end() const noexcept;
+    std::uint64_t retained_bytes() const noexcept;
+    std::uint64_t first_ordinal() const noexcept;
     std::size_t record_count() const noexcept;
 
   private:
@@ -168,6 +173,8 @@ namespace angaria::detail::recorded
     std::uint64_t _device{};
     std::uint64_t _inode{};
     std::uint64_t _end{};
+    std::uint64_t _start{producer_header_bytes};
+    std::size_t _base{};
     std::size_t _index{};
     std::size_t _limit{};
   };
@@ -225,6 +232,8 @@ namespace angaria::detail::recorded
     Result<std::size_t> record_count() const;
     // The public Task holds its producer mutex while reading this snapshot.
     Result<ProducerCapacity> capacity() const;
+    Result<RecordedRetainedRange> retained_range() const;
+    Result<RecordedReclamation> reclaim_recorded_prefix(std::uint64_t through, std::uint64_t returnedCredit);
     // Derived accepted Queue progress, rebuilt at open and advanced at commit.
     // Reading it does not inspect files or traverse retained Publications.
     Result<std::uint64_t> queue_sequence(QueueId queue) const;

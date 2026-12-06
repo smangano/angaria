@@ -194,7 +194,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -318,6 +318,12 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME producer_log_append_performance COMMAND angaria_producer_log_append_performance)
   set_tests_properties(producer_log_append_performance PROPERTIES TIMEOUT 30)
+
+  add_executable(angaria_recorded_retention_performance test/recorded_retention_performance.cpp)
+  target_include_directories(angaria_recorded_retention_performance PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(angaria_recorded_retention_performance PRIVATE angaria GTest::gtest_main)
+  add_test(NAME recorded_retention_performance COMMAND angaria_recorded_retention_performance)
+  set_tests_properties(recorded_retention_performance PROPERTIES TIMEOUT 60)
 
   add_executable(angaria_recorded_queue_performance test/test_recorded_queue_performance.cpp)
   target_include_directories(angaria_recorded_queue_performance PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -557,6 +563,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/segmented-recording.toml"
             "$<TARGET_FILE:angaria_primer_29_disk_limited_recording>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/disk-limited-recording.toml"
+            "$<TARGET_FILE:angaria_primer_30_reclaim_recorded_history>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/recorded-retention.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

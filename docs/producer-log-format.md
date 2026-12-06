@@ -2,7 +2,7 @@
 
 Milestone 4 step **4.31**, framework **0.4.33**, implements step 2 of the [independent messaging workstream](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review): local byte codecs for producer-log headers, cross-log references and immutable Publication records. The [protocol design](independent-messaging-protocol.md) assigns ownership and commit/recovery behavior.
 
-**Current status — 0.8.4.** These codecs underlie the [public recorded runtime](public-runtime-admission.md), including disk-limited segments, explicit Publishing retry on bounded logs, and [bounded byte payloads](bounded-byte-payloads.md). Producer-owned append, recovery, and connection progress establish live acceptance and delivery. [Private codecs](../src/producer_log_format.h)
+**Current status — 0.8.5.** These codecs underlie the [public recorded runtime](public-runtime-admission.md), including disk-limited segments, [recorded retention](producer-log.md#recorded-retention-and-reclamation), explicit Publishing retry on bounded logs, and [bounded byte payloads](bounded-byte-payloads.md). Producer-owned append, recovery, and connection progress establish live acceptance and delivery. [Private codecs](../src/producer_log_format.h)
 
 ## Representation and boundaries
 
@@ -14,12 +14,12 @@ Successful codec operations allocate no heap storage. The encoder validates the 
 
 ## Producer file prefix
 
-The reserved prefix is 4,096 bytes. Its first 256 bytes are immutable metadata. The storage code initializes and accesses the committed tail through the native atomic adapter at byte 256 in a separate 256-byte control region. A fixed producer file stores records beginning at byte 4,096. For a segmented producer, byte 4,096 is the start of the first segment in logical addresses.
+The reserved prefix is 4,096 bytes. Its first 256 bytes are immutable metadata. The storage code accesses the [native atomic control words](#recorded-retention-control) in separate 256-byte regions. A fixed producer file stores records beginning at byte 4,096. For a segmented producer, byte 4,096 is the start of the first segment in logical addresses.
 
 | Offset | Bytes | Immutable field |
 | ---: | ---: | --- |
 | 0 | 8 | ASCII magic `ANGAPLOG`. |
-| 8 / 10 | 2 each | Format major `3`, minor `2`. |
+| 8 / 10 | 2 each | Format major `3`, minor `3`. |
 | 12 | 4 | Complete reserved prefix bytes, `4096`. |
 | 16 / 24 | 8 each | Session identity high/low halves. At least one half is nonzero. |
 | 32 | 2 | Nonzero producer Task ID. |
@@ -40,9 +40,9 @@ The logical end bound is a multiple of 64, fits the host's addressable range, an
 
 `decode_producer_header()` requires exactly the immutable 256 bytes. It rejects unsupported format/synchronization/feature encodings separately from malformed bytes. It permits a foreign nonzero ABI for offline inspection. `live_profile_compatibility()` separately requires equality with an already qualified native profile; decoding alone admits no live access.
 
-Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 8.4 uses Session format 5.7 and producer log format 3.2. Recreate Sessions from earlier formats.
+Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 8.5 uses Session format 5.8 and producer log format 3.3. Recreate Sessions from earlier formats.
 
-`validate_committed_tail()` checks that a previously acquired value is aligned to 64 and lies between `4096` and the byte budget, inclusive. Recovery walks records and validates that the tail marks the end of a complete committed prefix.
+`validate_committed_tail()` checks that a previously acquired value is aligned to 64 and lies between `4096` and the logical end bound, inclusive. Recovery walks retained records and validates that the tail marks the end of a complete committed record.
 
 ## Producer segments
 
@@ -70,6 +70,25 @@ The remaining header bytes are zero. A record lies entirely within an extent aft
 `producer-N.messages.ang.index-K` holds historical lookup rows for disk-limited logs, with zero-based `K`. The fixed file length equals the configured segment size. Its 4,096-byte header uses the segment identity fields with magic `ANGAINDX` and the first one-based record ordinal at byte 72. The rows start at byte 4,096. Each contains five little-endian 64-bit words in order: producer incarnation, publication sequence, record start, exclusive record end, and Queue sequence. An extent holds `floor((segment_size - 4096) / 40)` rows. The ordinal determines the extent and row position.
 
 The writer creates the index extent under a provisional name before exposing its final name. It materializes the index row before releasing the committed tail for the corresponding data record. Readers admit rows only after checking them against the immutable records in an acquired cut. Ordered publication IDs and references support exact historical lookups in the validated prefix. A row written beyond the committed tail has no effect on acceptance.
+
+## Recorded retention control
+
+The 4,096-byte producer prefix has the following aligned native 64-bit words. The retention values apply to the disk-limited profile with one outgoing reliable direct Queue and acknowledgment disabled. The topology determines eligibility when the Session seals. No new TOML setting is required.
+
+| Offset | Word | Initial value and meaning |
+| ---: | --- | --- |
+| 256 | Committed tail | `4096`. Exclusive logical end of accepted data. |
+| 512 | First retained ordinal | `1` for an eligible producer. The oldest available physical record ordinal and Queue sequence. |
+| 768 | Removed payload count | `0`. Every zero-based payload extent index below this count has been unlinked. |
+| 1024 | Removed index count | `0`. Every zero-based lookup index extent below this count has been unlinked. |
+
+The retention words stay zero in other profiles. Remaining control bytes are reserved. The committed tail advances only on acceptance. The first retained ordinal advances only when an explicit reclaim publishes the new floor. It names the first record in a retained payload extent, so the index row at that ordinal supplies the logical start and first available publication ID. The single Queue's sequence equals the ordinal. Recovery seeds validation there without opening older files. It verifies that the referenced record is at an extent boundary and within the acquired tail. The index extent containing the first retained row always stays available.
+
+The separate, stable `producer-N.messages.ang.retention` file provides the lifetime claim for reclamation. Readers acquire a shared fork-registered claim before reading the floor and hold it until their Source or archive releases its reader. The producer holds its existing single-writer claim and obtains an exclusive retention claim before changing the floor. Reclamation requires no Session administrative gate. Established messaging does not acquire the retention claim per operation.
+
+The producer publishes the first retained ordinal with a native control store before unlinking any retired file. After each unlink, it publishes the corresponding removal count. The retained bound decides which names may disappear, while the removal counts track cleanup that could lag after interruption. A replacement accepts cleanup counts only within that bound. An interrupted call can reach either side of the floor store. Once published, the new floor governs replay and outcome lookup even if unlink has yet to start. Repeating cleanup treats an already-absent file as removed. These ordering guarantees cover process interruption on a running host.
+
+Disk-limited allocated bytes count the producer control file and the reserved lengths of named payload and lookup index files. The count includes finalized extents prepared for the next append and any retired files awaiting unlink. In each sequence, the capacity query checks the first extent beyond the persisted removal count to account for an interrupted unlink. This estimate reports named file lengths. Filesystem availability is a separate advisory sample.
 
 ## Cross-log reference
 

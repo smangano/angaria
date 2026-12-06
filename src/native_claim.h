@@ -9,7 +9,7 @@ namespace angaria::detail::mapped
 {
   struct NativeClaimState;
 
-  // Process-owned, crash-released exclusive lifetime claim on a stable inode.
+  // Process-owned, crash-released lifetime claim on a stable inode.
   // A producer locks its actual data inode through a separate registered file
   // description, so inherited data mappings do not retain the lifetime lock.
   // No raw descriptor escapes this owner.
@@ -25,6 +25,7 @@ namespace angaria::detail::mapped
 
     static Result<NativeClaim> create_exclusive(const std::filesystem::path& path);
     static Result<NativeClaim> acquire_existing(const std::filesystem::path& path);
+    static Result<NativeClaim> open_shared(const std::filesystem::path& path);
     OperationResult check_owner() const;
     // The identity captured from the claimed file description, never a later
     // pathname lookup. Source attachment verifies this against its mapping.
@@ -32,7 +33,7 @@ namespace angaria::detail::mapped
 
   private:
     explicit NativeClaim(std::unique_ptr<NativeClaimState> state) noexcept;
-    static Result<NativeClaim> acquire(const std::filesystem::path& path, bool create);
+    static Result<NativeClaim> acquire(const std::filesystem::path& path, bool create, bool shared = false);
     std::unique_ptr<NativeClaimState> _state;
   };
 } // namespace angaria::detail::mapped

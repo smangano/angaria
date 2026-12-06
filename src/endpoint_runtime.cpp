@@ -149,7 +149,8 @@ namespace angaria::detail
 
     PublicationReport publication_error(PublicationId publication, ErrorCode code)
     {
-      const auto status = code == ErrorCode::OutcomeUnknown || code == ErrorCode::IoError ?
+      const auto status = code == ErrorCode::OutcomeUnknown || code == ErrorCode::IoError ||
+          code == ErrorCode::HistoryUnavailable ?
           PublicationStatus::OutcomeUnknown : PublicationStatus::Rejected;
       return {publication, status, 0, {}, 0, code};
     }
@@ -253,6 +254,34 @@ namespace angaria
       detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
       std::lock_guard lock(_state->_task->_producerMutex);
       return _state->_producer.acknowledged_sequence();
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
+  Result<RecordedRetainedRange> QueueWriter::recorded_retained_range() const
+  {
+    try
+    {
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
+      std::lock_guard lock(_state->_task->_producerMutex);
+      return _state->_producer.recorded_retained_range();
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
+  Result<RecordedReclamation> QueueWriter::reclaim_recorded_prefix(std::uint64_t throughQueueSequence)
+  {
+    try
+    {
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
+      std::lock_guard lock(_state->_task->_producerMutex);
+      return _state->_producer.reclaim_recorded_prefix(throughQueueSequence);
     }
     catch (...)
     {

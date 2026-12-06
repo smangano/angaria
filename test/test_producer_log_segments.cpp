@@ -343,6 +343,127 @@ namespace
     }
   }
 
+  TEST(RecordedRetention, WholeExtentCleanupKeepsAbsoluteOrdinalsAndBoundsReplayByRetainedHistory)
+  {
+    support::ProducerLogDirectory directory;
+    const auto paths = support::producer_log_paths(directory.path());
+    const auto options = support::retained_producer_log_options();
+    require_value(recorded::ProducerLog::create(paths, options));
+    auto writer = require_value(recorded::ProducerLog::open_writer(paths, options));
+    EXPECT_FALSE(require_value(writer.retained_range())._firstPublication);
+    constexpr std::size_t count = 224;
+    constexpr std::size_t through = 204;
+    std::array<PublicationId, count> publications;
+    const std::array<std::byte, nearly_full_payload> payload{};
+    for (std::size_t i = 0; i != count; ++i)
+    {
+      publications[i] = require_value(writer.next_publication_id());
+      const auto result = require_value(writer.append(support::producer_append_request(publications[i], payload)));
+      EXPECT_EQ(result._queueSequence, i + 1);
+    }
+    expect_error(writer.reclaim_recorded_prefix(through, through - 1), ErrorCode::InvalidArgument);
+
+    // An independently exec'd reader protects its cut. The producer remains
+    // usable, and the kernel releases the guard when that reader is killed.
+    support::NativeProcess process({ANGARIA_PRODUCER_LOG_WORKER, directory.path().string(), "retention-reader"});
+    process.expect('P');
+    EXPECT_EQ(process.receive<std::uint64_t>(), count);
+    expect_error(writer.reclaim_recorded_prefix(through, through), ErrorCode::OwnershipBusy);
+    EXPECT_EQ(require_value(writer.retained_range())._firstQueueSequence, 1u);
+    process.terminate();
+
+    const auto before = require_value(writer.capacity());
+    const auto result = require_value(writer.reclaim_recorded_prefix(through, through));
+    EXPECT_EQ(result._retained._firstPublication, publications[through]);
+    EXPECT_EQ(result._retained._lastPublication, publications.back());
+    EXPECT_EQ(result._retained._firstQueueSequence, through + 1);
+    EXPECT_EQ(result._retained._lastQueueSequence, count);
+    EXPECT_TRUE(result._retained._hasExpiredHistory);
+    const auto after = require_value(writer.capacity());
+    ASSERT_TRUE(before._allocatedBytes);
+    ASSERT_TRUE(after._allocatedBytes);
+    EXPECT_EQ(*before._allocatedBytes - *after._allocatedBytes, result._reclaimedBytes);
+    EXPECT_EQ(result._reclaimedBytes, (through + 2) * options._header._segmentBytes);
+    EXPECT_EQ(after._usedRecords, count - through);
+    expect_error(writer.lookup(publications.front()), ErrorCode::HistoryUnavailable);
+    expect_error(writer.append(support::producer_append_request(publications.front(), payload)), ErrorCode::HistoryUnavailable);
+    EXPECT_TRUE(require_value(writer.lookup(publications.back())));
+
+    writer = {};
+    auto replacement = require_value(recorded::ProducerLog::open_writer(paths, options));
+    EXPECT_EQ(require_value(replacement.record_count()), count - through);
+    EXPECT_EQ(require_value(replacement.queue_sequence(QueueId{4})), count);
+    const recorded::ProducerScanBounds bounds{200 * 1024, count - through};
+    auto reader = require_value(recorded::ProducerLogReader::open(paths._log, options, true, bounds));
+    auto replay = require_value(reader.capture());
+    EXPECT_EQ(replay.first_ordinal(), through + 1);
+    EXPECT_EQ(replay.record_count(), count - through);
+    for (auto i = through; i != count; ++i)
+    {
+      const auto record = require_value(reader.next(replay));
+      ASSERT_TRUE(record);
+      EXPECT_EQ(record->_header._publication, publications[i]);
+      EXPECT_EQ(record->_recordOrdinal, i + 1);
+    }
+    EXPECT_FALSE(require_value(reader.next(replay)));
+    EXPECT_EQ(append(replacement, payload)._queueSequence, count + 1);
+  }
+
+  TEST(RecordedRetention, ReplacementResumesEachInterruptedReclaimWithoutChangingAcceptance)
+  {
+    for (const std::string_view mode : {"retention-before-publish", "retention-after-publish", "retention-after-unlink"})
+    {
+      SCOPED_TRACE(mode);
+      support::ProducerLogDirectory directory;
+      const auto paths = support::producer_log_paths(directory.path());
+      const auto options = support::retained_producer_log_options();
+      require_value(recorded::ProducerLog::create(paths, options));
+      PublicationId oldest;
+      std::uint64_t committed{};
+      {
+        auto writer = require_value(recorded::ProducerLog::open_writer(paths, options));
+        const std::array<std::byte, nearly_full_payload> payload{};
+        oldest = require_value(writer.next_publication_id());
+        (void)require_value(writer.append(support::producer_append_request(oldest, payload)));
+        for (int i = 0; i != 3; ++i)
+        {
+          (void)append(writer, payload);
+        }
+        committed = require_value(writer.committed_end());
+      }
+      support::NativeProcess worker({ANGARIA_PRODUCER_LOG_WORKER, directory.path().string(), std::string{mode}});
+      worker.expect('O');
+      (void)worker.receive<std::uint64_t>();
+      worker.expect('R');
+      expect_error(recorded::ProducerLogReader::open(paths._log, options), ErrorCode::OwnershipBusy);
+      worker.terminate();
+
+      const bool published = mode != "retention-before-publish";
+      const bool unlinked = mode == "retention-after-unlink";
+      auto replacement = require_value(recorded::ProducerLog::open_writer(paths, options));
+      auto range = require_value(replacement.retained_range());
+      EXPECT_EQ(range._firstQueueSequence, published ? 4u : 1u);
+      EXPECT_EQ(range._lastQueueSequence, 4u);
+      EXPECT_EQ(require_value(replacement.committed_end()), committed);
+      if (published)
+      {
+        expect_error(replacement.lookup(oldest), ErrorCode::HistoryUnavailable);
+      }
+      else
+      {
+        EXPECT_TRUE(require_value(replacement.lookup(oldest)));
+      }
+      const auto remaining = require_value(replacement.capacity())._allocatedBytes;
+      ASSERT_TRUE(remaining);
+      EXPECT_EQ(*remaining, recorded::producer_header_bytes + (unlinked ? 4u : 5u) * options._header._segmentBytes);
+      const auto reclaimed = require_value(replacement.reclaim_recorded_prefix(3, 3));
+      EXPECT_EQ(reclaimed._retained._firstQueueSequence, 4u);
+      EXPECT_EQ(reclaimed._reclaimedBytes, (unlinked ? 2u : 3u) * options._header._segmentBytes);
+      EXPECT_EQ(require_value(replacement.reclaim_recorded_prefix(3, 3))._reclaimedBytes, 0u);
+      EXPECT_EQ(append(replacement, short_payload)._queueSequence, 5u);
+    }
+  }
+
   TEST(DiskLimitedProducerLog, CapacityLimitedVolumePreservesPublicReceiveReplayAndRetry)
   {
     const auto* optIn = std::getenv("ANGARIA_ISOLATED_DISK_TEST");
