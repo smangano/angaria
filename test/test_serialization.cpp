@@ -10,7 +10,9 @@
 
 #include <array>
 #include <bit>
+#include <cfenv>
 #include <chrono>
+#include <clocale>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -155,6 +157,69 @@ namespace
       // equality cannot compare a NaN even to itself.
       EXPECT_EQ(require_value(binary.encode(restored)), expectedBytes);
     }
+  }
+
+  TEST(TextSerialization, FloatingDecimalBoundariesKeepTheirExactBits)
+  {
+    const auto single = field(1, "Single", EFieldBase::BASE_FLOAT32, 4);
+    const auto precise = field(2, "Precise", EFieldBase::BASE_FLOAT64, 8);
+    const auto text = codec(snapshot({single, precise}, {single._id, precise._id}));
+    const auto* localeName = std::setlocale(LC_NUMERIC, nullptr); // Query the process locale without changing it.
+    ASSERT_NE(localeName, nullptr);
+    const std::string originalLocale{localeName};
+
+    struct Boundary
+    {
+      std::string_view _input;
+      std::uint32_t _singleBits;
+      std::uint64_t _preciseBits;
+    };
+    const std::array boundaries{
+        Boundary{"[0.0,-0.0]", 0u, 0x8000000000000000ull},
+        Boundary{"[-0.0,0.0]", 0x80000000u, 0ull},
+        Boundary{"[1.401298464324817e-45,4.9406564584124654e-324]", 1u, 1ull},
+        Boundary{"[3.4028234663852885e38,1.7976931348623157e308]", 0x7f7fffffu, 0x7fefffffffffffffull},
+        Boundary{"[0e999999,-0.000e-999999]", 0u, 0x8000000000000000ull},
+        Boundary{"[-0e999999,0.000e-999999]", 0x80000000u, 0ull}};
+    for (const auto& boundary : boundaries)
+    {
+      SCOPED_TRACE(boundary._input);
+      const auto expect_bits = [&](const std::vector<PayloadValue>& values)
+      {
+        ASSERT_EQ(values.size(), 2u);
+        EXPECT_EQ(std::bit_cast<std::uint32_t>(std::get<float>(values[0])), boundary._singleBits);
+        EXPECT_EQ(std::bit_cast<std::uint64_t>(std::get<double>(values[1])), boundary._preciseBits);
+      };
+      const auto values = require_value(text.parse(boundary._input, PayloadFormat::Json));
+      expect_bits(values);
+      for (const auto format : formats)
+      {
+        const auto encoded = require_value(text.serialize(values, format));
+        expect_bits(require_value(text.parse(encoded, format)));
+      }
+    }
+
+    // The parser rejects nonzero decimals that overflow to infinity or
+    // underflow to zero.
+    for (const std::string_view invalid : {"[-1e39,0]", "[0,-1e309]", "[1e-46,0]", "[0,1e-325]"})
+    {
+      expect_error(text.parse(invalid, PayloadFormat::Json), ErrorCode::InvalidArgument);
+    }
+#if defined(__APPLE__)
+    // Darwin's C conversion uses the thread's rounding mode. The codec
+    // rounds this halfway value to even and returns the caller's mode.
+    std::fenv_t environment;
+    ASSERT_EQ(std::fegetenv(&environment), 0);
+    ASSERT_EQ(std::fesetround(FE_UPWARD), 0);
+    const auto halfway = text.parse("[1.000000059604644775390625,0.0]", PayloadFormat::Json);
+    const auto restoredRounding = std::fegetround();
+    ASSERT_EQ(std::fesetenv(&environment), 0);
+    EXPECT_EQ(restoredRounding, FE_UPWARD);
+    EXPECT_EQ(std::bit_cast<std::uint32_t>(std::get<float>(require_value(halfway)[0])), 0x3f800000u);
+#endif
+    const auto* finalLocale = std::setlocale(LC_NUMERIC, nullptr);
+    ASSERT_NE(finalLocale, nullptr);
+    EXPECT_EQ(std::string_view{finalLocale}, originalLocale);
   }
 
   TEST(TextSerialization, AppliesTheTextByteAndNodeBudgetsToEveryFormat)

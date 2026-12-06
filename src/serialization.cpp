@@ -13,11 +13,19 @@
 #include <charconv>
 #include <chrono>
 #include <cstdint>
+#include <limits>
 #include <new>
 #include <stdexcept>
 #include <system_error>
 #include <type_traits>
 #include <utility>
+
+#if defined(__APPLE__)
+#include <cfenv>
+#include <cstdlib>
+#include <locale.h>
+#include <xlocale.h>
+#endif
 
 namespace angaria::detail::serialization
 {
@@ -165,6 +173,45 @@ namespace angaria
     }
 
     template<typename Float>
+    bool parse_decimal(const std::string& spelling, Float& number)
+    {
+      const auto end = spelling.data() + spelling.size();
+#if defined(__APPLE__)
+      // macOS 15 provides these width-specific conversions. A fixed C locale
+      // keeps the decimal point independent of the application's locale.
+      // Use nearest rounding with subnormals enabled, then restore the
+      // caller's floating-point modes and exception flags.
+      std::fenv_t environment;
+      if (std::fegetenv(&environment) != 0 || std::fesetenv(FE_DFL_ENV) != 0)
+      {
+        return false;
+      }
+      char* parsedEnd{};
+      if constexpr (std::is_same_v<Float, float>)
+      {
+        number = strtof_l(spelling.c_str(), &parsedEnd, LC_C_LOCALE);
+      }
+      else
+      {
+        number = strtod_l(spelling.c_str(), &parsedEnd, LC_C_LOCALE);
+      }
+      std::fesetenv(&environment);
+      // A representable subnormal is valid. When a nonzero significand rounds
+      // down to zero, reject it like floating-point from_chars does.
+      constexpr auto magnitudeMask = std::numeric_limits<FloatBits<Float>>::max() >> 1;
+      if (parsedEnd != end || (std::bit_cast<FloatBits<Float>>(number) & magnitudeMask) != 0)
+      {
+        return parsedEnd == end;
+      }
+      const auto significand = std::string_view{spelling}.substr(0, spelling.find_first_of("eE"));
+      return significand.find_first_of("123456789") == std::string_view::npos;
+#else
+      const auto parsed = std::from_chars(spelling.data(), end, number, std::chars_format::general);
+      return parsed.ec == std::errc{} && parsed.ptr == end;
+#endif
+    }
+
+    template<typename Float>
     Float floating(const Value& value)
     {
       if (value._kind == Kind::String)
@@ -187,10 +234,7 @@ namespace angaria
       }
 
       Float number{};
-      const auto& spelling = value._text;
-      const auto end = spelling.data() + spelling.size();
-      const auto parsed = std::from_chars(spelling.data(), end, number, std::chars_format::general);
-      if (value._kind != Kind::Number || parsed.ec != std::errc{} || parsed.ptr != end ||
+      if (value._kind != Kind::Number || !parse_decimal(value._text, number) ||
           nonfinite<Float>(std::bit_cast<FloatBits<Float>>(number)))
       {
         invalid_text("Expected a finite number within the declared floating-point width");
