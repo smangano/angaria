@@ -17,5 +17,7 @@ namespace angaria::detail
                                   const CapacityLimits& limits, bool writable = true);
     static std::uint32_t require_symbol_ordinal(const TextPools& pools, std::string_view text);
     static std::uint64_t require_string_ordinal(const TextPools& pools, std::string_view text);
+    static void require_valid_symbol_ordinal(const TextPools& pools, std::uint32_t ordinal, std::uint32_t maxCharacters);
+    static void require_valid_string_ordinal(const TextPools& pools, std::uint64_t ordinal, std::uint32_t maxBytes);
   };
 }

@@ -771,12 +771,12 @@ namespace angaria
         validate_offset(field, read_offset(field, input, offset + 8), index);
         return;
       case FieldLogicalKind::Symbol:
-        detail::runtime_value(pools->validate_symbol(
-            {pools->session(), read_unsigned_le<std::uint32_t>(input, offset)}, field._logical._textLimit));
+        detail::TextPoolAccess::require_valid_symbol_ordinal(
+            *pools, read_unsigned_le<std::uint32_t>(input, offset), field._logical._textLimit);
         return;
       case FieldLogicalKind::Utf8String:
-        detail::runtime_value(pools->validate_string(
-            {pools->session(), read_unsigned_le<std::uint64_t>(input, offset)}, field._logical._textLimit));
+        detail::TextPoolAccess::require_valid_string_ordinal(
+            *pools, read_unsigned_le<std::uint64_t>(input, offset), field._logical._textLimit);
         return;
       case FieldLogicalKind::Array:
       case FieldLogicalKind::Tuple:

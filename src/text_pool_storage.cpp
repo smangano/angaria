@@ -473,6 +473,19 @@ namespace angaria::detail
   {
     return runtime_value(pools.find_string(text))._value;
   }
+
+  // Keep pooled reference errors outside the scalar validator's stack frame.
+  void TextPoolAccess::require_valid_symbol_ordinal(const TextPools& pools, std::uint32_t ordinal,
+                                                  std::uint32_t maxCharacters)
+  {
+    runtime_value(pools.validate_symbol({pools.session(), ordinal}, maxCharacters));
+  }
+
+  void TextPoolAccess::require_valid_string_ordinal(const TextPools& pools, std::uint64_t ordinal,
+                                                  std::uint32_t maxBytes)
+  {
+    runtime_value(pools.validate_string({pools.session(), ordinal}, maxBytes));
+  }
 }
 
 namespace angaria
