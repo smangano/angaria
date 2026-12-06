@@ -1,6 +1,7 @@
 #pragma once
 
 #include "angaria/descriptors.h"
+#include "field_constraints.h"
 
 #include <cstdint>
 #include <map>
@@ -13,8 +14,10 @@ namespace angaria::detail
     FieldDescriptor _field;
     std::vector<const CompoundPayloadNode*> _children;
     std::uint32_t _rowWidth{};
+    std::shared_ptr<const re2::RE2> _pattern;
     unsigned _depth{};
     bool _hasWireConstraints{};
+    bool _hasValueConstraints{};
     bool _compiled{};
   };
 

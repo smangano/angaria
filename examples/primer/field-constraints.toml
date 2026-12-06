@@ -1,0 +1,48 @@
+# Copy this file to a fresh directory before running lesson 36.
+config_version = 7
+
+[session]
+name = "Primer Field constraints"
+directory = "constrained-session"
+max_log_bytes = 1048576
+
+[limits]
+tasks = 1
+queues = 0
+source_sets = 0
+publishing_sets = 0
+memberships_per_set = 0
+fields = 3
+message_schemas = 1
+symbols = 0
+string_pool_bytes = 0
+
+[[tasks]]
+name = "Setup"
+
+[[fields]]
+name = "Price"
+id = 0xee000060
+type = "int64"
+minimum = 0
+maximum = 999
+units = "ticks"
+
+[[fields]]
+name = "Code"
+id = 0xee000061
+type = "chars"
+size = 4
+pattern = "[A-Z]{4}"
+
+[[fields]]
+name = "Flags"
+id = 0xee000062
+type = "bits"
+bits = 16
+
+[[messages]]
+name = "Quote"
+type = 1
+version = 1
+fields = ["Price", "Code", "Flags"]

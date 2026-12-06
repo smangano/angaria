@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -938,6 +939,127 @@ namespace
     auto scalar = field_definition()._descriptor;
     scalar._logical._textLimit = 1;
     expect_error(mapped::validate_field_descriptor(scalar), ErrorCode::InvalidArgument);
+  }
+
+  // Bounds and units are immutable data after the Field header. Numeric bits
+  // reflect the Field's domain, and attribution and ordinary text follow them.
+  TEST(FieldConstraintMetadata, SignedBoundsAndUtf8UnitsMatchIndependentGoldenBody)
+  {
+    auto definition = field_definition();
+    definition._descriptor._constraints = {std::int64_t{-2}, std::int64_t{0x0102030405060708},
+                                            {}, "\xc2\xb0" "C"};
+    auto bytes = golden_field();
+    bytes.insert(bytes.begin() + 88, 35, std::byte{0});
+    put_integer(bytes, 32, 8379, 8);
+    put_integer(bytes, 48, 8384, 8);
+    put_integer(bytes, 66, 2, 2);
+    put_integer(bytes, 72, 8344, 8);
+    put_integer(bytes, 80, 35, 8);
+    put_integer(bytes, 88, 0xc2, 1);
+    put_integer(bytes, 89, 0xb0, 1);
+    put_integer(bytes, 90, 'C', 1);
+    put_integer(bytes, 91, 1, 2);
+    put_integer(bytes, 93, 11, 2);
+    put_integer(bytes, 99, 0xfffffffffffffffeULL, 8);
+    put_integer(bytes, 107, 0x0102030405060708, 8);
+    put_integer(bytes, 119, 3, 4);
+    EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+    EXPECT_EQ(require_value(mapped::field_definition_body_bytes(definition._descriptor)), bytes.size());
+    const auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+    EXPECT_EQ(decoded._descriptor._constraints, definition._descriptor._constraints);
+
+    // Reject unknown metadata, a stale absent bound, reversed bounds, and
+    // text lengths or bytes that are not part of the canonical definition.
+    for (const auto& [offset, value, width] : std::array{
+        std::array<std::uint64_t, 3>{66, 6, 2},
+        std::array<std::uint64_t, 3>{80, 31, 8},
+        std::array<std::uint64_t, 3>{88, 0xff, 1},
+        std::array<std::uint64_t, 3>{91, 2, 2},
+        std::array<std::uint64_t, 3>{93, 27, 2},
+        std::array<std::uint64_t, 3>{93, 10, 2},
+        std::array<std::uint64_t, 3>{95, 1, 4},
+        std::array<std::uint64_t, 3>{99, 0x7fffffffffffffffULL, 8},
+        std::array<std::uint64_t, 3>{119, 4, 4}})
+    {
+      auto damaged = bytes;
+      put_integer(damaged, offset, value, width);
+      expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+    }
+  }
+
+  TEST(FieldConstraintMetadata, PatternFollowsLogicalAttributesAndCanBePresentButEmpty)
+  {
+    auto definition = field_definition();
+    auto& field = definition._descriptor;
+    field._base = EFieldBase::BASE_CHARS;
+    field._size = 4;
+    field._logical._kind = FieldLogicalKind::FixedAscii;
+    field._constraints._pattern = "A[0-9]";
+
+    auto bytes = golden_field();
+    bytes.insert(bytes.begin() + 88, 46, std::byte{0});
+    put_integer(bytes, 32, 8390, 8);
+    put_integer(bytes, 48, 8395, 8);
+    put_integer(bytes, 64, 22, 2);
+    put_integer(bytes, 66, 3, 2);
+    put_integer(bytes, 68, 4, 4);
+    put_integer(bytes, 72, 8344, 8);
+    put_integer(bytes, 80, 46, 8);
+    put_integer(bytes, 88, 1, 2);
+    put_integer(bytes, 90, 4, 2);
+    const std::string pattern = "A[0-9]";
+    for (std::size_t index = 0; index < pattern.size(); ++index)
+    {
+      put_integer(bytes, 96 + index, pattern[index], 1);
+    }
+    put_integer(bytes, 102, 1, 2);
+    put_integer(bytes, 104, 4, 2);
+    put_integer(bytes, 126, 6, 4);
+    EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+    auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+    EXPECT_EQ(decoded._descriptor._logical, field._logical);
+    EXPECT_EQ(decoded._descriptor._constraints, field._constraints);
+
+    put_integer(bytes, 97, '(', 1);
+    expect_error(mapped::decode_field_definition(bytes, record_offset), ErrorCode::IoError);
+    field._constraints._pattern = "";
+    const auto emptyPattern = require_value(mapped::encode_field_definition(definition, record_offset));
+    decoded = require_value(mapped::decode_field_definition(emptyPattern, record_offset));
+    EXPECT_EQ(decoded._descriptor._constraints._pattern, std::optional<std::string>{""});
+
+    field._constraints._pattern = std::string(1025, 'A');
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._constraints._pattern = std::string{"A\0", 2};
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+  }
+
+  TEST(FieldConstraintMetadata, Float32RoundsBoundsAndRejectsNoncanonicalStoredBits)
+  {
+    auto definition = field_definition();
+    auto& field = definition._descriptor;
+    field._base = EFieldBase::BASE_FLOAT32;
+    field._size = 4;
+    field._constraints._minimum = -0.0;
+    field._constraints._maximum = 0.1;
+    const auto canonical = require_value(mapped::canonicalize_field_descriptor(field));
+    EXPECT_FALSE(std::signbit(std::get<double>(*canonical._constraints._minimum)));
+    EXPECT_EQ(std::get<double>(*canonical._constraints._maximum), static_cast<double>(0.1f));
+
+    const auto bytes = require_value(mapped::encode_field_definition(definition, record_offset));
+    EXPECT_EQ(get_integer(bytes, 96, 8), 0u);
+    EXPECT_EQ(get_integer(bytes, 104, 8), 0x3fb99999a0000000ULL);
+    auto damaged = bytes;
+    put_integer(damaged, 96, 0x8000000000000000ULL, 8);
+    expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+    damaged = bytes;
+    put_integer(damaged, 104, 0x3fb999999999999aULL, 8);
+    expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+    field._constraints._maximum = std::numeric_limits<double>::infinity();
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._constraints._maximum = std::numeric_limits<double>::max();
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._constraints._maximum = std::int64_t{1};
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
   }
 
   // Representation metadata must agree with its storage base and width. An

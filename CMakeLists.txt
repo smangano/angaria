@@ -29,6 +29,20 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(cpptoml)
 
+if(POLICY CMP0135)
+  cmake_policy(SET CMP0135 NEW)
+endif()
+set(RE2_BUILD_TESTING OFF CACHE BOOL "Build RE2's own test suite")
+FetchContent_Declare(
+  angaria_re2
+  URL https://codeload.github.com/google/re2/tar.gz/refs/tags/2023-03-01
+  URL_HASH SHA256=7a9a4824958586980926a300b4717202485c4b4115ac031822e29aa4ef207e48
+)
+FetchContent_MakeAvailable(angaria_re2)
+if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|AppleClang|Clang)$")
+  target_compile_options(re2 PRIVATE -Wno-error)
+endif()
+
 add_library(angaria STATIC
   src/performance_diagnostics.cpp
   src/capture.cpp
@@ -42,6 +56,8 @@ add_library(angaria STATIC
   src/recorded_queue.cpp
   src/recorded_progress.cpp
   src/payload.cpp
+  src/field_constraints.cpp
+  src/field_operations.cpp
   src/configuration.cpp
   src/configuration_runtime.cpp
   src/mapped_superblock.cpp
@@ -84,7 +100,8 @@ target_include_directories(angaria PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_include_directories(angaria PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_include_directories(angaria SYSTEM PRIVATE "${cpptoml_SOURCE_DIR}/include")
 target_compile_features(angaria PUBLIC cxx_std_20)
-target_link_libraries(angaria PUBLIC Boost::headers Threads::Threads)
+target_link_libraries(angaria PUBLIC Boost::headers Threads::Threads PRIVATE re2::re2)
+target_include_directories(angaria SYSTEM PRIVATE "${angaria_re2_SOURCE_DIR}")
 if(ANGARIA_ENABLE_DIAGNOSTICS)
   target_compile_definitions(angaria PRIVATE ANGARIA_ENABLE_DIAGNOSTICS=1)
 endif()
@@ -137,6 +154,10 @@ if(ANGARIA_BUILD_BENCHMARKS)
   add_executable(angaria_text_pool_cost benchmarks/text_pool_cost.cpp)
   target_include_directories(angaria_text_pool_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_text_pool_cost PRIVATE angaria)
+
+  add_executable(angaria_field_constraint_cost benchmarks/field_constraint_cost.cpp)
+  target_include_directories(angaria_field_constraint_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(angaria_field_constraint_cost PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)
@@ -211,7 +232,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles 32_labeled_payloads 33_scalar_formats 34_compound_fields 35_text_pools)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles 32_labeled_payloads 33_scalar_formats 34_compound_fields 35_text_pools 36_field_constraints)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -253,6 +274,7 @@ if(BUILD_TESTING)
 
   add_executable(angaria_public_runtime_tests
     test/test_public_runtime_admission.cpp
+    test/test_field_constraints.cpp
     test/test_public_producer_capacity.cpp
     test/test_public_bounded_bytes.cpp
     test/test_public_publishing.cpp
@@ -504,6 +526,7 @@ if(BUILD_TESTING)
     test/test_schema_metadata.cpp
     test/test_schema_registry.cpp
     test/test_text_pools.cpp
+    test/test_field_operations.cpp
     test/test_schema_recovery.cpp
     test/test_topology_registry.cpp
     test/test_topology_recovery.cpp
@@ -599,6 +622,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/compound-fields.toml"
             "$<TARGET_FILE:angaria_primer_35_text_pools>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/text-pools.toml"
+            "$<TARGET_FILE:angaria_primer_36_field_constraints>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/field-constraints.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

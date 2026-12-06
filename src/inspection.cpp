@@ -118,6 +118,19 @@ namespace angaria
       {
         bytes = add_bytes(bytes, 8);
       }
+      const auto& rules = field._constraints;
+      if (!rules.empty())
+      {
+        bytes = add_bytes(bytes, detail::mapped::field_constraint_footer_bytes);
+        if (rules._pattern)
+        {
+          bytes = add_bytes(bytes, rules._pattern->size());
+        }
+        if (rules._units)
+        {
+          bytes = add_bytes(bytes, rules._units->size());
+        }
+      }
       return bytes;
     }
 
@@ -497,6 +510,40 @@ namespace angaria
     void render_value(BoundedText& text, const FieldDescriptor& field, const PayloadValue& value,
                        const detail::CompoundPayloadNode* node);
 
+    void render_field_rules(BoundedText& text, const FieldConstraints& rules)
+    {
+      const auto bound = [&](std::string_view label, const std::optional<FieldBound>& value)
+      {
+        if (value)
+        {
+          text.append(label);
+          std::visit([&](const auto& number)
+          {
+            if constexpr (std::is_floating_point_v<std::decay_t<decltype(number)>>)
+            {
+              render_float(text, number);
+            }
+            else
+            {
+              text.integer(number);
+            }
+          }, *value);
+        }
+      };
+      bound(" minimum=", rules._minimum);
+      bound(" maximum=", rules._maximum);
+      if (rules._pattern)
+      {
+        text.append(" pattern=");
+        text.quoted(*rules._pattern);
+      }
+      if (rules._units)
+      {
+        text.append(" units=");
+        text.quoted(*rules._units);
+      }
+    }
+
     void render_tuple(BoundedText& text, const TupleValue& tuple, const detail::CompoundPayloadNode& node)
     {
       text.append("(");
@@ -668,6 +715,7 @@ namespace angaria
           text.integer(static_cast<std::uint64_t>(item));
         }
       }, value);
+      render_field_rules(text, field._constraints);
     }
 
     constexpr std::string_view bounded_format_name(PayloadFormat format) noexcept

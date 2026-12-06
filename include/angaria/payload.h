@@ -14,6 +14,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -25,6 +26,7 @@ namespace angaria
   namespace detail
   {
     struct CompoundPayloadLayout;
+    struct FlatFieldRules;
     struct PayloadBinding;
   }
 
@@ -35,6 +37,18 @@ namespace angaria
   {
     std::uint64_t _value{};
     bool operator==(const BitFieldValue&) const = default;
+
+    // Supply the Field's declared width in bits: 8, 16, 32, or 64.
+    static Result<BitFieldValue> from_hex(std::string_view text, std::size_t width);
+    Result<std::string> to_hex(std::size_t width) const;
+    Result<bool> test(std::size_t index, std::size_t width) const;
+    OperationResult set(std::size_t index, std::size_t width, bool value = true);
+    Result<BitFieldValue> bit_and(const BitFieldValue& other, std::size_t width) const;
+    Result<BitFieldValue> bit_or(const BitFieldValue& other, std::size_t width) const;
+    Result<BitFieldValue> bit_xor(const BitFieldValue& other, std::size_t width) const;
+    Result<BitFieldValue> bit_not(std::size_t width) const;
+    Result<BitFieldValue> shift_left(std::size_t count, std::size_t width) const;
+    Result<BitFieldValue> shift_right(std::size_t count, std::size_t width) const;
   };
 
   // The first byte holds bits 0 through 7, with bit 0 least significant.
@@ -42,12 +56,34 @@ namespace angaria
   {
     std::array<std::byte, 16> _bytes{};
     bool operator==(const BitField128Value&) const = default;
+
+    static Result<BitField128Value> from_hex(std::string_view text);
+    Result<std::string> to_hex() const;
+    Result<bool> test(std::size_t index) const;
+    OperationResult set(std::size_t index, bool value = true);
+    Result<BitField128Value> bit_and(const BitField128Value& other) const;
+    Result<BitField128Value> bit_or(const BitField128Value& other) const;
+    Result<BitField128Value> bit_xor(const BitField128Value& other) const;
+    Result<BitField128Value> bit_not() const;
+    Result<BitField128Value> shift_left(std::size_t count) const;
+    Result<BitField128Value> shift_right(std::size_t count) const;
   };
 
   struct BitField256Value
   {
     std::array<std::byte, 32> _bytes{};
     bool operator==(const BitField256Value&) const = default;
+
+    static Result<BitField256Value> from_hex(std::string_view text);
+    Result<std::string> to_hex() const;
+    Result<bool> test(std::size_t index) const;
+    OperationResult set(std::size_t index, bool value = true);
+    Result<BitField256Value> bit_and(const BitField256Value& other) const;
+    Result<BitField256Value> bit_or(const BitField256Value& other) const;
+    Result<BitField256Value> bit_xor(const BitField256Value& other) const;
+    Result<BitField256Value> bit_not() const;
+    Result<BitField256Value> shift_left(std::size_t count) const;
+    Result<BitField256Value> shift_right(std::size_t count) const;
   };
 
   struct EnumValue
@@ -217,14 +253,17 @@ namespace angaria
                        bool usesTextPools, std::optional<TextPools> pools);
     void check_valid() const;
     const TextPools* checked_text_pools() const;
+    void check_field_rules(std::span<const std::byte> bytes, const TextPools* pools) const;
     bool same_layout(const BinaryPayloadCodec& other) const;
 
     SchemaId _schema;
     std::vector<FieldDescriptor> _fields;
     std::uint64_t _payloadSize{};
     std::shared_ptr<const detail::CompoundPayloadLayout> _compoundLayout;
+    std::shared_ptr<const detail::FlatFieldRules> _flatFieldRules;
     std::optional<TextPools> _textPools;
     bool _usesTextPools{};
     bool _hasWireConstraints{};
+    bool _hasValueConstraints{};
   };
 } // namespace angaria

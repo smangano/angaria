@@ -2,7 +2,7 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry messages between those participants.
 
-Framework **0.8.5** adds explicit reclamation of consumed disk-limited history. The thirty lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
+Framework **0.9.5** adds Field constraints, unit labels, and checked bit-mask operations. The 36 lessons below use public headers and real public calls, with explicit configuration and error handling. The complete interface review identifies runnable features and planned methods. [Interface review](public-interface.md)
 
 Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings. Lesson 21 publishes one message to two independent consumers and shows what happens when one Queue fills. Lesson 22 puts these calls together in five cooperating processes.
 
@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default for recorded Sources. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Recorded Queues retain accepted messages for replay in either acknowledgment mode. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay. Ephemeral Queues carry live messages without a processing acknowledgment or replay history. [Lesson 27](#27-send-live-telemetry-through-an-ephemeral-queue) demonstrates the shared-memory profile.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.8** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.13** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -40,7 +40,7 @@ For example, a feed and an order generator can each have their own queue in a ri
 
 ## Build the examples
 
-Use Linux or macOS with a C++20 compiler, CMake 3.20 or later, and Boost 1.70 or later. The normal test build also needs GoogleTest and Python 3.9 or later. The [README build instructions](../README.md#build-and-test) give an Ubuntu package command. CMake fetches the pinned cpptoml headers for TOML loading; see the README for the offline override.
+Use Linux or macOS with a C++20 compiler, CMake 3.20 or later, and Boost 1.70 or later. The normal test build also needs GoogleTest and Python 3.9 or later. CMake fetches pinned releases of cpptoml for TOML loading and RE2 for Field patterns. The build instructions give an Ubuntu package command and offline dependency overrides. [Build and test](../README.md#build-and-test)
 
 Lessons 1–13 are included in milestone-3 integration release `0.3.7` on `main`; lessons 14–17 join the milestone-4 staging branch at `0.4.8`–`0.4.12`. The [milestone review plan](milestones/milestone-3.md) records the six reviewed steps that added encoding, capture, and inspection to the earlier Registry lessons. Use the guide and examples from the same checkout so commands match the API you build.
 
@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_32_labeled_payloads`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_36_field_constraints`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -1491,6 +1491,27 @@ A second distinct symbol returned CapacityExceeded.
 
 Angaria keeps pool entries for the life of the Session. Repeating a value also works after the pool reaches its capacity. Keep the matching Session available to decode saved payload bytes that use its pooled references. [Text pool contract](text-pools.md)
 
+## 36. Check Field values against a schema
+
+A **constraint** is a rule about which values a Field accepts. The quote schema uses TOML version 7. It allows a `Price` from 0 through 999 and labels it in `ticks`, the price steps the application uses. The label describes the value without changing it. `Code` holds four ASCII bytes. Its `pattern`, `[A-Z]{4}`, requires four capital letters. Angaria checks the whole code against that pattern. [Quote schema](../examples/primer/field-constraints.toml)
+
+`Flags` is a **bit mask**, a number whose individual bits act as switches. The example imports `0x0001`, a hexadecimal number with bit 0 set. `flags.set(7, 16)` turns on bit 7 in the 16-bit Field. It checks the operation before it encodes a quote whose three values meet the schema. The decoder recovers the same price, code, and flags. [Runnable lesson](../examples/primer/36_field_constraints.cpp)
+
+```sh
+mkdir "$primer_workspace/36-field-constraints"
+cp examples/primer/field-constraints.toml "$primer_workspace/36-field-constraints/settings.toml"
+./build/angaria_primer_36_field_constraints "$primer_workspace/36-field-constraints/settings.toml"
+```
+
+```text
+Built the 16-bit flags mask 0x0081.
+Round-tripped BOND at 125 ticks in 14 Binary bytes.
+An out-of-range price returned InvalidArgument.
+A lowercase quote code returned InvalidArgument.
+```
+
+The price still takes eight bytes, the code takes four, and the mask takes two. Both an out-of-range price and a lowercase code fit their Field widths. The constraints give the codec enough information to reject those values before the application sends them. Typed decoding and native admission check the same rules. [Field operations and constraints](field-operations.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1552,13 +1573,13 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 35 cover labeled bytes, scalar and compound Fields, and shared text. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 36 cover labeled bytes, scalar and compound Fields, shared text, and Field constraints. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 9 | Use C++ Field operations, optional constraints, and additional serialization formats. |
+| 9 | Use additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.

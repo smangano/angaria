@@ -24,6 +24,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -37,7 +38,8 @@ namespace angaria::detail
   {
     using Table = std::shared_ptr<cpptoml::table>;
     using Node = std::shared_ptr<cpptoml::base>;
-    constexpr std::uint64_t latest_configuration_version = 6;
+    constexpr std::uint64_t latest_configuration_version = 7;
+    constexpr std::array<std::string_view, 4> field_constraint_keys{"minimum", "maximum", "pattern", "units"};
 
     [[noreturn]] void invalid(const std::string& path, const std::string& message)
     {
@@ -65,16 +67,24 @@ namespace angaria::detail
     }
 
     void check_keys(const Table& table, const std::string& path,
-                       std::initializer_list<std::string_view> allowed)
+                       std::initializer_list<std::string_view> allowed,
+                       std::span<const std::string_view> additional = {})
     {
       for (const auto& [key, value] : *table)
       {
         (void)value;
-        if (std::find(allowed.begin(), allowed.end(), key) == allowed.end())
+        if (std::ranges::find(allowed, key) == allowed.end() &&
+            std::ranges::find(additional, key) == additional.end())
         {
           invalid(key_path(path, key), "Unknown configuration key '" + key + "'");
         }
       }
+    }
+
+    void check_field_keys(const Table& table, const std::string& path,
+                          std::initializer_list<std::string_view> allowed)
+    {
+      check_keys(table, path, allowed, field_constraint_keys);
     }
 
     Table child_table(const Table& table, const std::string& key, const std::string& path,
@@ -339,14 +349,14 @@ namespace angaria::detail
       switch (kind)
       {
       case FieldLogicalKind::Date:
-        check_keys(table, path, {"name", "type", "id", "doc", "shape"});
+        check_field_keys(table, path, {"name", "type", "id", "doc", "shape"});
         logical._dateShape = enum_value<DateShape>(table, "shape", path,
             {{"calendar_date", DateShape::CalendarDate}, {"year_month", DateShape::YearMonth},
              {"year", DateShape::Year}, {"month_day", DateShape::MonthDay}}, DateShape::CalendarDate);
         descriptor._base = EFieldBase::BASE_DATE;
         break;
       case FieldLogicalKind::Time:
-        check_keys(table, path, {"name", "type", "id", "doc", "notation", "zone"});
+        check_field_keys(table, path, {"name", "type", "id", "doc", "notation", "zone"});
         logical._clockNotation = enum_value<ClockNotation>(table, "notation", path,
             {{"twenty_four_hour", ClockNotation::TwentyFourHour}, {"twelve_hour", ClockNotation::TwelveHour}},
             ClockNotation::TwentyFourHour);
@@ -355,13 +365,13 @@ namespace angaria::detail
         break;
       case FieldLogicalKind::DateTime:
       case FieldLogicalKind::Timestamp:
-        check_keys(table, path, {"name", "type", "id", "doc", "zone"});
+        check_field_keys(table, path, {"name", "type", "id", "doc", "zone"});
         logical._zone = field_zone(table, path);
         descriptor._base = kind == FieldLogicalKind::DateTime ? EFieldBase::BASE_DATE : EFieldBase::BASE_TIMESTAMP;
         break;
       case FieldLogicalKind::Duration:
       {
-        check_keys(table, path, {"name", "type", "id", "doc", "unit"});
+        check_field_keys(table, path, {"name", "type", "id", "doc", "unit"});
         (void)required_node(table, "unit", path);
         const auto unit = enum_value<DurationUnit>(table, "unit", path,
             {{"years", DurationUnit::Years}, {"months", DurationUnit::Months}, {"days", DurationUnit::Days},
@@ -373,7 +383,7 @@ namespace angaria::detail
       }
       case FieldLogicalKind::Sequence:
       case FieldLogicalKind::Guid:
-        check_keys(table, path, {"name", "type", "id", "doc"});
+        check_field_keys(table, path, {"name", "type", "id", "doc"});
         descriptor._base = kind == FieldLogicalKind::Sequence ? EFieldBase::BASE_UINT64 : EFieldBase::BASE_BYTES;
         break;
       default:
@@ -388,7 +398,7 @@ namespace angaria::detail
       auto& logical = descriptor._logical;
       if (type == "symbol")
       {
-        check_keys(table, path, {"name", "type", "id", "doc", "max_characters"});
+        check_field_keys(table, path, {"name", "type", "id", "doc", "max_characters"});
         if (limits._symbols == 0)
         {
           invalid("limits.symbols", "A Symbol Field requires a nonzero symbol capacity");
@@ -400,7 +410,7 @@ namespace angaria::detail
       }
       else
       {
-        check_keys(table, path, {"name", "type", "id", "doc", "max_utf8_bytes"});
+        check_field_keys(table, path, {"name", "type", "id", "doc", "max_utf8_bytes"});
         if (limits._stringPoolBytes == 0)
         {
           invalid("limits.string_pool_bytes", "A UTF-8 string Field requires a nonzero string pool capacity");
@@ -413,13 +423,9 @@ namespace angaria::detail
       descriptor._size = advanced_field_width(descriptor).value();
     }
 
-    EnumerationNumber enumeration_value(const Table& table, EFieldBase base, const std::string& path)
+    EnumerationNumber integer_value(const Node& node, bool isSigned, const std::string& valuePath,
+                                     std::string_view subject)
     {
-      const auto node = required_node(table, "value", path);
-      const auto valuePath = path + ".value";
-      const auto bits = scalar_width(base).value_or(0) * 8;
-      const auto integer = integer_shape(base);
-      const auto isSigned = integer && integer->_signed;
       std::int64_t signedValue{};
       std::uint64_t unsignedValue{};
       if (const auto value = node->as<std::int64_t>())
@@ -427,7 +433,7 @@ namespace angaria::detail
         signedValue = value->get();
         if (!isSigned && signedValue < 0)
         {
-          invalid(valuePath, "An unsigned enumerator cannot be negative");
+          invalid(valuePath, std::string{subject} + " cannot be negative for an unsigned Field");
         }
         unsignedValue = static_cast<std::uint64_t>(signedValue);
       }
@@ -446,36 +452,93 @@ namespace angaria::detail
         }
         if (!isSigned && first != 0)
         {
-          invalid(valuePath, "An unsigned enumerator cannot be negative");
+          invalid(valuePath, std::string{subject} + " cannot be negative for an unsigned Field");
         }
         const auto parsed = isSigned ? std::from_chars(text.data(), text.data() + text.size(), signedValue) :
                                        std::from_chars(text.data(), text.data() + text.size(), unsignedValue);
         if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size())
         {
-          invalid(valuePath, "Enumerator does not fit its underlying integer range");
+          invalid(valuePath, std::string{subject} + " does not fit its underlying integer range");
         }
       }
       else
       {
         invalid(valuePath, "Expected a TOML integer or canonical decimal integer string");
       }
-      if (isSigned)
+      return isSigned ? EnumerationNumber{signedValue} : EnumerationNumber{unsignedValue};
+    }
+
+    EnumerationNumber enumeration_value(const Table& table, EFieldBase base, const std::string& path)
+    {
+      const auto node = required_node(table, "value", path);
+      const auto valuePath = path + ".value";
+      const auto bits = scalar_width(base).value_or(0) * 8;
+      const auto integer = integer_shape(base);
+      const auto number = integer_value(node, integer && integer->_signed, valuePath, "Enumerator");
+      if (const auto* signedValue = std::get_if<std::int64_t>(&number))
       {
         const auto maximum = bits == 64 ? std::numeric_limits<std::int64_t>::max() :
                                          (std::int64_t{1} << (bits - 1)) - 1;
-        if (signedValue < -maximum - 1 || signedValue > maximum)
+        if (*signedValue < -maximum - 1 || *signedValue > maximum)
         {
           invalid(valuePath, "Enumerator does not fit its signed underlying integer range");
         }
-        return signedValue;
       }
-      const auto maximum = bits == 64 ? std::numeric_limits<std::uint64_t>::max() :
-                                       (std::uint64_t{1} << bits) - 1;
-      if (unsignedValue > maximum)
+      else
       {
-        invalid(valuePath, "Enumerator does not fit its unsigned underlying integer range");
+        const auto maximum = bits == 64 ? std::numeric_limits<std::uint64_t>::max() :
+                                         (std::uint64_t{1} << bits) - 1;
+        if (std::get<std::uint64_t>(number) > maximum)
+        {
+          invalid(valuePath, "Enumerator does not fit its unsigned underlying integer range");
+        }
       }
-      return unsignedValue;
+      return number;
+    }
+
+    FieldBound parse_field_bound(const Node& node, const FieldDescriptor& descriptor, const std::string& path)
+    {
+      if (const auto shape = integer_bound_shape(descriptor))
+      {
+        const auto number = integer_value(node, shape->_signed, path, "Bound");
+        return std::visit([](auto value) -> FieldBound { return value; }, number);
+      }
+      if (!floating_bound(descriptor))
+      {
+        invalid(path, "Only supported numeric Fields allow a bound");
+      }
+      // cpptoml's floating accessor also accepts integers. Require a literal
+      // of the correct TOML type to avoid changing integer values on conversion.
+      if (node->as<std::int64_t>())
+      {
+        invalid(path, "Expected a TOML floating-point literal, such as 1.0");
+      }
+      if (const auto value = node->as<double>())
+      {
+        return value->get();
+      }
+      invalid(path, "Expected a TOML floating-point literal, such as 1.0");
+    }
+
+    void parse_field_constraints(const Table& table, const std::string& path, FieldDescriptor& descriptor)
+    {
+      auto& constraints = descriptor._constraints;
+      if (const auto node = optional_node(table, "minimum"))
+      {
+        constraints._minimum = parse_field_bound(node, descriptor, path + ".minimum");
+      }
+      if (const auto node = optional_node(table, "maximum"))
+      {
+        constraints._maximum = parse_field_bound(node, descriptor, path + ".maximum");
+      }
+      if (table->contains("pattern"))
+      {
+        constraints._pattern = string_value(table, "pattern", path);
+      }
+      if (table->contains("units"))
+      {
+        constraints._units = string_value(table, "units", path);
+      }
     }
 
     Table parse_file(const std::filesystem::path& file)
@@ -866,7 +929,7 @@ namespace angaria::detail
         std::vector<unsigned> depths;
         if (kind == FieldLogicalKind::Array)
         {
-          check_keys(table, path, {"name", "type", "id", "doc", "element", "count"});
+          check_field_keys(table, path, {"name", "type", "id", "doc", "element", "count"});
           logical._compoundCount = static_cast<std::uint32_t>(unsigned_value(table, "count", path, 1, maxCount));
           unsigned depth{};
           const auto& child = compound_member(string_value(table, "element", path), path + ".element", depth);
@@ -877,12 +940,12 @@ namespace angaria::detail
         {
           if (kind == FieldLogicalKind::RepeatingGroup)
           {
-            check_keys(table, path, {"name", "type", "id", "doc", "fields", "max_rows"});
+            check_field_keys(table, path, {"name", "type", "id", "doc", "fields", "max_rows"});
             logical._compoundCount = static_cast<std::uint32_t>(unsigned_value(table, "max_rows", path, 1, maxCount));
           }
           else
           {
-            check_keys(table, path, {"name", "type", "id", "doc", "fields"});
+            check_field_keys(table, path, {"name", "type", "id", "doc", "fields"});
           }
           const auto names = string_array(table, "fields", path);
           if (names.empty())
@@ -1173,6 +1236,16 @@ namespace angaria::detail
           const auto advanced = advanced_field_kind(type);
           const auto compound = compound_field_kind(type);
           const bool pooled = _version >= 6 && (type == "symbol" || type == "string");
+          if (_version < 7)
+          {
+            for (const auto key : field_constraint_keys)
+            {
+              if (table->contains(std::string{key}))
+              {
+                invalid(key_path(path, key), "This Field constraint requires config_version = 7");
+              }
+            }
+          }
           if (compound && _version < 5)
           {
             invalid(path + ".type", "Field type '" + type + "' requires config_version = 5");
@@ -1207,19 +1280,19 @@ namespace angaria::detail
           }
           if (_version >= 2 && type == "bits")
           {
-            check_keys(table, path, {"name", "type", "id", "doc", "bits"});
+            check_field_keys(table, path, {"name", "type", "id", "doc", "bits"});
           }
           else if (_version >= 2 && type == "enum")
           {
-            check_keys(table, path, {"name", "type", "id", "doc", "underlying", "enumerators"});
+            check_field_keys(table, path, {"name", "type", "id", "doc", "underlying", "enumerators"});
           }
           else if (_version >= 2 && type == "chars")
           {
-            check_keys(table, path, {"name", "type", "id", "doc", "size"});
+            check_field_keys(table, path, {"name", "type", "id", "doc", "size"});
           }
           else if (!compound && !pooled && (!advanced || _version < 4))
           {
-            check_keys(table, path, {"name", "type", "id", "doc"});
+            check_field_keys(table, path, {"name", "type", "id", "doc"});
           }
           FieldDescriptor descriptor;
           unsigned depth{};
@@ -1296,6 +1369,10 @@ namespace angaria::detail
           {
             descriptor._base = field_base(table, "type", path);
             descriptor._size = scalar_width(descriptor._base).value_or(0);
+          }
+          if (_version >= 7)
+          {
+            parse_field_constraints(table, path, descriptor);
           }
           descriptor._name = fieldName;
           descriptor._doc = fieldDoc;

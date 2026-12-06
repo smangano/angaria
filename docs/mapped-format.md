@@ -1,6 +1,6 @@
-# Native Session format 5.12
+# Native Session format 5.13
 
-Step **9.4**, framework **0.9.4**, uses native Session format **5.12**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **9.5**, framework **0.9.5**, uses native Session format **5.13**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
@@ -31,7 +31,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **12**. |
+| 8 / 10 | u16 each | Major **5**, minor **13**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -91,6 +91,22 @@ The complete attribute block has `16 + 4 × child count` bytes. Registry registr
 ## Pooled text attributes
 
 Symbol and UTF-8 string Fields use logical encoding 1 with kind codes 15 and 16. They use Field base codes 24 and 25 respectively. In their 16-byte attribute block, bytes 4–7 and 12–15 are zero, and the u32 at byte 8 is the positive per-Field limit. A Symbol measures Unicode scalar values and has a four-byte reference. A UTF-8 string measures payload bytes and has an eight-byte reference. See the [pool layout and lifetime contract](text-pools.md#native-layout).
+
+## Optional Field constraints
+
+A Field's u16 flags at body byte 66 use bit 0 for logical attributes and bit 1 for optional constraints. The existing Field prefix, text slices and logical attributes retain their layouts. If bit 1 is present, pattern bytes and unit bytes follow the logical attributes in that order, followed by this 32-byte footer.
+
+| Footer-relative byte | Width | Meaning |
+| ---: | --- | --- |
+| 0 | u16 | Constraint encoding version 1. |
+| 2 | u16 | Presence mask. Bit 0 is minimum, bit 1 maximum, bit 2 pattern, and bit 3 units. |
+| 4 | u32 | Reserved zero. |
+| 8 | u64 | Minimum bound bits. |
+| 16 | u64 | Maximum bound bits. |
+| 24 | u32 | Pattern length in UTF-8 bytes. |
+| 28 | u32 | Unit label length in UTF-8 bytes. |
+
+Unused slots and lengths are zero. The Field representation determines whether numeric slots store signed two's-complement, unsigned integers or IEEE 754 doubles. Native float32 bounds store the exactly promoted float32 value. The pattern presence bit distinguishes an absent rule from an empty pattern. Field width and Binary payload bytes are independent of the constraints footer. [Field rules and compatibility](field-operations.md)
 
 ## Administrative commit and the seal
 

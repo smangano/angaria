@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -1453,7 +1454,7 @@ fields = ["Price"]
     };
     const auto valid = complete_configuration();
     const std::array invalid{
-        Invalid{"config_version = 1", "config_version = 7", "config_version"},
+        Invalid{"config_version = 1", "config_version = 8", "config_version"},
         Invalid{"tasks = 8", "tasks = -1", "tasks"},
         Invalid{"tasks = 8", "tasks = 4294967296", "tasks"},
         Invalid{"priority = 7", "priority = -1", "priority"},
@@ -2144,6 +2145,119 @@ fields = ["Market", "Side", "Description", "Note"]
                             ErrorCode::InvalidConfiguration, "fields[0].max_utf8_bytes");
     expect_creation_failure(replace_once(string, "string_pool_bytes = 4096", "string_pool_bytes = 0"),
                             ErrorCode::InvalidConfiguration, "limits.string_pool_bytes");
+  }
+
+  TEST_F(FileConfigurationTest, VersionSevenPersistsBoundsPatternsAndUnits)
+  {
+    auto base = replace_once(logical_settings(), "config_version = 2", "config_version = 7");
+    base = replace_once(std::move(base), "symbols = 0", "symbols = 4");
+    const auto declarations = R"toml(
+[[fields]]
+name = "Delta"
+id = 0xEE000010
+type = "int16"
+minimum = -4
+maximum = 12
+units = "ticks"
+
+[[fields]]
+name = "Ratio"
+id = 0xEE000011
+type = "float32"
+minimum = -0.0
+maximum = 0.1
+
+[[fields]]
+name = "Serial"
+id = 0xEE000012
+type = "sequence"
+minimum = 0
+maximum = "18446744073709551615"
+
+[[fields]]
+name = "Delay"
+id = 0xEE000013
+type = "duration"
+unit = "seconds"
+minimum = -3
+units = "s"
+
+[[fields]]
+name = "Code"
+id = 0xEE000014
+type = "chars"
+size = 6
+pattern = '(AB|CD)[0-9]{2}'
+
+[[fields]]
+name = "Venue"
+id = 0xEE000015
+type = "symbol"
+max_characters = 8
+pattern = "[A-Z]{2,8}"
+
+[[messages]]
+name = "Quote"
+type = 1
+version = 1
+fields = ["Delta", "Ratio", "Serial", "Delay", "Code", "Venue"]
+)toml";
+    const auto text = base + tasks() + declarations;
+    const auto file = write_configuration(text);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+    // Resolve the definitions from an independent attachment. The owning
+    // metadata keeps the declared domain and confines floating bounds to float32.
+    const auto attached = require_value(Session::attach_from_file(file));
+    const auto registry = attached.registry();
+    const std::array expected{
+        FieldConstraints{std::int64_t{-4}, std::int64_t{12}, {}, "ticks"},
+        FieldConstraints{0.0, static_cast<double>(0.1f)},
+        FieldConstraints{std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()},
+        FieldConstraints{std::int64_t{-3}, {}, {}, "s"},
+        FieldConstraints{{}, {}, "(AB|CD)[0-9]{2}"},
+        FieldConstraints{{}, {}, "[A-Z]{2,8}"}};
+    EXPECT_EQ(attached.identity(), created._session.identity());
+    for (std::uint32_t index = 0; index < expected.size(); ++index)
+    {
+      const auto field = require_value(registry.describe_field(FieldId{0xee000010u + index}));
+      EXPECT_EQ(field._constraints, expected[index]);
+      if (index == 1)
+      {
+        EXPECT_FALSE(std::signbit(std::get<double>(*field._constraints._minimum)));
+      }
+    }
+  }
+
+  TEST_F(FileConfigurationTest, RejectsInvalidConstraintsBeforePublishing)
+  {
+    struct Invalid
+    {
+      const char* _declaration;
+      const char* _key;
+      unsigned _version{7};
+    };
+    const std::array cases{
+        Invalid{"type = \"int16\"\nminimum = 0", "fields[0].minimum", 6},
+        Invalid{"type = \"int16\"\nminimum = 1.0", "fields[0].minimum"},
+        Invalid{"type = \"int16\"\nminimum = -32769", "fields[0].minimum"},
+        Invalid{"type = \"int16\"\nminimum = 7\nmaximum = 6", "fields[0].maximum"},
+        Invalid{"type = \"uint64\"\nmaximum = \"18446744073709551616\"", "fields[0].maximum"},
+        Invalid{"type = \"uint64\"\nmaximum = \"01\"", "fields[0].maximum"},
+        Invalid{"type = \"sequence\"\nminimum = -1", "fields[0].minimum"},
+        Invalid{"type = \"float32\"\nminimum = 1", "fields[0].minimum"},
+        Invalid{"type = \"float32\"\nmaximum = 1.0e90", "fields[0].maximum"},
+        Invalid{"type = \"bool\"\nmaximum = 1", "fields[0].maximum"},
+        Invalid{"type = \"int16\"\npattern = \"[0-9]\"", "fields[0].pattern"},
+        Invalid{"type = \"chars\"\nsize = 4\npattern = \"(\"", "fields[0].pattern"},
+        Invalid{"type = \"chars\"\nsize = 4\npattern = false", "fields[0].pattern"},
+        Invalid{"type = \"int16\"\nunits = \"\"", "fields[0].units"}};
+    for (const auto& test : cases)
+    {
+      SCOPED_TRACE(test._declaration);
+      const auto text = replace_once(one_logical_field(test._declaration), "config_version = 2",
+                                     "config_version = " + std::to_string(test._version));
+      expect_creation_failure(text, ErrorCode::InvalidConfiguration, test._key);
+    }
   }
 
   TEST_F(FileConfigurationTest, NormalizesEveryEnumUnderlyingIntegerType)

@@ -1,6 +1,7 @@
 #include "public_runtime_storage.h"
 #include "runtime_state.h"
 
+#include "angaria/detail/field_representation.h"
 #include "angaria/detail/identity_helpers.h"
 #include "angaria/detail/record_layout.h"
 #include "registry_access.h"
@@ -26,10 +27,19 @@ namespace angaria::detail
   {
     bool same_descriptor(const FieldDescriptor& left, const FieldDescriptor& right)
     {
+      const auto same_bound = [&right](const std::optional<FieldBound>& stored,
+                                      const std::optional<FieldBound>& requested)
+      {
+        return requested ? stored == canonical_field_bound(right, *requested) : !stored;
+      };
       if (left._id != right._id || left._name != right._name || left._base != right._base ||
           left._size != right._size || left._doc != right._doc ||
           left._logical._kind != right._logical._kind ||
-          left._logical._enumerators.size() != right._logical._enumerators.size())
+          left._logical._enumerators.size() != right._logical._enumerators.size() ||
+          left._constraints._pattern != right._constraints._pattern ||
+          left._constraints._units != right._constraints._units ||
+          !same_bound(left._constraints._minimum, right._constraints._minimum) ||
+          !same_bound(left._constraints._maximum, right._constraints._maximum))
       {
         return false;
       }

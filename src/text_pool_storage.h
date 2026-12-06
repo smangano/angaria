@@ -19,5 +19,8 @@ namespace angaria::detail
     static std::uint64_t require_string_ordinal(const TextPools& pools, std::string_view text);
     static void require_valid_symbol_ordinal(const TextPools& pools, std::uint32_t ordinal, std::uint32_t maxCharacters);
     static void require_valid_string_ordinal(const TextPools& pools, std::uint64_t ordinal, std::uint32_t maxBytes);
+    // Returned views borrow immutable mapped text for the handle's lifetime.
+    static std::string_view symbol_text(const TextPools& pools, std::uint32_t ordinal, std::uint32_t maxCharacters);
+    static std::string_view string_text(const TextPools& pools, std::uint64_t ordinal, std::uint32_t maxBytes);
   };
 }

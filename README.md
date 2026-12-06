@@ -56,15 +56,17 @@ Framework **0.5.5** adds [WeightedRandom selection](docs/milestones/milestone-5.
 
 Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alongside default `recover_from_log`. Consumers report exact `DeliveryGap` ranges and protect their resume message; skipping never certifies processing or removes accepted log records. [Lesson 20](examples/primer/20_allowed_loss.cpp) demonstrates gaps, reopening and retained replay. Use fresh format-5 Sessions.
 
-All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.12**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
+All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.13**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
 
 The current profile supports multiple outgoing Queues and exact or bounded-byte schemas per producer Task, Process and Thread Tasks, optional acknowledgment, explicit retry of retained Partial publications, replacement, backlog recovery, owning Message copies and public log replay/export. Framework **0.7.6** qualifies [cancelable receive and bounded direct-writer waits](docs/endpoint-waits.md) together with Spin and Linux `eventfd`. [Supported profiles](docs/milestones/milestone-7-native-qualification.md) · [Mac Studio and Neo results](benchmarks/results/milestone-7-native-qualification/REPORT.md)
 
 Framework **0.9.4** adds [Symbol and UTF-8 string Fields](docs/text-pools.md). Fixed Binary payloads carry compact references to text interned for the life of the Session. [Primer lesson 35](docs/primer.md#35-share-text-with-symbols-and-utf-8-strings) runs the complete example.
 
+Framework **0.9.5** adds [optional Field constraints and units](docs/field-operations.md), along with checked bit-mask operations. Use [primer lesson 36](docs/primer.md#36-check-field-values-against-a-schema) for a working example.
+
 ## Build and test
 
-Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. On macOS, use Xcode 26 or later for standard stop-token support. CMake fetches the pinned cpptoml TOML parser. Boost and Intel TBB may be used where warranted.
+Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. On macOS, use Xcode 26 or later for standard stop-token support. CMake fetches pinned versions of cpptoml for TOML and RE2 for regular expressions. Boost and Intel TBB may be used where warranted.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

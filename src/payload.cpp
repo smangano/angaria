@@ -2,6 +2,7 @@
 
 #include "compound_fields.h"
 #include "compound_payload_layout.h"
+#include "field_constraints.h"
 #include "performance_diagnostics.h"
 
 #include "angaria/detail/byte_operations.h"
@@ -19,6 +20,7 @@
 #include <array>
 #include <bit>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -29,6 +31,21 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
+
+namespace angaria::detail
+{
+  struct FlatFieldRules
+  {
+    struct Occurrence
+    {
+      std::size_t _index{};
+      std::size_t _offset{};
+      std::shared_ptr<const re2::RE2> _pattern;
+    };
+
+    std::vector<Occurrence> _fields;
+  };
+}
 
 namespace angaria
 {
@@ -889,6 +906,118 @@ namespace angaria
     using detail::CompoundPayloadNode;
     using detail::repeating_group_count_bytes;
 
+    bool has_value_constraints(const FieldDescriptor& field)
+    {
+      const auto& rules = field._constraints;
+      return rules._minimum || rules._maximum || rules._pattern;
+    }
+
+    std::shared_ptr<const re2::RE2> field_pattern(const FieldDescriptor& field)
+    {
+      return field._constraints._pattern
+          ? detail::compile_field_pattern(*field._constraints._pattern, ErrorCode::InvalidArgument) : nullptr;
+    }
+
+    template<typename Number>
+    void check_bounds(const FieldDescriptor& field, std::size_t index, Number value)
+    {
+      const auto& rules = field._constraints;
+      if constexpr (std::is_floating_point_v<Number>)
+      {
+        if (std::isnan(value))
+        {
+          invalid_value(field, index, "NaN has no ordered value for a bounded Field");
+        }
+      }
+      if ((rules._minimum && value < std::get<Number>(*rules._minimum)) ||
+          (rules._maximum && value > std::get<Number>(*rules._maximum)))
+      {
+        invalid_value(field, index, "Value is outside the inclusive Field bounds");
+      }
+    }
+
+    void validate_field_rules(const FieldDescriptor& field, const re2::RE2* pattern,
+                              std::span<const std::byte> input, std::size_t offset,
+                              std::size_t index, const TextPools* pools)
+    {
+      if (pattern)
+      {
+        std::string_view text;
+        switch (field._logical._kind)
+        {
+        case FieldLogicalKind::Symbol:
+          text = detail::TextPoolAccess::symbol_text(*pools, read_unsigned_le<std::uint32_t>(input, offset),
+                                                     field._logical._textLimit);
+          break;
+        case FieldLogicalKind::Utf8String:
+          text = detail::TextPoolAccess::string_text(*pools, read_unsigned_le<std::uint64_t>(input, offset),
+                                                     field._logical._textLimit);
+          break;
+        default:
+          // Fixed ASCII matches the stored width, including its spaces.
+          text = std::string_view{reinterpret_cast<const char*>(input.data() + offset), field._size};
+          break;
+        }
+        if (!detail::matches_field_pattern(*pattern, text))
+        {
+          invalid_value(field, index, "Text does not match its whole-Field pattern");
+        }
+        return;
+      }
+
+      if (const auto shape = detail::integer_bound_shape(field))
+      {
+        if (shape->_signed)
+        {
+          const auto value = field._logical._kind == FieldLogicalKind::Duration
+              ? read_signed_le<std::int64_t>(input, offset)
+              : std::visit([](auto number) { return static_cast<std::int64_t>(number); },
+                           read_enum_integer(field._base, input, offset));
+          check_bounds(field, index, value);
+        }
+        else
+        {
+          check_bounds(field, index, read_unsigned_le(input, offset, shape->_bytes));
+        }
+        return;
+      }
+      const double value = field._base == EFieldBase::BASE_FLOAT32
+          ? std::bit_cast<float>(read_unsigned_le<std::uint32_t>(input, offset))
+          : std::bit_cast<double>(read_unsigned_le<std::uint64_t>(input, offset));
+      check_bounds(field, index, value);
+    }
+
+    std::shared_ptr<const detail::FlatFieldRules> compile_flat_field_rules(std::span<const FieldDescriptor> fields)
+    {
+      std::shared_ptr<detail::FlatFieldRules> rules;
+      std::map<FieldId, std::shared_ptr<const re2::RE2>> patterns;
+      std::size_t offset{};
+      for (std::size_t index = 0; index < fields.size(); ++index)
+      {
+        const auto& field = fields[index];
+        if (has_value_constraints(field))
+        {
+          if (!rules)
+          {
+            rules = std::make_shared<detail::FlatFieldRules>();
+          }
+          std::shared_ptr<const re2::RE2> pattern;
+          if (field._constraints._pattern)
+          {
+            const auto [entry, added] = patterns.try_emplace(field._id);
+            if (added)
+            {
+              entry->second = field_pattern(field);
+            }
+            pattern = entry->second;
+          }
+          rules->_fields.push_back({index, offset, std::move(pattern)});
+        }
+        offset += field._size;
+      }
+      return rules;
+    }
+
     template <typename Visit>
     void visit_fields(std::span<const CompoundPayloadNode* const> fields, std::size_t offset, Visit visit)
     {
@@ -1007,14 +1136,21 @@ namespace angaria
       }
     }
 
-    std::uint32_t active_group_rows(const CompoundPayloadNode& node, std::span<const std::byte> input,
-                                    std::size_t offset, std::size_t index)
+    std::uint32_t group_row_count(const CompoundPayloadNode& node, std::span<const std::byte> input,
+                                  std::size_t offset, std::size_t index)
     {
       const auto rows = read_unsigned_le<std::uint32_t>(input, offset);
       if (rows > node._field._logical._compoundCount)
       {
         invalid_value(node._field, index, "Wire repeating group row count exceeds its declared maximum");
       }
+      return rows;
+    }
+
+    std::uint32_t active_group_rows(const CompoundPayloadNode& node, std::span<const std::byte> input,
+                                    std::size_t offset, std::size_t index)
+    {
+      const auto rows = group_row_count(node, input, offset, index);
       const auto used = repeating_group_count_bytes + std::size_t{rows} * node._rowWidth;
       if (!detail::all_zero(input.subspan(offset + used, node._field._size - used)))
       {
@@ -1101,6 +1237,42 @@ namespace angaria
       }
       default:
         return read_field(node._field, input, offset, index, text);
+      }
+    }
+
+    void validate_node_rules(const CompoundPayloadNode& node, std::span<const std::byte> input,
+                             std::size_t offset, std::size_t index, const TextPools* pools)
+    {
+      if (!node._hasValueConstraints)
+      {
+        return;
+      }
+      const auto child_rule = [&](const auto& child, std::size_t childOffset, std::size_t)
+      {
+        validate_node_rules(child, input, childOffset, index, pools);
+      };
+      switch (node._field._logical._kind)
+      {
+      case FieldLogicalKind::Array:
+        visit_elements(node, offset, child_rule);
+        return;
+      case FieldLogicalKind::Tuple:
+        visit_fields(node._children, offset, child_rule);
+        return;
+      case FieldLogicalKind::RepeatingGroup:
+      {
+        const auto rows = group_row_count(node, input, offset, index);
+        auto rowOffset = offset + repeating_group_count_bytes;
+        for (std::uint32_t row = 0; row < rows; ++row)
+        {
+          visit_fields(node._children, rowOffset, child_rule);
+          rowOffset += node._rowWidth;
+        }
+        return;
+      }
+      default:
+        validate_field_rules(node._field, node._pattern.get(), input, offset, index, pools);
+        return;
       }
     }
 
@@ -1201,6 +1373,11 @@ namespace angaria
         }
         node._field = detail::runtime_value(detail::mapped::canonicalize_field_descriptor(supplied));
         node._hasWireConstraints = has_wire_constraints(node._field);
+        node._hasValueConstraints = has_value_constraints(node._field);
+        if (node._hasValueConstraints)
+        {
+          node._pattern = field_pattern(node._field);
+        }
         if (detail::compound_kind(node._field._logical._kind))
         {
           compile_children(node, depth);
@@ -1227,6 +1404,7 @@ namespace angaria
           descriptors.push_back(&child._field);
           childDepths.push_back(child._depth);
           node._hasWireConstraints |= child._hasWireConstraints;
+          node._hasValueConstraints |= child._hasValueConstraints;
         }
         const auto width = detail::compound_field_width(node._field, descriptors, ErrorCode::InvalidArgument);
         if (width != node._field._size)
@@ -1261,7 +1439,8 @@ namespace angaria
     bool same_field(const FieldDescriptor& left, const FieldDescriptor& right)
     {
       return left._id == right._id && left._name == right._name && left._base == right._base &&
-             left._size == right._size && left._doc == right._doc && left._logical == right._logical;
+             left._size == right._size && left._doc == right._doc && left._logical == right._logical &&
+             left._constraints == right._constraints;
     }
 
     const MessageDescriptor& select_schema(const RegistrySnapshot& snapshot, SchemaId schema)
@@ -1305,11 +1484,15 @@ namespace angaria
                                            bool usesTextPools, std::optional<TextPools> pools)
       : _schema(schema), _fields(std::move(fields)), _payloadSize(payloadSize),
         _compoundLayout(std::move(compoundLayout)),
+        _flatFieldRules(_compoundLayout ? nullptr : compile_flat_field_rules(_fields)),
         _textPools(usesTextPools && pools && pools->session() != SessionId{} ? std::move(pools) : std::nullopt),
         _usesTextPools(usesTextPools),
         _hasWireConstraints(_compoundLayout
             ? std::ranges::any_of(_compoundLayout->_roots, [](const auto* node) { return node->_hasWireConstraints; })
-            : std::ranges::any_of(_fields, has_wire_constraints))
+            : std::ranges::any_of(_fields, has_wire_constraints)),
+        _hasValueConstraints(_compoundLayout
+            ? std::ranges::any_of(_compoundLayout->_roots, [](const auto* node) { return node->_hasValueConstraints; })
+            : static_cast<bool>(_flatFieldRules))
   {
   }
 
@@ -1317,9 +1500,11 @@ namespace angaria
       : _schema(std::exchange(other._schema, {})), _fields(std::move(other._fields)),
         _payloadSize(std::exchange(other._payloadSize, 0)),
         _compoundLayout(std::move(other._compoundLayout)),
+        _flatFieldRules(std::move(other._flatFieldRules)),
         _textPools(std::exchange(other._textPools, std::nullopt)),
         _usesTextPools(std::exchange(other._usesTextPools, false)),
-        _hasWireConstraints(std::exchange(other._hasWireConstraints, false))
+        _hasWireConstraints(std::exchange(other._hasWireConstraints, false)),
+        _hasValueConstraints(std::exchange(other._hasValueConstraints, false))
   {
     other._fields.clear();
   }
@@ -1344,9 +1529,11 @@ namespace angaria
       _fields = std::move(other._fields);
       _payloadSize = std::exchange(other._payloadSize, 0);
       _compoundLayout = std::move(other._compoundLayout);
+      _flatFieldRules = std::move(other._flatFieldRules);
       _textPools = std::exchange(other._textPools, std::nullopt);
       _usesTextPools = std::exchange(other._usesTextPools, false);
       _hasWireConstraints = std::exchange(other._hasWireConstraints, false);
+      _hasValueConstraints = std::exchange(other._hasValueConstraints, false);
       other._fields.clear();
     }
     return *this;
@@ -1526,6 +1713,22 @@ namespace angaria
     return &*_textPools;
   }
 
+  void BinaryPayloadCodec::check_field_rules(std::span<const std::byte> bytes, const TextPools* pools) const
+  {
+    if (_compoundLayout)
+    {
+      visit_fields(_compoundLayout->_roots, 0, [&](const auto& node, std::size_t offset, std::size_t index)
+      {
+        validate_node_rules(node, bytes, offset, index, pools);
+      });
+      return;
+    }
+    for (const auto& check : _flatFieldRules->_fields)
+    {
+      validate_field_rules(_fields[check._index], check._pattern.get(), bytes, check._offset, check._index, pools);
+    }
+  }
+
   bool BinaryPayloadCodec::same_layout(const BinaryPayloadCodec& other) const
   {
     if (_schema != other._schema || _payloadSize != other._payloadSize ||
@@ -1555,6 +1758,10 @@ namespace angaria
       validate_resolved_values(_fields, _compoundLayout.get(), values);
       std::vector<std::byte> result(static_cast<std::size_t>(_payloadSize));
       write_resolved_payload(_fields, _compoundLayout.get(), values, result, pools);
+      if (_hasValueConstraints)
+      {
+        check_field_rules(result, pools);
+      }
       return result;
     }
     catch (...)
@@ -1606,6 +1813,10 @@ namespace angaria
             offset += field._size;
           }
         }
+        if (_hasValueConstraints)
+        {
+          check_field_rules(staged, pools);
+        }
         std::copy(staged.begin(), staged.end(), output.begin());
       }
       else
@@ -1613,6 +1824,10 @@ namespace angaria
         validate_resolved_values(_fields, _compoundLayout.get(), values);
         std::vector<std::byte> scratch(output.size());
         write_resolved_payload(_fields, _compoundLayout.get(), values, scratch, pools);
+        if (_hasValueConstraints)
+        {
+          check_field_rules(scratch, pools);
+        }
         std::copy(scratch.begin(), scratch.end(), output.begin());
       }
       return std::monostate{};
@@ -1634,11 +1849,19 @@ namespace angaria
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.size", "Payload byte count must exactly match the schema");
       }
       // Skip the Field walk when every Field accepts all bit patterns of its width.
-      if (!_hasWireConstraints)
+      if (!_hasWireConstraints && !_hasValueConstraints)
       {
         return std::monostate{};
       }
       const auto* pools = checked_text_pools();
+      if (_hasValueConstraints)
+      {
+        check_field_rules(payload, pools);
+      }
+      if (!_hasWireConstraints)
+      {
+        return std::monostate{};
+      }
       if (_compoundLayout)
       {
         visit_fields(_compoundLayout->_roots, 0, [&](const auto& node, std::size_t offset, std::size_t index)
@@ -1677,6 +1900,10 @@ namespace angaria
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.size", "Payload byte count must exactly match the schema");
       }
       DecodeTextContext text{checked_text_pools(), maxPooledTextBytes};
+      if (_hasValueConstraints)
+      {
+        check_field_rules(payload, text._pools);
+      }
       std::vector<PayloadValue> result;
       result.reserve(_fields.size());
       if (_compoundLayout)
