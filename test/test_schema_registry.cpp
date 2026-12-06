@@ -553,6 +553,12 @@ namespace
     EXPECT_EQ(require_value(actor.register_message(bounded)), bounded._schema);
     const auto before = observe();
     EXPECT_EQ(require_value(actor.register_message(bounded)), bounded._schema);
+    auto explicitDefault = bounded;
+    explicitDefault._payloadFormat = PayloadFormat::OpaqueBytes;
+    EXPECT_EQ(require_value(actor.register_message(explicitDefault)), bounded._schema);
+    explicitDefault = fixed;
+    explicitDefault._payloadFormat = PayloadFormat::Binary;
+    EXPECT_EQ(require_value(actor.register_message(explicitDefault)), fixed._schema);
 
     auto changed = bounded;
     changed._maxPayloadBytes = *bounded._maxPayloadBytes + 1;
@@ -574,6 +580,35 @@ namespace
     EXPECT_EQ(historical._messages[0]._descriptor._schema, fixed._schema);
     EXPECT_EQ(historical._messages[0]._descriptor._payloadProfile, PayloadProfile::FixedBinary);
     EXPECT_FALSE(historical._messages[0]._descriptor._maxPayloadBytes);
+  }
+
+  // A label is part of an exact schema definition. A new version can use
+  // another label while the older label remains readable after attachment.
+  TEST_F(SchemaRegistryTest, LabeledSchemasPreserveTheirExactVersionThroughAttachment)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    auto schema = message(1, 1, "WireOrder");
+    schema._payloadProfile = PayloadProfile::BoundedBytes;
+    schema._maxPayloadBytes = 128;
+    schema._payloadFormat = PayloadFormat::FixTagValue;
+    const auto fix = require_value(actor.register_message(schema));
+    const auto revision = require_value(actor.metadata(fix))._revision;
+    const auto beforeRetry = observe();
+    EXPECT_EQ(require_value(actor.register_message(schema)), fix);
+    schema._payloadFormat = PayloadFormat::Sbe;
+    expect_error(actor.register_message(schema), ErrorCode::SchemaConflict);
+    EXPECT_EQ(observe(), beforeRetry);
+    schema._schema._version = 2;
+    const auto sbe = require_value(actor.register_message(schema));
+
+    auto attached = require_value(Session::attach(_directory));
+    const auto registry = attached.registry();
+    EXPECT_EQ(require_value(registry.describe_message(fix)).payload_format(), PayloadFormat::FixTagValue);
+    EXPECT_EQ(require_value(registry.describe_message(sbe)).payload_format(), PayloadFormat::Sbe);
+    const auto historical = require_value(registry.snapshot(revision));
+    ASSERT_EQ(historical._messages.size(), 1u);
+    EXPECT_EQ(historical._messages.front()._descriptor.payload_format(), PayloadFormat::FixTagValue);
   }
 
   // Unknown wire identities and malformed text are invalid input. Recognized

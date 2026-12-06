@@ -154,6 +154,8 @@ Step 3.3 adds version-2 `int8`, `bool`, `bits` with width 8/16/32/64, `enum` wit
 
 In version 3, `payload_profile` accepts `fixed_binary` (the default) or `bounded_bytes`. For `bounded_bytes`, supply a positive integer `max_payload_bytes` and omit `fields` or set it to `[]`. The maximum must fit the native size and one-destination record bounds. A valid payload may contain any bytes, with lengths from zero through the declared maximum. A fixed Binary schema derives its width from its Fields and leaves `max_payload_bytes` absent.
 
+A bounded schema can set `payload_format` to `"opaque_bytes"` (the default), `"fix_tag_value"`, or `"sbe"`. A fixed schema uses `"binary"` or leaves the format unset. The message header must match the registered format. A different format requires a new schema version. [FIX TagValue and SBE payloads](labeled-payloads.md)
+
 ```toml
 config_version = 3
 

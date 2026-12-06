@@ -20,6 +20,7 @@
 #include <limits>
 #include <locale>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -240,6 +241,36 @@ namespace
     auto trailing = bytes;
     trailing.push_back(std::byte{});
     expect_error(inspector.inspect(trailing), ErrorCode::InvalidArgument);
+  }
+
+  TEST(MessageInspection, ReportsEachBoundedLabelAndSizeUsingItsExactSchema)
+  {
+    const std::array bytes{std::byte{0xff}, std::byte{}, std::byte{0x01}, std::byte{0x42}};
+    auto prefix = heading();
+    prefix.pop_back();
+    for (const auto& [format, label] : {std::pair{PayloadFormat::OpaqueBytes, "opaque_bytes"},
+                                       std::pair{PayloadFormat::FixTagValue, "fix_tag_value"},
+                                       std::pair{PayloadFormat::Sbe, "sbe"}})
+    {
+      SCOPED_TRACE(label);
+      auto definitions = catalog({});
+      auto& descriptor = definitions._messages.front()._descriptor;
+      descriptor._payloadProfile = PayloadProfile::BoundedBytes;
+      descriptor._maxPayloadBytes = 3;
+      descriptor._payloadFormat = format;
+      const auto inspector = angaria::test_support::require_value(MessageInspector::from_snapshot(source_session, definitions));
+      auto framed = header(bytes.size());
+      framed._format = format;
+      expect_error(inspector.inspect(MessageRecordView{framed, bytes}), ErrorCode::PayloadTooLarge);
+      framed._payloadBytes = 3;
+      const auto payload = std::span{bytes}.first(3);
+      EXPECT_EQ(angaria::test_support::require_value(inspector.inspect(MessageRecordView{framed, payload})),
+                prefix + " format=" + label + " bytes=3\n");
+
+      // Relabeling a portable record does not give it a matching definition.
+      framed._format = format == PayloadFormat::Sbe ? PayloadFormat::FixTagValue : PayloadFormat::Sbe;
+      expect_error(inspector.inspect(MessageRecordView{framed, payload}), ErrorCode::UnsupportedPolicy);
+    }
   }
 
   TEST(MessageInspection, TextBudgetIsExactAndBoundsEscapedLabelExpansion)
@@ -476,7 +507,7 @@ namespace
     mapped::SuperblockBytes bytes{};
     angaria::test_support::require_value(file.read_exact(0, bytes));
     const auto profile = angaria::test_support::require_value(mapped::decode_superblock(bytes));
-    EXPECT_EQ(profile._formatMinor, 8u);
+    EXPECT_EQ(profile._formatMinor, 9u);
     EXPECT_EQ(profile._requiredFeatures, 0xffu);
   }
 

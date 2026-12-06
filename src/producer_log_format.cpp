@@ -164,9 +164,9 @@ namespace angaria::detail::recorded
       require(ordinal != 0 && ordinal <= header._publicationCapacity,
               code, "Publication ordinal exceeds its reservation");
       encode_code(message._format, wire::payload_formats, code);
-      require(message._format != PayloadFormat::OpaqueBytes ||
+      require(!wire::is_bounded_payload_format(message._format) ||
                   (header._requiredFeatures & bounded_bytes_log_feature) != 0,
-              code, "Opaque publication format requires the bounded-byte producer feature");
+              code, "Bounded publication format requires the bounded-byte producer feature");
       encode_code(acceptance, wire::acceptance_policies, code);
       require(destinations != 0 && destinations <= std::numeric_limits<std::uint16_t>::max() &&
                   (publishing == PublishingQueueSetId::Invalid

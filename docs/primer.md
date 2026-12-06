@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_30_reclaim_recorded_history`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_32_labeled_payloads`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -1403,6 +1403,26 @@ After the endpoints closed, the archive replayed the order as its only record.
 ```
 
 In an application, keep the order receiver moving even when the telemetry receiver is blocked. Separate Tasks and Queues give these paths separate credit and storage. Their processes can still compete for host resources such as CPU and memory. [Ephemeral Queue contract](ephemeral-queue.md) · [Milestone 8 completion review](milestones/milestone-8-completion.md)
+
+## 32. Carry FIX TagValue and SBE bytes
+
+**FIX TagValue** represents a Financial Information eXchange (FIX) message as `tag=value` fields separated by the byte `0x01`. **Simple Binary Encoding (SBE)** represents messages as binary fields defined by an application schema. In the [TOML setup](../examples/primer/labeled-payloads.toml), both Angaria schemas use the bounded byte profile from lesson 23. `Heartbeat` has `payload_format = "fix_tag_value"` with a maximum of 128 bytes. `Sample` has `payload_format = "sbe"` with a maximum of 32 bytes.
+
+The [program](../examples/primer/32_labeled_payloads.cpp) starts with the encoded bytes of a FIX heartbeat and an SBE sample. Its producer checks each schema's label through `payload_format()` and puts that label and the message's actual byte count in the header. Its consumer reads the borrowed bytes before the next receive. After closing the Source, it reads both messages back from the recorded log and checks their labels, lengths, and bytes.
+
+```sh
+mkdir "$primer_workspace/32-labeled-payloads"
+cp examples/primer/labeled-payloads.toml "$primer_workspace/32-labeled-payloads/settings.toml"
+./build/angaria_primer_32_labeled_payloads "$primer_workspace/32-labeled-payloads/settings.toml"
+```
+
+```text
+Received FIX TagValue (73 bytes).
+Received SBE (12 bytes).
+Replay preserved both payload labels, lengths, and bytes.
+```
+
+Angaria checks that the header label matches the configured schema and that the byte count fits its limit. The sending application encodes the payload, and the receiving application interprets and validates those bytes using its own rules. SBE bytes can contain zeroes, so pass a span with its full length. [Bounded-byte contract](bounded-byte-payloads.md)
 
 ## Understand bounds and ordinary failures
 

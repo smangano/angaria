@@ -597,13 +597,15 @@ namespace angaria
     try
     {
       const auto& descriptor = select_schema(snapshot, schema);
+      const auto format = descriptor.payload_format();
       if (descriptor._payloadProfile == PayloadProfile::BoundedBytes)
       {
-        return PayloadBinding{schema, reference, descriptor._payloadProfile, *descriptor._maxPayloadBytes, std::nullopt};
+        return PayloadBinding{schema, reference, descriptor._payloadProfile, format, *descriptor._maxPayloadBytes,
+                              std::nullopt};
       }
       auto codec = BinaryPayloadCodec::compile(snapshot, descriptor, fixedLimit);
       const auto size = codec.payload_size();
-      return PayloadBinding{schema, reference, descriptor._payloadProfile, size, std::move(codec)};
+      return PayloadBinding{schema, reference, descriptor._payloadProfile, format, size, std::move(codec)};
     }
     catch (...)
     {

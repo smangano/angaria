@@ -24,7 +24,7 @@ Opening a native catalog through `Session::attach` can validate/recover and writ
 
 `maxRecordBytes` must permit at least the 80-byte header. It bounds each complete record, including header and payload. `maxCaptureBytes` bounds all complete records starting at the borrowed stream's current position; zero permits an empty capture. Neither limit reserves its maximum amount of memory. Native size/arithmetic limits are checked separately.
 
-The writer accepts either encoded record bytes or a header plus payload. It validates framing and remaining capture space before output, so invalid input or insufficient capacity leaves the stream and counters unchanged and permits a corrected retry. It recognizes all six stable payload formats structurally; it does not validate their application contents.
+The writer accepts either encoded record bytes or a header plus payload. It validates framing and remaining capture space before output, so invalid input or insufficient capacity leaves the stream and counters unchanged and permits a corrected retry. The framing check recognizes all eight stable payload formats. Applications interpret the payload contents.
 
 A stream failure can leave a partial output prefix. It returns `IoError` and makes the writer terminal; later appends return `InvalidState`. Capture appends are not journaled transactions, and the wrapper does not roll back ordinary I/O. The caller owns final flushing/closing and any failure reported then. Counters track complete records accepted by the stream, not durable storage.
 
@@ -45,7 +45,7 @@ Reader/writer counters count only successfully completed records and their bytes
 
 ## Inspect exact definitions
 
-`MessageInspector::inspect(recordBytes)` validates one complete record under its byte limit. The overload accepting `MessageRecordView` revalidates semantic header/size information. Both require the catalog's independently retained Session identity and the exact message type/version. Missing schemas return `NotFound`, another Session returns `SchemaConflict`, and recognized formats other than Binary and OpaqueBytes return `UnsupportedPolicy`. A bounded opaque record renders the exact schema, format and byte count after validating the schema limit.
+`MessageInspector::inspect(recordBytes)` validates one complete record under its byte limit. The overload accepting `MessageRecordView` revalidates semantic header/size information. Both require the catalog's independently retained Session identity and the exact message type/version. Missing schemas return `NotFound` and another Session returns `SchemaConflict`. The inspector supports Binary and the bounded formats `OpaqueBytes`, `FixTagValue`, and `Sbe`. A bounded record renders the exact schema, format and byte count after validating the schema's expected label and byte limit.
 
 The inspector resolves ordered/repeated Fields and compiles the selected `BinaryPayloadCodec` for each call. It decodes the existing scalar/logical representations, including signed/unsigned widths, IEEE floats, booleans, bit fields, closed enums, and fixed ASCII. It needs no application-specific C++ structures or enum declarations. A same-sized v2 with different Field order never changes v1 interpretation.
 

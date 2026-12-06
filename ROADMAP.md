@@ -249,6 +249,7 @@ Step **8.7**, framework **0.8.7**, integrates Milestone 8 into `main`. The [comp
 
 ## 9 Structured Fields, pools and serialization
 
+- Step **9.1**, framework **0.9.1**, adds explicit [FIX TagValue and SBE labels](docs/labeled-payloads.md) for application-encoded bounded bytes. Preserve the registered label, exact length and bytes throughout delivery and recorded replay.
 - Complete bit fields through 256 bits, date/time/timestamp representations, duration units, sequence numbers, and GUIDs.
 - Implement fixed homogeneous arrays, heterogeneous tuples, and repeating groups.
 - Implement symbols with the wiki's 64-character limit and a configurable UTF-8 string pool, including reference lifetime, retention, and exhaustion behavior.

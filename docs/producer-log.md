@@ -20,7 +20,7 @@ After an interruption, a replacement validates its retained committed records fi
 
 ## Disk-limited recording
 
-Framework **0.8.4** adds `producer_log_disk_limited = true` with `producer_log_segment_bytes` on a recorded producer Task. The option supports reliable direct Queues with acknowledgment disabled on their Sources. Those Queues keep their configured credit limits. The filesystem governs cumulative storage growth. Use fresh development Sessions with native format **5.8** and producer log format **3.3**.
+Framework **0.8.4** adds `producer_log_disk_limited = true` with `producer_log_segment_bytes` on a recorded producer Task. The option supports reliable direct Queues with acknowledgment disabled on their Sources. Those Queues keep their configured credit limits. The filesystem governs cumulative storage growth. Create a fresh Session using the [current native format](mapped-format.md) and producer log format **3.3**.
 
 Writers prepare a fixed-width ordinal index row on disk before the producer tail release. Each writer or reader keeps two payload extent mappings and two index extent mappings as its cache. A Source can hold one candidate per input and the delivered record until the next receive. A private record view holds its extent lease when needed. This bounds the working set by the configured segment size and active topology as more history accumulates. Owning copies held by the application and the operating system's filesystem cache have separate lifetimes.
 

@@ -167,22 +167,28 @@ namespace
 
   TEST(MessageRecordTest, EveryStablePayloadFormatPreservesOpaqueBytes)
   {
-    const std::array formats{PayloadFormat::Binary, PayloadFormat::Json, PayloadFormat::Xml,
-                             PayloadFormat::Csv, PayloadFormat::Text, PayloadFormat::OpaqueBytes};
-    for (std::size_t index = 0; index < formats.size(); ++index)
+    const std::array formats{std::pair{PayloadFormat::Binary, std::byte{1}},
+                             std::pair{PayloadFormat::Json, std::byte{2}},
+                             std::pair{PayloadFormat::Xml, std::byte{3}},
+                             std::pair{PayloadFormat::Csv, std::byte{4}},
+                             std::pair{PayloadFormat::Text, std::byte{5}},
+                             std::pair{PayloadFormat::OpaqueBytes, std::byte{6}},
+                             std::pair{PayloadFormat::FixTagValue, std::byte{7}},
+                             std::pair{PayloadFormat::Sbe, std::byte{8}}};
+    for (const auto& [format, wireByte] : formats)
     {
-      SCOPED_TRACE(index);
+      SCOPED_TRACE(std::to_integer<unsigned>(wireByte));
       auto header = sample_header();
-      header._format = formats[index];
+      header._format = format;
       auto expected = golden_record();
-      expected[12] = static_cast<std::byte>(index + 1);
+      expected[12] = wireByte;
       EXPECT_EQ(require_value(MessageRecordCodec::encode(header, golden_payload(), 83)), expected);
       const auto decoded = require_value(MessageRecordCodec::decode(expected, 83));
-      EXPECT_EQ(decoded._header._format, formats[index]);
+      EXPECT_EQ(decoded._header._format, format);
       EXPECT_EQ(decoded._payload, golden_payload());
     }
-    // Recognizing JSON/XML/etc. is framing support, not parsing or validating
-    // those formats. The opaque payload even contains NUL and a non-text byte.
+    // Framing preserves the application bytes under each label, including
+    // the NUL and non-text bytes in this fixture.
   }
 
   TEST(MessageRecordTest, PreservesFullTimestampAndApplicationFlagRanges)
@@ -337,7 +343,7 @@ namespace
       put_integer(changed, 10, size, 2);
       expect_error(MessageRecordCodec::decode_header(changed, 83), ErrorCode::InvalidArgument);
     }
-    for (const auto format : {0u, 7u, 0xffffu})
+    for (const auto format : {0u, 9u, 0xffffu})
     {
       auto changed = golden_header();
       put_integer(changed, 12, format, 2);
@@ -546,7 +552,8 @@ namespace
     const auto payload = octets({0xff, 0xff});
     const MessageRecordView valid{sample_header(2), payload};
     for (const auto format : {PayloadFormat::Json, PayloadFormat::Xml, PayloadFormat::Csv,
-                              PayloadFormat::Text, PayloadFormat::OpaqueBytes})
+                              PayloadFormat::Text, PayloadFormat::OpaqueBytes, PayloadFormat::FixTagValue,
+                              PayloadFormat::Sbe})
     {
       auto record = valid;
       record._header._format = format;

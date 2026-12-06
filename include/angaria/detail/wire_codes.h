@@ -52,8 +52,14 @@ namespace angaria::detail::wire
   inline constexpr std::array acceptance_policies{AcceptancePolicy::AllDestinations, AcceptancePolicy::Partial};
   inline constexpr std::array acknowledgment_modes{AcknowledgmentMode::Required, AcknowledgmentMode::None};
   inline constexpr std::array payload_formats{PayloadFormat::Binary, PayloadFormat::Json, PayloadFormat::Xml,
-                                              PayloadFormat::Csv, PayloadFormat::Text, PayloadFormat::OpaqueBytes};
+                                              PayloadFormat::Csv, PayloadFormat::Text, PayloadFormat::OpaqueBytes,
+                                              PayloadFormat::FixTagValue, PayloadFormat::Sbe};
   inline constexpr std::array payload_profiles{PayloadProfile::FixedBinary, PayloadProfile::BoundedBytes};
+  constexpr bool is_bounded_payload_format(PayloadFormat format) noexcept
+  {
+    return format == PayloadFormat::OpaqueBytes || format == PayloadFormat::FixTagValue || format == PayloadFormat::Sbe;
+  }
+
   inline constexpr std::array task_kinds{TaskKind::Process, TaskKind::Thread};
   inline constexpr std::array entity_states{EntityState::Draft, EntityState::Active};
   inline constexpr std::array field_bases{

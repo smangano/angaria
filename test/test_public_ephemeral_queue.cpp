@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <span>
 #include <stop_token>
 #include <string>
@@ -43,8 +44,8 @@ namespace
   class EphemeralTopology
   {
   public:
-    explicit EphemeralTopology(std::uint64_t slots = 2)
-        : _created(create_session(directory()))
+    explicit EphemeralTopology(std::uint64_t slots = 2, std::optional<PayloadFormat> format = {})
+        : _created(create_session(directory())), _format(format.value_or(PayloadFormat::OpaqueBytes))
     {
       auto registry = _created._creator.registry();
       _producer = require_value(registry.register_task(TaskDescriptor{"Producer"}));
@@ -67,6 +68,7 @@ namespace
       frame._schema = {MessageType{1}, 1};
       frame._payloadProfile = PayloadProfile::BoundedBytes;
       frame._maxPayloadBytes = 16;
+      frame._payloadFormat = format;
       _schema = require_value(registry.register_message(frame));
       require_value(registry.activate_source_set(_source));
       require_value(registry.activate_queue(_queue));
@@ -82,7 +84,7 @@ namespace
       MessageHeader header;
       header._schema = _schema;
       header._payloadBytes = bytes.size();
-      header._format = PayloadFormat::OpaqueBytes;
+      header._format = _format;
       header._flags = 0x12345678;
       return {header, bytes};
     }
@@ -93,6 +95,7 @@ namespace
     SourceQueueSetId _source{};
     QueueId _queue{};
     SchemaId _schema{};
+    PayloadFormat _format;
   };
 
   void expect_receive_error(const ReceiveResult& received, ErrorCode code)
@@ -100,6 +103,47 @@ namespace
     const auto* error = std::get_if<Error>(&received);
     ASSERT_NE(error, nullptr);
     EXPECT_EQ(error->_code, code) << error->_path << ": " << error->_message;
+  }
+
+  TEST(PublicEphemeralQueue, BoundedLabelsAreValidatedAndPreservedInLiveSlots)
+  {
+    for (const auto format : {PayloadFormat::FixTagValue, PayloadFormat::Sbe})
+    {
+      SCOPED_TRACE(static_cast<int>(format));
+      EphemeralTopology topology{1, format};
+      auto& session = topology._created._session;
+      auto producer = require_value(session.attach_task("Producer"));
+      auto consumer = require_value(session.attach_task("Consumer"));
+      auto writer = require_value(producer.open_ephemeral_writer(topology._queue));
+      auto source = require_value(consumer.open_ephemeral_source(topology._source));
+      const std::array bytes{std::byte{}, std::byte{0xff}, std::byte{0x42}};
+      const auto frame = topology.frame(bytes);
+      auto wrong = frame;
+      wrong._header._format = format == PayloadFormat::Sbe ? PayloadFormat::FixTagValue : PayloadFormat::Sbe;
+      const auto id = require_value(writer.next_publication_id());
+
+      // Reject a fresh mislabeled frame before it occupies the only slot.
+      expect_error(writer.send(id, wrong), ErrorCode::UnsupportedPolicy);
+      expect_error(writer.publication_status(id), ErrorCode::NotFound);
+      EXPECT_EQ(require_value(writer.send(id, frame)), 1u);
+      EXPECT_EQ(require_value(writer.send(id, frame)), 1u);
+      expect_error(writer.send(id, wrong), ErrorCode::Conflict);
+
+      // A live slot and its owning copy retain the exact label and bytes.
+      const auto received = source.receive();
+      const auto* view = std::get_if<MessageView>(&received);
+      ASSERT_NE(view, nullptr);
+      EXPECT_EQ(view->_header._publication, id);
+      EXPECT_EQ(view->_header._queueSequence, 1u);
+      EXPECT_EQ(view->_header._format, format);
+      auto relabeled = *view;
+      relabeled._header._format = wrong._header._format;
+      expect_error(relabeled.copy_message(bytes.size()), ErrorCode::UnsupportedPolicy);
+      const auto owned = require_value(view->copy_message(bytes.size()));
+      require_value(source.close());
+      EXPECT_EQ(owned._header._format, format);
+      EXPECT_TRUE(std::ranges::equal(owned._payload, bytes));
+    }
   }
 
   TEST(PublicEphemeralQueue, FullAndBorrowedSlotsPreserveFifoAndTheLiveOutcome)

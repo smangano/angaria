@@ -71,7 +71,9 @@ namespace angaria
     Xml,
     Csv,
     Text,
-    OpaqueBytes
+    OpaqueBytes,
+    FixTagValue,
+    Sbe
   };
 
   enum class PayloadProfile
@@ -331,6 +333,13 @@ namespace angaria
     std::string _doc{};
     PayloadProfile _payloadProfile{PayloadProfile::FixedBinary};
     std::optional<std::uint64_t> _maxPayloadBytes{};
+    std::optional<PayloadFormat> _payloadFormat{};
+
+    constexpr PayloadFormat payload_format() const noexcept
+    {
+      return _payloadFormat.value_or(_payloadProfile == PayloadProfile::FixedBinary
+          ? PayloadFormat::Binary : PayloadFormat::OpaqueBytes);
+    }
   };
   struct RegistrationMetadata
   {
