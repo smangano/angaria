@@ -430,6 +430,20 @@ def recorded_retention_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Recorded retention lesson omitted {marker!r}: {output!r}")
 
 
+def queue_profiles_example(executable, fixture, workspace):
+    directory = workspace / "queue-profiles"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Telemetry returned QueueFull while its consumer was stalled.",
+        "The recorded order arrived while telemetry was full.",
+        "After the endpoints closed, the archive replayed the order as its only record.",
+    ):
+        check(marker in output.splitlines(), f"Queue profiles lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -461,6 +475,8 @@ def main():
     parser.add_argument("disk_limited_recording_configuration", type=Path, help="lesson 29 TOML fixture")
     parser.add_argument("recorded_retention", type=Path, help="lesson 30 recorded retention executable")
     parser.add_argument("recorded_retention_configuration", type=Path, help="lesson 30 TOML fixture")
+    parser.add_argument("queue_profiles", type=Path, help="lesson 31 Queue profiles executable")
+    parser.add_argument("queue_profiles_configuration", type=Path, help="lesson 31 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -486,10 +502,11 @@ def main():
                                            arguments.disk_limited_recording_configuration.resolve(), workspace)
             recorded_retention_example(arguments.recorded_retention.resolve(),
                                        arguments.recorded_retention_configuration.resolve(), workspace)
+            queue_profiles_example(arguments.queue_profiles.resolve(), arguments.queue_profiles_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed, including disk-limited recording, replay and reclamation.")
+    print("Primer examples passed, including recorded and ephemeral Queues in one Session.")
     return 0
 
 

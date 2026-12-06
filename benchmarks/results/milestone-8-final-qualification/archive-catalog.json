@@ -1,0 +1,1832 @@
+{
+  "archive_id": "2026-12-06-m8-6-final-qualification-9b4f790",
+  "archive_index_sha256": "3b80b6e27a450fdb38d3d61ee4e5acc88d1114aa70e7a329486de5c7ee67f042",
+  "checksums_sha256": "dc037b0c0ece5a35ca2df629771094cf4677fb7c8761ed1256773955095587c2",
+  "files": [
+    {
+      "archive_path": "mac/composed/01-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/01-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "mac/composed/01-control/events.jsonl",
+      "bytes": 2766,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/01-control/events.jsonl",
+      "sha256": "ccc8169b596c4196ee1e5fffae8bf897401363a3f50d3de8e3d6462fe39ef515"
+    },
+    {
+      "archive_path": "mac/composed/01-control/offers.csv",
+      "bytes": 1355422,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/01-control/offers.csv",
+      "sha256": "256852969667cb02cfafee567bf6e3c6807be3ee5adbd5c2dce88a3cc7026f01"
+    },
+    {
+      "archive_path": "mac/composed/01-control/orders.csv",
+      "bytes": 1322644,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/01-control/orders.csv",
+      "sha256": "811f6477283afa8e6a203267295c63c32758a2d4a8b8bcf1174b8f1bfad6cf2c"
+    },
+    {
+      "archive_path": "mac/composed/02-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/02-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "mac/composed/02-pressure/events.jsonl",
+      "bytes": 3401,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/02-pressure/events.jsonl",
+      "sha256": "7ae49c0d904ef320c96b324e0faf65a1803e4e3e03fc6606f78b4abde129ba8c"
+    },
+    {
+      "archive_path": "mac/composed/02-pressure/offers.csv",
+      "bytes": 1355359,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/02-pressure/offers.csv",
+      "sha256": "1ced2ca82147f55008fb01950466ad2643274a831188824133f240ca3ca5f256"
+    },
+    {
+      "archive_path": "mac/composed/02-pressure/orders.csv",
+      "bytes": 1322581,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/02-pressure/orders.csv",
+      "sha256": "7332e7d4a4d5c50622de5e6eace12006171768db6e90ee6ad1fc909db40ccd56"
+    },
+    {
+      "archive_path": "mac/composed/03-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/03-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "mac/composed/03-pressure/events.jsonl",
+      "bytes": 3401,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/03-pressure/events.jsonl",
+      "sha256": "53a55de9818674dff630637840d07dce0060478e7a52d5dfd4c187ffce58b51d"
+    },
+    {
+      "archive_path": "mac/composed/03-pressure/offers.csv",
+      "bytes": 1355443,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/03-pressure/offers.csv",
+      "sha256": "af4650a15c726d726065c27602261591b63225bb0ebd7aaa80e3c868679433c4"
+    },
+    {
+      "archive_path": "mac/composed/03-pressure/orders.csv",
+      "bytes": 1322665,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/03-pressure/orders.csv",
+      "sha256": "410c655342388fe9859559c299b5129d810b6b7acaaceae1beef567c665d839a"
+    },
+    {
+      "archive_path": "mac/composed/04-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/04-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "mac/composed/04-control/events.jsonl",
+      "bytes": 2766,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/04-control/events.jsonl",
+      "sha256": "54da687cd968440dbad81e1b53a5cdcc62008e07b992116a6c124f23c62f2550"
+    },
+    {
+      "archive_path": "mac/composed/04-control/offers.csv",
+      "bytes": 1355438,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/04-control/offers.csv",
+      "sha256": "341b8157c8a8f1e2499335e56707c4ba2ed57cd305dde3590b4b4d13ea59c24d"
+    },
+    {
+      "archive_path": "mac/composed/04-control/orders.csv",
+      "bytes": 1322660,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/04-control/orders.csv",
+      "sha256": "fa819f06209743b3769e650147eeb3068b475587fbf47d738c0a4ff8410186fb"
+    },
+    {
+      "archive_path": "mac/composed/05-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/05-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "mac/composed/05-control/events.jsonl",
+      "bytes": 2766,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/05-control/events.jsonl",
+      "sha256": "26c9d184c5906a235c03d12773115967f9f85aad31fc729dc05a99af787a758b"
+    },
+    {
+      "archive_path": "mac/composed/05-control/offers.csv",
+      "bytes": 1355318,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/05-control/offers.csv",
+      "sha256": "3254a94b1a8a1944b0e7f82c1fb52969ec11880e659bd0eea48fb7d375133893"
+    },
+    {
+      "archive_path": "mac/composed/05-control/orders.csv",
+      "bytes": 1322540,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/05-control/orders.csv",
+      "sha256": "6712b35f605f172d22fcd7025946efdbb9047c382d0a025f95f89d3c4e9b9ad1"
+    },
+    {
+      "archive_path": "mac/composed/06-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/06-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "mac/composed/06-pressure/events.jsonl",
+      "bytes": 3401,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/06-pressure/events.jsonl",
+      "sha256": "ac531969262e9525f0d064037d4df13aa4925dfd27e0513f3dd51580b493224f"
+    },
+    {
+      "archive_path": "mac/composed/06-pressure/offers.csv",
+      "bytes": 1355311,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/06-pressure/offers.csv",
+      "sha256": "054bbdcf30738d940bd8c660426e50673c95922c990e5f2435556bab95256d85"
+    },
+    {
+      "archive_path": "mac/composed/06-pressure/orders.csv",
+      "bytes": 1322533,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/06-pressure/orders.csv",
+      "sha256": "b70d7fb06837b3748326127601026d18453558e4e83abf7f84dd0347baa0ee50"
+    },
+    {
+      "archive_path": "mac/composed/07-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/07-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "mac/composed/07-pressure/events.jsonl",
+      "bytes": 3401,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/07-pressure/events.jsonl",
+      "sha256": "7dcbf87b3e613bc087c010b834aa2ccbef535ea7ec1368607a931b4c0df07982"
+    },
+    {
+      "archive_path": "mac/composed/07-pressure/offers.csv",
+      "bytes": 1355483,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/07-pressure/offers.csv",
+      "sha256": "c0cdd675c7b3b90d924a82c8e6431529019cc447099f5b848243ef1338c18ce7"
+    },
+    {
+      "archive_path": "mac/composed/07-pressure/orders.csv",
+      "bytes": 1322705,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/07-pressure/orders.csv",
+      "sha256": "f6ca5ae57bd3abf55f07fa2d4a0d2e0c1156df5afb57725afc2ec3e39d2bb2a7"
+    },
+    {
+      "archive_path": "mac/composed/08-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/08-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "mac/composed/08-control/events.jsonl",
+      "bytes": 2766,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/08-control/events.jsonl",
+      "sha256": "b0acac6175fa2f7b425d662727577530b80dbd27703abbcddc4bb21614199f3d"
+    },
+    {
+      "archive_path": "mac/composed/08-control/offers.csv",
+      "bytes": 1355355,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/08-control/offers.csv",
+      "sha256": "f5b61e4ce3d5ae7ecb067b48e7ff38b1e4199a9d213e6ebaadafb54c79657d35"
+    },
+    {
+      "archive_path": "mac/composed/08-control/orders.csv",
+      "bytes": 1322577,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/08-control/orders.csv",
+      "sha256": "5b0af7f6664a6f66448dd53b0af39e4d1a00b39be81ad1b8b2c16ccb1923b4ab"
+    },
+    {
+      "archive_path": "mac/composed/09-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/09-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "mac/composed/09-control/events.jsonl",
+      "bytes": 2766,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/09-control/events.jsonl",
+      "sha256": "874cba928fe5b38b37a2be8c604d7d7343c1b2bd0226163c673a023029d3ed30"
+    },
+    {
+      "archive_path": "mac/composed/09-control/offers.csv",
+      "bytes": 1355361,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/09-control/offers.csv",
+      "sha256": "6bcd1a6af80e14cc218a19bd95ad8ec365e02869a139d1dab47cf16b95cbadba"
+    },
+    {
+      "archive_path": "mac/composed/09-control/orders.csv",
+      "bytes": 1322583,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/09-control/orders.csv",
+      "sha256": "5107af59a4027eb6c6e6cbce23a500f5c23c9f8a6add9b8c04c8f045cd8b7b2c"
+    },
+    {
+      "archive_path": "mac/composed/10-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/10-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "mac/composed/10-pressure/events.jsonl",
+      "bytes": 3401,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/10-pressure/events.jsonl",
+      "sha256": "5819cfb5670c8217ce7687f5459bfb9820deecb7bc53ae79170485ced2d28612"
+    },
+    {
+      "archive_path": "mac/composed/10-pressure/offers.csv",
+      "bytes": 1355385,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/10-pressure/offers.csv",
+      "sha256": "dcff9ef46b51c997a4bb75d442b69ae0650b5ee05f4c3640847997cec9195467"
+    },
+    {
+      "archive_path": "mac/composed/10-pressure/orders.csv",
+      "bytes": 1322607,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/10-pressure/orders.csv",
+      "sha256": "59b79d3ecb69f9a271ea63a6a132a7c6ef01f2cc0b0af20583a88d07a4588c09"
+    },
+    {
+      "archive_path": "mac/composed/11-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/11-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "mac/composed/11-pressure/events.jsonl",
+      "bytes": 3401,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/11-pressure/events.jsonl",
+      "sha256": "598cbcc4cedc337bc318d779ae50dbfd2b5ab0f3abc86eb1bd0995c404548295"
+    },
+    {
+      "archive_path": "mac/composed/11-pressure/offers.csv",
+      "bytes": 1355373,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/11-pressure/offers.csv",
+      "sha256": "a5bf17d749839dead30c209e94c81c9fc2b3c650f1674645d1f8e8cff5b0e763"
+    },
+    {
+      "archive_path": "mac/composed/11-pressure/orders.csv",
+      "bytes": 1322595,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/11-pressure/orders.csv",
+      "sha256": "5575b183e415cd4b110350a82169865f96145f77d1d14cc325f5d79b86b907c4"
+    },
+    {
+      "archive_path": "mac/composed/12-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/12-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "mac/composed/12-control/events.jsonl",
+      "bytes": 2766,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/12-control/events.jsonl",
+      "sha256": "568cc207822f0de69d1b19d6d69ca2108db818cf29861f52d1991503aeb3b38d"
+    },
+    {
+      "archive_path": "mac/composed/12-control/offers.csv",
+      "bytes": 1355412,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/12-control/offers.csv",
+      "sha256": "d22701036125766db7d5414cd08c30053517ae6b8491c82d65a5000c508bc115"
+    },
+    {
+      "archive_path": "mac/composed/12-control/orders.csv",
+      "bytes": 1322634,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/12-control/orders.csv",
+      "sha256": "a0b87eb2255568233f72cf93630d08bdad24988319f3c4a8b683d0f7fa71d48e"
+    },
+    {
+      "archive_path": "mac/composed/executable.SHA256",
+      "bytes": 167,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/executable.SHA256",
+      "sha256": "5e82e5c9c08c7b695369288446f455ae1d703b22dac497daf134e64afca12c6b"
+    },
+    {
+      "archive_path": "mac/composed/plan.txt",
+      "bytes": 102,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/composed/plan.txt",
+      "sha256": "6584aa064e638ea60ec8104aee1d1782c6be71d0d9cab97a7cf534eff069f66d"
+    },
+    {
+      "archive_path": "mac/logs/formal-host.log",
+      "bytes": 18686,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/logs/formal-host.log",
+      "sha256": "61354ef224142333a0961719272dd0f282dbdee15e29904e44e067c51213cf0c"
+    },
+    {
+      "archive_path": "mac/logs/initial-timing-launch/formal-host.log",
+      "bytes": 127,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/logs/initial-timing-launch/formal-host.log",
+      "sha256": "90af56217520ec3740fca80464aa34ca7cdc34e4415a034a6e4dc35e10e90f54"
+    },
+    {
+      "archive_path": "mac/logs/initial-timing-launch/time-before.log",
+      "bytes": 127,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/logs/initial-timing-launch/time-before.log",
+      "sha256": "90af56217520ec3740fca80464aa34ca7cdc34e4415a034a6e4dc35e10e90f54"
+    },
+    {
+      "archive_path": "mac/logs/ordinary.log",
+      "bytes": 1500,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/logs/ordinary.log",
+      "sha256": "ffa1e57faa17c05068aa072ab239db783027f30d2efc8a6a90c12fe804b0e9b2"
+    },
+    {
+      "archive_path": "mac/logs/time-after-composed.log",
+      "bytes": 5501,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/logs/time-after-composed.log",
+      "sha256": "727e7c216caad5978e2cb76a73bb52ed203d7c024638f98b8d65328e22dbcb1e"
+    },
+    {
+      "archive_path": "mac/logs/time-after-ordinary.log",
+      "bytes": 5503,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/logs/time-after-ordinary.log",
+      "sha256": "040f3394ffdd05b2917bf468d937eafa138a6d314ebd6a46e68701e3ca4a4873"
+    },
+    {
+      "archive_path": "mac/logs/time-before.log",
+      "bytes": 5504,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/logs/time-before.log",
+      "sha256": "3183c876572935f71184d3aa026c1d0e184e86ed426da9ea9c85b79c24a17c0a"
+    },
+    {
+      "archive_path": "mac/logs/verify-host.log",
+      "bytes": 14733,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/logs/verify-host.log",
+      "sha256": "2a066bccedf328b5572d10f44ca3584dc5b255e2220eb18789af12b2ab0c0943"
+    },
+    {
+      "archive_path": "mac/ordinary/base/preflight.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/base/preflight.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/ordinary/base/preflight.stdout.txt",
+      "bytes": 32581,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/base/preflight.stdout.txt",
+      "sha256": "472d4eff2452c13a16b02026f3bda36d397c55bfa5a4111e8b460f74b3b207ae"
+    },
+    {
+      "archive_path": "mac/ordinary/base/provenance/CMakeCache.txt",
+      "bytes": 23636,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/base/provenance/CMakeCache.txt",
+      "sha256": "14bcb2bf8ed4fa703e6d37df42f37e42b6090776814aea9eb2fe11112a296616"
+    },
+    {
+      "archive_path": "mac/ordinary/base/provenance/angaria-flags.make",
+      "bytes": 569,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/base/provenance/angaria-flags.make",
+      "sha256": "11140f9bd62f2af2a465a4c310825e02793233b21d1510d91f240f813654a02c"
+    },
+    {
+      "archive_path": "mac/ordinary/base/provenance/angaria-link.txt",
+      "bytes": 2203,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/base/provenance/angaria-link.txt",
+      "sha256": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e"
+    },
+    {
+      "archive_path": "mac/ordinary/base/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 852,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/base/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "a6b9280db3957b635533351621eb9fc5639fbab069b7be4242ca9a9fa0de3043"
+    },
+    {
+      "archive_path": "mac/ordinary/base/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 244,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/base/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "a16a135d59eef1ebd9e009678be2d7453c4071f6cda424aa0fa0bd67adeae6ff"
+    },
+    {
+      "archive_path": "mac/ordinary/comparison.csv",
+      "bytes": 14176,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/comparison.csv",
+      "sha256": "9c513d7d8300fb7ff86c2837a2f29034e66508443f5648dec618fc925e6d32c3"
+    },
+    {
+      "archive_path": "mac/ordinary/head/preflight.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/head/preflight.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/ordinary/head/preflight.stdout.txt",
+      "bytes": 36422,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/head/preflight.stdout.txt",
+      "sha256": "4a3647290027485b3675d7d3559fcbab8001d63e28888139a16bf65529697626"
+    },
+    {
+      "archive_path": "mac/ordinary/head/provenance/CMakeCache.txt",
+      "bytes": 23612,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/head/provenance/CMakeCache.txt",
+      "sha256": "34884a914c7bc4feb506f45a4c6bfe466d3cbc170e7bb9f1a5dd2315553051c9"
+    },
+    {
+      "archive_path": "mac/ordinary/head/provenance/angaria-flags.make",
+      "bytes": 631,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/head/provenance/angaria-flags.make",
+      "sha256": "c5f1ec779c4d1c18be71902e6ea940515550606cedefa58948638cbeaeaf32a6"
+    },
+    {
+      "archive_path": "mac/ordinary/head/provenance/angaria-link.txt",
+      "bytes": 2410,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/head/provenance/angaria-link.txt",
+      "sha256": "b4795033f79922f063ce18075e6e6433fd2a18d2bc63a81ee357472820009e36"
+    },
+    {
+      "archive_path": "mac/ordinary/head/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 908,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/head/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "92b9516ab3aa7d4fda5015cf717e1b80d97b6d13ebbae53fb0957ea8b64f9571"
+    },
+    {
+      "archive_path": "mac/ordinary/head/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 256,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/head/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "5f99ffe0b76e6f655f9c2a39c589a79d63c5abcd2fd5c96adcab47c89239361f"
+    },
+    {
+      "archive_path": "mac/ordinary/manifest.json",
+      "bytes": 122370,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/manifest.json",
+      "sha256": "ba31c5b3677975323dafaed023679aa6ff3a024f63430348ee18cac741001192"
+    },
+    {
+      "archive_path": "mac/ordinary/ordinary.py",
+      "bytes": 5495,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/ordinary.py",
+      "sha256": "8699245c34c3f492735e5bacd7827da3d065cf36a36ce90ae6385f3d3809d915"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0001.tar.gz",
+      "bytes": 685611,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0001.tar.gz",
+      "sha256": "424d3859e8c23fa85800c9007dd49fb74dea0984cffb8e37ee8fc642ab41284b"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0002.tar.gz",
+      "bytes": 700326,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0002.tar.gz",
+      "sha256": "d498ff17aaf4c5c9d449274657adb6fbb44efbcf8b6986b83bd7b76a2537f4ef"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0003.tar.gz",
+      "bytes": 735127,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0003.tar.gz",
+      "sha256": "7348e318a77071778e414c9ee04a0ee1dac6d315e74970f42da36a56388a69d0"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0004.tar.gz",
+      "bytes": 740546,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0004.tar.gz",
+      "sha256": "1db994f53392affc0f5d0a06cf2f72c6e163d995ed0fd0f4e81085754685f4ae"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0005.tar.gz",
+      "bytes": 740609,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0005.tar.gz",
+      "sha256": "c6ef00971f80a63a3ee726a1f4baf08d1f248022ccb3122069c7cf98d13eee9a"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0006.tar.gz",
+      "bytes": 729829,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0006.tar.gz",
+      "sha256": "5076cbf5073c63293d24701216edfc9c8f36f8f8abfcd87f3654959594ad293e"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0007.tar.gz",
+      "bytes": 692737,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0007.tar.gz",
+      "sha256": "025b3c3336545fef691821e1b497ac2037660499d00b882bd528c77f7e7ce6f1"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0008.tar.gz",
+      "bytes": 682159,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0008.tar.gz",
+      "sha256": "2211aa1e35b1fe1fee41102d4d30c4f1dd83480b4a382a11fdf70d3511d4cbe9"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0009.tar.gz",
+      "bytes": 730008,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0009.tar.gz",
+      "sha256": "b635f7b9d87e1e069e2f3845868d1f3854715942c44ecd083fe22359e5538cc5"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0010.tar.gz",
+      "bytes": 734925,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0010.tar.gz",
+      "sha256": "62aa0f57a855c7f9216ac4835948653ecc7bee5bd2f9aab4fd721222a340e94a"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0011.tar.gz",
+      "bytes": 745215,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0011.tar.gz",
+      "sha256": "65f8115f0c8100285504239418926a30e1d0b96d3655288abb2340464e08defb"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0012.tar.gz",
+      "bytes": 739136,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0012.tar.gz",
+      "sha256": "881c04692a9e12f87b31a53e692651cad58cc2c396ae4dbe941d02ab03c5d629"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0013.tar.gz",
+      "bytes": 734456,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0013.tar.gz",
+      "sha256": "aac50da3f7b304ce04194f0fb816cc8c8a6b0504c32956f88f49c628fbf12f7b"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0014.tar.gz",
+      "bytes": 743966,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0014.tar.gz",
+      "sha256": "5e0a7df319b08376647594bc35b1e43b4edf7db8041148be88ec61585fe733e0"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0015.tar.gz",
+      "bytes": 694082,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0015.tar.gz",
+      "sha256": "b2dcd18e50be13d03a890c3c258402867390a465a949910ac4c40a0de20b7cff"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0016.tar.gz",
+      "bytes": 684185,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0016.tar.gz",
+      "sha256": "44f5a9681ecc26286afa6338bb8e598599b5fffb1ff1fb08c7cedc351bece6eb"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0017.tar.gz",
+      "bytes": 747847,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0017.tar.gz",
+      "sha256": "4d018d2977dd11688244f54fb2266381a61cb716acd61b726dc9d6ab345c7e79"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0018.tar.gz",
+      "bytes": 727555,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0018.tar.gz",
+      "sha256": "8dfa352bcc321a72a38dc0cf58d9c1f9b5e7ea7d39c041ee7c9df204e8033b01"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0019.tar.gz",
+      "bytes": 747383,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0019.tar.gz",
+      "sha256": "965ecf39d36c9b946c32d2222d0cb2450f230bab1dc86249f098fd3e4daab8dc"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0020.tar.gz",
+      "bytes": 740955,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0020.tar.gz",
+      "sha256": "50b6861c8e395287ed97e10798954b6a48cfce51fed03ec7bf1c8a436bab2de0"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0021.tar.gz",
+      "bytes": 729285,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0021.tar.gz",
+      "sha256": "f88e93fb5ff8c4d2930a5e23d2eb48c42a0e60b0745d80012a3c136b24bdd7b6"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0022.tar.gz",
+      "bytes": 745492,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0022.tar.gz",
+      "sha256": "ebb359899a0df4a6e14eb5995e279379c7c1398f62d45179aa1e26e8b723fc79"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0023.tar.gz",
+      "bytes": 700095,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0023.tar.gz",
+      "sha256": "0631dcb5aca91ddd5f5b57f5505b18f1422bc9ca0f23f986bd5b849714ebb0b9"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0024.tar.gz",
+      "bytes": 690470,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0024.tar.gz",
+      "sha256": "0a298c89a28e23290b087f4a1f0a4caad2531fd6978dcb983a16313dd7be1b26"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0025.tar.gz",
+      "bytes": 748227,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0025.tar.gz",
+      "sha256": "8ae9d825810b65e59dd16a3e3d01e64534e255130108c52a0cb666c411f807de"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0026.tar.gz",
+      "bytes": 730250,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0026.tar.gz",
+      "sha256": "8706ca76beb8a171f615bf96ce3d8e62c926c3044e22df6ee07a69b430c236a2"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0027.tar.gz",
+      "bytes": 688761,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0027.tar.gz",
+      "sha256": "7f87774254d68162ac56b609b138a485b446458963fcf9c143bdcac3c26f9b1e"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0028.tar.gz",
+      "bytes": 695524,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0028.tar.gz",
+      "sha256": "47d5009a6250cb1f82fda650eb71e390740b5747738e31cb5e5e96b1c720d5bd"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0029.tar.gz",
+      "bytes": 734381,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0029.tar.gz",
+      "sha256": "ce30a9f4f98c5892c8ca7168bc20ce062f56ebb7ebc6236645f27c318f916ab9"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0030.tar.gz",
+      "bytes": 740346,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0030.tar.gz",
+      "sha256": "c08aa47456600b4d1a8b4aaab583d891ff71dfc5fb3636f3320aa982cb0fb7b9"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0031.tar.gz",
+      "bytes": 748975,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0031.tar.gz",
+      "sha256": "4ab6c3780246e231aa8755e4a6968f65692fe850dfaea1debf9866b67652baba"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0032.tar.gz",
+      "bytes": 741996,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0032.tar.gz",
+      "sha256": "848a76619c031a750b1217987f38902c9ade4504300e74bfb54930fde908eade"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0033.tar.gz",
+      "bytes": 746547,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0033.tar.gz",
+      "sha256": "b08d7c045abd5efcbb323c8851cc8e01efeb5ec03a38ef4d5c0f6114ddc37050"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0034.tar.gz",
+      "bytes": 737174,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0034.tar.gz",
+      "sha256": "b5011bc4283741bcfcb9b4cc57628ff09cb07e7fa8ad5d92f36dabaa668ecade"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0035.tar.gz",
+      "bytes": 699937,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0035.tar.gz",
+      "sha256": "e08b5f18a4890b6628f54162182ea34d77102b3a06c3a3ab0b7bdf5cd7e2a404"
+    },
+    {
+      "archive_path": "mac/ordinary/raw/attempt-0036.tar.gz",
+      "bytes": 691081,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/raw/attempt-0036.tar.gz",
+      "sha256": "a97c5ed106f73bd2376c0b39a34504e570a594d0fc6a4a0c96268ce6cffae860"
+    },
+    {
+      "archive_path": "mac/ordinary/reports.jsonl",
+      "bytes": 148442,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/reports.jsonl",
+      "sha256": "6cb7114d2b2b30d40d129adf280a51b9ae665747477fa4d70f69d3317a3b3922"
+    },
+    {
+      "archive_path": "mac/ordinary/summary.json",
+      "bytes": 61168,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/ordinary/summary.json",
+      "sha256": "2bd74f94c154304f004f08d10e826a9f32f5e635c865153d337e774bf41d3082"
+    },
+    {
+      "archive_path": "mac/setup/background-initial.log",
+      "bytes": 5190,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/background-initial.log",
+      "sha256": "e80171693d4fec2d2218f280d9c688de02e86e49167d712f3f466b9a6a2ca02e"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/control.initial.log",
+      "bytes": 55,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/control.initial.log",
+      "sha256": "122506c17ecc743a9f292be6fd1cb5fb0fe8320c308fe4274caa6785c585880a"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/control.initial/events.jsonl",
+      "bytes": 2750,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/control.initial/events.jsonl",
+      "sha256": "3a7bd9a0ac99d5abf3223d6886794769c381cf8c902a6516270ce74972c5fa3c"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/control.initial/offers.csv",
+      "bytes": 167701,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/control.initial/offers.csv",
+      "sha256": "1212241c128b2c1488d7a04eea061037b4ed4fc27fba334c70a212d0a2f82dea"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/control.initial/orders.csv",
+      "bytes": 163595,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/control.initial/orders.csv",
+      "sha256": "8f81dd5052c4e5814589b7ebabf3a5fa1a5879cd9ba3987570083f55aa44839e"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/executable.SHA256",
+      "bytes": 139,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/executable.SHA256",
+      "sha256": "7668bf326cc8c6a4ff46a8566f849870d96c1bcef3e695cb557daaad46dca856"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/pressure.initial.log",
+      "bytes": 106,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/pressure.initial.log",
+      "sha256": "bbe881ce3cf1027b119b405d7b8483abbb510938ba441c544c51a3ae05f57ddf"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/pressure.initial/events.jsonl",
+      "bytes": 425,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/pressure.initial/events.jsonl",
+      "sha256": "77c1c7d13db2a1a2935b46015525d4a50714a2006afca03539a985ab3957c3cd"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/pressure.initial/offers.csv",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/pressure.initial/offers.csv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/pressure.initial/orders.csv",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/pressure.initial/orders.csv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/pressure.native.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/pressure.native.log",
+      "sha256": "5e830c58ae5d1e8602b5045589416862f72b7d7ac7680c2d9500e462662e4f9d"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/pressure.native/events.jsonl",
+      "bytes": 3383,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/pressure.native/events.jsonl",
+      "sha256": "e87905b90f93bec78cd9d3f25a6d449eb9e375fbfee1dfc1d32e0f8d54e3d16a"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/pressure.native/offers.csv",
+      "bytes": 167746,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/pressure.native/offers.csv",
+      "sha256": "c61d0d66d691b83a4db2bf1bfa80ab1bfa0a0275362c53195ec3aaeb0d14d5c8"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/pressure.native/orders.csv",
+      "bytes": 163640,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/pressure.native/orders.csv",
+      "sha256": "529229ccd39d4b24d27bf657db187b683ff1030c249851f63966016493eb7838"
+    },
+    {
+      "archive_path": "mac/setup/benchmark-smoke/strict-compile.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/benchmark-smoke/strict-compile.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/setup/initial-release-preflight/README.txt",
+      "bytes": 121,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/initial-release-preflight/README.txt",
+      "sha256": "4aa7b35b1291bf4a83cb690263089baf322a899e02baf8a684a3f1ba0376496b"
+    },
+    {
+      "archive_path": "mac/setup/initial-release-preflight/m8-worktree.txt",
+      "bytes": 66,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/initial-release-preflight/m8-worktree.txt",
+      "sha256": "f93ca482f34b94a0c05215b8d14907973f0b7a42616e93bad78cffab2a968f13"
+    },
+    {
+      "archive_path": "mac/setup/initial-release-preflight/m8.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/initial-release-preflight/m8.commit",
+      "sha256": "a3e2402d17f5f1cd0027cb11fed2061153d0579191f5f689f365163499271815"
+    },
+    {
+      "archive_path": "mac/setup/initial-release-preflight/release-host.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/initial-release-preflight/release-host.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/setup/m6-host.log",
+      "bytes": 17355,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/m6-host.log",
+      "sha256": "19d5d019aa6707390c38bd3cb3fd1407eeb7bdd193341865cc2675792e35040a"
+    },
+    {
+      "archive_path": "mac/setup/m6.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/m6.commit",
+      "sha256": "e23ae9139a609c2325dd3f22e229c3b52628b6e0fd69fb3b6b61b760c53dc62c"
+    },
+    {
+      "archive_path": "mac/setup/m6/CMakeCache.txt",
+      "bytes": 23636,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/m6/CMakeCache.txt",
+      "sha256": "14bcb2bf8ed4fa703e6d37df42f37e42b6090776814aea9eb2fe11112a296616"
+    },
+    {
+      "archive_path": "mac/setup/m6/build.log",
+      "bytes": 14438,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/m6/build.log",
+      "sha256": "77444c92926bbdde1fd850f9994b490a84e6ceb50d66ab03adb62951dc4e2757"
+    },
+    {
+      "archive_path": "mac/setup/m6/configure.log",
+      "bytes": 2917,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/m6/configure.log",
+      "sha256": "f4d4bcfa73aedeb99f5f93bdc0d0eceb0fec3fda29aa0e5f8e714875f5f82cae"
+    },
+    {
+      "archive_path": "mac/setup/m8-worktree.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/m8-worktree.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/setup/m8.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/m8.commit",
+      "sha256": "a3e2402d17f5f1cd0027cb11fed2061153d0579191f5f689f365163499271815"
+    },
+    {
+      "archive_path": "mac/setup/release-host.log",
+      "bytes": 17932,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/release-host.log",
+      "sha256": "d382b1c307fae0841d86a42b757b652e90afb737658b3ad466c9b9f7454d8ddd"
+    },
+    {
+      "archive_path": "mac/setup/release/CMakeCache.txt",
+      "bytes": 23612,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/release/CMakeCache.txt",
+      "sha256": "34884a914c7bc4feb506f45a4c6bfe466d3cbc170e7bb9f1a5dd2315553051c9"
+    },
+    {
+      "archive_path": "mac/setup/release/build.log",
+      "bytes": 15018,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/release/build.log",
+      "sha256": "d319aab12fc1fcf28c8c29d3dafb2dcbc425b9fffd97ba446f0bc74c2fcb9d79"
+    },
+    {
+      "archive_path": "mac/setup/release/configure.log",
+      "bytes": 2914,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/release/configure.log",
+      "sha256": "80b2cc3099db9c72609cff93daf9fb766093e44a32bc996625afc23cc9aa63fb"
+    },
+    {
+      "archive_path": "mac/setup/strict-host.log",
+      "bytes": 435463,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/strict-host.log",
+      "sha256": "72448b4daa9524cdfbea4bec7c9051d88fffc05d4cd7cf6085f41c6c838ca595"
+    },
+    {
+      "archive_path": "mac/setup/strict/CMakeCache.txt",
+      "bytes": 18524,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/strict/CMakeCache.txt",
+      "sha256": "eeec2e69c98e0e6ce0f3be4d1e400d9e11764b6f705dbfc6ec13ba00da83e595"
+    },
+    {
+      "archive_path": "mac/setup/strict/build.log",
+      "bytes": 26290,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/strict/build.log",
+      "sha256": "b0ae2638fcae8a09d093731622e854b4d1d3b3a2c37708697d7297950a5026cf"
+    },
+    {
+      "archive_path": "mac/setup/strict/configure.log",
+      "bytes": 1012,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/strict/configure.log",
+      "sha256": "160a69aaf2e8ebc38cf0c209992ad08290c63545a7ba2acbecb7c620b9d1f55b"
+    },
+    {
+      "archive_path": "mac/setup/strict/ctest.log",
+      "bytes": 406450,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/strict/ctest.log",
+      "sha256": "0e0374cfff13a067bbc6422ee42728a53d64eabed1062152a2813a599237035e"
+    },
+    {
+      "archive_path": "mac/setup/strict/ctest.xml",
+      "bytes": 1238845,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/strict/ctest.xml",
+      "sha256": "5e48e06299269e16bde4b5e0e36505ef8d6e101dae8a22cb18d4fd13bc29c8da"
+    },
+    {
+      "archive_path": "mac/setup/strict/disk-full.log",
+      "bytes": 1711,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/mac/setup/strict/disk-full.log",
+      "sha256": "7c22a44ed35a2aa20f116711821237051f5cf857cc8fce17366385bff3b405f9"
+    },
+    {
+      "archive_path": "neo/composed/01-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/01-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "neo/composed/01-control/events.jsonl",
+      "bytes": 2764,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/01-control/events.jsonl",
+      "sha256": "f2c02cc34a373caf8193750c8cf42d9ca29fdd0d3378d0036b3241bf68c3c687"
+    },
+    {
+      "archive_path": "neo/composed/01-control/offers.csv",
+      "bytes": 1355326,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/01-control/offers.csv",
+      "sha256": "60943dba4c016518a57a9e2a2aafe266f33ce8606519f32d33cdc627b2c28db6"
+    },
+    {
+      "archive_path": "neo/composed/01-control/orders.csv",
+      "bytes": 1322548,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/01-control/orders.csv",
+      "sha256": "b56577f9a9f1bba2d2e0d4b08788915517bb97ae2fb4c46c00f1ac01df3ff20f"
+    },
+    {
+      "archive_path": "neo/composed/02-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/02-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo/composed/02-pressure/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/02-pressure/events.jsonl",
+      "sha256": "d71146ea7261307db5f6137852605f132f66c7e0426da1acb2f39c566d0ef3cc"
+    },
+    {
+      "archive_path": "neo/composed/02-pressure/offers.csv",
+      "bytes": 1355243,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/02-pressure/offers.csv",
+      "sha256": "5c568d1b3475d092b307bcc902a4d32be2b78cab1e39adec47c19491091dcc9b"
+    },
+    {
+      "archive_path": "neo/composed/02-pressure/orders.csv",
+      "bytes": 1322465,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/02-pressure/orders.csv",
+      "sha256": "4f565c7c3cc47be004369e528d687e074e4f9ef099a16cfc4b73d211062156cc"
+    },
+    {
+      "archive_path": "neo/composed/03-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/03-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo/composed/03-pressure/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/03-pressure/events.jsonl",
+      "sha256": "ced464cbc2a3bbf9be5d13ed29140ce9f1536f13962e08e4f4700f0913f5a4d2"
+    },
+    {
+      "archive_path": "neo/composed/03-pressure/offers.csv",
+      "bytes": 1355493,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/03-pressure/offers.csv",
+      "sha256": "37a409b7709932bd35d9c23979b1f70d14f25d367509fa691158af5ac1cc3335"
+    },
+    {
+      "archive_path": "neo/composed/03-pressure/orders.csv",
+      "bytes": 1322715,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/03-pressure/orders.csv",
+      "sha256": "d33df58e1a2676189034bf758fa8c904f67458d67dadc6a222c2c64efa7f601c"
+    },
+    {
+      "archive_path": "neo/composed/04-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/04-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "neo/composed/04-control/events.jsonl",
+      "bytes": 2764,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/04-control/events.jsonl",
+      "sha256": "fcbab85aa1bdfcbbad29d7097ab2738995bf62510feb373b07e632899d736d4c"
+    },
+    {
+      "archive_path": "neo/composed/04-control/offers.csv",
+      "bytes": 1355387,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/04-control/offers.csv",
+      "sha256": "d3125f3b7d8211dd4cd051674d7eee31c31e08a8cf50835e765bdab8b47aedec"
+    },
+    {
+      "archive_path": "neo/composed/04-control/orders.csv",
+      "bytes": 1322609,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/04-control/orders.csv",
+      "sha256": "883df3b03d3885da016cd64df9de0edfddc8f55f833d2a410ff829b5df189641"
+    },
+    {
+      "archive_path": "neo/composed/05-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/05-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "neo/composed/05-control/events.jsonl",
+      "bytes": 2764,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/05-control/events.jsonl",
+      "sha256": "0045ed68f0660ce4a65434c9294c88c6ad85c0d4c1b8652eb83f4758865e19c1"
+    },
+    {
+      "archive_path": "neo/composed/05-control/offers.csv",
+      "bytes": 1355375,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/05-control/offers.csv",
+      "sha256": "5a497b5cd776896921f5ab4b34313703920485283a31530162b8ef586730cd3d"
+    },
+    {
+      "archive_path": "neo/composed/05-control/orders.csv",
+      "bytes": 1322597,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/05-control/orders.csv",
+      "sha256": "fc81054afbe4ada825569725936362397c2af9fc962473de4dd55e2ce929eaac"
+    },
+    {
+      "archive_path": "neo/composed/06-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/06-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo/composed/06-pressure/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/06-pressure/events.jsonl",
+      "sha256": "f81a8fb493e88e43a1a75df6894996a741bb00f5ccf0f9dc946105406e258ef0"
+    },
+    {
+      "archive_path": "neo/composed/06-pressure/offers.csv",
+      "bytes": 1355431,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/06-pressure/offers.csv",
+      "sha256": "97cdfd657ff5661ad542f4b1d1705dfc08cdc8812b6d4938f9890b048fd4ee76"
+    },
+    {
+      "archive_path": "neo/composed/06-pressure/orders.csv",
+      "bytes": 1322653,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/06-pressure/orders.csv",
+      "sha256": "7aa8f3efc9bd4ae8b717616b8c9aea09baa16b6839690bb9fa109a4f8a75175c"
+    },
+    {
+      "archive_path": "neo/composed/07-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/07-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo/composed/07-pressure/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/07-pressure/events.jsonl",
+      "sha256": "7fee38b9d358218df71e8be72f298ac072b81640f33384ee51e3480e6ceae772"
+    },
+    {
+      "archive_path": "neo/composed/07-pressure/offers.csv",
+      "bytes": 1355364,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/07-pressure/offers.csv",
+      "sha256": "5874e11b91851f148b4163b3965063cc50b1ebc444906c5b387113c0dd958c1a"
+    },
+    {
+      "archive_path": "neo/composed/07-pressure/orders.csv",
+      "bytes": 1322586,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/07-pressure/orders.csv",
+      "sha256": "e6b68cbf8ba8cae51c42b889f4fb6ad811f57963cd609f795c7df5c92cdb5016"
+    },
+    {
+      "archive_path": "neo/composed/08-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/08-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "neo/composed/08-control/events.jsonl",
+      "bytes": 2764,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/08-control/events.jsonl",
+      "sha256": "115ee574d6f38c6bc2af5a43d1cf04338756b2817c11f5e7bfecec92d288c4bf"
+    },
+    {
+      "archive_path": "neo/composed/08-control/offers.csv",
+      "bytes": 1355508,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/08-control/offers.csv",
+      "sha256": "657fd478d70e751f91f43d46e2089f02bc797ef0c287ce037fd6b370b1bb1b39"
+    },
+    {
+      "archive_path": "neo/composed/08-control/orders.csv",
+      "bytes": 1322730,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/08-control/orders.csv",
+      "sha256": "c8a4c1496631c683290cc0576b8e6961fd700e774db4d600d32f583dd9a2d001"
+    },
+    {
+      "archive_path": "neo/composed/09-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/09-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "neo/composed/09-control/events.jsonl",
+      "bytes": 2764,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/09-control/events.jsonl",
+      "sha256": "9ad97c674d83b1095a7342c19ec335443729af460e035e55b622253cb3bc39ce"
+    },
+    {
+      "archive_path": "neo/composed/09-control/offers.csv",
+      "bytes": 1355323,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/09-control/offers.csv",
+      "sha256": "25bbf7e0668b9505613d3949cc87ccf3bb0e223a4f9e7aef543babb57a1ae3bd"
+    },
+    {
+      "archive_path": "neo/composed/09-control/orders.csv",
+      "bytes": 1322545,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/09-control/orders.csv",
+      "sha256": "1d6dc9c1596903e6fc01dfd116ab482d71f70b0c756350f9d40f16586475fff3"
+    },
+    {
+      "archive_path": "neo/composed/10-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/10-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo/composed/10-pressure/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/10-pressure/events.jsonl",
+      "sha256": "ef2c261ed3716cc3984c04a29654f907f8bdcd08d442d1b5ccff256423497891"
+    },
+    {
+      "archive_path": "neo/composed/10-pressure/offers.csv",
+      "bytes": 1355555,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/10-pressure/offers.csv",
+      "sha256": "4e750bf1e3ec93028544c31afb3ed4f5269be470605ff143dc1b063a53434f2c"
+    },
+    {
+      "archive_path": "neo/composed/10-pressure/orders.csv",
+      "bytes": 1322777,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/10-pressure/orders.csv",
+      "sha256": "906202c6b52fbb5d1c30ce4907580052b70368c0dd886295112674b7f2c251b9"
+    },
+    {
+      "archive_path": "neo/composed/11-pressure.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/11-pressure.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo/composed/11-pressure/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/11-pressure/events.jsonl",
+      "sha256": "17a08a73cc291977f3e99673f297d6473338289256e6075bffeb0f8d0df04fb4"
+    },
+    {
+      "archive_path": "neo/composed/11-pressure/offers.csv",
+      "bytes": 1355443,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/11-pressure/offers.csv",
+      "sha256": "b255a9570a78fb3d1f602ef1deadef003497ca1fdd17f0b646757a0878c40427"
+    },
+    {
+      "archive_path": "neo/composed/11-pressure/orders.csv",
+      "bytes": 1322665,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/11-pressure/orders.csv",
+      "sha256": "89a6b0c02324378c9933baeb85ba8b3e880d9aa55797d714073e462bb3040f0f"
+    },
+    {
+      "archive_path": "neo/composed/12-control.log",
+      "bytes": 56,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/12-control.log",
+      "sha256": "1bf8988037d0385979f4da074fa9684671791840f09f28feb051c778ce89d5d3"
+    },
+    {
+      "archive_path": "neo/composed/12-control/events.jsonl",
+      "bytes": 2764,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/12-control/events.jsonl",
+      "sha256": "3386a267065ec2c3cf8260323dfedae3eaf51bf6e1dc0cb79fd1cc969a88e28a"
+    },
+    {
+      "archive_path": "neo/composed/12-control/offers.csv",
+      "bytes": 1355473,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/12-control/offers.csv",
+      "sha256": "d6d7dc4933262c1e22117a6686da4e2d5d213e350f5b963fc0afac97e49bf909"
+    },
+    {
+      "archive_path": "neo/composed/12-control/orders.csv",
+      "bytes": 1322695,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/12-control/orders.csv",
+      "sha256": "c4872467a0f6099fd313a25a3a63e4095510a01f5564d9364904338643568ed8"
+    },
+    {
+      "archive_path": "neo/composed/executable.SHA256",
+      "bytes": 139,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/executable.SHA256",
+      "sha256": "41a290408de42521d16ef0017d04f3d749a0bc6a1a6fd0e760a8df7026eaf5af"
+    },
+    {
+      "archive_path": "neo/composed/plan.txt",
+      "bytes": 102,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/composed/plan.txt",
+      "sha256": "6584aa064e638ea60ec8104aee1d1782c6be71d0d9cab97a7cf534eff069f66d"
+    },
+    {
+      "archive_path": "neo/logs/neo-baseline.TJN48o/launch.log",
+      "bytes": 17664,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/logs/neo-baseline.TJN48o/launch.log",
+      "sha256": "3e3a9155ba70133c599368110a4852647c0300bccb40778fe1ea918277f71eb7"
+    },
+    {
+      "archive_path": "neo/logs/neo-release.sebt5s/launch.log",
+      "bytes": 18303,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/logs/neo-release.sebt5s/launch.log",
+      "sha256": "1b9427f7d8145cfb6c1da4ca7add336dd0ed636c5de274a5cac2efb56f21538d"
+    },
+    {
+      "archive_path": "neo/logs/neo-strict.D5keb7/launch.log",
+      "bytes": 439618,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/logs/neo-strict.D5keb7/launch.log",
+      "sha256": "054e621cd88c25181403c254a079e2167d4e3d7825589f4902b33a99c7b01b51"
+    },
+    {
+      "archive_path": "neo/logs/neo-time.720wxl/launch.log",
+      "bytes": 13180,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/logs/neo-time.720wxl/launch.log",
+      "sha256": "e252d8556bf1adb4c4ec99e76bdb79a6c61d2cc67e222357859e9eb2b5793059"
+    },
+    {
+      "archive_path": "neo/logs/ordinary.log",
+      "bytes": 1476,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/logs/ordinary.log",
+      "sha256": "d81b64bcd92e81a2092b6707888d874e5d2c7fb05010e295f2e47b436780e578"
+    },
+    {
+      "archive_path": "neo/logs/time-after-composed.log",
+      "bytes": 3675,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/logs/time-after-composed.log",
+      "sha256": "88f3c12ef6cdb77d219a5b0818948f9642879bcda70ebd5b547143e60a1e0039"
+    },
+    {
+      "archive_path": "neo/logs/time-after-ordinary.log",
+      "bytes": 3675,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/logs/time-after-ordinary.log",
+      "sha256": "2f6bd5d872236c72a16190ba7393302384a119b66715a2d4ad2444d9b9465793"
+    },
+    {
+      "archive_path": "neo/logs/time-before.log",
+      "bytes": 3676,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/logs/time-before.log",
+      "sha256": "517ada119c05179599c7b1e110565bc760fd6a2852d51e9ff7d8d9cb14cbd885"
+    },
+    {
+      "archive_path": "neo/ordinary/base/preflight.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/base/preflight.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "neo/ordinary/base/preflight.stdout.txt",
+      "bytes": 34547,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/base/preflight.stdout.txt",
+      "sha256": "5a27a90875b10f4d2af7a153246b0cbab8bddcf9be233148cce6baf096eff940"
+    },
+    {
+      "archive_path": "neo/ordinary/base/provenance/CMakeCache.txt",
+      "bytes": 23025,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/base/provenance/CMakeCache.txt",
+      "sha256": "a07892b7cde0faed7f66945edd352155d8ad56d5eebcab03b3cfbf5531345e8f"
+    },
+    {
+      "archive_path": "neo/ordinary/base/provenance/angaria-flags.make",
+      "bytes": 474,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/base/provenance/angaria-flags.make",
+      "sha256": "290d012324f67de5ec13b23bfd4ca0afbf4189b134ba5696265b855c435beb52"
+    },
+    {
+      "archive_path": "neo/ordinary/base/provenance/angaria-link.txt",
+      "bytes": 2203,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/base/provenance/angaria-link.txt",
+      "sha256": "7bc5e56a6d8656ff297656dcdc3d3d788ccea7a3b6297e95bd16edd7e7c5933e"
+    },
+    {
+      "archive_path": "neo/ordinary/base/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 717,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/base/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "3a153475e0ab8eaeec85ed263a4290abd998856552b6af02faea9ac1c1a6a189"
+    },
+    {
+      "archive_path": "neo/ordinary/base/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 205,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/base/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca"
+    },
+    {
+      "archive_path": "neo/ordinary/comparison.csv",
+      "bytes": 13981,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/comparison.csv",
+      "sha256": "80662564a5cfc4eee5aec6aab598eec718ccbdf740aebf08e1d30806bf58568d"
+    },
+    {
+      "archive_path": "neo/ordinary/head/preflight.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/head/preflight.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "neo/ordinary/head/preflight.stdout.txt",
+      "bytes": 38388,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/head/preflight.stdout.txt",
+      "sha256": "2b6ba6072befffed836184a2360c91be943df17393dbcead41a7eff5cb4cd7f8"
+    },
+    {
+      "archive_path": "neo/ordinary/head/provenance/CMakeCache.txt",
+      "bytes": 23004,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/head/provenance/CMakeCache.txt",
+      "sha256": "d51ec88ba4711050edbd81803f840588319d147eb612aa7bc184a1dc280a93b9"
+    },
+    {
+      "archive_path": "neo/ordinary/head/provenance/angaria-flags.make",
+      "bytes": 468,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/head/provenance/angaria-flags.make",
+      "sha256": "734582992e89b902a2fc04604a6f1dc618a924538a58111e79ecff84cce19517"
+    },
+    {
+      "archive_path": "neo/ordinary/head/provenance/angaria-link.txt",
+      "bytes": 2410,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/head/provenance/angaria-link.txt",
+      "sha256": "b4795033f79922f063ce18075e6e6433fd2a18d2bc63a81ee357472820009e36"
+    },
+    {
+      "archive_path": "neo/ordinary/head/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 705,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/head/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "732bfb05e9154218ec74c154d03439632f2f0aef1575869e43f0ba078db2b101"
+    },
+    {
+      "archive_path": "neo/ordinary/head/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 205,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/head/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca"
+    },
+    {
+      "archive_path": "neo/ordinary/manifest.json",
+      "bytes": 126247,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/manifest.json",
+      "sha256": "f3d2a5cdd0e0871333e4ce66f81da9a774af26fc6c6de1a66db3a25186415fd4"
+    },
+    {
+      "archive_path": "neo/ordinary/ordinary.py",
+      "bytes": 5495,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/ordinary.py",
+      "sha256": "8699245c34c3f492735e5bacd7827da3d065cf36a36ce90ae6385f3d3809d915"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0001.tar.gz",
+      "bytes": 864442,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0001.tar.gz",
+      "sha256": "e023723e6d7ebf78ca829210ceeb85dc84b7fb50190ee3d26df7d878f6637c4d"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0002.tar.gz",
+      "bytes": 866384,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0002.tar.gz",
+      "sha256": "c6b966368d8ff5c978799bed45b40cb6ad9cb78bfa7de3633ce5635a847e8586"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0003.tar.gz",
+      "bytes": 921717,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0003.tar.gz",
+      "sha256": "299d9b5eceab6dff3c79848649f47615de3c7b9415ababaafa110e9abddbc83a"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0004.tar.gz",
+      "bytes": 920009,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0004.tar.gz",
+      "sha256": "5b117f8d9cb4727174cdf0ea03b1cecfc5806b6f9ede545b8d5b0b6ffca39351"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0005.tar.gz",
+      "bytes": 843461,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0005.tar.gz",
+      "sha256": "228d6bd5592202db02f47e45b5c68c71089a5e5d96f018a376a1172121733d4a"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0006.tar.gz",
+      "bytes": 845400,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0006.tar.gz",
+      "sha256": "dc7bc118274732bf81a6a78ea432b1a96830de8cbc50ed5d563f5db87a0d5cbb"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0007.tar.gz",
+      "bytes": 858864,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0007.tar.gz",
+      "sha256": "d5ef3c4bc03c45dd5f9dbf0b1e6fbe3ab138a6e4262b90dbe24660b0a94497ad"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0008.tar.gz",
+      "bytes": 856931,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0008.tar.gz",
+      "sha256": "561a783f0c76b72f43b81a3f0a0e904beea8bf2e38ec40c6700b00d6549d3747"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0009.tar.gz",
+      "bytes": 844328,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0009.tar.gz",
+      "sha256": "aac31db1032f52372bd14fac3b5a1d7c1b05a7fddb35ae3fe15c350e298da14f"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0010.tar.gz",
+      "bytes": 843069,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0010.tar.gz",
+      "sha256": "8896fd8fc5c61990495436ac3d10fb7d4283b2a164a86b825e321d35f3a1ba78"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0011.tar.gz",
+      "bytes": 919671,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0011.tar.gz",
+      "sha256": "21d5f753fc56f492357951f567f624dbacadf1266f47ee1fd7860806eb213908"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0012.tar.gz",
+      "bytes": 920553,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0012.tar.gz",
+      "sha256": "49254612fdfa32d9565cb9b48bee149ba50a424340d79afb78d116569b73f5f7"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0013.tar.gz",
+      "bytes": 920009,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0013.tar.gz",
+      "sha256": "4603747b5532902c9698b26ba3f1b1fc2277e302f3221d6d15584469351a6b1a"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0014.tar.gz",
+      "bytes": 918927,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0014.tar.gz",
+      "sha256": "6794bd2e9760919e9a5c4c2577be27453e131fbc39c5ff50ca09b8ef0416d0d1"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0015.tar.gz",
+      "bytes": 856610,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0015.tar.gz",
+      "sha256": "5673caccf9df109f52e43e213e7d120228d43ab9b39b9270e137bc6d2ef3e3a5"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0016.tar.gz",
+      "bytes": 865127,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0016.tar.gz",
+      "sha256": "1d4761ca1fc47606f6661cccddbf110fb0fb2268423f47daf117b51dc5f35bff"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0017.tar.gz",
+      "bytes": 847957,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0017.tar.gz",
+      "sha256": "a75e658928384ddcf6dd2cb9a90a1f0b4ab096d10c690f3e355d4c229f97a71e"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0018.tar.gz",
+      "bytes": 845995,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0018.tar.gz",
+      "sha256": "9c932711b8f43d2645e2b90fdd45edd2e441fa818bdaab7184376ddc04e2445c"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0019.tar.gz",
+      "bytes": 921500,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0019.tar.gz",
+      "sha256": "8dc51d122059e565ec74f4202508c57b2cf18c73c25055b40abd21352a93b28b"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0020.tar.gz",
+      "bytes": 920546,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0020.tar.gz",
+      "sha256": "9c383a2b51a26d1f5e5e52818e88c38469312341de2447883fc51b4a84216a66"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0021.tar.gz",
+      "bytes": 846140,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0021.tar.gz",
+      "sha256": "e59eb9199e1d2807585046a68d47ff9d6a00ba8dabf69aeadaa30d5de8441514"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0022.tar.gz",
+      "bytes": 849600,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0022.tar.gz",
+      "sha256": "00deef85a2c4a9e81dfa459c37cc7b13014f244bc61855ed8f6d74b28541b3e4"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0023.tar.gz",
+      "bytes": 862924,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0023.tar.gz",
+      "sha256": "4c8dfe24ad0697a263b0c2b8efac4720eb46660ea33b343b477b2e5e45e75699"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0024.tar.gz",
+      "bytes": 860792,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0024.tar.gz",
+      "sha256": "7495fac3f9a91cab94c79147cacbc0ab2d985079a6f08077f5b7ce79dcf5f864"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0025.tar.gz",
+      "bytes": 842590,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0025.tar.gz",
+      "sha256": "9b6e2ef55447a593220e87b37fe4c03e7497ddbc74a8ee9efa2c9db2f772be6e"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0026.tar.gz",
+      "bytes": 850295,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0026.tar.gz",
+      "sha256": "8f613e8ad62074322e510640f77ae8d5ee8d44eab2c82db53359d6d6553b558e"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0027.tar.gz",
+      "bytes": 857499,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0027.tar.gz",
+      "sha256": "96fd8a067ff47e50fa0a25eede20440e49e552463be50686c0a6c7615fd8abd4"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0028.tar.gz",
+      "bytes": 863353,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0028.tar.gz",
+      "sha256": "8e230f331a8773dbc03ccf1673cbe2bac73772952e7b49ab70487042890e6f9c"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0029.tar.gz",
+      "bytes": 920393,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0029.tar.gz",
+      "sha256": "1ccc5245d8ce3f3769c86e4051c43235812d810d395dff2c5c6b1f19e7bcd7eb"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0030.tar.gz",
+      "bytes": 922356,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0030.tar.gz",
+      "sha256": "5ef3aa5de1aef0a0f2463fe36254bb633ebbc4528009aed9d1603d67a3e0acf0"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0031.tar.gz",
+      "bytes": 847522,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0031.tar.gz",
+      "sha256": "4fa5870882c00bf644494b39183547648de3afe4e3f5ec4f6efb957340d18ed1"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0032.tar.gz",
+      "bytes": 847943,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0032.tar.gz",
+      "sha256": "7debbf6b7364a8a6e78500414d8f7916c012204fe889a7c9f1c569b4f8bb4515"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0033.tar.gz",
+      "bytes": 921674,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0033.tar.gz",
+      "sha256": "dc9ac8d74ae63529011b703a12ea6b5a6b4fb3fc5700d076ffa4d720288467c4"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0034.tar.gz",
+      "bytes": 920407,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0034.tar.gz",
+      "sha256": "c5864a7f32e33d21c06505e6001ac6f76763db57bcb45934f0e3f237aa608db4"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0035.tar.gz",
+      "bytes": 865348,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0035.tar.gz",
+      "sha256": "8c129810d25c535a4bc095e42a0a1616288e7917887300535ab61c26cc8798b4"
+    },
+    {
+      "archive_path": "neo/ordinary/raw/attempt-0036.tar.gz",
+      "bytes": 860393,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/raw/attempt-0036.tar.gz",
+      "sha256": "a6f18cea0d26ae1c2eb766fd52d50962bcf2a2f61392eb0ab6c918515595dcd8"
+    },
+    {
+      "archive_path": "neo/ordinary/reports.jsonl",
+      "bytes": 148849,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/reports.jsonl",
+      "sha256": "0488051331903493ed57eb2676be6521e4bd42cae42caa7801488efeb0f051e4"
+    },
+    {
+      "archive_path": "neo/ordinary/summary.json",
+      "bytes": 61569,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/ordinary/summary.json",
+      "sha256": "53d32a07aa80cc1a4effc3483ea686763454a9214acaa4f194c6063577f1e5a6"
+    },
+    {
+      "archive_path": "neo/setup/SOURCE.SHA256",
+      "bytes": 95,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/SOURCE.SHA256",
+      "sha256": "dd7815b45f9a97703fc526d26b4cfc269b2ffa275602e0e9f26e62f6fb4c72da"
+    },
+    {
+      "archive_path": "neo/setup/candidate.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/candidate.commit",
+      "sha256": "a3e2402d17f5f1cd0027cb11fed2061153d0579191f5f689f365163499271815"
+    },
+    {
+      "archive_path": "neo/setup/m6.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/m6.commit",
+      "sha256": "e23ae9139a609c2325dd3f22e229c3b52628b6e0fd69fb3b6b61b760c53dc62c"
+    },
+    {
+      "archive_path": "neo/setup/m6/CMakeCache.txt",
+      "bytes": 23025,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/m6/CMakeCache.txt",
+      "sha256": "a07892b7cde0faed7f66945edd352155d8ad56d5eebcab03b3cfbf5531345e8f"
+    },
+    {
+      "archive_path": "neo/setup/m6/build.log",
+      "bytes": 15204,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/m6/build.log",
+      "sha256": "5252221664c46af0665f6997154fbb7ba19488a2f347b645dbad221c5ee4dfdf"
+    },
+    {
+      "archive_path": "neo/setup/m6/configure.log",
+      "bytes": 2460,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/m6/configure.log",
+      "sha256": "9d6a9f3ea5fb51281c812475e6a74e9b878e464453eb34b9a56421a2c75b8033"
+    },
+    {
+      "archive_path": "neo/setup/m8-worktree.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/m8-worktree.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "neo/setup/m8.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/m8.commit",
+      "sha256": "a3e2402d17f5f1cd0027cb11fed2061153d0579191f5f689f365163499271815"
+    },
+    {
+      "archive_path": "neo/setup/neo-transfer/NEO-PAYLOADS.SHA256",
+      "bytes": 12811,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/neo-transfer/NEO-PAYLOADS.SHA256",
+      "sha256": "5e9577c4f640049a9b8e9722238f9794bb44418341dd2fd043a80410013ee2dc"
+    },
+    {
+      "archive_path": "neo/setup/neo-transfer/NEO-TRANSFER.SHA256",
+      "bytes": 83,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/neo-transfer/NEO-TRANSFER.SHA256",
+      "sha256": "856cd7d8ef3fc876f7408b3c0430dc20f5a3d6830af3e3c499147c4d317231ce"
+    },
+    {
+      "archive_path": "neo/setup/neo-transfer/verification.log",
+      "bytes": 51,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/neo-transfer/verification.log",
+      "sha256": "f5b73767c3f3a7d3fa5bb719b5f91252f3be04fcf8395b6c72483fbb498f236e"
+    },
+    {
+      "archive_path": "neo/setup/received-source.log",
+      "bytes": 33,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/received-source.log",
+      "sha256": "b671efa2df5158ff9a141c325b3ed97678b43290ad331020309b3211508cdc9b"
+    },
+    {
+      "archive_path": "neo/setup/release/CMakeCache.txt",
+      "bytes": 23004,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/release/CMakeCache.txt",
+      "sha256": "d51ec88ba4711050edbd81803f840588319d147eb612aa7bc184a1dc280a93b9"
+    },
+    {
+      "archive_path": "neo/setup/release/build.log",
+      "bytes": 15846,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/release/build.log",
+      "sha256": "0cb9c562693ef95704d0dc0f7a0218a5ebbcb79fd58c112107e3528a0a884a1c"
+    },
+    {
+      "archive_path": "neo/setup/release/configure.log",
+      "bytes": 2457,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/release/configure.log",
+      "sha256": "39475250e6c7628a2103a2891821d4bccc0712ce781dca1c5977946af94db7eb"
+    },
+    {
+      "archive_path": "neo/setup/strict/CMakeCache.txt",
+      "bytes": 17442,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/strict/CMakeCache.txt",
+      "sha256": "a1eefdf72a092eb149243e03bc64874d1326ef094c8777fc38f21f172c8f307b"
+    },
+    {
+      "archive_path": "neo/setup/strict/build.log",
+      "bytes": 26712,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/strict/build.log",
+      "sha256": "918ebeaa3bd859c15ad0ba18fde3dcf3de1449d562b9dad68dfdf66f37a2fc40"
+    },
+    {
+      "archive_path": "neo/setup/strict/configure.log",
+      "bytes": 995,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/strict/configure.log",
+      "sha256": "95dd8ed5e1bdf4587a43d364e110bc1143f4e04574d2387f40eb67c6e35c1af8"
+    },
+    {
+      "archive_path": "neo/setup/strict/ctest.log",
+      "bytes": 411003,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/strict/ctest.log",
+      "sha256": "a25b760620c4bbdc6983c9a86ecab096b141da93906c9599727c038a6bce01f0"
+    },
+    {
+      "archive_path": "neo/setup/strict/ctest.xml",
+      "bytes": 1231593,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/strict/ctest.xml",
+      "sha256": "ed7daf373029585319ae4fb69e54d1817d085f7437953d0d07878b7c0b6974b2"
+    },
+    {
+      "archive_path": "neo/setup/strict/disk-full.log",
+      "bytes": 908,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/strict/disk-full.log",
+      "sha256": "e0922781db556b9eb998ccca0ac779009921cb5f71102f916fa6b504a7416bf8"
+    },
+    {
+      "archive_path": "neo/setup/timing-cpus.txt",
+      "bytes": 4,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/neo/setup/timing-cpus.txt",
+      "sha256": "d50db70fe591a87acd13e3bc1c06aac1358e6339eb9e814e5d2125a61859d578"
+    },
+    {
+      "archive_path": "reproduction/SOURCE.SHA256",
+      "bytes": 95,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/SOURCE.SHA256",
+      "sha256": "dd7815b45f9a97703fc526d26b4cfc269b2ffa275602e0e9f26e62f6fb4c72da"
+    },
+    {
+      "archive_path": "reproduction/archive.py",
+      "bytes": 7408,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/archive.py",
+      "sha256": "5b7995acc3b017f0e83c7f5c1fb9b5043aac4c2efbfde1632cc5c2b57305b361"
+    },
+    {
+      "archive_path": "reproduction/candidate.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/candidate.commit",
+      "sha256": "a3e2402d17f5f1cd0027cb11fed2061153d0579191f5f689f365163499271815"
+    },
+    {
+      "archive_path": "reproduction/mac-dependencies.sh",
+      "bytes": 419,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/mac-dependencies.sh",
+      "sha256": "61b3fbca76808c0be076a24530e4c20a7ebfaf78b95989947556aab5a6a72058"
+    },
+    {
+      "archive_path": "reproduction/neo-pack.log",
+      "bytes": 78,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/neo-pack.log",
+      "sha256": "d4a2b16aaa97be47a23c9496043541cd1a6c77082b02ac906025f378cf79ef96"
+    },
+    {
+      "archive_path": "reproduction/neo-receipt-verification.log",
+      "bytes": 51,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/neo-receipt-verification.log",
+      "sha256": "f5b73767c3f3a7d3fa5bb719b5f91252f3be04fcf8395b6c72483fbb498f236e"
+    },
+    {
+      "archive_path": "reproduction/neo-runner-transfer.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/neo-runner-transfer.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "reproduction/neo-scp.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/neo-scp.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "reproduction/neo-stage-and-build.log",
+      "bytes": 1166714,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/neo-stage-and-build.log",
+      "sha256": "1c047da9d90d81f674b66891d0e0409fde910dc2c8d1a4883ed1a39faafd4013"
+    },
+    {
+      "archive_path": "reproduction/neo-timing.log",
+      "bytes": 13180,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/neo-timing.log",
+      "sha256": "e252d8556bf1adb4c4ec99e76bdb79a6c61d2cc67e222357859e9eb2b5793059"
+    },
+    {
+      "archive_path": "reproduction/pack-neo.sh",
+      "bytes": 1335,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/pack-neo.sh",
+      "sha256": "fa38284d46f5d029ee600e1b331b044ee5e27c7fd1217069f1e0757edd8586ed"
+    },
+    {
+      "archive_path": "reproduction/plot_qualification.py",
+      "bytes": 6165,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/plot_qualification.py",
+      "sha256": "657cbd4f0ec8147cb640f9fd894b93576175b865624780e724ca1c9e991a1da2"
+    },
+    {
+      "archive_path": "reproduction/qualification-sources.tar.gz",
+      "bytes": 289157118,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/qualification-sources.tar.gz",
+      "sha256": "c4d27fc4e1c9495ee28785d93dab973fd2a6ac8dc51fbeb41186da966aef230f"
+    },
+    {
+      "archive_path": "reproduction/receive-neo.sh",
+      "bytes": 2605,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/receive-neo.sh",
+      "sha256": "2eb20f8536d01e5048f9720af7c9a7aa552b683eb73beb7a44f65d80a0f8764e"
+    },
+    {
+      "archive_path": "reproduction/replay.log",
+      "bytes": 102,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/replay.log",
+      "sha256": "e07afa1ead5cb752496e64f8992bd39493008ede22a82f7e10d2d7217fac87d0"
+    },
+    {
+      "archive_path": "reproduction/run-host.sh",
+      "bytes": 4512,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/run-host.sh",
+      "sha256": "63e100dccea87994950bc47c70743e25a996279d4cda5f512921376225dc5659"
+    },
+    {
+      "archive_path": "reproduction/run-neo.sh",
+      "bytes": 1210,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/run-neo.sh",
+      "sha256": "56febe0509a1fc54d460b36a128bcbf46ded9eec7af0b8622e62c583234b0426"
+    },
+    {
+      "archive_path": "reproduction/stage-neo.sh",
+      "bytes": 1158,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/stage-neo.sh",
+      "sha256": "45ea010a4fc316ea2f4f8ba2983979d1b26f28aa547ef2a8059f4f4aa5f33d63"
+    },
+    {
+      "archive_path": "reproduction/verify_qualification.py",
+      "bytes": 16078,
+      "path": "benchmarks/results/milestone-8-final-qualification/raw/reproduction/verify_qualification.py",
+      "sha256": "1c95e29152dc90bb622f25dbff558d4b9a24c088c450e12473304f8443df9a2e"
+    }
+  ],
+  "format": "angaria-m8-final-qualification-archive-v1"
+}

@@ -1,0 +1,66 @@
+# Copy beside a fresh Session path before running lesson 31.
+config_version = 3
+
+[session]
+name = "Recorded orders and live telemetry"
+directory = "queue-profiles-session"
+max_log_bytes = 1048576
+producer_log_bytes = 16384
+producer_log_publications = 16
+
+[limits]
+tasks = 4
+queues = 2
+source_sets = 2
+publishing_sets = 0
+memberships_per_set = 1
+fields = 0
+message_schemas = 1
+symbols = 0
+string_pool_bytes = 0
+
+[[tasks]]
+name = "OrderFeed"
+
+[[tasks]]
+name = "OrderConsumer"
+
+[[tasks]]
+name = "TelemetryFeed"
+
+[[tasks]]
+name = "TelemetryConsumer"
+
+[[source_sets]]
+name = "OrderInput"
+owner = "OrderConsumer"
+acknowledgment = "none"
+
+[[source_sets]]
+name = "TelemetryInput"
+owner = "TelemetryConsumer"
+acknowledgment = "none"
+selection = "strict"
+wait = "spin"
+
+[[queues]]
+name = "Orders"
+producer = "OrderFeed"
+source_set = "OrderInput"
+delivery = "recover_from_log"
+ring_capacity = 1
+
+[[queues]]
+name = "Telemetry"
+producer = "TelemetryFeed"
+source_set = "TelemetryInput"
+delivery = "ephemeral"
+ring_capacity = 1
+ephemeral_payload_bytes = 8
+
+[[messages]]
+name = "Frame"
+type = 1
+version = 1
+payload_profile = "bounded_bytes"
+max_payload_bytes = 8
