@@ -795,6 +795,82 @@ namespace
     expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
   }
 
+  // Compound attributes store position-bearing IDs, so repeated members and
+  // declaration order are part of the definition. Spell out the wire codes and
+  // physically shift both string addresses in the expected body.
+  TEST(LogicalMetadata, CompoundAttributesMatchIndependentGoldenBodies)
+  {
+    struct Compound
+    {
+      FieldLogicalKind _kind;
+      unsigned _code;
+      std::uint32_t _count;
+      std::uint32_t _size;
+      std::vector<FieldId> _children;
+    };
+    const std::array cases{
+        Compound{FieldLogicalKind::Array, 12, 3, 6, {FieldId{0xeeabcdef}}},
+        Compound{FieldLogicalKind::Tuple, 13, 0, 9,
+            {FieldId{0xeeffffff}, FieldId{0xee000000}, FieldId{0xeeffffff}}},
+        Compound{FieldLogicalKind::RepeatingGroup, 14, 2, 16, {FieldId{0xee123456}, FieldId{0xee654321}}}};
+    for (const auto& compound : cases)
+    {
+      SCOPED_TRACE(compound._code);
+      auto definition = field_definition();
+      auto& field = definition._descriptor;
+      field._base = EFieldBase::BASE_BYTES;
+      field._size = compound._size;
+      field._logical._kind = compound._kind;
+      field._logical._compoundCount = compound._count;
+      field._logical._compoundFields = compound._children;
+
+      const auto attributeBytes = 16 + compound._children.size() * 4;
+      auto bytes = golden_field();
+      bytes.insert(bytes.begin() + 88, attributeBytes, std::byte{0});
+      put_integer(bytes, 32, 8344 + attributeBytes, 8);
+      put_integer(bytes, 48, 8349 + attributeBytes, 8);
+      put_integer(bytes, 64, 23, 2);
+      put_integer(bytes, 66, 1, 2);
+      put_integer(bytes, 68, compound._size, 4);
+      put_integer(bytes, 72, 8344, 8);
+      put_integer(bytes, 80, attributeBytes, 8);
+      put_integer(bytes, 88, 1, 2);
+      put_integer(bytes, 90, compound._code, 2);
+      put_integer(bytes, 96, compound._count, 4);
+      put_integer(bytes, 100, compound._children.size(), 4);
+      for (std::size_t index = 0; index < compound._children.size(); ++index)
+      {
+        put_integer(bytes, 104 + index * 4, static_cast<std::uint32_t>(compound._children[index]), 4);
+      }
+      EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+      const auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+      EXPECT_EQ(decoded._descriptor._logical, field._logical);
+      EXPECT_EQ(decoded._descriptor._size, field._size);
+      EXPECT_EQ(decoded._descriptor._base, EFieldBase::BASE_BYTES);
+
+      // Forged attribute ranges, count, and IDs must fail before a corrupted
+      // child vector could be interpreted as a graph by a Session reader.
+      for (const auto& [offset, value, width] : std::array{
+          std::array<std::uint64_t, 3>{80, attributeBytes - 1, 8},
+          std::array<std::uint64_t, 3>{92, 1, 4},
+          std::array<std::uint64_t, 3>{96, compound._count == 0 ? 1u : 0u, 4},
+          std::array<std::uint64_t, 3>{100, 0xffffffffu, 4},
+          std::array<std::uint64_t, 3>{104, 0xffabcdefu, 4},
+          std::array<std::uint64_t, 3>{104, 0xee000001u, 4}})
+      {
+        auto damaged = bytes;
+        put_integer(damaged, offset, value, width);
+        expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+      }
+
+      field._base = EFieldBase::BASE_INT64;
+      expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+      field._base = EFieldBase::BASE_BYTES;
+      field._logical._kind = FieldLogicalKind::None;
+      expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    }
+  }
+
   // Representation metadata must agree with its storage base and width. An
   // enum table cannot be smuggled into a Boolean, ASCII, bits, or ordinary scalar
   // descriptor; unknown logical kinds are explicit validation failures.

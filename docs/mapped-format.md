@@ -1,6 +1,6 @@
-# Native Session format 5.10
+# Native Session format 5.11
 
-Step **9.2**, framework **0.9.2**, uses native Session format **5.10**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **9.3**, framework **0.9.3**, uses native Session format **5.11**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
@@ -30,7 +30,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **10**. |
+| 8 / 10 | u16 each | Major **5**, minor **11**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -74,6 +74,18 @@ A logical Field stores its attributes immediately after its 88-byte fixed prefix
 | 7 | Reserved zero. |
 
 Bytes unused by the selected kind must be zero. The decoder validates the kind, storage base, options and fixed size before exposing the definition. [Scalar wire layouts](scalar-formats.md) · [Field codec](../src/schema_metadata.cpp)
+
+## Compound Field attributes
+
+Compound Fields use the byte-array base with code `23`. The ordinary logical attribute header still uses encoding `1`, with kinds `12` for Array, `13` for Tuple, and `14` for RepeatingGroup. Bytes 4 through 7 of the attributes are zero. The width declared in the fixed prefix must match the width derived from the child definitions.
+
+| Attribute-relative byte | Width | Meaning |
+| ---: | --- | --- |
+| 8 | u32 | Array element count, zero for a tuple, or maximum group row count. |
+| 12 | u32 | Number of child Field IDs. Arrays have one child. Tuples and groups have at least one. |
+| 16 onward | u32 each | Ordered child Field IDs. These are immutable Registry identities. |
+
+The complete attribute block has `16 + 4 × child count` bytes. Registry registration requires each child to exist before its parent. Layout validation recomputes widths, checks the complete resolved graph, and rejects missing, cyclic, oversized, or excessively nested definitions. [Compound wire layouts](compound-fields.md#wire-layout-and-validation) · [Field codec](../src/schema_metadata.cpp)
 
 ## Administrative commit and the seal
 

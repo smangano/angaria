@@ -8,6 +8,8 @@
 
 Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets and producer-owned Publishing Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. A Publishing Queue Set lets a producer publish one message to several destination Queues, with all-destination acceptance or partial acceptance and explicit retry. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria).
 
+Framework **0.9.3** adds [fixed Binary arrays, tuples, and repeating groups](docs/compound-fields.md). [Lesson 34](docs/primer.md#34-combine-arrays-tuples-and-repeating-groups) shows nested Fields and bounded rows.
+
 Framework **0.9.2** adds [Binary scalar formats](docs/scalar-formats.md) for wide bit masks, calendar and time values, durations, sequence numbers, and GUIDs. [Lesson 33](docs/primer.md#33-encode-dates-times-and-other-fixed-width-scalars) demonstrates their TOML setup and C++ round trip.
 
 Framework **0.9.1** adds [FIX TagValue and SBE labels](docs/labeled-payloads.md) for pre-encoded bounded bytes. [Lesson 32](docs/primer.md#32-carry-fix-tagvalue-and-sbe-bytes) sends and replays both formats through their exact schemas.
@@ -54,7 +56,7 @@ Framework **0.5.5** adds [WeightedRandom selection](docs/milestones/milestone-5.
 
 Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alongside default `recover_from_log`. Consumers report exact `DeliveryGap` ranges and protect their resume message; skipping never certifies processing or removes accepted log records. [Lesson 20](examples/primer/20_allowed_loss.cpp) demonstrates gaps, reopening and retained replay. Use fresh format-5 Sessions.
 
-All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.10**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
+All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.11**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
 
 The current profile supports multiple outgoing Queues and exact or bounded-byte schemas per producer Task, Process and Thread Tasks, optional acknowledgment, explicit retry of retained Partial publications, replacement, backlog recovery, owning Message copies and public log replay/export. Framework **0.7.6** qualifies [cancelable receive and bounded direct-writer waits](docs/endpoint-waits.md) together with Spin and Linux `eventfd`. [Supported profiles](docs/milestones/milestone-7-native-qualification.md) · [Mac Studio and Neo results](benchmarks/results/milestone-7-native-qualification/REPORT.md)
 

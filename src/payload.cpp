@@ -1,5 +1,7 @@
 #include "payload_binding.h"
 
+#include "compound_fields.h"
+#include "compound_payload_layout.h"
 #include "performance_diagnostics.h"
 
 #include "angaria/detail/byte_operations.h"
@@ -310,6 +312,10 @@ namespace angaria
       case FieldLogicalKind::Guid:
         require_payload_value<GuidValue>(field, value, index, "A GUID requires GuidValue");
         return;
+      case FieldLogicalKind::Array:
+      case FieldLogicalKind::Tuple:
+      case FieldLogicalKind::RepeatingGroup:
+        break;
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
     }
@@ -531,16 +537,25 @@ namespace angaria
         std::copy(bytes.begin(), bytes.end(), output.data() + offset);
         return;
       }
+      case FieldLogicalKind::Array:
+      case FieldLogicalKind::Tuple:
+      case FieldLogicalKind::RepeatingGroup:
+        break;
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
     }
 
-    void validate_values(std::span<const FieldDescriptor> fields, std::span<const PayloadValue> values)
+    void check_value_count(std::size_t fields, std::size_t values)
     {
-      if (values.size() != fields.size())
+      if (values != fields)
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.values", "Value count must equal the schema's ordered Field count");
       }
+    }
+
+    void validate_values(std::span<const FieldDescriptor> fields, std::span<const PayloadValue> values)
+    {
+      check_value_count(fields.size(), values.size());
       for (std::size_t index = 0; index < values.size(); ++index)
       {
         validate_value(fields[index], values[index], index);
@@ -720,6 +735,10 @@ namespace angaria
       case FieldLogicalKind::Timestamp:
         validate_offset(field, read_offset(field, input, offset + 8), index);
         return;
+      case FieldLogicalKind::Array:
+      case FieldLogicalKind::Tuple:
+      case FieldLogicalKind::RepeatingGroup:
+        break;
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
     }
@@ -776,6 +795,10 @@ namespace angaria
         std::copy_n(input.data() + offset, guid._bytes.size(), guid._bytes.begin());
         return guid;
       }
+      case FieldLogicalKind::Array:
+      case FieldLogicalKind::Tuple:
+      case FieldLogicalKind::RepeatingGroup:
+        break;
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
     }
@@ -796,6 +819,385 @@ namespace angaria
         return true;
       }
     }
+
+    using detail::CompoundPayloadLayout;
+    using detail::CompoundPayloadNode;
+    using detail::repeating_group_count_bytes;
+
+    template <typename Visit>
+    void visit_fields(std::span<const CompoundPayloadNode* const> fields, std::size_t offset, Visit visit)
+    {
+      for (std::size_t index = 0; index < fields.size(); ++index)
+      {
+        const auto& field = *fields[index];
+        visit(field, offset, index);
+        offset += field._field._size;
+      }
+    }
+
+    template <typename Visit>
+    void visit_elements(const CompoundPayloadNode& node, std::size_t offset, Visit visit)
+    {
+      const auto& element = *node._children.front();
+      for (std::size_t index = 0; index < node._field._logical._compoundCount; ++index)
+      {
+        visit(element, offset, index);
+        offset += element._field._size;
+      }
+    }
+
+    void validate_node_value(const CompoundPayloadNode& node, const PayloadValue& value, std::size_t index)
+    {
+      const auto& field = node._field;
+      const auto validate_members = [&](const TupleValue& tuple)
+      {
+        if (tuple._fields.size() != node._children.size())
+        {
+          invalid_value(field, index, "Tuple or group row must have exactly the declared member count");
+        }
+        for (std::size_t member = 0; member < tuple._fields.size(); ++member)
+        {
+          validate_node_value(*node._children[member], tuple._fields[member], index);
+        }
+      };
+      switch (field._logical._kind)
+      {
+      case FieldLogicalKind::Array:
+      {
+        const auto& elements = require_payload_value<ArrayValue>(field, value, index, "An array requires ArrayValue")._elements;
+        if (elements.size() != field._logical._compoundCount)
+        {
+          invalid_value(field, index, "Array must have exactly the declared element count");
+        }
+        const auto& element = *node._children.front();
+        for (const auto& item : elements)
+        {
+          validate_node_value(element, item, index);
+        }
+        return;
+      }
+      case FieldLogicalKind::Tuple:
+        validate_members(require_payload_value<TupleValue>(field, value, index, "A tuple requires TupleValue"));
+        return;
+      case FieldLogicalKind::RepeatingGroup:
+      {
+        const auto& rows = require_payload_value<GroupValue>(field, value, index, "A repeating group requires GroupValue")._rows;
+        if (rows.size() > field._logical._compoundCount)
+        {
+          invalid_value(field, index, "Repeating group row count exceeds its declared maximum");
+        }
+        for (const auto& row : rows)
+        {
+          validate_members(row);
+        }
+        return;
+      }
+      default:
+        validate_value(field, value, index);
+        return;
+      }
+    }
+
+    void write_node(std::span<std::byte> output, std::size_t offset,
+                    const CompoundPayloadNode& node, const PayloadValue& value)
+    {
+      const auto write_members = [&](std::size_t start, const TupleValue& tuple)
+      {
+        visit_fields(node._children, start, [&](const auto& child, std::size_t memberOffset, std::size_t member)
+        {
+          write_node(output, memberOffset, child, tuple._fields[member]);
+        });
+      };
+      switch (node._field._logical._kind)
+      {
+      case FieldLogicalKind::Array:
+      {
+        const auto& elements = std::get<ArrayValue>(value)._elements;
+        visit_elements(node, offset, [&](const auto& child, std::size_t elementOffset, std::size_t element)
+        {
+          write_node(output, elementOffset, child, elements[element]);
+        });
+        return;
+      }
+      case FieldLogicalKind::Tuple:
+        write_members(offset, std::get<TupleValue>(value));
+        return;
+      case FieldLogicalKind::RepeatingGroup:
+      {
+        const auto& rows = std::get<GroupValue>(value)._rows;
+        write_unsigned_le(output, offset, static_cast<std::uint32_t>(rows.size()));
+        auto rowOffset = offset + repeating_group_count_bytes;
+        for (const auto& row : rows)
+        {
+          write_members(rowOffset, row);
+          rowOffset += node._rowWidth;
+        }
+        auto unused = output.subspan(rowOffset, offset + node._field._size - rowOffset);
+        std::fill(unused.begin(), unused.end(), std::byte{});
+        return;
+      }
+      default:
+        write_field(output, offset, node._field, value);
+        return;
+      }
+    }
+
+    std::uint32_t active_group_rows(const CompoundPayloadNode& node, std::span<const std::byte> input,
+                                    std::size_t offset, std::size_t index)
+    {
+      const auto rows = read_unsigned_le<std::uint32_t>(input, offset);
+      if (rows > node._field._logical._compoundCount)
+      {
+        invalid_value(node._field, index, "Wire repeating group row count exceeds its declared maximum");
+      }
+      const auto used = repeating_group_count_bytes + std::size_t{rows} * node._rowWidth;
+      if (!detail::all_zero(input.subspan(offset + used, node._field._size - used)))
+      {
+        invalid_value(node._field, index, "Unused repeating group row slots must contain zero bytes");
+      }
+      return rows;
+    }
+
+    void validate_node_wire(const CompoundPayloadNode& node, std::span<const std::byte> input,
+                            std::size_t offset, std::size_t index)
+    {
+      if (!node._hasWireConstraints)
+      {
+        return;
+      }
+      const auto validate_child = [&](const auto& child, std::size_t childOffset, std::size_t)
+      {
+        validate_node_wire(child, input, childOffset, index);
+      };
+      switch (node._field._logical._kind)
+      {
+      case FieldLogicalKind::Array:
+        visit_elements(node, offset, validate_child);
+        return;
+      case FieldLogicalKind::Tuple:
+        visit_fields(node._children, offset, validate_child);
+        return;
+      case FieldLogicalKind::RepeatingGroup:
+      {
+        const auto rows = active_group_rows(node, input, offset, index);
+        auto rowOffset = offset + repeating_group_count_bytes;
+        for (std::uint32_t row = 0; row < rows; ++row)
+        {
+          visit_fields(node._children, rowOffset, validate_child);
+          rowOffset += node._rowWidth;
+        }
+        return;
+      }
+      default:
+        validate_wire_field(node._field, input, offset, index);
+        return;
+      }
+    }
+
+    PayloadValue read_node(const CompoundPayloadNode& node, std::span<const std::byte> input,
+                           std::size_t offset, std::size_t index)
+    {
+      const auto read_members = [&](std::size_t start)
+      {
+        TupleValue tuple;
+        tuple._fields.reserve(node._children.size());
+        visit_fields(node._children, start, [&](const auto& child, std::size_t memberOffset, std::size_t)
+        {
+          tuple._fields.emplace_back(read_node(child, input, memberOffset, index));
+        });
+        return tuple;
+      };
+      switch (node._field._logical._kind)
+      {
+      case FieldLogicalKind::Array:
+      {
+        ArrayValue array;
+        array._elements.reserve(node._field._logical._compoundCount);
+        visit_elements(node, offset, [&](const auto& child, std::size_t elementOffset, std::size_t)
+        {
+          array._elements.emplace_back(read_node(child, input, elementOffset, index));
+        });
+        return array;
+      }
+      case FieldLogicalKind::Tuple:
+        return read_members(offset);
+      case FieldLogicalKind::RepeatingGroup:
+      {
+        GroupValue group;
+        const auto rows = active_group_rows(node, input, offset, index);
+        group._rows.reserve(rows);
+        auto rowOffset = offset + repeating_group_count_bytes;
+        for (std::uint32_t row = 0; row < rows; ++row)
+        {
+          group._rows.push_back(read_members(rowOffset));
+          rowOffset += node._rowWidth;
+        }
+        return group;
+      }
+      default:
+        return read_field(node._field, input, offset, index);
+      }
+    }
+
+    void validate_resolved_values(std::span<const FieldDescriptor> fields, const CompoundPayloadLayout* layout,
+                                  std::span<const PayloadValue> values)
+    {
+      if (!layout)
+      {
+        validate_values(fields, values);
+        return;
+      }
+      check_value_count(layout->_roots.size(), values.size());
+      for (std::size_t index = 0; index < values.size(); ++index)
+      {
+        validate_node_value(*layout->_roots[index], values[index], index);
+      }
+    }
+
+    void write_resolved_payload(std::span<const FieldDescriptor> fields, const CompoundPayloadLayout* layout,
+                                std::span<const PayloadValue> values, std::span<std::byte> output)
+    {
+      if (!layout)
+      {
+        write_payload(fields, values, output);
+        return;
+      }
+      visit_fields(layout->_roots, 0, [&](const auto& node, std::size_t offset, std::size_t index)
+      {
+        write_node(output, offset, node, values[index]);
+      });
+    }
+
+    void validate_codec_field(const FieldDescriptor& field)
+    {
+      detail::runtime_value(detail::mapped::validate_field_descriptor(field));
+      if (detail::compound_kind(field._logical._kind))
+      {
+        return; // The graph compiler verifies the exact width and nesting.
+      }
+      detail::runtime_validate_field_policy(field, ErrorCode::InvalidArgument);
+      if (field._base == EFieldBase::BASE_FLOAT32)
+      {
+        check_float_representation<float>();
+      }
+      else if (field._base == EFieldBase::BASE_FLOAT64)
+      {
+        check_float_representation<double>();
+      }
+    }
+
+    class CompoundPayloadCompiler
+    {
+    public:
+      CompoundPayloadCompiler(const RegistrySnapshot& snapshot, CompoundPayloadLayout& layout) : _layout(layout)
+      {
+        for (const auto& entry : snapshot._fields)
+        {
+          const auto& field = entry._descriptor;
+          const auto [position, added] = _catalog.emplace(field._id, &field);
+          if (!added)
+          {
+            position->second = nullptr; // Reject duplication only if this Field is reached.
+          }
+        }
+      }
+
+      const CompoundPayloadNode& field_node(FieldId id, unsigned depth)
+      {
+        if (depth > detail::max_compound_depth)
+        {
+          detail::runtime_fail(ErrorCode::InvalidArgument, "field.depth", "Compound Field nesting exceeds sixteen layers");
+        }
+        const auto [position, added] = _layout._nodes.try_emplace(id);
+        auto& node = position->second;
+        if (!added)
+        {
+          if (!node._compiled)
+          {
+            detail::runtime_fail(ErrorCode::InvalidArgument, "field.children", "Compound Field references contain a cycle");
+          }
+          return node;
+        }
+        const auto entry = _catalog.find(id);
+        if (entry == _catalog.end())
+        {
+          detail::runtime_fail(ErrorCode::NotFound, "field.children", "A referenced member Field is absent from the snapshot");
+        }
+        if (!entry->second)
+        {
+          detail::runtime_fail(ErrorCode::InvalidArgument, "field.children", "Snapshot has duplicate definitions for a referenced member Field");
+        }
+        const auto& supplied = *entry->second;
+        validate_codec_field(supplied);
+        if (!_names.emplace(supplied._name, supplied._id).second)
+        {
+          detail::runtime_fail(ErrorCode::InvalidArgument, "field.name", "Referenced Field names must identify unique definitions");
+        }
+        node._field = detail::runtime_value(detail::mapped::canonicalize_field_descriptor(supplied));
+        node._hasWireConstraints = has_wire_constraints(node._field);
+        if (detail::compound_kind(node._field._logical._kind))
+        {
+          compile_children(node, depth);
+        }
+        node._compiled = true;
+        return node;
+      }
+
+    private:
+      void compile_children(CompoundPayloadNode& node, unsigned depth)
+      {
+        const auto& logical = node._field._logical;
+        std::vector<const FieldDescriptor*> descriptors;
+        std::vector<unsigned> childDepths;
+        descriptors.reserve(logical._compoundFields.size());
+        childDepths.reserve(logical._compoundFields.size());
+        node._children.reserve(logical._compoundFields.size());
+        const bool group = logical._kind == FieldLogicalKind::RepeatingGroup;
+        node._hasWireConstraints = group;
+        for (const auto id : logical._compoundFields)
+        {
+          const auto& child = field_node(id, depth + 1);
+          node._children.push_back(&child);
+          descriptors.push_back(&child._field);
+          childDepths.push_back(child._depth);
+          node._hasWireConstraints |= child._hasWireConstraints;
+        }
+        const auto width = detail::compound_field_width(node._field, descriptors, ErrorCode::InvalidArgument);
+        if (width != node._field._size)
+        {
+          detail::runtime_fail(ErrorCode::InvalidArgument, "field.size", "Declared Field size must match its compound wire width");
+        }
+        node._depth = detail::compound_field_depth(childDepths, ErrorCode::InvalidArgument);
+        if (group)
+        {
+          node._rowWidth = static_cast<std::uint32_t>((width - repeating_group_count_bytes) / logical._compoundCount);
+        }
+      }
+
+      CompoundPayloadLayout& _layout;
+      std::map<FieldId, const FieldDescriptor*> _catalog;
+      std::map<std::string_view, FieldId> _names;
+    };
+
+    std::shared_ptr<const CompoundPayloadLayout> compile_compound_layout(const RegistrySnapshot& snapshot,
+                                                                         std::span<const FieldId> fields)
+    {
+      auto layout = std::make_shared<CompoundPayloadLayout>();
+      CompoundPayloadCompiler compiler{snapshot, *layout};
+      layout->_roots.reserve(fields.size());
+      for (const auto id : fields)
+      {
+        layout->_roots.push_back(&compiler.field_node(id, 0));
+      }
+      return layout;
+    }
+
+    bool same_field(const FieldDescriptor& left, const FieldDescriptor& right)
+    {
+      return left._id == right._id && left._name == right._name && left._base == right._base &&
+             left._size == right._size && left._doc == right._doc && left._logical == right._logical;
+    }
+
     const MessageDescriptor& select_schema(const RegistrySnapshot& snapshot, SchemaId schema)
     {
       if (schema._type == MessageType::Invalid || schema._version == 0)
@@ -832,15 +1234,20 @@ namespace angaria
   } // namespace
 
   BinaryPayloadCodec::BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields,
-                                           std::uint64_t payloadSize)
+                                           std::uint64_t payloadSize,
+                                           std::shared_ptr<const CompoundPayloadLayout> compoundLayout)
       : _schema(schema), _fields(std::move(fields)), _payloadSize(payloadSize),
-        _hasWireConstraints(std::any_of(_fields.begin(), _fields.end(), has_wire_constraints))
+        _compoundLayout(std::move(compoundLayout)),
+        _hasWireConstraints(_compoundLayout
+            ? std::ranges::any_of(_compoundLayout->_roots, [](const auto* node) { return node->_hasWireConstraints; })
+            : std::ranges::any_of(_fields, has_wire_constraints))
   {
   }
 
   BinaryPayloadCodec::BinaryPayloadCodec(BinaryPayloadCodec&& other) noexcept
       : _schema(std::exchange(other._schema, {})), _fields(std::move(other._fields)),
         _payloadSize(std::exchange(other._payloadSize, 0)),
+        _compoundLayout(std::move(other._compoundLayout)),
         _hasWireConstraints(std::exchange(other._hasWireConstraints, false))
   {
     other._fields.clear();
@@ -865,6 +1272,7 @@ namespace angaria
       _schema = std::exchange(other._schema, {});
       _fields = std::move(other._fields);
       _payloadSize = std::exchange(other._payloadSize, 0);
+      _compoundLayout = std::move(other._compoundLayout);
       _hasWireConstraints = std::exchange(other._hasWireConstraints, false);
       other._fields.clear();
     }
@@ -924,24 +1332,16 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "message.fields", "Snapshot has duplicate definitions for a referenced Field ID");
       }
-      detail::runtime_value(detail::mapped::validate_field_descriptor(descriptor));
-      detail::runtime_validate_field_policy(descriptor, ErrorCode::InvalidArgument);
+      validate_codec_field(descriptor);
       if (!names.emplace(descriptor._name, descriptor._id).second)
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "field.name", "Referenced Field names must identify unique definitions");
-      }
-      if (descriptor._base == EFieldBase::BASE_FLOAT32)
-      {
-        check_float_representation<float>();
-      }
-      else if (descriptor._base == EFieldBase::BASE_FLOAT64)
-      {
-        check_float_representation<double>();
       }
       needed->second = &descriptor;
     }
 
     std::uint64_t size{};
+    bool hasCompound{};
     for (const auto id : selected._fields)
     {
       const auto* field = referenced.at(id);
@@ -955,6 +1355,7 @@ namespace angaria
         detail::runtime_fail(ErrorCode::CapacityExceeded, "payload.capacity", "Schema payload exceeds its configured byte limit");
       }
       size = *next;
+      hasCompound |= detail::compound_kind(field->_logical._kind);
     }
     if (!detail::fits_size_t(size) || size > std::vector<std::byte>{}.max_size() ||
         selected._fields.size() > std::vector<FieldDescriptor>{}.max_size())
@@ -970,7 +1371,8 @@ namespace angaria
       ordered.push_back(detail::runtime_value(
           detail::mapped::canonicalize_field_descriptor(*referenced.at(id))));
     }
-    return BinaryPayloadCodec{selected._schema, std::move(ordered), size};
+    auto layout = hasCompound ? compile_compound_layout(snapshot, selected._fields) : nullptr;
+    return BinaryPayloadCodec{selected._schema, std::move(ordered), size, std::move(layout)};
   }
 
   Result<detail::PayloadBinding> detail::PayloadBinding::from_snapshot(const RegistrySnapshot& snapshot, SchemaId schema,
@@ -1018,14 +1420,33 @@ namespace angaria
     }
   }
 
+  bool BinaryPayloadCodec::same_layout(const BinaryPayloadCodec& other) const
+  {
+    if (_schema != other._schema || _payloadSize != other._payloadSize ||
+        !std::ranges::equal(_fields, other._fields, same_field))
+    {
+      return false;
+    }
+    if (_compoundLayout == other._compoundLayout)
+    {
+      return true;
+    }
+    return _compoundLayout && other._compoundLayout &&
+           std::ranges::equal(_compoundLayout->_nodes, other._compoundLayout->_nodes,
+              [](const auto& left, const auto& right)
+              {
+                return left.first == right.first && same_field(left.second._field, right.second._field);
+              });
+  }
+
   Result<std::vector<std::byte>> BinaryPayloadCodec::encode(std::span<const PayloadValue> values) const
   {
     try
     {
       check_valid();
-      validate_values(_fields, values);
+      validate_resolved_values(_fields, _compoundLayout.get(), values);
       std::vector<std::byte> result(static_cast<std::size_t>(_payloadSize));
-      write_payload(_fields, values, result);
+      write_resolved_payload(_fields, _compoundLayout.get(), values, result);
       return result;
     }
     catch (...)
@@ -1050,25 +1471,40 @@ namespace angaria
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.output_size",
                              "Output byte count must exactly match the schema");
       }
-      validate_values(_fields, values);
-      // Finish reading all inputs before writing the caller's output, which
-      // can overlap a value or its owned ASCII bytes. Each Field fills its
-      // entire slice, so the stack buffer needs no initial contents.
-      const auto write_staged = [&](std::span<std::byte> scratch)
-      {
-        write_payload(_fields, values, scratch);
-        std::copy(scratch.begin(), scratch.end(), output.begin());
-      };
+      // Finish reading all inputs before copying the private result. The
+      // caller's output may overlap a value or its owned ASCII bytes.
       constexpr std::size_t stackPayloadBytes = 128;
       if (output.size() <= stackPayloadBytes)
       {
         std::array<std::byte, stackPayloadBytes> scratch;
-        write_staged(std::span{scratch}.first(output.size()));
+        const auto staged = std::span{scratch}.first(output.size());
+        if (_compoundLayout)
+        {
+          validate_resolved_values(_fields, _compoundLayout.get(), values);
+          write_resolved_payload(_fields, _compoundLayout.get(), values, staged);
+        }
+        else
+        {
+          // Each flat Field fills its own slice. Validating immediately before
+          // staging it keeps both descriptor and value hot for the write.
+          check_value_count(_fields.size(), values.size());
+          std::size_t offset{};
+          for (std::size_t index = 0; index < values.size(); ++index)
+          {
+            const auto& field = _fields[index];
+            validate_value(field, values[index], index);
+            write_field(staged, offset, field, values[index]);
+            offset += field._size;
+          }
+        }
+        std::copy(staged.begin(), staged.end(), output.begin());
       }
       else
       {
+        validate_resolved_values(_fields, _compoundLayout.get(), values);
         std::vector<std::byte> scratch(output.size());
-        write_staged(scratch);
+        write_resolved_payload(_fields, _compoundLayout.get(), values, scratch);
+        std::copy(scratch.begin(), scratch.end(), output.begin());
       }
       return std::monostate{};
     }
@@ -1091,6 +1527,14 @@ namespace angaria
       // Skip the Field walk when every Field accepts all bit patterns of its width.
       if (!_hasWireConstraints)
       {
+        return std::monostate{};
+      }
+      if (_compoundLayout)
+      {
+        visit_fields(_compoundLayout->_roots, 0, [&](const auto& node, std::size_t offset, std::size_t index)
+        {
+          validate_node_wire(node, payload, offset, index);
+        });
         return std::monostate{};
       }
       std::size_t offset{};
@@ -1118,6 +1562,14 @@ namespace angaria
       }
       std::vector<PayloadValue> result;
       result.reserve(_fields.size());
+      if (_compoundLayout)
+      {
+        visit_fields(_compoundLayout->_roots, 0, [&](const auto& node, std::size_t offset, std::size_t index)
+        {
+          result.push_back(read_node(node, payload, offset, index));
+        });
+        return result;
+      }
       std::size_t offset{};
       for (std::size_t index = 0; index < _fields.size(); ++index)
       {

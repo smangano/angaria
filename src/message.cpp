@@ -4,7 +4,6 @@
 #include "message_retention.h"
 #include "runtime_state.h"
 
-#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -41,13 +40,6 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::UnsupportedPolicy, "payload.format", "Payload format differs from the admitted schema");
       }
-    }
-
-    bool same_field(const FieldDescriptor& left, const FieldDescriptor& right)
-    {
-      return left._id == right._id && left._name == right._name &&
-             left._base == right._base && left._size == right._size &&
-             left._doc == right._doc && left._logical == right._logical;
     }
   } // namespace
 
@@ -96,10 +88,7 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::UnsupportedPolicy, "message.format", "Binary decoding requires the Binary payload format");
       }
-      const auto expected = retained->fields();
-      const auto supplied = codec.fields();
-      if (codec.schema() != _header._schema || codec.payload_size() != retained->payload_size() ||
-          !std::equal(expected.begin(), expected.end(), supplied.begin(), supplied.end(), same_field))
+      if (!retained->same_layout(codec))
       {
         detail::runtime_fail(ErrorCode::SchemaConflict, "message.codec", "Codec differs from the exact retained schema definitions");
       }

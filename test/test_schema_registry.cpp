@@ -643,6 +643,78 @@ namespace
     EXPECT_EQ(require_value(reopened.registry().describe_field(time._id))._logical, time._logical);
   }
 
+  TEST_F(SchemaRegistryTest, CompoundFieldsRequireEarlierChildrenAndPreserveOrderedIdentity)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    const auto price = field(0xee000001, "Price", EFieldBase::BASE_INT64, 8);
+    const auto size = field(0xee000002, "Size", EFieldBase::BASE_UINT64, 8);
+    auto levels = field(0xee000003, "Levels", EFieldBase::BASE_BYTES, 24);
+    levels._logical._kind = FieldLogicalKind::Array;
+    levels._logical._compoundCount = 3;
+    levels._logical._compoundFields = {size._id};
+
+    // Even a well-shaped array needs an existing child. A failed registration
+    // leaves both its index slot and the immutable history untouched.
+    const auto empty = observe();
+    expect_error(actor.register_field(levels), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), empty);
+
+    require_value(actor.register_field(price));
+    require_value(actor.register_field(size));
+    auto malformed = levels;
+    --malformed._size;
+    const auto registeredChildren = observe();
+    expect_error(actor.register_field(malformed), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), registeredChildren);
+    require_value(actor.register_field(levels));
+
+    auto row = field(0xee000004, "Row", EFieldBase::BASE_BYTES, 40);
+    row._logical._kind = FieldLogicalKind::Tuple;
+    row._logical._compoundFields = {levels._id, price._id, size._id};
+    require_value(actor.register_field(row));
+    auto group = field(0xee000005, "Rows", EFieldBase::BASE_BYTES, 84);
+    group._logical._kind = FieldLogicalKind::RepeatingGroup;
+    group._logical._compoundCount = 2;
+    group._logical._compoundFields = {row._id};
+    require_value(actor.register_field(group));
+    const auto quote = message(1, 1, "Quote", {group._id});
+    require_value(actor.register_message(quote));
+
+    const auto beforeRetry = observe();
+    EXPECT_EQ(require_value(actor.register_field(row)), row._id);
+    auto changedOrder = row;
+    std::swap(changedOrder._logical._compoundFields[1], changedOrder._logical._compoundFields[2]);
+    expect_error(actor.register_field(changedOrder), ErrorCode::Conflict);
+    EXPECT_EQ(observe(), beforeRetry);
+
+    auto reopened = require_value(Session::attach(_directory));
+    const auto reader = reopened.registry();
+    EXPECT_EQ(require_value(reader.describe_field(group._id))._logical, group._logical);
+    EXPECT_EQ(require_value(reader.describe_field(row._id))._logical, row._logical);
+    EXPECT_EQ(require_value(reader.describe_message(quote._schema))._fields, quote._fields);
+  }
+
+  TEST_F(SchemaRegistryTest, CompoundDepthLimitCountsEveryNestedLayer)
+  {
+    auto created = create(24);
+    auto actor = created._creator.registry();
+    auto child = require_value(actor.register_field(field(0xee000000, "Leaf")));
+    for (unsigned depth = 1; depth <= 16; ++depth)
+    {
+      auto node = field(0xee000000u + depth, "Level" + std::to_string(depth), EFieldBase::BASE_BYTES, 8);
+      node._logical._kind = FieldLogicalKind::Tuple;
+      node._logical._compoundFields = {child};
+      child = require_value(actor.register_field(node));
+    }
+    auto excessive = field(0xee000011, "TooDeep", EFieldBase::BASE_BYTES, 8);
+    excessive._logical._kind = FieldLogicalKind::Tuple;
+    excessive._logical._compoundFields = {child};
+    const auto before = observe();
+    expect_error(actor.register_field(excessive), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), before);
+  }
+
   // Unknown wire identities and malformed text are invalid input. Recognized
   // non-scalar bases remain explicit UnsupportedPolicy until their payload
   // encodings arrive; no rejection reserves an index or changes history.

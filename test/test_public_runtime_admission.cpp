@@ -180,6 +180,101 @@ namespace
     EXPECT_NE(output.find("\"FeedSequence\" sequence = 78"), std::string::npos);
   }
 
+  TEST(PublicRuntimeAdmission, CompoundWireValidationAndExactChildDefinitionsSurviveReplay)
+  {
+    PublicRuntimeFixture fixture;
+    auto& created = fixture.created();
+    auto registry = created._creator.registry();
+    const auto word = require_value(registry.find_field("Value"));
+    FieldDescriptor pair;
+    pair._id = FieldId{0xee000002};
+    pair._name = "Pair";
+    pair._base = EFieldBase::BASE_BYTES;
+    pair._size = 16;
+    pair._logical._kind = FieldLogicalKind::Array;
+    pair._logical._compoundFields = {word};
+    pair._logical._compoundCount = 2;
+    FieldDescriptor flag;
+    flag._id = FieldId{0xee000003};
+    flag._name = "Flag";
+    flag._base = EFieldBase::BASE_BYTE;
+    flag._size = 1;
+    flag._logical._kind = FieldLogicalKind::Boolean;
+    FieldDescriptor group;
+    group._id = FieldId{0xee000004};
+    group._name = "Samples";
+    group._base = EFieldBase::BASE_BYTES;
+    group._size = 38;
+    group._logical._kind = FieldLogicalKind::RepeatingGroup;
+    group._logical._compoundFields = {require_value(registry.register_field(pair)),
+                                      require_value(registry.register_field(flag))};
+    group._logical._compoundCount = 2;
+    MessageDescriptor example;
+    example._name = "Example";
+    example._schema = {MessageType{2}, 1};
+    example._fields = {require_value(registry.register_field(group))};
+    const auto schema = require_value(registry.register_message(example));
+    const auto codec = require_value(BinaryPayloadCodec::from_registry(registry, schema, 38));
+    const std::array<PayloadValue, 1> values{GroupValue{{TupleValue{{ArrayValue{{std::int64_t{-1}, std::int64_t{2}}}, true}}}}};
+    const auto payload = require_value(codec.encode(values));
+
+    auto writer = require_value(created._creator.open_writer(fixture.queues()[0]));
+    auto consumer = require_value(created._session.attach_task(fixture.consumer_ids()[0]));
+    auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+    const auto id = require_value(created._creator.next_publication_id());
+    MessageHeader header;
+    header._schema = schema;
+    header._payloadBytes = payload.size();
+
+    // Raw Binary sends go through the same validation as typed values. A
+    // malformed inactive row is rejected before reserving a Queue sequence.
+    auto malformed = payload;
+    malformed.back() = std::byte{1};
+    expect_error(writer.send(id, MessageView{header, malformed}), ErrorCode::InvalidArgument);
+    expect_accepted(require_value(writer.send(id, MessageView{header, payload})), id, fixture.queues()[0]);
+    expect_error(writer.send(id, MessageView{header, malformed}), ErrorCode::Conflict);
+    const auto received = source.receive();
+    const auto* delivery = std::get_if<Delivery>(&received);
+    ASSERT_NE(delivery, nullptr);
+    const auto copy = require_value(delivery->_message.copy_message(38));
+    EXPECT_EQ(require_value(copy.decode(codec)), (std::vector<PayloadValue>{values[0]}));
+    EXPECT_EQ(delivery->_message._header._queueSequence, 1u);
+
+    // An independent codec with an unchanged root and a different child of
+    // the same width cannot reinterpret this retained owning message.
+    auto definitions = require_value(registry.snapshot());
+    const auto child = std::ranges::find_if(definitions._fields, [&](const auto& entry)
+    {
+      return entry._descriptor._id == flag._id;
+    });
+    ASSERT_NE(child, definitions._fields.end());
+    child->_descriptor._logical = {};
+    auto different = require_value(BinaryPayloadCodec::from_snapshot(definitions, schema, 38));
+    expect_error(copy.decode(different), ErrorCode::SchemaConflict);
+    require_value(source.acknowledge(delivery->_token));
+    require_value(source.close());
+
+    auto attached = require_value(Session::attach(fixture.directory()));
+    const auto reconstructed = require_value(BinaryPayloadCodec::from_registry(attached.registry(), schema, 38));
+    EXPECT_EQ(require_value(copy.decode(reconstructed)), (std::vector<PayloadValue>{values[0]}));
+    auto archive = require_value(LogArchive::capture_live(attached));
+    EXPECT_EQ(archive.publication_count(), 1u);
+    auto cursor = require_value(archive.publications());
+    const auto replayed = require_value(cursor.read_next());
+    ASSERT_TRUE(replayed);
+    EXPECT_EQ(replayed->_message._header._publication, id);
+    EXPECT_EQ(replayed->_message._payload, payload);
+    std::stringstream stream;
+    require_value(archive.export_capture(stream));
+    auto reader = require_value(MessageCaptureReader::create(stream, 512, 1024));
+    const auto captured = require_value(reader.read_next());
+    ASSERT_TRUE(captured);
+    EXPECT_EQ(captured->_payload, payload);
+    const auto inspector = require_value(MessageInspector::from_session(attached));
+    const auto output = require_value(inspector.inspect(MessageRecordView{captured->_header, captured->_payload}));
+    EXPECT_NE(output.find("\"Samples\" group<max_rows=2> = [([-1, 2], true)]"), std::string::npos);
+  }
+
   TEST(PublicRuntimeAdmission, DefaultAcknowledgmentKeepsAnExactPinUntilAcknowledgeOrRelease)
   {
     PublicRuntimeFixture fixture;

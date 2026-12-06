@@ -473,6 +473,20 @@ def scalar_formats_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Scalar formats lesson omitted {marker!r}: {output!r}")
 
 
+def compound_fields_example(executable, fixture, workspace):
+    directory = workspace / "compound-fields"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Round-tripped three readings, one status tuple, and 2 history rows in 24 Binary bytes.",
+        "An empty history group uses 24 Binary bytes for the same message.",
+        "Four history rows returned InvalidArgument.",
+    ):
+        check(marker in output.splitlines(), f"Compound Fields lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -510,6 +524,8 @@ def main():
     parser.add_argument("labeled_payloads_configuration", type=Path, help="lesson 32 TOML fixture")
     parser.add_argument("scalar_formats", type=Path, help="lesson 33 scalar formats executable")
     parser.add_argument("scalar_formats_configuration", type=Path, help="lesson 33 TOML fixture")
+    parser.add_argument("compound_fields", type=Path, help="lesson 34 compound Fields executable")
+    parser.add_argument("compound_fields_configuration", type=Path, help="lesson 34 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -540,6 +556,8 @@ def main():
                                      arguments.labeled_payloads_configuration.resolve(), workspace)
             scalar_formats_example(arguments.scalar_formats.resolve(),
                                    arguments.scalar_formats_configuration.resolve(), workspace)
+            compound_fields_example(arguments.compound_fields.resolve(),
+                                      arguments.compound_fields_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1

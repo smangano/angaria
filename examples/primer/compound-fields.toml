@@ -1,0 +1,63 @@
+# Copy this file to a fresh directory before running lesson 34.
+config_version = 5
+
+[session]
+name = "Primer compound Fields"
+directory = "compound-session"
+max_log_bytes = 1048576
+
+[limits]
+tasks = 1
+queues = 0
+source_sets = 0
+publishing_sets = 0
+memberships_per_set = 0
+fields = 6
+message_schemas = 1
+symbols = 0
+string_pool_bytes = 0
+
+[[tasks]]
+name = "Setup"
+
+# Define each Field before the arrays, tuples, or groups that refer to it.
+[[fields]]
+name = "Reading"
+id = 0xee000040
+type = "uint16"
+
+[[fields]]
+name = "SensorId"
+id = 0xee000041
+type = "byte"
+
+[[fields]]
+name = "Ready"
+id = 0xee000042
+type = "bool"
+
+[[fields]]
+name = "CurrentReadings"
+id = 0xee000043
+type = "array"
+element = "Reading"
+count = 3
+
+[[fields]]
+name = "Status"
+id = 0xee000044
+type = "tuple"
+fields = ["SensorId", "Ready"]
+
+[[fields]]
+name = "History"
+id = 0xee000045
+type = "repeating_group"
+fields = ["Status", "Reading"]
+max_rows = 3
+
+[[messages]]
+name = "RoomReadings"
+type = 1
+version = 1
+fields = ["CurrentReadings", "Status", "History"]

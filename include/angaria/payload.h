@@ -8,16 +8,20 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <memory>
 #include <span>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
 namespace angaria
 {
   class Registry;
+  class MessageInspector;
   namespace detail
   {
+    struct CompoundPayloadLayout;
     struct PayloadBinding;
   }
 
@@ -102,14 +106,51 @@ namespace angaria
     bool operator==(const GuidValue&) const = default;
   };
 
-  // Alternatives distinguish both exact scalar widths and logical meaning.
-  // A byte, Boolean, bit field, and enum cannot silently stand in for each other.
+  struct PayloadElement;
+
+  struct ArrayValue
+  {
+    std::vector<PayloadElement> _elements;
+    bool operator==(const ArrayValue&) const = default;
+  };
+
+  struct TupleValue
+  {
+    std::vector<PayloadElement> _fields;
+    bool operator==(const TupleValue&) const = default;
+  };
+
+  struct GroupValue
+  {
+    std::vector<TupleValue> _rows;
+    bool operator==(const GroupValue&) const = default;
+  };
+
+  // Alternatives distinguish scalar widths and the declared logical Field kind.
   using PayloadValue = std::variant<char, std::uint8_t, std::int16_t, std::uint16_t,
                                      std::int32_t, std::uint32_t, std::int64_t,
                                      std::uint64_t, float, double, std::int8_t, bool,
                                      BitFieldValue, EnumValue, FixedAsciiValue, BitField128Value,
                                      BitField256Value, DateValue, TimeValue, DateTimeValue,
-                                     TimestampValue, DurationValue, SequenceValue, GuidValue>;
+                                     TimestampValue, DurationValue, SequenceValue, GuidValue,
+                                     ArrayValue, TupleValue, GroupValue>;
+
+  // A nested position accepts the same owning alternatives as a message Field.
+  struct PayloadElement : PayloadValue
+  {
+    using PayloadValue::PayloadValue;
+    using PayloadValue::operator=;
+
+    PayloadElement() = default;
+    PayloadElement(const PayloadValue& value) : PayloadValue(value)
+    {
+    }
+    PayloadElement(PayloadValue&& value) noexcept : PayloadValue(std::move(value))
+    {
+    }
+    bool operator==(const PayloadElement&) const = default;
+  };
+
   using ScalarValue = PayloadValue;
 
   // An owning, resolved exact schema for binary payloads. Bytes follow
@@ -142,15 +183,20 @@ namespace angaria
     Result<std::vector<PayloadValue>> decode(std::span<const std::byte> payload) const;
 
   private:
+    friend class MessageInspector;
+    friend struct Message;
     friend struct detail::PayloadBinding;
     static BinaryPayloadCodec compile(const RegistrySnapshot& snapshot, const MessageDescriptor& descriptor,
                                      std::uint64_t maxPayloadBytes);
-    BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields, std::uint64_t payloadSize);
+    BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields, std::uint64_t payloadSize,
+                       std::shared_ptr<const detail::CompoundPayloadLayout> compoundLayout);
     void check_valid() const;
+    bool same_layout(const BinaryPayloadCodec& other) const;
 
     SchemaId _schema;
     std::vector<FieldDescriptor> _fields;
     std::uint64_t _payloadSize{};
+    std::shared_ptr<const detail::CompoundPayloadLayout> _compoundLayout;
     bool _hasWireConstraints{};
   };
 } // namespace angaria

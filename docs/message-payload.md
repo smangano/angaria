@@ -2,7 +2,7 @@
 
 Milestone 3 implements `BinaryPayloadCodec` in [angaria/payload.h](../include/angaria/payload.h): step 3.1 introduced scalar values, and step 3.3 adds basic logical Fields and int8. A **payload** is the application data carried by a message. The codec converts the values of one exact registered schema into bytes and back. Step 3.4 adds the [portable message envelope](message-record.md); storage, publication, and delivery follow their implementation steps.
 
-The [ninth primer example](../examples/primer/09_payload.cpp) registers two Quote versions. The [tenth example](../examples/primer/10_logical_fields.cpp) uses TOML version 2 and logical values, including an exact caller-owned output buffer. The [thirty-third example](../examples/primer/33_scalar_formats.cpp) uses TOML version 4 and the extended scalars. These examples all operate without a Queue.
+The [ninth primer example](../examples/primer/09_payload.cpp) registers two Quote versions. The [tenth example](../examples/primer/10_logical_fields.cpp) uses TOML version 2 and logical values, including an exact caller-owned output buffer. The [thirty-third example](../examples/primer/33_scalar_formats.cpp) uses TOML version 4 and the extended scalars. The [thirty-fourth example](../examples/primer/34_compound_fields.cpp) uses TOML version 5 and nested compound Fields. These examples all operate without a Queue.
 
 ## Select an exact schema
 
@@ -80,4 +80,4 @@ Errors carry a path and message. Value errors identify the payload input, includ
 
 The Registry factory can also propagate errors from its snapshot operation, such as invalid ownership or failure to validate the Session. A payload codec does not bypass those Registry checks.
 
-Compound Fields, pools, and additional structured payload formats follow later steps. Each supported Binary value pairs the storage base, logical metadata, and exact width described in the Field contracts. The legacy [field templates](../include/angaria/field.h) and v0 queue demo have a separate earlier format.
+Step 9.3 adds [compound Fields](compound-fields.md). Arrays and tuples pack their children in place. Repeating groups store a row count and reserve fixed space for all allowed rows. Shared pools and additional structured payload formats follow later steps. Each supported Binary value pairs the storage base, logical metadata, and exact width described in the Field contracts. The legacy [field templates](../include/angaria/field.h) and v0 queue demo have a separate earlier format.

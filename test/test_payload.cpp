@@ -119,6 +119,15 @@ namespace
     return snapshot({std::move(descriptor)}, {id});
   }
 
+  FieldDescriptor compound_field(FieldLogicalKind kind, std::uint32_t size, std::uint32_t id,
+                                  std::string name, std::vector<FieldId> members, std::uint32_t count = 0)
+  {
+    auto descriptor = logical_field(kind, EFieldBase::BASE_BYTES, size, id, std::move(name));
+    descriptor._logical._compoundFields = std::move(members);
+    descriptor._logical._compoundCount = count;
+    return descriptor;
+  }
+
   // Native send needs to admit caller-supplied bytes without building a vector
   // of application values. Validation enforces the same logical wire rules as
   // decode, including an error in the last Field after a valid earlier prefix.
@@ -1017,6 +1026,151 @@ namespace
     const std::array<PayloadValue, 1> values{EnumValue{std::int16_t{5}}};
     expect_error(original.encode_into(values, output), ErrorCode::InvalidState, "payload.codec");
     EXPECT_EQ(output, before);
+  }
+
+  TEST(CompoundPayloadTest, PackedNestedValuesPreserveIndependentGoldenAndCodecOwnership)
+  {
+    const auto enabled = logical_field(FieldLogicalKind::Boolean, EFieldBase::BASE_BYTE, 1,
+                                        0xee000001, "Enabled");
+    const auto word = field(EFieldBase::BASE_UINT16, 2, 0xee000002, "Word");
+    const auto array = compound_field(FieldLogicalKind::Array, 4, 0xee000003, "Words", {word._id}, 2);
+    const auto tuple = compound_field(FieldLogicalKind::Tuple, 5, 0xee000004, "Quote", {enabled._id, array._id});
+    const auto group = compound_field(FieldLogicalKind::RepeatingGroup, 14, 0xee000005, "Quotes", {tuple._id}, 2);
+
+    // Snapshots own definitions and may present them in any order. The codec
+    // resolves shared array/tuple definitions once and does not borrow them.
+    auto definitions = snapshot({group, tuple, enabled, word, array}, {tuple._id, group._id, enabled._id});
+    auto compiled = codec(definitions, 20);
+    auto retained = compiled;
+    auto moved = std::move(compiled);
+    definitions = {};
+    EXPECT_EQ(retained.payload_size(), 20u);
+    ASSERT_EQ(retained.fields().size(), 3u);
+    EXPECT_EQ(retained.fields()[1]._id, group._id);
+
+    const TupleValue standalone{{true, ArrayValue{{std::uint16_t{0xa1b2}, std::uint16_t{0xc3d4}}}}};
+    const TupleValue entry{{false, ArrayValue{{std::uint16_t{0x0123}, std::uint16_t{0x4567}}}}};
+    const std::vector<PayloadValue> values{standalone, GroupValue{{TupleValue{{entry}}}}, true};
+    const auto golden = octets({1, 0xb2, 0xa1, 0xd4, 0xc3,
+                                1, 0, 0, 0, 0, 0x23, 0x01, 0x67, 0x45, 0, 0, 0, 0, 0,
+                                1});
+    EXPECT_EQ(require_value(moved.encode(values)), golden);
+    EXPECT_EQ(require_value(retained.decode(golden)), values);
+    require_value(retained.validate(golden));
+    auto caller = golden;
+    std::ranges::fill(caller, std::byte{0x7f});
+    require_value(retained.encode_into(values, caller));
+    EXPECT_EQ(caller, golden);
+    expect_error(compiled.decode(golden), ErrorCode::InvalidState);
+  }
+
+  TEST(CompoundPayloadTest, GroupSlotsValidateActiveValuesAndCanonicalUnusedBytes)
+  {
+    const auto side = enum_field(EFieldBase::BASE_BYTE, 1,
+        {{"Buy", std::uint64_t{1}}, {"Sell", std::uint64_t{2}}}, 0xee000001, "Side");
+    const auto group = compound_field(FieldLogicalKind::RepeatingGroup, 6, 0xee000002, "Orders", {side._id}, 2);
+    const auto array = compound_field(FieldLogicalKind::Array, 12, 0xee000003, "Books", {group._id}, 2);
+    const auto compiled = codec(snapshot({side, group, array}, {array._id}), 12);
+    const GroupValue full{{TupleValue{{EnumValue{std::uint8_t{2}}}}, TupleValue{{EnumValue{std::uint8_t{1}}}}}};
+    const ArrayValue both{{GroupValue{}, full}};
+    // The empty group has no active enum values. Its reserved zero slots are
+    // valid even though zero is not a declared application enum number.
+    const auto golden = octets({0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 1});
+    EXPECT_EQ(require_value(compiled.encode({both})), golden);
+    EXPECT_EQ(require_value(compiled.decode(golden)), (std::vector<PayloadValue>{both}));
+    require_value(compiled.validate(golden));
+
+    auto malformed = golden;
+    malformed[9] = std::byte{1}; // Count is decoded little endian and checked before walking a row.
+    expect_error(compiled.validate(malformed), ErrorCode::InvalidArgument, "payload.values[0]");
+    expect_error(compiled.decode(malformed), ErrorCode::InvalidArgument, "payload.values[0]");
+    malformed = golden;
+    malformed[4] = std::byte{1}; // An inactive slot must be all zero, even if its byte is otherwise legal.
+    expect_error(compiled.validate(malformed), ErrorCode::InvalidArgument);
+    expect_error(compiled.decode(malformed), ErrorCode::InvalidArgument);
+    malformed = golden;
+    malformed[11] = std::byte{}; // An active slot still obeys its child Field's validation.
+    expect_error(compiled.validate(malformed), ErrorCode::InvalidArgument);
+    expect_error(compiled.decode(malformed), ErrorCode::InvalidArgument);
+    expect_error(compiled.validate(std::span{golden}.first(11)), ErrorCode::InvalidArgument, "payload.size");
+    malformed = golden;
+    malformed.push_back(std::byte{});
+    expect_error(compiled.decode(malformed), ErrorCode::InvalidArgument, "payload.size");
+  }
+
+  TEST(CompoundPayloadTest, NestedTypedFailuresLeaveCallerBytesAsTheyWere)
+  {
+    const auto leaf = field(EFieldBase::BASE_UINT16, 2, 0xee000001, "Leaf");
+    const auto array = compound_field(FieldLogicalKind::Array, 4, 0xee000002, "Pair", {leaf._id}, 2);
+    const auto tuple = compound_field(FieldLogicalKind::Tuple, 4, 0xee000003, "Tuple", {array._id});
+    const auto group = compound_field(FieldLogicalKind::RepeatingGroup, 8, 0xee000004, "Group", {tuple._id}, 1);
+    const auto compiled = codec(snapshot({group, leaf, tuple, array}, {group._id}));
+    const auto complete = TupleValue{{ArrayValue{{std::uint16_t{0}, std::uint16_t{1}}}}};
+    const std::array<PayloadValue, 6> failures{
+        TupleValue{{complete}},
+        GroupValue{{TupleValue{{complete}}, TupleValue{{complete}}}},
+        GroupValue{{TupleValue{}}},
+        GroupValue{{TupleValue{{TupleValue{}}}}},
+        GroupValue{{TupleValue{{TupleValue{{ArrayValue{{std::uint16_t{0}}}}}}}}},
+        GroupValue{{TupleValue{{TupleValue{{ArrayValue{{std::uint16_t{0}, std::uint8_t{1}}}}}}}}},
+    };
+    const std::vector<std::byte> untouched(8, std::byte{0xa5});
+    for (const auto& value : failures)
+    {
+      const std::array<PayloadValue, 1> inputs{value};
+      auto caller = untouched;
+      expect_error(compiled.encode_into(inputs, caller), ErrorCode::InvalidArgument, "payload.values[0]");
+      EXPECT_EQ(caller, untouched);
+    }
+  }
+
+  TEST(CompoundPayloadTest, CompilationRejectsInvalidDescendantsWidthsAndCycles)
+  {
+    const auto leaf = field(EFieldBase::BASE_UINT16, 2, 0xee000001, "Leaf");
+    const auto pair = compound_field(FieldLogicalKind::Array, 4, 0xee000002, "Pair", {leaf._id}, 2);
+    const auto outer = compound_field(FieldLogicalKind::Tuple, 4, 0xee000003, "Outer", {pair._id});
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, pair}, {outer._id}), sample_schema, 64),
+                 ErrorCode::NotFound, "field.children");
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, pair, leaf, leaf}, {outer._id}), sample_schema, 64),
+                 ErrorCode::InvalidArgument, "field.children");
+    auto invalid = pair;
+    invalid._size = 3;
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, invalid, leaf}, {outer._id}), sample_schema, 64),
+                 ErrorCode::InvalidArgument, "field.size");
+    invalid = pair;
+    invalid._logical._compoundCount = std::numeric_limits<std::uint32_t>::max();
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, invalid, leaf}, {outer._id}), sample_schema, 64),
+                 ErrorCode::InvalidArgument, "field.size");
+    const auto cycle = compound_field(FieldLogicalKind::Tuple, 4, 0xee000002, "Loop", {outer._id});
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, cycle}, {outer._id}), sample_schema, 64),
+                 ErrorCode::InvalidArgument, "field.children");
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, pair, leaf}, {outer._id}), sample_schema, 3),
+                 ErrorCode::CapacityExceeded, "payload.capacity");
+  }
+
+  TEST(CompoundPayloadTest, SixteenCompoundLayersAreAcceptedAndDeeperGraphsReject)
+  {
+    const auto leaf = field(EFieldBase::BASE_BYTE, 1, 0xee000001, "Leaf");
+    std::vector<FieldDescriptor> fields{leaf};
+    PayloadValue nested = std::uint8_t{42};
+    for (std::uint32_t index = 1; index <= 16; ++index)
+    {
+      const auto child = fields.back()._id;
+      fields.push_back(compound_field(FieldLogicalKind::Tuple, 1, 0xee000001 + index,
+                                      "Layer" + std::to_string(index), {child}));
+      nested = TupleValue{{std::move(nested)}};
+    }
+    const auto top = fields.back()._id;
+    const auto compiled = codec(snapshot(fields, {top}));
+    EXPECT_EQ(require_value(compiled.encode({nested})), octets({42}));
+    EXPECT_EQ(require_value(compiled.decode(octets({42}))), (std::vector<PayloadValue>{nested}));
+
+    // Earlier roots can cache a reachable subtree. Checking its resolved
+    // height still detects an over-depth later root without recursing anew.
+    const auto extra = compound_field(FieldLogicalKind::Tuple, 1, 0xee000012, "Extra", {top});
+    fields.push_back(extra);
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot(fields, {top, extra._id}), sample_schema, 8),
+                 ErrorCode::InvalidArgument, "field.depth");
   }
 
   class PayloadRegistryTest : public testing::Test

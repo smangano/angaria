@@ -157,6 +157,7 @@ namespace angaria::detail
     mapped::FieldDefinition _definition;
     std::uint64_t _reference{};
     std::uint64_t _indexOffset{};
+    unsigned _compoundDepth{};
   };
 
   struct LoadedSchema
@@ -193,6 +194,8 @@ namespace angaria::detail
   LoadedSchemaContext runtime_schema_context(RuntimeAccess& access, SchemaId schema);
   LoadedSchema runtime_schema(RuntimeAccess& access, SchemaId schema);
   void runtime_validate_field_policy(const FieldDescriptor& descriptor, ErrorCode invalidCode);
+  void validate_compound_field(const FieldDescriptor& descriptor, std::span<const LoadedField> fields,
+                               ErrorCode code);
   mapped::SessionDefinition runtime_session_definition(RuntimeAccess& access);
   void runtime_validate_options(const SessionOptions& options, ErrorCode invalidCode);
   void runtime_check_task(const std::shared_ptr<TaskState>& task);

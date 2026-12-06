@@ -299,7 +299,10 @@ namespace angaria
     Timestamp,
     Duration,
     Sequence,
-    Guid
+    Guid,
+    Array,
+    Tuple,
+    RepeatingGroup
   };
 
   enum class DateShape
@@ -354,6 +357,11 @@ namespace angaria
     DateShape _dateShape{DateShape::CalendarDate};
     ClockNotation _clockNotation{ClockNotation::TwentyFourHour};
     ZoneRepresentation _zone{ZoneRepresentation::Utc};
+    // Array stores one element Field and its repeat count. Tuple stores ordered
+    // member Fields and a zero count. RepeatingGroup stores ordered row Fields
+    // and its maximum row count. Each reference names an immutable definition.
+    std::vector<FieldId> _compoundFields{};
+    std::uint32_t _compoundCount{};
 
     bool operator==(const FieldLogicalMetadata&) const = default;
   };

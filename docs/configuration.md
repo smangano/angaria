@@ -10,7 +10,7 @@ The example registers three process Tasks, MarketData, StrategyHost, and Risk, p
 
 ## File structure and values
 
-The root key `config_version` is required and must be an integer from `1` through `4`. Version 1 provides the ordinary scalar Field syntax. Version 2 adds the [basic logical Field forms](logical-fields.md#toml-version-2) and int8. Version 3 adds [bounded byte schemas](#bounded-byte-message-declarations). Version 4 adds [extended scalar Field forms](scalar-formats.md#declare-fields-in-toml). Each later version accepts the earlier forms. Each version uses `session` and `limits` tables, optional `defaults` tables, and arrays of tables declaring Tasks, Source Queue Sets, Queues, Publishing Queue Sets, Fields, and Messages. Declaration arrays may be omitted or empty. Each declared category must fit its reserved capacity.
+The root key `config_version` is required and must be an integer from `1` through `5`. Version 1 provides the ordinary scalar Field syntax. Version 2 adds the [basic logical Field forms](logical-fields.md#toml-version-2) and int8. Version 3 adds [bounded byte schemas](#bounded-byte-message-declarations). Version 4 adds [extended scalar Field forms](scalar-formats.md#declare-fields-in-toml). Version 5 adds [compound Field forms](compound-fields.md#declare-and-use-compound-fields). Each later version accepts the earlier forms. Each version uses `session` and `limits` tables, optional `defaults` tables, and arrays of tables declaring Tasks, Source Queue Sets, Queues, Publishing Queue Sets, Fields, and Messages. Declaration arrays may be omitted or empty. Each declared category must fit its reserved capacity.
 
 Names and references are case-sensitive strings. During creation a reference names a declared entity of the required kind; declaration order does not constrain forward references. During file-based attachment a reference may also name an entity already registered in the Session. Entity names identify one entity in their Registry namespace. Source and Publishing Queue Sets share the Queue Set namespace. Duplicate declarations and conflicting identities are configuration errors, even when duplicate descriptors are identical. The optional `doc` key supplies documentation for each declared Task, Queue, Queue Set, Field, or Message.
 
@@ -152,9 +152,11 @@ Step 3.3 adds version-2 `int8`, `bool`, `bits` with width 8/16/32/64, `enum` wit
 
 Step 9.2 adds version-4 `bits` widths of 128 and 256 and the `date`, `time`, `date_time`, `timestamp`, `duration`, `sequence`, and `guid` types. The [scalar format contract](scalar-formats.md#declare-fields-in-toml) specifies each Field's keys, values, and representation. [Primer lesson 33](primer.md#33-encode-dates-times-and-other-fixed-width-scalars) runs with a complete example.
 
+Step 9.3 adds version-5 `array`, `tuple`, and `repeating_group`. Declare child Fields before their parents. The loader calculates the Binary width from the child definitions and the repeat count or row limit. [Compound Field contract](compound-fields.md#declare-and-use-compound-fields) · [Primer lesson 34](primer.md#34-combine-arrays-tuples-and-repeating-groups)
+
 ### Bounded byte message declarations
 
-In versions 3 and 4, `payload_profile` accepts `fixed_binary` (the default) or `bounded_bytes`. For `bounded_bytes`, supply a positive integer `max_payload_bytes` and omit `fields` or set it to `[]`. The maximum must fit the native size and one-destination record bounds. A valid payload may contain any bytes, with lengths from zero through the declared maximum. A fixed Binary schema derives its width from its Fields and leaves `max_payload_bytes` absent.
+In versions 3 through 5, `payload_profile` accepts `fixed_binary` (the default) or `bounded_bytes`. For `bounded_bytes`, supply a positive integer `max_payload_bytes` and omit `fields` or set it to `[]`. The maximum must fit the native size and one-destination record bounds. A valid payload may contain any bytes, with lengths from zero through the declared maximum. A fixed Binary schema derives its width from its Fields and leaves `max_payload_bytes` absent.
 
 A bounded schema can set `payload_format` to `"opaque_bytes"` (the default), `"fix_tag_value"`, or `"sbe"`. A fixed schema uses `"binary"` or leaves the format unset. The message header must match the registered format. A different format requires a new schema version. [FIX TagValue and SBE payloads](labeled-payloads.md)
 
@@ -171,7 +173,7 @@ max_payload_bytes = 1024
 
 Use this declaration with the usual `session`, `limits`, and topology tables. The [runnable example's TOML](../examples/primer/bounded-bytes.toml) shows a complete file. Registering the schema records only its metadata. Each accepted publication consumes the actual encoded record size in the producer log. Archive limits independently bound reading and copying records. Changing the profile or maximum requires a new schema version. [Bounded byte contract](bounded-byte-payloads.md)
 
-The TOML schema version is independent of the native format. All supported TOML versions create a format-5.10 Session on this runtime.
+The TOML schema version is independent of the native format. All supported TOML versions create a format-5.11 Session on this runtime.
 
 ## Registration and activation
 
