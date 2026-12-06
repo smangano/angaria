@@ -416,6 +416,20 @@ def disk_limited_recording_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Disk-limited recording lesson omitted {marker!r}: {output!r}")
 
 
+def recorded_retention_example(executable, fixture, workspace):
+    directory = workspace / "recorded-retention"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "The open Source and frozen archive each returned OwnershipBusy when reclaiming.",
+        "Reclaimed frames 1 and 2. The oldest publication now returns HistoryUnavailable.",
+        "The reopened Source and the new archive both start at frame 3.",
+    ):
+        check(marker in output.splitlines(), f"Recorded retention lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -445,6 +459,8 @@ def main():
     parser.add_argument("segmented_recording_configuration", type=Path, help="lesson 28 TOML fixture")
     parser.add_argument("disk_limited_recording", type=Path, help="lesson 29 disk-limited recording executable")
     parser.add_argument("disk_limited_recording_configuration", type=Path, help="lesson 29 TOML fixture")
+    parser.add_argument("recorded_retention", type=Path, help="lesson 30 recorded retention executable")
+    parser.add_argument("recorded_retention_configuration", type=Path, help="lesson 30 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -468,10 +484,12 @@ def main():
             segmented_recording_example(arguments.segmented_recording.resolve(), arguments.segmented_recording_configuration.resolve(), workspace)
             disk_limited_recording_example(arguments.disk_limited_recording.resolve(),
                                            arguments.disk_limited_recording_configuration.resolve(), workspace)
+            recorded_retention_example(arguments.recorded_retention.resolve(),
+                                       arguments.recorded_retention_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed, including disk-limited recording and replay.")
+    print("Primer examples passed, including disk-limited recording, replay and reclamation.")
     return 0
 
 

@@ -39,12 +39,14 @@ namespace angaria::detail::mapped
   // atfork invalidates child copies without unlocking the parent's description.
   struct CoordinationDescriptor
   {
+    enum class Claim { None, Shared, Exclusive };
+
     ~CoordinationDescriptor();
     int _fd{-1};
     CoordinationRegistry* _registry{};
     CoordinationDescriptor* _next{};
     bool _linked{};
-    bool _exclusiveClaim{};
+    Claim _claim{};
     FileIdentity _identity{};
   };
 
@@ -59,5 +61,5 @@ namespace angaria::detail::mapped
   int lock_coordination(int descriptor, int operation) noexcept;
   bool owns_coordination(const CoordinationDescriptor& descriptor) noexcept;
   OperationResult claim_coordination(CoordinationDescriptor& descriptor,
-                                     const std::filesystem::path& diagnostic);
+                                     const std::filesystem::path& diagnostic, bool shared);
 } // namespace angaria::detail::mapped

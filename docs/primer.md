@@ -2,7 +2,7 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry messages between those participants.
 
-Framework **0.8.4** adds disk-limited recording for a producer Task. The twenty-nine lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
+Framework **0.8.5** adds explicit reclamation of consumed disk-limited history. The thirty lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
 
 Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings. Lesson 21 publishes one message to two independent consumers and shows what happens when one Queue fills. Lesson 22 puts these calls together in five cooperating processes.
 
@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default for recorded Sources. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Recorded Queues retain accepted messages for replay in either acknowledgment mode. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay. Ephemeral Queues carry live messages without a processing acknowledgment or replay history. [Lesson 27](#27-send-live-telemetry-through-an-ephemeral-queue) demonstrates the shared-memory profile.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.7** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.8** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_29_disk_limited_recording`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_30_reclaim_recorded_history`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -546,7 +546,7 @@ The 11 bytes are one Boolean byte, two flag bytes, one enum byte, six ASCII byte
 
 Field definitions remain immutable. Changing an enum mapping, width, or logical meaning requires a new Field ID and name, followed by a new message-schema version referencing it. A new message version alone cannot edit a Field used by earlier schemas. The existing base codes 0 through 25 retain their meanings; signed int8 adds code 26.
 
-Current Sessions use native format **5.7** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
+Current Sessions use native format **5.8** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
 
 This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope; Queue delivery follows its roadmap milestones.
 
@@ -1363,6 +1363,26 @@ After reopening, the archive replayed the first consumed frame.
 ```
 
 `producer_capacity()` reports used records and allocated storage. Available space is an estimate shared with other work on the filesystem. Keep the original publication ID if a call returns `OutcomeUnknown` and use `publication_status()` to check for earlier acceptance. [Task storage settings](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
+
+## 30. Reclaim consumed recorded history
+
+**Reclamation** releases the files that store an older part of the recording. The [TOML setup](../examples/primer/recorded-retention.toml) gives the disk-limited recorder one reliable Queue and a Source with acknowledgment disabled. The application chooses when to reclaim history and how long to keep it.
+
+The [program](../examples/primer/30_reclaim_recorded_history.cpp) sends and receives four frames. `recorded_retained_range()` reports which publications are still available. The producer requests reclamation through Queue sequence 2. An open Source and a frozen archive each protect their history and produce `OwnershipBusy`. After the Source closes and the archive goes out of scope, the same request frees the segments for frames 1 and 2.
+
+`publication_status()` returns `HistoryUnavailable` for frame 1, so the application treats its old outcome as unknown. The reopened Source and a new archive start at frame 3. The surviving frames keep their original Queue sequences and publication IDs.
+
+```sh
+mkdir "$primer_workspace/30-recorded-retention"
+cp examples/primer/recorded-retention.toml "$primer_workspace/30-recorded-retention/settings.toml"
+./build/angaria_primer_30_reclaim_recorded_history "$primer_workspace/30-recorded-retention/settings.toml"
+```
+
+```text
+The open Source and frozen archive each returned OwnershipBusy when reclaiming.
+Reclaimed frames 1 and 2. The oldest publication now returns HistoryUnavailable.
+The reopened Source and the new archive both start at frame 3.
+```
 
 ## Understand bounds and ordinary failures
 

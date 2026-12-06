@@ -159,21 +159,38 @@ int main(int argc, char** argv)
       standalone_reader_first(directory);
       return 0;
     }
+    if (mode == "retention-reader")
+    {
+      const auto paths = support::producer_log_paths(directory);
+      auto reader = support::require_value(recorded::ProducerLogReader::open(
+          paths._log, support::retained_producer_log_options()));
+      const auto cut = support::require_value(reader.capture());
+      support::report('P');
+      support::report(static_cast<std::uint64_t>(cut.record_count()));
+      support::wait_for_parent();
+      return 0;
+    }
+    const bool retention = mode == "retention-before-publish" || mode == "retention-after-publish" ||
+                           mode == "retention-after-unlink";
     const bool diskLimited = mode == "disk-before-tail" || mode == "disk-after-tail";
     const bool segmented = mode == "segment-before-publish" || mode == "segment-reservation-failure" ||
                            mode == "segment-before-tail" || mode == "segment-after-tail";
-    if (mode != "partial" && mode != "before" && mode != "after" && mode != "hold" && !segmented && !diskLimited)
+    if (mode != "partial" && mode != "before" && mode != "after" && mode != "hold" && !segmented && !diskLimited && !retention)
     {
       throw std::runtime_error("Unknown producer-log worker checkpoint");
     }
-    const auto point = mode == "segment-before-publish" ? recorded::ProducerLogCheckpoint::SegmentBeforePublish :
+    const auto point = mode == "retention-before-publish" ? recorded::ProducerLogCheckpoint::RetentionBeforePublish :
+                       mode == "retention-after-publish" ? recorded::ProducerLogCheckpoint::RetentionAfterPublish :
+                       mode == "retention-after-unlink" ? recorded::ProducerLogCheckpoint::RetentionAfterUnlink :
+                       mode == "segment-before-publish" ? recorded::ProducerLogCheckpoint::SegmentBeforePublish :
                        mode == "partial" ? recorded::ProducerLogCheckpoint::PartialMaterialization :
                        mode == "before" || mode == "segment-before-tail" || mode == "disk-before-tail" ?
                            recorded::ProducerLogCheckpoint::BeforeCommit : recorded::ProducerLogCheckpoint::AfterCommit;
     PauseAtCheckpoint observer{point};
     constexpr angaria::PublishingQueueSetId set{9};
     const std::array destinations{angaria::QueueId{5}, angaria::QueueId{4}};
-    auto options = diskLimited ? support::disk_limited_producer_log_options() :
+    auto options = retention ? support::retained_producer_log_options() :
+                   diskLimited ? support::disk_limited_producer_log_options() :
                    segmented ? support::segmented_producer_log_options() : support::producer_log_options();
     if (publishing)
     {
@@ -184,6 +201,11 @@ int main(int argc, char** argv)
     const auto claim = support::require_value(writer.claim());
     support::report('O');
     support::report(claim._incarnation);
+    if (retention)
+    {
+      (void)support::require_value(writer.reclaim_recorded_prefix(3, 3));
+      return 0;
+    }
     if (mode == "hold")
     {
       support::wait_for_parent();

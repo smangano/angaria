@@ -127,6 +127,9 @@ namespace angaria::detail::recorded
       // A disk-limited log keeps only its last validated ordinal and key in
       // memory. Its validated prefix can be searched by ordinal on disk.
       IndexEntry _lastDiskRecord;
+      std::size_t _retiredRecords{};
+      std::uint64_t _retainedBase{producer_header_bytes};
+      PublicationId _firstRetained;
       // Retry profiles retain an ordered identity index and one link per
       // physical record. An original links to its latest retry, which links
       // to the preceding retry. Zero ends the chain. Each retry adds a route,
@@ -154,6 +157,17 @@ namespace angaria::detail::recorded
     std::uint64_t control_file_bytes(const ProducerLogHeader& header)
     {
       return header._segmentBytes == 0 ? header._fileBytes : producer_header_bytes;
+    }
+
+    bool supports_retention(const ProducerLogHeader& header, std::size_t queues)
+    {
+      return disk_limited_log(header) && queues == 1;
+    }
+
+    std::filesystem::path retention_gate(std::filesystem::path logPath)
+    {
+      logPath += ".retention";
+      return logPath;
     }
 
     struct SegmentRange
@@ -249,10 +263,41 @@ namespace angaria::detail::recorded
               {header._session, header._producer, entry._offset, entry._end}, ordinal, entry._queueSequence};
     }
 
+    RecordedRetainedRange retained_snapshot(const LogData& data)
+    {
+      auto result = RecordedRetainedRange{};
+      const auto last = indexed_count(data);
+      if (last != 0)
+      {
+        result._firstPublication = indexed_entry(data, data._retiredRecords)._publication;
+        result._lastPublication = data._lastDiskRecord._publication;
+        result._firstQueueSequence = data._retiredRecords + 1;
+        result._lastQueueSequence = last;
+        result._hasExpiredHistory = data._retiredRecords != 0;
+      }
+      return result;
+    }
+
+    std::pair<std::uint64_t, std::uint64_t> removable_extents(const LogData& data)
+    {
+      return {data._segments->payload_segment(data._retainedBase),
+              data._segments->index_segment(data._retiredRecords + 1)};
+    }
+
+    std::pair<std::uint64_t, std::uint64_t> removed_extents(const LogData& data)
+    {
+      const auto payload = value(mapped::AtomicReadWord::bind(data._bytes, removed_payload_offset)).load_acquire();
+      const auto index = value(mapped::AtomicReadWord::bind(data._bytes, removed_index_offset)).load_acquire();
+      const auto [payloadLimit, indexLimit] = removable_extents(data);
+      require(payload <= payloadLimit && index <= indexLimit, ErrorCode::IoError,
+              "Producer reclamation progress exceeds the retained boundary");
+      return {payload, index};
+    }
+
     template <typename Key, typename Projection>
     std::optional<IndexEntry> find_disk_entry(const LogData& data, const Key& key, Projection project)
     {
-      std::size_t first{};
+      auto first = data._retiredRecords;
       auto last = indexed_count(data);
       while (first != last)
       {
@@ -278,7 +323,7 @@ namespace angaria::detail::recorded
     {
       if (disk_limited_log(data._header))
       {
-        return data._lastDiskRecord._ordinal == 0 ? nullptr : &data._lastDiskRecord;
+        return data._lastDiskRecord._ordinal <= data._retiredRecords ? nullptr : &data._lastDiskRecord;
       }
       if (supports_retry(data))
       {
@@ -495,6 +540,8 @@ namespace angaria::detail::recorded
       }
       if (disk_limited_log(data._header))
       {
+        require(data._retiredRecords == 0 || key >= publication_key(data._firstRetained),
+                ErrorCode::HistoryUnavailable, "Publication precedes the retained producer range");
         return find_disk_entry(data, key, [](const IndexEntry& entry)
         {
           return publication_key(entry._publication);
@@ -740,11 +787,13 @@ namespace angaria::detail::recorded
       try
       {
         const auto cut = acquired_end(data);
-        require(!bounds || cut <= bounds->_bytes, ErrorCode::CapacityExceeded,
+        require(!bounds || producer_header_bytes + cut - data._retainedBase <= bounds->_bytes,
+                ErrorCode::CapacityExceeded,
                 "Committed disk history exceeds the archive byte limit");
         while (data._end != cut)
         {
-          require(!bounds || indexed_count(data) < bounds->_records, ErrorCode::CapacityExceeded,
+          require(!bounds || indexed_count(data) - data._retiredRecords < bounds->_records,
+                  ErrorCode::CapacityExceeded,
                   "Committed disk history exceeds the archive record limit");
           (void)index_next(data, cut);
         }
@@ -755,6 +804,35 @@ namespace angaria::detail::recorded
         data._failed = true;
         throw;
       }
+    }
+
+    void recover_retained_base(LogData& data)
+    {
+      const auto first = value(mapped::AtomicReadWord::bind(data._bytes, retained_ordinal_offset)).load_acquire();
+      require(first != 0 && first <= data._header._publicationCapacity,
+              ErrorCode::IoError, "Invalid producer retained ordinal");
+      if (first == 1)
+      {
+        return;
+      }
+
+      // Reclaim keeps the index file and payload extent that contain the
+      // first retained record. Its index row is enough to restart the scan.
+      const auto row = data._segments->read_index(first);
+      const auto tail = acquired_end(data);
+      require(row._offset >= producer_header_bytes + producer_segment_header_bytes &&
+                  row._offset % publication_alignment == 0 && row._end > row._offset && row._end <= tail &&
+                  row._queueSequence == first && row._incarnation != 0 && row._sequence != 0,
+              ErrorCode::IoError, "Retained ordinal does not name a committed producer record");
+      const auto base = segment_at(data._header, row._offset)._begin;
+      require(base > producer_header_bytes && row._offset == base + producer_segment_header_bytes,
+              ErrorCode::IoError, "Retained producer record is not at an extent boundary");
+      data._retiredRecords = static_cast<std::size_t>(first - 1);
+      data._retainedBase = base;
+      data._end = base;
+      data._lastDiskRecord._ordinal = first - 1;
+      data._queues.front()._sequence = first - 1;
+      data._firstRetained = {{data._header._session, data._header._producer, row._incarnation}, row._sequence};
     }
 
     std::optional<PublicationRecordView> refresh_one(LogData& data, std::optional<std::uint64_t> acquiredCut = {})
@@ -807,6 +885,10 @@ namespace angaria::detail::recorded
       if (data._header._segmentBytes != 0)
       {
         data._segments = std::make_unique<ProducerLogSegments>(path, data._header, data._identity, writable);
+      }
+      if (supports_retention(data._header, data._queues.size()))
+      {
+        recover_retained_base(data);
       }
       if (!disk_limited_log(data._header))
       {
@@ -927,6 +1009,7 @@ namespace angaria::detail::recorded
   {
     // Lifetime claim is destroyed last, after both writable mappings close.
     mapped::NativeClaim _claim;
+    std::filesystem::path _retentionPath;
     mapped::NativeFile _ownerFile;
     mapped::MappedRegion _ownerMapping;
     LogData _data;
@@ -1058,6 +1141,8 @@ namespace angaria::detail::recorded
 
   struct ProducerLogReader::State
   {
+    // Destroy mappings before dropping the cross-process retention guard.
+    mapped::NativeClaim _retentionGuard;
     LogData _data;
     std::optional<ProducerScanBounds> _bounds;
     mapped::ProcessToken _process;
@@ -1108,6 +1193,13 @@ namespace angaria::detail::recorded
       std::copy(ownerHeader.begin(), ownerHeader.end(), ownerBytes.begin());
       value(mapped::AtomicWord::bind(ownerBytes, owner_incarnation_offset)).publish_control(0);
       value(mapped::AtomicWord::bind(dataBytes, committed_tail_offset)).publish_control(producer_header_bytes);
+      if (supports_retention(options._header, options._queues.size()))
+      {
+        value(mapped::AtomicWord::bind(dataBytes, retained_ordinal_offset)).publish_control(1);
+        value(mapped::AtomicWord::bind(dataBytes, removed_payload_offset)).publish_control(0);
+        value(mapped::AtomicWord::bind(dataBytes, removed_index_offset)).publish_control(0);
+        (void)value(mapped::NativeClaim::create_exclusive(retention_gate(paths._log)));
+      }
       return std::monostate{};
     });
   }
@@ -1126,6 +1218,11 @@ namespace angaria::detail::recorded
         value(observer->checkpoint(ProducerLogCheckpoint::RecoveryBeforeScan));
       }
       state->_data = open_data(paths._log, options, true);
+      if (supports_retention(options._header, options._queues.size()))
+      {
+        state->_retentionPath = retention_gate(paths._log);
+        (void)removed_extents(state->_data);
+      }
       std::size_t largestSet{};
       for (const auto& binding : state->_data._publishingSets)
       {
@@ -1474,7 +1571,7 @@ namespace angaria::detail::recorded
     {
       require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
       _state->check();
-      return indexed_count(_state->_data);
+      return indexed_count(_state->_data) - _state->_data._retiredRecords;
     });
   }
 
@@ -1487,15 +1584,17 @@ namespace angaria::detail::recorded
       const auto& data = _state->_data;
       require(!data._queues.empty(), ErrorCode::NotActive, "Task has no outgoing recorded Queue");
       const auto committedEnd = _state->committed_end();
-      const auto usedBytes = committedEnd - producer_header_bytes;
+      const auto usedBytes = committedEnd - data._retainedBase;
       const auto usedRecords = static_cast<std::uint64_t>(indexed_count(data));
       if (disk_limited_log(data._header))
       {
         ProducerCapacity result{};
         result._usedBytes = usedBytes;
-        result._usedRecords = usedRecords;
+        result._usedRecords = usedRecords - data._retiredRecords;
         result._diskLimited = true;
-        result._allocatedBytes = data._segments->allocated_bytes(committedEnd, usedRecords);
+        const auto [payload, index] = _state->_retentionPath.empty()
+            ? std::pair<std::uint64_t, std::uint64_t>{} : removed_extents(data);
+        result._allocatedBytes = data._segments->allocated_bytes(committedEnd, usedRecords, payload, index);
         result._filesystemAvailableBytes = data._segments->filesystem_available_bytes();
         return result;
       }
@@ -1503,6 +1602,103 @@ namespace angaria::detail::recorded
       const auto reservedRecords = data._header._publicationCapacity;
       return ProducerCapacity{usedBytes, reservedBytes, reservedBytes - usedBytes,
           usedRecords, reservedRecords, reservedRecords - usedRecords, false, {}, {}};
+    });
+  }
+
+  Result<RecordedRetainedRange> ProducerLog::retained_range() const
+  {
+    return protect<RecordedRetainedRange>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
+      _state->check();
+      require(!_state->_retentionPath.empty(), ErrorCode::UnsupportedPolicy,
+              "Retention requires a disk-limited producer with one direct Queue");
+      return retained_snapshot(_state->_data);
+    });
+  }
+
+  Result<RecordedReclamation> ProducerLog::reclaim_recorded_prefix(std::uint64_t through, std::uint64_t returnedCredit)
+  {
+    return protect<RecordedReclamation>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log is empty or moved-from");
+      auto& state = *_state;
+      state.check();
+      require(!state._retentionPath.empty(), ErrorCode::UnsupportedPolicy,
+              "Retention requires a disk-limited producer with one direct Queue");
+      auto& data = state._data;
+      const auto last = indexed_count(data);
+      require(returnedCredit <= last && through <= returnedCredit, ErrorCode::InvalidArgument,
+              "Reclamation cutoff exceeds returned Queue credit");
+
+      // Sources and captured archives keep shared claims for their full
+      // lifetime. Acquire nonblocking before publishing any new floor.
+      const auto guard = value(mapped::NativeClaim::acquire_existing(state._retentionPath));
+      const auto [payloadRemoved, indexRemoved] = removed_extents(data);
+      auto& segments = *data._segments;
+      if (last != 0 && through > data._retiredRecords)
+      {
+        // Keep the extent containing the first ineligible record, or the
+        // newest record when the caller has received the entire Queue.
+        auto first = data._retiredRecords;
+        auto pivot = static_cast<std::size_t>(std::min<std::uint64_t>(through, last - 1));
+        const auto keptSegment = segments.payload_segment(indexed_entry(data, pivot)._reference._offset);
+        while (first != pivot)
+        {
+          const auto middle = first + (pivot - first) / 2;
+          if (segments.payload_segment(indexed_entry(data, middle)._reference._offset) < keptSegment)
+          {
+            first = middle + 1;
+          }
+          else
+          {
+            pivot = middle;
+          }
+        }
+        if (first > data._retiredRecords)
+        {
+          const auto next = indexed_entry(data, first);
+          const auto base = segment_at(data._header, next._reference._offset)._begin;
+          require(next._ordinal == first + 1 && next._queueSequence == next._ordinal &&
+                      next._reference._offset == base + producer_segment_header_bytes,
+                  ErrorCode::IoError, "Reclamation cutoff does not name the start of a payload extent");
+          auto floor = value(mapped::AtomicWord::bind(state._bytes, retained_ordinal_offset));
+          if (state._observer)
+          {
+            value(state._observer->checkpoint(ProducerLogCheckpoint::RetentionBeforePublish));
+          }
+          floor.publish_control(next._ordinal);
+          data._retiredRecords = first;
+          data._retainedBase = base;
+          data._firstRetained = next._publication;
+          if (state._observer)
+          {
+            value(state._observer->checkpoint(ProducerLogCheckpoint::RetentionAfterPublish));
+          }
+        }
+      }
+
+      const auto [payloadLimit, indexLimit] = removable_extents(data);
+      std::uint64_t reclaimed{};
+      const auto remove = [&](std::uint64_t removed, std::uint64_t limit, std::size_t offset, auto unlink)
+      {
+        auto cursor = value(mapped::AtomicWord::bind(state._bytes, offset));
+        for (; removed < limit; ++removed)
+        {
+          const auto bytes = (segments.*unlink)(removed);
+          if (state._observer && bytes != 0)
+          {
+            value(state._observer->checkpoint(ProducerLogCheckpoint::RetentionAfterUnlink));
+          }
+          cursor.publish_control(removed + 1);
+          const auto total = checked_add(reclaimed, bytes);
+          require(total.has_value(), ErrorCode::CapacityExceeded, "Reclaimed bytes exceed the reporting range");
+          reclaimed = *total;
+        }
+      };
+      remove(payloadRemoved, payloadLimit, removed_payload_offset, &ProducerLogSegments::remove_payload);
+      remove(indexRemoved, indexLimit, removed_index_offset, &ProducerLogSegments::remove_index);
+      return RecordedReclamation{retained_snapshot(data), reclaimed};
     });
   }
 
@@ -1533,6 +1729,10 @@ namespace angaria::detail::recorded
       state->_process = value(mapped::bind_process_token(logPath));
       state->_threadBound = threadBound;
       state->_bounds = bounds;
+      if (supports_retention(options._header, options._queues.size()))
+      {
+        state->_retentionGuard = value(mapped::NativeClaim::open_shared(retention_gate(logPath)));
+      }
       state->_data = open_data(logPath, options, false, bounds);
       return ProducerLogReader(std::move(state));
     });
@@ -1551,6 +1751,9 @@ namespace angaria::detail::recorded
       cursor._device = _state->_data._identity._device;
       cursor._inode = _state->_data._identity._inode;
       cursor._end = _state->_data._end;
+      cursor._start = _state->_data._retainedBase;
+      cursor._base = _state->_data._retiredRecords;
+      cursor._index = cursor._base;
       cursor._limit = indexed_count(_state->_data);
       return cursor;
     });
@@ -1563,7 +1766,8 @@ namespace angaria::detail::recorded
     const auto& data = _state->_data;
     require(cursor._session == data._header._session && cursor._producer == data._header._producer &&
                 cursor._device == data._identity._device && cursor._inode == data._identity._inode &&
-                cursor._index <= cursor._limit && cursor._limit <= indexed_count(data) &&
+                cursor._start == data._retainedBase && cursor._base == data._retiredRecords &&
+                cursor._base <= cursor._index && cursor._index <= cursor._limit && cursor._limit <= indexed_count(data) &&
                 cursor._end == (cursor._limit == 0 ? producer_header_bytes : indexed_entry(data, cursor._limit - 1)._reference._end),
             ErrorCode::InvalidArgument, "Replay cursor does not describe this validated producer-log cut");
   }
@@ -1772,6 +1976,16 @@ namespace angaria::detail::recorded
 
   std::size_t ProducerReplayCursor::record_count() const noexcept
   {
-    return _limit;
+    return _limit - _base;
+  }
+
+  std::uint64_t ProducerReplayCursor::retained_bytes() const noexcept
+  {
+    return _end == 0 ? 0 : producer_header_bytes + _end - _start;
+  }
+
+  std::uint64_t ProducerReplayCursor::first_ordinal() const noexcept
+  {
+    return _base + 1;
   }
 } // namespace angaria::detail::recorded

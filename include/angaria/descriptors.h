@@ -417,6 +417,24 @@ namespace angaria
     std::optional<std::uint64_t> _filesystemAvailableBytes{};
   };
 
+  // An inclusive publication and Queue sequence range. An empty log has no
+  // publication IDs and both Queue sequences are zero.
+  struct RecordedRetainedRange
+  {
+    std::optional<PublicationId> _firstPublication;
+    std::optional<PublicationId> _lastPublication;
+    std::uint64_t _firstQueueSequence{};
+    std::uint64_t _lastQueueSequence{};
+    bool _hasExpiredHistory{};
+  };
+
+  struct RecordedReclamation
+  {
+    RecordedRetainedRange _retained;
+    // Sum of the payload and index file lengths removed by this invocation.
+    std::uint64_t _reclaimedBytes{};
+  };
+
   struct TaskRuntimeInfo
   {
     TaskId _task{};

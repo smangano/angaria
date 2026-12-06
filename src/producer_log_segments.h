@@ -54,9 +54,18 @@ namespace angaria::detail::recorded
     ProducerDiskIndexEntry read_index(std::uint64_t ordinal) const;
     void write_index(std::uint64_t ordinal, const ProducerDiskIndexEntry& entry);
 
-    // Counts physically reserved files, including any finalized next extent.
+    std::uint64_t payload_segment(std::uint64_t logicalOffset) const;
+    std::uint64_t index_segment(std::uint64_t ordinal) const;
+    // The caller must publish retention and fence its readers before unlink.
+    // Returns the file's reserved length, or zero if already absent.
+    std::uint64_t remove_payload(std::uint64_t index);
+    std::uint64_t remove_index(std::uint64_t index);
+
+    // Counts reserved named files, including any finalized next extent and
+    // retired extents whose deletion has not yet taken place.
     // Disk availability is a shared filesystem estimate and may race a write.
-    std::uint64_t allocated_bytes(std::uint64_t committedEnd, std::uint64_t recordCount) const;
+    std::uint64_t allocated_bytes(std::uint64_t committedEnd, std::uint64_t recordCount,
+                                  std::uint64_t removedPayload = 0, std::uint64_t removedIndex = 0) const;
     std::optional<std::uint64_t> filesystem_available_bytes() const;
 
   private:
@@ -95,6 +104,7 @@ namespace angaria::detail::recorded
                                ProducerLogObserver* observer) const;
     std::uint64_t index_rows_per_extent() const;
     std::span<std::byte> index_row(std::uint64_t ordinal, bool create) const;
+    std::uint64_t remove_extent(ExtentKind kind, std::uint64_t index);
 
     std::filesystem::path _logPath;
     ProducerLogHeader _header;

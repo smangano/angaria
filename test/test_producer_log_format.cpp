@@ -68,7 +68,7 @@ namespace
       bytes[index] = static_cast<std::byte>(magic[index]);
     }
     put_integer(bytes, 8, 3, 2);
-    put_integer(bytes, 10, 2, 2);
+    put_integer(bytes, 10, 3, 2);
     put_integer(bytes, 12, 4096, 4);
     put_integer(bytes, 16, 0x0807060504030201);
     put_integer(bytes, 24, 0x8877665544332211);
@@ -295,8 +295,8 @@ TEST(ProducerLogFormat, UnsupportedHeaderVersionsAndFeaturesFailBeforeUse)
     std::uint64_t _value;
     std::size_t _width;
   };
-  const std::array changes{Mutation{8, 2, 2}, Mutation{10, 0, 2}, Mutation{10, 1, 2}, Mutation{10, 3, 2}, Mutation{68, 1, 2},
-                           Mutation{72, 5, 8}, Mutation{80, 1, 8}};
+  const std::array changes{Mutation{8, 2, 2}, Mutation{10, 0, 2}, Mutation{10, 1, 2}, Mutation{10, 2, 2},
+                           Mutation{10, 4, 2}, Mutation{68, 1, 2}, Mutation{72, 5, 8}, Mutation{80, 1, 8}};
   for (const auto change : changes)
   {
     SCOPED_TRACE(change._offset);
