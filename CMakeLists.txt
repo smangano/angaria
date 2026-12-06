@@ -117,6 +117,10 @@ if(ANGARIA_BUILD_BENCHMARKS)
   target_include_directories(angaria_producer_isolation_cost PRIVATE src test "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_producer_isolation_cost PRIVATE angaria)
 
+  add_executable(angaria_m8_composed_qualification benchmarks/m8_composed_qualification.cpp)
+  target_include_directories(angaria_m8_composed_qualification PRIVATE src test)
+  target_link_libraries(angaria_m8_composed_qualification PRIVATE angaria)
+
   add_executable(angaria_receive_wait_cost benchmarks/receive_wait_cost.cpp)
   target_include_directories(angaria_receive_wait_cost PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_receive_wait_cost PRIVATE angaria)
@@ -194,7 +198,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -565,6 +569,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/disk-limited-recording.toml"
             "$<TARGET_FILE:angaria_primer_30_reclaim_recorded_history>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/recorded-retention.toml"
+            "$<TARGET_FILE:angaria_primer_31_choose_queue_profiles>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/queue-profiles.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

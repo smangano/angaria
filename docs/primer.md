@@ -1384,6 +1384,26 @@ Reclaimed frames 1 and 2. The oldest publication now returns HistoryUnavailable.
 The reopened Source and the new archive both start at frame 3.
 ```
 
+## 31. Choose a Queue for orders and telemetry
+
+Choose a recorded Queue when the application needs to replay an accepted message. Choose an ephemeral Queue for live data that can expire with its connection. The [TOML setup](../examples/primer/queue-profiles.toml) uses recorded `Orders` and ephemeral `Telemetry` in the same Session. Each producer has its own Task, and each receiver has its own Task and Source.
+
+The [program](../examples/primer/31_choose_queue_profiles.cpp) leaves the telemetry receiver idle while it fills the one-slot Queue. The next telemetry send returns `QueueFull`. The program sends and receives an order before it reads the original telemetry sample and verifies its bytes. After the endpoints go out of scope, the program opens a `LogArchive` and checks that its only publication is the accepted order.
+
+```sh
+mkdir "$primer_workspace/31-queue-profiles"
+cp examples/primer/queue-profiles.toml "$primer_workspace/31-queue-profiles/settings.toml"
+./build/angaria_primer_31_choose_queue_profiles "$primer_workspace/31-queue-profiles/settings.toml"
+```
+
+```text
+Telemetry returned QueueFull while its consumer was stalled.
+The recorded order arrived while telemetry was full.
+After the endpoints closed, the archive replayed the order as its only record.
+```
+
+In an application, keep the order receiver moving even when the telemetry receiver is blocked. Separate Tasks and Queues give these paths separate credit and storage. Their processes can still compete for host resources such as CPU and memory. [Ephemeral Queue contract](ephemeral-queue.md) · [Milestone 8 qualification](milestones/milestone-8-native-qualification.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1410,14 +1430,14 @@ The log stores persistent definitions and updates. Registry entries can fit with
 | `QueueReset` | The ephemeral Queue generation ended. Close and reopen both endpoints. |
 | `HistoryUnavailable` | The requested outcome is outside the available history. Treat it as unavailable when deciding whether to submit the work again. |
 | `AcceptanceAborted` | A destination had credit when another destination in the same all-destination set was full. The whole set rejects the publication. |
-| `LogFull` | The bounded log cannot hold the required append. Count capacity alone is insufficient. |
+| `LogFull` | The producer reached its configured log limit or the filesystem could not allocate space for disk-limited recording. Check producer capacity and storage. |
 | `IoError` | A native file operation or stored-state check failed. Inspect its path and message; an OS growth limit can fail even when the Session's byte budget has room. |
 | `OutcomeUnknown` | The caller could not establish the operation's final outcome. Keep the original publication identity or delivery-cleanup context and resolve recovery before deciding what to do next. |
 | `StaleDelivery` | A token no longer names the current borrow. An older token cannot acknowledge a new issuance or a replacement consumer's message. |
 
 Exact registration retries are useful because they preserve the existing definition without appending another copy. In contrast, repeated topology edits can consume log space. Claims and incarnation replacement use reserved state, allowing Task replacement even when append space is exhausted.
 
-Keep the Session's catalog, producer, connection, progress and lock files in place while programs use them. Administrative coordination checks protect setup and catalog operations; established messaging uses its admitted resources without that gate. Live file deletion/replacement and log rotation are outside the current supported lifecycle.
+Keep the Session's catalog, producer, connection, progress and lock files in place while programs use them. Administrative coordination checks protect setup and catalog operations. Established messaging uses its admitted resources without that gate. Let the runtime manage its segment files. Lesson 30 shows how an eligible producer can expire a consumed prefix through the public API.
 
 ### When an operation is interrupted
 
@@ -1445,13 +1465,12 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. They are part of the [Milestone 6 completion review](milestones/milestone-6-completion.md). Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 8 | Manage recorded history across restart and combine recorded orders with ephemeral telemetry. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
