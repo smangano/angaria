@@ -10,6 +10,7 @@
 #include <array>
 #include <bit>
 #include <charconv>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -194,7 +195,7 @@ namespace angaria
       }
 
       template <typename T>
-      void integer(T value)
+      void integer(T value, std::size_t width = 0)
       {
         std::array<char, 32> bytes{};
         const auto converted = std::to_chars(bytes.data(), bytes.data() + bytes.size(), value);
@@ -202,7 +203,12 @@ namespace angaria
         {
           fail(ErrorCode::InvalidState, "inspection.number", "Integer rendering failed");
         }
-        append(std::string_view{bytes.data(), static_cast<std::size_t>(converted.ptr - bytes.data())});
+        const auto size = static_cast<std::size_t>(converted.ptr - bytes.data());
+        if (size < width)
+        {
+          append(std::string_view{"000000000"}.substr(0, width - size));
+        }
+        append(std::string_view{bytes.data(), size});
       }
 
       void hex(std::uint64_t value, std::size_t digits)
@@ -251,8 +257,34 @@ namespace angaria
       case EFieldBase::BASE_UINT64: return "uint64";
       case EFieldBase::BASE_FLOAT32: return "float32";
       case EFieldBase::BASE_FLOAT64: return "float64";
+      case EFieldBase::BASE_YEARS: return "years";
+      case EFieldBase::BASE_MONTHS: return "months";
+      case EFieldBase::BASE_DAYS: return "days";
+      case EFieldBase::BASE_HOURS: return "hours";
+      case EFieldBase::BASE_MINS: return "minutes";
+      case EFieldBase::BASE_SECS: return "seconds";
+      case EFieldBase::BASE_MILLISECS: return "milliseconds";
+      case EFieldBase::BASE_MICROSECS: return "microseconds";
+      case EFieldBase::BASE_NANOSECS: return "nanoseconds";
       default: fail(ErrorCode::UnsupportedPolicy, "inspection.field", "Field base has no implemented inspection representation");
       }
+    }
+
+    std::string_view date_shape_name(DateShape shape)
+    {
+      switch (shape)
+      {
+      case DateShape::CalendarDate: return "calendar_date";
+      case DateShape::YearMonth: return "year_month";
+      case DateShape::Year: return "year";
+      case DateShape::MonthDay: return "month_day";
+      }
+      fail(ErrorCode::InvalidState, "inspection.field", "Unknown date shape");
+    }
+
+    std::string_view zone_name(ZoneRepresentation zone)
+    {
+      return zone == ZoneRepresentation::Utc ? "utc" : "recorded_offset";
     }
 
     void render_type(BoundedText& text, const FieldDescriptor& field)
@@ -279,8 +311,105 @@ namespace angaria
         text.integer(field._size);
         text.append(">");
         return;
+      case FieldLogicalKind::Date:
+        text.append("date<");
+        text.append(date_shape_name(field._logical._dateShape));
+        text.append(">");
+        return;
+      case FieldLogicalKind::Time:
+        text.append(field._logical._clockNotation == ClockNotation::TwelveHour ? "time<12h," : "time<24h,");
+        text.append(zone_name(field._logical._zone));
+        text.append(">");
+        return;
+      case FieldLogicalKind::DateTime:
+      case FieldLogicalKind::Timestamp:
+        text.append(field._logical._kind == FieldLogicalKind::DateTime ? "datetime<" : "timestamp<");
+        text.append(zone_name(field._logical._zone));
+        text.append(">");
+        return;
+      case FieldLogicalKind::Duration:
+        text.append("duration<");
+        text.append(base_name(field._base));
+        text.append(">");
+        return;
+      case FieldLogicalKind::Sequence:
+        text.append("sequence");
+        return;
+      case FieldLogicalKind::Guid:
+        text.append("guid");
+        return;
       }
       fail(ErrorCode::InvalidArgument, "inspection.field", "Unknown logical Field kind");
+    }
+
+    template <typename Date>
+    void render_date(BoundedText& text, const Date& date)
+    {
+      if constexpr (std::is_same_v<Date, std::chrono::year>)
+      {
+        const auto year = static_cast<int>(date);
+        if (year < 0)
+        {
+          text.append("-");
+        }
+        text.integer(year < 0 ? -year : year, 4);
+      }
+      else
+      {
+        if constexpr (std::is_same_v<Date, std::chrono::month_day>)
+        {
+          text.append("-");
+        }
+        else
+        {
+          render_date(text, date.year());
+        }
+        text.append("-");
+        text.integer(static_cast<unsigned>(date.month()), 2);
+        if constexpr (!std::is_same_v<Date, std::chrono::year_month>)
+        {
+          text.append("-");
+          text.integer(static_cast<unsigned>(date.day()), 2);
+        }
+      }
+    }
+
+    void render_clock_parts(BoundedText& text, unsigned hours, unsigned minutes, unsigned seconds)
+    {
+      text.integer(hours, 2);
+      text.append(":");
+      text.integer(minutes, 2);
+      text.append(":");
+      text.integer(seconds, 2);
+    }
+
+    void render_zone(BoundedText& text, ZoneRepresentation zone, std::chrono::seconds offset)
+    {
+      if (zone == ZoneRepresentation::Utc)
+      {
+        text.append("Z");
+        return;
+      }
+      text.append(offset.count() < 0 ? "-" : "+");
+      const auto seconds = static_cast<unsigned>(std::chrono::abs(offset).count());
+      render_clock_parts(text, seconds / 3600, seconds / 60 % 60, seconds % 60);
+    }
+
+    void render_time(BoundedText& text, const FieldLogicalMetadata& logical, const TimeValue& time)
+    {
+      const std::chrono::hh_mm_ss parts{time._sinceMidnight};
+      const auto hours = static_cast<unsigned>(parts.hours().count());
+      const bool twelveHour = logical._clockNotation == ClockNotation::TwelveHour;
+      const auto displayHours = twelveHour ? (hours + 11) % 12 + 1 : hours;
+      render_clock_parts(text, displayHours, static_cast<unsigned>(parts.minutes().count()),
+                         static_cast<unsigned>(parts.seconds().count()));
+      text.append(".");
+      text.integer(parts.subseconds().count(), 9);
+      if (twelveHour)
+      {
+        text.append(hours < 12 ? " AM " : " PM ");
+      }
+      render_zone(text, logical._zone, time._utcOffset);
     }
 
     template <typename T>
@@ -336,6 +465,14 @@ namespace angaria
           text.append("0x");
           text.hex(item._value, field._size * 2);
         }
+        else if constexpr (std::is_same_v<T, BitField128Value> || std::is_same_v<T, BitField256Value>)
+        {
+          text.append("0x");
+          for (auto byte = item._bytes.rbegin(); byte != item._bytes.rend(); ++byte)
+          {
+            text.hex(std::to_integer<unsigned>(*byte), 2);
+          }
+        }
         else if constexpr (std::is_same_v<T, EnumValue>)
         {
           const auto number = std::visit([](auto integer) -> EnumerationNumber
@@ -373,6 +510,45 @@ namespace angaria
         else if constexpr (std::is_same_v<T, FixedAsciiValue>)
         {
           text.quoted(item._text);
+        }
+        else if constexpr (std::is_same_v<T, DateValue>)
+        {
+          std::visit([&text](const auto& date) { render_date(text, date); }, item._value);
+        }
+        else if constexpr (std::is_same_v<T, TimeValue>)
+        {
+          render_time(text, field._logical, item);
+        }
+        else if constexpr (std::is_same_v<T, DateTimeValue>)
+        {
+          render_date(text, item._date);
+          text.append("T");
+          render_time(text, field._logical, item._time);
+        }
+        else if constexpr (std::is_same_v<T, TimestampValue>)
+        {
+          text.integer(item._utc.time_since_epoch().count());
+          text.append(" ns @");
+          render_zone(text, field._logical._zone, item._utcOffset);
+        }
+        else if constexpr (std::is_same_v<T, DurationValue>)
+        {
+          text.integer(item._count);
+        }
+        else if constexpr (std::is_same_v<T, SequenceValue>)
+        {
+          text.integer(item._value);
+        }
+        else if constexpr (std::is_same_v<T, GuidValue>)
+        {
+          for (std::size_t index = 0; index < item._bytes.size(); ++index)
+          {
+            if (index == 4 || index == 6 || index == 8 || index == 10)
+            {
+              text.append("-");
+            }
+            text.hex(std::to_integer<unsigned>(item._bytes[index]), 2);
+          }
         }
         else if constexpr (std::is_floating_point_v<T>)
         {

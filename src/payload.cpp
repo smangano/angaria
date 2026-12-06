@@ -4,6 +4,7 @@
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
+#include "angaria/detail/field_representation.h"
 
 #include "angaria/registry.h"
 #include "runtime_state.h"
@@ -11,6 +12,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -26,8 +28,9 @@ namespace angaria
 {
   namespace
   {
+    using angaria::detail::read_signed_le;
     using angaria::detail::read_unsigned_le;
-    using angaria::detail::signed_from_bits;
+    using angaria::detail::write_signed_le;
     using angaria::detail::write_unsigned_le;
 
     Error payload_error()
@@ -135,6 +138,70 @@ namespace angaria
                            "Field " + field._name + ": " + message);
     }
 
+    template <typename Value>
+    const Value& require_payload_value(const FieldDescriptor& field, const PayloadValue& value,
+                                       std::size_t index, const char* message)
+    {
+      const auto* selected = std::get_if<Value>(&value);
+      if (!selected)
+      {
+        invalid_value(field, index, message);
+      }
+      return *selected;
+    }
+
+    bool matches_date_shape(const DateValue& date, DateShape shape)
+    {
+      switch (shape)
+      {
+      case DateShape::CalendarDate:
+        return std::holds_alternative<std::chrono::year_month_day>(date._value);
+      case DateShape::YearMonth:
+        return std::holds_alternative<std::chrono::year_month>(date._value);
+      case DateShape::Year:
+        return std::holds_alternative<std::chrono::year>(date._value);
+      case DateShape::MonthDay:
+        return std::holds_alternative<std::chrono::month_day>(date._value);
+      }
+      return false;
+    }
+
+    bool valid_date(const DateValue& date)
+    {
+      return std::visit([](const auto& part) { return part.ok(); }, date._value);
+    }
+
+    bool valid_time_of_day(std::chrono::nanoseconds time)
+    {
+      return time >= std::chrono::nanoseconds::zero() && time < std::chrono::days{1};
+    }
+
+    bool valid_utc_offset(std::chrono::seconds offset, ZoneRepresentation zone)
+    {
+      if (zone == ZoneRepresentation::Utc)
+      {
+        return offset == std::chrono::seconds::zero();
+      }
+      return offset > -std::chrono::days{1} && offset < std::chrono::days{1};
+    }
+
+    void validate_offset(const FieldDescriptor& field, std::chrono::seconds offset, std::size_t index)
+    {
+      if (!valid_utc_offset(offset, field._logical._zone))
+      {
+        invalid_value(field, index, "UTC offset must be zero for UTC or within one day for RecordedOffset");
+      }
+    }
+
+    void validate_time(const FieldDescriptor& field, const TimeValue& time, std::size_t index)
+    {
+      if (!valid_time_of_day(time._sinceMidnight))
+      {
+        invalid_value(field, index, "Time must be in the half-open range from midnight to the next midnight");
+      }
+      validate_offset(field, time._utcOffset, index);
+    }
+
     void validate_value(const FieldDescriptor& field, const PayloadValue& value, std::size_t index)
     {
       switch (field._logical._kind)
@@ -153,12 +220,18 @@ namespace angaria
         return;
       case FieldLogicalKind::Bits:
       {
-        const auto* bits = std::get_if<BitFieldValue>(&value);
-        if (!bits)
+        if (field._size == 16)
         {
-          invalid_value(field, index, "A bit field requires BitFieldValue");
+          require_payload_value<BitField128Value>(field, value, index, "A 128-bit field requires BitField128Value");
+          return;
         }
-        if (field._size < 8 && bits->_value >= (std::uint64_t{1} << (field._size * 8)))
+        if (field._size == 32)
+        {
+          require_payload_value<BitField256Value>(field, value, index, "A 256-bit field requires BitField256Value");
+          return;
+        }
+        const auto& bits = require_payload_value<BitFieldValue>(field, value, index, "A bit field requires BitFieldValue");
+        if (field._size < 8 && bits._value >= (std::uint64_t{1} << (field._size * 8)))
         {
           invalid_value(field, index, "Bit-field value exceeds its declared width");
         }
@@ -193,16 +266,51 @@ namespace angaria
         }
         return;
       }
+      case FieldLogicalKind::Date:
+      {
+        const auto& date = require_payload_value<DateValue>(field, value, index, "A date requires DateValue");
+        if (!matches_date_shape(date, field._logical._dateShape) || !valid_date(date))
+        {
+          invalid_value(field, index, "Date must match the declared shape and be a valid Gregorian date or part");
+        }
+        return;
+      }
+      case FieldLogicalKind::Time:
+        validate_time(field, require_payload_value<TimeValue>(field, value, index, "A time requires TimeValue"), index);
+        return;
+      case FieldLogicalKind::DateTime:
+      {
+        const auto& dateTime = require_payload_value<DateTimeValue>(field, value, index, "A date and time requires DateTimeValue");
+        if (!dateTime._date.ok())
+        {
+          invalid_value(field, index, "Date and time requires a valid Gregorian date");
+        }
+        validate_time(field, dateTime._time, index);
+        return;
+      }
+      case FieldLogicalKind::Timestamp:
+      {
+        const auto& timestamp = require_payload_value<TimestampValue>(field, value, index, "A timestamp requires TimestampValue");
+        validate_offset(field, timestamp._utcOffset, index);
+        return;
+      }
+      case FieldLogicalKind::Duration:
+      {
+        const auto& duration = require_payload_value<DurationValue>(field, value, index, "A duration requires DurationValue");
+        if (detail::duration_unit(field._base) != duration._unit)
+        {
+          invalid_value(field, index, "Duration unit must match the declared unit");
+        }
+        return;
+      }
+      case FieldLogicalKind::Sequence:
+        require_payload_value<SequenceValue>(field, value, index, "A sequence requires SequenceValue");
+        return;
+      case FieldLogicalKind::Guid:
+        require_payload_value<GuidValue>(field, value, index, "A GUID requires GuidValue");
+        return;
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
-    }
-
-    template <typename Signed>
-    Signed read_signed(std::span<const std::byte> input, std::size_t offset)
-    {
-      using Unsigned = std::make_unsigned_t<Signed>;
-      const auto bits = read_unsigned_le<Unsigned>(input, offset);
-      return signed_from_bits<Signed>(bits);
     }
 
     template <typename Float>
@@ -267,17 +375,17 @@ namespace angaria
       case EFieldBase::BASE_BYTE:
         return ScalarValue{std::in_place_type<std::uint8_t>, read_unsigned_le<std::uint8_t>(input, offset)};
       case EFieldBase::BASE_INT8:
-        return ScalarValue{std::in_place_type<std::int8_t>, read_signed<std::int8_t>(input, offset)};
+        return ScalarValue{std::in_place_type<std::int8_t>, read_signed_le<std::int8_t>(input, offset)};
       case EFieldBase::BASE_INT16:
-        return ScalarValue{std::in_place_type<std::int16_t>, read_signed<std::int16_t>(input, offset)};
+        return ScalarValue{std::in_place_type<std::int16_t>, read_signed_le<std::int16_t>(input, offset)};
       case EFieldBase::BASE_UINT16:
         return ScalarValue{std::in_place_type<std::uint16_t>, read_unsigned_le<std::uint16_t>(input, offset)};
       case EFieldBase::BASE_INT32:
-        return ScalarValue{std::in_place_type<std::int32_t>, read_signed<std::int32_t>(input, offset)};
+        return ScalarValue{std::in_place_type<std::int32_t>, read_signed_le<std::int32_t>(input, offset)};
       case EFieldBase::BASE_UINT32:
         return ScalarValue{std::in_place_type<std::uint32_t>, read_unsigned_le<std::uint32_t>(input, offset)};
       case EFieldBase::BASE_INT64:
-        return ScalarValue{std::in_place_type<std::int64_t>, read_signed<std::int64_t>(input, offset)};
+        return ScalarValue{std::in_place_type<std::int64_t>, read_signed_le<std::int64_t>(input, offset)};
       case EFieldBase::BASE_UINT64:
         return ScalarValue{std::in_place_type<std::uint64_t>, read_unsigned_le<std::uint64_t>(input, offset)};
       case EFieldBase::BASE_FLOAT32:
@@ -287,6 +395,63 @@ namespace angaria
       default:
         detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unsupported Field base");
       }
+    }
+
+    void write_year(std::span<std::byte> output, std::size_t offset, std::chrono::year year)
+    {
+      write_signed_le(output, offset, static_cast<std::int16_t>(static_cast<int>(year)));
+    }
+
+    void write_month_day(std::span<std::byte> output, std::size_t offset, std::chrono::month_day date)
+    {
+      output[offset] = static_cast<std::byte>(static_cast<unsigned>(date.month()));
+      output[offset + 1] = static_cast<std::byte>(static_cast<unsigned>(date.day()));
+    }
+
+    void write_calendar_date(std::span<std::byte> output, std::size_t offset, std::chrono::year_month_day date)
+    {
+      write_year(output, offset, date.year());
+      write_month_day(output, offset + 2, date.month() / date.day());
+    }
+
+    void write_date(std::span<std::byte> output, std::size_t offset, const DateValue& date)
+    {
+      std::visit([&](auto part)
+      {
+        using Type = decltype(part);
+        if constexpr (std::is_same_v<Type, std::chrono::year_month_day>)
+        {
+          write_calendar_date(output, offset, part);
+        }
+        else if constexpr (std::is_same_v<Type, std::chrono::year_month>)
+        {
+          write_year(output, offset, part.year());
+          output[offset + 2] = static_cast<std::byte>(static_cast<unsigned>(part.month()));
+        }
+        else if constexpr (std::is_same_v<Type, std::chrono::year>)
+        {
+          write_year(output, offset, part);
+        }
+        else
+        {
+          write_month_day(output, offset, part);
+        }
+      }, date._value);
+    }
+
+    void write_offset(std::span<std::byte> output, std::size_t offset, ZoneRepresentation zone,
+                      std::chrono::seconds utcOffset)
+    {
+      if (zone == ZoneRepresentation::RecordedOffset)
+      {
+        write_signed_le(output, offset, static_cast<std::int32_t>(utcOffset.count()));
+      }
+    }
+
+    void write_time(std::span<std::byte> output, std::size_t offset, ZoneRepresentation zone, const TimeValue& time)
+    {
+      write_signed_le(output, offset, static_cast<std::int64_t>(time._sinceMidnight.count()));
+      write_offset(output, offset + 8, zone, time._utcOffset);
     }
 
     void write_field(std::span<std::byte> output, std::size_t offset,
@@ -302,8 +467,19 @@ namespace angaria
         return;
       case FieldLogicalKind::Bits:
       {
-        const auto bits = std::get<BitFieldValue>(value)._value;
-        write_unsigned_le(output, offset, bits, field._size);
+        if (field._size == 16)
+        {
+          const auto& bytes = std::get<BitField128Value>(value)._bytes;
+          std::copy(bytes.begin(), bytes.end(), output.data() + offset);
+          return;
+        }
+        if (field._size == 32)
+        {
+          const auto& bytes = std::get<BitField256Value>(value)._bytes;
+          std::copy(bytes.begin(), bytes.end(), output.data() + offset);
+          return;
+        }
+        write_unsigned_le(output, offset, std::get<BitFieldValue>(value)._value, field._size);
         return;
       }
       case FieldLogicalKind::Enumeration:
@@ -322,6 +498,38 @@ namespace angaria
         }
         return;
       }
+      case FieldLogicalKind::Date:
+        write_date(output, offset, std::get<DateValue>(value));
+        return;
+      case FieldLogicalKind::Time:
+        write_time(output, offset, field._logical._zone, std::get<TimeValue>(value));
+        return;
+      case FieldLogicalKind::DateTime:
+      {
+        const auto& dateTime = std::get<DateTimeValue>(value);
+        write_calendar_date(output, offset, dateTime._date);
+        write_time(output, offset + 4, field._logical._zone, dateTime._time);
+        return;
+      }
+      case FieldLogicalKind::Timestamp:
+      {
+        const auto& timestamp = std::get<TimestampValue>(value);
+        write_signed_le(output, offset, static_cast<std::int64_t>(timestamp._utc.time_since_epoch().count()));
+        write_offset(output, offset + 8, field._logical._zone, timestamp._utcOffset);
+        return;
+      }
+      case FieldLogicalKind::Duration:
+        write_signed_le(output, offset, std::get<DurationValue>(value)._count);
+        return;
+      case FieldLogicalKind::Sequence:
+        write_unsigned_le(output, offset, std::get<SequenceValue>(value)._value);
+        return;
+      case FieldLogicalKind::Guid:
+      {
+        const auto& bytes = std::get<GuidValue>(value)._bytes;
+        std::copy(bytes.begin(), bytes.end(), output.data() + offset);
+        return;
+      }
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
     }
@@ -331,24 +539,109 @@ namespace angaria
       switch (base)
       {
       case EFieldBase::BASE_INT8:
-        return read_signed<std::int8_t>(input, offset);
+        return read_signed_le<std::int8_t>(input, offset);
       case EFieldBase::BASE_BYTE:
         return read_unsigned_le<std::uint8_t>(input, offset);
       case EFieldBase::BASE_INT16:
-        return read_signed<std::int16_t>(input, offset);
+        return read_signed_le<std::int16_t>(input, offset);
       case EFieldBase::BASE_UINT16:
         return read_unsigned_le<std::uint16_t>(input, offset);
       case EFieldBase::BASE_INT32:
-        return read_signed<std::int32_t>(input, offset);
+        return read_signed_le<std::int32_t>(input, offset);
       case EFieldBase::BASE_UINT32:
         return read_unsigned_le<std::uint32_t>(input, offset);
       case EFieldBase::BASE_INT64:
-        return read_signed<std::int64_t>(input, offset);
+        return read_signed_le<std::int64_t>(input, offset);
       case EFieldBase::BASE_UINT64:
         return read_unsigned_le<std::uint64_t>(input, offset);
       default:
         detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains invalid enum storage");
       }
+    }
+
+    std::chrono::year read_year(const FieldDescriptor& field, std::span<const std::byte> input,
+                                std::size_t offset, std::size_t index)
+    {
+      const auto value = read_signed_le<std::int16_t>(input, offset);
+      if (value < static_cast<int>(std::chrono::year::min()))
+      {
+        invalid_value(field, index, "Date wire year is outside the supported Gregorian year range");
+      }
+      return std::chrono::year{value};
+    }
+
+    std::chrono::month read_month(std::span<const std::byte> input, std::size_t offset)
+    {
+      return std::chrono::month{std::to_integer<unsigned>(input[offset])};
+    }
+
+    std::chrono::month_day read_month_day(std::span<const std::byte> input, std::size_t offset)
+    {
+      return read_month(input, offset) / std::chrono::day{std::to_integer<unsigned>(input[offset + 1])};
+    }
+
+    std::chrono::year_month_day read_calendar_date(const FieldDescriptor& field, std::span<const std::byte> input,
+                                                   std::size_t offset, std::size_t index)
+    {
+      return read_year(field, input, offset, index) / read_month_day(input, offset + 2);
+    }
+
+    DateValue read_date_parts(const FieldDescriptor& field, std::span<const std::byte> input,
+                              std::size_t offset, std::size_t index)
+    {
+      switch (field._logical._dateShape)
+      {
+      case DateShape::CalendarDate:
+        return DateValue{read_calendar_date(field, input, offset, index)};
+      case DateShape::YearMonth:
+        return DateValue{read_year(field, input, offset, index) / read_month(input, offset + 2)};
+      case DateShape::Year:
+        return DateValue{read_year(field, input, offset, index)};
+      case DateShape::MonthDay:
+        return DateValue{read_month_day(input, offset)};
+      }
+      detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown date shape");
+    }
+
+    DateValue read_date(const FieldDescriptor& field, std::span<const std::byte> input,
+                        std::size_t offset, std::size_t index)
+    {
+      const auto date = read_date_parts(field, input, offset, index);
+      if (!valid_date(date))
+      {
+        invalid_value(field, index, "Date wire bytes do not describe a valid Gregorian date or part");
+      }
+      return date;
+    }
+
+    std::chrono::seconds read_offset(const FieldDescriptor& field, std::span<const std::byte> input,
+                                     std::size_t offset)
+    {
+      if (field._logical._zone == ZoneRepresentation::RecordedOffset)
+      {
+        return std::chrono::seconds{read_signed_le<std::int32_t>(input, offset)};
+      }
+      return {};
+    }
+
+    TimeValue read_time(const FieldDescriptor& field, std::span<const std::byte> input,
+                        std::size_t offset, std::size_t index)
+    {
+      const TimeValue time{std::chrono::nanoseconds{read_signed_le<std::int64_t>(input, offset)},
+                           read_offset(field, input, offset + 8)};
+      validate_time(field, time, index);
+      return time;
+    }
+
+    DateTimeValue read_date_time(const FieldDescriptor& field, std::span<const std::byte> input,
+                                 std::size_t offset, std::size_t index)
+    {
+      const auto date = read_calendar_date(field, input, offset, index);
+      if (!date.ok())
+      {
+        invalid_value(field, index, "Date and time wire bytes do not contain a valid Gregorian date");
+      }
+      return DateTimeValue{date, read_time(field, input, offset + 4, index)};
     }
 
     void validate_wire_field(const FieldDescriptor& field, std::span<const std::byte> input,
@@ -358,6 +651,9 @@ namespace angaria
       {
       case FieldLogicalKind::None:
       case FieldLogicalKind::Bits:
+      case FieldLogicalKind::Duration:
+      case FieldLogicalKind::Sequence:
+      case FieldLogicalKind::Guid:
         return;
       case FieldLogicalKind::Boolean:
       {
@@ -388,6 +684,18 @@ namespace angaria
         }
         return;
       }
+      case FieldLogicalKind::Date:
+        read_date(field, input, offset, index);
+        return;
+      case FieldLogicalKind::Time:
+        read_time(field, input, offset, index);
+        return;
+      case FieldLogicalKind::DateTime:
+        read_date_time(field, input, offset, index);
+        return;
+      case FieldLogicalKind::Timestamp:
+        validate_offset(field, read_offset(field, input, offset + 8), index);
+        return;
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
     }
@@ -395,21 +703,74 @@ namespace angaria
     PayloadValue read_field(const FieldDescriptor& field, std::span<const std::byte> input,
                              std::size_t offset, std::size_t index)
     {
-      validate_wire_field(field, input, offset, index);
       switch (field._logical._kind)
       {
       case FieldLogicalKind::None:
         return read_scalar(field._base, input, offset);
       case FieldLogicalKind::Boolean:
+        validate_wire_field(field, input, offset, index);
         return input[offset] == std::byte{1};
       case FieldLogicalKind::Bits:
+        if (field._size == 16)
+        {
+          BitField128Value bits;
+          std::copy_n(input.data() + offset, bits._bytes.size(), bits._bytes.begin());
+          return bits;
+        }
+        if (field._size == 32)
+        {
+          BitField256Value bits;
+          std::copy_n(input.data() + offset, bits._bytes.size(), bits._bytes.begin());
+          return bits;
+        }
         return BitFieldValue{read_unsigned_le(input, offset, field._size)};
       case FieldLogicalKind::Enumeration:
+        validate_wire_field(field, input, offset, index);
         return EnumValue{read_enum_integer(field._base, input, offset)};
       case FieldLogicalKind::FixedAscii:
+        validate_wire_field(field, input, offset, index);
         return FixedAsciiValue{std::string{reinterpret_cast<const char*>(input.data() + offset), field._size}};
+      case FieldLogicalKind::Date:
+        return read_date(field, input, offset, index);
+      case FieldLogicalKind::Time:
+        return read_time(field, input, offset, index);
+      case FieldLogicalKind::DateTime:
+        return read_date_time(field, input, offset, index);
+      case FieldLogicalKind::Timestamp:
+      {
+        const auto utcOffset = read_offset(field, input, offset + 8);
+        validate_offset(field, utcOffset, index);
+        return TimestampValue{UtcTimestamp{std::chrono::nanoseconds{read_signed_le<std::int64_t>(input, offset)}}, utcOffset};
+      }
+      case FieldLogicalKind::Duration:
+        return DurationValue{read_signed_le<std::int64_t>(input, offset), *detail::duration_unit(field._base)};
+      case FieldLogicalKind::Sequence:
+        return SequenceValue{read_unsigned_le<std::uint64_t>(input, offset)};
+      case FieldLogicalKind::Guid:
+      {
+        GuidValue guid;
+        std::copy_n(input.data() + offset, guid._bytes.size(), guid._bytes.begin());
+        return guid;
+      }
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
+    }
+
+    bool has_wire_constraints(const FieldDescriptor& field)
+    {
+      switch (field._logical._kind)
+      {
+      case FieldLogicalKind::None:
+      case FieldLogicalKind::Bits:
+      case FieldLogicalKind::Duration:
+      case FieldLogicalKind::Sequence:
+      case FieldLogicalKind::Guid:
+        return false;
+      case FieldLogicalKind::Timestamp:
+        return field._logical._zone == ZoneRepresentation::RecordedOffset;
+      default:
+        return true;
+      }
     }
     const MessageDescriptor& select_schema(const RegistrySnapshot& snapshot, SchemaId schema)
     {
@@ -449,10 +810,7 @@ namespace angaria
   BinaryPayloadCodec::BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields,
                                            std::uint64_t payloadSize)
       : _schema(schema), _fields(std::move(fields)), _payloadSize(payloadSize),
-        _hasWireConstraints(std::any_of(_fields.begin(), _fields.end(), [](const FieldDescriptor& field)
-        {
-          return field._logical._kind != FieldLogicalKind::None && field._logical._kind != FieldLogicalKind::Bits;
-        }))
+        _hasWireConstraints(std::any_of(_fields.begin(), _fields.end(), has_wire_constraints))
   {
   }
 
@@ -702,7 +1060,7 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.size", "Payload byte count must exactly match the schema");
       }
-      // Plain and bit fields accept every bit pattern after the exact size check.
+      // Skip the Field walk when every Field accepts all bit patterns of its width.
       if (!_hasWireConstraints)
       {
         return std::monostate{};

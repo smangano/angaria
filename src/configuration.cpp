@@ -36,7 +36,7 @@ namespace angaria::detail
   {
     using Table = std::shared_ptr<cpptoml::table>;
     using Node = std::shared_ptr<cpptoml::base>;
-    constexpr std::uint64_t latest_configuration_version = 3;
+    constexpr std::uint64_t latest_configuration_version = 4;
 
     [[noreturn]] void invalid(const std::string& path, const std::string& message)
     {
@@ -284,6 +284,84 @@ namespace angaria::detail
            {"microseconds", EFieldBase::BASE_MICROSECS}, {"nanoseconds", EFieldBase::BASE_NANOSECS},
            {"chars", EFieldBase::BASE_CHARS}, {"bytes", EFieldBase::BASE_BYTES},
            {"symbol", EFieldBase::BASE_SYMBOL}, {"string", EFieldBase::BASE_STRING}}, EFieldBase::BASE_NONE);
+    }
+
+    std::optional<FieldLogicalKind> advanced_field_kind(std::string_view type)
+    {
+      constexpr std::array kinds{
+          std::pair{"date", FieldLogicalKind::Date},
+          std::pair{"time", FieldLogicalKind::Time},
+          std::pair{"date_time", FieldLogicalKind::DateTime},
+          std::pair{"timestamp", FieldLogicalKind::Timestamp},
+          std::pair{"duration", FieldLogicalKind::Duration},
+          std::pair{"sequence", FieldLogicalKind::Sequence},
+          std::pair{"guid", FieldLogicalKind::Guid}};
+      for (const auto& [name, kind] : kinds)
+      {
+        if (type == name)
+        {
+          return kind;
+        }
+      }
+      return std::nullopt;
+    }
+
+    ZoneRepresentation field_zone(const Table& table, const std::string& path)
+    {
+      return enum_value<ZoneRepresentation>(table, "zone", path,
+          {{"utc", ZoneRepresentation::Utc}, {"recorded_offset", ZoneRepresentation::RecordedOffset}},
+          ZoneRepresentation::Utc);
+    }
+
+    void parse_advanced_field(const Table& table, const std::string& path, FieldLogicalKind kind,
+                              FieldDescriptor& descriptor)
+    {
+      auto& logical = descriptor._logical;
+      logical._kind = kind;
+      switch (kind)
+      {
+      case FieldLogicalKind::Date:
+        check_keys(table, path, {"name", "type", "id", "doc", "shape"});
+        logical._dateShape = enum_value<DateShape>(table, "shape", path,
+            {{"calendar_date", DateShape::CalendarDate}, {"year_month", DateShape::YearMonth},
+             {"year", DateShape::Year}, {"month_day", DateShape::MonthDay}}, DateShape::CalendarDate);
+        descriptor._base = EFieldBase::BASE_DATE;
+        break;
+      case FieldLogicalKind::Time:
+        check_keys(table, path, {"name", "type", "id", "doc", "notation", "zone"});
+        logical._clockNotation = enum_value<ClockNotation>(table, "notation", path,
+            {{"twenty_four_hour", ClockNotation::TwentyFourHour}, {"twelve_hour", ClockNotation::TwelveHour}},
+            ClockNotation::TwentyFourHour);
+        logical._zone = field_zone(table, path);
+        descriptor._base = EFieldBase::BASE_TIME;
+        break;
+      case FieldLogicalKind::DateTime:
+      case FieldLogicalKind::Timestamp:
+        check_keys(table, path, {"name", "type", "id", "doc", "zone"});
+        logical._zone = field_zone(table, path);
+        descriptor._base = kind == FieldLogicalKind::DateTime ? EFieldBase::BASE_DATE : EFieldBase::BASE_TIMESTAMP;
+        break;
+      case FieldLogicalKind::Duration:
+      {
+        check_keys(table, path, {"name", "type", "id", "doc", "unit"});
+        (void)required_node(table, "unit", path);
+        const auto unit = enum_value<DurationUnit>(table, "unit", path,
+            {{"years", DurationUnit::Years}, {"months", DurationUnit::Months}, {"days", DurationUnit::Days},
+             {"hours", DurationUnit::Hours}, {"minutes", DurationUnit::Minutes}, {"seconds", DurationUnit::Seconds},
+             {"milliseconds", DurationUnit::Milliseconds}, {"microseconds", DurationUnit::Microseconds},
+             {"nanoseconds", DurationUnit::Nanoseconds}}, DurationUnit::Nanoseconds);
+        descriptor._base = duration_base(unit);
+        break;
+      }
+      case FieldLogicalKind::Sequence:
+      case FieldLogicalKind::Guid:
+        check_keys(table, path, {"name", "type", "id", "doc"});
+        descriptor._base = kind == FieldLogicalKind::Sequence ? EFieldBase::BASE_UINT64 : EFieldBase::BASE_BYTES;
+        break;
+      default:
+        invalid(path + ".type", "Unknown advanced scalar Field type");
+      }
+      descriptor._size = advanced_field_width(descriptor).value();
     }
 
     EnumerationNumber enumeration_value(const Table& table, EFieldBase base, const std::string& path)
@@ -929,6 +1007,21 @@ namespace angaria::detail
           const auto& table = tables[index];
           const auto path = indexed_path("fields", index);
           const auto type = string_value(table, "type", path);
+          const auto advanced = advanced_field_kind(type);
+          if (_version < 4)
+          {
+            for (const auto* key : {"shape", "notation", "zone", "unit"})
+            {
+              if (table->contains(key))
+              {
+                invalid(path + "." + key, "This Field key requires config_version = 4");
+              }
+            }
+            if (advanced && type != "date" && type != "timestamp")
+            {
+              invalid(path + ".type", "Field type '" + type + "' requires config_version = 4");
+            }
+          }
           if (_version == 1)
           {
             for (const auto* key : {"bits", "size", "underlying", "enumerators"})
@@ -955,7 +1048,7 @@ namespace angaria::detail
           {
             check_keys(table, path, {"name", "type", "id", "doc", "size"});
           }
-          else
+          else if (!advanced || _version < 4)
           {
             check_keys(table, path, {"name", "type", "id", "doc"});
           }
@@ -979,14 +1072,22 @@ namespace angaria::detail
           }
           else if (type == "bits")
           {
-            const auto bits = unsigned_value(table, "bits", path, 8, 64);
+            const auto bits = unsigned_value(table, "bits", path, 8, 256);
             switch (bits)
             {
             case 8: descriptor._base = EFieldBase::BASE_BYTE; break;
             case 16: descriptor._base = EFieldBase::BASE_UINT16; break;
             case 32: descriptor._base = EFieldBase::BASE_UINT32; break;
             case 64: descriptor._base = EFieldBase::BASE_UINT64; break;
-            default: invalid(path + ".bits", "Bit-field width must be exactly 8, 16, 32, or 64");
+            case 128:
+            case 256:
+              if (_version < 4)
+              {
+                invalid(path + ".bits", "128- and 256-bit Fields require config_version = 4");
+              }
+              descriptor._base = EFieldBase::BASE_BYTES;
+              break;
+            default: invalid(path + ".bits", "Bit-field width must be exactly 8, 16, 32, 64, 128, or 256");
             }
             descriptor._size = static_cast<std::uint32_t>(bits / 8);
             descriptor._logical._kind = FieldLogicalKind::Bits;
@@ -1008,6 +1109,10 @@ namespace angaria::detail
             descriptor._size = static_cast<std::uint32_t>(unsigned_value(table, "size", path, 1,
                 std::numeric_limits<std::uint32_t>::max()));
             descriptor._logical._kind = FieldLogicalKind::FixedAscii;
+          }
+          else if (advanced && _version >= 4)
+          {
+            parse_advanced_field(table, path, *advanced, descriptor);
           }
           else
           {

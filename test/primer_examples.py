@@ -458,6 +458,21 @@ def labeled_payloads_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Labeled payloads lesson omitted {marker!r}: {output!r}")
 
 
+def scalar_formats_example(executable, fixture, workspace):
+    directory = workspace / "scalar-formats"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Round-tripped 9 Fields in 116 Binary bytes.",
+        "Local clock counts 795 minutes since midnight, with UTC offset +330 minutes.",
+        "Sequence is 42.",
+        "February 30 returned InvalidArgument.",
+    ):
+        check(marker in output.splitlines(), f"Scalar formats lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -493,6 +508,8 @@ def main():
     parser.add_argument("queue_profiles_configuration", type=Path, help="lesson 31 TOML fixture")
     parser.add_argument("labeled_payloads", type=Path, help="lesson 32 labeled payloads executable")
     parser.add_argument("labeled_payloads_configuration", type=Path, help="lesson 32 TOML fixture")
+    parser.add_argument("scalar_formats", type=Path, help="lesson 33 scalar formats executable")
+    parser.add_argument("scalar_formats_configuration", type=Path, help="lesson 33 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -521,6 +538,8 @@ def main():
             queue_profiles_example(arguments.queue_profiles.resolve(), arguments.queue_profiles_configuration.resolve(), workspace)
             labeled_payloads_example(arguments.labeled_payloads.resolve(),
                                      arguments.labeled_payloads_configuration.resolve(), workspace)
+            scalar_formats_example(arguments.scalar_formats.resolve(),
+                                   arguments.scalar_formats_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1

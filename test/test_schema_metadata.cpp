@@ -399,7 +399,7 @@ namespace
       expect_error(mapped::decode_field_definition(body, record_offset), ErrorCode::IoError);
     }
     auto body = golden_field();
-    put_integer(body, 64, 27, 2);
+    put_integer(body, 64, 28, 2);
     expect_error(mapped::decode_field_definition(body, record_offset), ErrorCode::IoError);
   }
 
@@ -704,6 +704,95 @@ namespace
       put_integer(damaged, 68, size, 4);
       expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
     }
+  }
+
+  // These bodies spell kind and base codes explicitly. The same size on a
+  // different base or with a different qualifier can describe different bytes.
+  TEST(LogicalMetadata, AdvancedScalarsKeepCanonicalBaseKindWidthAndTemporalSettings)
+  {
+    struct Shape
+    {
+      FieldLogicalMetadata _logical;
+      EFieldBase _base;
+      std::uint16_t _baseCode;
+      std::uint16_t _kindCode;
+      std::uint32_t _width;
+      std::uint32_t _settings;
+    };
+    const std::array cases{
+        Shape{{FieldLogicalKind::Bits}, EFieldBase::BASE_BYTES, 23, 2, 16, 0},
+        Shape{{FieldLogicalKind::Bits}, EFieldBase::BASE_BYTES, 23, 2, 32, 0},
+        Shape{{FieldLogicalKind::Date, {}, DateShape::CalendarDate}, EFieldBase::BASE_DATE, 11, 5, 4, 0},
+        Shape{{FieldLogicalKind::Date, {}, DateShape::YearMonth}, EFieldBase::BASE_DATE, 11, 5, 3, 1},
+        Shape{{FieldLogicalKind::Date, {}, DateShape::Year}, EFieldBase::BASE_DATE, 11, 5, 2, 2},
+        Shape{{FieldLogicalKind::Date, {}, DateShape::MonthDay}, EFieldBase::BASE_DATE, 11, 5, 2, 3},
+        Shape{{FieldLogicalKind::Time}, EFieldBase::BASE_TIME, 27, 6, 8, 0},
+        Shape{{FieldLogicalKind::Time, {}, DateShape::CalendarDate, ClockNotation::TwelveHour,
+               ZoneRepresentation::RecordedOffset}, EFieldBase::BASE_TIME, 27, 6, 12, 0x010100},
+        Shape{{FieldLogicalKind::DateTime, {}, DateShape::CalendarDate, ClockNotation::TwentyFourHour,
+               ZoneRepresentation::RecordedOffset}, EFieldBase::BASE_DATE, 11, 7, 16, 0x010000},
+        Shape{{FieldLogicalKind::Timestamp}, EFieldBase::BASE_TIMESTAMP, 12, 8, 8, 0},
+        Shape{{FieldLogicalKind::Duration}, EFieldBase::BASE_YEARS, 13, 9, 8, 0},
+        Shape{{FieldLogicalKind::Duration}, EFieldBase::BASE_NANOSECS, 21, 9, 8, 0},
+        Shape{{FieldLogicalKind::Sequence}, EFieldBase::BASE_UINT64, 8, 10, 8, 0},
+        Shape{{FieldLogicalKind::Guid}, EFieldBase::BASE_BYTES, 23, 11, 16, 0}};
+    for (const auto& shape : cases)
+    {
+      SCOPED_TRACE(shape._kindCode);
+      auto definition = field_definition();
+      auto& field = definition._descriptor;
+      field._base = shape._base;
+      field._size = shape._width;
+      field._logical = shape._logical;
+      auto bytes = golden_field();
+      bytes.insert(bytes.begin() + 88, 8, std::byte{0});
+      put_integer(bytes, 32, 8352, 8);
+      put_integer(bytes, 48, 8357, 8);
+      put_integer(bytes, 64, shape._baseCode, 2);
+      put_integer(bytes, 66, 1, 2);
+      put_integer(bytes, 68, shape._width, 4);
+      put_integer(bytes, 72, 8344, 8);
+      put_integer(bytes, 80, 8, 8);
+      put_integer(bytes, 88, 1, 2);
+      put_integer(bytes, 90, shape._kindCode, 2);
+      put_integer(bytes, 92, shape._settings, 4);
+      EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+      const auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+      EXPECT_EQ(decoded._descriptor._logical, field._logical);
+      EXPECT_EQ(decoded._descriptor._base, field._base);
+      EXPECT_EQ(decoded._descriptor._size, field._size);
+      put_integer(bytes, 68, shape._width + 1, 4);
+      expect_error(mapped::decode_field_definition(bytes, record_offset), ErrorCode::IoError);
+      field._base = EFieldBase::BASE_NONE;
+      expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    }
+  }
+
+  TEST(LogicalMetadata, AdvancedScalarSettingsRejectUnknownAndInapplicableCodes)
+  {
+    auto definition = field_definition();
+    auto& field = definition._descriptor;
+    field._base = EFieldBase::BASE_TIME;
+    field._size = 8;
+    field._logical._kind = FieldLogicalKind::Time;
+    const auto valid = require_value(mapped::encode_field_definition(definition, record_offset));
+    const std::array invalid{
+        std::pair{92u, std::byte{1}}, std::pair{93u, std::byte{2}},
+        std::pair{94u, std::byte{2}}, std::pair{95u, std::byte{1}}};
+    for (const auto& [offset, value] : invalid)
+    {
+      auto damaged = valid;
+      damaged[offset] = value;
+      expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+    }
+    field._logical._dateShape = DateShape::Year;
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._logical._dateShape = DateShape::CalendarDate;
+    field._logical._clockNotation = static_cast<ClockNotation>(2);
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._logical._clockNotation = ClockNotation::TwentyFourHour;
+    field._logical._zone = static_cast<ZoneRepresentation>(2);
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
   }
 
   // Representation metadata must agree with its storage base and width. An

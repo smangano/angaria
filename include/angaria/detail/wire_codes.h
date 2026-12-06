@@ -71,10 +71,17 @@ namespace angaria::detail::wire
       EFieldBase::BASE_DAYS, EFieldBase::BASE_HOURS, EFieldBase::BASE_MINS,
       EFieldBase::BASE_SECS, EFieldBase::BASE_MILLISECS, EFieldBase::BASE_MICROSECS,
       EFieldBase::BASE_NANOSECS, EFieldBase::BASE_CHARS, EFieldBase::BASE_BYTES,
-      EFieldBase::BASE_SYMBOL, EFieldBase::BASE_STRING, EFieldBase::BASE_INT8};
+      EFieldBase::BASE_SYMBOL, EFieldBase::BASE_STRING, EFieldBase::BASE_INT8, EFieldBase::BASE_TIME};
   inline constexpr std::array logical_kinds{FieldLogicalKind::None, FieldLogicalKind::Boolean,
                                             FieldLogicalKind::Bits, FieldLogicalKind::Enumeration,
-                                            FieldLogicalKind::FixedAscii};
+                                            FieldLogicalKind::FixedAscii, FieldLogicalKind::Date,
+                                            FieldLogicalKind::Time, FieldLogicalKind::DateTime,
+                                            FieldLogicalKind::Timestamp, FieldLogicalKind::Duration,
+                                            FieldLogicalKind::Sequence, FieldLogicalKind::Guid};
+  inline constexpr std::array date_shapes{DateShape::CalendarDate, DateShape::YearMonth,
+                                         DateShape::Year, DateShape::MonthDay};
+  inline constexpr std::array clock_notations{ClockNotation::TwentyFourHour, ClockNotation::TwelveHour};
+  inline constexpr std::array zone_representations{ZoneRepresentation::Utc, ZoneRepresentation::RecordedOffset};
 
   // Rejection reasons start at zero, unlike the policy families above.
   inline constexpr std::array error_codes{

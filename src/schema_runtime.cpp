@@ -101,6 +101,10 @@ namespace angaria::detail
     {
       width = *scalar;
     }
+    else if (const auto advanced = advanced_field_width(descriptor))
+    {
+      width = *advanced;
+    }
     else
     {
       switch (descriptor._base)
@@ -114,6 +118,7 @@ namespace angaria::detail
         runtime_fail(ErrorCode::UnsupportedPolicy, "field.base", "Untagged character arrays have no implemented logical representation");
       case EFieldBase::BASE_NONE:
       case EFieldBase::BASE_DATE:
+      case EFieldBase::BASE_TIME:
       case EFieldBase::BASE_TIMESTAMP:
       case EFieldBase::BASE_YEARS:
       case EFieldBase::BASE_MONTHS:

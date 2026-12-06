@@ -1,7 +1,9 @@
 #pragma once
 
-#include "angaria/types.h"
+#include "angaria/descriptors.h"
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
@@ -45,6 +47,76 @@ namespace angaria::detail
     case EFieldBase::BASE_FLOAT32: return 4;
     case EFieldBase::BASE_FLOAT64: return 8;
     default: return std::nullopt;
+    }
+  }
+
+  inline constexpr std::array duration_bases{
+      EFieldBase::BASE_YEARS, EFieldBase::BASE_MONTHS, EFieldBase::BASE_DAYS,
+      EFieldBase::BASE_HOURS, EFieldBase::BASE_MINS, EFieldBase::BASE_SECS,
+      EFieldBase::BASE_MILLISECS, EFieldBase::BASE_MICROSECS, EFieldBase::BASE_NANOSECS};
+
+  constexpr EFieldBase duration_base(DurationUnit unit)
+  {
+    const auto index = static_cast<std::size_t>(unit);
+    return index < duration_bases.size() ? duration_bases[index] : EFieldBase::BASE_NONE;
+  }
+
+  constexpr std::optional<DurationUnit> duration_unit(EFieldBase base)
+  {
+    for (std::size_t index = 0; index < duration_bases.size(); ++index)
+    {
+      if (base == duration_bases[index])
+      {
+        return static_cast<DurationUnit>(index);
+      }
+    }
+    return std::nullopt;
+  }
+
+  constexpr std::uint32_t date_width(DateShape shape)
+  {
+    switch (shape)
+    {
+    case DateShape::CalendarDate: return 4;
+    case DateShape::YearMonth: return 3;
+    case DateShape::Year:
+    case DateShape::MonthDay: return 2;
+    }
+    return 0;
+  }
+
+  constexpr std::optional<std::uint32_t> advanced_field_width(const FieldDescriptor& field)
+  {
+    const auto& logical = field._logical;
+    const auto zoneBytes = logical._zone == ZoneRepresentation::RecordedOffset ? 4u : 0u;
+    const auto require_base = [&field](EFieldBase base, std::uint32_t width) -> std::optional<std::uint32_t>
+    {
+      return field._base == base ? std::optional{width} : std::nullopt;
+    };
+    switch (logical._kind)
+    {
+    case FieldLogicalKind::Bits:
+      if (field._size == 16 || field._size == 32)
+      {
+        return require_base(EFieldBase::BASE_BYTES, field._size);
+      }
+      return std::nullopt;
+    case FieldLogicalKind::Date:
+      return require_base(EFieldBase::BASE_DATE, date_width(logical._dateShape));
+    case FieldLogicalKind::Time:
+      return require_base(EFieldBase::BASE_TIME, 8 + zoneBytes);
+    case FieldLogicalKind::DateTime:
+      return require_base(EFieldBase::BASE_DATE, 12 + zoneBytes);
+    case FieldLogicalKind::Timestamp:
+      return require_base(EFieldBase::BASE_TIMESTAMP, 8 + zoneBytes);
+    case FieldLogicalKind::Duration:
+      return duration_unit(field._base) ? std::optional{8u} : std::nullopt;
+    case FieldLogicalKind::Sequence:
+      return require_base(EFieldBase::BASE_UINT64, 8);
+    case FieldLogicalKind::Guid:
+      return require_base(EFieldBase::BASE_BYTES, 16);
+    default:
+      return std::nullopt;
     }
   }
 } // namespace angaria::detail

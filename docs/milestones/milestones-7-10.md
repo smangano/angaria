@@ -62,7 +62,9 @@ Start qualification with a reliable direct Queue. On Mac Studio and Neo, grow th
 
 Step **9.1**, framework **0.9.1**, adds [FIX TagValue and SBE labels](../labeled-payloads.md) to bounded byte schemas in C++ and TOML. Verify the declared label and byte maximum in delivery and retain the exact label, bytes, and length through recorded retry, capture, inspection, and replay. Qualify labeled and generic bounded bytes alongside the existing fixed Binary profile.
 
-Complete the planned Field families, fixed homogeneous arrays, tuples, repeating groups, symbols, configurable UTF-8 string pools, constraints and units. Specify nested representations and stable pool-reference lifetimes under recorded retention. Keep the CSV, JSON, XML and text serializers for schema-defined data. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile.
+Step **9.2**, framework **0.9.2**, adds [extended Binary scalars](../scalar-formats.md) with fixed-width representations, immutable schema parameters, separate C++ values, and TOML version 4 declarations. Verify native admission, typed round trips, and recorded inspection. Measure codec costs on both hosts with matched existing scalar fixtures and a byte-width control for the new types.
+
+Implement fixed homogeneous arrays, tuples, repeating groups, symbols, configurable UTF-8 string pools, constraints and units. Specify nested representations and stable pool-reference lifetimes under recorded retention. Keep the CSV, JSON, XML and text serializers for schema-defined data. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile.
 
 Gate the milestone on schema-driven inspection, valid and invalid round trips, constraint enforcement, pool exhaustion and reclamation, and compatibility with the qualified delivery profiles. Measure encode, decode, and pool costs and guard existing exact-size and bounded-byte messaging. Update the primer with a runnable nested-schema walkthrough.
 

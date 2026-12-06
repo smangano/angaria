@@ -37,6 +37,10 @@ namespace angaria::detail
       {
         return true;
       }
+      if (left._logical._kind != FieldLogicalKind::Enumeration)
+      {
+        return false;
+      }
       // Registration order has no enum meaning. Borrow labels while comparing
       // the canonical stored mapping, so exact retries need no definition copy
       // and remain possible when the log has no room for another record.

@@ -135,6 +135,45 @@ namespace
         "  [3] \"Code\" chars<6> = \"IBM\\x00 \\x0a\"\n");
   }
 
+  TEST(MessageInspection, RendersWideBitsAndTemporalValuesWithoutLocalTimeZone)
+  {
+    using namespace std::chrono;
+    auto clock = field(2, "Clock", EFieldBase::BASE_TIME, 12, FieldLogicalKind::Time);
+    clock._logical._clockNotation = ClockNotation::TwelveHour;
+    clock._logical._zone = ZoneRepresentation::RecordedOffset;
+    auto timestamp = field(4, "Instant", EFieldBase::BASE_TIMESTAMP, 12, FieldLogicalKind::Timestamp);
+    timestamp._logical._zone = ZoneRepresentation::RecordedOffset;
+    auto monthDay = field(8, "Anniversary", EFieldBase::BASE_DATE, 2, FieldLogicalKind::Date);
+    monthDay._logical._dateShape = DateShape::MonthDay;
+    const auto definitions = catalog({field(1, "Mask", EFieldBase::BASE_BYTES, 32, FieldLogicalKind::Bits), clock,
+        field(3, "DateTime", EFieldBase::BASE_DATE, 12, FieldLogicalKind::DateTime), timestamp,
+        field(5, "Age", EFieldBase::BASE_MONTHS, 8, FieldLogicalKind::Duration),
+        field(6, "FeedSequence", EFieldBase::BASE_UINT64, 8, FieldLogicalKind::Sequence),
+        field(7, "Identity", EFieldBase::BASE_BYTES, 16, FieldLogicalKind::Guid), monthDay});
+
+    BitField256Value bits;
+    bits._bytes.front() = std::byte{0x25};
+    bits._bytes.back() = std::byte{0x80};
+    GuidValue guid{{std::byte{0x00}, std::byte{0x11}, std::byte{0x22}, std::byte{0x33},
+                    std::byte{0x44}, std::byte{0x55}, std::byte{0x66}, std::byte{0x77},
+                    std::byte{0x88}, std::byte{0x99}, std::byte{0xaa}, std::byte{0xbb},
+                    std::byte{0xcc}, std::byte{0xdd}, std::byte{0xee}, std::byte{0xff}}};
+    const auto bytes = encode(definitions, {bits, TimeValue{hours{13} + nanoseconds{5}, seconds{3661}},
+        DateTimeValue{year{2024}/February/29, TimeValue{minutes{1}}},
+        TimestampValue{UtcTimestamp{nanoseconds{-1}}, seconds{-1}}, DurationValue{-3, DurationUnit::Months},
+        SequenceValue{18446744073709551615ULL}, guid, DateValue{February/29}});
+    const auto inspector = angaria::test_support::require_value(MessageInspector::from_snapshot(source_session, definitions));
+    EXPECT_EQ(angaria::test_support::require_value(inspector.inspect(bytes)), heading() +
+        "  [0] \"Mask\" bits256 = 0x8000000000000000000000000000000000000000000000000000000000000025\n"
+        "  [1] \"Clock\" time<12h,recorded_offset> = 01:00:00.000000005 PM +01:01:01\n"
+        "  [2] \"DateTime\" datetime<utc> = 2024-02-29T00:01:00.000000000Z\n"
+        "  [3] \"Instant\" timestamp<recorded_offset> = -1 ns @-00:00:01\n"
+        "  [4] \"Age\" duration<months> = -3\n"
+        "  [5] \"FeedSequence\" sequence = 18446744073709551615\n"
+        "  [6] \"Identity\" guid = 00112233-4455-6677-8899-aabbccddeeff\n"
+        "  [7] \"Anniversary\" date<month_day> = --02-29\n");
+  }
+
   // Catalog names are valid UTF-8 but may contain controls. Every metadata byte
   // is escaped under the same rules as values, so names cannot inject lines.
   TEST(MessageInspection, EscapesMetadataLabelsQuotesBackslashesAndNonAscii)
@@ -444,10 +483,8 @@ namespace
     std::filesystem::path _root;
   };
 
-  // Private compatibility setup follows the predecessor scalar layout: close
-  // all owners before recording its 2.0 profile. This is a test fixture, never
-  // an application downgrade/migration API. The public inspector then reads
-  // that native catalog and retains its meaning after every native owner exits.
+  // The public inspector reads the current catalog and retains its meaning
+  // after every native owner exits.
   TEST_F(InspectionRegistryTest, CurrentCatalogInspectsRecordsAcrossProducerReplacement)
   {
     namespace mapped = angaria::detail::mapped;
@@ -507,7 +544,7 @@ namespace
     mapped::SuperblockBytes bytes{};
     angaria::test_support::require_value(file.read_exact(0, bytes));
     const auto profile = angaria::test_support::require_value(mapped::decode_superblock(bytes));
-    EXPECT_EQ(profile._formatMinor, 9u);
+    EXPECT_EQ(profile._formatMinor, 10u);
     EXPECT_EQ(profile._requiredFeatures, 0xffu);
   }
 

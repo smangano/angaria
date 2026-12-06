@@ -3,6 +3,8 @@
 #include "angaria/descriptors.h"
 #include "angaria/results.h"
 
+#include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
@@ -28,6 +30,19 @@ namespace angaria
     bool operator==(const BitFieldValue&) const = default;
   };
 
+  // The first byte holds bits 0 through 7, with bit 0 least significant.
+  struct BitField128Value
+  {
+    std::array<std::byte, 16> _bytes{};
+    bool operator==(const BitField128Value&) const = default;
+  };
+
+  struct BitField256Value
+  {
+    std::array<std::byte, 32> _bytes{};
+    bool operator==(const BitField256Value&) const = default;
+  };
+
   struct EnumValue
   {
     IntegerValue _value{};
@@ -40,12 +55,61 @@ namespace angaria
     bool operator==(const FixedAsciiValue&) const = default;
   };
 
+  struct DateValue
+  {
+    std::variant<std::chrono::year_month_day, std::chrono::year_month,
+                 std::chrono::year, std::chrono::month_day> _value;
+    bool operator==(const DateValue&) const = default;
+  };
+
+  struct TimeValue
+  {
+    std::chrono::nanoseconds _sinceMidnight{};
+    std::chrono::seconds _utcOffset{}; // Local time minus UTC. Zero for UTC Fields.
+    bool operator==(const TimeValue&) const = default;
+  };
+
+  struct DateTimeValue
+  {
+    std::chrono::year_month_day _date{};
+    TimeValue _time{};
+    bool operator==(const DateTimeValue&) const = default;
+  };
+
+  struct TimestampValue
+  {
+    UtcTimestamp _utc{};
+    std::chrono::seconds _utcOffset{}; // Used by RecordedOffset Fields for presentation.
+    bool operator==(const TimestampValue&) const = default;
+  };
+
+  struct DurationValue
+  {
+    std::int64_t _count{};
+    DurationUnit _unit{DurationUnit::Nanoseconds};
+    bool operator==(const DurationValue&) const = default;
+  };
+
+  struct SequenceValue
+  {
+    std::uint64_t _value{};
+    bool operator==(const SequenceValue&) const = default;
+  };
+
+  struct GuidValue
+  {
+    std::array<std::byte, 16> _bytes{}; // In the same order as hexadecimal text.
+    bool operator==(const GuidValue&) const = default;
+  };
+
   // Alternatives distinguish both exact scalar widths and logical meaning.
   // A byte, Boolean, bit field, and enum cannot silently stand in for each other.
   using PayloadValue = std::variant<char, std::uint8_t, std::int16_t, std::uint16_t,
                                      std::int32_t, std::uint32_t, std::int64_t,
                                      std::uint64_t, float, double, std::int8_t, bool,
-                                     BitFieldValue, EnumValue, FixedAsciiValue>;
+                                     BitFieldValue, EnumValue, FixedAsciiValue, BitField128Value,
+                                     BitField256Value, DateValue, TimeValue, DateTimeValue,
+                                     TimestampValue, DurationValue, SequenceValue, GuidValue>;
   using ScalarValue = PayloadValue;
 
   // An owning, resolved exact schema for binary payloads. Bytes follow

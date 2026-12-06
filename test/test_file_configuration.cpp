@@ -1453,7 +1453,7 @@ fields = ["Price"]
     };
     const auto valid = complete_configuration();
     const std::array invalid{
-        Invalid{"config_version = 1", "config_version = 4", "config_version"},
+        Invalid{"config_version = 1", "config_version = 5", "config_version"},
         Invalid{"tasks = 8", "tasks = -1", "tasks"},
         Invalid{"tasks = 8", "tasks = 4294967296", "tasks"},
         Invalid{"priority = 7", "priority = -1", "priority"},
@@ -1913,6 +1913,76 @@ max_payload_bytes = 256
         one_logical_field("type = \"chars\"\nsize = 4294967295")), "Setup"));
     EXPECT_EQ(require_value(created._session.registry().describe_field(static_cast<FieldId>(0xEE000010u)))._size,
               std::numeric_limits<std::uint32_t>::max());
+  }
+
+  // Load each declaration through Session creation and read it back from the
+  // persisted Registry, including alternate temporal interpretation settings.
+  TEST_F(FileConfigurationTest, CreatesAdvancedScalarFieldsWithVersionFour)
+  {
+    struct Scalar
+    {
+      const char* _declaration;
+      FieldLogicalMetadata _logical;
+      EFieldBase _base;
+      std::uint32_t _size;
+    };
+    const std::array cases{
+        Scalar{"type = \"bits\"\nbits = 128", {FieldLogicalKind::Bits}, EFieldBase::BASE_BYTES, 16},
+        Scalar{"type = \"bits\"\nbits = 256", {FieldLogicalKind::Bits}, EFieldBase::BASE_BYTES, 32},
+        Scalar{"type = \"date\"", {FieldLogicalKind::Date}, EFieldBase::BASE_DATE, 4},
+        Scalar{"type = \"date\"\nshape = \"year_month\"", {FieldLogicalKind::Date, {}, DateShape::YearMonth}, EFieldBase::BASE_DATE, 3},
+        Scalar{"type = \"time\"", {FieldLogicalKind::Time}, EFieldBase::BASE_TIME, 8},
+        Scalar{"type = \"time\"\nnotation = \"twelve_hour\"\nzone = \"recorded_offset\"",
+               {FieldLogicalKind::Time, {}, DateShape::CalendarDate, ClockNotation::TwelveHour,
+                ZoneRepresentation::RecordedOffset}, EFieldBase::BASE_TIME, 12},
+        Scalar{"type = \"date_time\"\nzone = \"recorded_offset\"",
+               {FieldLogicalKind::DateTime, {}, DateShape::CalendarDate, ClockNotation::TwentyFourHour,
+                ZoneRepresentation::RecordedOffset}, EFieldBase::BASE_DATE, 16},
+        Scalar{"type = \"timestamp\"", {FieldLogicalKind::Timestamp}, EFieldBase::BASE_TIMESTAMP, 8},
+        Scalar{"type = \"duration\"\nunit = \"months\"", {FieldLogicalKind::Duration}, EFieldBase::BASE_MONTHS, 8},
+        Scalar{"type = \"sequence\"", {FieldLogicalKind::Sequence}, EFieldBase::BASE_UINT64, 8},
+        Scalar{"type = \"guid\"", {FieldLogicalKind::Guid}, EFieldBase::BASE_BYTES, 16}};
+    for (std::size_t index = 0; index < cases.size(); ++index)
+    {
+      const auto& scalar = cases[index];
+      SCOPED_TRACE(scalar._declaration);
+      auto text = replace_once(one_logical_field(scalar._declaration), "config_version = 2", "config_version = 4");
+      text = replace_once(text, "directory = \"session\"", "directory = \"scalar-" + std::to_string(index) + "\"");
+      auto created = require_value(Session::create_from_file(write_configuration(text), "Setup"));
+      const auto field = require_value(created._session.registry().describe_field(FieldId{0xEE000010u}));
+      EXPECT_EQ(field._logical, scalar._logical);
+      EXPECT_EQ(field._base, scalar._base);
+      EXPECT_EQ(field._size, scalar._size);
+    }
+  }
+
+  TEST_F(FileConfigurationTest, RejectsWrongAdvancedScalarVersionAndSettingsBeforePublishing)
+  {
+    struct Invalid
+    {
+      const char* _declaration;
+      const char* _path;
+      int _version;
+    };
+    const std::array cases{
+        Invalid{"type = \"time\"", "fields[0].type", 3},
+        Invalid{"type = \"bits\"\nbits = 128", "fields[0].bits", 3},
+        Invalid{"type = \"date\"\nshape = \"year\"", "fields[0].shape", 3},
+        Invalid{"type = \"bits\"\nbits = 192", "fields[0].bits", 4},
+        Invalid{"type = \"date\"\nshape = \"day\"", "fields[0].shape", 4},
+        Invalid{"type = \"time\"\nnotation = 12", "fields[0].notation", 4},
+        Invalid{"type = \"time\"\nzone = \"named_zone\"", "fields[0].zone", 4},
+        Invalid{"type = \"date_time\"\nnotation = \"twelve_hour\"", "fields[0].notation", 4},
+        Invalid{"type = \"duration\"", "fields[0].unit", 4},
+        Invalid{"type = \"duration\"\nunit = \"weeks\"", "fields[0].unit", 4},
+        Invalid{"type = \"guid\"\nsize = 16", "fields[0].size", 4}};
+    for (const auto& invalid : cases)
+    {
+      SCOPED_TRACE(invalid._declaration);
+      const auto text = replace_once(one_logical_field(invalid._declaration), "config_version = 2",
+          "config_version = " + std::to_string(invalid._version));
+      expect_creation_failure(text, ErrorCode::InvalidConfiguration, invalid._path);
+    }
   }
 
   TEST_F(FileConfigurationTest, NormalizesEveryEnumUnderlyingIntegerType)
