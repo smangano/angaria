@@ -245,6 +245,8 @@ Step **8.1**, framework **0.8.1**, adds [producer Task budget overrides](docs/co
 
 Completion requires the recorded acceptance and replay scenarios to pass through growth, rotation, resource exhaustion and restart. It also requires independent-process attachment and replacement of ephemeral Queues, verification of their memory bound and absence of Queue backing files, and continued order progress within a qualified resource budget. Report latency, verified throughput, transition pauses, resets, memory and storage use. Fixed producer logs return `LogFull` at their configured limit today.
 
+Step **8.7**, framework **0.8.7**, integrates Milestone 8 into `main`. The [completion review](docs/milestones/milestone-8-completion.md) links the six runnable lessons and records the supported profiles, the measured resource envelope and the remaining direct IPC performance costs. [Mac Studio and Neo integration checks](benchmarks/results/milestone-8-integration/REPORT.md)
+
 ## 9 Structured Fields, pools and serialization
 
 - Complete bit fields through 256 bits, date/time/timestamp representations, duration units, sequence numbers, and GUIDs.

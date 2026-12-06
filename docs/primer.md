@@ -1402,7 +1402,7 @@ The recorded order arrived while telemetry was full.
 After the endpoints closed, the archive replayed the order as its only record.
 ```
 
-In an application, keep the order receiver moving even when the telemetry receiver is blocked. Separate Tasks and Queues give these paths separate credit and storage. Their processes can still compete for host resources such as CPU and memory. [Ephemeral Queue contract](ephemeral-queue.md) · [Milestone 8 qualification](milestones/milestone-8-native-qualification.md)
+In an application, keep the order receiver moving even when the telemetry receiver is blocked. Separate Tasks and Queues give these paths separate credit and storage. Their processes can still compete for host resources such as CPU and memory. [Ephemeral Queue contract](ephemeral-queue.md) · [Milestone 8 completion review](milestones/milestone-8-completion.md)
 
 ## Understand bounds and ordinary failures
 
