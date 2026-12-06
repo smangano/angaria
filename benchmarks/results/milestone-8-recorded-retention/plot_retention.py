@@ -150,12 +150,18 @@ def render(hosts, output):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
+    from matplotlib.ticker import FuncFormatter, LogLocator
 
     green, navy, muted = "#15735E", "#183149", "#405366"
     modes = (("baseline", "Keep all history", "o", "-"), ("reclaim", "Reclaim consumed history", "D", "--"))
-    figure, axes = plt.subplots(2, 2, figsize=(12.5, 7), layout="constrained")
-    figure.suptitle("Recorded history under periodic reclamation", color=navy, fontweight="bold", fontsize=19)
+    figure, axes = plt.subplots(2, 2, figsize=(12.5, 7.5), layout="constrained", sharey="col")
+    figure.get_layout_engine().set(rect=(0.01, 0.01, 0.98, 0.85))
+    figure.text(0.5, 0.973, "Recorded history under periodic reclamation", color=navy,
+                ha="center", va="top", fontweight="bold", fontsize=19)
     positions = list(range(1, BATCHES + 1))
+    phases = ("reclaim_max_us", "source_open_max_us", "source_catchup_max_us")
+    pauses = [result["summary"][lane][phase] / 1000 for result in hosts.values() for lane, *_ in modes
+              for phase in phases if result["summary"][lane][phase] > 0]
     for row, (host, result) in enumerate(hosts.items()):
         storage, pause = axes[row]
         storage.set_title(f"{host} · Producer reservation after each batch", loc="left", color=navy,
@@ -167,24 +173,32 @@ def render(hosts, output):
             storage.plot(positions, [item / 2**20 for item in result["cycle_allocated_bytes"][lane]],
                          color=green, marker=marker, markerfacecolor=fill, linestyle=line, label=label, markersize=5)
             values = result["summary"][lane]
-            phases = ("reclaim_max_us", "source_open_max_us", "source_catchup_max_us")
             shift = -0.10 if lane == "baseline" else 0.10
-            pause.plot([position + shift for position in range(len(phases))],
-                       [values[phase] / 1000 for phase in phases], color=green, marker=marker,
-                       markerfacecolor=fill, linestyle="none", markersize=7)
+            for position, phase in enumerate(phases):
+                value = values[phase] / 1000
+                if value > 0:
+                    point = (position + shift, value)
+                    pause.plot(*point, color=green, marker=marker, markerfacecolor=fill, markersize=7)
+                    pause.annotate(f"{value:.3g}", point, xytext=(0, 7), textcoords="offset points",
+                                   ha="center", va="bottom", color=muted, fontsize=8)
         storage.set_ylabel("Reserved files (MiB)", color=muted)
         storage.set_xlabel("Completed batch (512 messages each)", color=muted)
         storage.set_xticks(positions)
+        storage.set_ylim(bottom=-0.2)
         pause.set_ylabel("Median of per-attempt maxima (ms)", color=muted)
         pause.set_xticks([0, 1, 2], ["Reclaim", "Reopen Source", "Replay retained frames"])
+        pause.set_xlim(-0.29, 2.29)
+        pause.set_yscale("log")
+        pause.set_ylim(min(pauses) / 1.8, max(pauses) * 2.2)
+        pause.yaxis.set_major_locator(LogLocator(base=10))
+        pause.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
         for axis in (storage, pause):
             axis.spines[["right", "top"]].set_visible(False)
             axis.grid(axis="y", color="#dbe3e9", linewidth=0.8)
             axis.set_axisbelow(True)
-            axis.set_ylim(bottom=0)
     handles = [Line2D([], [], color=green, marker=marker, markerfacecolor=green if lane == "baseline" else "white",
                       linestyle=line, label=label) for lane, label, marker, line in modes]
-    figure.legend(handles=handles, loc="outside upper center", ncol=2, frameon=False)
+    figure.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.925), ncol=2, frameon=False)
     figure.savefig(output, dpi=165)
     plt.close(figure)
 

@@ -1,0 +1,88 @@
+{
+  "hosts": {
+    "mac": {
+      "attempts": 6,
+      "executable_sha256": "a74ff22e621a0514beed83cd87865d16ec27659aa58de9eeeb6adcee6b27b731",
+      "isolated_volume_test_passed": true,
+      "label": "Mac Studio",
+      "log_sha256": {
+        "background-before-timing.txt": "05466f3ac5efc3d7a3532bbb0c8588b6d094e7759e2837ad31f0bc7077d2553c",
+        "background-initial.txt": "54c03ebdf7a96f0c3e6b055644f7dcb41be03e11857d71d1af1c891146deeaa9",
+        "executable.SHA256": "bb04d241e4bfdf97cd4b11c33f4c229c81edffa50449c5bcee2734a75efa19a3",
+        "host.txt": "771a2d0e324549cabc7fc88853c87d82148bb25255317a43ae2b2f8a661f70e6",
+        "initial-launch/executable.SHA256": "bb04d241e4bfdf97cd4b11c33f4c229c81edffa50449c5bcee2734a75efa19a3",
+        "initial-launch/host.txt": "771a2d0e324549cabc7fc88853c87d82148bb25255317a43ae2b2f8a661f70e6",
+        "initial-launch/note.txt": "88508fe208f0790ee28f108c7b293c6d6fbc4b83e28799efe084135b456ce8fa",
+        "initial-launch/pre-timed.txt": "f3022a17339c5b5d69976401e3ff63780c1d620fc710b5ee817c048e12dd7f2a",
+        "initial-launch/source-commit.txt": "9bd51d4e8ce07b087ea2db8b27d95dd3689f3ec59969597ab2d1de5e20c262a1",
+        "initial-launch/stderr.txt": "7bb0e20562758c5b57d9e4df61d84f696763db05f24f5d1e44fd8ec691c39216",
+        "post-timed.txt": "c07a2b793f29cbf05c299def3f2f6ffa46cf7ab05b340be621e033f1ee0c6d38",
+        "pre-timed.txt": "0fd9f71b14806807885999d9c38e42e0b17827ed90cb1cece6708fbf38319a4d",
+        "source-commit.txt": "9bd51d4e8ce07b087ea2db8b27d95dd3689f3ec59969597ab2d1de5e20c262a1",
+        "timed.log": "12907e816c8d9e95f05768b77ef345e9d72d194f04c61b783d507ffcd3cd2596"
+      },
+      "messages_per_attempt": 6144,
+      "ordinary_strict_tests": 1267,
+      "setup_sha256": {
+        "disk-full.log": "fc6720ece02d90715b2aecc2f5717f880c3a00a789e753f14d2ca5ba3879a0e9",
+        "flags.make": "ce3842d9df84a5fc755b09131eaba046e5a4dd4b86eb7ea5bd8d2db501e29f33",
+        "host-run.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "link.txt": "54523117bcbccd90dc33018622bceea37129897a71b73da1ab7c4511cf8cd4e9",
+        "release-CMakeCache.txt": "3e6b6c0cae55205bdf581c9bcd5b2753d213d1f5e7d1eabbea2ba69980eaa13f",
+        "release-build.log": "6d9b15818051a35ff80312ca3624a77780f7802bb6cdeed7db37e84869597818",
+        "release-configure.log": "cb93f7b8a3962d52749da975170e0f5b73ac68deec1703f3d15f1a556bfa94fb",
+        "strict-CMakeCache.txt": "fb2113dc3c090e45f9f50ff4275527a1c53e7f6742aa0ec7f6ba5c14b0ecd9ab",
+        "strict-build-initial.log": "dfe1dd1ab4369e1f5460d2d8d62d97ec434767444892bdd4a5835ae0029ace43",
+        "strict-build.log": "94b7e5801fa03936bb2e37e271fbe0dc48905e3c616ea69c88659308b06603e4",
+        "strict-configure.log": "72790b2bd64fb60033b279a4435da4ee8b149207f86a432475d8bc481c6183a0",
+        "strict-ctest.log": "d79ea6e8daec80908813ed60bf3b9fad5195478bf9afaf1dece5cfc70a9e65fe",
+        "strict-ctest.xml": "c0dea119364b2ae75caeb8f84d3c9434f93167a344ed84ed091dca3fcb67663b"
+      },
+      "summary_sha256": "27016122013023474c3a0453f3c5ac1178189f7ea4d79f2d2a8186813988b7c7"
+    },
+    "neo": {
+      "attempts": 6,
+      "executable_sha256": "2b6cc794d5d745574467ec5f423ea1a18586453e8a79850f4a5f442dfa54ed23",
+      "isolated_volume_test_passed": true,
+      "label": "Neo",
+      "log_sha256": {
+        "executable.SHA256": "c67352f4bdc1c8bf1bf9a97134ff8bfc3eceb531f0a80f6d7b880778481aeb8c",
+        "host.txt": "7efb8de28e7fd85af9f880bfead85fea10aa81af2e59c6cb54b1b0eab99e4af0",
+        "post-timed.txt": "0c48ad9f4d54efdf922e0e2ba2552494a868cca7e87cef5369a16e880c0d109c",
+        "pre-timed.txt": "112b7646aba8154759e738232051e921a5c72706ac36a53e696386209c750021",
+        "source-commit.txt": "9bd51d4e8ce07b087ea2db8b27d95dd3689f3ec59969597ab2d1de5e20c262a1",
+        "timed.log": "44e49876a21a4490779837f317897bfbe0702e42b1045261529935091cf69b25"
+      },
+      "messages_per_attempt": 6144,
+      "ordinary_strict_tests": 1282,
+      "setup_sha256": {
+        "NEO-PAYLOADS.SHA256": "0ebca46a1e5388b7b07d63b6800e43ca40b4a17a7f64a70971e33b67d9f49e4f",
+        "NEO-TRANSFER.SHA256": "c7d63c0fa325219c31ff1e5cd689f412be23f0fe8238643887ad5c057ecdd4be",
+        "SOURCE.SHA256": "6a1e0ba02c289a51702a582a9b7ad3455a4dd3d6fef76e7d910ac76799cea087",
+        "cmake.txt": "6c08f840b67782da73a6fe113b64712615441722b15cd2723062dd4cc00a10d8",
+        "compiler.txt": "8d6e704227c739386853b14c98257428d8ffbffd817517db0b2e088d28c773f6",
+        "cpus.txt": "ecf1e48cb999c26a2262fee80294e80665cf8805eebe49a487cdfc5a945b7681",
+        "neo-launch.log": "462df44f76fed16d78cd910663142110fb77af159b18bdbd8096353c044a9d7c",
+        "payload-check.log": "0d74ce0c599a8033ba46622745c93d806af6fb06f7cfad5b5852b6dfd7232cd0",
+        "platform.txt": "8c675c547fba3929494a135c3e737588f309e469625bba04a846247793d15995",
+        "release/CMakeCache.txt": "9ee34534c248e041e6254d9e513dfe2b83bb9da5d58bd178a418790552c246db",
+        "release/build.log": "8652b6f16e8b733c37b3d28bd4ec54cc6da6264dcd3e6d499e0a80305d27e129",
+        "release/configure.log": "4104c053fcb4f97f728974a97a363ba19244ce876a915c5e62c00de68402d805",
+        "release/flags.make": "dfaaf570a7f4c32c8d0d054529c20b143fb137a6960ed7369f0643bc72d3a781",
+        "release/link.txt": "82a1e1a84daf48d5ab731d94ac3818ac34bf99853c57ad419cb274a8c65c79ad",
+        "strict/CMakeCache.txt": "d687aec173fe072efc5a515d945f9062bf852e97dd1f9ee7a1600d6c6e134088",
+        "strict/build.log": "6466aecfedefde4ac4a7a97ff01b955dc2fdc5a5aad16ec64d05577a7da3f669",
+        "strict/configure.log": "a570e9fb727489aa27300b0e14dc4e2a5686ff3f4ef45a0756ad2d62c6bf97c1",
+        "strict/ctest.log": "ce272def38a7f58c5f1aefe67b61010088bd7104aae90bb58024cd4e4b48202a",
+        "strict/ctest.xml": "4309dbdce80a1ddd4bc33de3ad0e5223afff9d477944ccfdb13532e9cc90a569",
+        "strict/disk-full.log": "930fd88a1c2a7400cb3e6c51c04fa07b89b28b684af9db0e910b6a1d4182d77e",
+        "transfer-check.log": "6ef2b9fde838f3b20a409f1df62745b883da5e900b799133892b27e44c187c7c",
+        "transfer.log": "77792013a884150b281d49e8667e842e6d26156112d0be6b02b4df31f067098a"
+      },
+      "summary_sha256": "590fba8a5a42c6329b9691247076324fa9ac26988710e2c8805a82f466935c3c"
+    }
+  },
+  "renderer_sha256": "ac17717d22333e9bfa03bd9a1338ae12bdd750154379b3da7c3fbcea19d194af",
+  "source_archive_sha256": "4bf8016994a842c7b2cb4cb11777a1e2daa09deb158c0eace67db7f634f1d017",
+  "source_commit": "d28399f572fa1525cbb6d3a2910048ecde65b0a7"
+}
