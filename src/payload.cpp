@@ -11,6 +11,7 @@
 #include "schema_metadata.h"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <chrono>
 #include <cstddef>
@@ -342,48 +343,28 @@ namespace angaria
       }
     }
 
-    void write_scalar(EFieldBase base, std::span<std::byte> output, std::size_t offset,
-                      const PayloadValue& value)
+    void write_scalar(std::span<std::byte> output, std::size_t offset, const PayloadValue& value)
     {
-      // The validation pass has already matched the value to the storage base.
-      switch (base)
+      std::visit([&](const auto& scalar)
       {
-      case EFieldBase::BASE_CHAR:
-        write_unsigned_le(output, offset, std::bit_cast<std::uint8_t>(std::get<char>(value)));
-        return;
-      case EFieldBase::BASE_BYTE:
-        write_unsigned_le(output, offset, std::get<std::uint8_t>(value));
-        return;
-      case EFieldBase::BASE_INT8:
-        write_signed_le(output, offset, std::get<std::int8_t>(value));
-        return;
-      case EFieldBase::BASE_INT16:
-        write_signed_le(output, offset, std::get<std::int16_t>(value));
-        return;
-      case EFieldBase::BASE_UINT16:
-        write_unsigned_le(output, offset, std::get<std::uint16_t>(value));
-        return;
-      case EFieldBase::BASE_INT32:
-        write_signed_le(output, offset, std::get<std::int32_t>(value));
-        return;
-      case EFieldBase::BASE_UINT32:
-        write_unsigned_le(output, offset, std::get<std::uint32_t>(value));
-        return;
-      case EFieldBase::BASE_INT64:
-        write_signed_le(output, offset, std::get<std::int64_t>(value));
-        return;
-      case EFieldBase::BASE_UINT64:
-        write_unsigned_le(output, offset, std::get<std::uint64_t>(value));
-        return;
-      case EFieldBase::BASE_FLOAT32:
-        write_float(output, offset, std::get<float>(value));
-        return;
-      case EFieldBase::BASE_FLOAT64:
-        write_float(output, offset, std::get<double>(value));
-        return;
-      default:
-        detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unsupported Field base");
-      }
+        using Type = std::remove_cvref_t<decltype(scalar)>;
+        if constexpr (std::is_same_v<Type, char>)
+        {
+          write_unsigned_le(output, offset, std::bit_cast<std::uint8_t>(scalar));
+        }
+        else if constexpr (std::is_integral_v<Type> && !std::is_same_v<Type, bool>)
+        {
+          write_unsigned_le(output, offset, static_cast<std::make_unsigned_t<Type>>(scalar));
+        }
+        else if constexpr (std::is_floating_point_v<Type>)
+        {
+          write_float(output, offset, scalar);
+        }
+        else
+        {
+          detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Logical value reached the scalar encoder");
+        }
+      }, value);
     }
 
     PayloadValue read_scalar(EFieldBase base, std::span<const std::byte> input, std::size_t offset)
@@ -480,7 +461,7 @@ namespace angaria
       switch (field._logical._kind)
       {
       case FieldLogicalKind::None:
-        write_scalar(field._base, output, offset, value);
+        write_scalar(output, offset, value);
         return;
       case FieldLogicalKind::Boolean:
         output[offset] = std::get<bool>(value) ? std::byte{1} : std::byte{};
@@ -552,6 +533,29 @@ namespace angaria
       }
       }
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
+    }
+
+    void validate_values(std::span<const FieldDescriptor> fields, std::span<const PayloadValue> values)
+    {
+      if (values.size() != fields.size())
+      {
+        detail::runtime_fail(ErrorCode::InvalidArgument, "payload.values", "Value count must equal the schema's ordered Field count");
+      }
+      for (std::size_t index = 0; index < values.size(); ++index)
+      {
+        validate_value(fields[index], values[index], index);
+      }
+    }
+
+    void write_payload(std::span<const FieldDescriptor> fields, std::span<const PayloadValue> values,
+                       std::span<std::byte> output)
+    {
+      std::size_t offset{};
+      for (std::size_t index = 0; index < values.size(); ++index)
+      {
+        write_field(output, offset, fields[index], values[index]);
+        offset += fields[index]._size;
+      }
     }
 
     IntegerValue read_enum_integer(EFieldBase base, std::span<const std::byte> input, std::size_t offset)
@@ -1019,21 +1023,9 @@ namespace angaria
     try
     {
       check_valid();
-      if (values.size() != _fields.size())
-      {
-        detail::runtime_fail(ErrorCode::InvalidArgument, "payload.values", "Value count must equal the schema's ordered Field count");
-      }
-      for (std::size_t index = 0; index < values.size(); ++index)
-      {
-        validate_value(_fields[index], values[index], index);
-      }
+      validate_values(_fields, values);
       std::vector<std::byte> result(static_cast<std::size_t>(_payloadSize));
-      std::size_t offset{};
-      for (std::size_t index = 0; index < values.size(); ++index)
-      {
-        write_field(result, offset, _fields[index], values[index]);
-        offset += _fields[index]._size;
-      }
+      write_payload(_fields, values, result);
       return result;
     }
     catch (...)
@@ -1058,10 +1050,26 @@ namespace angaria
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.output_size",
                              "Output byte count must exactly match the schema");
       }
-      // Complete validation and temporary allocation before touching caller
-      // storage. No failing later Field can leave an earlier prefix written.
-      const auto encoded = detail::runtime_value(encode(values));
-      std::copy(encoded.begin(), encoded.end(), output.begin());
+      validate_values(_fields, values);
+      // Finish reading all inputs before writing the caller's output, which
+      // can overlap a value or its owned ASCII bytes. Each Field fills its
+      // entire slice, so the stack buffer needs no initial contents.
+      const auto write_staged = [&](std::span<std::byte> scratch)
+      {
+        write_payload(_fields, values, scratch);
+        std::copy(scratch.begin(), scratch.end(), output.begin());
+      };
+      constexpr std::size_t stackPayloadBytes = 128;
+      if (output.size() <= stackPayloadBytes)
+      {
+        std::array<std::byte, stackPayloadBytes> scratch;
+        write_staged(std::span{scratch}.first(output.size()));
+      }
+      else
+      {
+        std::vector<std::byte> scratch(output.size());
+        write_staged(scratch);
+      }
       return std::monostate{};
     }
     catch (...)

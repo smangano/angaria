@@ -930,6 +930,41 @@ namespace
     require_value(empty.encode_into({}, {}));
   }
 
+  TEST(LogicalPayloadTest, CallerOutputMayOverlapAnInputValue)
+  {
+    const auto bits = logical_field(FieldLogicalKind::Bits, EFieldBase::BASE_UINT16, 2);
+    const auto encoder = codec(snapshot({bits}, {bits._id, bits._id}));
+    std::array<PayloadValue, 2> values{BitFieldValue{0x3456}, BitFieldValue{0xabcd}};
+    auto& backing = std::get<BitFieldValue>(values[1])._value;
+    const auto output = std::as_writable_bytes(std::span{&backing, 1}).first(4);
+    // A write of the first field can overlap the second field's input bytes.
+    // Both values must be read before the result is copied into caller storage.
+    require_value(encoder.encode_into(values, output));
+    const auto golden = octets({0x56, 0x34, 0xcd, 0xab});
+    EXPECT_TRUE(std::ranges::equal(output, golden));
+
+    values[0] = std::uint16_t{0};
+    expect_error(encoder.encode_into(values, output.first(3)), ErrorCode::InvalidArgument, "payload.output_size");
+    expect_error(encoder.encode_into(values, output), ErrorCode::InvalidArgument, "payload.values[0]");
+    EXPECT_TRUE(std::ranges::equal(output, golden));
+  }
+
+  TEST(LogicalPayloadTest, CallerOutputMayReuseTheOwnedAsciiBytes)
+  {
+    for (const auto size : {128u, 129u})
+    {
+      const auto ascii = logical_field(FieldLogicalKind::FixedAscii, EFieldBase::BASE_CHARS, size);
+      const auto encoder = codec(one_field_snapshot(ascii));
+      const std::string expected = "A" + std::string(size - 2, 'B') + '\0';
+      std::array<PayloadValue, 1> values{FixedAsciiValue{expected}};
+      auto& text = std::get<FixedAsciiValue>(values[0])._text;
+      auto output = std::as_writable_bytes(std::span{text.data(), text.size()});
+      // Include both sides of the staging boundary and a significant NUL byte.
+      require_value(encoder.encode_into(values, output));
+      EXPECT_EQ(text, expected);
+    }
+  }
+
   TEST(LogicalPayloadTest, RepeatedLogicalFieldsKeepOrderAndExactByteBudgets)
   {
     const auto value = logical_field(FieldLogicalKind::Boolean, EFieldBase::BASE_BYTE, 1);
