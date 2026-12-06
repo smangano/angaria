@@ -30,7 +30,9 @@ Check ownership, output buffer requirements and request shape, including header 
 
 Explicit Partial retry uses the original accepted record and extends its destination outcomes. The retry supplies destinations, and uses the original publication ID, time, schema and complete byte span. Verify the original record against its exact sealed schema before using it. A retry record's own empty physical payload is distinct from an original publication carrying zero application bytes.
 
-## Native admission and record formats
+## Native admission and record formats in Step 7.2
+
+The layout below records the original generic opaque-byte profile. Use the [current native format](mapped-format.md#schema-definition-body) for the new label selector and [the label contract](labeled-payloads.md) for its record codes.
 
 Step 7.2 uses fresh development Sessions. Adopt native Session format **5.1** and require the bounded-byte schema capability `0x20`, making the public required mask **0x3f**. Set the capability at Session creation, before any declarations. Run the compatibility check before recovery or mutable access. Use a single current schema decoder.
 
