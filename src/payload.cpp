@@ -561,11 +561,17 @@ namespace angaria
         return;
       }
       case FieldLogicalKind::Symbol:
-        write_unsigned_le(output, offset, detail::runtime_value(pools->find_symbol(std::get<SymbolValue>(value)._text))._value);
+      {
+        const auto ordinal = detail::TextPoolAccess::require_symbol_ordinal(*pools, std::get<SymbolValue>(value)._text);
+        write_unsigned_le(output, offset, ordinal);
         return;
+      }
       case FieldLogicalKind::Utf8String:
-        write_unsigned_le(output, offset, detail::runtime_value(pools->find_string(std::get<Utf8StringValue>(value)._text))._value);
+      {
+        const auto ordinal = detail::TextPoolAccess::require_string_ordinal(*pools, std::get<Utf8StringValue>(value)._text);
+        write_unsigned_le(output, offset, ordinal);
         return;
+      }
       case FieldLogicalKind::Array:
       case FieldLogicalKind::Tuple:
       case FieldLogicalKind::RepeatingGroup:

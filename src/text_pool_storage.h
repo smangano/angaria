@@ -3,7 +3,9 @@
 #include "angaria/descriptors.h"
 #include "angaria/text_pools.h"
 
+#include <cstdint>
 #include <filesystem>
+#include <string_view>
 
 namespace angaria::detail
 {
@@ -13,5 +15,7 @@ namespace angaria::detail
                                   const CapacityLimits& limits);
     static Result<TextPools> open(const std::filesystem::path& directory, SessionId session,
                                   const CapacityLimits& limits, bool writable = true);
+    static std::uint32_t require_symbol_ordinal(const TextPools& pools, std::string_view text);
+    static std::uint64_t require_string_ordinal(const TextPools& pools, std::string_view text);
   };
 }

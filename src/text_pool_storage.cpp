@@ -463,6 +463,16 @@ namespace angaria::detail
       return TextPools{std::move(state)};
     });
   }
+  // Keep fallible text lookup outside the scalar writer's stack frame.
+  std::uint32_t TextPoolAccess::require_symbol_ordinal(const TextPools& pools, std::string_view text)
+  {
+    return runtime_value(pools.find_symbol(text))._value;
+  }
+
+  std::uint64_t TextPoolAccess::require_string_ordinal(const TextPools& pools, std::string_view text)
+  {
+    return runtime_value(pools.find_string(text))._value;
+  }
 }
 
 namespace angaria

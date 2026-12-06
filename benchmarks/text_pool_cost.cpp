@@ -105,9 +105,11 @@ namespace
     SessionOptions options;
     options._directory = directory;
     options._name = "Text pool cost";
-    options._maxLogBytes = 1024 * 1024;
+    const auto poolEntries = internIterations + 3;
+    // The administrative ceiling covers the fixed pool reservations as well as metadata.
+    options._maxLogBytes = 1024 * 1024 + poolEntries * 512;
     options._limits = CapacityLimits::empty().tasks(1).fields(2).message_schemas(1)
-        .symbols(static_cast<std::uint32_t>(internIterations + 2)).string_pool_bytes((internIterations + 3) * 128);
+        .symbols(static_cast<std::uint32_t>(internIterations + 2)).string_pool_bytes(poolEntries * 128);
     auto created = checked(Session::create(options, TaskDescriptor{"Setup"}));
     auto pools = checked(created._session.text_pools());
     checked(pools.intern_symbol("reserved"));
