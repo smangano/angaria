@@ -64,7 +64,7 @@ Step **9.1**, framework **0.9.1**, adds [FIX TagValue and SBE labels](../labeled
 
 Step **9.2**, framework **0.9.2**, adds [extended Binary scalars](../scalar-formats.md) with fixed-width representations, immutable schema parameters, separate C++ values, and TOML version 4 declarations. Native tests cover admission, typed round trips, recorded inspection, and the new primer lesson. The [Mac Studio and Neo report](../../benchmarks/results/milestone-9-scalar-formats/REPORT.md) records matched existing codec and IPC fixtures, a byte-width control for the new types, and paired measurements of two encoder changes.
 
-Step **9.3**, framework **0.9.3**, adds [fixed Binary arrays, tuples, and repeating groups](../compound-fields.md) and TOML v5. Qualify nested layouts, owning values, fixed group slots, runtime admission, and recorded inspection.
+Step **9.3**, framework **0.9.3**, adds [fixed Binary arrays, tuples, and repeating groups](../compound-fields.md) and TOML v5. Native tests cover nested layouts, owning values, fixed group slots, runtime admission, and recorded inspection. The [Mac Studio and Neo report](../../benchmarks/results/milestone-9-compound-fields/REPORT.md) includes the compound workload, matched flat controls, and the Neo delivery-tail breakdown.
 
 Implement symbols, configurable UTF-8 string pools, constraints and units. Specify nested representations and stable pool-reference lifetimes under recorded retention. Keep the CSV, JSON, XML and text serializers for schema-defined data. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile.
 
