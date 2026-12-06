@@ -342,28 +342,48 @@ namespace angaria
       }
     }
 
-    void write_scalar(std::span<std::byte> output, std::size_t offset, const PayloadValue& value)
+    void write_scalar(EFieldBase base, std::span<std::byte> output, std::size_t offset,
+                      const PayloadValue& value)
     {
-      std::visit([&](const auto& scalar)
+      // The validation pass has already matched the value to the storage base.
+      switch (base)
       {
-        using Type = std::remove_cvref_t<decltype(scalar)>;
-        if constexpr (std::is_same_v<Type, char>)
-        {
-          write_unsigned_le(output, offset, std::bit_cast<std::uint8_t>(scalar));
-        }
-        else if constexpr (std::is_integral_v<Type> && !std::is_same_v<Type, bool>)
-        {
-          write_unsigned_le(output, offset, static_cast<std::make_unsigned_t<Type>>(scalar));
-        }
-        else if constexpr (std::is_floating_point_v<Type>)
-        {
-          write_float(output, offset, scalar);
-        }
-        else
-        {
-          detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Logical value reached the scalar encoder");
-        }
-      }, value);
+      case EFieldBase::BASE_CHAR:
+        write_unsigned_le(output, offset, std::bit_cast<std::uint8_t>(std::get<char>(value)));
+        return;
+      case EFieldBase::BASE_BYTE:
+        write_unsigned_le(output, offset, std::get<std::uint8_t>(value));
+        return;
+      case EFieldBase::BASE_INT8:
+        write_signed_le(output, offset, std::get<std::int8_t>(value));
+        return;
+      case EFieldBase::BASE_INT16:
+        write_signed_le(output, offset, std::get<std::int16_t>(value));
+        return;
+      case EFieldBase::BASE_UINT16:
+        write_unsigned_le(output, offset, std::get<std::uint16_t>(value));
+        return;
+      case EFieldBase::BASE_INT32:
+        write_signed_le(output, offset, std::get<std::int32_t>(value));
+        return;
+      case EFieldBase::BASE_UINT32:
+        write_unsigned_le(output, offset, std::get<std::uint32_t>(value));
+        return;
+      case EFieldBase::BASE_INT64:
+        write_signed_le(output, offset, std::get<std::int64_t>(value));
+        return;
+      case EFieldBase::BASE_UINT64:
+        write_unsigned_le(output, offset, std::get<std::uint64_t>(value));
+        return;
+      case EFieldBase::BASE_FLOAT32:
+        write_float(output, offset, std::get<float>(value));
+        return;
+      case EFieldBase::BASE_FLOAT64:
+        write_float(output, offset, std::get<double>(value));
+        return;
+      default:
+        detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unsupported Field base");
+      }
     }
 
     PayloadValue read_scalar(EFieldBase base, std::span<const std::byte> input, std::size_t offset)
@@ -460,7 +480,7 @@ namespace angaria
       switch (field._logical._kind)
       {
       case FieldLogicalKind::None:
-        write_scalar(output, offset, value);
+        write_scalar(field._base, output, offset, value);
         return;
       case FieldLogicalKind::Boolean:
         output[offset] = std::get<bool>(value) ? std::byte{1} : std::byte{};
