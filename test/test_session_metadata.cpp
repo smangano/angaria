@@ -167,6 +167,7 @@ namespace
     EXPECT_FALSE(result._descriptor._producerLogBytes);
     EXPECT_FALSE(result._descriptor._producerLogPublications);
     EXPECT_FALSE(result._descriptor._producerLogSegmentBytes);
+    EXPECT_FALSE(result._descriptor._producerLogDiskLimited);
     EXPECT_EQ(result._registration._createdBy, static_cast<TaskId>(1));
     EXPECT_EQ(result._registration._createdAt.time_since_epoch().count(), -9);
     EXPECT_EQ(result._registration._revision, 7u);
@@ -232,6 +233,36 @@ namespace
     task._descriptor._producerLogPublications.reset();
     expect_error(mapped::task_producer_log_limits(task._descriptor, options, ErrorCode::InvalidConfiguration),
                  ErrorCode::InvalidConfiguration);
+  }
+
+  TEST(SessionMetadata, DiskLimitedTaskStoresItsProfileAndInheritsNoCumulativeBudget)
+  {
+    auto definition = task_definition();
+    auto& descriptor = definition._descriptor;
+    descriptor._producerLogDiskLimited = true;
+    descriptor._producerLogSegmentBytes = 8192;
+    auto bytes = golden_task();
+    put_integer(bytes, 68, 1, 4);
+    put_integer(bytes, 88, 8192, 8);
+    EXPECT_EQ(require_value(mapped::encode_task_definition(definition, record_offset)), bytes);
+
+    const auto decoded = require_value(mapped::decode_task_definition(bytes, record_offset));
+    EXPECT_TRUE(decoded._descriptor._producerLogDiskLimited);
+    EXPECT_FALSE(decoded._descriptor._producerLogBytes);
+    EXPECT_FALSE(decoded._descriptor._producerLogPublications);
+    const auto limits = require_value(mapped::task_producer_log_limits(decoded._descriptor, SessionOptions{}, ErrorCode::IoError));
+    EXPECT_TRUE(limits._diskLimited);
+    EXPECT_EQ(limits._segmentBytes, 8192u);
+    EXPECT_EQ(limits._bytes, 0x7fffffffffffffc0ull);
+    EXPECT_EQ(limits._publications, (0x7fffffffffffffc0ull - 4096) / 192);
+
+    put_integer(bytes, 68, 2, 4);
+    expect_error(mapped::decode_task_definition(bytes, record_offset), ErrorCode::IoError);
+    descriptor._producerLogSegmentBytes.reset();
+    expect_error(mapped::encode_task_definition(definition, record_offset), ErrorCode::InvalidArgument);
+    descriptor._producerLogSegmentBytes = 8192;
+    descriptor._producerLogPublications = 32;
+    expect_error(mapped::encode_task_definition(definition, record_offset), ErrorCode::InvalidArgument);
   }
 
   // Empty application versions/docs use zero offset-and-length slices. Up to

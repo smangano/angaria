@@ -24,7 +24,7 @@ Bootstrap occurs under the administrative gate. It reserves the producer logs an
 | Storage/wait | Two-plane native storage. Cancelable receive with Spin on Linux and macOS, or `eventfd` on Linux. |
 | Selection | Plain `round_robin` gives ready inputs equal turns. Default `strict` chooses the highest priority. `fair` chooses the highest ready priority with a remaining message allowance. Both ranked policies rotate equal-priority ties. `weighted_random` draws among ready inputs using priorities as weights. |
 | Credit waiting | Direct reliable writers can wait for returned credit using Spin or Linux `eventfd`. |
-| Later policies | Segmentation and reclamation remain planned. |
+| Producer storage | Fixed, bounded segmented, or opt-in disk-limited segmented recording. Disk-limited producers use reliable direct Queues and Sources with no processing acknowledgment. |
 
 A Task can have many outgoing Queues and send multiple registered schema types or versions. The [Source contract](source-selection-contract.md) specifies readiness, Fair rounds and all four implemented selection policies.
 
@@ -36,7 +36,7 @@ Call `next_publication_id()`, then `writer.send(id, view)`. The owning overload 
 
 IDs accepted by one Task advance in increasing order across its Queues. Accepting a later ID retires earlier still-unaccepted IDs. Multiple threads sharing a Process Task must coordinate an ID/send/retry sequence when they require that ordering; individual operations are internally serialized. Separate Thread Tasks provide independent issuers/logs. An accepted retry continues to resolve its original result.
 
-The Session's `max_log_bytes` bounds administrative Registry and journal storage. `producer_log_bytes` and `producer_log_publications` supply defaults for producing Tasks. An explicit Task override takes precedence for that Task and is recorded in its immutable definition. Recorded producers can also opt into `producer_log_segment_bytes`, with additional files reserved on first use under the same per-Task byte cap. A producing Task can sample its used, reserved and remaining byte and record counts with `producer_capacity()`. Accepted records remain available for replay after credit returns or processing is acknowledged. Tasks without outgoing Queues use a minimal ID-only log. [Capacity API](api.md#producer-log-capacity)
+The Session's `max_log_bytes` bounds administrative Registry and journal storage. Bounded producer logs inherit defaults from `producer_log_bytes` and `producer_log_publications` or use per-Task overrides. Setting `producer_log_segment_bytes` reserves segments as needed. Setting `producer_log_disk_limited` with a segment size opts a Task into filesystem-limited growth of its payload and disk index. Live memory stays bounded by the configured segment geometry and topology. File allocation can return `LogFull`; accepted bytes remain available after credit returns. Tasks without outgoing Queues use a minimal ID-only log. [Producer configuration](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
 
 Call `QueueWriter::send_wait(id, message, timeout, stop)` for a bounded wait on a reliable direct Queue. The waiter leaves other Queue writers on the same producer Task free to progress. An accepted repeat resolves the original ID. A later original acceptance can retire an earlier absent ID, returning `PublicationSuperseded` when the waiter rechecks. Preserve the caller's ID to resolve a post-commit `OutcomeUnknown` after replacement. [Wait contract](endpoint-waits.md#direct-writer-credit-wait) · [Primer lesson 25](primer.md#25-wait-for-room-in-a-full-queue)
 
@@ -96,7 +96,7 @@ Public teaching tests qualify both modes, shared Task logs, exact schema version
 
 The focused public performance test measures ID/send/status/receive/selected-ACK cycles and guards buffered operations against allocation, Session gate acquisition, metadata reconstruction, mapping, native reads/stats, and file growth. Ordinary CI reports its timings without a wall-clock pass threshold. The [public performance comparison](public-runtime-performance.md) uses actual public Session/Task/endpoints in independent processes against nanomsg. Its latency/throughput figures are separate from same-process unit costs and from the prior private-binding baseline.
 
-Native public Sessions use **format 5.6**, required-feature mask **0xff**, and synchronization revision **2**. Use matching programs, libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
+Native public Sessions use **format 5.7**, required-feature mask **0xff**, and synchronization revision **2**. Use matching programs, libraries and fresh Sessions. Earlier development formats reject before recovery. Historical experiments and measurements are reproduced from their pinned revisions.
 
 ## Source progress and scheduling lifetime
 

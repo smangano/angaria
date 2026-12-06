@@ -82,6 +82,14 @@ namespace angaria::test_support
     return options;
   }
 
+  inline detail::recorded::ProducerLogOptions disk_limited_producer_log_options()
+  {
+    namespace recorded = detail::recorded;
+    auto options = segmented_producer_log_options(recorded::disk_log_file_bytes, recorded::disk_log_publication_capacity);
+    options._header._requiredFeatures |= recorded::disk_limited_log_feature;
+    return options;
+  }
+
   inline detail::recorded::ProducerAppendRequest producer_append_request(
       PublicationId publication, std::span<const std::byte> payload, QueueId queue = QueueId{4},
       UtcTimestamp publishedAt = UtcTimestamp{std::chrono::nanoseconds{-7}})

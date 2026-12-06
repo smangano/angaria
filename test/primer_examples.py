@@ -405,6 +405,17 @@ def segmented_recording_example(executable, fixture, workspace):
     check(marker in output.splitlines(), f"Segmented recording lesson omitted {marker!r}: {output!r}")
 
 
+def disk_limited_recording_example(executable, fixture, workspace):
+    directory = workspace / "disk-limited-recording"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in ("Twelve frames passed through one Queue slot and stayed on disk.",
+                   "After reopening, the archive replayed the first consumed frame."):
+        check(marker in output.splitlines(), f"Disk-limited recording lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -432,6 +443,8 @@ def main():
     parser.add_argument("ephemeral_queue_configuration", type=Path, help="lesson 27 TOML fixture")
     parser.add_argument("segmented_recording", type=Path, help="lesson 28 segmented recording executable")
     parser.add_argument("segmented_recording_configuration", type=Path, help="lesson 28 TOML fixture")
+    parser.add_argument("disk_limited_recording", type=Path, help="lesson 29 disk-limited recording executable")
+    parser.add_argument("disk_limited_recording_configuration", type=Path, help="lesson 29 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -453,10 +466,12 @@ def main():
             producer_capacity_example(arguments.producer_capacity.resolve(), arguments.producer_capacity_configuration.resolve(), workspace)
             ephemeral_queue_example(arguments.ephemeral_queue.resolve(), arguments.ephemeral_queue_configuration.resolve(), workspace)
             segmented_recording_example(arguments.segmented_recording.resolve(), arguments.segmented_recording_configuration.resolve(), workspace)
+            disk_limited_recording_example(arguments.disk_limited_recording.resolve(),
+                                           arguments.disk_limited_recording_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed, including segmented recording and replay.")
+    print("Primer examples passed, including disk-limited recording and replay.")
     return 0
 
 

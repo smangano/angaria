@@ -35,6 +35,7 @@ namespace angaria::detail::mapped
     std::uint64_t _bytes{};
     std::uint64_t _publications{};
     std::uint64_t _segmentBytes{};
+    bool _diskLimited{};
   };
 
   Result<std::vector<std::byte>> encode_session_definition(const SessionDefinition& definition,

@@ -70,9 +70,13 @@ namespace angaria::detail::recorded
     void check_segments(const ProducerLogHeader& header, ErrorCode code)
     {
       const auto segmented = (header._requiredFeatures & segmented_log_feature) != 0;
-      require(segmented ? valid_segmented_log_geometry(header._fileBytes, header._segmentBytes)
+      const auto diskLimited = disk_limited_log(header);
+      require(segmented ? valid_segmented_log_geometry(header._fileBytes, header._segmentBytes, diskLimited)
                         : header._segmentBytes == 0,
               code, "Invalid producer log segment geometry or capability");
+      require(!diskLimited || (segmented && header._fileBytes == disk_log_file_bytes &&
+                                  header._publicationCapacity == disk_log_publication_capacity),
+              code, "Disk-limited recording requires its canonical address and ordinal bounds");
     }
 
     void check_reference(const LogReference& reference, const ProducerLogHeader& header, ErrorCode code)
@@ -167,8 +171,8 @@ namespace angaria::detail::recorded
       require(destinations != 0 && destinations <= std::numeric_limits<std::uint16_t>::max() &&
                   (publishing == PublishingQueueSetId::Invalid
                        ? destinations == 1 && acceptance == AcceptancePolicy::AllDestinations
-                       : acceptance != AcceptancePolicy::Partial ||
-                           (header._requiredFeatures & partial_publishing_log_feature) != 0),
+                       : !disk_limited_log(header) && (acceptance != AcceptancePolicy::Partial ||
+                           (header._requiredFeatures & partial_publishing_log_feature) != 0)),
               code, "Invalid direct publication or Publishing destination snapshot");
     }
 
@@ -276,6 +280,11 @@ namespace angaria::detail::recorded
 
   static constexpr bool supports_producer_features(std::uint64_t features)
   {
+    if ((features & disk_limited_log_feature) != 0)
+    {
+      return (features & ~bounded_bytes_log_feature) ==
+          (owned_log_feature | segmented_log_feature | disk_limited_log_feature);
+    }
     features &= ~(bounded_bytes_log_feature | segmented_log_feature);
     return features == owned_log_feature || features == (owned_log_feature | publishing_log_feature) ||
            features == partial_log_features || features == retry_log_features;

@@ -159,20 +159,22 @@ int main(int argc, char** argv)
       standalone_reader_first(directory);
       return 0;
     }
+    const bool diskLimited = mode == "disk-before-tail" || mode == "disk-after-tail";
     const bool segmented = mode == "segment-before-publish" || mode == "segment-reservation-failure" ||
                            mode == "segment-before-tail" || mode == "segment-after-tail";
-    if (mode != "partial" && mode != "before" && mode != "after" && mode != "hold" && !segmented)
+    if (mode != "partial" && mode != "before" && mode != "after" && mode != "hold" && !segmented && !diskLimited)
     {
       throw std::runtime_error("Unknown producer-log worker checkpoint");
     }
     const auto point = mode == "segment-before-publish" ? recorded::ProducerLogCheckpoint::SegmentBeforePublish :
                        mode == "partial" ? recorded::ProducerLogCheckpoint::PartialMaterialization :
-                       mode == "before" || mode == "segment-before-tail" ? recorded::ProducerLogCheckpoint::BeforeCommit :
-                                          recorded::ProducerLogCheckpoint::AfterCommit;
+                       mode == "before" || mode == "segment-before-tail" || mode == "disk-before-tail" ?
+                           recorded::ProducerLogCheckpoint::BeforeCommit : recorded::ProducerLogCheckpoint::AfterCommit;
     PauseAtCheckpoint observer{point};
     constexpr angaria::PublishingQueueSetId set{9};
     const std::array destinations{angaria::QueueId{5}, angaria::QueueId{4}};
-    auto options = segmented ? support::segmented_producer_log_options() : support::producer_log_options();
+    auto options = diskLimited ? support::disk_limited_producer_log_options() :
+                   segmented ? support::segmented_producer_log_options() : support::producer_log_options();
     if (publishing)
     {
       support::enable_producer_publishing(options, set, destinations);

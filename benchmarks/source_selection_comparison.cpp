@@ -2,6 +2,7 @@
 // executed processes; stdin/stdout carry control, never application traffic.
 #include "ipc_comparison_support.h"
 #include "build_version.h"
+#include "angaria/log.h"
 
 #include <nanomsg/nn.h>
 #include <nanomsg/pipeline.h>
@@ -28,6 +29,10 @@
 
 #include <sys/stat.h>
 #include <unistd.h>
+
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#endif
 
 namespace
 {
@@ -73,6 +78,8 @@ namespace
     std::optional<std::uint64_t> _randomSeed;
     std::uint64_t _segmentBytes{};
     bool _storageSnapshot{};
+    bool _diskLimited{};
+    bool _memoryStudy{};
   };
 
   bool is_nanomsg(const Options& options)
@@ -204,6 +211,16 @@ namespace
         require(argument == "1", "Enable the producer storage snapshot with 1");
         options._storageSnapshot = true;
       }
+      else if (name == "--disk-limited")
+      {
+        require(argument == "1", "Enable disk-limited producer storage with 1");
+        options._diskLimited = true;
+      }
+      else if (name == "--memory-study")
+      {
+        require(argument == "1", "Enable the bounded sidecar and RSS sampling with 1");
+        options._memoryStudy = true;
+      }
       else
       {
         require(false, "Unknown Source comparison option");
@@ -255,6 +272,11 @@ namespace
             "Only recorded producers can use segment storage");
     require(!options._storageSnapshot || (options._inputs == 1 && options._layout == "distinct" && !is_ephemeral(options)),
             "A storage snapshot needs the single-input recorded or nanomsg lane");
+    require(!options._diskLimited || (options._segmentBytes && options._profile == "strict-none" &&
+                options._inputs == 1 && options._layout == "distinct"),
+            "Disk-limited storage needs a segmented reliable direct Queue with acknowledgment None");
+    require(!options._memoryStudy || (options._storageSnapshot && options._messages >= 4 && options._inputs == 1),
+            "Memory sampling needs the single-input storage lane and at least four measured messages");
     return options;
   }
 
@@ -313,6 +335,14 @@ namespace
     {
       line += ",\"storage_snapshot\":1";
     }
+    if (options._diskLimited)
+    {
+      line += ",\"disk_limited\":1";
+    }
+    if (options._memoryStudy)
+    {
+      line += ",\"memory_study\":1";
+    }
     if (!options._sendWait.empty())
     {
       line += ",\"send_wait\":" + ipc::json_string(options._sendWait) +
@@ -356,9 +386,15 @@ namespace
   class Rows
   {
   public:
-    Rows(std::filesystem::path path, std::uint64_t count) : _path(std::move(path)), _limit(count)
+    Rows(std::filesystem::path path, std::uint64_t count, bool streamRows)
+        : _path(std::move(path)), _limit(count)
     {
-      _rows.reserve(static_cast<std::size_t>(count));
+      if (streamRows)
+      {
+        _stream.open(_path, std::ios::binary | std::ios::trunc);
+        write_header(_stream, 0);
+      }
+      _rows.reserve(static_cast<std::size_t>(streamRows ? stream_batch_size : count));
     }
     ~Rows()
     {
@@ -372,8 +408,14 @@ namespace
     }
     void append(const Row& row)
     {
-      require(_rows.size() < _limit, "Raw sidecar reservation exhausted");
+      require(_count < _limit, "Raw sidecar reservation exhausted");
       _rows.push_back(row);
+      ++_count;
+      if (_stream.is_open() && _rows.size() == stream_batch_size)
+      {
+        write_rows(_stream);
+        _rows.clear();
+      }
     }
     void flush()
     {
@@ -381,7 +423,30 @@ namespace
       {
         return;
       }
-      std::ofstream stream{_path, std::ios::binary | std::ios::trunc};
+      if (_stream.is_open())
+      {
+        write_rows(_stream);
+        _stream.seekp(0);
+        write_header(_stream, _count);
+        _stream.close();
+        require(!_stream.fail(), "Cannot finish raw Source sample sidecar");
+      }
+      else
+      {
+        std::ofstream stream{_path, std::ios::binary | std::ios::trunc};
+        write_header(stream, _count);
+        write_rows(stream);
+      }
+      _flushed = true;
+    }
+
+  private:
+    // Long runs stream bounded batches for occupancy sampling. The matched
+    // latency runs still retain all timing rows in RAM until after FINISH.
+    static constexpr std::uint64_t stream_batch_size = 256;
+
+    static void write_header(std::ofstream& stream, std::uint64_t rows)
+    {
       require(stream.good(), "Cannot open raw Source sample sidecar");
       std::array<std::byte, 16> header{};
       constexpr std::string_view magic{"ANGASRC1"};
@@ -389,8 +454,13 @@ namespace
       {
         header[index] = static_cast<std::byte>(magic[index]);
       }
-      detail::write_unsigned_le<std::uint64_t>(header, 8, _rows.size());
+      detail::write_unsigned_le<std::uint64_t>(header, 8, rows);
       stream.write(reinterpret_cast<const char*>(header.data()), static_cast<std::streamsize>(header.size()));
+      require(stream.good(), "Cannot write raw Source sample header");
+    }
+
+    void write_rows(std::ofstream& stream) const
+    {
       std::array<std::byte, row_words * 8> bytes{};
       for (const auto& row : _rows)
       {
@@ -401,12 +471,12 @@ namespace
         stream.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
       }
       require(stream.good(), "Cannot write raw Source sample sidecar");
-      _flushed = true;
     }
 
-  private:
     std::filesystem::path _path;
     std::uint64_t _limit{};
+    std::uint64_t _count{};
+    std::ofstream _stream;
     std::vector<Row> _rows;
     bool _flushed{};
   };
@@ -478,19 +548,30 @@ namespace
   };
 
   template <typename Descriptor>
-  void set_producer_segment_bytes(Descriptor& descriptor, std::uint64_t bytes)
+  void set_producer_storage(Descriptor& descriptor, const Options& options)
   {
-    if (bytes == 0)
+    if (options._segmentBytes == 0)
     {
       return;
     }
-    if constexpr (requires { descriptor._producerLogSegmentBytes = bytes; })
+    if constexpr (requires { descriptor._producerLogSegmentBytes = options._segmentBytes; })
     {
-      descriptor._producerLogSegmentBytes = bytes;
+      descriptor._producerLogSegmentBytes = options._segmentBytes;
     }
     else
     {
       require(false, "This revision does not support producer log segments");
+    }
+    if (options._diskLimited)
+    {
+      if constexpr (requires { descriptor._producerLogDiskLimited = true; })
+      {
+        descriptor._producerLogDiskLimited = true;
+      }
+      else
+      {
+        require(false, "This revision does not support disk-limited producer logs");
+      }
     }
   }
 
@@ -516,6 +597,14 @@ namespace
     configuration._producerLogPublications = std::max<std::uint64_t>(1024, perProducer);
     configuration._producerLogBytes = std::max<std::uint64_t>(64ULL * 1024 * 1024,
         4096 + configuration._producerLogPublications * recordBytes);
+    if (options._segmentBytes && !options._diskLimited)
+    {
+      require(options._segmentBytes >= 4096 + recordBytes, "A producer extent cannot fit one sample record");
+      const auto recordsPerExtent = (options._segmentBytes - 4096) / recordBytes;
+      const auto extents = 1 + (configuration._producerLogPublications - 1) / recordsPerExtent;
+      configuration._producerLogBytes = std::max(configuration._producerLogBytes,
+          ipc::checked_add(4096, ipc::checked_multiply(extents, options._segmentBytes)));
+    }
     require(configuration._producerLogBytes <= 512ULL * 1024 * 1024, "Finite producer reserve exceeds 512 MiB");
     configuration._defaults._ringCapacity = options._ringSlots;
     configuration._limits = CapacityLimits::empty().tasks(static_cast<std::uint32_t>(producers + 2))
@@ -531,7 +620,7 @@ namespace
     {
       TaskDescriptor descriptor;
       descriptor._name = producer_name(options, input);
-      set_producer_segment_bytes(descriptor, options._segmentBytes);
+      set_producer_storage(descriptor, options);
       producersIds.push_back(value(registry.register_task(descriptor)));
     }
     TaskDescriptor sink;
@@ -622,6 +711,116 @@ namespace
     return options._storageSnapshot ? ",\"peak_rss_bytes\":" + std::to_string(ipc::peak_rss_bytes()) : "";
   }
 
+  std::uint64_t resident_bytes()
+  {
+#if defined(__APPLE__)
+    mach_task_basic_info_data_t task{};
+    mach_msg_type_number_t size = MACH_TASK_BASIC_INFO_COUNT;
+    require(::task_info(::mach_task_self(), MACH_TASK_BASIC_INFO, reinterpret_cast<task_info_t>(&task), &size) ==
+                KERN_SUCCESS, "Cannot read process resident memory");
+    return static_cast<std::uint64_t>(task.resident_size);
+#else
+    std::ifstream statm{"/proc/self/statm"};
+    std::uint64_t totalPages{}, residentPages{};
+    const auto pageBytes = ::sysconf(_SC_PAGESIZE);
+    require(static_cast<bool>(statm >> totalPages >> residentPages) && pageBytes > 0 && residentPages <= totalPages,
+            "Cannot read process resident memory");
+    return ipc::checked_multiply(residentPages, static_cast<std::uint64_t>(pageBytes));
+#endif
+  }
+
+  class MemorySamples
+  {
+  public:
+    MemorySamples(const Options& options, std::uint64_t measured)
+        : _enabled(options._memoryStudy), _measured(measured)
+    {
+    }
+
+    void observe(std::uint64_t completed)
+    {
+      if (!_enabled || completed != _next)
+      {
+        return;
+      }
+      _samples[_count++] = {completed, ipc::monotonic_ns(), resident_bytes(), ipc::peak_rss_bytes()};
+      _next = _count < _samples.size() ? _count * _measured / (_samples.size() - 1) : _measured + 1;
+    }
+
+    void write(const Options& options) const
+    {
+      if (!_enabled)
+      {
+        return;
+      }
+      require(_count == _samples.size(), "Long run did not collect all resident memory observations");
+      auto path = options._output;
+      path.replace_extension(".memory.json");
+      std::ofstream output{path};
+      output << "[";
+      for (std::size_t index = 0; index != _count; ++index)
+      {
+        const auto& sample = _samples[index];
+        output << (index == 0 ? "" : ",") << "{\"completed\":" << sample._completed
+               << ",\"at_ns\":" << sample._observedNs << ",\"rss_bytes\":" << sample._residentBytes
+               << ",\"peak_rss_bytes\":" << sample._peakBytes << "}";
+      }
+      output << "]\n";
+      output.close();
+      require(!output.fail(), "Cannot retain resident memory observations");
+    }
+
+  private:
+    struct Sample
+    {
+      std::uint64_t _completed{};
+      std::uint64_t _observedNs{};
+      std::uint64_t _residentBytes{};
+      std::uint64_t _peakBytes{};
+    };
+
+    bool _enabled{};
+    std::uint64_t _measured{};
+    std::uint64_t _next{};
+    std::size_t _count{};
+    std::array<Sample, 5> _samples{};
+  };
+
+  // Keep restart and historical reads outside the live transport timing.
+  void write_history_probe(const Options& options, Session& session, TaskClaim previous)
+  {
+    const auto beginRestart = ipc::monotonic_ns();
+    auto replacement = value(session.attach_task(producer_name(options, 0)));
+    auto writer = value(replacement.open_writer(queue_name(0)));
+    const auto beginLookup = ipc::monotonic_ns();
+    const PublicationId first{previous, 1};
+    auto accepted = value(replacement.publication_status(first));
+    const auto beginCapture = ipc::monotonic_ns();
+    require(replacement.claim()._incarnation > previous._incarnation &&
+                accepted._status == AcceptanceStatus::Accepted && accepted._publication == first,
+            "Producer replacement did not resolve the original publication");
+    auto archive = value(LogArchive::capture_live(session));
+    auto cursor = value(archive.publications());
+    const auto beginReplay = ipc::monotonic_ns();
+    const auto firstRecord = value(cursor.read_next());
+    const auto end = ipc::monotonic_ns();
+    require(firstRecord && firstRecord->_message._header._publication == first &&
+                firstRecord->_message._payload.size() == options._payloadBytes,
+            "Historical replay did not recover the first recorded sample");
+    validate_packet(firstRecord->_message._payload, 1);
+    require(detail::read_unsigned_le<std::uint64_t>(firstRecord->_message._payload, 16) == 1,
+            "Historical replay did not preserve the first Queue sequence");
+    auto path = options._output;
+    path.replace_extension(".history.json");
+    std::ofstream output{path};
+    output << "{\"restart_ns\":" << beginLookup - beginRestart << ",\"oldest_lookup_ns\":" << beginCapture - beginLookup
+           << ",\"archive_capture_ns\":" << beginReplay - beginCapture << ",\"first_replay_ns\":" << end - beginReplay
+           << ",\"oldest_sequence\":1,\"replacement_incarnation\":" << replacement.claim()._incarnation
+           << ",\"peak_rss_bytes\":" << ipc::peak_rss_bytes() << "}\n";
+    output.close();
+    require(!output.fail(), "Cannot retain producer replacement timing");
+  }
+
   // Capture the raw control/header bytes and the first record header at the
   // end of the run. The replay script reads the actual extent and record
   // identities without an extra clock read or a filesystem call per send.
@@ -641,7 +840,8 @@ namespace
       for (const auto& entry : std::filesystem::directory_iterator(options._directory))
       {
         const auto name = entry.path().filename().string();
-        if (name == control || name.starts_with(control + ".segment-"))
+        if (name == control || name.starts_with(control + ".segment-") ||
+            (options._diskLimited && name.starts_with(control + ".index-")))
         {
           paths.push_back(entry.path());
         }
@@ -755,7 +955,7 @@ namespace
     const auto assigned = options._layout == "shared" ? options._inputs : 1;
     const auto measured = options._layout == "shared"
         ? measurement_total(options) : measured_messages(options, options._actor);
-    Rows rows{options._output, assigned * options._warmup + measured};
+    Rows rows{options._output, assigned * options._warmup + measured, options._memoryStudy};
     std::optional<Session> session;
     std::optional<Task> task;
     std::vector<std::unique_ptr<Socket>> sockets;
@@ -922,6 +1122,8 @@ namespace
     const auto resources = ipc::process_resources();
     const auto started = ipc::monotonic_ns();
     deadline = ipc::deadline_ns(t0, options._budgetMs);
+    MemorySamples memory{options, measured};
+    memory.observe(0);
     if (options._layout == "shared")
     {
       for (std::uint64_t offset = 0; offset != options._messages; ++offset)
@@ -956,6 +1158,7 @@ namespace
           (void)ipc::wait_until(t0 + burst * options._burstGapUs * 1000, deadline);
         }
         send(options._actor, 0, options._warmup + offset + 1, deadline);
+        memory.observe(offset + 1);
       }
     }
     const auto ended = ipc::monotonic_ns();
@@ -970,13 +1173,20 @@ namespace
       value(ephemeral->close());
     }
     rows.flush();
+    memory.write(options);
+    if (options._memoryStudy && task)
+    {
+      writers.clear();
+      task.reset();
+      write_history_probe(options, *session, claim);
+    }
     write_storage_snapshot(options, claim);
   }
 
   void consume(const Options& options)
   {
     const auto measured = measurement_total(options);
-    Rows rows{options._output, options._inputs * options._warmup + measured};
+    Rows rows{options._output, options._inputs * options._warmup + measured, options._memoryStudy};
     std::optional<Session> session;
     std::optional<Task> task;
     std::optional<SourceQueueSet> source;
@@ -1145,6 +1355,8 @@ namespace
     const auto resources = ipc::process_resources();
     const auto started = ipc::monotonic_ns();
     deadline = ipc::deadline_ns(t0, options._budgetMs);
+    MemorySamples memory{options, measured};
+    memory.observe(0);
     for (std::uint64_t count = 0; count != measured; ++count)
     {
       if (options._receiveStallUs != 0)
@@ -1154,6 +1366,7 @@ namespace
         (void)ipc::wait_until(t0 + (count + 1) * options._receiveStallUs * 1000, deadline);
       }
       receive(deadline);
+      memory.observe(count + 1);
     }
     const auto ended = ipc::monotonic_ns();
     const auto used = ipc::resource_difference(ipc::process_resources(), resources);
@@ -1173,6 +1386,7 @@ namespace
       value(ephemeral->close());
     }
     rows.flush();
+    memory.write(options);
   }
 }
 

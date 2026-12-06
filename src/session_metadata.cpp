@@ -263,10 +263,26 @@ namespace angaria::detail::mapped
       check_text(metadata._creatorUser, true, true, code, "session.creator_user");
     }
 
+    void check_disk_limited_task(const TaskDescriptor& descriptor, ErrorCode code)
+    {
+      codec_require(!descriptor._producerLogBytes, code, "task.producer_log_bytes",
+                    "Disk-limited recording cannot declare a producer log byte reservation");
+      codec_require(!descriptor._producerLogPublications, code, "task.producer_log_publications",
+                    "Disk-limited recording cannot declare a producer log record reservation");
+      codec_require(descriptor._producerLogSegmentBytes && recorded::valid_segmented_log_geometry(
+                        recorded::disk_log_file_bytes, *descriptor._producerLogSegmentBytes, true),
+                    code, "task.producer_log_segment_bytes",
+                    "Disk-limited recording requires a valid explicit segment size");
+    }
+
     void check_task_descriptor(const TaskDescriptor& descriptor, ErrorCode code)
     {
       check_text(descriptor._name, true, true, code, "task.name");
       check_text(descriptor._doc, false, false, code, "task.doc");
+      if (descriptor._producerLogDiskLimited)
+      {
+        check_disk_limited_task(descriptor, code);
+      }
       codec_require(!descriptor._producerLogBytes || valid_producer_log_bytes(*descriptor._producerLogBytes),
                     code, "task.producer_log_bytes", "Invalid producer log byte reservation");
       codec_require(!descriptor._producerLogPublications || valid_producer_log_publications(
@@ -308,6 +324,12 @@ namespace angaria::detail::mapped
 
   bool valid_producer_log_limits(ProducerLogLimits limits) noexcept
   {
+    if (limits._diskLimited)
+    {
+      return limits._bytes == recorded::disk_log_file_bytes &&
+             limits._publications == recorded::disk_log_publication_capacity &&
+             recorded::valid_segmented_log_geometry(limits._bytes, limits._segmentBytes, true);
+    }
     return valid_producer_log_bytes(limits._bytes) && valid_producer_log_publications(limits._bytes, limits._publications) &&
            (limits._segmentBytes == 0 || recorded::valid_segmented_log_geometry(limits._bytes, limits._segmentBytes));
   }
@@ -315,6 +337,19 @@ namespace angaria::detail::mapped
   Result<ProducerLogLimits> task_producer_log_limits(const TaskDescriptor& descriptor,
                                                      const SessionOptions& defaults, ErrorCode code)
   {
+    if (descriptor._producerLogDiskLimited)
+    {
+      try
+      {
+        check_disk_limited_task(descriptor, code);
+        return ProducerLogLimits{recorded::disk_log_file_bytes, recorded::disk_log_publication_capacity,
+                                 *descriptor._producerLogSegmentBytes, true};
+      }
+      catch (const CodecFailure& failure)
+      {
+        return failure._error;
+      }
+    }
     const ProducerLogLimits limits{descriptor._producerLogBytes.value_or(defaults._producerLogBytes),
                                    descriptor._producerLogPublications.value_or(defaults._producerLogPublications),
                                    descriptor._producerLogSegmentBytes.value_or(0)};
@@ -481,6 +516,7 @@ namespace angaria::detail::mapped
       write_unsigned_le<std::uint64_t>(bytes, 24, definition._registration._revision);
       write_unsigned_le<std::uint16_t>(bytes, 64, *wire::encode(definition._descriptor._kind, wire::task_kinds));
       write_unsigned_le<std::uint16_t>(bytes, 66, static_cast<std::uint16_t>(definition._descriptor._process.value_or(TaskId::Invalid)));
+      write_unsigned_le<std::uint32_t>(bytes, 68, definition._descriptor._producerLogDiskLimited ? 1 : 0);
       write_unsigned_le<std::uint64_t>(bytes, 72, definition._descriptor._producerLogBytes.value_or(0));
       write_unsigned_le<std::uint64_t>(bytes, 80, definition._descriptor._producerLogPublications.value_or(0));
       write_unsigned_le<std::uint64_t>(bytes, 88, definition._descriptor._producerLogSegmentBytes.value_or(0));
@@ -498,8 +534,11 @@ namespace angaria::detail::mapped
     try
     {
       const auto strings = decode_strings<2>(immutableBody, task_definition_fixed_bytes, 32, recordOffset, "task.definition");
-      codec_require(all_zero(immutableBody.subspan(10, 6)) && all_zero(immutableBody.subspan(68, 4)),
+      codec_require(all_zero(immutableBody.subspan(10, 6)),
               ErrorCode::IoError, "task.definition", "Task state/reserved bytes are nonzero");
+      const auto producerFlags = read_unsigned_le<std::uint32_t>(immutableBody, 68);
+      codec_require(producerFlags <= 1, ErrorCode::IoError, "task.producer_log_disk_limited",
+                    "Unknown Task producer profile flags");
       const auto id = read_unsigned_le<std::uint64_t>(immutableBody, 0);
       codec_require(id != 0 && id <= max_entity_id, ErrorCode::IoError, "task.id", "Task key exceeds its 16-bit namespace");
       TaskDefinition definition;
@@ -508,6 +547,7 @@ namespace angaria::detail::mapped
       definition._descriptor._doc = strings[1];
       definition._descriptor._kind = decode_policy(read_unsigned_le<std::uint16_t>(immutableBody, 64),
           wire::task_kinds, "task.kind");
+      definition._descriptor._producerLogDiskLimited = producerFlags == 1;
       const auto parent = read_unsigned_le<std::uint16_t>(immutableBody, 66);
       if (parent != 0)
       {

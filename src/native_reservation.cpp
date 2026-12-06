@@ -55,7 +55,7 @@ namespace angaria::detail::mapped
     } while (error == EINTR);
     if (error != 0)
     {
-      return native_io_error(_state->_path, "reserve native file storage", error);
+      return native_io_error(_state->_path, "reserve native file storage", error, _state->_exhaustion);
     }
 #elif defined(__APPLE__)
     fstore_t storage{};
@@ -71,7 +71,7 @@ namespace angaria::detail::mapped
     } while (result == -1 && errno == EINTR);
     if (result == -1)
     {
-      return native_io_error(_state->_path, "reserve native file storage", errno);
+      return native_io_error(_state->_path, "reserve native file storage", errno, _state->_exhaustion);
     }
     if (storage.fst_bytesalloc < static_cast<off_t>(bytes))
     {
@@ -84,7 +84,7 @@ namespace angaria::detail::mapped
     } while (result == -1 && errno == EINTR);
     if (result == -1)
     {
-      return native_io_error(_state->_path, "size reserved native file", errno);
+      return native_io_error(_state->_path, "size reserved native file", errno, _state->_exhaustion);
     }
 #else
     return storage_error(ErrorCode::UnsupportedPolicy, _state->_path,

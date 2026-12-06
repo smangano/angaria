@@ -616,6 +616,67 @@ acknowledgment = "required"
                  ErrorCode::ConfigurationMismatch, "producer_log_segment_bytes");
   }
 
+  TEST_F(FileConfigurationTest, DiskLimitedTaskAcceptsReliableDirectQueuesAndPreservesProfileOnAttachment)
+  {
+    const auto config = replace_once(settings(), "config_version = 1", "config_version = 3") +
+        replace_once(tasks(), "name = \"Feed\"",
+                     "name = \"Feed\"\nproducer_log_disk_limited = true\nproducer_log_segment_bytes = 8192") +
+        schemas() + R"toml(
+[[source_sets]]
+name = "Inputs"
+owner = "Consumer"
+acknowledgment = "none"
+
+[[queues]]
+name = "Quotes"
+producer = "Feed"
+source_set = "Inputs"
+)toml";
+
+    // These unsupported configurations fail before the Session is published.
+    expect_creation_failure(replace_once(config, "producer_log_disk_limited = true", "producer_log_disk_limited = \"true\""),
+                            ErrorCode::InvalidConfiguration, "producer_log_disk_limited");
+    expect_creation_failure(replace_once(config, "producer_log_segment_bytes = 8192", ""),
+                            ErrorCode::InvalidConfiguration, "producer_log_segment_bytes");
+    for (const std::string_view key : {"producer_log_bytes", "producer_log_publications"})
+    {
+      expect_creation_failure(replace_once(config, "producer_log_disk_limited = true",
+                                  "producer_log_disk_limited = true\n" + std::string{key} + " = 16384"),
+                              ErrorCode::InvalidConfiguration, key);
+    }
+    expect_creation_failure(replace_once(config, "acknowledgment = \"none\"", "acknowledgment = \"required\""),
+                            ErrorCode::UnsupportedPolicy, "producer");
+    expect_creation_failure(config + "\ndelivery = \"allow_loss\"\n", ErrorCode::UnsupportedPolicy, "producer");
+    expect_creation_failure(config + R"toml(
+[[publishing_sets]]
+name = "Updates"
+owner = "Feed"
+destinations = ["Quotes"]
+)toml", ErrorCode::UnsupportedPolicy, "owner");
+
+    auto created = require_value(Session::create_from_file(write_configuration(config), "Setup"));
+    const auto partial = replace_once(config, "producer_log_segment_bytes = 8192", "");
+    auto attached = require_value(Session::attach_from_file(write_configuration(partial, "operational.toml")));
+    auto registry = attached.registry();
+    auto feedId = require_value(registry.find_task("Feed"));
+    const auto descriptor = require_value(registry.describe_task(feedId));
+    EXPECT_TRUE(descriptor._producerLogDiskLimited);
+    EXPECT_EQ(descriptor._producerLogSegmentBytes, 8192u);
+    EXPECT_EQ(created._session.identity(), attached.identity());
+    expect_error(Session::attach_from_file(write_configuration(replace_once(config,
+                     "producer_log_disk_limited = true", "producer_log_disk_limited = false"), "changed-mode.toml")),
+                 ErrorCode::ConfigurationMismatch, "producer_log_disk_limited");
+
+    auto producer = require_value(attached.attach_task(feedId));
+    auto writer = require_value(producer.open_writer("Quotes"));
+    EXPECT_EQ(writer.id(), require_value(registry.find_queue("Quotes")));
+    const auto capacity = require_value(producer.producer_capacity());
+    EXPECT_TRUE(capacity._diskLimited);
+    EXPECT_EQ(capacity._usedRecords, 0u);
+    EXPECT_EQ(capacity._reservedBytes, 0u);
+    EXPECT_EQ(capacity._reservedRecords, 0u);
+  }
+
   TEST_F(FileConfigurationTest, EphemeralQueueRequiresExplicitBudgetAndADedicatedSource)
   {
     const auto configuration = settings() + tasks() + schemas() + R"toml(

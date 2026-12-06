@@ -1375,6 +1375,7 @@ namespace angaria::detail::recorded
       MessageView _message;
       SelectionAdvance _advance;
       std::uint64_t _generation{};
+      std::shared_ptr<const void> _storage;
     };
 
     // The common owner is released last, after connection claims/mappings.
@@ -1401,6 +1402,9 @@ namespace angaria::detail::recorded
     std::uint64_t _returnedGapInput{progress_no_index};
     std::uint64_t _returnedGapEntry{};
     std::optional<PendingNone> _pendingNone;
+    // Credit can recycle the transport slot immediately. The current public
+    // borrow still keeps its disk-limited mapping until the next receive.
+    std::shared_ptr<const void> _receivedStorage;
     std::unique_ptr<SourceNotification> _notification;
     std::unique_ptr<ProducerNotification> _creditNotifier;
 
@@ -1697,6 +1701,14 @@ namespace angaria::detail::recorded
       else if (advance._randomAfterState)
       {
         _randomState = *advance._randomAfterState;
+      }
+      if (_pendingNone)
+      {
+        _receivedStorage = std::move(_pendingNone->_storage);
+      }
+      else if (input._candidate)
+      {
+        _receivedStorage = std::move(input._candidate->_storagePin);
       }
       input._candidate.reset();
       if (_hasLoss)
@@ -2343,6 +2355,7 @@ namespace angaria::detail::recorded
     bool prepared{}, validating{};
     auto result = state.run<RecordedProbe>([&]() -> RecordedProbe
     {
+      state._receivedStorage.reset();
       // None has no durable pin/scheduler operation after binding. Its retained
       // actual-inode claim and endpoint ownership check suffice on this path.
       const auto snapshot = state._acknowledged || state._hasLoss ? value(state._progress.snapshot()) : ProgressSnapshot{};
@@ -2431,7 +2444,8 @@ namespace angaria::detail::recorded
           const auto* error = std::get_if<Error>(&update._outcome);
           if (update._image && (!error || error->_code == ErrorCode::OutcomeUnknown))
           {
-            state._pendingNone = State::PendingNone{*chosen, message, advance, update._image->_generation};
+            state._pendingNone = State::PendingNone{*chosen, message, advance, update._image->_generation,
+                record._storagePin};
           }
           const auto& image = state.finish_update(update);
           if (input._loss && image._inputIndex == *chosen)

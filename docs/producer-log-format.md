@@ -2,7 +2,7 @@
 
 Milestone 4 step **4.31**, framework **0.4.33**, implements step 2 of the [independent messaging workstream](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review): local byte codecs for producer-log headers, cross-log references and immutable Publication records. The [protocol design](independent-messaging-protocol.md) assigns ownership and commit/recovery behavior.
 
-**Current status — 0.8.3.** These codecs underlie the [public recorded runtime](public-runtime-admission.md), including segmented producer logs, explicit Publishing retry and [bounded byte payloads](bounded-byte-payloads.md). Applications use the public API and [primer](primer.md). Producer-owned append, recovery, and connection progress establish live acceptance and delivery. [Private codecs](../src/producer_log_format.h)
+**Current status — 0.8.4.** These codecs underlie the [public recorded runtime](public-runtime-admission.md), including disk-limited segments, explicit Publishing retry on bounded logs, and [bounded byte payloads](bounded-byte-payloads.md). Producer-owned append, recovery, and connection progress establish live acceptance and delivery. [Private codecs](../src/producer_log_format.h)
 
 ## Representation and boundaries
 
@@ -19,28 +19,28 @@ The reserved prefix is 4,096 bytes. Its first 256 bytes are immutable metadata. 
 | Offset | Bytes | Immutable field |
 | ---: | ---: | --- |
 | 0 | 8 | ASCII magic `ANGAPLOG`. |
-| 8 / 10 | 2 each | Format major `3`, minor `1`. |
+| 8 / 10 | 2 each | Format major `3`, minor `2`. |
 | 12 | 4 | Complete reserved prefix bytes, `4096`. |
 | 16 / 24 | 8 each | Session identity high/low halves. At least one half is nonzero. |
 | 32 | 2 | Nonzero producer Task ID. |
 | 34 | 6 | Reserved zero. |
 | 40 | 8 | Nonzero sealed catalog revision. |
-| 48 | 8 | Total producer byte budget, including the prefix and any segment headers. |
-| 56 | 8 | Nonzero record capacity. An initial acceptance and a successful retry each use one slot. |
+| 48 | 8 | Total byte budget for bounded logs, including the prefix and any segment headers. For a disk-limited log, the largest 64-byte-aligned signed 64-bit logical end. |
+| 56 | 8 | Record bound. An initial acceptance and a successful retry each use one slot. For disk-limited logs the format bound is derived from the logical end and the minimum record size. |
 | 64 | 4 | Nonzero native ABI profile. |
 | 68 | 2 | Synchronization revision `2`. |
 | 70 | 2 | Atomic word width, `8` bytes. |
-| 72 | 8 | Required feature mask `1` for direct-only, `3` for all-destination Publishing, or `15` for a producer with at least one Active partial set. Add `0x10` for bounded bytes and `0x20` for a segmented producer log. Bit `1` denotes producer-owned commit, bit `2` admits Publishing records, bit `4` admits the partial policy, and bit `8` admits retry records. |
+| 72 | 8 | Required feature mask `1` for direct-only, `3` for all-destination Publishing, or `15` for a producer with at least one Active partial set. Add `0x10` for bounded bytes, `0x20` for a segmented producer log, and `0x40` for disk-limited segmentation on direct-only producers. Bit `1` denotes producer-owned commit, bit `2` admits Publishing records, bit `4` admits the partial policy, and bit `8` admits retry records. |
 | 80 | 8 | Optional features, currently zero. |
 | 88 | 8 | Logical range start after the producer prefix, `4096`. |
 | 96 | 8 | Segment size in bytes, including its header. Zero selects a fixed log and requires feature bit `0x20` to be clear. |
 | 104 | 152 | Reserved zero. |
 
-The byte budget is a multiple of 64, fits the host's addressable range, and contains room for at least one 192-byte minimum record. Publication capacity cannot exceed `(budget - 4096) / 192`. Segment headers and rollover padding consume additional byte capacity. The record-count limit remains independent at runtime. Retained records can belong to earlier claims of the same Task. The current incarnation lives in the owner file.
+The logical end bound is a multiple of 64, fits the host's addressable range, and contains room for at least one 192-byte minimum record. Publication capacity cannot exceed `(logical_end - 4096) / 192`. Segment headers and rollover padding consume additional byte space. For disk-limited logs these fields constrain representation and arithmetic. Runtime storage grows as the filesystem permits. Retained records can belong to earlier claims of the same Task. The current incarnation lives in the owner file.
 
 `decode_producer_header()` requires exactly the immutable 256 bytes. It rejects unsupported format/synchronization/feature encodings separately from malformed bytes. It permits a foreign nonzero ABI for offline inspection. `live_profile_compatibility()` separately requires equality with an already qualified native profile; decoding alone admits no live access.
 
-Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 8.3 uses Session format 5.6 and producer log format 3.1. Recreate Sessions from earlier formats.
+Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 8.4 uses Session format 5.7 and producer log format 3.2. Recreate Sessions from earlier formats.
 
 `validate_committed_tail()` checks that a previously acquired value is aligned to 64 and lies between `4096` and the byte budget, inclusive. Recovery walks records and validates that the tail marks the end of a complete committed prefix.
 
@@ -64,6 +64,12 @@ For a segmented log, `producer-N.messages.ang` holds the 4,096-byte prefix. Segm
 | 96 | 8 | Total producer byte budget. |
 
 The remaining header bytes are zero. A record lies entirely within an extent after that extent's header. If the previous committed tail leaves too little space in an extent, the writer places ASCII `ANSEGPAD` and the extent's exclusive logical end in the first 16 bytes of the skipped suffix. The new record begins after the next segment's header. At an exact extent boundary, the writer advances past the new header without a padding marker. The writer's single tail update commits the new record and any preceding padding. Readers validate the segment bindings and padding while scanning through a captured tail.
+
+## Disk-limited index extents
+
+`producer-N.messages.ang.index-K` holds historical lookup rows for disk-limited logs, with zero-based `K`. The fixed file length equals the configured segment size. Its 4,096-byte header uses the segment identity fields with magic `ANGAINDX` and the first one-based record ordinal at byte 72. The rows start at byte 4,096. Each contains five little-endian 64-bit words in order: producer incarnation, publication sequence, record start, exclusive record end, and Queue sequence. An extent holds `floor((segment_size - 4096) / 40)` rows. The ordinal determines the extent and row position.
+
+The writer creates the index extent under a provisional name before exposing its final name. It materializes the index row before releasing the committed tail for the corresponding data record. Readers admit rows only after checking them against the immutable records in an acquired cut. Ordered publication IDs and references support exact historical lookups in the validated prefix. A row written beyond the committed tail has no effect on acceptance.
 
 ## Cross-log reference
 
