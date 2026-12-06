@@ -1471,25 +1471,40 @@ namespace angaria
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.output_size",
                              "Output byte count must exactly match the schema");
       }
-      validate_resolved_values(_fields, _compoundLayout.get(), values);
-      // Finish reading all inputs before writing the caller's output, which
-      // can overlap a value or its owned ASCII bytes. Each Field fills its
-      // entire slice, so the stack buffer needs no initial contents.
-      const auto write_staged = [&](std::span<std::byte> scratch)
-      {
-        write_resolved_payload(_fields, _compoundLayout.get(), values, scratch);
-        std::copy(scratch.begin(), scratch.end(), output.begin());
-      };
+      // Finish reading all inputs before copying the private result. The
+      // caller's output may overlap a value or its owned ASCII bytes.
       constexpr std::size_t stackPayloadBytes = 128;
       if (output.size() <= stackPayloadBytes)
       {
         std::array<std::byte, stackPayloadBytes> scratch;
-        write_staged(std::span{scratch}.first(output.size()));
+        const auto staged = std::span{scratch}.first(output.size());
+        if (_compoundLayout)
+        {
+          validate_resolved_values(_fields, _compoundLayout.get(), values);
+          write_resolved_payload(_fields, _compoundLayout.get(), values, staged);
+        }
+        else
+        {
+          // Each flat Field fills its own slice. Validating immediately before
+          // staging it keeps both descriptor and value hot for the write.
+          check_value_count(_fields.size(), values.size());
+          std::size_t offset{};
+          for (std::size_t index = 0; index < values.size(); ++index)
+          {
+            const auto& field = _fields[index];
+            validate_value(field, values[index], index);
+            write_field(staged, offset, field, values[index]);
+            offset += field._size;
+          }
+        }
+        std::copy(staged.begin(), staged.end(), output.begin());
       }
       else
       {
+        validate_resolved_values(_fields, _compoundLayout.get(), values);
         std::vector<std::byte> scratch(output.size());
-        write_staged(scratch);
+        write_resolved_payload(_fields, _compoundLayout.get(), values, scratch);
+        std::copy(scratch.begin(), scratch.end(), output.begin());
       }
       return std::monostate{};
     }
