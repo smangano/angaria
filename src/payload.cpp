@@ -1648,10 +1648,15 @@ namespace angaria
         return std::monostate{};
       }
       std::size_t offset{};
-      for (std::size_t index = 0; index < _fields.size(); ++index)
+      std::size_t index{};
+      for (const auto& field : std::span<const FieldDescriptor>{_fields})
       {
-        validate_wire_field(_fields[index], payload, offset, index, pools);
-        offset += _fields[index]._size;
+        if (has_wire_constraints(field))
+        {
+          validate_wire_field(field, payload, offset, index, pools);
+        }
+        offset += field._size;
+        ++index;
       }
       return std::monostate{};
     }
