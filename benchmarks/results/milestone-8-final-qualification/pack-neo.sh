@@ -29,7 +29,7 @@ for path in (payloads, transfer, package):
         raise SystemExit(f"Transfer file already exists at {path}")
 
 write_new(payloads, "".join(f"{identity(evidence / name)[1]}  {name}\n" for name in names))
-with package.open("xb") as file, tarfile.open(fileobj=file, mode="w") as bundle:
+with package.open("xb") as file, tarfile.open(fileobj=file, mode="w", dereference=True) as bundle:
     for name in names:
         bundle.add(evidence / name, arcname=f"evidence/{name}", recursive=False)
     bundle.add(payloads, arcname=payloads.name, recursive=False)

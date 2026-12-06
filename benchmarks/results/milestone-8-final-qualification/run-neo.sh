@@ -27,4 +27,4 @@ export ANGARIA_BUILD_JOBS=13
 mkdir -p "$work/evidence/logs"
 launch=$(mktemp -d "$work/evidence/logs/neo-$phase.XXXXXX")
 exec bash "$source/benchmarks/run_with_log.sh" "$launch/launch.log" \
-  bash "$study/run-host.sh" "$phase" "$source" "$work/m6-source" "$work/build" "$work/evidence" Neo
+  bash "${ANGARIA_RUN_HOST:-$study/run-host.sh}" "$phase" "$source" "$work/m6-source" "$work/build" "$work/evidence" Neo

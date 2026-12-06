@@ -15,9 +15,9 @@ from matplotlib.ticker import MaxNLocator
 
 
 HOSTS = (("mac", "Mac Studio"), ("neo", "Neo"))
-NONE = "#39845A"
-REQUIRED = "#3268A8"
-NANOMSG = "#C56A2D"
+NONE = "#15735E"
+REQUIRED = "#176DB2"
+NANOMSG = "#B3550A"
 INK = "#183149"
 MUTED = "#405366"
 PROFILES = (

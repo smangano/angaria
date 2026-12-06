@@ -37,6 +37,15 @@ def paired_percent(before, after):
 
 def ordinary_results(paired, output, source_pin):
     reports, manifest = paired.reconstruct(output)
+    runner = manifest["runner_source"]
+    archived = runner["driver"]
+    require(archived["archive_path"] == ordinary.DRIVER.name and
+            archived["sha256"] == paired.ipc.sha256(ordinary.DRIVER) ==
+            paired.ipc.sha256(output / ordinary.DRIVER.name),
+            f"{output}: retained ordinary driver differs")
+    for name in (*paired.INPUTS, *paired.qualification.SCRIPT_INPUTS):
+        require(runner["sha256"][name] == paired.ipc.sha256(paired.ROOT / name),
+                f"{output}: use the pinned replay source for {name}")
     summary = paired.verify_summary(output, reports, manifest, required=True)
     require(summary["attempts"] == 36, "All 36 ordinary attempts must verify")
     for revision, pin, version in (("base", BASE, "0.6.8"), ("head", source_pin, "0.8.6")):

@@ -2,6 +2,10 @@
 
 The maintainer archive preserves both hosts’ raw attempts, build and test results, launch logs with stdout and stderr, and the sources and scripts used to collect and replay the measurements. The catalog identifies the archive and records the expected byte count and SHA-256 of each payload, plus the digests of the archive index and checksum ledger. [Archive catalog](archive-catalog.json) · [Qualification report](REPORT.md)
 
+The primary archive is `2026-12-06-m8-6-final-qualification-9b4f790`. An independent readback verified all 304 payloads, totaling 418,529,039 bytes, and both index files. Replaying directly from the NAS produced the same summary as replaying from the hosts’ collected originals.
+
+The follow-up archive is `2026-12-06-m8-6-neo-tail-qualification-9b4f790`. An independent readback verified all 210 payloads, totaling 281,777,795 bytes, and both index files. It preserves the 64-credit regression repeat, the fixed-rate runs, and the pinned Milestone 7 source. Its recovery scripts, source snapshot and transport logs restore under `raw/neo-followup-reproduction/`. Restore both catalogs in the same checkout to reproduce the comparative tail analysis. [Neo follow-up catalog](neo-followup-archive-catalog.json)
+
 ## Verify and restore
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to the directory named by `archive_id` in the catalog. Run these commands from the repository root with Python 3.10 or later.

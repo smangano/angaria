@@ -19,6 +19,7 @@ mkdir -p "$evidence/setup" "$evidence/logs"
 
 host_snapshot()
 {
+  local work=$1
   date -u
   uname -sm
   uptime
@@ -33,6 +34,7 @@ host_snapshot()
     df -h /dev/shm
   fi
 }
+export -f host_snapshot
 
 build()
 {
@@ -84,7 +86,7 @@ case "$phase" in
     else
       timing=(env)
     fi
-    bash "$capture" "$evidence/logs/$phase-before.log" host_snapshot
+    bash "$capture" "$evidence/logs/$phase-before.log" host_snapshot "$work"
     if [[ "$phase" == time ]]; then
       bash "$capture" "$evidence/logs/ordinary.log" "${timing[@]}" python3 -B "$study/ordinary.py" \
         --head-root "$source" collect --base-root "$base" \
@@ -92,7 +94,7 @@ case "$phase" in
         --head-executable "$release/angaria_ipc_comparison" --head-commit "$(cat "$evidence/setup/m8.commit")" \
         --host-label "$label" --output "$evidence/ordinary"
     fi
-    bash "$capture" "$evidence/logs/$phase-after-ordinary.log" host_snapshot
+    bash "$capture" "$evidence/logs/$phase-after-ordinary.log" host_snapshot "$work"
     mkdir "$evidence/composed"
     printf '%s\n' control pressure pressure control control pressure pressure control \
       control pressure pressure control > "$evidence/composed/plan.txt"
@@ -108,7 +110,7 @@ case "$phase" in
       bash "$capture" "$evidence/composed/$tag.log" "${timing[@]}" \
         "$release/angaria_m8_composed_qualification" "$lane" "$evidence/composed/$tag" 4096
     done < "$evidence/composed/plan.txt"
-    bash "$capture" "$evidence/logs/$phase-after-composed.log" host_snapshot
+    bash "$capture" "$evidence/logs/$phase-after-composed.log" host_snapshot "$work"
     ;;
   *) exit 2 ;;
 esac
