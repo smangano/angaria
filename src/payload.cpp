@@ -225,15 +225,20 @@ namespace angaria
       validate_offset(field, time._utcOffset, index);
     }
 
+    void validate_scalar(const FieldDescriptor& field, const PayloadValue& value, std::size_t index)
+    {
+      if (!scalar_matches(field._base, value))
+      {
+        invalid_value(field, index, "Value alternative must exactly match the scalar storage base");
+      }
+    }
+
     void validate_value(const FieldDescriptor& field, const PayloadValue& value, std::size_t index)
     {
       switch (field._logical._kind)
       {
       case FieldLogicalKind::None:
-        if (!scalar_matches(field._base, value))
-        {
-          invalid_value(field, index, "Value alternative must exactly match the scalar storage base");
-        }
+        validate_scalar(field, value, index);
         return;
       case FieldLogicalKind::Boolean:
         if (!std::holds_alternative<bool>(value))
@@ -1803,14 +1808,25 @@ namespace angaria
         {
           // Each flat Field fills its own slice. Validating immediately before
           // staging it keeps both descriptor and value hot for the write.
-          check_value_count(_fields.size(), values.size());
+          const auto fields = std::span<const FieldDescriptor>{_fields};
+          check_value_count(fields.size(), values.size());
           std::size_t offset{};
-          for (std::size_t index = 0; index < values.size(); ++index)
+          std::size_t index{};
+          for (const auto& field : fields)
           {
-            const auto& field = _fields[index];
-            validate_value(field, values[index], index);
-            write_field(staged, offset, field, values[index], pools);
+            const auto& value = values[index];
+            if (field._logical._kind == FieldLogicalKind::None)
+            {
+              validate_scalar(field, value, index);
+              write_scalar(staged, offset, value);
+            }
+            else
+            {
+              validate_value(field, value, index);
+              write_field(staged, offset, field, value, pools);
+            }
             offset += field._size;
+            ++index;
           }
         }
         if (_hasValueConstraints)
