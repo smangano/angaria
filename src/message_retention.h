@@ -26,5 +26,7 @@ namespace angaria::detail
                                       SessionId session, BinaryPayloadCodec codec);
     static Result<MessageView> bind(MessageHeader header, std::span<const std::byte> payload,
                                       SessionId session, const PayloadBinding& binding);
+    static MessageView borrow_checked(MessageHeader header, std::span<const std::byte> payload,
+                                      const std::shared_ptr<const MessageRetention>& retention) noexcept;
   };
 } // namespace angaria::detail

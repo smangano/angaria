@@ -36,7 +36,12 @@ namespace angaria::detail::mapped
     return acquire(path, false);
   }
 
-  Result<NativeClaim> NativeClaim::acquire(const std::filesystem::path& path, bool create)
+  Result<NativeClaim> NativeClaim::open_shared(const std::filesystem::path& path)
+  {
+    return acquire(path, false, true);
+  }
+
+  Result<NativeClaim> NativeClaim::acquire(const std::filesystem::path& path, bool create, bool shared)
   {
     auto descriptor = open_coordination(AT_FDCWD, path, path, false, create);
     if (const auto error = std::get_if<Error>(&descriptor))
@@ -44,7 +49,7 @@ namespace angaria::detail::mapped
       return *error;
     }
     auto owner = std::move(std::get<std::unique_ptr<CoordinationDescriptor>>(descriptor));
-    auto claimed = claim_coordination(*owner, path);
+    auto claimed = claim_coordination(*owner, path, shared);
     if (const auto error = std::get_if<Error>(&claimed))
     {
       return *error;

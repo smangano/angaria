@@ -1,0 +1,133 @@
+{
+  "raw_sha256": "44e49876a21a4490779837f317897bfbe0702e42b1045261529935091cf69b25",
+  "attempts_per_lane": 3,
+  "messages_per_attempt": 6144,
+  "batch_messages": 512,
+  "extent_bytes": 32768,
+  "summary": {
+    "baseline": {
+      "completed_messages_per_second": 32042.49686212741,
+      "transport_messages_per_second": 132580.1869527372,
+      "delivery_p99_us": 96.519,
+      "reclaim_max_us": 0.0,
+      "source_open_max_us": 6982.41,
+      "source_catchup_max_us": 15078.257,
+      "producer_high_water_bytes": 9080832,
+      "producer_final_bytes": 9080832,
+      "filesystem_allocated_bytes": 9080832
+    },
+    "reclaim": {
+      "completed_messages_per_second": 120070.29506043822,
+      "transport_messages_per_second": 143300.49542461155,
+      "delivery_p99_us": 86.76,
+      "reclaim_max_us": 561.837,
+      "source_open_max_us": 148.8,
+      "source_catchup_max_us": 34.24,
+      "producer_high_water_bytes": 856064,
+      "producer_final_bytes": 69632,
+      "filesystem_allocated_bytes": 69632
+    }
+  },
+  "attempt_metrics": {
+    "baseline": [
+      {
+        "completed_messages_per_second": 31640.565483235016,
+        "transport_messages_per_second": 128579.03963260549,
+        "delivery_p99_us": 101.879,
+        "reclaim_max_us": 0.0,
+        "source_open_max_us": 7095.25,
+        "source_catchup_max_us": 15135.257,
+        "producer_high_water_bytes": 9080832,
+        "producer_final_bytes": 9080832,
+        "filesystem_allocated_bytes": 9080832
+      },
+      {
+        "completed_messages_per_second": 32209.35375360228,
+        "transport_messages_per_second": 134480.4739561183,
+        "delivery_p99_us": 95.6,
+        "reclaim_max_us": 0.0,
+        "source_open_max_us": 6977.531,
+        "source_catchup_max_us": 15078.257,
+        "producer_high_water_bytes": 9080832,
+        "producer_final_bytes": 9080832,
+        "filesystem_allocated_bytes": 9080832
+      },
+      {
+        "completed_messages_per_second": 32042.49686212741,
+        "transport_messages_per_second": 132580.1869527372,
+        "delivery_p99_us": 96.519,
+        "reclaim_max_us": 0.0,
+        "source_open_max_us": 6982.41,
+        "source_catchup_max_us": 15053.937,
+        "producer_high_water_bytes": 9080832,
+        "producer_final_bytes": 9080832,
+        "filesystem_allocated_bytes": 9080832
+      }
+    ],
+    "reclaim": [
+      {
+        "completed_messages_per_second": 119706.28706421013,
+        "transport_messages_per_second": 142524.2251167352,
+        "delivery_p99_us": 87.52,
+        "reclaim_max_us": 561.837,
+        "source_open_max_us": 148.8,
+        "source_catchup_max_us": 34.12,
+        "producer_high_water_bytes": 856064,
+        "producer_final_bytes": 69632,
+        "filesystem_allocated_bytes": 69632
+      },
+      {
+        "completed_messages_per_second": 122105.97268129274,
+        "transport_messages_per_second": 145664.13766474876,
+        "delivery_p99_us": 83.08,
+        "reclaim_max_us": 546.518,
+        "source_open_max_us": 145.36,
+        "source_catchup_max_us": 34.48,
+        "producer_high_water_bytes": 856064,
+        "producer_final_bytes": 69632,
+        "filesystem_allocated_bytes": 69632
+      },
+      {
+        "completed_messages_per_second": 120070.29506043822,
+        "transport_messages_per_second": 143300.49542461155,
+        "delivery_p99_us": 86.76,
+        "reclaim_max_us": 612.957,
+        "source_open_max_us": 155.359,
+        "source_catchup_max_us": 34.24,
+        "producer_high_water_bytes": 856064,
+        "producer_final_bytes": 69632,
+        "filesystem_allocated_bytes": 69632
+      }
+    ]
+  },
+  "cycle_allocated_bytes": {
+    "baseline": [
+      790528,
+      1544192,
+      2297856,
+      3051520,
+      3805184,
+      4558848,
+      5312512,
+      6066176,
+      6819840,
+      7573504,
+      8294400,
+      9080832
+    ],
+    "reclaim": [
+      69632,
+      69632,
+      69632,
+      69632,
+      69632,
+      69632,
+      102400,
+      69632,
+      69632,
+      69632,
+      69632,
+      69632
+    ]
+  }
+}

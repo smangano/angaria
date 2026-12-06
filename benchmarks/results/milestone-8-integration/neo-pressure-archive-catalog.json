@@ -1,0 +1,260 @@
+{
+  "archive_id": "2026-12-06-m8-integration-neo-pressure-506fe3f",
+  "archive_index_sha256": "aa382d9afa01a1d34807f37f863266222039e6731579487c9b6d8f40b4b49580",
+  "checksums_sha256": "e67f0c611591084ddce8a6a3666ca10dd707524f669e12bce96f7700f38c8bcd",
+  "files": [
+    {
+      "archive_path": "neo-pressure-confirmation/01-base.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/01-base.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/01-base/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/01-base/events.jsonl",
+      "sha256": "0e33a58d16b539bdbb4a56f6e25df2d7248fd126ef24e23796d8adf430d7f7dc"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/01-base/offers.csv",
+      "bytes": 1355339,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/01-base/offers.csv",
+      "sha256": "a4a0a9bb6206434af509d651555873fbaa022949d8ff842c677962dee4defe3c"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/01-base/orders.csv",
+      "bytes": 1322561,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/01-base/orders.csv",
+      "sha256": "b8bad435770a04f2b3f68c96fc7ef6502bbd2c9e46c62fbec52c1e5367f3c394"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/02-head.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/02-head.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/02-head/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/02-head/events.jsonl",
+      "sha256": "47a72fa7d209e8e6ed59a7f2e7b7a8c01175a5a20396b1a46922847693b5427f"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/02-head/offers.csv",
+      "bytes": 1355288,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/02-head/offers.csv",
+      "sha256": "ed4a48e20e3418092d3e8da4b8770418f200cf472691125381eb91b821002630"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/02-head/orders.csv",
+      "bytes": 1322510,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/02-head/orders.csv",
+      "sha256": "734a8f70e16ae37bb06860330b5c951c29a24b8aa839e055e5626a88d49a0542"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/03-head.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/03-head.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/03-head/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/03-head/events.jsonl",
+      "sha256": "1534660620280c28fbd305989cb1bc0ef6429a4e38d834a74c60a95d7e5eb85c"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/03-head/offers.csv",
+      "bytes": 1355452,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/03-head/offers.csv",
+      "sha256": "0475eb373f1afd2044185f56c67c652b32ffee6d9c81dfb367f05410e628fba5"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/03-head/orders.csv",
+      "bytes": 1322674,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/03-head/orders.csv",
+      "sha256": "e23f0247e77133a4e4018c7214d2a504748593013442feb9844073e89b503ff4"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/04-base.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/04-base.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/04-base/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/04-base/events.jsonl",
+      "sha256": "6265254fddecc84cf551ed030309a769d176d5c1bf8aaf367f58acb9a6ba45bf"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/04-base/offers.csv",
+      "bytes": 1355478,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/04-base/offers.csv",
+      "sha256": "46954f08c08dd92576302bc25a6fc56dad5cc53d1b0457cd8e8ea2df41de803f"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/04-base/orders.csv",
+      "bytes": 1322700,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/04-base/orders.csv",
+      "sha256": "e0ef303d3021cfd1d1b464764658083a336e36af9d87018aede6f97b3b78e5b6"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/05-base.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/05-base.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/05-base/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/05-base/events.jsonl",
+      "sha256": "0cfb3e3fa35272e0acb1c6b6d65c819df0e58b2558f9bccd7913602ae69581a1"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/05-base/offers.csv",
+      "bytes": 1355214,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/05-base/offers.csv",
+      "sha256": "bd66daa7a06084d92f192e8be2028ac5af830db177c9cf2e15c270fffe7dd6ed"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/05-base/orders.csv",
+      "bytes": 1322436,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/05-base/orders.csv",
+      "sha256": "7d0170bfe8bc860c29515c979506f5998ee55a05b2b5b5b6df07e974b404e5d9"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/06-head.log",
+      "bytes": 57,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/06-head.log",
+      "sha256": "934d81216d5e5e3109bf55744c3e62cea24374b1c4d7a3d318edb75c4f4190ba"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/06-head/events.jsonl",
+      "bytes": 3404,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/06-head/events.jsonl",
+      "sha256": "ef4b34d021fde260cd2904456b05660d393e1274e7cb73866130a53a05dae34c"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/06-head/offers.csv",
+      "bytes": 1355334,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/06-head/offers.csv",
+      "sha256": "28f68fef3413549967737490b5adb2f936f2d0be6184569a2ce190a99bcb27f1"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/06-head/orders.csv",
+      "bytes": 1322556,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/06-head/orders.csv",
+      "sha256": "58d63f10d89639d913925d5c2484f669e6dac5acf0525286a3f4e2d2d4c5dc20"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/after.log",
+      "bytes": 3676,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/after.log",
+      "sha256": "cde1835db50815d8081b94417fce3071e737dbe8d3c15adacc0170be6c2eaf76"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/base-executable.SHA256",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/base-executable.SHA256",
+      "sha256": "9c6ecae114daca522e09b351dd3a7c218c312b4fd6b3a30d08a6fc2d62d55620"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/base.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/base.commit",
+      "sha256": "d4ab87d64fa49d18afd2949a1cb5f8b435ba95fd3ec3de2e841cff6e5dc4d302"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/before.log",
+      "bytes": 3676,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/before.log",
+      "sha256": "1717f7dd040876cd6164df19d6e7422fa8c1212bede2fb55f15c685e243f2e9d"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/head-executable.SHA256",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/head-executable.SHA256",
+      "sha256": "d040284210e3aa0d93589f8ef415fa915cb2b73c2949550ea44be31322a3f9a3"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/head.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/head.commit",
+      "sha256": "18f494259acdf563d3219fdd0f05411147ef20f7eededda1c7a30c5ba566b300"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/plan.txt",
+      "bytes": 30,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/plan.txt",
+      "sha256": "0901651a2b47e58849fa1931b19f12c4ba8f01f9ec593ddf75fb057330984e7c"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/reproduction/launch.log",
+      "bytes": 7694,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/reproduction/launch.log",
+      "sha256": "783c46ab4252e8177393c36f4dc2a74218c086acbb36acea2f0fb9353a5fd79f"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/reproduction/pack.log",
+      "bytes": 96,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/reproduction/pack.log",
+      "sha256": "3acac54ca356c646a555ae32bd3d5e1dd934ec2cd7c4f53ce66a9738b1880c62"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/reproduction/pressure_confirmation.py",
+      "bytes": 1871,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/reproduction/pressure_confirmation.py",
+      "sha256": "ee546328307df9f8665188c52973e612987b778f66ccad88872f9e358892c972"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/reproduction/receipt.log",
+      "bytes": 50,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/reproduction/receipt.log",
+      "sha256": "a4467c5a0860256b79aa7ad0ac1c739bcbd92140bbeaed27e8261576230daeaf"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/reproduction/replay.log",
+      "bytes": 39,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/reproduction/replay.log",
+      "sha256": "88d8d31516f34e413bdf07bec1ae73dfddc6169b0e1a524d94265046904ba7f0"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/reproduction/run-pressure-confirmation.sh",
+      "bytes": 917,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/reproduction/run-pressure-confirmation.sh",
+      "sha256": "7df0af8bdc764ea3e9e4f2254124888f60276c2c2dc8cc15aadc3b18183cef6a"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/reproduction/stage.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/reproduction/stage.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/reproduction/transfer.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/reproduction/transfer.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/setup/neo-transfer/NEO-PAYLOADS.SHA256",
+      "bytes": 2572,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/setup/neo-transfer/NEO-PAYLOADS.SHA256",
+      "sha256": "0b3ab7eea15f12084efee8556e0e92f5852158e45851fa84a00ecd25531e5595"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/setup/neo-transfer/NEO-TRANSFER.SHA256",
+      "bytes": 83,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/setup/neo-transfer/NEO-TRANSFER.SHA256",
+      "sha256": "f60a7613096c42740013ba5e32c78f2cda617fbfea6274931867fef7c27eea32"
+    },
+    {
+      "archive_path": "neo-pressure-confirmation/setup/neo-transfer/verification.log",
+      "bytes": 50,
+      "path": "benchmarks/results/milestone-8-integration/raw/neo-pressure-confirmation/setup/neo-transfer/verification.log",
+      "sha256": "a4467c5a0860256b79aa7ad0ac1c739bcbd92140bbeaed27e8261576230daeaf"
+    }
+  ],
+  "format": "angaria-m8-integration-archive-v1"
+}

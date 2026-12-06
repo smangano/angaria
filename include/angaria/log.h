@@ -20,11 +20,11 @@ namespace angaria
   {
     // Native encoded bytes, including the Publication header/destinations.
     std::uint64_t _maxRecordBytes{1048576};
-    // Bounds the sum of configured producer record capacities before
-    // allocating their read indexes. Successful retries also use record slots.
+    // Bounds configured record reservations for bounded producers and captured
+    // record counts for disk-limited producers. Retries also use record slots.
     std::uint64_t _maxRecords{1048576};
-    // Bounds the sum of fixed producer-file reservations before mapping them.
-    // These are conservative representation limits, not exact resident RSS.
+    // Bounds file reservations for bounded producers and committed logical
+    // bytes for disk-limited producers. This is independent of mapped memory.
     std::uint64_t _maxArchiveBytes{1073741824};
     // Aggregate rendered inspection bytes, including the archive summary and
     // each complete native-destination/decoded-message unit. Export is separate.

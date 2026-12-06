@@ -4,6 +4,7 @@
 
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/identity_helpers.h"
+#include "ephemeral_geometry.h"
 #include "payload_binding.h"
 #include "topology_state.h"
 
@@ -107,7 +108,7 @@ namespace angaria::detail
     const auto sealed = seal_revision(access);
     if (sealed == 0 && (actor._task == TaskId::Invalid || actor._session == SessionId{} || actor._incarnation == 0))
     {
-      runtime_fail(ErrorCode::InvalidState, "registry.seal", "Read-only capture requires an already sealed messaging catalog");
+      runtime_fail(ErrorCode::InvalidState, "registry.seal", "This operation requires an already sealed messaging catalog");
     }
     if (const auto& cached = access._session->_recordedResources; cached && sealed != 0)
     {
@@ -147,9 +148,10 @@ namespace angaria::detail
         runtime_fail(ErrorCode::NotActive, "queue.state", "Every registered Queue must be activated before sealing the catalog");
       }
       if (definition._descriptor._delivery != DeliveryPolicy::RecoverFromLog &&
-          definition._descriptor._delivery != DeliveryPolicy::AllowLoss)
+          definition._descriptor._delivery != DeliveryPolicy::AllowLoss &&
+          definition._descriptor._delivery != DeliveryPolicy::Ephemeral)
       {
-        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.delivery", "Unknown public recorded delivery policy");
+        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.delivery", "Unknown public Queue delivery policy");
       }
       catalog._queues.push_back({definition._id, definition._descriptor, definition._registration, definition._state});
     }
@@ -174,30 +176,39 @@ namespace angaria::detail
     {
       runtime_fail(ErrorCode::InvalidState, "message.schema", "Declare an admitted schema before opening messaging endpoints");
     }
-    auto bindings = std::make_shared<std::vector<PayloadBinding>>();
-    bindings->reserve(schemas.size());
-    bool hasBoundedBytes{};
-    for (const auto& schema : schemas)
-    {
-      const auto id = schema._definition._descriptor._schema;
-      auto binding = runtime_value(PayloadBinding::from_snapshot(catalog, id, schema._reference,
-          session._options._producerLogBytes));
-      hasBoundedBytes |= binding._profile == PayloadProfile::BoundedBytes;
-      bindings->push_back(std::move(binding));
-    }
-    std::ranges::sort(*bindings, {}, [](const auto& binding) { return schema_key(binding._schema); });
-    resources->_payloadBindings = std::move(bindings);
-
+    auto fixedPayloadLimit = session._options._producerLogBytes;
     const auto& directory = access._session->_directory;
     const auto& configuration = access._session->_controller->configuration();
     for (const auto& task : catalog._tasks)
     {
+      const auto outgoing_ephemeral = std::ranges::any_of(catalog._queues, [&](const auto& entry)
+      {
+        return entry._descriptor._producer == task._id && entry._descriptor._delivery == DeliveryPolicy::Ephemeral;
+      });
+      if (outgoing_ephemeral)
+      {
+        const auto outgoing_recorded = std::ranges::any_of(catalog._queues, [&](const auto& entry)
+        {
+          return entry._descriptor._producer == task._id && entry._descriptor._delivery != DeliveryPolicy::Ephemeral;
+        });
+        if (outgoing_recorded)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "task.producer", "Use separate producer Tasks for recorded and ephemeral Queues");
+        }
+        if (task._descriptor._producerLogSegmentBytes)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "task.producer_log_segment_bytes",
+                       "A segmented producer requires recorded Queues");
+        }
+        continue;
+      }
       RecordedProducerResources producer;
       const auto id = static_cast<std::uint16_t>(task._id);
       producer._paths = {resource_path(directory, "producer-", id, ".messages.ang"),
                          resource_path(directory, "producer-", id, ".owner.ang")};
+      const auto limits = runtime_value(mapped::task_producer_log_limits(task._descriptor, session._options, ErrorCode::IoError));
       producer._options._header = {configuration._session, task._id, catalog._revision,
-          session._options._producerLogBytes, session._options._producerLogPublications, configuration._liveAbiProfile};
+          limits._bytes, limits._publications, configuration._liveAbiProfile};
       for (const auto& queue : catalog._queues)
       {
         if (queue._descriptor._producer == task._id)
@@ -210,6 +221,11 @@ namespace angaria::detail
       {
         if (set._descriptor._owner == task._id && set._state == EntityState::Active)
         {
+          if (limits._diskLimited)
+          {
+            runtime_fail(ErrorCode::UnsupportedPolicy, "task.producer_log_disk_limited",
+                         "Disk-limited producers do not support active Publishing sets");
+          }
           const auto acceptance = set._descriptor._acceptance.value_or(AcceptancePolicy::AllDestinations);
           publishingSets.push_back({set._id, set._topologyRevision, set._descriptor._destinations, acceptance});
           if (acceptance == AcceptancePolicy::Partial)
@@ -234,6 +250,40 @@ namespace angaria::detail
       }
       else
       {
+        fixedPayloadLimit = std::max(fixedPayloadLimit, limits._diskLimited ? limits._segmentBytes : limits._bytes);
+        if (limits._segmentBytes != 0)
+        {
+          producer._options._header._segmentBytes = limits._segmentBytes;
+          producer._options._header._requiredFeatures |= recorded::segmented_log_feature;
+        }
+        if (limits._diskLimited)
+        {
+          producer._options._header._requiredFeatures |= recorded::disk_limited_log_feature;
+        }
+      }
+      resources->_producers.emplace(task._id, std::move(producer));
+    }
+
+    // The shared catalog admits schemas for all producers. A specific append
+    // still has to fit its own producer's byte and record reservation.
+    auto bindings = std::make_shared<std::vector<PayloadBinding>>();
+    bindings->reserve(schemas.size());
+    bool hasBoundedBytes{};
+    for (const auto& schema : schemas)
+    {
+      const auto id = schema._definition._descriptor._schema;
+      auto binding = runtime_value(PayloadBinding::from_snapshot(catalog, id, schema._reference, fixedPayloadLimit));
+      hasBoundedBytes |= binding._profile == PayloadProfile::BoundedBytes;
+      bindings->push_back(std::move(binding));
+    }
+    std::ranges::sort(*bindings, {}, [](const auto& binding) { return schema_key(binding._schema); });
+    resources->_payloadBindings = std::move(bindings);
+
+    for (auto& [id, producer] : resources->_producers)
+    {
+      (void)id;
+      if (!producer._options._queues.empty())
+      {
         producer._options._payloadBindings = resources->_payloadBindings;
         if (hasBoundedBytes)
         {
@@ -241,11 +291,9 @@ namespace angaria::detail
         }
       }
       (void)runtime_value(recorded::encode_producer_header(producer._options._header));
-      resources->_producers.emplace(task._id, std::move(producer));
     }
     for (const auto& queue : catalog._queues)
     {
-      const auto& producer = resources->_producers.at(queue._descriptor._producer);
       const auto source = std::find_if(catalog._sources.begin(), catalog._sources.end(), [&](const auto& entry)
       {
         return entry._id == queue._descriptor._sourceSet;
@@ -256,7 +304,34 @@ namespace angaria::detail
         runtime_fail(ErrorCode::InvalidState, "queue.source_set", "Active Queue requires its exact Active Source membership");
       }
       const auto capacity = *queue._descriptor._ringCapacity;
-      if (capacity == 0 || capacity > 65536 || capacity > session._options._producerLogPublications)
+      if (queue._descriptor._delivery == DeliveryPolicy::Ephemeral)
+      {
+        if (source->_members.size() != 1 || source->_descriptor._acknowledgment != AcknowledgmentMode::None ||
+            source->_descriptor._wait != WaitPolicy::Spin || source->_descriptor._selection != SelectionPolicy::Strict)
+        {
+          runtime_fail(ErrorCode::UnsupportedPolicy, "source.policy",
+                       "An ephemeral Source requires one Queue, None acknowledgment, Spin wait, and Strict selection");
+        }
+        const auto payloadBytes = queue._descriptor._ephemeralPayloadBytes.value_or(0);
+        if (!ephemeral_region_bytes(capacity, payloadBytes))
+        {
+          runtime_fail(ErrorCode::InvalidConfiguration, "queue.ephemeral_payload_bytes",
+                       "Ephemeral Queue geometry exceeds the shared-memory limit");
+        }
+        resources->_ephemeralQueues.emplace(queue._id, EphemeralQueueResources{
+            queue._id, source->_id, queue._descriptor._producer, source->_descriptor._owner, capacity, payloadBytes});
+        resources->_ephemeralSources.emplace(source->_id, queue._id);
+        continue;
+      }
+      const auto& producer = resources->_producers.at(queue._descriptor._producer);
+      const auto acknowledged = source->_descriptor._acknowledgment.value_or(AcknowledgmentMode::Required) == AcknowledgmentMode::Required;
+      if (recorded::disk_limited_log(producer._options._header) &&
+          (queue._descriptor._delivery != DeliveryPolicy::RecoverFromLog || acknowledged))
+      {
+        runtime_fail(ErrorCode::UnsupportedPolicy, "queue.producer",
+                     "A disk-limited producer requires reliable recorded Queues and None acknowledgment");
+      }
+      if (capacity == 0 || capacity > 65536 || capacity > producer._options._header._publicationCapacity)
       {
         runtime_fail(ErrorCode::InvalidConfiguration, "queue.ring_capacity", "Queue credit exceeds the recorded connection reservation");
       }
@@ -272,7 +347,7 @@ namespace angaria::detail
       options._delivery = *queue._descriptor._delivery;
       options._wait = *source->_descriptor._wait;
       options._topologyRevision = queue._registration._revision;
-      options._acknowledged = source->_descriptor._acknowledgment.value_or(AcknowledgmentMode::Required) == AcknowledgmentMode::Required;
+      options._acknowledged = acknowledged;
       const auto id = static_cast<std::uint16_t>(queue._id);
       options._connectionPath = resource_path(directory, "queue-", id, ".transport.ang");
       options._progressPath = resource_path(directory, "source-",
@@ -293,7 +368,17 @@ namespace angaria::detail
     for (const auto& [id, producer] : resources->_producers)
     {
       (void)id;
-      account(producer._options._header._fileBytes);
+      const auto& header = producer._options._header;
+      if (recorded::disk_limited_log(header))
+      {
+        // Only the control file is reserved at setup. Segment windows are
+        // mapped on demand under the producer's configured quantum.
+        account(recorded::producer_header_bytes);
+      }
+      else
+      {
+        account(header._fileBytes);
+      }
       account(4096); // Conservative owner/control-file allowance.
     }
     for (const auto& [id, queue] : resources->_queues)
@@ -303,9 +388,9 @@ namespace angaria::detail
     }
     for (const auto& source : catalog._sources)
     {
-      if (source._members.empty())
+      if (source._members.empty() || resources->_ephemeralSources.contains(source._id))
       {
-        continue; // Draft metadata is not an operational Source endpoint.
+        continue;
       }
       recorded::RecordedSourceOptions options;
       options._selection = source._descriptor._selection.value_or(session._options._defaults._selection);

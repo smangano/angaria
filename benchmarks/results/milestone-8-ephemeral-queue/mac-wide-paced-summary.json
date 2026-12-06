@@ -1,0 +1,137 @@
+{
+  "1024B-100000": {
+    "ephemeral-none": {
+      "completed_messages_per_second": {
+        "maximum": 99998.1689788395,
+        "median": 99998.1689788395,
+        "minimum": 99998.1689788395
+      },
+      "consumer_cpu_pct": {
+        "maximum": 99.61975329740419,
+        "median": 99.59777589139358,
+        "minimum": 99.38782111925586
+      },
+      "delivery_p50_ns": {
+        "maximum": 1000,
+        "median": 1000.0,
+        "minimum": 1000
+      },
+      "delivery_p99_ns": {
+        "maximum": 6000,
+        "median": 3500.0,
+        "minimum": 3000
+      },
+      "paired_change_vs_recorded_percent": {
+        "completed_messages_per_second": {
+          "maximum": 0.07140982525954964,
+          "median": 0.034484231856102276,
+          "minimum": 0.0
+        },
+        "delivery_p50_ns": {
+          "maximum": -50.0,
+          "median": -50.0,
+          "minimum": -50.0
+        },
+        "delivery_p99_ns": {
+          "maximum": -82.35294117647058,
+          "median": -88.75,
+          "minimum": -90.32258064516128
+        },
+        "scheduled_delivery_p99_ns": {
+          "maximum": -94.96402877697841,
+          "median": -95.98252344416028,
+          "minimum": -97.32620320855615
+        }
+      },
+      "producer-0_cpu_pct": {
+        "maximum": 99.91210883855493,
+        "median": 99.898069705781,
+        "minimum": 99.88952501861596
+      },
+      "scheduled_delivery_p99_ns": {
+        "maximum": 7000,
+        "median": 5500.0,
+        "minimum": 5000
+      },
+      "verified_messages": {
+        "maximum": 16384,
+        "median": 16384.0,
+        "minimum": 16384
+      }
+    },
+    "nanomsg": {
+      "completed_messages_per_second": {
+        "maximum": 99995.11742590694,
+        "median": 99992.98147294448,
+        "minimum": 99990.84556467608
+      },
+      "consumer_cpu_pct": {
+        "maximum": 105.99877937137626,
+        "median": 105.08646733752849,
+        "minimum": 104.7610038327271
+      },
+      "delivery_p50_ns": {
+        "maximum": 10000,
+        "median": 9500.0,
+        "minimum": 9000
+      },
+      "delivery_p99_ns": {
+        "maximum": 21000,
+        "median": 21000.0,
+        "minimum": 20000
+      },
+      "producer-0_cpu_pct": {
+        "maximum": 99.9468994140625,
+        "median": 99.93865917063339,
+        "minimum": 99.8876953125
+      },
+      "scheduled_delivery_p99_ns": {
+        "maximum": 21000,
+        "median": 21000.0,
+        "minimum": 21000
+      },
+      "verified_messages": {
+        "maximum": 16384,
+        "median": 16384.0,
+        "minimum": 16384
+      }
+    },
+    "strict-none": {
+      "completed_messages_per_second": {
+        "maximum": 99998.1689788395,
+        "median": 99963.70872803673,
+        "minimum": 99926.81141741888
+      },
+      "consumer_cpu_pct": {
+        "maximum": 99.18206770356817,
+        "median": 99.11621708303949,
+        "minimum": 99.09973694008215
+      },
+      "delivery_p50_ns": {
+        "maximum": 2000,
+        "median": 2000.0,
+        "minimum": 2000
+      },
+      "delivery_p99_ns": {
+        "maximum": 34000,
+        "median": 31500.0,
+        "minimum": 30000
+      },
+      "producer-0_cpu_pct": {
+        "maximum": 92.9525145628107,
+        "median": 92.78161840592517,
+        "minimum": 90.25628818535269
+      },
+      "scheduled_delivery_p99_ns": {
+        "maximum": 187000,
+        "median": 138500.0,
+        "minimum": 136000
+      },
+      "verified_messages": {
+        "maximum": 16384,
+        "median": 16384.0,
+        "minimum": 16384
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+config_version = 3
+
+[session]
+name = "Separate recorded producer budgets"
+directory = "producer-capacity-session"
+max_log_bytes = 1048576
+producer_log_bytes = 16384
+producer_log_publications = 16
+
+[limits]
+tasks = 3
+queues = 2
+source_sets = 2
+publishing_sets = 0
+memberships_per_set = 1
+fields = 0
+message_schemas = 1
+symbols = 0
+string_pool_bytes = 0
+
+[[tasks]]
+name = "Orders"
+
+[[tasks]]
+name = "Telemetry"
+producer_log_bytes = 8192
+producer_log_publications = 2
+
+[[tasks]]
+name = "Receiver"
+
+[[source_sets]]
+name = "OrderInputs"
+owner = "Receiver"
+acknowledgment = "none"
+
+[[source_sets]]
+name = "TelemetryInputs"
+owner = "Receiver"
+acknowledgment = "none"
+
+[[queues]]
+name = "OrderFrames"
+producer = "Orders"
+source_set = "OrderInputs"
+ring_capacity = 1
+
+[[queues]]
+name = "TelemetryFrames"
+producer = "Telemetry"
+source_set = "TelemetryInputs"
+ring_capacity = 1
+
+[[messages]]
+name = "Frame"
+type = 1
+version = 1
+payload_profile = "bounded_bytes"
+max_payload_bytes = 8

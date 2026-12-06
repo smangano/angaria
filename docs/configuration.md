@@ -1,10 +1,10 @@
 # Angaria configuration and lifecycle contract
 
-This document describes configuration and lifecycle for Step **7.5**, framework **0.7.5**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.3** with required mask **0xff**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
+This document describes configuration and lifecycle for Step **8.5**, framework **0.8.5**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.8** with required mask **0xff**, producer log format **3.3**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
-The current native profile supports two-plane storage, fixed Binary and bounded byte schemas, multi-input Sources, cancelable receive with Spin or Linux eventfd, and recorded direct and Publishing delivery. Recover-from-log and allowed-loss Queues support required or no processing acknowledgment. Acknowledgment is required by default. Several outgoing Queues of one Task share its producer log. The message header selects the exact schema. Segmented storage remains planned. The Milestone 10 YAML, JSON, and XML converters will emit TOML for the same loader.
+The current native profile supports two-plane administrative storage, fixed Binary and bounded byte schemas, multi-input Sources, cancelable receive with Spin or Linux eventfd, and recorded direct and Publishing delivery. Bounded producer logs support recover-from-log and allowed-loss Queues with either acknowledgment mode. Acknowledgment is required by default. Several outgoing recorded Queues of one Task share its producer log. Disk-limited recording is available for reliable direct Queues whose Sources use no acknowledgment. The message header selects the exact schema. The Milestone 10 YAML, JSON, and XML converters will emit TOML for the same loader.
 
 The example registers three process Tasks, MarketData, StrategyHost, and Risk, plus the Strategy thread Task hosted by StrategyHost. Strategy owns StrategyInputs and produces StrategyToRisk. MarketDataUpdates names the Strategy and Risk destination queues. Its capacity values illustrate a bounded configuration. The [primer's TOML lesson](primer.md#7-move-setup-into-a-toml-file) provides a smaller runnable starting point.
 
@@ -24,10 +24,10 @@ TOML integers are signed 64-bit values. The loader validates sign and the destin
 | `session.application_version` | String | Optional application version, defaulting to an empty string. |
 | `session.directory` | String | Required directory for session files. A relative path resolves from the TOML file's parent directory. |
 | `session.max_log_bytes` | Integer | Required positive limit for the administrative Session file: Registry definitions, topology and administrative journal. Message recording uses the independent per-producer limits below. |
-| `session.producer_log_bytes` | Integer | Fixed byte reservation for each producing Task's accepted-message file. Optional, default **67,108,864** (64 MiB), at least 4,288, a multiple of 64, and within the build's supported geometry. |
-| `session.producer_log_publications` | Integer | Fixed committed-record bound for each producing Task's message log and dependent reserved indexes/progress. An initial publication and a retry that accepts new destinations each consume one record. Optional positive integer, default **65,536**, no larger than `(producer_log_bytes - 4096) / 192`. |
-| `session.storage` | String | Defaults to `two_plane`. The alternative is `segmented`. |
-| `session.segment_bytes` | Integer | Allocation quantum for `segmented`, defaulting to 1,048,576 bytes. Segmented storage is a recognized future option and is unsupported by this runtime. Specifying this key with two-plane storage is an error. |
+| `session.producer_log_bytes` | Integer | Default byte limit for a producing Task's bounded log. Optional, default **67,108,864** (64 MiB), at least 4,288, a multiple of 64, and within the build's supported geometry. |
+| `session.producer_log_publications` | Integer | Default committed-record limit for a producing Task's bounded log and dependent indexes and progress. An initial publication and a retry that accepts new destinations each consume one record. Optional positive integer, default **65,536**, no larger than `(producer_log_bytes - 4096) / 192`. |
+| `session.storage` | String | Administrative storage layout. Defaults to `two_plane`. The reserved value `segmented` returns `UnsupportedPolicy`. |
+| `session.segment_bytes` | Integer | Reserved allocation unit for the future segmented administrative layout. Specifying this key with `two_plane` is an error. |
 
 Session creation identifies a process Task as its creator, as defined by the [public API contract](api.md). That Task consumes a reserved entry and supplies initial registration attribution.
 
@@ -72,7 +72,7 @@ Per-entity settings override their corresponding configuration defaults.
 | `defaults.source_set.wait` | `spin` | `spin`, `eventfd`. |
 | `defaults.publishing_set.acceptance` | `all_destinations` | `all_destinations`, `partial`. |
 
-The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, either acknowledgment mode and both Publishing acceptance policies. Select `spin` on Linux or macOS, or `eventfd` on Linux to park a receive when its Source is empty. macOS rejects the named `eventfd` policy with `UnsupportedPolicy`. Reliable direct writers use the same configured policy when waiting for credit. Segmented storage remains planned.
+The runtime executes `two_plane`, `recover_from_log`, `allow_loss`, all four Source selection policies, either acknowledgment mode and both Publishing acceptance policies. Select `spin` on Linux or macOS, or `eventfd` on Linux to park a receive when its Source is empty. macOS rejects the named `eventfd` policy with `UnsupportedPolicy`. Reliable direct writers use the same configured policy when waiting for credit.
 
 ## Tasks
 
@@ -80,7 +80,17 @@ Each `[[tasks]]` entry has a required `name`. Its `kind` defaults to `process` a
 
 A thread Task also specifies `process`, naming its parent process Task. A process Task omits that key. Runtime process and thread identifiers are recorded when a Task attaches. Configuration names logical participants.
 
-Programmatic Task registration is implemented in step 2.6. Its descriptor uses the parent's typed Task ID, and the parent must already be a registered Process Task; it need not be attached yet. Exact re-registration compares name, kind, parent, and documentation, preserving the original registration metadata. A different descriptor under that name returns `Conflict`. File-based creation resolves parent names and registers Process Tasks before their Threads, independently of declaration order.
+In TOML version 3, `[[tasks]]` can specify `producer_log_bytes` and `producer_log_publications` for a producer. The equivalent `TaskDescriptor` fields are `_producerLogBytes` and `_producerLogPublications`. An omitted key independently inherits the Session default. After inheritance, the effective byte limit includes the 4,096-byte header, and the effective record count must fit at least 192 bytes per reserved record. For example, a small log with a lower byte limit will usually need a lower explicit record count as well. Each outgoing Queue's credit limit must fit the producer's effective record count. The bound applies to each Queue separately because accepted records draw from the shared Task budget.
+
+In version 3, set `producer_log_segment_bytes` on a recorded producer Task to reserve a segment file when an append first needs it. The equivalent descriptor field is `TaskDescriptor::_producerLogSegmentBytes`. A segment size must be at least 4,288 bytes and a multiple of 64. A record must fit entirely in one segment after its 4,096-byte header. The bounded segmented profile allows up to 65,536 segments. Its final segment can be shorter so the files fit the Task's byte budget. The budget covers the control file, segment headers, encoded records, and unused space skipped at a segment boundary. Record count remains a separate limit. Omitting the segment size selects a single preallocated producer log file. [Runnable example](primer.md#28-record-and-replay-through-producer-log-segments)
+
+Set the TOML boolean `producer_log_disk_limited = true` or `TaskDescriptor::_producerLogDiskLimited = true` with an explicit segment size to grow recorded history and its index as filesystem space permits. Omit both per-Task cumulative limits in this mode. The Session's default byte and publication limits apply to bounded producers. A disk-limited producer uses direct `recover_from_log` Queues with acknowledgment `none` at each Source. Active Publishing, required acknowledgment, allowed loss, and ephemeral output are unsupported for that producer. Each Queue still has a finite credit limit. A required file allocation that runs out of space returns `LogFull`, while committed records remain readable. [Capacity query](api.md#producer-log-capacity) · [Runnable disk-limited example](primer.md#29-keep-the-queue-small-as-the-recording-grows)
+
+To enable explicit reclamation, configure the disk-limited Task with exactly one outgoing recorded Queue. Use the writer API to choose a cutoff at or below returned credit and release the relevant Source and archive handles before removing history. The oldest retained extent follows the configured segment size, so a few consumed records can remain until an entire extent becomes eligible. [Reclamation API](api.md#recorded-retention) · [Runnable retention example](primer.md#30-reclaim-consumed-recorded-history)
+
+An explicitly supplied storage mode, budget or segment size for an already registered Task must match that Task's effective setting on attachment. Operational files may omit these keys or contain validated declarations for Tasks they would register on creation. Task definitions and their producer settings remain fixed after registration. The catalog seal binds that profile to each producer log. A Task with no outgoing Queues retains its minimal ID-only recording resource. A Task with ephemeral output rejects a configured segment size.
+
+Programmatic Task registration uses the parent's typed Task ID. The parent must already be a registered Process Task and can be unattached. Exact re-registration compares name, kind, parent, documentation, and producer budget overrides, preserving the original registration metadata. A different descriptor under that name returns `Conflict`. File-based creation resolves parent names and registers Process Tasks before their Threads, independently of declaration order.
 
 A Task may produce and consume. Individual Process-Task producer operations are serialized through their shared local owner. Applications preserve their intended ID-issuance/send order and coordinate mutable input/output buffers and access to a common Source. A Thread Task attaches on its owning thread while its parent Process claim is held; its handles retain that parent claim. After fork, a child must exec before any Angaria API use, including a fresh Session attachment.
 
@@ -97,11 +107,13 @@ Each `[[source_sets]]` entry contains the following keys.
 | `acknowledgment` | Optional `required` or `none`, overriding `defaults.source_set.acknowledgment`. |
 | `random_seed` | Optional for `weighted_random` only. Integer from 0 through `INT64_MAX`. If omitted, the runtime generates and records the effective seed at registration. |
 
-Queue declarations provide membership and priority. The loader checks those relationships together. With `required`, a set owns at most one in-flight Delivery. Its owner acknowledges, releases or closes that pin before proceeding. Repeated receive keeps the same token. With `none`, receive returns MessageView without a token, and the next receive attempt ends the previous borrow. Both modes can copy a valid view to an owning Message with its complete observed header. Separate Sources have independent progress. A Source can receive from one or several Active input Queues under any implemented selection policy.
+Queue declarations provide membership and priority. The loader checks those relationships together. With `required`, a set owns at most one in-flight Delivery. Its owner acknowledges, releases or closes that pin before proceeding. Repeated receive keeps the same token. With `none`, receive returns MessageView without a token, and the next admitted receive ends the previous borrow. Both modes can copy a valid view to an owning Message with its complete observed header. Separate Sources have independent progress. A Source can receive from one or several Active input Queues under any implemented selection policy.
 
 Steps 2.8–2.9 implement programmatic Queue/Queue Set registration, effective policy inspection, membership discovery, draft adoption/assignment, and activation. Source and Publishing names/IDs share one namespace. Creating or moving a Queue commits its definition and inverse Source memberships together. Exact retries compare resolved values, and a Source registration retry remains idempotent after Queues join it. Drafts may be incomplete for later programmatic setup; TOML declarations require the complete references shown here. The step 2.10 loader resolves and validates them before application.
 
 ## Queues
+
+Use explicit `delivery = "ephemeral"` and positive `ephemeral_payload_bytes` to make a Queue fileless. Its ring capacity and per-slot byte limit bound the mapped allocation. Its Source must have one input and use `none` acknowledgment, `spin` wait and `strict` selection. Configure recorded and ephemeral outputs on separate producer Tasks. [Ephemeral Queue contract](ephemeral-queue.md)
 
 Each `[[queues]]` entry contains the following keys.
 
@@ -114,7 +126,7 @@ Each `[[queues]]` entry contains the following keys.
 | `ring_capacity` | Optional positive override of the queue ring-capacity default for `two_plane` storage. |
 | `delivery` | Optional override of the queue delivery default. |
 
-Explicit `ring_capacity` settings apply to two-plane storage and are rejected for segmented storage. Segmented allocation uses `session.segment_bytes`.
+`ring_capacity` applies to the admitted two-plane Session layout with either recorded producer log layout.
 
 An active queue has one producer owner and one Source Queue Set membership. The Source Queue Set identifies the consumer owner. The same queue can be referenced by several Publishing Queue Sets belonging to its producer.
 
@@ -183,11 +195,11 @@ All four selection policies are implemented for bounded multi-input Sources. Bot
 
 `required` receives a Delivery token for the exact consumer claim, Source, Queue, Queue sequence and issuance. Acknowledgment commits processing progress; release or close leaves unfinished work available for another issuance. Repeated receive retains the current pin. A stale token cannot finish a new issuance. Consumer replacement can redeliver work not known to be acknowledged.
 
-`none` receives MessageView without a token and does not certify processing. Recover-from-log uses returned Queue credit to admit further sends and replays from the beginning on reopening. Configured AllowLoss bypasses credit admission and resumes at its committed loss restart floor; later unacknowledged messages can repeat. Both policies retain accepted messages in the log. Choosing `none` alone does not enable loss.
+`none` receives MessageView without a processing token. Recover-from-log uses returned Queue credit to admit further sends and replays from the first retained Queue sequence on reopening. Configured AllowLoss bypasses credit admission and resumes at its committed loss restart floor. Later unacknowledged messages can repeat under either policy.
 
 Accepted public DestinationOutcome values expose their optional `_queueSequence`. For acknowledged Queues, `QueueWriter::acknowledged_sequence()` supplies a contiguous certified processing prefix that may lag after interruption and cannot cross a skipped sequence. Compare the Queue sequence with the watermark from that same Queue, not the producer's PublicationId sequence, which can interleave several outgoing Queues. Unacknowledged Queues reject this watermark query with `UnsupportedPolicy`.
 
-Neither returned credit nor processing acknowledgment erases accepted messages or reclaims producer-log space. LogArchive captures accepted prefixes for inspection/replay without manufacturing delivery tokens, changing receipts or reconstructing original consumer execution order. Flat export contains ordinary portable message records; retain the matching catalog for decoding. See [primer lessons 16 and 18](primer.md#16-receive-recorded-messages-without-acknowledgments).
+Returned credit and processing acknowledgment update delivery progress. Eligible producers can reclaim consumed history through a separate writer operation. `LogArchive` captures retained records for inspection and replay independently of processing receipts and consumer execution order. Flat export contains ordinary portable message records. Retain the matching catalog for decoding. [Primer lessons 16 and 18](primer.md#16-receive-recorded-messages-without-acknowledgments) · [Recorded retention](api.md#recorded-retention)
 
 ## Validation and converters
 

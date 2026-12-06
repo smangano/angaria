@@ -198,6 +198,8 @@ namespace angaria::detail::recorded
     // A possibly lagging committed processing watermark; never inferred from
     // transport credit. Exact latest receipt inspection belongs to its owner.
     Result<std::uint64_t> acknowledged_sequence() const;
+    Result<RecordedRetainedRange> recorded_retained_range() const;
+    Result<RecordedReclamation> reclaim_recorded_prefix(std::uint64_t throughQueueSequence);
 
   private:
     template <bool Waiting>

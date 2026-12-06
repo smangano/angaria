@@ -38,6 +38,7 @@ add_library(angaria STATIC
   src/message.cpp
   src/producer_log_format.cpp
   src/producer_log.cpp
+  src/producer_log_segments.cpp
   src/recorded_queue.cpp
   src/recorded_progress.cpp
   src/payload.cpp
@@ -70,6 +71,8 @@ add_library(angaria STATIC
   src/topology_append.cpp
   src/topology_mutations.cpp
   src/endpoint_runtime.cpp
+  src/ephemeral_broker.cpp
+  src/ephemeral_queue.cpp
   src/public_runtime.cpp
   src/public_runtime_storage.cpp
   src/source_lifecycle.cpp
@@ -109,6 +112,14 @@ if(ANGARIA_BUILD_BENCHMARKS)
   add_executable(angaria_publishing_recovery_cost benchmarks/publishing_recovery_cost.cpp)
   target_include_directories(angaria_publishing_recovery_cost PRIVATE src test "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_publishing_recovery_cost PRIVATE angaria)
+
+  add_executable(angaria_producer_isolation_cost benchmarks/producer_isolation_cost.cpp)
+  target_include_directories(angaria_producer_isolation_cost PRIVATE src test "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(angaria_producer_isolation_cost PRIVATE angaria)
+
+  add_executable(angaria_m8_composed_qualification benchmarks/m8_composed_qualification.cpp)
+  target_include_directories(angaria_m8_composed_qualification PRIVATE src test)
+  target_link_libraries(angaria_m8_composed_qualification PRIVATE angaria)
 
   add_executable(angaria_receive_wait_cost benchmarks/receive_wait_cost.cpp)
   target_include_directories(angaria_receive_wait_cost PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -187,7 +198,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -229,14 +240,18 @@ if(BUILD_TESTING)
 
   add_executable(angaria_public_runtime_tests
     test/test_public_runtime_admission.cpp
+    test/test_public_producer_capacity.cpp
     test/test_public_bounded_bytes.cpp
     test/test_public_publishing.cpp
     test/test_public_multi_source.cpp
     test/test_public_allowed_loss.cpp
     test/test_public_credit_wait.cpp
+    test/test_public_ephemeral_queue.cpp
     test/test_public_source_qualification.cpp)
   add_executable(angaria_public_runtime_consumer_worker test/public_runtime_consumer_worker.cpp)
   target_link_libraries(angaria_public_runtime_consumer_worker PRIVATE angaria)
+  add_executable(angaria_public_ephemeral_worker test/public_ephemeral_worker.cpp)
+  target_link_libraries(angaria_public_ephemeral_worker PRIVATE angaria)
   add_executable(angaria_recorded_credit_wait_worker test/recorded_credit_wait_worker.cpp)
   target_include_directories(angaria_recorded_credit_wait_worker PRIVATE src)
   target_link_libraries(angaria_recorded_credit_wait_worker PRIVATE angaria)
@@ -244,8 +259,10 @@ if(BUILD_TESTING)
   target_link_libraries(angaria_public_runtime_tests PRIVATE angaria GTest::gtest_main)
   target_compile_definitions(angaria_public_runtime_tests PRIVATE
     ANGARIA_PUBLIC_RUNTIME_CONSUMER_WORKER="$<TARGET_FILE:angaria_public_runtime_consumer_worker>"
+    ANGARIA_PUBLIC_EPHEMERAL_WORKER="$<TARGET_FILE:angaria_public_ephemeral_worker>"
     ANGARIA_RECORDED_CREDIT_WAIT_WORKER="$<TARGET_FILE:angaria_recorded_credit_wait_worker>")
-  add_dependencies(angaria_public_runtime_tests angaria_public_runtime_consumer_worker angaria_recorded_credit_wait_worker)
+  add_dependencies(angaria_public_runtime_tests angaria_public_runtime_consumer_worker angaria_public_ephemeral_worker
+                   angaria_recorded_credit_wait_worker)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     add_executable(angaria_recorded_wait_worker test/recorded_wait_worker.cpp)
     target_include_directories(angaria_recorded_wait_worker PRIVATE src)
@@ -305,6 +322,12 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME producer_log_append_performance COMMAND angaria_producer_log_append_performance)
   set_tests_properties(producer_log_append_performance PROPERTIES TIMEOUT 30)
+
+  add_executable(angaria_recorded_retention_performance test/recorded_retention_performance.cpp)
+  target_include_directories(angaria_recorded_retention_performance PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(angaria_recorded_retention_performance PRIVATE angaria GTest::gtest_main)
+  add_test(NAME recorded_retention_performance COMMAND angaria_recorded_retention_performance)
+  set_tests_properties(recorded_retention_performance PROPERTIES TIMEOUT 60)
 
   add_executable(angaria_recorded_queue_performance test/test_recorded_queue_performance.cpp)
   target_include_directories(angaria_recorded_queue_performance PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
@@ -426,6 +449,7 @@ if(BUILD_TESTING)
     test/test_message.cpp
     test/test_producer_log_format.cpp
     test/test_producer_log.cpp
+    test/test_producer_log_segments.cpp
     test/test_producer_log_routes.cpp
     test/test_recorded_queue.cpp
     test/test_recorded_queue_restart.cpp
@@ -535,6 +559,18 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/cancelable-receive.toml"
             "$<TARGET_FILE:angaria_primer_25_producer_credit_wait>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/producer-credit-wait.toml"
+            "$<TARGET_FILE:angaria_primer_26_producer_capacity>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/producer-capacity.toml"
+            "$<TARGET_FILE:angaria_primer_27_ephemeral_queue>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/ephemeral-queue.toml"
+            "$<TARGET_FILE:angaria_primer_28_segmented_recording>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/segmented-recording.toml"
+            "$<TARGET_FILE:angaria_primer_29_disk_limited_recording>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/disk-limited-recording.toml"
+            "$<TARGET_FILE:angaria_primer_30_reclaim_recorded_history>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/recorded-retention.toml"
+            "$<TARGET_FILE:angaria_primer_31_choose_queue_profiles>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/queue-profiles.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

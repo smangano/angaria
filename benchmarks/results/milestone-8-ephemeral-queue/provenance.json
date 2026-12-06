@@ -1,0 +1,370 @@
+{
+  "comparison_dependency": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "hosts": {
+    "mac": {
+      "cohorts": {
+        "comparison": {
+          "attempts": 36,
+          "build": {
+            "cache_sha256": "eaa6985536d5514de3b8aef52e86c94b640bffdfc169f746c4adbecf0f4b6e61",
+            "commit": "7849a857061355879da85de4e554871408555e93",
+            "compile_flags_sha256": "6142cf69ad933c6e047cd14cc956ee088594100fdaf216a9e428568e3dbaafc4",
+            "executable_sha256": "859688ac06ecc678edb22e9e9719acf46e41b62caef148b85686ad3cec6e4a5d",
+            "link_command_sha256": "a9a696e8284cd57ee06b97223a83b10cff770d63f2b209bd20c53d556bc785d0",
+            "version": "0.8.2"
+          },
+          "host": {
+            "label": "Mac Studio",
+            "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+          },
+          "manifest_sha256": "19d21a5cccda217885330fbdc7cccee0b1de319c7d6f6dc6c3f658c687e091b9",
+          "options": {
+            "cpus": null,
+            "smoke": false
+          },
+          "original_manifest_sha256": "ac231cea6c6669089f746c9fe6799825792be31a823edf47d661e3d0fb1ce832",
+          "replay_log_sha256": "57a35c8c9a865c94b71704975d90dd3571cbf19d5a399307bbf26956f6411e17",
+          "summary_sha256": "3836b34a65d98a59dcb0909830849c6101dfd36b270b18c015a3e3a4cc36845a",
+          "tools": {
+            "backlog_sweep.py": "ce96559c5794ad7c9b3e5fd624e22fd4fd112c844bbe3a3720b3984b2e4f8534",
+            "ephemeral_queue_study.py": "dabbc351490ccab27cb21d365e3a0b02f970d31c31d18caee742af473c29e7e9",
+            "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+            "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+            "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+            "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+            "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+          }
+        },
+        "smoke": {
+          "attempts": 9,
+          "build": {
+            "cache_sha256": "eaa6985536d5514de3b8aef52e86c94b640bffdfc169f746c4adbecf0f4b6e61",
+            "commit": "7849a857061355879da85de4e554871408555e93",
+            "compile_flags_sha256": "6142cf69ad933c6e047cd14cc956ee088594100fdaf216a9e428568e3dbaafc4",
+            "executable_sha256": "859688ac06ecc678edb22e9e9719acf46e41b62caef148b85686ad3cec6e4a5d",
+            "link_command_sha256": "a9a696e8284cd57ee06b97223a83b10cff770d63f2b209bd20c53d556bc785d0",
+            "version": "0.8.2"
+          },
+          "host": {
+            "label": "Mac Studio",
+            "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+          },
+          "manifest_sha256": "965f59b14b1f0df70d1bdb9572649761534c740d48b92c2050d5218b0f813221",
+          "options": {
+            "cpus": null,
+            "smoke": true
+          },
+          "original_manifest_sha256": null,
+          "replay_log_sha256": "a3ccf24466af2b7e91279b9021f06fd6f5db4c09299fa8aa104f87275d66fb15",
+          "summary_sha256": "368bb5268c49fa9c3da5554a88a76ad32b1b8025249b4d017d44c80f248f0fda",
+          "tools": {
+            "backlog_sweep.py": "ce96559c5794ad7c9b3e5fd624e22fd4fd112c844bbe3a3720b3984b2e4f8534",
+            "ephemeral_queue_study.py": "dabbc351490ccab27cb21d365e3a0b02f970d31c31d18caee742af473c29e7e9",
+            "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+            "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+            "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+            "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+            "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+          }
+        },
+        "wide-paced": {
+          "attempts": 12,
+          "build": {
+            "cache_sha256": "eaa6985536d5514de3b8aef52e86c94b640bffdfc169f746c4adbecf0f4b6e61",
+            "commit": "7849a857061355879da85de4e554871408555e93",
+            "compile_flags_sha256": "6142cf69ad933c6e047cd14cc956ee088594100fdaf216a9e428568e3dbaafc4",
+            "executable_sha256": "859688ac06ecc678edb22e9e9719acf46e41b62caef148b85686ad3cec6e4a5d",
+            "link_command_sha256": "a9a696e8284cd57ee06b97223a83b10cff770d63f2b209bd20c53d556bc785d0",
+            "version": "0.8.2"
+          },
+          "host": {
+            "label": "Mac Studio",
+            "platform": "macOS-27.2-arm64-arm-64bit-Mach-O"
+          },
+          "manifest_sha256": "c2fde687963c59c45094ecde32451cd10cfb326d2c41e830b9affd4f7110238e",
+          "options": {
+            "cpus": null,
+            "smoke": false,
+            "wide_paced": true
+          },
+          "original_manifest_sha256": null,
+          "replay_log_sha256": "ff689a0d2d4cbbf9b540f16366d1504272de0a933a8ec6a8b21e1b5a971fb664",
+          "summary_sha256": "9696c3d05426cbeea199c66bd307a0eddbe0e6714aa9e2d16e1a95b382120ca2",
+          "tools": {
+            "backlog_sweep.py": "ce96559c5794ad7c9b3e5fd624e22fd4fd112c844bbe3a3720b3984b2e4f8534",
+            "ephemeral_queue_study.py": "c9bc28425673965f5a1d4522e554fe2e3b30f0c8fb16e2a6dcf42485214f321a",
+            "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+            "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+            "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+            "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+            "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+          }
+        }
+      },
+      "junit_sha256": "52cc40b062f3f00d3aebc72d8d8db2c71367cc283a445cebc7e305b11e1f2526",
+      "load_sha256": {
+        "post-comparison.txt": "fde33b6cb30773c6bb24986b8da40544ba778bef8d9531bd61bfb9afdd43029e",
+        "post-wide-paced.txt": "042c2503a3b01d8df83b11f3dfb204413282cf47cabf7f1b6d2ba6babc0eb261",
+        "pre-comparison.txt": "d87aaa0e2042ac5f8ff19773e2d93ea4561ea9550d3338ab5645327025c346e1",
+        "pre-smoke.txt": "9c79c2a766dacb8c2668a139fd808fd9fbaa94fd3ebac6ff12cc3d630f2737b7",
+        "pre-wide-paced-initial.txt": "7a8e339f3c945753da6859af6ae167cab93b2f35e2ef2f064f893757ca47ba42",
+        "pre-wide-paced.txt": "856fc8dd21266185438cbdd6e3b4457379cb4eb801840dc49f402b6485f523aa"
+      },
+      "strict_tests": 1251
+    },
+    "neo": {
+      "cohorts": {
+        "comparison": {
+          "attempts": 36,
+          "build": {
+            "cache_sha256": "a004bac31370bca9fb4d52883316d761093538df07e0332d3a0e3a9e4dd2cbc0",
+            "commit": "7849a857061355879da85de4e554871408555e93",
+            "compile_flags_sha256": "9f09346769433cbb431d74201156ba5514bd25c2ed04f19b0253fb1072306846",
+            "executable_sha256": "97b1d14709be4f9510e8835697aebc8d7ff50c8cad0518e8be05b462e40fe7a1",
+            "link_command_sha256": "44677be38e8935a8ceeb66e3bef0084bcf2f35bf17187cdff96f31cdbee7e8a4",
+            "version": "0.8.2"
+          },
+          "host": {
+            "label": "Neo",
+            "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+          },
+          "manifest_sha256": "f82a5822e7f201c818428e214d698ae38c48fc4b99b1c2bf3ad626d19ce365a4",
+          "options": {
+            "cpus": [
+              2,
+              3
+            ],
+            "smoke": false
+          },
+          "original_manifest_sha256": null,
+          "replay_log_sha256": "57a35c8c9a865c94b71704975d90dd3571cbf19d5a399307bbf26956f6411e17",
+          "summary_sha256": "b6831b72a5c9fc4c57618691ae83ef3936470333f2859d192b6ff782129bf2d6",
+          "tools": {
+            "backlog_sweep.py": "ce96559c5794ad7c9b3e5fd624e22fd4fd112c844bbe3a3720b3984b2e4f8534",
+            "ephemeral_queue_study.py": "9f7e02cc68d987d35936bc32c35db6099d24dcc8df779532d0ce6da79606d828",
+            "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+            "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+            "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+            "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+            "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+          }
+        },
+        "smoke": {
+          "attempts": 9,
+          "build": {
+            "cache_sha256": "a004bac31370bca9fb4d52883316d761093538df07e0332d3a0e3a9e4dd2cbc0",
+            "commit": "7849a857061355879da85de4e554871408555e93",
+            "compile_flags_sha256": "9f09346769433cbb431d74201156ba5514bd25c2ed04f19b0253fb1072306846",
+            "executable_sha256": "97b1d14709be4f9510e8835697aebc8d7ff50c8cad0518e8be05b462e40fe7a1",
+            "link_command_sha256": "44677be38e8935a8ceeb66e3bef0084bcf2f35bf17187cdff96f31cdbee7e8a4",
+            "version": "0.8.2"
+          },
+          "host": {
+            "label": "Neo",
+            "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+          },
+          "manifest_sha256": "5d9bfb9c12034823f37b8c888fd79b41ed47f0ce7023d80390131f55705b746c",
+          "options": {
+            "cpus": [
+              2,
+              3
+            ],
+            "smoke": true
+          },
+          "original_manifest_sha256": null,
+          "replay_log_sha256": "a3ccf24466af2b7e91279b9021f06fd6f5db4c09299fa8aa104f87275d66fb15",
+          "summary_sha256": "dd9eab63e46643e8a1c738b2a7ffa10c7c483e8030439898366fad35ac7fe50b",
+          "tools": {
+            "backlog_sweep.py": "ce96559c5794ad7c9b3e5fd624e22fd4fd112c844bbe3a3720b3984b2e4f8534",
+            "ephemeral_queue_study.py": "9f7e02cc68d987d35936bc32c35db6099d24dcc8df779532d0ce6da79606d828",
+            "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+            "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+            "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+            "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+            "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+          }
+        },
+        "wide-paced": {
+          "attempts": 12,
+          "build": {
+            "cache_sha256": "a004bac31370bca9fb4d52883316d761093538df07e0332d3a0e3a9e4dd2cbc0",
+            "commit": "7849a857061355879da85de4e554871408555e93",
+            "compile_flags_sha256": "9f09346769433cbb431d74201156ba5514bd25c2ed04f19b0253fb1072306846",
+            "executable_sha256": "97b1d14709be4f9510e8835697aebc8d7ff50c8cad0518e8be05b462e40fe7a1",
+            "link_command_sha256": "44677be38e8935a8ceeb66e3bef0084bcf2f35bf17187cdff96f31cdbee7e8a4",
+            "version": "0.8.2"
+          },
+          "host": {
+            "label": "Neo",
+            "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35"
+          },
+          "manifest_sha256": "0b103b6ec9d58657e3e9eccebbb4492d247a0b4c081c458a03279831712bf068",
+          "options": {
+            "cpus": [
+              2,
+              3
+            ],
+            "smoke": false,
+            "wide_paced": true
+          },
+          "original_manifest_sha256": null,
+          "replay_log_sha256": "ff689a0d2d4cbbf9b540f16366d1504272de0a933a8ec6a8b21e1b5a971fb664",
+          "summary_sha256": "d4f5bda7b7748a4430c2224f4a2b39caaaa737942b6292045de8f411b0d7e5e6",
+          "tools": {
+            "backlog_sweep.py": "ce96559c5794ad7c9b3e5fd624e22fd4fd112c844bbe3a3720b3984b2e4f8534",
+            "ephemeral_queue_study.py": "c9bc28425673965f5a1d4522e554fe2e3b30f0c8fb16e2a6dcf42485214f321a",
+            "producer_log_append_study.py": "91b871d9befb4403e4e6e5d1af50e3efbf56c5d6abf1df4a09a7c1e5a0835545",
+            "recorded_connection_study.py": "7efde1239589f36b21c4521be9f483ff300754ac5d19cdc04ea2caef615030e5",
+            "run_ipc_comparison.py": "076e4abd80f9a635a9b8479ee834de0d31142089bf5b1aebed9645dfda49bd55",
+            "run_native.py": "85ca9b0c83edfcc5daefde614b081eb751fdc337e94865ad61ac29a9382c1b20",
+            "source_selection_study.py": "7cf97bcf43859b8cc5e3f6ce1f01484737272d49b1243ac53c09c1d5d449ab24"
+          }
+        }
+      },
+      "junit_sha256": "a162353b223af3f5fe0a37a9302aa4af2f3e2f19f493cca7207c9406abfac73c",
+      "load_sha256": {
+        "post-comparison.txt": "ad94326f473f3803e1dec065aed55830f22d93586d4a4cf00c790f4ff4d86559",
+        "post-wide-paced.txt": "f268e59a5eaebc576ec102df195e6fc89c2dd7aa00e4c5bb8d4bddb8f7af216c",
+        "pre-comparison.txt": "cd03acaaaeb476ade49ae64f1973ac21dfce80fe28e943d24e589fd670c401fb",
+        "pre-smoke.txt": "f42cf1fa34ceef9d4ab46b0380d46671e108c83e0fd4d232171568ad98683ca1",
+        "pre-wide-paced-initial.txt": "cbde68209ff1c130331e365db682dd852121657be4b03d44c00017a5b6ec8a06",
+        "pre-wide-paced.txt": "6ae4a7b4724efc3edbb813fd0e11a8a5b8b624f0fd611bb9cb4c19dc39713219"
+      },
+      "strict_source_commit": "a32338d8edaa145554d1f64dccd93c574abe5428",
+      "strict_tests": 1266
+    }
+  },
+  "source_archive_sha256": "5bb083b838436ed3af2f2b00ac946ac0a80d8de240167bb366c732ec20f6899b",
+  "source_sha256": {
+    "CMakeLists.txt": "5a69ac3abe1f9918ac9204c321dacd8ab89e3c63f51f2eb56313573e4c1dbb2e",
+    "VERSION": "ceb9b2c03afb769df3b1e518520c4e1798e9a3313a1c5ffffcb054fef5d6d6fb",
+    "benchmarks/ipc_comparison_support.h": "94603e9aa6eddf1e8d8530391271839fc06b91447587f2319decbe78dbeabf99",
+    "benchmarks/source_selection_comparison.cpp": "e1dee1bc6af1a29b8f1be2c1be33a7e2cc0c50f28f488e3d7b44023e47571212",
+    "include/angaria/bip.h": "e390c9d21ce09b69078e32f9a2683b6f36421012f17e62664bfcbdc3ceb02eae",
+    "include/angaria/capture.h": "380440fc4190039f1fc7f05ba8528f445ef41cc5fe82081aa25f3df7ca795f3c",
+    "include/angaria/constants.h": "a31f28f7382ec21beedce5e82f4dfc29d411262c5d1e8db02db0d69d7689b609",
+    "include/angaria/descriptors.h": "12ae8d11e71d217788194c408157782c556a62763151a838f62f7be480bef8ec",
+    "include/angaria/detail/append_layout.h": "5a30240006a40c6b805fca52fd45c98382349647d6a08f89353422814547bf96",
+    "include/angaria/detail/byte_operations.h": "23d31f10895a8792a7c4fa842790302b70f97c6d174211fecd196d47ca6d67ba",
+    "include/angaria/detail/checked_arithmetic.h": "e6eca84faf3d1bf0581a7c20a004bb9efe0ee5730bc387c7ad3884d3db94e9cf",
+    "include/angaria/detail/cpptoml.h": "8ea2e0a0721fcce532e9d13e5fc8cc266698e5116a4ad437f0bdbb9a870b7a26",
+    "include/angaria/detail/error_support.h": "a65a53548f1a893be189e70897c0286dc44eba789cc5cad794dfceeac8338861",
+    "include/angaria/detail/field_representation.h": "b12bcb5fd56a13daae01af273963de5170b3d9e6012bbf536b7e7e581d73c6bb",
+    "include/angaria/detail/identity_helpers.h": "a7f6081e4f83baa0176e83fe8cf66e7d739bd3df73f34700539c9f036d63bf89",
+    "include/angaria/detail/mapped_format.h": "f4d0be3ed37547d7fd9adc86d3e8a98ecb0a7c05621af9bb07c2eef770a87459",
+    "include/angaria/detail/record_layout.h": "758e42a13883c8b015c4a8397af456004af6e131f41b1d06ac060a930fae2664",
+    "include/angaria/detail/registry.h": "515f599a34fff7e83b1e7fa29fe1fd2f21f45d59889b1ca2cd3bad003b0bcb2b",
+    "include/angaria/detail/text_escaping.h": "83f09e65c1a80ce5f6d070036236afbd881d2450cdf4aa2458dc7b9e388df9e3",
+    "include/angaria/detail/wire_codes.h": "63cccb1db70cce8a1620e9d7a78866481cbb6f556df5c3450bd324fc0b73ccbb",
+    "include/angaria/exceptions.h": "9e9e5141690c8088bf795d1d73a4085efba85ea91dc90d700f6769c58a52dcd3",
+    "include/angaria/field.h": "19ee6405a2f64cb9827c6db56e508ca5fafe650beb95e9e9cac2ece52fa6284d",
+    "include/angaria/funcs.h": "a7bd75b05f4791813d6fa4724359d406bbbd97f9d79b241032d78b96df85d91e",
+    "include/angaria/identities.h": "1a6cc4a20f4a657d54bd395b9502dd45297beba1ff17d39c3abe491a88cec4af",
+    "include/angaria/inspection.h": "258508679a7c27d398bdbe09bcdd152968430dd83a3fd2f81622681ed446dc46",
+    "include/angaria/log.h": "2f22817bc22c0c554049d0930bda7f1cd5f1984c9633b38ff85c850e9d771363",
+    "include/angaria/message.h": "6abd80e8d53f7c1d7fefc54a659831ede8fd5b537741f9e97e25fef07bbff127",
+    "include/angaria/message_record.h": "a298d72af62967b2119487c6cd3c1a62069d0fa7440c0f41d190b3aa1cabf8da",
+    "include/angaria/payload.h": "6421d0b714aae5e70ff7afc3d92c47e8b2ac0d5ecebdb927991e17e03822d89a",
+    "include/angaria/proposed/api.h": "de84abebf298cd17a7ad340252f854d1cffd8083366ab06711e37ed9dfbed2ee",
+    "include/angaria/proposed/core.h": "bab6c5df83f920c539b35da4409e26842dd7829814ac431ecf643d6b14417509",
+    "include/angaria/proposed/log.h": "b5c62b725a1d865a19fc2566ac8d6c8f2ed60b22e1d5eca3c45bd697ca77396e",
+    "include/angaria/proposed/schema.h": "d6fbe9c4ccd242e64241b79319ac350931ac23773e3c9a26c11f66d25d50fb6a",
+    "include/angaria/registry.h": "4d5acd402d386589607db787418a6101b22b8accf0a347eba58fa179dbede2cf",
+    "include/angaria/results.h": "a84db5b44141d1c5e4fe315e49fa50441d357bffa9268747c72b9916ec4cd6f1",
+    "include/angaria/runtime.h": "8a70b33606862e7d0575b9b019d08e3e75b739c40b63ac138abfb0bfdc0df346",
+    "include/angaria/types.h": "f29c1c3df7d87a19c2eab34ad7357f83330a024a4d88d4d9a7399880aa9b4cd5",
+    "src/build_version.h.in": "c7475708f50f1314c81e9052f73376dba4a37eb2719110779e23e127b9d6e8f3",
+    "src/capture.cpp": "f7bfd5d605823133728bc9366c97ffec73f01b8245fafc0964ca5ac27c990998",
+    "src/configuration.cpp": "ba66c6fc818de1a08a2a9682ae79209a7302bd865d7ee2268fc8dcaf55b15445",
+    "src/configuration.h": "e4bb2047297dc61230a8baf3579bc7e52ce97631b939496dba01066f494d7f5a",
+    "src/configuration_runtime.cpp": "2c4e422284f8b1fbb61cbfc3cf409edcbe7c23ef19036c523416ab29d88aec59",
+    "src/configuration_runtime.h": "d1fc462828068bb66f1f6efcc963346643e73b73ce228ca5c5fbc65ac06f0459",
+    "src/coordination_descriptor.cpp": "a113575639ea88e5a0710c8ce03b083d0a61c8dbb94bc748856dc707506925b0",
+    "src/coordination_descriptor.h": "ffe1d703f2deb03cc23e19aa041a93e2deae63ab4a36af42a0a76072437ea0b0",
+    "src/definition_metadata.h": "b5342e4c1d5752761336b16585fefbf011f46b8144d3284770a004b4a8deb52c",
+    "src/endpoint_runtime.cpp": "34c8b7a33bb1558c88f282ac147722f296ee2f51c21bd956cdc9673de5d3ba9e",
+    "src/ephemeral_broker.cpp": "a584a298191140f030076d0e6f40886b5546a9545d36f9874a7e5535c35bcade",
+    "src/ephemeral_broker.h": "50bc8a44deb553a824df7b85ae1d626573ba0d4ff2ec8ec6d3702de894109e4e",
+    "src/ephemeral_geometry.h": "eb477a8671333344679fbd4f8c64743a7b2d4d7546f74202c159e89c8ab70286",
+    "src/ephemeral_queue.cpp": "2956f4d8524f20e81df8806653da3cecaa2ea9dd2c44b5c09722c88642dd7637",
+    "src/fair_budget.h": "2a607eea0e616fa2dcb9eb17545e0a8884663926287caea31d492720f6711a9d",
+    "src/inspection.cpp": "d165251d77f9b34b0f3db154771ceabb3c33eb8afe2183cb46c9c047ee7438e6",
+    "src/journal_atomic.h": "b4a7b6ef53d99247e9a48ce71cfb902ecc15b7c24d5e2f1586431a0d48aa53c2",
+    "src/journal_format.cpp": "23dd8f0fae1c1b405d4732cc970c9e07c8990d9333719009e1286c1114ad364b",
+    "src/journal_format.h": "0b8ffd0e09a3554fd0c182353333ac4fe7260859e9ab55b0fa6dcbc8e90c567a",
+    "src/journal_validation.cpp": "17b31fce0e1417b41984341a0751a8d0115b2bc3c3b8a8dbe0fc02e84270071b",
+    "src/journal_validation.h": "c0f0816b4500a4437c51e90b41a6b09911fc14c011b3e608ddce23eca9ec2bbb",
+    "src/log.cpp": "8c099d5aa3f2b7688202ef5e2892bd55db4f22ac45991ae37aa21eac9cd71a1f",
+    "src/mapped_read_window.h": "fd6c49e731d2b46a84d33453df2935538661a73e86d322701efdc5fe86b9c9b6",
+    "src/mapped_region.cpp": "6ab27ac63d802d44c678efc15e34fe729e4bb841980028cc6a11d551f5cfa9df",
+    "src/mapped_superblock.cpp": "00b123caddfa3ba034c3ecaddd8c2214d82241ebfb3b2b5afd57d9cfbaebfadc",
+    "src/mapped_superblock.h": "6723a60b53f5dbf7ad62e2ff97319452a02b014586a53c79e0f56e4eb93375a6",
+    "src/message.cpp": "e35b7c80f57561757b0c2dec52461f948f96ad65e20ff6b8ccd9d4cd39e0692b",
+    "src/message_record.cpp": "3f0390e13332458806809d7fe13c773623d3938458759cb290034721e49cc4fa",
+    "src/message_retention.h": "bdda0071502c7bf6e8e6fe248298d99ac94bbe8dea1459128adde9cf8332adb5",
+    "src/mutation_journal.cpp": "f88888ea160b25659bc971733fcde7c5c6c624fa2da2dc17249811d12fdec99e",
+    "src/mutation_journal.h": "6067611a8060cb4ea6e1ab348198607f5fe6eecf55b6b242abd77e84a8cda9e6",
+    "src/native_atomic.cpp": "15deee52b647cb36a39cec4bc54ec552043ceeea039ab5d1c7dfdac9ed0390e4",
+    "src/native_atomic.h": "053ffcb3d02c8cb531c4529869c6bfe3f417c83becefc37565d6b9e13bab2e02",
+    "src/native_claim.cpp": "d21bf5d579ca8baa5206783eacf8256851a1bd42672c62b5f2168874034e6dfa",
+    "src/native_claim.h": "c532cb786973be88283b514920596d6c03551709d99035cca0b8396e9f228d9d",
+    "src/native_file.cpp": "c792dc2c1d9f2c9de413f5de4ec363f95dfbfc3b7139987bd67c4ea6483b31c1",
+    "src/native_file.h": "a6a2c8317caf9236445460ed71f860308855e4d9522f916ebe39f6aaf8c711fa",
+    "src/native_file_state.h": "534e0b95f8d2d2be6b33f1f77583cf761cee8b33905d0a69b00fb5d93ba4eb63",
+    "src/native_reservation.cpp": "81dda315832f594b94cbeca3a807dcff79177d68e0270de821e22a0f932f219d",
+    "src/payload.cpp": "4f20c549192cd6c46cc963b9074024dc14cdaa76db620d046ff658c9a9e27396",
+    "src/payload_binding.h": "8c32201532c9b12373d919c2964174deabe86249a0ec8d54084a1bf8545504af",
+    "src/payload_runtime.h": "4439b1dde321d23be3d9458390b18cfa50ac783b2f5d35fc0452bcb9a76ea886",
+    "src/performance_diagnostics.cpp": "9215bffad92d655e03186a56cdb3a61445c44e0fae250f04f0ef6bc70ce7aa18",
+    "src/performance_diagnostics.h": "1690b1961c5e0fb9ed70850d8d009b94b5e6aa9be3c4bb526f5108e186d66a96",
+    "src/producer_log.cpp": "c8fccacd95a3af235fb97ed2de8098e77bf927fa84d2388c6f32acc29f7e7ed2",
+    "src/producer_log.h": "51ba8e3f0cf20186b8ec262a2e276f791349c8ea3d20577ecf7e2738f8973c7d",
+    "src/producer_log_format.cpp": "492f68e17dc133015c7532b383e746960f7ce0680a630202577625416405c1ab",
+    "src/producer_log_format.h": "62889638b5ed0014c127245f6de21acd26e41d9415dfb4d469e9cfbcefc0290f",
+    "src/public_runtime.cpp": "027ea0ae70ea82e3af82409c1d89280bff077ca7e7fe09f87a56bf037cbdfc1a",
+    "src/public_runtime.h": "8b82981e867f503fe180e859219529dbf8aedabcea71325b634a787902492d99",
+    "src/public_runtime_storage.cpp": "851b5bb736e35370f34ff4458abfc64d98a7d421d56b236104f00dbf8defa476",
+    "src/public_runtime_storage.h": "90f950231060e5ecf6c90dc9e7a5ef213a1f87907bf38d632e5b63b4208b52bf",
+    "src/recorded_progress.cpp": "300181ff1a4b6f9462f24c315f37e32e26ffea6273dd7f58f7c0ff21d69c35c7",
+    "src/recorded_progress.h": "0eeab8ec8e7e5a2d1e917e8cbdece478fc7edc9151f66ca787123a9477f56bc4",
+    "src/recorded_queue.cpp": "7fdf9845985f8e98f9b0cb3749b7edf896814cb174aaa0739202ccba76202c72",
+    "src/recorded_queue.h": "d5f0b8dba89f2431a7486a111ce2b1e3e7b8c6a5135209e51851208340af0ce4",
+    "src/registry_access.h": "736cf1f9164ea80d2fa2855fac848f147848d1efc53a5184b97b47bfd4899977",
+    "src/registry_snapshot.cpp": "1d5576c86b79e71d42253cd5385b6d41fd3a91354e8b45bf5c3ee9a7225eae24",
+    "src/runtime_session.cpp": "c0a43ac2ae800ae60e78ee750965b7ac4f92a200dd58a937ff5a4b8498f6b2b9",
+    "src/runtime_state.cpp": "00f868f1356b694389a704d57d357f2d7230e6a5b3e1f9a660c3d6ab13b84750",
+    "src/runtime_state.h": "1a9ebafd2a9d2a69899d52b8e9ada3a7a5fbefd32cf1212c93717bc6627dce44",
+    "src/schema_metadata.cpp": "1faba345787896d4c884bc178ae435d63f4c964121eb32b4f01ad08ab4bc384b",
+    "src/schema_metadata.h": "998c2a5fa733fe6310b011196559de0652b6619a0c40638ec9e8e5343442d2f0",
+    "src/schema_registry.cpp": "2e403580535e65f5c05022d3c23fa1ae73adc708f8f511fec9065db3e97fd548",
+    "src/schema_runtime.cpp": "8c5f77f440728d687592903dc4bdcf4fd9554e687b664979dfa578239230c59a",
+    "src/session_controller.cpp": "1c322c3c12b4a44ff8006a686ff52e9629b8385694292e8e64962178143641d9",
+    "src/session_controller.h": "f502b3ea8ca3e31d4c3e7aa5d52b28bea74f8be184dd4186cc77f02fd9dc3bb8",
+    "src/session_metadata.cpp": "3f13324c394d7bfd90aac12a68855e93a458661ed33cc6b568e991c7b5ef4359",
+    "src/session_metadata.h": "d85ebaf9a6ed9641ecfea1ce976378571d064961a354bee1247d7c17dc43f7f2",
+    "src/source_lifecycle.cpp": "7c09d7389612524e7ea50ceee1295381479fcf3221813b5469b3b6d029a7b792",
+    "src/source_notification.cpp": "9589f1216db69756539099361537ebdf2263a7579a058d1536e5dfdfbce19617",
+    "src/source_notification.h": "1f9584e0d4975191f415a8d478dd6c02f133cbd1fa47326547c6db9a3dab8b34",
+    "src/source_random.h": "9a8ee6993bfa13267f21606060f72641bf77a3256f08ac91bdffefdb4f5be11c",
+    "src/source_receive.cpp": "f0ad147a63dc9c81df70a718218d1e5eb55d1747e62027ee913c5f3f8bb460a2",
+    "src/source_runtime_state.h": "e3f8000c5857f1f572b18de6131ee9f0224e4c378a20e052dd03a134706d1819",
+    "src/source_selection_policy.h": "e0e99ccde5519004656d00bf54718f8dcaa0087f45764ad0cd210e270aad80ca",
+    "src/task_registry.cpp": "df58f12922e91b39d695295ea00090059c153ddd326691c87c78b2b1f64a0a09",
+    "src/task_runtime.cpp": "05f5260c11ee074697f8ca8f4722ab3723f9d38a9d7b319579e62b2cc391b52a",
+    "src/topology_append.cpp": "225a20a0ed35270637f0475ca118f7390a07475783df18b5cd7436cf8e63ad20",
+    "src/topology_append.h": "6cb82f1ead83368533e974a4a4ffc1f6933c245839d003d350835e1e47d66ca9",
+    "src/topology_metadata.cpp": "7a1fe8f080dffff919ce63969ba33313746924666b4b9a307081318bce0e73f2",
+    "src/topology_metadata.h": "7aef9c160135d98c0ae4aa037172a35229af3b3f708122d4f66b9d8f03eaaf13",
+    "src/topology_mutations.cpp": "c7d6f3c303d8a2a1c7a66656c7446ad09183adc67f0a25c3c1770f9bde601eec",
+    "src/topology_mutations.h": "7b8d797f35aba060db1c478eb1978eeb46a2414f628ddbe88e355a64c17ac9ab",
+    "src/topology_policy.cpp": "5e08c4738c29e0cb7fb9dc137b40ae4670b5a88846f8a0b6367a126879a6e2ab",
+    "src/topology_policy.h": "7b441cd1f30f996c07699edfd533979cb16e2c8b8b4a7dea68ec93b3a925009e",
+    "src/topology_registry.cpp": "39a1fcce6e812483d9552e55f685df2be809ebc572011ad100a00a5fd499b2d5",
+    "src/topology_runtime.cpp": "c13fad692f33732a29d94e09c93611672399531fdf88472221e3a14a4cd2002e",
+    "src/topology_state.h": "dad94e6b3c1974fca169931897efe361f34a00be18c4e9cf49b3eb3c981ad505"
+  }
+}

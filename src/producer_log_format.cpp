@@ -67,6 +67,18 @@ namespace angaria::detail::recorded
               code, "Invalid producer publication capacity");
     }
 
+    void check_segments(const ProducerLogHeader& header, ErrorCode code)
+    {
+      const auto segmented = (header._requiredFeatures & segmented_log_feature) != 0;
+      const auto diskLimited = disk_limited_log(header);
+      require(segmented ? valid_segmented_log_geometry(header._fileBytes, header._segmentBytes, diskLimited)
+                        : header._segmentBytes == 0,
+              code, "Invalid producer log segment geometry or capability");
+      require(!diskLimited || (segmented && header._fileBytes == disk_log_file_bytes &&
+                                  header._publicationCapacity == disk_log_publication_capacity),
+              code, "Disk-limited recording requires its canonical address and ordinal bounds");
+    }
+
     void check_reference(const LogReference& reference, const ProducerLogHeader& header, ErrorCode code)
     {
       require(reference._session == header._session && reference._producer == header._producer,
@@ -159,8 +171,8 @@ namespace angaria::detail::recorded
       require(destinations != 0 && destinations <= std::numeric_limits<std::uint16_t>::max() &&
                   (publishing == PublishingQueueSetId::Invalid
                        ? destinations == 1 && acceptance == AcceptancePolicy::AllDestinations
-                       : acceptance != AcceptancePolicy::Partial ||
-                           (header._requiredFeatures & partial_publishing_log_feature) != 0),
+                       : !disk_limited_log(header) && (acceptance != AcceptancePolicy::Partial ||
+                           (header._requiredFeatures & partial_publishing_log_feature) != 0)),
               code, "Invalid direct publication or Publishing destination snapshot");
     }
 
@@ -268,7 +280,12 @@ namespace angaria::detail::recorded
 
   static constexpr bool supports_producer_features(std::uint64_t features)
   {
-    features &= ~bounded_bytes_log_feature;
+    if ((features & disk_limited_log_feature) != 0)
+    {
+      return (features & ~bounded_bytes_log_feature) ==
+          (owned_log_feature | segmented_log_feature | disk_limited_log_feature);
+    }
+    features &= ~(bounded_bytes_log_feature | segmented_log_feature);
     return features == owned_log_feature || features == (owned_log_feature | publishing_log_feature) ||
            features == partial_log_features || features == retry_log_features;
   }
@@ -278,6 +295,7 @@ namespace angaria::detail::recorded
     return protect<ProducerLogHeaderBytes>([&]
     {
       check_header(header, ErrorCode::InvalidArgument);
+      check_segments(header, ErrorCode::InvalidArgument);
       require(supports_producer_features(header._requiredFeatures), ErrorCode::InvalidArgument,
               "Unsupported producer log features");
       ProducerLogHeaderBytes bytes{};
@@ -296,6 +314,7 @@ namespace angaria::detail::recorded
       write_unsigned_le<std::uint16_t>(bytes, 70, 8);
       write_unsigned_le<std::uint64_t>(bytes, 72, header._requiredFeatures);
       write_unsigned_le<std::uint64_t>(bytes, 88, producer_header_bytes);
+      write_unsigned_le<std::uint64_t>(bytes, 96, header._segmentBytes);
       return bytes;
     });
   }
@@ -316,14 +335,15 @@ namespace angaria::detail::recorded
               ErrorCode::UnsupportedPolicy, "Unsupported producer log format or synchronization capabilities");
       require(read_unsigned_le<std::uint32_t>(bytes, 12) == producer_header_bytes &&
                   read_unsigned_le<std::uint64_t>(bytes, 88) == producer_header_bytes &&
-                  all_zero(bytes.subspan(34, 6)) && all_zero(bytes.subspan(96)),
+                  all_zero(bytes.subspan(34, 6)) && all_zero(bytes.subspan(104)),
               ErrorCode::IoError, "Invalid producer header geometry or reserved bytes");
       ProducerLogHeader header{
           SessionId{read_unsigned_le<std::uint64_t>(bytes, 16), read_unsigned_le<std::uint64_t>(bytes, 24)},
           TaskId{read_unsigned_le<std::uint16_t>(bytes, 32)}, read_unsigned_le<std::uint64_t>(bytes, 40),
           read_unsigned_le<std::uint64_t>(bytes, 48), read_unsigned_le<std::uint64_t>(bytes, 56),
-          read_unsigned_le<std::uint32_t>(bytes, 64), features};
+          read_unsigned_le<std::uint32_t>(bytes, 64), features, read_unsigned_le<std::uint64_t>(bytes, 96)};
       check_header(header, ErrorCode::IoError);
+      check_segments(header, ErrorCode::IoError);
       return header;
     });
   }

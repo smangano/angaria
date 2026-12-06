@@ -1,29 +1,63 @@
 # Producer-owned append, recovery and replay
 
-**Current status — 0.4.39:** this producer-log implementation is the public message runtime's acceptance and replay authority. One Task shares its owner across outgoing writers; public Task claims authorize incarnations. See [public runtime admission](public-runtime-admission.md). Earlier step descriptions below are historical scope reports, not an alternative current engine.
+**Current status — 0.8.5.** The producer log is the [public runtime](public-runtime-admission.md)'s acceptance and replay authority. One Task shares its owner across outgoing writers. Public Task claims authorize incarnations. Recorded Tasks can use fixed reservation, [bounded segments](#on-demand-producer-segments), or the [disk-limited profile](#disk-limited-recording). An eligible disk-limited producer also supports [explicit prefix reclamation](#recorded-retention-and-reclamation).
 
 Framework **0.4.34**, milestone step **4.32**, implements step 3 of the [independent messaging plan](recorded-unacknowledged-delivery-plan.md#implementation-steps-for-review). These are private storage primitives, not a new public Session or send/receive mode. The current public runtime and the seventeen [primer programs](primer.md) continue to use their existing protocol. Ring delivery, logical Queue credit, consumer progress, application acknowledgments and public admission follow in later steps.
 
 Step **4.33**, framework **0.4.35**, adds private [recorded point-to-point endpoints](recorded-queue.md). It extends this storage API with cached `queue_sequence()` and explicitly live `poll_next(cursor)`. Live polling consumes one already validated record or validates at most one newly committed record after the cursor's cut is exhausted; independent cursor copies stay frozen. Ordinary `next()` and `capture()` retain their replay-cut behavior. Consumer progress with application acknowledgments and public admission remain later work.
 
-A **producer stream** is one logical Task's append-only message log. Its **committed tail** is the atomic byte offset immediately after its last accepted record. The physical file is reserved in advance; its length says nothing about how many messages have been accepted. Publication records and the data header use the [format-3 codecs](producer-log-format.md).
+A **producer stream** is one logical Task's append-only message log. Its **committed tail** is the atomic logical byte offset immediately after its last accepted record. The fixed profile reserves its file in advance. A producer configured for [segmentation](#on-demand-producer-segments) reserves space as it grows. Publication records and the data header use the [format-3 codecs](producer-log-format.md).
+
+## On-demand producer segments
+
+Framework **0.8.3** lets a recorded producer Task set `producer_log_segment_bytes` in its [TOML Task entry](configuration.md#tasks), or set `TaskDescriptor::_producerLogSegmentBytes`. Omit it for the fixed profile. Different producers in one Session can use different profiles. In the bounded segmented profile the Task's byte and record limits continue to bound its producer stream.
+
+In the segmented profile, the original producer log path is a 4 KiB **control file**. Its inode anchors the producer claim, Queue connections, replay cuts, and the atomic tail. Numbered extent files hold the records. A record fits entirely in one extent. For quantum `Q`, extent `n` covers logical offsets starting at `4096 + n * Q`. Its first 4 KiB hold an identity header, and the last extent can be shorter when the producer's byte budget ends. The configured producer byte limit covers the sum of logical file lengths. Capacity consumed through the tail includes segment headers and any space skipped at the end of a rotated segment. The logical tail of an empty stream remains 4,096.
+
+The writer reserves the next extent under its existing producer claim. It writes and validates its header under a provisional name, then publishes the final name with a no-replace rename. A reader opens an extent only when a committed cut reaches its records. It validates the extent's size and its binding to the control inode and sealed producer identity. A rotation past unused space writes a checked padding marker at the old tail. The same release-store that accepts the next record makes that marker visible. Existing references continue to name the same bytes, and the reader pins its older mappings for borrowed payloads and frozen cuts.
+
+After an interruption, a replacement validates its retained committed records first. A provisional file becomes eligible for cleanup when a later append needs that extent. A fully published extent beyond the tail can be reused after validation. An allocation or preparation error before the tail store leaves accepted records unchanged. A missing or damaged retained extent fails the open or read. No timeout displaces the current producer claim, and established messaging never takes the Session administrative gate. Returning credit or acknowledging processing leaves recorded bytes available for replay until eligible history is explicitly reclaimed.
+
+## Disk-limited recording
+
+Framework **0.8.4** adds `producer_log_disk_limited = true` with `producer_log_segment_bytes` on a recorded producer Task. The option supports reliable direct Queues with acknowledgment disabled on their Sources. Those Queues keep their configured credit limits. The filesystem governs cumulative storage growth. Use fresh development Sessions with native format **5.8** and producer log format **3.3**.
+
+Writers prepare a fixed-width ordinal index row on disk before the producer tail release. Each writer or reader keeps two payload extent mappings and two index extent mappings as its cache. A Source can hold one candidate per input and the delivered record until the next receive. A private record view holds its extent lease when needed. This bounds the working set by the configured segment size and active topology as more history accumulates. Owning copies held by the application and the operating system's filesystem cache have separate lifetimes.
+
+Append uses the cached latest publication ID to avoid history lookup for a fresh ID. Older IDs and offsets use the ordered index. Replacement validates the committed prefix sequentially with the same bounded mapping cache. Archive capture validates its bounded committed cut, and cursors stream that cut using the on-disk index. Any index rows beyond the committed tail are ignored and can be replaced by a later append. [Index encoding and commit rules](producer-log-format.md#disk-limited-index-extents)
+
+Target filesystem and quota exhaustion during allocation report `LogFull`. Existing committed data and Queue credit remain usable. An encoded record too large for the configured segment reports `PayloadTooLarge`. The disk-limited capacity query reports used bytes and records, reserved file bytes, and an advisory estimate of available filesystem bytes. [Capacity API](api.md#producer-log-capacity) · [Runnable example](primer.md#29-keep-the-queue-small-as-the-recording-grows)
+
+## Recorded retention and reclamation
+
+Step **8.5** supports explicit reclamation for a disk-limited producer with a single reliable direct Queue and an acknowledgment-free Source. Call `QueueWriter::recorded_retained_range()` to read the inclusive publication and Queue sequence bounds. Pass the highest Queue sequence whose history the application can discard to `QueueWriter::reclaim_recorded_prefix()`. The writer rejects a cutoff above returned Queue credit. Credit records delivery progress. The application decides how much processing history it still needs.
+
+Reclamation removes whole leading payload extents and any index extent containing only expired rows. It keeps the extent containing the first ineligible record, or the newest record's extent if all records are eligible. The returned range shows the actual result after rounding to the extent boundary. The call preserves logical offsets and Queue sequence numbers for all retained records. Producer IDs and Queue sequences continue forward after reclaim and replacement.
+
+An eligible Source or captured archive keeps a shared claim on the producer's `.retention` file throughout its lifetime. An archive cursor retains its capture, and a Source retains its delivered borrow until its next receive or close. Reclaim requires an exclusive claim and returns `OwnershipBusy` when a reader holds one. Close the Source and release captures and their cursors before reclaiming. Owning copies survive release. The claim is acquired at reader open or reclamation, outside the ordinary send and receive paths.
+
+The first retained ordinal is the **retention floor**. The producer publishes the floor before removing files. A replacement can recover from a published floor even when every expired file is still present. A subsequent reclaim call completes interrupted cleanup and can use cutoff zero to keep the current floor. `_reclaimedBytes` reports the sum of files this invocation actually unlinked. The filesystem may make space available on its own schedule.
+
+A replacement Source starts at the first retained Queue sequence and may redeliver retained records whose credit was already returned. A new archive captures the retained range. After expiry, an ID older than the first retained publication returns `HistoryUnavailable` through lookup or an exact send retry. The outcome is unknown for that range, including unused IDs between earlier acceptances. An absent ID inside the available range is still a known rejection. [Reclamation control words](producer-log-format.md#recorded-retention-control) · [Public API](api.md)
+
+The fixed-profile mechanics below also describe the shared record encoding, acceptance, and replay contracts.
 
 ## Ownership and opening
 
 The checked catalog owner supplies the Session/Task identity, exact catalog revision, native ABI profile, byte/count limits and frozen outgoing Queue identities. `ProducerLogOptions` copies that bounded Queue list. These primitives check the supplied context but do not look up schemas, load TOML, construct topology or validate application payload semantics. Those are upper-layer responsibilities before a prepared append reaches this layer.
 
-`ProducerLog::create` is offline bootstrap with existing parent directories. It exclusively creates a data file and an owner file and physically reserves their full capacity. Linux uses `posix_fallocate`; macOS uses `F_PREALLOCATE` followed by `ftruncate`. There is no sparse-file fallback. Reservation failure rejects setup. Bootstrap must finish before resources are published to other processes; callers discard an incomplete unpublished staging directory after failure. It is not a concurrent Session factory.
+`ProducerLog::create` is offline bootstrap with existing parent directories. It exclusively creates and physically reserves the owner file and either the full fixed data file or the segmented control file. Linux uses `posix_fallocate`. macOS uses `F_PREALLOCATE` followed by `ftruncate`. Reservation failure rejects setup. Bootstrap finishes before other processes can open these files, and callers discard an incomplete unpublished staging directory after failure.
 
 `open_writer` takes a nonblocking native lifetime claim on the **actual data inode**, using a separate registered descriptor from the mapping descriptors. A second writer fails with `OwnershipBusy`, including another open in the same process or an alternate owner-file argument. Multiply linked files reject earlier with `IoError`, preserving the existing native single-link rule. A paused owner keeps its claim. No timeout displaces it. Fork handling closes the inherited claim descriptor in the child without unlocking the parent's claim; inherited endpoint calls fail with `WrongOwner`. The owning handle and its normal operations are confined to the opening thread.
 
-Opening validates headers and fixed reservations, maps once, reserves a bounded local index, and validates every record through an acquired committed tail. The owner file is bound to the data file's device/inode identity as well as its logical Session/Task. Renaming a resource does not change that identity; copying or replacing individual files does. External changes, unlink/replacement of live resources and portable relocation are outside this native profile. Session bootstrap must retain the correct resource pair and sealed catalog for the stream's lifetime. There is no per-message path check to defend against those unsupported changes.
+Opening validates the headers and file sizes, then validates every retained record through an acquired committed tail. Bounded profiles reserve their local index at open, and disk-limited readers validate using their extent caches. The owner file is bound to the data file's device/inode identity as well as its logical Session/Task. Renaming a resource preserves that identity. The original control and owner resources and sealed catalog remain in place for the stream's lifetime.
 
 The owner file is 4,096 bytes:
 
 | Offset | Bytes | Meaning |
 | ---: | ---: | --- |
 | 0 | 8 | `ANGAOWNR` magic. |
-| 8 / 10 | 2 each | Format major/minor, 3.0. |
+| 8 / 10 | 2 each | Format major/minor, 3.3. |
 | 12 | 4 | Owner file length, 4,096. |
 | 16 / 24 | 8 each | Session high/low identity. |
 | 32 | 2 | Producer Task identity. |
@@ -34,7 +68,7 @@ The owner file is 4,096 bytes:
 
 Other immutable header bytes are zero. The incarnation counter starts at zero and advances before an opened writer can expose an ID. It advances even if the previous owner accepted nothing: an issued but unaccepted ID must never be reissued after restart. Exhaustion rejects opening rather than wrapping.
 
-This refines the design's proposed two-image Task-control structure. This step persists exactly **one authoritative word**, the incarnation, so one qualified atomic control publication suffices. There is no multiword after-state to journal. Future parent/Task lifecycle fields must preserve their own consistency when integrated; this private primitive does not claim to implement them. The existing native atomic qualification and control-publication fence are reused.
+The owner file persists one authoritative word, the incarnation. A separate atomic word in the producer control file publishes the retention floor. The existing native atomic qualification and control-publication fence apply to both.
 
 ## Append and accepted-ID retry
 
@@ -43,11 +77,11 @@ This refines the design's proposed two-image Task-control structure. This step p
 3. A new direct append checks identity, Queue membership, payload/header bounds and reserved count/byte capacity. It writes one complete immutable record with one Accepted destination. Record ordinals and Queue sequences continue across owner replacement. Input delivery timestamps, Queue context and prior publication identity do not become the new publication header; this layer constructs that header from the prepared message's schema, format, flags and payload plus the new ID/time.
 4. A release-store of the record's end to the committed tail accepts it. All fallible preparation happens first. Reserved trivial index entries and Queue counters are installed without allocation afterward. The record remains immutable and the tail never decreases.
 
-Normal issuance/append does no Session access, shared gate acquisition, filesystem read/stat/growth, mapping creation or heap allocation. It still performs bounded validation and copies the payload. Queue lookup depends on the bounded outgoing Queue list; ordinary new append does not scan retained records. Accepted-ID lookup uses a bounded ordered index and costs logarithmic work in its record count. File pages can still fault; this is not a latency or power-loss-durability guarantee.
+Issuance and append in the fixed file or a mapped extent avoid the Session administrative gate, filesystem lookups, file growth, new mappings and heap allocation. They still perform bounded validation, copy the payload, and may fault in file pages. Creating and mapping the next extent adds synchronous work to the boundary send. Queue lookup depends on the bounded outgoing Queue list, and accepted-ID lookup uses a bounded ordered index with logarithmic work in its record count.
 
 Count or byte exhaustion returns `LogFull` before acceptance. A stopped/failed attempt before the tail store leaves an unaccepted suffix which a successor may overwrite. Neither recovery nor rejection truncates the file. A failure after acceptance but before returning a result is `OutcomeUnknown`; actor-owned `lookup(id)` or successor recovery resolves the accepted ID. An absent ID is settled only under this exclusive ownership, not by inspecting another live writer's possible in-flight request.
 
-Recovery scans the committed prefix, checking complete record bounds, increasing initial publication IDs, consecutive record ordinals, admitted destination bindings and consecutive per-Queue sequences. A retry may refer to an earlier ID, and its retrying incarnation must follow the producer claim order. A malformed accepted prefix fails closed without lowering the tail. A reader which encounters a malformed newly committed range becomes unusable until reopened. The failure tests exercise process termination on a running host.
+Recovery scans the retained committed range, checking complete record bounds, increasing initial publication IDs, consecutive record ordinals, admitted destination bindings and consecutive per-Queue sequences. A retry may refer to an earlier ID, and its retrying incarnation must follow the producer claim order. A malformed retained range fails closed without lowering the tail. A reader which encounters a malformed newly committed range becomes unusable until reopened. The failure tests exercise process termination on a running host.
 
 ## Private Publishing profile
 

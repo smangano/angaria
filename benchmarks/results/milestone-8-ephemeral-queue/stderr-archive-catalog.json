@@ -1,0 +1,32 @@
+{
+  "archive_id": "2026-12-05-m8-2-ephemeral-stderr-7849a85",
+  "archive_index_sha256": "d5d16c806f8d8f191623c515b3cda610fd78a8e6798c825c20a91eb9a9bd0a9c",
+  "checksums_sha256": "ac84c5db1c076e593b55782dd5100d6d9c504d2dbfdbbbc791685448f701b928",
+  "files": [
+    {
+      "archive_path": "recovered-stderr/README.md",
+      "bytes": 1037,
+      "path": "benchmarks/results/milestone-8-ephemeral-queue/raw/recovered-stderr/README.md",
+      "sha256": "678abe865ad662f70daabe1e0f6c94ca96dd47544a0d57fe9cefcea5f5faa1ce"
+    },
+    {
+      "archive_path": "recovered-stderr/mac-first-wide-paced-setup.stderr.log",
+      "bytes": 1671,
+      "path": "benchmarks/results/milestone-8-ephemeral-queue/raw/recovered-stderr/mac-first-wide-paced-setup.stderr.log",
+      "sha256": "ed9969924fe02380c840fa307e691211c304cd4d96ef44f978eccbb4f5adc3dc"
+    },
+    {
+      "archive_path": "recovered-stderr/mac-primary-summary.stderr.log",
+      "bytes": 769,
+      "path": "benchmarks/results/milestone-8-ephemeral-queue/raw/recovered-stderr/mac-primary-summary.stderr.log",
+      "sha256": "fa34da7a937da20a7a387aa7f75afaee47a1a2aeee0bdf72b196cde89c66a54f"
+    },
+    {
+      "archive_path": "recovered-stderr/neo-first-wide-paced-setup.stderr.log",
+      "bytes": 975,
+      "path": "benchmarks/results/milestone-8-ephemeral-queue/raw/recovered-stderr/neo-first-wide-paced-setup.stderr.log",
+      "sha256": "7d6e0df2f981128f26c3723028dc88c46057c2b6b3c8e1c1332d538e66425494"
+    }
+  ],
+  "format": "angaria-m8-ephemeral-queue-archive-v1"
+}

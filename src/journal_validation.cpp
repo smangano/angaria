@@ -1,4 +1,6 @@
 #include "journal_validation.h"
+#include "session_metadata.h"
+#include "topology_metadata.h"
 
 #include "angaria/detail/byte_operations.h"
 
@@ -124,10 +126,10 @@ namespace angaria::detail::mapped
       fixedBytes = 144;
       break;
     case 2:
-      fixedBytes = 72;
+      fixedBytes = task_definition_fixed_bytes;
       break;
     case 3:
-      fixedBytes = 80;
+      fixedBytes = queue_definition_fixed_bytes;
       break;
     case 4:
     case 5:

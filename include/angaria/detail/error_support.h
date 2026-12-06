@@ -72,6 +72,7 @@ namespace angaria::detail
     case ErrorCode::OperationBusy: return "OperationBusy";
     case ErrorCode::SendTimeout: return "SendTimeout";
     case ErrorCode::PublicationSuperseded: return "PublicationSuperseded";
+    case ErrorCode::QueueReset: return "QueueReset";
     }
     return "UnknownError";
   }

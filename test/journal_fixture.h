@@ -13,6 +13,7 @@
 namespace angaria::test_support
 {
   namespace mapped = angaria::detail::mapped;
+  inline constexpr std::size_t journal_task_fixed_body_bytes = 96;
 
   // Shared private journal drafts used by the parent tests and exec worker.
   // These hand-authored fields test framing and recovery, not usable Session
@@ -59,17 +60,17 @@ namespace angaria::test_support
     {
       mapped::JournalRecord record;
       record._kind = 2;
-      record._immutable.resize(76);
+      record._immutable.resize(journal_task_fixed_body_bytes + 4);
       put_integer(record._immutable, 0, 1);
       put_integer(record._immutable, 8, 1, 2);
       put_integer(record._immutable, 24, plan._newRevision);
-      put_integer(record._immutable, 32, base._tail + 64 + 72);
+      put_integer(record._immutable, 32, base._tail + 64 + journal_task_fixed_body_bytes);
       put_integer(record._immutable, 40, 4);
       put_integer(record._immutable, 64, 1, 2);
-      record._immutable[72] = std::byte{'t'};
-      record._immutable[73] = std::byte{'a'};
-      record._immutable[74] = std::byte{'s'};
-      record._immutable[75] = std::byte{'k'};
+      record._immutable[journal_task_fixed_body_bytes] = std::byte{'t'};
+      record._immutable[journal_task_fixed_body_bytes + 1] = std::byte{'a'};
+      record._immutable[journal_task_fixed_body_bytes + 2] = std::byte{'s'};
+      record._immutable[journal_task_fixed_body_bytes + 3] = std::byte{'k'};
       plan._records.push_back(std::move(record));
       mapped::RedoCommand index;
       index._target = section_offset(configuration, mapped::SectionKind::TaskIndex, context);

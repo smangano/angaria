@@ -68,6 +68,7 @@ namespace
       bytes[index] = static_cast<std::byte>(magic[index]);
     }
     put_integer(bytes, 8, 3, 2);
+    put_integer(bytes, 10, 3, 2);
     put_integer(bytes, 12, 4096, 4);
     put_integer(bytes, 16, 0x0807060504030201);
     put_integer(bytes, 24, 0x8877665544332211);
@@ -294,8 +295,8 @@ TEST(ProducerLogFormat, UnsupportedHeaderVersionsAndFeaturesFailBeforeUse)
     std::uint64_t _value;
     std::size_t _width;
   };
-  const std::array changes{Mutation{8, 2, 2}, Mutation{10, 1, 2}, Mutation{68, 1, 2},
-                           Mutation{72, 5, 8}, Mutation{80, 1, 8}};
+  const std::array changes{Mutation{8, 2, 2}, Mutation{10, 0, 2}, Mutation{10, 1, 2}, Mutation{10, 2, 2},
+                           Mutation{10, 4, 2}, Mutation{68, 1, 2}, Mutation{72, 5, 8}, Mutation{80, 1, 8}};
   for (const auto change : changes)
   {
     SCOPED_TRACE(change._offset);
@@ -303,6 +304,67 @@ TEST(ProducerLogFormat, UnsupportedHeaderVersionsAndFeaturesFailBeforeUse)
     put_integer(bytes, change._offset, change._value, change._width);
     expect_error(recorded::decode_producer_header(bytes), ErrorCode::UnsupportedPolicy);
   }
+}
+
+TEST(ProducerLogFormat, SegmentGeometryIsBoundToTheRequiredProducerCapability)
+{
+  auto header = retry_header();
+  header._requiredFeatures |= recorded::segmented_log_feature;
+  header._segmentBytes = 8192;
+  auto expected = golden_header();
+  put_integer(expected, 72, 0x2f);
+  put_integer(expected, 96, 8192);
+  EXPECT_EQ(require_value(recorded::encode_producer_header(header)), expected);
+  EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), header);
+
+  auto noCapability = expected;
+  put_integer(noCapability, 72, 0x0f);
+  expect_error(recorded::decode_producer_header(noCapability), ErrorCode::IoError);
+  for (const auto malformed : {0u, 4096u, 8193u, 16384u})
+  {
+    auto bytes = expected;
+    put_integer(bytes, 96, malformed);
+    expect_error(recorded::decode_producer_header(bytes), ErrorCode::IoError);
+  }
+
+  header._fileBytes = 4096 + std::uint64_t{65536} * 8192;
+  EXPECT_TRUE(std::holds_alternative<recorded::ProducerLogHeaderBytes>(recorded::encode_producer_header(header)));
+  header._fileBytes += 64;
+  expect_error(recorded::encode_producer_header(header), ErrorCode::InvalidArgument);
+}
+
+// Disk-limited logs use canonical signed-offset bounds without inheriting the
+// bounded segmented profile's 65,536-segment limit. These cases only exercise
+// immutable header validation and allocate no real storage.
+TEST(ProducerLogFormat, DiskLimitedHeaderRequiresSegmentsAndCanonicalAddressBounds)
+{
+  constexpr std::uint64_t end = 0x7fffffffffffffc0ull;
+  constexpr auto ordinals = (end - 4096) / 192;
+  auto expected = golden_header();
+  put_integer(expected, 48, end);
+  put_integer(expected, 56, ordinals);
+  put_integer(expected, 72, 0x61);
+  put_integer(expected, 96, 8192);
+
+  auto header = fixture_header();
+  header._fileBytes = end;
+  header._publicationCapacity = ordinals;
+  header._requiredFeatures = 0x61;
+  header._segmentBytes = 8192;
+  EXPECT_EQ(require_value(recorded::encode_producer_header(header)), expected);
+  EXPECT_EQ(require_value(recorded::decode_producer_header(expected)), header);
+
+  auto opaque = expected;
+  put_integer(opaque, 72, 0x71);
+  EXPECT_TRUE(recorded::disk_limited_log(require_value(recorded::decode_producer_header(opaque))));
+  for (const auto unsupported : {0x41u, 0x63u, 0x6fu})
+  {
+    auto bytes = expected;
+    put_integer(bytes, 72, unsupported);
+    expect_error(recorded::decode_producer_header(bytes), ErrorCode::UnsupportedPolicy);
+  }
+  put_integer(expected, 56, 64);
+  expect_error(recorded::decode_producer_header(expected), ErrorCode::IoError);
 }
 
 TEST(ProducerLogFormat, RejectsMalformedHeaderShapeAndInvalidInputCapacities)

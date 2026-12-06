@@ -48,7 +48,8 @@ namespace angaria
   enum class DeliveryPolicy
   {
     RecoverFromLog,
-    AllowLoss
+    AllowLoss,
+    Ephemeral
   };
 
   enum class AcceptancePolicy
@@ -242,6 +243,11 @@ namespace angaria
     TaskKind _kind{TaskKind::Process};
     std::optional<TaskId> _process{};
     std::string _doc{};
+    std::optional<std::uint64_t> _producerLogBytes{};
+    std::optional<std::uint64_t> _producerLogPublications{};
+    // When present, recorded storage is allocated in this quantum on demand.
+    std::optional<std::uint64_t> _producerLogSegmentBytes{};
+    bool _producerLogDiskLimited{};
   };
 
   // Empty policy overrides inherit the recorded session defaults before activation.
@@ -265,6 +271,8 @@ namespace angaria
     std::optional<std::uint64_t> _ringCapacity{};
     std::optional<DeliveryPolicy> _delivery{};
     std::string _doc{};
+    // Required for Ephemeral delivery. Each slot reserves this payload bound.
+    std::optional<std::uint64_t> _ephemeralPayloadBytes{};
   };
 
   struct PublishingQueueSetDescriptor
@@ -390,6 +398,41 @@ namespace angaria
     std::vector<PublishingSnapshot> _publishing;
     std::vector<FieldSnapshot> _fields;
     std::vector<MessageSnapshot> _messages;
+  };
+
+  // One producer's record-area budget and committed occupancy. The four
+  // reserved/remaining counts are zero for disk-limited recording.
+  // Bytes exclude the main file header and include committed segment overhead.
+  // Records include committed Partial retries.
+  struct ProducerCapacity
+  {
+    std::uint64_t _usedBytes{};
+    std::uint64_t _reservedBytes{};
+    std::uint64_t _remainingBytes{};
+    std::uint64_t _usedRecords{};
+    std::uint64_t _reservedRecords{};
+    std::uint64_t _remainingRecords{};
+    bool _diskLimited{};
+    std::optional<std::uint64_t> _allocatedBytes{};
+    std::optional<std::uint64_t> _filesystemAvailableBytes{};
+  };
+
+  // An inclusive publication and Queue sequence range. An empty log has no
+  // publication IDs and both Queue sequences are zero.
+  struct RecordedRetainedRange
+  {
+    std::optional<PublicationId> _firstPublication;
+    std::optional<PublicationId> _lastPublication;
+    std::uint64_t _firstQueueSequence{};
+    std::uint64_t _lastQueueSequence{};
+    bool _hasExpiredHistory{};
+  };
+
+  struct RecordedReclamation
+  {
+    RecordedRetainedRange _retained;
+    // Sum of the payload and index file lengths removed by this invocation.
+    std::uint64_t _reclaimedBytes{};
   };
 
   struct TaskRuntimeInfo

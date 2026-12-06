@@ -149,7 +149,8 @@ namespace angaria::detail
 
     PublicationReport publication_error(PublicationId publication, ErrorCode code)
     {
-      const auto status = code == ErrorCode::OutcomeUnknown || code == ErrorCode::IoError ?
+      const auto status = code == ErrorCode::OutcomeUnknown || code == ErrorCode::IoError ||
+          code == ErrorCode::HistoryUnavailable ?
           PublicationStatus::OutcomeUnknown : PublicationStatus::Rejected;
       return {publication, status, 0, {}, 0, code};
     }
@@ -260,6 +261,34 @@ namespace angaria
     }
   }
 
+  Result<RecordedRetainedRange> QueueWriter::recorded_retained_range() const
+  {
+    try
+    {
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
+      std::lock_guard lock(_state->_task->_producerMutex);
+      return _state->_producer.recorded_retained_range();
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
+  Result<RecordedReclamation> QueueWriter::reclaim_recorded_prefix(std::uint64_t throughQueueSequence)
+  {
+    try
+    {
+      detail::runtime_check_messaging_owner(_state ? _state->_task : nullptr);
+      std::lock_guard lock(_state->_task->_producerMutex);
+      return _state->_producer.reclaim_recorded_prefix(throughQueueSequence);
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
   SourceQueueSetId SourceQueueSet::id() const
   {
     try
@@ -346,6 +375,20 @@ namespace angaria
       outcomes[0] = {state->_id, DestinationStatus::Accepted, ErrorCode::None,
                     std::get<detail::recorded::ProducerAppendResult>(sent)._queueSequence};
       return PublicationOutcome{publication, AcceptanceStatus::Accepted, state->_revision, std::move(outcomes)};
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
+  Result<ProducerCapacity> Task::producer_capacity() const
+  {
+    try
+    {
+      detail::runtime_check_messaging_owner(_state);
+      std::lock_guard lock(_state->_producerMutex);
+      return detail::runtime_producer_log(_state, false)->capacity();
     }
     catch (...)
     {

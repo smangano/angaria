@@ -232,16 +232,30 @@ namespace angaria
       for (const auto& [task, producer] : state->_resources->_producers)
       {
         (void)task;
-        capacities = bounded_sum(capacities, producer._options._header._publicationCapacity, limits._maxRecords);
-        fileBytes = bounded_sum(fileBytes, producer._options._header._fileBytes, limits._maxArchiveBytes);
+        const auto& header = producer._options._header;
+        if (!recorded::disk_limited_log(header))
+        {
+          capacities = bounded_sum(capacities, header._publicationCapacity, limits._maxRecords);
+          fileBytes = bounded_sum(fileBytes, header._fileBytes, limits._maxArchiveBytes);
+        }
       }
-      // Preflight every reservation before opening any reader, reserving its
-      // full index or mapping its data file. Unused/ID-only Task logs count too.
+      // Preflight bounded-profile reservations first. A disk-limited reader
+      // uses bounded mappings, so the archive charges it for its actual cut.
       state->_streams.reserve(state->_resources->_producers.size());
       for (const auto& [task, producer] : state->_resources->_producers)
       {
-        auto reader = runtime_value(recorded::ProducerLogReader::open(producer._paths._log, producer._options, false));
+        std::optional<recorded::ProducerScanBounds> bounds;
+        if (recorded::disk_limited_log(producer._options._header))
+        {
+          bounds.emplace(limits._maxArchiveBytes - fileBytes, limits._maxRecords - capacities);
+        }
+        auto reader = runtime_value(recorded::ProducerLogReader::open(producer._paths._log, producer._options, false, bounds));
         auto cut = runtime_value(reader.capture());
+        if (bounds)
+        {
+          fileBytes = bounded_sum(fileBytes, cut.retained_bytes(), limits._maxArchiveBytes);
+          capacities = bounded_sum(capacities, cut.record_count(), limits._maxRecords);
+        }
         detail::ArchiveStream stream{task, std::move(reader), cut, {}};
         const auto publications = (producer._options._header._requiredFeatures & recorded::publishing_retry_log_feature) != 0
             ? collect_retry_outcomes(stream) : cut.record_count();
@@ -290,6 +304,12 @@ namespace angaria
     {
       require(bool(_state), ErrorCode::InvalidState, "Log archive is empty or moved-from");
       const auto& catalog = _state->_resources->_catalog;
+      const auto& ephemeral = _state->_resources->_ephemeralQueues;
+      require((!filter._queue || !ephemeral.contains(*filter._queue)) &&
+          (!filter._producer || std::ranges::none_of(ephemeral, [&](const auto& entry)
+          {
+            return entry.second._producer == *filter._producer;
+          })), ErrorCode::HistoryUnavailable, "Ephemeral Queue payload history is unavailable");
       require(!filter._producer || _state->_resources->_producers.contains(*filter._producer),
               ErrorCode::NotFound, "Producer filter is absent from the captured catalog");
       require(!filter._schema || std::any_of(catalog._messages.begin(), catalog._messages.end(), [&](const auto& entry)

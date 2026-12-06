@@ -8,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <csignal>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -17,6 +18,7 @@
 #include <variant>
 
 #include <unistd.h>
+#include <sys/resource.h>
 
 namespace
 {
@@ -142,7 +144,7 @@ int main(int argc, char** argv)
     const bool publishing = argc == 4 && std::string_view{argv[3]} == "publishing";
     if (argc != 3 && !publishing)
     {
-      throw std::runtime_error("usage: producer_log_worker directory partial|before|after|hold|process_token|reader_first [publishing]");
+      throw std::runtime_error("usage: producer_log_worker directory checkpoint [publishing]");
     }
     ::alarm(15);
     const std::filesystem::path directory{argv[1]};
@@ -157,17 +159,39 @@ int main(int argc, char** argv)
       standalone_reader_first(directory);
       return 0;
     }
-    if (mode != "partial" && mode != "before" && mode != "after" && mode != "hold")
+    if (mode == "retention-reader")
+    {
+      const auto paths = support::producer_log_paths(directory);
+      auto reader = support::require_value(recorded::ProducerLogReader::open(
+          paths._log, support::retained_producer_log_options()));
+      const auto cut = support::require_value(reader.capture());
+      support::report('P');
+      support::report(static_cast<std::uint64_t>(cut.record_count()));
+      support::wait_for_parent();
+      return 0;
+    }
+    const bool retention = mode == "retention-before-publish" || mode == "retention-after-publish" ||
+                           mode == "retention-after-unlink";
+    const bool diskLimited = mode == "disk-before-tail" || mode == "disk-after-tail";
+    const bool segmented = mode == "segment-before-publish" || mode == "segment-reservation-failure" ||
+                           mode == "segment-before-tail" || mode == "segment-after-tail";
+    if (mode != "partial" && mode != "before" && mode != "after" && mode != "hold" && !segmented && !diskLimited && !retention)
     {
       throw std::runtime_error("Unknown producer-log worker checkpoint");
     }
-    const auto point = mode == "partial" ? recorded::ProducerLogCheckpoint::PartialMaterialization :
-                       mode == "before" ? recorded::ProducerLogCheckpoint::BeforeCommit :
-                                          recorded::ProducerLogCheckpoint::AfterCommit;
+    const auto point = mode == "retention-before-publish" ? recorded::ProducerLogCheckpoint::RetentionBeforePublish :
+                       mode == "retention-after-publish" ? recorded::ProducerLogCheckpoint::RetentionAfterPublish :
+                       mode == "retention-after-unlink" ? recorded::ProducerLogCheckpoint::RetentionAfterUnlink :
+                       mode == "segment-before-publish" ? recorded::ProducerLogCheckpoint::SegmentBeforePublish :
+                       mode == "partial" ? recorded::ProducerLogCheckpoint::PartialMaterialization :
+                       mode == "before" || mode == "segment-before-tail" || mode == "disk-before-tail" ?
+                           recorded::ProducerLogCheckpoint::BeforeCommit : recorded::ProducerLogCheckpoint::AfterCommit;
     PauseAtCheckpoint observer{point};
     constexpr angaria::PublishingQueueSetId set{9};
     const std::array destinations{angaria::QueueId{5}, angaria::QueueId{4}};
-    auto options = support::producer_log_options();
+    auto options = retention ? support::retained_producer_log_options() :
+                   diskLimited ? support::disk_limited_producer_log_options() :
+                   segmented ? support::segmented_producer_log_options() : support::producer_log_options();
     if (publishing)
     {
       support::enable_producer_publishing(options, set, destinations);
@@ -177,6 +201,11 @@ int main(int argc, char** argv)
     const auto claim = support::require_value(writer.claim());
     support::report('O');
     support::report(claim._incarnation);
+    if (retention)
+    {
+      (void)support::require_value(writer.reclaim_recorded_prefix(3, 3));
+      return 0;
+    }
     if (mode == "hold")
     {
       support::wait_for_parent();
@@ -185,6 +214,25 @@ int main(int argc, char** argv)
 
     const auto publication = support::require_value(writer.next_publication_id());
     const std::array payload{std::byte{0x31}, std::byte{0x42}, std::byte{0x53}, std::byte{0x64}};
+    if (mode == "segment-reservation-failure")
+    {
+      // Only the child loses room to grow a file. Its existing control/owner
+      // mappings remain usable, and the host filesystem is left untouched.
+      rlimit limit{};
+      if (::getrlimit(RLIMIT_FSIZE, &limit) != 0 || std::signal(SIGXFSZ, SIG_IGN) == SIG_ERR)
+      {
+        throw std::runtime_error("Cannot set up the segment reservation failure");
+      }
+      limit.rlim_cur = recorded::producer_segment_header_bytes;
+      if (::setrlimit(RLIMIT_FSIZE, &limit) != 0 ||
+          !support::has_error(writer.append(support::producer_append_request(publication, payload)),
+                             angaria::ErrorCode::IoError))
+      {
+        throw std::runtime_error("Exhausted segment reservation did not reject without a commit");
+      }
+      support::report('F');
+      return 0;
+    }
     const auto appended = support::require_value(publishing ? writer.append(
         support::producer_publishing_append_request(publication, payload, set, destinations)) : writer.append(
         support::producer_append_request(publication, payload)));

@@ -10,6 +10,8 @@
 
 namespace angaria::detail::mapped
 {
+  inline constexpr std::size_t queue_definition_fixed_bytes = 88;
+
   // Owning values for immutable format-2 topology definitions. Logical slices,
   // stable wire codes, and explicit integers replace native structure layouts.
   struct QueueDefinition

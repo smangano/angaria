@@ -367,6 +367,83 @@ def producer_credit_wait_example(executable, fixture, workspace):
             check(marker in output.splitlines(), f"{policy} credit wait lesson omitted {marker!r}: {output!r}")
 
 
+def producer_capacity_example(executable, fixture, workspace):
+    directory = workspace / "producer-capacity"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Telemetry has 1 of 2 records and 3904 bytes remaining.",
+        "Orders were delivered while the telemetry Queue was full and after telemetry returned LogFull.",
+    ):
+        check(marker in output.splitlines(), f"Producer capacity lesson omitted {marker!r}: {output!r}")
+
+
+def ephemeral_queue_example(executable, fixture, workspace):
+    directory = workspace / "ephemeral-queue"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "QueueFull left frame 2 unaccepted.",
+        "Borrowing frame 1 kept the Queue full.",
+        "The next receive returned the credit. Retrying delivered frame 2.",
+        "An owning copy still held frame 1 after both endpoints closed.",
+    ):
+        check(marker in output.splitlines(), f"Ephemeral Queue lesson omitted {marker!r}: {output!r}")
+
+
+def segmented_recording_example(executable, fixture, workspace):
+    directory = workspace / "segmented-recording"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    marker = "The archive replayed three frames after the writer closed."
+    check(marker in output.splitlines(), f"Segmented recording lesson omitted {marker!r}: {output!r}")
+
+
+def disk_limited_recording_example(executable, fixture, workspace):
+    directory = workspace / "disk-limited-recording"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in ("Twelve frames passed through one Queue slot and stayed on disk.",
+                   "After reopening, the archive replayed the first consumed frame."):
+        check(marker in output.splitlines(), f"Disk-limited recording lesson omitted {marker!r}: {output!r}")
+
+
+def recorded_retention_example(executable, fixture, workspace):
+    directory = workspace / "recorded-retention"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "The open Source and frozen archive each returned OwnershipBusy when reclaiming.",
+        "Reclaimed frames 1 and 2. The oldest publication now returns HistoryUnavailable.",
+        "The reopened Source and the new archive both start at frame 3.",
+    ):
+        check(marker in output.splitlines(), f"Recorded retention lesson omitted {marker!r}: {output!r}")
+
+
+def queue_profiles_example(executable, fixture, workspace):
+    directory = workspace / "queue-profiles"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Telemetry returned QueueFull while its consumer was stalled.",
+        "The recorded order arrived while telemetry was full.",
+        "After the endpoints closed, the archive replayed the order as its only record.",
+    ):
+        check(marker in output.splitlines(), f"Queue profiles lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -388,6 +465,18 @@ def main():
     parser.add_argument("cancelable_receive_configuration", type=Path, help="lesson 24 TOML fixture")
     parser.add_argument("producer_credit_wait", type=Path, help="lesson 25 producer credit wait executable")
     parser.add_argument("producer_credit_wait_configuration", type=Path, help="lesson 25 TOML fixture")
+    parser.add_argument("producer_capacity", type=Path, help="lesson 26 producer capacity executable")
+    parser.add_argument("producer_capacity_configuration", type=Path, help="lesson 26 TOML fixture")
+    parser.add_argument("ephemeral_queue", type=Path, help="lesson 27 ephemeral Queue executable")
+    parser.add_argument("ephemeral_queue_configuration", type=Path, help="lesson 27 TOML fixture")
+    parser.add_argument("segmented_recording", type=Path, help="lesson 28 segmented recording executable")
+    parser.add_argument("segmented_recording_configuration", type=Path, help="lesson 28 TOML fixture")
+    parser.add_argument("disk_limited_recording", type=Path, help="lesson 29 disk-limited recording executable")
+    parser.add_argument("disk_limited_recording_configuration", type=Path, help="lesson 29 TOML fixture")
+    parser.add_argument("recorded_retention", type=Path, help="lesson 30 recorded retention executable")
+    parser.add_argument("recorded_retention_configuration", type=Path, help="lesson 30 TOML fixture")
+    parser.add_argument("queue_profiles", type=Path, help="lesson 31 Queue profiles executable")
+    parser.add_argument("queue_profiles_configuration", type=Path, help="lesson 31 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -406,10 +495,18 @@ def main():
             bounded_bytes_example(arguments.bounded_bytes.resolve(), arguments.bounded_bytes_configuration.resolve(), workspace)
             cancelable_receive_example(arguments.cancelable_receive.resolve(), arguments.cancelable_receive_configuration.resolve(), workspace)
             producer_credit_wait_example(arguments.producer_credit_wait.resolve(), arguments.producer_credit_wait_configuration.resolve(), workspace)
+            producer_capacity_example(arguments.producer_capacity.resolve(), arguments.producer_capacity_configuration.resolve(), workspace)
+            ephemeral_queue_example(arguments.ephemeral_queue.resolve(), arguments.ephemeral_queue_configuration.resolve(), workspace)
+            segmented_recording_example(arguments.segmented_recording.resolve(), arguments.segmented_recording_configuration.resolve(), workspace)
+            disk_limited_recording_example(arguments.disk_limited_recording.resolve(),
+                                           arguments.disk_limited_recording_configuration.resolve(), workspace)
+            recorded_retention_example(arguments.recorded_retention.resolve(),
+                                       arguments.recorded_retention_configuration.resolve(), workspace)
+            queue_profiles_example(arguments.queue_profiles.resolve(), arguments.queue_profiles_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1
-    print("Primer examples passed, including cancelable receive and producer credit waits.")
+    print("Primer examples passed, including recorded and ephemeral Queues in one Session.")
     return 0
 
 

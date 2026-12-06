@@ -1,16 +1,16 @@
 # A programmer's first guide to Angaria
 
-Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry recorded messages between those participants.
+Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry messages between those participants.
 
-Framework **0.6.7** demonstrates Publishing and recovery in a five-process trading simulation. The runtime also supports four Source selection policies, both acknowledgment modes and configured stale-delivery loss. The twenty-two lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
+Framework **0.8.5** adds explicit reclamation of consumed disk-limited history. The thirty lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
 
 Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings. Lesson 21 publishes one message to two independent consumers and shows what happens when one Queue fills. Lesson 22 puts these calls together in five cooperating processes.
 
-**Register the complete catalog before starting messaging.** Register all Tasks, Fields, exact message schemas, Queues and Sources, then activate the connections. The first endpoint opening or publication-ID issuance seals that setup. Established send, receive, status lookup and acknowledgment use the producer-owned log and connection resources without acquiring the Session's administrative gate. Multiple outgoing Queues of one Task share its producer log; a message's schema identity selects its exact registered decoder.
+**Register the complete catalog before starting messaging.** Register all Tasks, Fields, exact message schemas, Queues and Sources, then activate the connections. The first endpoint opening or publication-ID issuance seals that setup. Established recorded send, receive, status lookup and acknowledgment use the producer-owned log and connection resources without acquiring the Session's administrative gate. Multiple recorded outgoing Queues of one Task share its producer log. A message's schema identity selects its exact registered decoder.
 
-Acknowledgment remains the default. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Returning transport credit makes room for a later message; it does not prove the application processed an earlier one or erase its recorded bytes. Both modes retain accepted messages for replay. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay.
+Acknowledgment remains the default for recorded Sources. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Recorded Queues retain accepted messages for replay in either acknowledgment mode. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay. Ephemeral Queues carry live messages without a processing acknowledgment or replay history. [Lesson 27](#27-send-live-telemetry-through-an-ephemeral-queue) demonstrates the shared-memory profile.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses mapped format **5.3** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.8** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_25_producer_credit_wait`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_30_reclaim_recorded_history`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -546,7 +546,7 @@ The 11 bytes are one Boolean byte, two flag bytes, one enum byte, six ASCII byte
 
 Field definitions remain immutable. Changing an enum mapping, width, or logical meaning requires a new Field ID and name, followed by a new message-schema version referencing it. A new message version alone cannot edit a Field used by earlier schemas. The existing base codes 0 through 25 retain their meanings; signed int8 adds code 26.
 
-Current Sessions use native format **5.3** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
+Current Sessions use native format **5.8** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
 
 This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope; Queue delivery follows its roadmap milestones.
 
@@ -1239,7 +1239,7 @@ Both accepted messages use the same schema. The first includes a zero byte and a
 
 The [Milestone 5 completion review](milestones/milestone-5-current-completion.md) records the public multi-input application and policy matrix. The [Milestone 6 completion review](milestones/milestone-6-completion.md) covers Publishing, the trading simulation and its native qualification.
 
-Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The next two lessons show the current wait operations. The [remaining milestone plan](milestones/milestones-7-10.md#8-ephemeral-queues-isolation-and-recorded-retention) covers ephemeral Queues and recorded retention.
+Acknowledgment changes certified processing progress without reclaiming immutable message bytes. Reserved progress and owner replacement can work while the producer log is full, subject to their own storage and counter checks. The next lessons show waits, producer capacity, and ephemeral Queues. The [remaining milestone plan](milestones/milestones-7-10.md#8-ephemeral-queues-isolation-and-recorded-retention) covers recorded retention.
 
 ## 24. Cancel a receive during shutdown
 
@@ -1283,6 +1283,127 @@ A waiting writer leaves other Queues on the same Task free to send. If one of th
 
 The [TOML setup](../examples/primer/producer-credit-wait.toml) uses Spin. On Linux, choose `wait = "eventfd"` in a fresh copy to let both sides sleep while waiting. Reliable direct writers support the wait in either acknowledgment mode. A receive can make room in the Queue while the producer log is still full. If `send_wait` returns `LogFull`, waiting for another receive will leave the log full because recorded messages remain available for replay. [Milestone 7 completion and qualification](milestones/milestone-7-completion.md) · [Credit and outcome rules](endpoint-waits.md#direct-writer-credit-wait)
 
+## 26. Give orders and telemetry separate producer budgets
+
+A producer Task keeps accepted frames in its own recorded log. The [TOML setup](../examples/primer/producer-capacity.toml) gives `Orders` the Session's default budget. `Telemetry` has a smaller log and a limit of two records. Each Task has a one-credit Queue feeding a separate Source. The [program](../examples/primer/26_producer_capacity.cpp) leaves the first telemetry frame unread while it sends and receives an order. It then drains the telemetry Queue and reaches the telemetry record limit. An order still goes through.
+
+```sh
+mkdir "$primer_workspace/26-capacity"
+cp examples/primer/producer-capacity.toml "$primer_workspace/26-capacity/settings.toml"
+./build/angaria_primer_26_producer_capacity "$primer_workspace/26-capacity/settings.toml"
+```
+
+```text
+Telemetry has 1 of 2 records and 3904 bytes remaining.
+Orders were delivered while the telemetry Queue was full and after telemetry returned LogFull.
+```
+
+After opening a writer, call `producer.producer_capacity()` on its owning Task. The result describes the bytes and record slots used, reserved, and remaining in that log. The configured byte budget includes a file header. The byte counts returned by the query cover the area where records are written. The lesson reports the remaining record and byte counts before telemetry reaches `LogFull`.
+
+A receive returns Queue credit. The accepted frame stays in the recorded log. A send needs enough credit for its destination and enough space for its complete encoded record in the producer log. Splitting Tasks gives orders and telemetry separate logs. Separate Sources give their receivers separate progress and outstanding deliveries. Both paths still share the host's CPU, memory, and storage. [Task budget settings](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
+
+## 27. Send live telemetry through an ephemeral Queue
+
+Use an **ephemeral Queue** for messages that are useful only while the producer and consumer are exchanging them. It reserves shared memory for a fixed number of payload slots on one host. The Session still keeps the catalog and Task claims. The Queue keeps live payloads and progress in shared memory, with no payload log, Queue backing file, or replay history.
+
+The [TOML setup](../examples/primer/ephemeral-queue.toml) gives `Frames` one slot with room for eight payload bytes. Its Source has only that input, uses Spin with Strict selection, and has acknowledgment set to None. The [program](../examples/primer/27_ephemeral_queue.cpp) opens the endpoints with `open_ephemeral_writer()` and `open_ephemeral_source()` after creating the Session. Use separate producer Tasks for recorded and ephemeral Queues.
+
+```sh
+mkdir "$primer_workspace/27-ephemeral"
+cp examples/primer/ephemeral-queue.toml "$primer_workspace/27-ephemeral/settings.toml"
+./build/angaria_primer_27_ephemeral_queue "$primer_workspace/27-ephemeral/settings.toml"
+```
+
+```text
+QueueFull left frame 2 unaccepted.
+Borrowing frame 1 kept the Queue full.
+The next receive returned the credit. Retrying delivered frame 2.
+An owning copy still held frame 1 after both endpoints closed.
+```
+
+The writer issues a publication ID and submits it with the frame. A successful `send()` returns the Queue sequence. The Source returns accepted frames in that order. With one slot, frame 2 cannot fit while frame 1 is waiting or borrowed. The next receive begins by releasing the previous borrow, even when it finds an empty Queue. Copy a `MessageView` before releasing it when the application needs its bytes longer.
+
+A **generation** is one live instance of the Queue. Within that generation, an identical retry of the last accepted ID returns its original sequence. Use the writer's `publication_status()` for that last acceptance or the newest issued ID. `NotFound` means the newest issued ID remains unaccepted. `HistoryUnavailable` means the writer cannot recover the requested outcome from its live window.
+
+Closing either endpoint retires that generation. After a crash, opening the replacement endpoint retires the old generation. Old endpoints report `QueueReset`. The surviving peer closes its old handle and opens a new one before exchanging messages again. Unread frames from the old generation are lost. A previously borrowed frame remains readable until the consumer's next receive or close. Choose a recorded Queue when the application needs recovery and replay after a restart.
+
+## 28. Record and replay through producer log segments
+
+A **segment** is a file for part of a producer Task's recording. The Session creates the recording's control file up front and reserves each segment when an append first needs it. The [TOML setup](../examples/primer/segmented-recording.toml) sets `producer_log_segment_bytes = 8192` on `Recorder`. Omitting this key uses a single preallocated producer log file.
+
+Each 3,000-byte frame in the [program](../examples/primer/28_segmented_recording.cpp) fits in one segment after its header and the record's framing. Only one frame fits per segment, so each send opens a new segment. The program closes the writer and Session, attaches again, and verifies the three publication IDs and payloads through `LogArchive`.
+
+```sh
+mkdir "$primer_workspace/28-segments"
+cp examples/primer/segmented-recording.toml "$primer_workspace/28-segments/settings.toml"
+./build/angaria_primer_28_segmented_recording "$primer_workspace/28-segments/settings.toml"
+```
+
+```text
+The archive replayed three frames after the writer closed.
+```
+
+`producer_log_bytes` is the total budget for the control file and all segment files. Segment headers and unused space skipped when an append advances to the next segment count toward that budget. A single encoded record must fit inside one segment. `send()` can return `LogFull` while the Queue still has credit. Receiving or acknowledging a frame leaves its accepted bytes available for replay. [Task storage settings](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
+
+## 29. Keep the Queue small as the recording grows
+
+The [TOML setup](../examples/primer/disk-limited-recording.toml) sets `producer_log_disk_limited = true` and `producer_log_segment_bytes = 8192` on `Recorder`. Disk-limited recording grows in segments as the filesystem can allocate them. The recording Task uses a reliable direct Queue and its Source uses `acknowledgment = "none"`.
+
+The [program](../examples/primer/29_disk_limited_recording.cpp) sends twelve frames through a Queue with one slot. Receiving each frame returns credit for the next send. The resulting `MessageView` borrows data for the documented receive lifetime. The program checks each view before the next receive and checks the first publication's status after subsequent sends have opened more segments. After both Tasks close, it reattaches and reads the oldest frame from `LogArchive`.
+
+```sh
+mkdir "$primer_workspace/29-disk-limited"
+cp examples/primer/disk-limited-recording.toml "$primer_workspace/29-disk-limited/settings.toml"
+./build/angaria_primer_29_disk_limited_recording "$primer_workspace/29-disk-limited/settings.toml"
+```
+
+```text
+Twelve frames passed through one Queue slot and stayed on disk.
+After reopening, the archive replayed the first consumed frame.
+```
+
+`producer_capacity()` reports used records and allocated storage. Available space is an estimate shared with other work on the filesystem. Keep the original publication ID if a call returns `OutcomeUnknown` and use `publication_status()` to check for earlier acceptance. [Task storage settings](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
+
+## 30. Reclaim consumed recorded history
+
+**Reclamation** releases the files that store an older part of the recording. The [TOML setup](../examples/primer/recorded-retention.toml) gives the disk-limited recorder one reliable Queue and a Source with acknowledgment disabled. The application chooses when to reclaim history and how long to keep it.
+
+The [program](../examples/primer/30_reclaim_recorded_history.cpp) sends and receives four frames. `recorded_retained_range()` reports which publications are still available. The producer requests reclamation through Queue sequence 2. An open Source and a frozen archive each protect their history and produce `OwnershipBusy`. After the Source closes and the archive goes out of scope, the same request frees the segments for frames 1 and 2.
+
+`publication_status()` returns `HistoryUnavailable` for frame 1, so the application treats its old outcome as unknown. The reopened Source and a new archive start at frame 3. The surviving frames keep their original Queue sequences and publication IDs.
+
+```sh
+mkdir "$primer_workspace/30-recorded-retention"
+cp examples/primer/recorded-retention.toml "$primer_workspace/30-recorded-retention/settings.toml"
+./build/angaria_primer_30_reclaim_recorded_history "$primer_workspace/30-recorded-retention/settings.toml"
+```
+
+```text
+The open Source and frozen archive each returned OwnershipBusy when reclaiming.
+Reclaimed frames 1 and 2. The oldest publication now returns HistoryUnavailable.
+The reopened Source and the new archive both start at frame 3.
+```
+
+## 31. Choose a Queue for orders and telemetry
+
+Choose a recorded Queue when the application needs to replay an accepted message. Choose an ephemeral Queue for live data that can expire with its connection. The [TOML setup](../examples/primer/queue-profiles.toml) uses recorded `Orders` and ephemeral `Telemetry` in the same Session. Each producer has its own Task, and each receiver has its own Task and Source.
+
+The [program](../examples/primer/31_choose_queue_profiles.cpp) leaves the telemetry receiver idle while it fills the one-slot Queue. The next telemetry send returns `QueueFull`. The program sends and receives an order before it reads the original telemetry sample and verifies its bytes. After the endpoints go out of scope, the program opens a `LogArchive` and checks that its only publication is the accepted order.
+
+```sh
+mkdir "$primer_workspace/31-queue-profiles"
+cp examples/primer/queue-profiles.toml "$primer_workspace/31-queue-profiles/settings.toml"
+./build/angaria_primer_31_choose_queue_profiles "$primer_workspace/31-queue-profiles/settings.toml"
+```
+
+```text
+Telemetry returned QueueFull while its consumer was stalled.
+The recorded order arrived while telemetry was full.
+After the endpoints closed, the archive replayed the order as its only record.
+```
+
+In an application, keep the order receiver moving even when the telemetry receiver is blocked. Separate Tasks and Queues give these paths separate credit and storage. Their processes can still compete for host resources such as CPU and memory. [Ephemeral Queue contract](ephemeral-queue.md) · [Milestone 8 completion review](milestones/milestone-8-completion.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1305,22 +1426,24 @@ The log stores persistent definitions and updates. Registry entries can fit with
 | `Conflict` | A name or identity is already registered with a different definition, or a publication ID was reused for different content. Inspect it; repeating the changed registration will not edit it. |
 | `SchemaConflict` | An immutable message schema disagrees with the requested definition. Register an appropriate new version. |
 | `CapacityExceeded` | A reserved entity/membership count or a sequence/operation counter is exhausted. Use the error path/message to distinguish them. |
-| `QueueFull` | This destination had no transport credit. Check the full report for acceptance on other routes. When every route rejected, let the consumer make progress and submit the same still-eligible ID. |
+| `QueueFull` | This destination had no transport credit. Let the consumer make progress before retrying a still-eligible ID. On an ephemeral Queue, a borrowed slot becomes available at the next receive. On recorded Publishing, check the full report for acceptance on other routes before retrying. |
+| `QueueReset` | The ephemeral Queue generation ended. Close and reopen both endpoints. |
+| `HistoryUnavailable` | The requested outcome is outside the available history. Treat it as unavailable when deciding whether to submit the work again. |
 | `AcceptanceAborted` | A destination had credit when another destination in the same all-destination set was full. The whole set rejects the publication. |
-| `LogFull` | The bounded log cannot hold the required append. Count capacity alone is insufficient. |
+| `LogFull` | The producer reached its configured log limit or the filesystem could not allocate space for disk-limited recording. Check producer capacity and storage. |
 | `IoError` | A native file operation or stored-state check failed. Inspect its path and message; an OS growth limit can fail even when the Session's byte budget has room. |
 | `OutcomeUnknown` | The caller could not establish the operation's final outcome. Keep the original publication identity or delivery-cleanup context and resolve recovery before deciding what to do next. |
 | `StaleDelivery` | A token no longer names the current borrow. An older token cannot acknowledge a new issuance or a replacement consumer's message. |
 
 Exact registration retries are useful because they preserve the existing definition without appending another copy. In contrast, repeated topology edits can consume log space. Claims and incarnation replacement use reserved state, allowing Task replacement even when append space is exhausted.
 
-Keep the Session's catalog, producer, connection, progress and lock files in place while programs use them. Administrative coordination checks protect setup and catalog operations; established messaging uses its admitted resources without that gate. Live file deletion/replacement and log rotation are outside the current supported lifecycle.
+Keep the Session's catalog, producer, connection, progress and lock files in place while programs use them. Administrative coordination checks protect setup and catalog operations. Established messaging uses its admitted resources without that gate. Let the runtime manage its segment files. Lesson 30 shows how an eligible producer can expire a consumed prefix through the public API.
 
 ### When an operation is interrupted
 
 A process can stop after Angaria commits a change but before the application sees its result. **Recovery** finishes or rolls back that interrupted operation before another participant starts new work. A failed call therefore needs more care than allocating another identity and trying again.
 
-For sending, save the `PublicationId` returned by `next_publication_id()` before calling `send`. If send returns `OutcomeUnknown`, look up that same ID with `Task::publication_status`. An Accepted result means the original message is already recorded; sending another ID would create another publication. A proven absent result lets the application decide whether to retry. An unchanged repeat under the still-current producer claim uses the original ID. A replacement producer can inspect older incarnations but must use its own current claim for new sending. If lookup itself fails, retain the ID and the error for later resolution. Lessons 14 and 16 show the public Result/Error checks for this path.
+For recorded sends, save the `PublicationId` returned by `next_publication_id()` before calling `send`. If send returns `OutcomeUnknown`, look up that same ID with `Task::publication_status`. An Accepted result means the original message is already recorded; sending another ID would create another publication. A proven absent result lets the application decide whether to retry. An unchanged repeat under the still-current producer claim uses the original ID. A replacement producer can inspect older incarnations but must use its own current claim for new sending. If lookup itself fails, retain the ID and the error for later resolution. Lessons 14 and 16 show the public Result/Error checks for this path.
 
 For receiving, keep the `DeliveryToken` for the current borrow and acknowledge after processing completes. If a consumer dies after doing its application work but before acknowledgment commits, recovery delivery can offer that message again. Applications that must avoid repeating an external side effect need their own record of completed work, often keyed by the original publication identity. Angaria's recorded acceptance and acknowledgment are separate from a database write or another application action.
 
@@ -1342,13 +1465,12 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. They are part of the [Milestone 6 completion review](milestones/milestone-6-completion.md). Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 8 | Choose between a recorded Queue and an ephemeral Queue that lives in shared memory. Keep critical traffic moving, monitor capacity, and manage recorded history across restart. |
 | 9 | Use advanced Field types, shared pools, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
@@ -1358,6 +1480,6 @@ The historical v0 queue demo and its delivery/file-format code are unavailable i
 
 The [fork-aware ownership optimization](performance-fork-aware-ownership.md) preserves the ownership rules taught here while reducing repeated checks during messaging. Applications still open their own handles and claims in each process; moving a handle does not transfer it to another process. The implementation's performance qualification uses these same public calls and retains the process/Thread and replay tests.
 
-The [final qualification study](milestone-4-final-qualification.md) measures ordinary successful sends separately from a workload that looks up every accepted ID. The application rule is the same as in the examples above: a known `Accepted` result already establishes acceptance; an uncertain outcome must be resolved using its original ID. Choosing acknowledgment-free delivery still records accepted messages for replay.
+The [final qualification study](milestone-4-final-qualification.md) measures ordinary successful recorded sends separately from a workload that looks up every accepted ID. A known `Accepted` result establishes acceptance. Resolve an uncertain outcome using its original ID. Recorded Queues keep accepted messages for replay in either acknowledgment mode.
 
 The [completed report](../benchmarks/results/milestone-4-final-qualification/README.md) shows both throughput and latency. Sending faster can fill a Queue sooner, so higher throughput can come with longer delivery times. It also shows how increasing credit trades more pending messages for latency, and why a slow consumer can make Spin waiting use substantial CPU. These are measured configuration choices, not promises that every application or payload beats nanomsg. The examples and public message/replay guarantees are unchanged.

@@ -1054,6 +1054,34 @@ namespace angaria::detail::recorded
     });
   }
 
+  Result<RecordedRetainedRange> RecordedProducer::recorded_retained_range() const
+  {
+    return protect<RecordedRetainedRange>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Recorded producer is empty or moved-from");
+      _state->check();
+      const auto& connection = *_state->_connection;
+      require(connection._delivery == DeliveryPolicy::RecoverFromLog && !connection._acknowledgedSequence,
+              ErrorCode::UnsupportedPolicy, "Retention requires reliable unacknowledged delivery");
+      return value(_state->_log->retained_range());
+    });
+  }
+
+  Result<RecordedReclamation> RecordedProducer::reclaim_recorded_prefix(std::uint64_t throughQueueSequence)
+  {
+    return protect<RecordedReclamation>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Recorded producer is empty or moved-from");
+      _state->check();
+      auto& connection = *_state->_connection;
+      require(connection._delivery == DeliveryPolicy::RecoverFromLog && !connection._acknowledgedSequence,
+              ErrorCode::UnsupportedPolicy, "Retention requires reliable unacknowledged delivery");
+      const auto accepted = value(_state->_log->queue_sequence(connection._queue));
+      const auto credit = connection.read_credit(accepted);
+      return value(_state->_log->reclaim_recorded_prefix(throughQueueSequence, credit));
+    });
+  }
+
   struct RecordedPublishing::State
   {
     std::shared_ptr<const ProducerPublishingBinding> _binding;
@@ -1375,6 +1403,7 @@ namespace angaria::detail::recorded
       MessageView _message;
       SelectionAdvance _advance;
       std::uint64_t _generation{};
+      std::shared_ptr<const void> _storage;
     };
 
     // The common owner is released last, after connection claims/mappings.
@@ -1401,6 +1430,9 @@ namespace angaria::detail::recorded
     std::uint64_t _returnedGapInput{progress_no_index};
     std::uint64_t _returnedGapEntry{};
     std::optional<PendingNone> _pendingNone;
+    // Credit can recycle the transport slot immediately. The current public
+    // borrow still keeps its disk-limited mapping until the next receive.
+    std::shared_ptr<const void> _receivedStorage;
     std::unique_ptr<SourceNotification> _notification;
     std::unique_ptr<ProducerNotification> _creditNotifier;
 
@@ -1697,6 +1729,14 @@ namespace angaria::detail::recorded
       else if (advance._randomAfterState)
       {
         _randomState = *advance._randomAfterState;
+      }
+      if (_pendingNone)
+      {
+        _receivedStorage = std::move(_pendingNone->_storage);
+      }
+      else if (input._candidate)
+      {
+        _receivedStorage = std::move(input._candidate->_storagePin);
       }
       input._candidate.reset();
       if (_hasLoss)
@@ -2144,6 +2184,7 @@ namespace angaria::detail::recorded
           selected._reader = static_cast<std::size_t>(found - state->_readers.begin());
           selected._cursor = value(found->_log.capture());
         }
+        selected._nextSequence = selected._cursor.first_ordinal();
         if (binding._delivery == DeliveryPolicy::AllowLoss)
         {
           selected._loss = std::make_unique<State::LossInput>();
@@ -2343,6 +2384,7 @@ namespace angaria::detail::recorded
     bool prepared{}, validating{};
     auto result = state.run<RecordedProbe>([&]() -> RecordedProbe
     {
+      state._receivedStorage.reset();
       // None has no durable pin/scheduler operation after binding. Its retained
       // actual-inode claim and endpoint ownership check suffice on this path.
       const auto snapshot = state._acknowledged || state._hasLoss ? value(state._progress.snapshot()) : ProgressSnapshot{};
@@ -2431,7 +2473,8 @@ namespace angaria::detail::recorded
           const auto* error = std::get_if<Error>(&update._outcome);
           if (update._image && (!error || error->_code == ErrorCode::OutcomeUnknown))
           {
-            state._pendingNone = State::PendingNone{*chosen, message, advance, update._image->_generation};
+            state._pendingNone = State::PendingNone{*chosen, message, advance, update._image->_generation,
+                record._storagePin};
           }
           const auto& image = state.finish_update(update);
           if (input._loss && image._inputIndex == *chosen)

@@ -38,13 +38,15 @@ namespace angaria::detail::mapped
     std::uint64_t _ownerPid{};
     std::filesystem::path _path;
     FileAccess _access{FileAccess::ReadOnly};
+    StorageExhaustion _exhaustion{StorageExhaustion::IoError};
     std::uint64_t _maxBytes{};
     FileIdentity _identity;
     std::shared_ptr<InodeState> _inode;
   };
 
   Error storage_error(ErrorCode code, const std::filesystem::path& path, std::string message);
-  Error native_io_error(const std::filesystem::path& path, std::string_view operation, int error);
+  Error native_io_error(const std::filesystem::path& path, std::string_view operation, int error,
+                        StorageExhaustion exhaustion = StorageExhaustion::IoError);
   std::uint64_t native_max_bytes();
   // Must precede any acquisition of an inherited process-local mutex.
   std::optional<Error> check_file_owner(const std::shared_ptr<NativeFileState>& state);

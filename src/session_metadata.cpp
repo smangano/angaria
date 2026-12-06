@@ -1,4 +1,5 @@
 #include "session_metadata.h"
+#include "producer_log_format.h"
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -29,6 +30,18 @@ namespace angaria::detail::mapped
     using angaria::detail::codec_require;
     using angaria::detail::read_unsigned_le;
     using angaria::detail::write_unsigned_le;
+
+    bool valid_producer_log_bytes(std::uint64_t bytes) noexcept
+    {
+      return bytes >= recorded::producer_header_bytes + recorded::minimum_publication_bytes &&
+             bytes <= max_log_bytes && bytes % recorded::publication_alignment == 0;
+    }
+
+    bool valid_producer_log_publications(std::uint64_t bytes, std::uint64_t publications) noexcept
+    {
+      return publications != 0 &&
+             publications <= (bytes - recorded::producer_header_bytes) / recorded::minimum_publication_bytes;
+    }
 
     bool valid_utf8(std::string_view text)
     {
@@ -211,10 +224,10 @@ namespace angaria::detail::mapped
     {
       const auto& options = definition._options;
       const auto& metadata = definition._metadata;
-      codec_require(options._producerLogBytes >= 4096 + 192 && options._producerLogBytes <= max_log_bytes &&
-                    options._producerLogBytes % 64 == 0 && options._producerLogPublications != 0 &&
-                    options._producerLogPublications <= (options._producerLogBytes - 4096) / 192,
+      codec_require(valid_producer_log_limits({options._producerLogBytes, options._producerLogPublications}),
                     code, "session.producer_log", "Invalid per-Task recording reservations");
+      codec_require(options._defaults._delivery != DeliveryPolicy::Ephemeral, code, "session.defaults.delivery",
+                    "Ephemeral delivery must be selected on an individual Queue");
       codec_require(wire::encode(options._defaults._acknowledgment, wire::acknowledgment_modes).has_value(),
                     code, "session.defaults.acknowledgment", "Unknown acknowledgment mode");
       codec_require(metadata._session != SessionId{}, code, "session.identity", "Session identity is zero");
@@ -250,10 +263,39 @@ namespace angaria::detail::mapped
       check_text(metadata._creatorUser, true, true, code, "session.creator_user");
     }
 
+    void check_disk_limited_task(const TaskDescriptor& descriptor, ErrorCode code)
+    {
+      codec_require(!descriptor._producerLogBytes, code, "task.producer_log_bytes",
+                    "Disk-limited recording cannot declare a producer log byte reservation");
+      codec_require(!descriptor._producerLogPublications, code, "task.producer_log_publications",
+                    "Disk-limited recording cannot declare a producer log record reservation");
+      codec_require(descriptor._producerLogSegmentBytes && recorded::valid_segmented_log_geometry(
+                        recorded::disk_log_file_bytes, *descriptor._producerLogSegmentBytes, true),
+                    code, "task.producer_log_segment_bytes",
+                    "Disk-limited recording requires a valid explicit segment size");
+    }
+
     void check_task_descriptor(const TaskDescriptor& descriptor, ErrorCode code)
     {
       check_text(descriptor._name, true, true, code, "task.name");
       check_text(descriptor._doc, false, false, code, "task.doc");
+      if (descriptor._producerLogDiskLimited)
+      {
+        check_disk_limited_task(descriptor, code);
+      }
+      codec_require(!descriptor._producerLogBytes || valid_producer_log_bytes(*descriptor._producerLogBytes),
+                    code, "task.producer_log_bytes", "Invalid producer log byte reservation");
+      codec_require(!descriptor._producerLogPublications || valid_producer_log_publications(
+                      descriptor._producerLogBytes.value_or(max_log_bytes), *descriptor._producerLogPublications),
+                    code, "task.producer_log_publications", "Invalid producer log record reservation");
+      if (const auto segment = descriptor._producerLogSegmentBytes)
+      {
+        codec_require(recorded::valid_log_segment_quantum(*segment) && *segment <= max_log_bytes,
+                      code, "task.producer_log_segment_bytes", "Invalid producer log segment size");
+        codec_require(!descriptor._producerLogBytes ||
+                        recorded::valid_segmented_log_geometry(*descriptor._producerLogBytes, *segment),
+                      code, "task.producer_log_segment_bytes", "Segment geometry exceeds the producer log budget or segment count");
+      }
       switch (descriptor._kind)
       {
       case TaskKind::Process:
@@ -279,6 +321,55 @@ namespace angaria::detail::mapped
               code, "task.process", "A thread Task needs a distinct parent Process Task");
     }
   } // namespace
+
+  bool valid_producer_log_limits(ProducerLogLimits limits) noexcept
+  {
+    if (limits._diskLimited)
+    {
+      return limits._bytes == recorded::disk_log_file_bytes &&
+             limits._publications == recorded::disk_log_publication_capacity &&
+             recorded::valid_segmented_log_geometry(limits._bytes, limits._segmentBytes, true);
+    }
+    return valid_producer_log_bytes(limits._bytes) && valid_producer_log_publications(limits._bytes, limits._publications) &&
+           (limits._segmentBytes == 0 || recorded::valid_segmented_log_geometry(limits._bytes, limits._segmentBytes));
+  }
+
+  Result<ProducerLogLimits> task_producer_log_limits(const TaskDescriptor& descriptor,
+                                                     const SessionOptions& defaults, ErrorCode code)
+  {
+    if (descriptor._producerLogDiskLimited)
+    {
+      try
+      {
+        check_disk_limited_task(descriptor, code);
+        return ProducerLogLimits{recorded::disk_log_file_bytes, recorded::disk_log_publication_capacity,
+                                 *descriptor._producerLogSegmentBytes, true};
+      }
+      catch (const CodecFailure& failure)
+      {
+        return failure._error;
+      }
+    }
+    const ProducerLogLimits limits{descriptor._producerLogBytes.value_or(defaults._producerLogBytes),
+                                   descriptor._producerLogPublications.value_or(defaults._producerLogPublications),
+                                   descriptor._producerLogSegmentBytes.value_or(0)};
+    if (!valid_producer_log_bytes(limits._bytes))
+    {
+      return Error{code, "Invalid producer log byte reservation", "task.producer_log_bytes"};
+    }
+    if (!valid_producer_log_publications(limits._bytes, limits._publications))
+    {
+      return Error{code, "The effective record reservation does not fit the effective byte reservation",
+                   "task.producer_log_publications"};
+    }
+    if (descriptor._producerLogSegmentBytes &&
+        !recorded::valid_segmented_log_geometry(limits._bytes, limits._segmentBytes))
+    {
+      return Error{code, "Segment geometry exceeds the effective byte reservation or segment count",
+                   "task.producer_log_segment_bytes"};
+    }
+    return limits;
+  }
 
   OperationResult validate_metadata_text(std::string_view text, bool required, bool noNull,
                                          const char* path, ErrorCode code)
@@ -418,13 +509,17 @@ namespace angaria::detail::mapped
     {
       check_task(definition, ErrorCode::InvalidArgument);
       const std::array<std::string_view, 2> strings{definition._descriptor._name, definition._descriptor._doc};
-      auto bytes = encode_strings(72, 32, strings, recordOffset, "task.definition");
+      auto bytes = encode_strings(task_definition_fixed_bytes, 32, strings, recordOffset, "task.definition");
       write_unsigned_le<std::uint64_t>(bytes, 0, static_cast<std::uint16_t>(definition._id));
       write_unsigned_le<std::uint16_t>(bytes, 8, static_cast<std::uint16_t>(definition._registration._createdBy));
       write_unsigned_le<std::uint64_t>(bytes, 16, static_cast<std::uint64_t>(definition._registration._createdAt.time_since_epoch().count()));
       write_unsigned_le<std::uint64_t>(bytes, 24, definition._registration._revision);
       write_unsigned_le<std::uint16_t>(bytes, 64, *wire::encode(definition._descriptor._kind, wire::task_kinds));
       write_unsigned_le<std::uint16_t>(bytes, 66, static_cast<std::uint16_t>(definition._descriptor._process.value_or(TaskId::Invalid)));
+      write_unsigned_le<std::uint32_t>(bytes, 68, definition._descriptor._producerLogDiskLimited ? 1 : 0);
+      write_unsigned_le<std::uint64_t>(bytes, 72, definition._descriptor._producerLogBytes.value_or(0));
+      write_unsigned_le<std::uint64_t>(bytes, 80, definition._descriptor._producerLogPublications.value_or(0));
+      write_unsigned_le<std::uint64_t>(bytes, 88, definition._descriptor._producerLogSegmentBytes.value_or(0));
       return bytes;
     }
     catch (const CodecFailure& failure)
@@ -438,9 +533,12 @@ namespace angaria::detail::mapped
   {
     try
     {
-      const auto strings = decode_strings<2>(immutableBody, 72, 32, recordOffset, "task.definition");
-      codec_require(all_zero(immutableBody.subspan(10, 6)) && all_zero(immutableBody.subspan(68, 4)),
+      const auto strings = decode_strings<2>(immutableBody, task_definition_fixed_bytes, 32, recordOffset, "task.definition");
+      codec_require(all_zero(immutableBody.subspan(10, 6)),
               ErrorCode::IoError, "task.definition", "Task state/reserved bytes are nonzero");
+      const auto producerFlags = read_unsigned_le<std::uint32_t>(immutableBody, 68);
+      codec_require(producerFlags <= 1, ErrorCode::IoError, "task.producer_log_disk_limited",
+                    "Unknown Task producer profile flags");
       const auto id = read_unsigned_le<std::uint64_t>(immutableBody, 0);
       codec_require(id != 0 && id <= max_entity_id, ErrorCode::IoError, "task.id", "Task key exceeds its 16-bit namespace");
       TaskDefinition definition;
@@ -449,10 +547,23 @@ namespace angaria::detail::mapped
       definition._descriptor._doc = strings[1];
       definition._descriptor._kind = decode_policy(read_unsigned_le<std::uint16_t>(immutableBody, 64),
           wire::task_kinds, "task.kind");
+      definition._descriptor._producerLogDiskLimited = producerFlags == 1;
       const auto parent = read_unsigned_le<std::uint16_t>(immutableBody, 66);
       if (parent != 0)
       {
         definition._descriptor._process = static_cast<TaskId>(parent);
+      }
+      if (const auto bytes = read_unsigned_le<std::uint64_t>(immutableBody, 72))
+      {
+        definition._descriptor._producerLogBytes = bytes;
+      }
+      if (const auto publications = read_unsigned_le<std::uint64_t>(immutableBody, 80))
+      {
+        definition._descriptor._producerLogPublications = publications;
+      }
+      if (const auto segment = read_unsigned_le<std::uint64_t>(immutableBody, 88))
+      {
+        definition._descriptor._producerLogSegmentBytes = segment;
       }
       definition._registration._createdBy = static_cast<TaskId>(read_unsigned_le<std::uint16_t>(immutableBody, 8));
       definition._registration._createdAt = UtcTimestamp{std::chrono::nanoseconds{

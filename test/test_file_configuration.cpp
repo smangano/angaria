@@ -532,6 +532,211 @@ acknowledgment = "required"
                  ErrorCode::ConfigurationMismatch, "session.producer_log_publications");
   }
 
+  TEST_F(FileConfigurationTest, TaskBudgetOverridesSurviveAttachAndSetTheActualWriterReservation)
+  {
+    auto defaults = replace_once(complete_configuration(), "config_version = 1", "config_version = 3");
+    defaults = replace_once(defaults, "max_log_bytes = 1048576",
+        "max_log_bytes = 1048576\nproducer_log_bytes = 16384\nproducer_log_publications = 16");
+    const auto configured = replace_once(defaults, "name = \"Feed\"",
+        "name = \"Feed\"\nproducer_log_bytes = 8192\nproducer_log_publications = 8");
+    const auto file = write_configuration(configured);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+
+    // An operational TOML file can name the producer without restating its budget.
+    auto attached = require_value(Session::attach_from_file(write_configuration(defaults, "operational.toml")));
+    auto registry = attached.registry();
+    const auto feedId = require_value(registry.find_task("Feed"));
+    const auto feedDescriptor = require_value(registry.describe_task(feedId));
+    EXPECT_EQ(feedDescriptor._producerLogBytes, 8192u);
+    EXPECT_EQ(feedDescriptor._producerLogPublications, 8u);
+    const auto consumerId = require_value(registry.find_task("Consumer"));
+    const auto consumerDescriptor = require_value(registry.describe_task(consumerId));
+    EXPECT_FALSE(consumerDescriptor._producerLogBytes.has_value());
+    EXPECT_FALSE(consumerDescriptor._producerLogPublications.has_value());
+    auto producer = require_value(attached.attach_task(feedId));
+    auto writer = require_value(producer.open_writer("Quotes"));
+    EXPECT_EQ(writer.id(), require_value(registry.find_queue("Quotes")));
+    const auto usage = require_value(producer.producer_capacity());
+    EXPECT_EQ(usage._reservedBytes, 4096u);
+    EXPECT_EQ(usage._reservedRecords, 8u);
+    EXPECT_EQ(usage._remainingRecords, 8u);
+
+    const auto changedBytes = replace_once(configured, "producer_log_bytes = 8192", "producer_log_bytes = 12288");
+    expect_error(Session::attach_from_file(write_configuration(changedBytes, "changed-bytes.toml")),
+                 ErrorCode::ConfigurationMismatch, "producer_log_bytes");
+    const auto changedRecords = replace_once(configured, "producer_log_publications = 8", "producer_log_publications = 9");
+    expect_error(Session::attach_from_file(write_configuration(changedRecords, "changed-records.toml")),
+                 ErrorCode::ConfigurationMismatch, "producer_log_publications");
+    EXPECT_EQ(require_value(Session::attach_from_file(file)).identity(), created._session.identity());
+    const auto future = configured + "\n[[tasks]]\nname = \"Later\"\nproducer_log_publications = 2\n";
+    auto withFuture = require_value(Session::attach_from_file(write_configuration(future, "future.toml")));
+    expect_error(withFuture.registry().find_task("Later"), ErrorCode::NotFound, "task");
+  }
+
+  TEST_F(FileConfigurationTest, ValidatesInheritedTaskLimitsAndOwnerQueueCreditBeforePublishingSession)
+  {
+    const auto defaults = replace_once(complete_configuration(), "config_version = 1", "config_version = 3");
+    const auto impossiblePair = replace_once(defaults, "name = \"Feed\"",
+        "name = \"Feed\"\nproducer_log_bytes = 4288");
+    expect_creation_failure(impossiblePair, ErrorCode::InvalidConfiguration, "producer_log");
+
+    // The Queue defaults to eight credits. The producer's own limit, rather
+    // than the Session's much larger default, must allow each reserved credit.
+    const auto excessiveCredit = replace_once(defaults, "name = \"Feed\"",
+        "name = \"Feed\"\nproducer_log_publications = 7");
+    expect_creation_failure(excessiveCredit, ErrorCode::InvalidConfiguration, "ring_capacity");
+  }
+
+  TEST_F(FileConfigurationTest, TaskSegmentQuantumSurvivesAttachmentAndRejectsAnExplicitMismatch)
+  {
+    const auto defaults = replace_once(complete_configuration(), "config_version = 1", "config_version = 3");
+    const auto configured = replace_once(defaults, "name = \"Feed\"",
+        "name = \"Feed\"\nproducer_log_bytes = 32768\nproducer_log_publications = 32\nproducer_log_segment_bytes = 8192");
+    for (const auto malformed : {"4096", "8193", "32768"})
+    {
+      const auto invalid = replace_once(configured, "producer_log_segment_bytes = 8192",
+          std::string{"producer_log_segment_bytes = "} + malformed);
+      expect_creation_failure(invalid, ErrorCode::InvalidConfiguration, "producer_log_segment_bytes");
+    }
+
+    const auto file = write_configuration(configured);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+    // An operational TOML file can omit producer geometry. The registered
+    // Task's quantum still determines how its writer opens the same files.
+    auto attached = require_value(Session::attach_from_file(write_configuration(defaults, "operational.toml")));
+    auto registry = attached.registry();
+    const auto producer = require_value(registry.find_task("Feed"));
+    const auto consumer = require_value(registry.find_task("Consumer"));
+    EXPECT_EQ(require_value(registry.describe_task(producer))._producerLogSegmentBytes, 8192u);
+    EXPECT_FALSE(require_value(registry.describe_task(consumer))._producerLogSegmentBytes);
+    EXPECT_EQ(attached.identity(), created._session.identity());
+
+    const auto changed = replace_once(configured, "producer_log_segment_bytes = 8192", "producer_log_segment_bytes = 12288");
+    expect_error(Session::attach_from_file(write_configuration(changed, "changed-segment.toml")),
+                 ErrorCode::ConfigurationMismatch, "producer_log_segment_bytes");
+  }
+
+  TEST_F(FileConfigurationTest, DiskLimitedTaskAcceptsReliableDirectQueuesAndPreservesProfileOnAttachment)
+  {
+    const auto config = replace_once(settings(), "config_version = 1", "config_version = 3") +
+        replace_once(tasks(), "name = \"Feed\"",
+                     "name = \"Feed\"\nproducer_log_disk_limited = true\nproducer_log_segment_bytes = 8192") +
+        schemas() + R"toml(
+[[source_sets]]
+name = "Inputs"
+owner = "Consumer"
+acknowledgment = "none"
+
+[[queues]]
+name = "Quotes"
+producer = "Feed"
+source_set = "Inputs"
+)toml";
+
+    // These unsupported configurations fail before the Session is published.
+    expect_creation_failure(replace_once(config, "producer_log_disk_limited = true", "producer_log_disk_limited = \"true\""),
+                            ErrorCode::InvalidConfiguration, "producer_log_disk_limited");
+    expect_creation_failure(replace_once(config, "producer_log_segment_bytes = 8192", ""),
+                            ErrorCode::InvalidConfiguration, "producer_log_segment_bytes");
+    for (const std::string_view key : {"producer_log_bytes", "producer_log_publications"})
+    {
+      expect_creation_failure(replace_once(config, "producer_log_disk_limited = true",
+                                  "producer_log_disk_limited = true\n" + std::string{key} + " = 16384"),
+                              ErrorCode::InvalidConfiguration, key);
+    }
+    expect_creation_failure(replace_once(config, "acknowledgment = \"none\"", "acknowledgment = \"required\""),
+                            ErrorCode::UnsupportedPolicy, "producer");
+    expect_creation_failure(config + "\ndelivery = \"allow_loss\"\n", ErrorCode::UnsupportedPolicy, "producer");
+    expect_creation_failure(config + R"toml(
+[[publishing_sets]]
+name = "Updates"
+owner = "Feed"
+destinations = ["Quotes"]
+)toml", ErrorCode::UnsupportedPolicy, "owner");
+
+    auto created = require_value(Session::create_from_file(write_configuration(config), "Setup"));
+    const auto partial = replace_once(config, "producer_log_segment_bytes = 8192", "");
+    auto attached = require_value(Session::attach_from_file(write_configuration(partial, "operational.toml")));
+    auto registry = attached.registry();
+    auto feedId = require_value(registry.find_task("Feed"));
+    const auto descriptor = require_value(registry.describe_task(feedId));
+    EXPECT_TRUE(descriptor._producerLogDiskLimited);
+    EXPECT_EQ(descriptor._producerLogSegmentBytes, 8192u);
+    EXPECT_EQ(created._session.identity(), attached.identity());
+    expect_error(Session::attach_from_file(write_configuration(replace_once(config,
+                     "producer_log_disk_limited = true", "producer_log_disk_limited = false"), "changed-mode.toml")),
+                 ErrorCode::ConfigurationMismatch, "producer_log_disk_limited");
+
+    auto producer = require_value(attached.attach_task(feedId));
+    auto writer = require_value(producer.open_writer("Quotes"));
+    EXPECT_EQ(writer.id(), require_value(registry.find_queue("Quotes")));
+    const auto capacity = require_value(producer.producer_capacity());
+    EXPECT_TRUE(capacity._diskLimited);
+    EXPECT_EQ(capacity._usedRecords, 0u);
+    EXPECT_EQ(capacity._reservedBytes, 0u);
+    EXPECT_EQ(capacity._reservedRecords, 0u);
+  }
+
+  TEST_F(FileConfigurationTest, EphemeralQueueRequiresExplicitBudgetAndADedicatedSource)
+  {
+    const auto configuration = settings() + tasks() + schemas() + R"toml(
+[[source_sets]]
+name = "TelemetryInput"
+owner = "Consumer"
+acknowledgment = "none"
+
+[[queues]]
+name = "Telemetry"
+producer = "Feed"
+source_set = "TelemetryInput"
+delivery = "ephemeral"
+ephemeral_payload_bytes = 1024
+)toml";
+    expect_creation_failure(replace_once(configuration, "delivery = \"recover_from_log\"", "delivery = \"ephemeral\""),
+                            ErrorCode::InvalidConfiguration, "defaults.queue.delivery");
+    expect_creation_failure(replace_once(configuration, "ephemeral_payload_bytes = 1024", ""),
+                            ErrorCode::InvalidConfiguration, "ephemeral_payload_bytes");
+    expect_creation_failure(replace_once(configuration, "ephemeral_payload_bytes = 1024", "ephemeral_payload_bytes = 67108864"),
+                            ErrorCode::InvalidConfiguration, "ephemeral_payload_bytes");
+    expect_creation_failure(replace_once(configuration, "acknowledgment = \"none\"", "acknowledgment = \"required\""),
+                            ErrorCode::InvalidConfiguration, "source_set");
+    expect_creation_failure(configuration + R"toml(
+[[queues]]
+name = "SecondInput"
+producer = "Setup"
+source_set = "TelemetryInput"
+)toml", ErrorCode::InvalidConfiguration, "source_set");
+    expect_creation_failure(configuration + R"toml(
+[[source_sets]]
+name = "RecordedInput"
+owner = "Consumer"
+
+[[queues]]
+name = "Recorded"
+producer = "Feed"
+source_set = "RecordedInput"
+)toml", ErrorCode::InvalidConfiguration, "producer");
+    expect_creation_failure(configuration + R"toml(
+[[publishing_sets]]
+name = "Outputs"
+owner = "Feed"
+destinations = ["Telemetry"]
+)toml", ErrorCode::InvalidConfiguration, "destinations");
+
+    const auto file = write_configuration(configuration);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+    auto attached = require_value(Session::attach_from_file(file));
+    EXPECT_EQ(created._session.identity(), attached.identity());
+    auto registry = attached.registry();
+    const auto queue = require_value(registry.find_queue("Telemetry"));
+    const auto descriptor = require_value(registry.describe_queue(queue));
+    EXPECT_EQ(descriptor._delivery, DeliveryPolicy::Ephemeral);
+    EXPECT_EQ(descriptor._ephemeralPayloadBytes, 1024u);
+    const auto different = replace_once(configuration, "ephemeral_payload_bytes = 1024", "ephemeral_payload_bytes = 2048");
+    expect_error(Session::attach_from_file(write_configuration(different, "different.toml")),
+                 ErrorCode::ConfigurationMismatch, "ephemeral_payload_bytes");
+  }
+
   TEST_F(FileConfigurationTest, InvalidAcknowledgmentNamesFailBeforePublishingASession)
   {
     const auto text = replace_once(settings(), "wait = \"spin\"", "wait = \"spin\"\nacknowledgment = \"eventual\"") + tasks();

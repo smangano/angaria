@@ -80,7 +80,7 @@ namespace angaria::detail
     for (std::size_t index = 1; index < configuration._tasks.size(); ++index)
     {
       const auto& entry = configuration._tasks[index];
-      budget.append({definition_bytes(72, entry._descriptor)}, 48, entry._path);
+      budget.append({definition_bytes(mapped::task_definition_fixed_bytes, entry._descriptor)}, 48, entry._path);
     }
     for (const auto& entry : configuration._fields)
     {
@@ -103,7 +103,7 @@ namespace angaria::detail
       const auto sourceIndex = static_cast<std::size_t>(entry._descriptor._sourceSet) - 1;
       const auto& source = configuration._sources.at(sourceIndex);
       const auto count = ++members.at(sourceIndex);
-      budget.append({definition_bytes(80, entry._descriptor),
+      budget.append({definition_bytes(mapped::queue_definition_fixed_bytes, entry._descriptor),
           definition_bytes(96, source._descriptor, multiply_bytes(count, 2))},
           add_bytes(96, multiply_bytes(count, 32)), entry._path);
     }
@@ -124,9 +124,16 @@ namespace angaria::detail
     }
     for (const auto& entry : configuration._queues)
     {
-      const auto capacity = entry._descriptor._ringCapacity.value_or(configuration._options._defaults._ringCapacity);
-      budget.append({definition_bytes(80, entry._descriptor), multiply_bytes(capacity, mapped::ring_slot_bytes)},
-          80, entry._path + ".activation");
+      const auto bytes = definition_bytes(mapped::queue_definition_fixed_bytes, entry._descriptor);
+      if (entry._descriptor._delivery == DeliveryPolicy::Ephemeral)
+      {
+        budget.append({bytes}, 48, entry._path + ".activation");
+      }
+      else
+      {
+        const auto capacity = entry._descriptor._ringCapacity.value_or(configuration._options._defaults._ringCapacity);
+        budget.append({bytes, multiply_bytes(capacity, mapped::ring_slot_bytes)}, 80, entry._path + ".activation");
+      }
     }
     for (const auto& entry : configuration._publishing)
     {

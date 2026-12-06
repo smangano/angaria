@@ -8,6 +8,10 @@
 
 Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets and producer-owned Publishing Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. A Publishing Queue Set lets a producer publish one message to several destination Queues, with all-destination acceptance or partial acceptance and explicit retry. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria).
 
+Framework **0.8.7** is the Milestone 8 integration release. The [completion review](docs/milestones/milestone-8-completion.md) describes how to combine recorded orders and ephemeral telemetry and links the Mac Studio and Neo evidence. [Lesson 31](docs/primer.md#31-choose-a-queue-for-orders-and-telemetry) demonstrates both Queue profiles in one Session.
+
+Framework **0.8.5** adds [explicit reclamation of consumed recorded history](docs/producer-log.md#recorded-retention-and-reclamation) for an eligible disk-limited producer. Framework **0.8.4** adds [disk-limited recording with a bounded runtime working set](docs/producer-log.md#disk-limited-recording). Framework **0.8.3** adds [bounded, on-demand segments for recorded producer logs](docs/producer-log.md#on-demand-producer-segments). Framework **0.8.2** adds [fileless ephemeral Queues](docs/ephemeral-queue.md). Framework **0.8.1** starts Milestone 8 with per-Task recorded producer budgets and a capacity query. Separate producer Tasks can keep order and telemetry logs independently bounded. [Producer capacity lesson](docs/primer.md#26-give-orders-and-telemetry-separate-producer-budgets) · [Budget settings](docs/configuration.md#tasks)
+
 Framework **0.7.8** integrates Milestone 7. Recorded messaging accepts [bounded byte payloads](docs/bounded-byte-payloads.md) through direct Queues and Publishing. Sources support cancelable receive, and reliable direct writers support cancelable waits for Queue credit. The [completion review](docs/milestones/milestone-7-completion.md) records the supported profiles and links to the measurements.
 
 Framework **0.6.8** is the Milestone 6 integration version. The [completion review](docs/milestones/milestone-6-completion.md) describes the supported profile, and the [integration benchmark report](benchmarks/results/milestone-6-integration/REPORT.md) records the Mac Studio and Linux ARM64 checks. Start with the [two-consumer Publishing lesson](docs/primer.md#21-publish-one-message-to-two-independent-consumers), then run the [five-process trading simulation](docs/primer.md#22-run-a-five-process-trading-simulation).
@@ -46,7 +50,7 @@ Framework **0.5.5** adds [WeightedRandom selection](docs/milestones/milestone-5.
 
 Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alongside default `recover_from_log`. Consumers report exact `DeliveryGap` ranges and protect their resume message; skipping never certifies processing or removes accepted log records. [Lesson 20](examples/primer/20_allowed_loss.cpp) demonstrates gaps, reopening and retained replay. Use fresh format-5 Sessions.
 
-All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.3**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
+All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.8**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
 
 The current profile supports multiple outgoing Queues and exact or bounded-byte schemas per producer Task, Process and Thread Tasks, optional acknowledgment, explicit retry of retained Partial publications, replacement, backlog recovery, owning Message copies and public log replay/export. Framework **0.7.6** qualifies [cancelable receive and bounded direct-writer waits](docs/endpoint-waits.md) together with Spin and Linux `eventfd`. [Supported profiles](docs/milestones/milestone-7-native-qualification.md) · [Mac Studio and Neo results](benchmarks/results/milestone-7-native-qualification/REPORT.md)
 
@@ -64,7 +68,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its 25 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to bounded byte payloads, receiver shutdown and waiting for Queue credit.
+Start with the [programmer primer](docs/primer.md). Its 28 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to bounded byte payloads, cancelable waits, producer capacity, ephemeral Queues, and growing a recorded log in segments.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive

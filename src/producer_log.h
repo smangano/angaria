@@ -56,6 +56,13 @@ namespace angaria::detail::recorded
     }
   };
 
+  // Limits for an archive's bounded-memory scan of retained disk history.
+  struct ProducerScanBounds
+  {
+    std::uint64_t _bytes;
+    std::uint64_t _records;
+  };
+
   struct ProducerAppendRequest
   {
     PublicationId _publication{};
@@ -116,7 +123,11 @@ namespace angaria::detail::recorded
     RecoveryBeforeScan,
     PartialMaterialization,
     BeforeCommit,
-    AfterCommit
+    AfterCommit,
+    SegmentBeforePublish,
+    RetentionBeforePublish,
+    RetentionAfterPublish,
+    RetentionAfterUnlink
   };
 
   // Private qualification seam, absent from ordinary opens. RecoveryBeforeScan
@@ -151,6 +162,8 @@ namespace angaria::detail::recorded
   {
   public:
     std::uint64_t committed_end() const noexcept;
+    std::uint64_t retained_bytes() const noexcept;
+    std::uint64_t first_ordinal() const noexcept;
     std::size_t record_count() const noexcept;
 
   private:
@@ -160,6 +173,8 @@ namespace angaria::detail::recorded
     std::uint64_t _device{};
     std::uint64_t _inode{};
     std::uint64_t _end{};
+    std::uint64_t _start{producer_header_bytes};
+    std::size_t _base{};
     std::size_t _index{};
     std::size_t _limit{};
   };
@@ -215,6 +230,10 @@ namespace angaria::detail::recorded
     Result<PublicationRecordView> view(const LogReference& reference) const;
     Result<std::uint64_t> committed_end() const;
     Result<std::size_t> record_count() const;
+    // The public Task holds its producer mutex while reading this snapshot.
+    Result<ProducerCapacity> capacity() const;
+    Result<RecordedRetainedRange> retained_range() const;
+    Result<RecordedReclamation> reclaim_recorded_prefix(std::uint64_t through, std::uint64_t returnedCredit);
     // Derived accepted Queue progress, rebuilt at open and advanced at commit.
     // Reading it does not inspect files or traverse retained Publications.
     Result<std::uint64_t> queue_sequence(QueueId queue) const;
@@ -241,7 +260,8 @@ namespace angaria::detail::recorded
     // Unbound thread affinity requires external serialization (public Task or
     // archive cursor); process/fork ownership is still checked in both modes.
     static Result<ProducerLogReader> open(const std::filesystem::path& logPath,
-                                          const ProducerLogOptions& options, bool threadBound = true);
+                                          const ProducerLogOptions& options, bool threadBound = true,
+                                          std::optional<ProducerScanBounds> bounds = {});
     // Validate only newly acquired committed ranges and freeze an explicit cut.
     Result<ProducerReplayCursor> capture();
     Result<std::optional<PublicationRecordView>> next(ProducerReplayCursor& cursor) const;

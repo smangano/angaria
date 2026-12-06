@@ -29,7 +29,7 @@ Each row supports exact-size Binary and bounded opaque byte schemas through the 
 - Save the publication ID outside the producer process when replacement must resolve acceptance. `SendTimeout` and `Cancelled` mean this invocation committed no append. A concurrent caller can still resolve or accept the same ID. After `OutcomeUnknown` or loss of the sender, use the saved ID with `Task::publication_status`. A replacement consumer can reissue an unresolved Required delivery. With None and `RecoverFromLog`, delivery can repeat from the beginning. [Direct publication outcomes](../direct-publication.md) · [Source recovery](../source-selection-contract.md#authoritative-state-and-recovery)
 - Queue credit counts messages. Each producer log has separate, fixed byte and record reservations. Returned credit and acknowledgments leave accepted records in the log, so a full log can stop fresh writes even when Queue credit is available. Capture and inspection apply their own budgets. [Recorded Queue storage](../recorded-queue.md) · [Capture and inspection](../capture-inspection.md)
 
-Use the current native Session and connection format **5.3**, Source progress format **3.0** and synchronization revision **2**. Create a fresh development Session when coming from earlier native formats. [Format compatibility](../endpoint-waits.md#format-and-exposure)
+Step 7.6 used native Session and connection format **5.3**, Source progress format **3.0** and synchronization revision **2**. Use the [current format compatibility contract](../endpoint-waits.md#format-and-exposure) when creating fresh Sessions on later framework versions.
 
 ## Correctness and runnable examples
 
