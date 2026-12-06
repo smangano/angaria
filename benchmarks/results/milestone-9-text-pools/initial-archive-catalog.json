@@ -1,0 +1,2192 @@
+{
+  "archive_id": "2026-12-06-m9-4-text-pools-77c1c79",
+  "archive_index_sha256": "b640db1d3ced5788407d12b9671d924cf70559980c48b08dce1040168caf309e",
+  "checksums_sha256": "7bc3429321fd4ae30593b25d799fdd966976619704a5827be7b382151a2e7fe8",
+  "files": [
+    {
+      "archive_path": "mac-development/pool-capacity-fix/01/command.json",
+      "bytes": 221,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/01/command.json",
+      "sha256": "0cd078e486f4429e641e4d3d7100a1020ed4105efd5f2a3f053f61d0e1966fa0"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/01/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/01/result.json",
+      "sha256": "6b54b527fe94cb273d14dc7cd8dbf7e95580f9ae22fa7f3f119ec85099a49485"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/01/sha256.json",
+      "bytes": 343,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/01/sha256.json",
+      "sha256": "ee679ae05e74b06d12f71921e64beb8fa76e07219482a79a0f9d85b8f6fcd5ee"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/01/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/01/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/01/stdout.json",
+      "bytes": 618,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/01/stdout.json",
+      "sha256": "11e268d2d56daa71461104921d42d73db4ec3a5ce099882cef18b036d770b88a"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/compile.command.json",
+      "bytes": 592,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/compile.command.json",
+      "sha256": "9fffced21ada7b20025913887ac0e841f2ae23a6409b64a7522298d74cc2229e"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/compile.result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/compile.result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/compile.stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/compile.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/compile.stdout.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/compile.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac-development/pool-capacity-fix/manifest.json",
+      "bytes": 489,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/pool-capacity-fix/manifest.json",
+      "sha256": "fd74f91b56768100fa877d7cec6c8a442c68d2f8318c5bf1b3af5f191c5c84df"
+    },
+    {
+      "archive_path": "mac-development/rerun/build.log",
+      "bytes": 4586,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/rerun/build.log",
+      "sha256": "ebaff2deb40f13f69ae05e1f42682eb8e67076abc44af94abdbac4f7c5f06954"
+    },
+    {
+      "archive_path": "mac-development/rerun/ctest.log",
+      "bytes": 420310,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/rerun/ctest.log",
+      "sha256": "7e6df12366ca01d9cab5e80df9905921f95e9648b71fabbf8ae45ce31293d9cd"
+    },
+    {
+      "archive_path": "mac-development/rerun/ctest.xml",
+      "bytes": 1278959,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/rerun/ctest.xml",
+      "sha256": "9865c0376155eeb68d784fd589d667b5a5fec54c5f5276a720aa72d32b771a23"
+    },
+    {
+      "archive_path": "mac-development/setup/head-strict/CMakeCache.txt",
+      "bytes": 18341,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/setup/head-strict/CMakeCache.txt",
+      "sha256": "5ac241fd46ac512935b14dc5f1607bc070b6f5acba9454e0221e66d0c1ccf0ef"
+    },
+    {
+      "archive_path": "mac-development/setup/head-strict/build.log",
+      "bytes": 28177,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/setup/head-strict/build.log",
+      "sha256": "37ecea1b4a4df7667841c62c9e865ea3021e58a62c22768df45e41e5aff16a8a"
+    },
+    {
+      "archive_path": "mac-development/setup/head-strict/configure.log",
+      "bytes": 901,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/setup/head-strict/configure.log",
+      "sha256": "40a8d6c33e53000189f323c7c622237d0be92e883beee2e382576d83b72d3a0d"
+    },
+    {
+      "archive_path": "mac-development/setup/head-strict/ctest.log",
+      "bytes": 433698,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/setup/head-strict/ctest.log",
+      "sha256": "a57956745d57b49b2484d055e609a54500a4227964991cd851283a4571cebe44"
+    },
+    {
+      "archive_path": "mac-development/setup/head-strict/ctest.xml",
+      "bytes": 1283476,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac-development/setup/head-strict/ctest.xml",
+      "sha256": "6516c5b9fed832ee5f7e2ff56d039d467cf2a986ee1fe9e7211b3da3841429ec"
+    },
+    {
+      "archive_path": "mac/codec/drivers/baseline",
+      "bytes": 1436632,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/drivers/baseline",
+      "sha256": "de14e4ec50a111d412919dd004e892c68ea7517b2d53a8d8a104cc7c83be4991"
+    },
+    {
+      "archive_path": "mac/codec/drivers/candidate",
+      "bytes": 1501560,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/drivers/candidate",
+      "sha256": "1cac08b2541d3d556b4ae3ed80cb9486277d9b12b323f10a9fa739b917a909f0"
+    },
+    {
+      "archive_path": "mac/codec/logs/after-codec.log",
+      "bytes": 5501,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/logs/after-codec.log",
+      "sha256": "319cb21de8992f0c2dc62602c27f95b115aada62098edf25b51d52a4477807ff"
+    },
+    {
+      "archive_path": "mac/codec/logs/before-codec.log",
+      "bytes": 5505,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/logs/before-codec.log",
+      "sha256": "9bc66f17e2e3e9d71ac02e7379ed1c5710695e127d5e844948cca1c811b75ea8"
+    },
+    {
+      "archive_path": "mac/codec/logs/codec.log",
+      "bytes": 1260,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/logs/codec.log",
+      "sha256": "bfdbee4c906fd1e74dfb2ccf8ebccf587419f233a6aa6968c9d1a2c3d9c41f08"
+    },
+    {
+      "archive_path": "mac/codec/logs/verify.log",
+      "bytes": 50,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/logs/verify.log",
+      "sha256": "207ea527bfb1af5ba8adcdbef390da897aac6f56a861cf138d566945710f659b"
+    },
+    {
+      "archive_path": "mac/codec/setup/baseline-driver.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/setup/baseline-driver.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/setup/baseline.CMakeCache.txt",
+      "bytes": 23491,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/setup/baseline.CMakeCache.txt",
+      "sha256": "d5f1a3ab817e08f4df8fe179b23a906e8639877eb1bdf1368ef753d2f55c8caa"
+    },
+    {
+      "archive_path": "mac/codec/setup/candidate-driver.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/setup/candidate-driver.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/setup/candidate.CMakeCache.txt",
+      "bytes": 23495,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/setup/candidate.CMakeCache.txt",
+      "sha256": "3333fb2f9fbc40c538dde1548993e85de11e5d453fd133d81c0de1db9e5291bb"
+    },
+    {
+      "archive_path": "mac/codec/setup/compiler.log",
+      "bytes": 200,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/setup/compiler.log",
+      "sha256": "ce403379b194079b66c357f092406ba3c976e92f75e4a332c2580339788ba1b1"
+    },
+    {
+      "archive_path": "mac/codec/summary.json",
+      "bytes": 10777,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/summary.json",
+      "sha256": "ffb21fc7633ba9cb01e06eda2564790b982cdd6de74ad8eaa48f2a57f7295139"
+    },
+    {
+      "archive_path": "mac/codec/timing/01/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/01/command.json",
+      "sha256": "3aa5c434632274d95877615aa358d3f93c5760df9c1ca412efadb04476e0637f"
+    },
+    {
+      "archive_path": "mac/codec/timing/01/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/01/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/01/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/01/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/01/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/01/stdout.json",
+      "sha256": "382dfccd7ff9afd9d5ec3a6dd66fa8038e6743264e55f8508c7ea7cd80f3317e"
+    },
+    {
+      "archive_path": "mac/codec/timing/02/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/02/command.json",
+      "sha256": "4e027cdb75ad7c30003b428fbd6b74166128db7613484fb0ffdfd1883ba6c01d"
+    },
+    {
+      "archive_path": "mac/codec/timing/02/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/02/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/02/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/02/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/02/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/02/stdout.json",
+      "sha256": "6aad252a1df1d7a26feb862f751b83900fe8f62131c846595ce64a1528c128a0"
+    },
+    {
+      "archive_path": "mac/codec/timing/03/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/03/command.json",
+      "sha256": "acae826e0a28c57ac066328f399a5a43c2812b639d3d7920d9b2df751332d2d1"
+    },
+    {
+      "archive_path": "mac/codec/timing/03/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/03/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/03/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/03/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/03/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/03/stdout.json",
+      "sha256": "f2d8a1a097cde1f229134005c1869fbf9f5b3301ec376ae4456a2d43f6ddfdbd"
+    },
+    {
+      "archive_path": "mac/codec/timing/04/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/04/command.json",
+      "sha256": "b7545663636c8d5dad18ba0a30c85f4a6b3b770fe8e21e07e0791c59d5220e2a"
+    },
+    {
+      "archive_path": "mac/codec/timing/04/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/04/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/04/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/04/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/04/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/04/stdout.json",
+      "sha256": "e94e16862edf65b177ca3b7e321c250add0d5ab2583cb78905a0a2c5460ea2bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/05/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/05/command.json",
+      "sha256": "666a9431136418a66701104a0f9d136ec6414f6eefbcfd5c93d15373fb4c87d4"
+    },
+    {
+      "archive_path": "mac/codec/timing/05/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/05/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/05/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/05/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/05/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/05/stdout.json",
+      "sha256": "8b3df7fac44feca71f04161c68ed9bb710985e8824cb508c6a546241321d96e3"
+    },
+    {
+      "archive_path": "mac/codec/timing/06/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/06/command.json",
+      "sha256": "fa1e7049c26d2f535e8845c1462a9f7b3c8f8f0a3f2b0e106301b2f5d4806f0b"
+    },
+    {
+      "archive_path": "mac/codec/timing/06/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/06/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/06/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/06/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/06/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/06/stdout.json",
+      "sha256": "75fe79d9135852c74cb9e72359a34b00a9b3da15e7d1bd9ca0bb4ba03c1863d9"
+    },
+    {
+      "archive_path": "mac/codec/timing/07/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/07/command.json",
+      "sha256": "19e49b1523187fe14640577a64ccb7130952852249f374beaddcdc24499b9adc"
+    },
+    {
+      "archive_path": "mac/codec/timing/07/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/07/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/07/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/07/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/07/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/07/stdout.json",
+      "sha256": "1048baffacabad5f0fa91f6a1463bb71af18c22c674cc95bc13ed63e186ed833"
+    },
+    {
+      "archive_path": "mac/codec/timing/08/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/08/command.json",
+      "sha256": "22f5af3a00bc09299f2ab19142c710cf52cd642b4c71d87d287f95295fa8df00"
+    },
+    {
+      "archive_path": "mac/codec/timing/08/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/08/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/08/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/08/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/08/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/08/stdout.json",
+      "sha256": "88a1a07a138ddf4fdc6a71e8d683f1cacdc204fafe5dacfa84edd3cca699cf0a"
+    },
+    {
+      "archive_path": "mac/codec/timing/09/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/09/command.json",
+      "sha256": "b0f003854a26d9e974ca1b17eb898ee951f9176300144d745d167ef9a1e0e4c7"
+    },
+    {
+      "archive_path": "mac/codec/timing/09/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/09/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/09/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/09/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/09/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/09/stdout.json",
+      "sha256": "2a55268f6f06a663c8160e007abb11ac28ffcec9d81bf5dce6baa2a13499085d"
+    },
+    {
+      "archive_path": "mac/codec/timing/10/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/10/command.json",
+      "sha256": "a8d16685e318f457317a28558c7aeda59ae1f3c0efd5d07ee0bc75f1ee36af72"
+    },
+    {
+      "archive_path": "mac/codec/timing/10/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/10/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/10/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/10/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/10/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/10/stdout.json",
+      "sha256": "7199dac5b78b4331ae4df60803e2cbd023f655cbb9bbc3fd497c922f3b13000c"
+    },
+    {
+      "archive_path": "mac/codec/timing/11/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/11/command.json",
+      "sha256": "b51735dcc19c83fc3a2f59a3db8760e4d84892066863270669f7fcfb33fb4c66"
+    },
+    {
+      "archive_path": "mac/codec/timing/11/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/11/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/11/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/11/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/11/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/11/stdout.json",
+      "sha256": "8a6f8e465f9fedc7b44883ffe4c8be93c79da876e35a842b2b972bcba6240e07"
+    },
+    {
+      "archive_path": "mac/codec/timing/12/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/12/command.json",
+      "sha256": "62eac744a2d8a898bc070207826cfc8ee16408c2915f4f2f485202b8c84eb240"
+    },
+    {
+      "archive_path": "mac/codec/timing/12/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/12/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/12/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/12/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/12/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/12/stdout.json",
+      "sha256": "7d4cbb4b7e882eb67fecd9592d8e413644ad683f1be53cf956a4e86587f5f19c"
+    },
+    {
+      "archive_path": "mac/codec/timing/13/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/13/command.json",
+      "sha256": "206dce6c3a20212bbac17cd259bd85ae66ba814508d65b5cfec082c82a8d5294"
+    },
+    {
+      "archive_path": "mac/codec/timing/13/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/13/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/13/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/13/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/13/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/13/stdout.json",
+      "sha256": "d088332abc1c400cacdf67dd1f6b803d7622cd5ee93202265dd7a90ae912b00c"
+    },
+    {
+      "archive_path": "mac/codec/timing/14/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/14/command.json",
+      "sha256": "a54adc723e11f0ed1d5b64cd16c1f940bdb6ed339cec1b14039eef8ab6d0d4c7"
+    },
+    {
+      "archive_path": "mac/codec/timing/14/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/14/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/14/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/14/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/14/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/14/stdout.json",
+      "sha256": "33ed9d25366c25be6728790a8e7255632e730a1680736ff1c86cb6f0af83eb01"
+    },
+    {
+      "archive_path": "mac/codec/timing/15/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/15/command.json",
+      "sha256": "42f152e4c2edb1e201fc7a15a4978adf4f673d6dd0f905ade43034a59d52a410"
+    },
+    {
+      "archive_path": "mac/codec/timing/15/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/15/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/15/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/15/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/15/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/15/stdout.json",
+      "sha256": "13d66408ee5134194ef7e5e8ad3701f6dab38cf1735687fe0641c02706cad505"
+    },
+    {
+      "archive_path": "mac/codec/timing/16/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/16/command.json",
+      "sha256": "86b2d0f9c2c49dd1171e2bb4ba644b9706521ecb3c413552d337ad544e251ef7"
+    },
+    {
+      "archive_path": "mac/codec/timing/16/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/16/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/16/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/16/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/16/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/16/stdout.json",
+      "sha256": "c309ffc06346432bcfb95ebf64434390924872ddf6bfeb6daec4390c9c3f7569"
+    },
+    {
+      "archive_path": "mac/codec/timing/17/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/17/command.json",
+      "sha256": "d006d1f179dcc8722ed390457acf696fb1c0423ae02d4cd6c737cc0aed78bc23"
+    },
+    {
+      "archive_path": "mac/codec/timing/17/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/17/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/17/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/17/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/17/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/17/stdout.json",
+      "sha256": "bacde8e85813c7f9d77a3a53a56cb24cb18ebd47c30acf10f2aaa66415d22818"
+    },
+    {
+      "archive_path": "mac/codec/timing/18/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/18/command.json",
+      "sha256": "effa165aad5d29119dc6859d551899d961b3bee40278babae001260fed4b2e0b"
+    },
+    {
+      "archive_path": "mac/codec/timing/18/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/18/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/18/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/18/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/18/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/18/stdout.json",
+      "sha256": "41a3fa3ed3d16cd96ab55a4c04a7940cbb473673c4f37193fa45ee723bb6c006"
+    },
+    {
+      "archive_path": "mac/codec/timing/19/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/19/command.json",
+      "sha256": "fa1e7049c26d2f535e8845c1462a9f7b3c8f8f0a3f2b0e106301b2f5d4806f0b"
+    },
+    {
+      "archive_path": "mac/codec/timing/19/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/19/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/19/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/19/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/19/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/19/stdout.json",
+      "sha256": "695c8513162a614176e0e8e7b8db0a123493095cfd289ccf21c69d68a2ce2f3b"
+    },
+    {
+      "archive_path": "mac/codec/timing/20/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/20/command.json",
+      "sha256": "666a9431136418a66701104a0f9d136ec6414f6eefbcfd5c93d15373fb4c87d4"
+    },
+    {
+      "archive_path": "mac/codec/timing/20/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/20/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/20/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/20/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/20/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/20/stdout.json",
+      "sha256": "e25389c666b2f11d00b8bad351f55539f5c8b87532eb9a1a2c1ee777bceed886"
+    },
+    {
+      "archive_path": "mac/codec/timing/21/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/21/command.json",
+      "sha256": "b7545663636c8d5dad18ba0a30c85f4a6b3b770fe8e21e07e0791c59d5220e2a"
+    },
+    {
+      "archive_path": "mac/codec/timing/21/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/21/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/21/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/21/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/21/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/21/stdout.json",
+      "sha256": "4d022a5cb334e04995811df450cda27e5197c57e134c5982e02e9e6681e3101b"
+    },
+    {
+      "archive_path": "mac/codec/timing/22/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/22/command.json",
+      "sha256": "acae826e0a28c57ac066328f399a5a43c2812b639d3d7920d9b2df751332d2d1"
+    },
+    {
+      "archive_path": "mac/codec/timing/22/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/22/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/22/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/22/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/22/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/22/stdout.json",
+      "sha256": "097c13f1faded4933e5fb7f7c13b3767f5a84755930037036140bec6d2266c28"
+    },
+    {
+      "archive_path": "mac/codec/timing/23/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/23/command.json",
+      "sha256": "4e027cdb75ad7c30003b428fbd6b74166128db7613484fb0ffdfd1883ba6c01d"
+    },
+    {
+      "archive_path": "mac/codec/timing/23/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/23/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/23/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/23/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/23/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/23/stdout.json",
+      "sha256": "ab9398e8eff5cb4085b01d4bb4d541ffa7f0aee4cc56ab89c35e7718331951e6"
+    },
+    {
+      "archive_path": "mac/codec/timing/24/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/24/command.json",
+      "sha256": "3aa5c434632274d95877615aa358d3f93c5760df9c1ca412efadb04476e0637f"
+    },
+    {
+      "archive_path": "mac/codec/timing/24/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/24/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/24/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/24/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/24/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/24/stdout.json",
+      "sha256": "9a582a6d733ca823b0af3efa6724d09be35ae89fa63749462ef560df172e6065"
+    },
+    {
+      "archive_path": "mac/codec/timing/25/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/25/command.json",
+      "sha256": "62eac744a2d8a898bc070207826cfc8ee16408c2915f4f2f485202b8c84eb240"
+    },
+    {
+      "archive_path": "mac/codec/timing/25/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/25/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/25/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/25/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/25/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/25/stdout.json",
+      "sha256": "655715db71465d8c35b1a20603169ad5b0327cdcd5fa1d909078a7ce0f60fb99"
+    },
+    {
+      "archive_path": "mac/codec/timing/26/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/26/command.json",
+      "sha256": "b51735dcc19c83fc3a2f59a3db8760e4d84892066863270669f7fcfb33fb4c66"
+    },
+    {
+      "archive_path": "mac/codec/timing/26/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/26/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/26/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/26/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/26/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/26/stdout.json",
+      "sha256": "f0378b0d98ceb2d9082d394303cedc046d489593ae2e8682091f9c212b4c5db1"
+    },
+    {
+      "archive_path": "mac/codec/timing/27/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/27/command.json",
+      "sha256": "a8d16685e318f457317a28558c7aeda59ae1f3c0efd5d07ee0bc75f1ee36af72"
+    },
+    {
+      "archive_path": "mac/codec/timing/27/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/27/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/27/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/27/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/27/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/27/stdout.json",
+      "sha256": "53c8165bd614acf895de34ef0f58fb0f4a77b771a71aa434033086af1ef17d9e"
+    },
+    {
+      "archive_path": "mac/codec/timing/28/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/28/command.json",
+      "sha256": "b0f003854a26d9e974ca1b17eb898ee951f9176300144d745d167ef9a1e0e4c7"
+    },
+    {
+      "archive_path": "mac/codec/timing/28/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/28/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/28/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/28/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/28/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/28/stdout.json",
+      "sha256": "de3da1610f8b4e5eb37b6c897a87a9fab70c12043835ee9cbea1c4bc96adcffb"
+    },
+    {
+      "archive_path": "mac/codec/timing/29/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/29/command.json",
+      "sha256": "22f5af3a00bc09299f2ab19142c710cf52cd642b4c71d87d287f95295fa8df00"
+    },
+    {
+      "archive_path": "mac/codec/timing/29/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/29/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/29/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/29/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/29/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/29/stdout.json",
+      "sha256": "edf08059fbadaa5dcb987efb250b36d0471dc691db29601c40808a6a8692c7c9"
+    },
+    {
+      "archive_path": "mac/codec/timing/30/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/30/command.json",
+      "sha256": "19e49b1523187fe14640577a64ccb7130952852249f374beaddcdc24499b9adc"
+    },
+    {
+      "archive_path": "mac/codec/timing/30/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/30/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/30/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/30/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/30/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/30/stdout.json",
+      "sha256": "a2df95e3637174f1252f3ae2acd83da10feb3f30a2f70211fed830de39aaa7e0"
+    },
+    {
+      "archive_path": "mac/codec/timing/31/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/31/command.json",
+      "sha256": "effa165aad5d29119dc6859d551899d961b3bee40278babae001260fed4b2e0b"
+    },
+    {
+      "archive_path": "mac/codec/timing/31/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/31/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/31/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/31/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/31/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/31/stdout.json",
+      "sha256": "a8ee1b5ad90238ce8d8517e3b2ba2f2e49e6fc2014366fbba3ceaf353232f615"
+    },
+    {
+      "archive_path": "mac/codec/timing/32/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/32/command.json",
+      "sha256": "d006d1f179dcc8722ed390457acf696fb1c0423ae02d4cd6c737cc0aed78bc23"
+    },
+    {
+      "archive_path": "mac/codec/timing/32/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/32/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/32/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/32/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/32/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/32/stdout.json",
+      "sha256": "c3728cd7e14d46233ef6d001917bda7d7808c63a34c3066a9c2482a5e0abd4a8"
+    },
+    {
+      "archive_path": "mac/codec/timing/33/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/33/command.json",
+      "sha256": "86b2d0f9c2c49dd1171e2bb4ba644b9706521ecb3c413552d337ad544e251ef7"
+    },
+    {
+      "archive_path": "mac/codec/timing/33/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/33/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/33/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/33/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/33/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/33/stdout.json",
+      "sha256": "3575139e321bc994f3cdc02be52fb1ee00348c9289d7828f5db9408bfdef6fb2"
+    },
+    {
+      "archive_path": "mac/codec/timing/34/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/34/command.json",
+      "sha256": "42f152e4c2edb1e201fc7a15a4978adf4f673d6dd0f905ade43034a59d52a410"
+    },
+    {
+      "archive_path": "mac/codec/timing/34/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/34/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/34/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/34/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/34/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/34/stdout.json",
+      "sha256": "ee96e995219b945ddab4a49d8dcdbf08041e0f888ea9866a88ff26446ebe3087"
+    },
+    {
+      "archive_path": "mac/codec/timing/35/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/35/command.json",
+      "sha256": "a54adc723e11f0ed1d5b64cd16c1f940bdb6ed339cec1b14039eef8ab6d0d4c7"
+    },
+    {
+      "archive_path": "mac/codec/timing/35/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/35/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/35/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/35/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/35/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/35/stdout.json",
+      "sha256": "9e20d694da726a48bb3d564a8991754eddd5050f7a2e9fc9b2791873454b867f"
+    },
+    {
+      "archive_path": "mac/codec/timing/36/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/36/command.json",
+      "sha256": "206dce6c3a20212bbac17cd259bd85ae66ba814508d65b5cfec082c82a8d5294"
+    },
+    {
+      "archive_path": "mac/codec/timing/36/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/36/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/36/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/36/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/36/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/36/stdout.json",
+      "sha256": "1608304567b4620e01e8eae1beae0484b058b7df7502e1a3dc2d322d3050c506"
+    },
+    {
+      "archive_path": "mac/codec/timing/37/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/37/command.json",
+      "sha256": "3aa5c434632274d95877615aa358d3f93c5760df9c1ca412efadb04476e0637f"
+    },
+    {
+      "archive_path": "mac/codec/timing/37/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/37/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/37/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/37/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/37/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/37/stdout.json",
+      "sha256": "8996b02cad636a3699ceb69bf4fdf86956d5e9a5f22f4842162e8ad96b8a5d00"
+    },
+    {
+      "archive_path": "mac/codec/timing/38/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/38/command.json",
+      "sha256": "4e027cdb75ad7c30003b428fbd6b74166128db7613484fb0ffdfd1883ba6c01d"
+    },
+    {
+      "archive_path": "mac/codec/timing/38/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/38/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/38/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/38/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/38/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/38/stdout.json",
+      "sha256": "a262d34ac241319419fa51630ae890888df2ae22a08930e65832983f296e9676"
+    },
+    {
+      "archive_path": "mac/codec/timing/39/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/39/command.json",
+      "sha256": "acae826e0a28c57ac066328f399a5a43c2812b639d3d7920d9b2df751332d2d1"
+    },
+    {
+      "archive_path": "mac/codec/timing/39/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/39/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/39/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/39/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/39/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/39/stdout.json",
+      "sha256": "588502110bbcc5a759ea878d34c113454a23d14647be71c2f6b851a332a84745"
+    },
+    {
+      "archive_path": "mac/codec/timing/40/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/40/command.json",
+      "sha256": "b7545663636c8d5dad18ba0a30c85f4a6b3b770fe8e21e07e0791c59d5220e2a"
+    },
+    {
+      "archive_path": "mac/codec/timing/40/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/40/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/40/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/40/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/40/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/40/stdout.json",
+      "sha256": "be5d9f6e61bee55fb7c555d1512219c45d23b21880118dcc218b625939f2aa58"
+    },
+    {
+      "archive_path": "mac/codec/timing/41/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/41/command.json",
+      "sha256": "666a9431136418a66701104a0f9d136ec6414f6eefbcfd5c93d15373fb4c87d4"
+    },
+    {
+      "archive_path": "mac/codec/timing/41/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/41/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/41/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/41/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/41/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/41/stdout.json",
+      "sha256": "a8710bd458fd967e783c59eb4a641c8b839981dc7fe4f9e81c64f8541f914046"
+    },
+    {
+      "archive_path": "mac/codec/timing/42/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/42/command.json",
+      "sha256": "fa1e7049c26d2f535e8845c1462a9f7b3c8f8f0a3f2b0e106301b2f5d4806f0b"
+    },
+    {
+      "archive_path": "mac/codec/timing/42/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/42/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/42/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/42/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/42/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/42/stdout.json",
+      "sha256": "621595b1cc6c97fc070e0b8592ce1d93b2ed580edff2ad5f82cce3ad35cc9632"
+    },
+    {
+      "archive_path": "mac/codec/timing/43/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/43/command.json",
+      "sha256": "19e49b1523187fe14640577a64ccb7130952852249f374beaddcdc24499b9adc"
+    },
+    {
+      "archive_path": "mac/codec/timing/43/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/43/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/43/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/43/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/43/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/43/stdout.json",
+      "sha256": "0be0c92bd87a972eb46c38522d9b719675a2db527c4a72921ba44576a677bcd6"
+    },
+    {
+      "archive_path": "mac/codec/timing/44/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/44/command.json",
+      "sha256": "22f5af3a00bc09299f2ab19142c710cf52cd642b4c71d87d287f95295fa8df00"
+    },
+    {
+      "archive_path": "mac/codec/timing/44/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/44/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/44/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/44/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/44/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/44/stdout.json",
+      "sha256": "244f02ae9b116d931778e4db9a809a6a6a06a29225963833a4e172aa01066bd5"
+    },
+    {
+      "archive_path": "mac/codec/timing/45/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/45/command.json",
+      "sha256": "b0f003854a26d9e974ca1b17eb898ee951f9176300144d745d167ef9a1e0e4c7"
+    },
+    {
+      "archive_path": "mac/codec/timing/45/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/45/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/45/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/45/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/45/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/45/stdout.json",
+      "sha256": "b6cdba82a8641ced259786a7c2023b6214df2a0e8c33e1210a6562174503e270"
+    },
+    {
+      "archive_path": "mac/codec/timing/46/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/46/command.json",
+      "sha256": "a8d16685e318f457317a28558c7aeda59ae1f3c0efd5d07ee0bc75f1ee36af72"
+    },
+    {
+      "archive_path": "mac/codec/timing/46/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/46/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/46/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/46/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/46/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/46/stdout.json",
+      "sha256": "ec3106fb20aa15079be77c1ab8d13f15b24fb940a0b81d441ee97e2f5e18928a"
+    },
+    {
+      "archive_path": "mac/codec/timing/47/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/47/command.json",
+      "sha256": "b51735dcc19c83fc3a2f59a3db8760e4d84892066863270669f7fcfb33fb4c66"
+    },
+    {
+      "archive_path": "mac/codec/timing/47/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/47/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/47/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/47/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/47/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/47/stdout.json",
+      "sha256": "eb8211a3d229a425c7fedbce6da1f9f4544bd2e4b1c86bbe1d4fb3d5f236899d"
+    },
+    {
+      "archive_path": "mac/codec/timing/48/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/48/command.json",
+      "sha256": "62eac744a2d8a898bc070207826cfc8ee16408c2915f4f2f485202b8c84eb240"
+    },
+    {
+      "archive_path": "mac/codec/timing/48/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/48/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/48/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/48/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/48/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/48/stdout.json",
+      "sha256": "5391f541de626a19ac5abb27b1a6eba0c5ccbd4d3e0e4196b07238e186d9cbce"
+    },
+    {
+      "archive_path": "mac/codec/timing/49/command.json",
+      "bytes": 149,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/49/command.json",
+      "sha256": "206dce6c3a20212bbac17cd259bd85ae66ba814508d65b5cfec082c82a8d5294"
+    },
+    {
+      "archive_path": "mac/codec/timing/49/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/49/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/49/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/49/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/49/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/49/stdout.json",
+      "sha256": "4d6a174fb4cc5031c2b74ae97450a4713afb35f2f51c3ac72effd89bf79a9268"
+    },
+    {
+      "archive_path": "mac/codec/timing/50/command.json",
+      "bytes": 148,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/50/command.json",
+      "sha256": "a54adc723e11f0ed1d5b64cd16c1f940bdb6ed339cec1b14039eef8ab6d0d4c7"
+    },
+    {
+      "archive_path": "mac/codec/timing/50/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/50/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/50/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/50/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/50/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/50/stdout.json",
+      "sha256": "a35d06580ef2c6dc739f83f399f55f23a8e4b48f0b111442b28e756ef8199a36"
+    },
+    {
+      "archive_path": "mac/codec/timing/51/command.json",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/51/command.json",
+      "sha256": "42f152e4c2edb1e201fc7a15a4978adf4f673d6dd0f905ade43034a59d52a410"
+    },
+    {
+      "archive_path": "mac/codec/timing/51/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/51/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/51/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/51/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/51/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/51/stdout.json",
+      "sha256": "feadc4e0c1c7bd31a04634f67f6561910d28ec396c3a359218e43d317645c861"
+    },
+    {
+      "archive_path": "mac/codec/timing/52/command.json",
+      "bytes": 145,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/52/command.json",
+      "sha256": "86b2d0f9c2c49dd1171e2bb4ba644b9706521ecb3c413552d337ad544e251ef7"
+    },
+    {
+      "archive_path": "mac/codec/timing/52/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/52/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/52/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/52/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/52/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/52/stdout.json",
+      "sha256": "e0f18c7249e5b920e69a4bf5af8470a2235db7cb6949f673f6a48d9adf8110ef"
+    },
+    {
+      "archive_path": "mac/codec/timing/53/command.json",
+      "bytes": 146,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/53/command.json",
+      "sha256": "d006d1f179dcc8722ed390457acf696fb1c0423ae02d4cd6c737cc0aed78bc23"
+    },
+    {
+      "archive_path": "mac/codec/timing/53/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/53/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/53/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/53/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/53/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/53/stdout.json",
+      "sha256": "992667f5b883a4a343eabf095d8fd420f2e88c10caf447fcf76141772e31f72f"
+    },
+    {
+      "archive_path": "mac/codec/timing/54/command.json",
+      "bytes": 147,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/54/command.json",
+      "sha256": "effa165aad5d29119dc6859d551899d961b3bee40278babae001260fed4b2e0b"
+    },
+    {
+      "archive_path": "mac/codec/timing/54/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/54/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "mac/codec/timing/54/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/54/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/codec/timing/54/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/54/stdout.json",
+      "sha256": "08d0138f7911bff93caab735e44efa9cb24f671b44ca977ae5e85ffd67743aeb"
+    },
+    {
+      "archive_path": "mac/codec/timing/manifest.json",
+      "bytes": 9781,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/codec/timing/manifest.json",
+      "sha256": "2872c85dcc5f1c5e172a306fb46e0360b90d3825c46a06555e942581fde9f779"
+    },
+    {
+      "archive_path": "mac/logs/head-host.log",
+      "bytes": 17879,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/logs/head-host.log",
+      "sha256": "46c072e02f8bc26793b316e902a413aa87c5e391e4eeda3b91840917f1b628c4"
+    },
+    {
+      "archive_path": "mac/logs/strict-host.log",
+      "bytes": 449679,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/logs/strict-host.log",
+      "sha256": "3c546360cdfed0e6992d2b5dcc8d2c2692890f96f1db3fe1add170b10a98ed7e"
+    },
+    {
+      "archive_path": "mac/logs/time-host.log",
+      "bytes": 31212,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/logs/time-host.log",
+      "sha256": "b96036a5381b4ef08e35aece3ae86dd66cfa4260a292afbedad08e4946249a28"
+    },
+    {
+      "archive_path": "mac/pool/logs/after-pool.log",
+      "bytes": 5517,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/logs/after-pool.log",
+      "sha256": "28571383dc867dfef73077b0e05bd9f439436363595164ff5ddbada1a5cfcf0b"
+    },
+    {
+      "archive_path": "mac/pool/logs/before-pool.log",
+      "bytes": 5498,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/logs/before-pool.log",
+      "sha256": "c222a45b0e279cba77583ff495f1392f476d71718fe8e8bfc46d79710ae503d1"
+    },
+    {
+      "archive_path": "mac/pool/logs/pool.log",
+      "bytes": 7681,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/logs/pool.log",
+      "sha256": "b00873fa6b9e27a17dcb60907cadbf170847ccc028eb925a4c8f5d211e55b50d"
+    },
+    {
+      "archive_path": "mac/pool/timing/01/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/01/command.json",
+      "sha256": "a9bb35ded14311b92d078a3bd3d23ebd2179199aba631c7dc4d64ea27bf45951"
+    },
+    {
+      "archive_path": "mac/pool/timing/01/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/01/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/01/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/01/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/01/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/01/sha256.json",
+      "sha256": "9af52e304af16cb7f502a774873ec3185d1534bddcac9e2fe2352ab5d34d4140"
+    },
+    {
+      "archive_path": "mac/pool/timing/01/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/01/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/01/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/01/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/02/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/02/command.json",
+      "sha256": "ae20b7145140d949b79f90a7e1a04f1ee0079b54f0fbc9070e1ce47968f2de92"
+    },
+    {
+      "archive_path": "mac/pool/timing/02/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/02/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/02/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/02/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/02/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/02/sha256.json",
+      "sha256": "902b874348bafc7897f9ccf63161e46dde0a073bf7f999bb7247a82c419fab9e"
+    },
+    {
+      "archive_path": "mac/pool/timing/02/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/02/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/02/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/02/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/03/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/03/command.json",
+      "sha256": "a5625660333f77740c4a49ed6286cad0a9e468fa9a711c6dd63f406eb98700de"
+    },
+    {
+      "archive_path": "mac/pool/timing/03/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/03/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/03/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/03/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/03/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/03/sha256.json",
+      "sha256": "e8e4a6da24f26c39c0d3a7d7e3789ac6441f19e052054140ee6555c793e9d0d7"
+    },
+    {
+      "archive_path": "mac/pool/timing/03/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/03/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/03/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/03/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/04/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/04/command.json",
+      "sha256": "4dd6466e2b16e67cb39bc96a73d8c01c06e0019b0a5c01853f72ebc46a2972d5"
+    },
+    {
+      "archive_path": "mac/pool/timing/04/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/04/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/04/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/04/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/04/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/04/sha256.json",
+      "sha256": "6f16e4675c564704a9554d8c7b467cbebc374bf9e358fce426e46e413fc3f739"
+    },
+    {
+      "archive_path": "mac/pool/timing/04/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/04/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/04/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/04/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/05/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/05/command.json",
+      "sha256": "b17c1e04c9be427f878b92b524d242274cf59504b18eeb6efd2c06661d9fd345"
+    },
+    {
+      "archive_path": "mac/pool/timing/05/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/05/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/05/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/05/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/05/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/05/sha256.json",
+      "sha256": "c21f32544667ac0c838376280d99a9a0cbe11a3ff27ed67fc12804ac0c3e6214"
+    },
+    {
+      "archive_path": "mac/pool/timing/05/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/05/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/05/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/05/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/06/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/06/command.json",
+      "sha256": "4677415bc8268c3605091602af2a7f311c33c89db16d6c0992e8fc183e8eee1c"
+    },
+    {
+      "archive_path": "mac/pool/timing/06/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/06/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/06/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/06/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/06/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/06/sha256.json",
+      "sha256": "02b52f6290ba7018529e5af7ed3246a8492e91b53dcd809a81161d127596aeea"
+    },
+    {
+      "archive_path": "mac/pool/timing/06/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/06/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/06/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/06/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/07/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/07/command.json",
+      "sha256": "1746a083ef5ea1de4906ba50d9f4d334a7aa04b68ce5ba90ea3a81359d70e077"
+    },
+    {
+      "archive_path": "mac/pool/timing/07/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/07/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/07/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/07/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/07/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/07/sha256.json",
+      "sha256": "b9b01f7fb65130ff4b96d965bce863ad724c3cef30398a21f10244be8b5c4e82"
+    },
+    {
+      "archive_path": "mac/pool/timing/07/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/07/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/07/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/07/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/08/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/08/command.json",
+      "sha256": "06c2366f2bb6bc811f6bae1a1b7d250a00ca652cd5733c2d60fb82ba39c5f290"
+    },
+    {
+      "archive_path": "mac/pool/timing/08/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/08/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/08/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/08/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/08/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/08/sha256.json",
+      "sha256": "8bd255ca1acd9bc6f5d535de2e7939cc06454c3a602e4da4303e40fbaf10b914"
+    },
+    {
+      "archive_path": "mac/pool/timing/08/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/08/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/08/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/08/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/09/command.json",
+      "bytes": 204,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/09/command.json",
+      "sha256": "3d926644fe1cd0ede47b9d779d6d7a29123b88ca8bfb7cda93a56ed3a25fcef9"
+    },
+    {
+      "archive_path": "mac/pool/timing/09/failure.txt",
+      "bytes": 555,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/09/failure.txt",
+      "sha256": "c8eb94a7c5891a73672ff4266267d534036485a06be38036be435fb30b62c9b2"
+    },
+    {
+      "archive_path": "mac/pool/timing/09/result.json",
+      "bytes": 44,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/09/result.json",
+      "sha256": "182b1f564fcb386958d2a1d35aa5085633c1d294f3080b2ff2d4f29be34238a3"
+    },
+    {
+      "archive_path": "mac/pool/timing/09/sha256.json",
+      "bytes": 428,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/09/sha256.json",
+      "sha256": "b272f8b331380562894de4e8e8a927de12032f7191067be8cd2bb49cec9b803d"
+    },
+    {
+      "archive_path": "mac/pool/timing/09/stderr.log",
+      "bytes": 86,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/09/stderr.log",
+      "sha256": "0ddad3f7c290cf90212098dbb2a585a69351438eabce7cd7fd03c405937993eb"
+    },
+    {
+      "archive_path": "mac/pool/timing/09/stdout.json",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/09/stdout.json",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/pool/timing/failures.json",
+      "bytes": 813,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/failures.json",
+      "sha256": "890eaa175a26048b3c1efb7f5df824a9cd7e388df4bd05296883b062168e43b3"
+    },
+    {
+      "archive_path": "mac/pool/timing/manifest.json",
+      "bytes": 990,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/pool/timing/manifest.json",
+      "sha256": "6f7d9e100d166c7f2495395bd05b419d225d09f7a7d28c78811b1a7ffabcd474"
+    },
+    {
+      "archive_path": "mac/setup/base-release/CMakeCache.txt",
+      "bytes": 23491,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/base-release/CMakeCache.txt",
+      "sha256": "d5f1a3ab817e08f4df8fe179b23a906e8639877eb1bdf1368ef753d2f55c8caa"
+    },
+    {
+      "archive_path": "mac/setup/base-release/build.log",
+      "bytes": 14753,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/base-release/build.log",
+      "sha256": "fe871ffc27ebadcea50136cf06a5ba1946b5520ffe152863e01850388a559b53"
+    },
+    {
+      "archive_path": "mac/setup/base-release/configure.log",
+      "bytes": 2827,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/base-release/configure.log",
+      "sha256": "f9d904e34eb3e005b3d3be2d76e62e386b9994c50f34dc1c7fe2000fda98fcdc"
+    },
+    {
+      "archive_path": "mac/setup/base.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/base.commit",
+      "sha256": "cbf27e1d2b66c7bc80beb4e7ef290a3486e7f4e65893dc4c6b669e787b2d478e"
+    },
+    {
+      "archive_path": "mac/setup/head-release/CMakeCache.txt",
+      "bytes": 23495,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-release/CMakeCache.txt",
+      "sha256": "3333fb2f9fbc40c538dde1548993e85de11e5d453fd133d81c0de1db9e5291bb"
+    },
+    {
+      "archive_path": "mac/setup/head-release/build.log",
+      "bytes": 14831,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-release/build.log",
+      "sha256": "287dc053a74670fc6ef15ed3f0349018a6bf51fb157882203d535024fe8638c4"
+    },
+    {
+      "archive_path": "mac/setup/head-release/configure.log",
+      "bytes": 2827,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-release/configure.log",
+      "sha256": "9e40287c71a57ea1941219c0a27c4de3276f96e5070c1ac9d0bd2885556307e3"
+    },
+    {
+      "archive_path": "mac/setup/head-release/pool-driver-build.log",
+      "bytes": 221,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-release/pool-driver-build.log",
+      "sha256": "86e880093a8b2a35a60cd76e1e113fe8d73344aa593e049236c27062f0a5bc06"
+    },
+    {
+      "archive_path": "mac/setup/head-strict/CMakeCache.txt",
+      "bytes": 18395,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-strict/CMakeCache.txt",
+      "sha256": "67df50b6988a84d9274eda4e401aabe9c4d8fa12cf54fc6ba499d1c9b5c0ff6f"
+    },
+    {
+      "archive_path": "mac/setup/head-strict/build.log",
+      "bytes": 28177,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-strict/build.log",
+      "sha256": "2ff3e1e9e6ec21df4db1bf9b8ffce154f9203e21cbdd86cdaa19a4d871fcad1a"
+    },
+    {
+      "archive_path": "mac/setup/head-strict/configure.log",
+      "bytes": 895,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-strict/configure.log",
+      "sha256": "6ab2d4ecf4c65dcde4b00666b1ab4768ec733cd404896593c078e4e15736fe20"
+    },
+    {
+      "archive_path": "mac/setup/head-strict/ctest.log",
+      "bytes": 420607,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-strict/ctest.log",
+      "sha256": "babf744779d98cc89bd6b44a3e10b18741354ad5ec9146832a9ac05269a08c88"
+    },
+    {
+      "archive_path": "mac/setup/head-strict/ctest.xml",
+      "bytes": 1279916,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head-strict/ctest.xml",
+      "sha256": "a81bb102fc84507ccaac60d3f1dd9cd3010623d0b7d28fe913e1b255eb7494f6"
+    },
+    {
+      "archive_path": "mac/setup/head.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/mac/setup/head.commit",
+      "sha256": "1e066bada1fa0ee3753cc2d9e4490668006d00b0e2d66c88013af7f1d7d93783"
+    },
+    {
+      "archive_path": "neo/logs/base-host.log",
+      "bytes": 17888,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/logs/base-host.log",
+      "sha256": "9494dcb12b10f2b094dab5b61645ba1a95dc2636e42882c1f7ddeb60dc7b332a"
+    },
+    {
+      "archive_path": "neo/logs/eventfd-diagnostic.log",
+      "bytes": 2004,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/logs/eventfd-diagnostic.log",
+      "sha256": "ab3d961e7a9c9a4afb6be4ad950b53ae9abba85d661f2d31af8086b1d210419f"
+    },
+    {
+      "archive_path": "neo/logs/eventfd-diagnostic.status",
+      "bytes": 2,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/logs/eventfd-diagnostic.status",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "archive_path": "neo/logs/head-host.log",
+      "bytes": 18249,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/logs/head-host.log",
+      "sha256": "a0c3e7cd878df9c42f81e2baf3a807fac212a21afbdb7cd4f2580cc0fcb5305b"
+    },
+    {
+      "archive_path": "neo/logs/strict-host.log",
+      "bytes": 455764,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/logs/strict-host.log",
+      "sha256": "be2f0f1ed78cddfee05c9a4895dfbbc196f32a79a5a16b7ba8cf3a8b802114b4"
+    },
+    {
+      "archive_path": "neo/setup/base-release/CMakeCache.txt",
+      "bytes": 22870,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/base-release/CMakeCache.txt",
+      "sha256": "2c6054bfe22978582480560a4d2e880290e39eee6b047aa4fbf33141546c6876"
+    },
+    {
+      "archive_path": "neo/setup/base-release/build.log",
+      "bytes": 15519,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/base-release/build.log",
+      "sha256": "2fa007cce7b742b58780af3c2319294cf9d667fc4aab262e1fadb1308113111d"
+    },
+    {
+      "archive_path": "neo/setup/base-release/configure.log",
+      "bytes": 2369,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/base-release/configure.log",
+      "sha256": "ee822677914808a60d8cd3e1e9991110deed4600c70829e46afd30d6e189de8b"
+    },
+    {
+      "archive_path": "neo/setup/baseline-source-check.log",
+      "bytes": 27,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/baseline-source-check.log",
+      "sha256": "678df9d90a86ca8253e9f47b18ce14b5e735e94a900dc32970c4944285acdc31"
+    },
+    {
+      "archive_path": "neo/setup/candidate-source-check.log",
+      "bytes": 28,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/candidate-source-check.log",
+      "sha256": "c296e5c8c37ef3dd65e35035ccaab324e008bde6a43947dc9705e7a2c6bfce9c"
+    },
+    {
+      "archive_path": "neo/setup/head-release/CMakeCache.txt",
+      "bytes": 22874,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-release/CMakeCache.txt",
+      "sha256": "e669ba2c46536d7fcfc3eecbdb6e4b4b6a0d35eb5ca6f46c67a283d0e9ac852f"
+    },
+    {
+      "archive_path": "neo/setup/head-release/build.log",
+      "bytes": 15597,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-release/build.log",
+      "sha256": "e073236d61ea6af9064d11067958fe0b47d440d7ac71d9e0c142ca6aa490f4ff"
+    },
+    {
+      "archive_path": "neo/setup/head-release/configure.log",
+      "bytes": 2369,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-release/configure.log",
+      "sha256": "e97eab471f856fd135ebf35731888a12c3b49d844cf09b23878b57a26642f7aa"
+    },
+    {
+      "archive_path": "neo/setup/head-release/pool-driver-build.log",
+      "bytes": 283,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-release/pool-driver-build.log",
+      "sha256": "50d0e7ae5a31aa5610b57bcaddf48e132caa2142f15b420d190c74ab848ed010"
+    },
+    {
+      "archive_path": "neo/setup/head-strict/CMakeCache.txt",
+      "bytes": 17276,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-strict/CMakeCache.txt",
+      "sha256": "a7416a0597bb3eef26f52a1e340d61c946bd31545729cc9aae810448dc5635da"
+    },
+    {
+      "archive_path": "neo/setup/head-strict/build.log",
+      "bytes": 28599,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-strict/build.log",
+      "sha256": "7733d81dd6251c9129dc8cbf36a1488aba57dd174fe673cc31cba31dc11e6d03"
+    },
+    {
+      "archive_path": "neo/setup/head-strict/configure.log",
+      "bytes": 877,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-strict/configure.log",
+      "sha256": "f53234851dd8e7fbdf7e2df227442d84023594ce4241f43e9e09d55fa6c7e4c9"
+    },
+    {
+      "archive_path": "neo/setup/head-strict/ctest.log",
+      "bytes": 426288,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-strict/ctest.log",
+      "sha256": "17f3d6e1703e088881a76a3f2061487182ada86bc8bd2bda0a401afd843f856d"
+    },
+    {
+      "archive_path": "neo/setup/head-strict/ctest.xml",
+      "bytes": 1272212,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/head-strict/ctest.xml",
+      "sha256": "21321cfa0c373ec580c32c33e59f2641f2eb997195dd8b71220a72f1c37c8aac"
+    },
+    {
+      "archive_path": "neo/setup/neo-transfer/NEO-PAYLOADS.SHA256",
+      "bytes": 1819,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/neo-transfer/NEO-PAYLOADS.SHA256",
+      "sha256": "eb77797db8cb82ce6d6b958cfb914a694b086a6664bcd74fbd8e99592e4ca5ac"
+    },
+    {
+      "archive_path": "neo/setup/neo-transfer/NEO-TRANSFER.SHA256",
+      "bytes": 83,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/neo-transfer/NEO-TRANSFER.SHA256",
+      "sha256": "c4d1fa529519d52ea1d0717276fc3777583ac7e9a34e0384dea828d9da3c4296"
+    },
+    {
+      "archive_path": "neo/setup/neo-transfer/verification.log",
+      "bytes": 50,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/neo/setup/neo-transfer/verification.log",
+      "sha256": "6bf890d36c81e0f3a92bcb1bdeefff6d4f611ae8e6875dda0eb056a054511866"
+    },
+    {
+      "archive_path": "reproduction/baseline-source.tar.gz",
+      "bytes": 149247714,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/baseline-source.tar.gz",
+      "sha256": "c3e20b0ff06b5a97ebc6d34a80deb95144ddd0b0e46e558486964ca2bd52a71f"
+    },
+    {
+      "archive_path": "reproduction/baseline.SHA256",
+      "bytes": 89,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/baseline.SHA256",
+      "sha256": "185845beb989348652e451ef5d84a5ce3ff972a3bb8171220ee1a3b87923544c"
+    },
+    {
+      "archive_path": "reproduction/baseline.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/baseline.commit",
+      "sha256": "cbf27e1d2b66c7bc80beb4e7ef290a3486e7f4e65893dc4c6b669e787b2d478e"
+    },
+    {
+      "archive_path": "reproduction/candidate-source.tar.gz",
+      "bytes": 149344795,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/candidate-source.tar.gz",
+      "sha256": "9626250a79f2aa2b48175a083b23289d4a3407f000d38cd8244034b433108573"
+    },
+    {
+      "archive_path": "reproduction/candidate.SHA256",
+      "bytes": 90,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/candidate.SHA256",
+      "sha256": "148cd2b6650cf7f361f8bdc0bcd96c86ab8addda85b973e5cdc4ec7328b76f7c"
+    },
+    {
+      "archive_path": "reproduction/candidate.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/candidate.commit",
+      "sha256": "1e066bada1fa0ee3753cc2d9e4490668006d00b0e2d66c88013af7f1d7d93783"
+    },
+    {
+      "archive_path": "reproduction/launch-mac.sh",
+      "bytes": 1167,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/launch-mac.sh",
+      "sha256": "b1fa1bdcd6abdc2ec80473c33d2091e91c26997c86a262a8fa270ca7b6a67740"
+    },
+    {
+      "archive_path": "reproduction/launch-neo.sh",
+      "bytes": 2262,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/launch-neo.sh",
+      "sha256": "9ebbd5f80f36b37d1c65fd9b418f17008c1c1fd19437e702172fcfd11e475ffc"
+    },
+    {
+      "archive_path": "reproduction/mac-baseline.log",
+      "bytes": 17580,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/mac-baseline.log",
+      "sha256": "6cb0db9ab328589c174cb570f7c8b31ed2263de9d8bdcdeb8ac7a11e2246e6d1"
+    },
+    {
+      "archive_path": "reproduction/mac-dependencies.sh",
+      "bytes": 419,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/mac-dependencies.sh",
+      "sha256": "61b3fbca76808c0be076a24530e4c20a7ebfaf78b95989947556aab5a6a72058"
+    },
+    {
+      "archive_path": "reproduction/mac-development.log",
+      "bytes": 462776,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/mac-development.log",
+      "sha256": "4585645cba4543b69965d3dd837380d09017ef862a2cce678b14359a94d569d8"
+    },
+    {
+      "archive_path": "reproduction/mac-native-rerun.log",
+      "bytes": 498825,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/mac-native-rerun.log",
+      "sha256": "4605295a9b9954860e60d08c20da4201a5ddcc39322929be5294cff53fd8cb50"
+    },
+    {
+      "archive_path": "reproduction/mac-native.log",
+      "bytes": 230,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/mac-native.log",
+      "sha256": "cf8340c3d07eea3355306b36e8416736ff56f3599a036e7858b4649d7fa9addb"
+    },
+    {
+      "archive_path": "reproduction/neo-baseline.log",
+      "bytes": 17915,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/neo-baseline.log",
+      "sha256": "f59190d8fef4d0caf353da757718ec3753370765ff83c30b87d1173ca99f590b"
+    },
+    {
+      "archive_path": "reproduction/neo-environment.sh",
+      "bytes": 578,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/neo-environment.sh",
+      "sha256": "00c9d0add4620eb2b33f53eeb35b9ce78bc16d24864a847000b18d69d3ffdef8"
+    },
+    {
+      "archive_path": "reproduction/neo-initial-pack-and-receive.log",
+      "bytes": 2131,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/neo-initial-pack-and-receive.log",
+      "sha256": "efd20b1d5ed20a166373825c086ca35a109b68ca8c05d6fa504701a1e4d93570"
+    },
+    {
+      "archive_path": "reproduction/neo-native.log",
+      "bytes": 474041,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/neo-native.log",
+      "sha256": "e55152db0297c9ca810b0d669802f9a4b22162e28dcbaf10579c285fc9a09736"
+    },
+    {
+      "archive_path": "reproduction/pack-and-receive-neo.sh",
+      "bytes": 946,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/pack-and-receive-neo.sh",
+      "sha256": "4df6df5c3e7780b22110090ea3f5d9c3184c8c42b63d60d0de757b57235ec3a4"
+    },
+    {
+      "archive_path": "reproduction/run-native.sh",
+      "bytes": 3527,
+      "path": "benchmarks/results/milestone-9-text-pools/raw/reproduction/run-native.sh",
+      "sha256": "1d613e5e6b8171e61fe970b4a24b62a19f282af08e909a35367dca2c077428a3"
+    }
+  ],
+  "format": "angaria-m9-text-pools-archive-v1"
+}
