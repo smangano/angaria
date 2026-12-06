@@ -1,6 +1,7 @@
 // Public constraint examples cover immutable Field definitions, typed and raw
 // Binary values, and the catalog carried by live and replayed messages.
 #include "angaria/capture.h"
+#include "angaria/inspection.h"
 #include "angaria/log.h"
 #include "angaria/message_record.h"
 #include "public_runtime_fixture.h"
@@ -242,6 +243,11 @@ namespace
     const auto exported = require_value(reader.read_next());
     ASSERT_TRUE(exported);
     EXPECT_EQ(require_value(MessageRecordCodec::decode_binary(exported->view(), replayCodec, attached.identity())), values);
+    const auto inspector = require_value(MessageInspector::from_snapshot(attached.identity(), exact, {}, readPools));
+    const auto rendered = require_value(inspector.inspect(exported->view()));
+    EXPECT_NE(rendered.find("minimum=-5"), std::string::npos);
+    EXPECT_NE(rendered.find("pattern=\""), std::string::npos);
+    EXPECT_NE(rendered.find("units=\"entries\""), std::string::npos);
 
     // An alternate snapshot with identical values, sizes and root Field still
     // cannot reinterpret a bound message if the nested Field definition differs.
