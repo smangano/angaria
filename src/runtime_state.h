@@ -194,6 +194,7 @@ namespace angaria::detail
   LoadedSchemaContext runtime_schema_context(RuntimeAccess& access, SchemaId schema);
   LoadedSchema runtime_schema(RuntimeAccess& access, SchemaId schema);
   void runtime_validate_field_policy(const FieldDescriptor& descriptor, ErrorCode invalidCode);
+  void validate_field_pool_capacity(const FieldDescriptor& descriptor, const CapacityLimits& limits, ErrorCode code);
   void validate_compound_field(const FieldDescriptor& descriptor, std::span<const LoadedField> fields,
                                ErrorCode code);
   mapped::SessionDefinition runtime_session_definition(RuntimeAccess& access);

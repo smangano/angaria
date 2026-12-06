@@ -916,7 +916,7 @@ namespace angaria::detail::recorded
         }
         const auto& schema = *connection.schema(message._header._schema)._payload;
         request._schemaReference = schema._reference;
-        value(schema.validate_fresh_payload(message._header._format, message._payload));
+        value(MessageAccess::validate_outgoing(message, schema));
         const auto credit = connection._delivery == DeliveryPolicy::RecoverFromLog ?
             connection.read_credit(state._accepted) : state._accepted;
         require(state._accepted < std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
@@ -1198,7 +1198,7 @@ namespace angaria::detail::recorded
       // All connections bind the same exact schema catalog at open.
       const auto& schema = *state._connections.front()->schema(message._header._schema)._payload;
       request._schemaReference = schema._reference;
-      value(schema.validate_fresh_payload(message._header._format, message._payload));
+      value(MessageAccess::validate_outgoing(message, schema));
 
       std::size_t eligible{};
       for (std::size_t index = 0; index != state._connections.size(); ++index)

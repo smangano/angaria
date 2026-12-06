@@ -871,6 +871,75 @@ namespace
     }
   }
 
+  // The text limit is part of the immutable Field definition. The message
+  // payload uses the exact reference width while attributes keep the limit.
+  TEST(LogicalMetadata, PooledTextAttributesMatchIndependentGoldenBodies)
+  {
+    struct Pooled
+    {
+      FieldLogicalKind _kind;
+      EFieldBase _base;
+      std::uint16_t _kindCode;
+      std::uint16_t _baseCode;
+      std::uint32_t _size;
+      std::uint32_t _limit;
+    };
+    const std::array cases{
+        Pooled{FieldLogicalKind::Symbol, EFieldBase::BASE_SYMBOL, 15, 24, 4, 64},
+        Pooled{FieldLogicalKind::Utf8String, EFieldBase::BASE_STRING, 16, 25, 8, 0xffffffffu}};
+    for (const auto& pooled : cases)
+    {
+      SCOPED_TRACE(pooled._kindCode);
+      auto definition = field_definition();
+      auto& field = definition._descriptor;
+      field._base = pooled._base;
+      field._size = pooled._size;
+      field._logical._kind = pooled._kind;
+      field._logical._textLimit = pooled._limit;
+
+      auto bytes = golden_field();
+      bytes.insert(bytes.begin() + 88, 16, std::byte{0});
+      put_integer(bytes, 32, 8360, 8);
+      put_integer(bytes, 48, 8365, 8);
+      put_integer(bytes, 64, pooled._baseCode, 2);
+      put_integer(bytes, 66, 1, 2);
+      put_integer(bytes, 68, pooled._size, 4);
+      put_integer(bytes, 72, 8344, 8);
+      put_integer(bytes, 80, 16, 8);
+      put_integer(bytes, 88, 1, 2);
+      put_integer(bytes, 90, pooled._kindCode, 2);
+      put_integer(bytes, 96, pooled._limit, 4);
+      EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+      const auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+      EXPECT_EQ(decoded._descriptor._logical, field._logical);
+      EXPECT_EQ(decoded._descriptor._base, field._base);
+      EXPECT_EQ(decoded._descriptor._size, field._size);
+
+      for (const auto& [offset, value, width] : std::array{
+          std::array<std::uint64_t, 3>{64, 2, 2},
+          std::array<std::uint64_t, 3>{68, pooled._size + 1, 4},
+          std::array<std::uint64_t, 3>{80, 15, 8},
+          std::array<std::uint64_t, 3>{96, 0, 4},
+          std::array<std::uint64_t, 3>{100, 1, 4}})
+      {
+        auto damaged = bytes;
+        put_integer(damaged, offset, value, width);
+        expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+      }
+      if (pooled._kind == FieldLogicalKind::Symbol)
+      {
+        put_integer(bytes, 96, 65, 4);
+        expect_error(mapped::decode_field_definition(bytes, record_offset), ErrorCode::IoError);
+      }
+
+      field._logical._textLimit = 0;
+      expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    }
+    auto scalar = field_definition()._descriptor;
+    scalar._logical._textLimit = 1;
+    expect_error(mapped::validate_field_descriptor(scalar), ErrorCode::InvalidArgument);
+  }
+
   // Representation metadata must agree with its storage base and width. An
   // enum table cannot be smuggled into a Boolean, ASCII, bits, or ordinary scalar
   // descriptor; unknown logical kinds are explicit validation failures.

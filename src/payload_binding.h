@@ -19,7 +19,8 @@ namespace angaria::detail
     std::optional<BinaryPayloadCodec> _codec;
 
     static Result<PayloadBinding> from_snapshot(const RegistrySnapshot& snapshot, SchemaId schema,
-                                                 std::uint64_t reference, std::uint64_t fixedLimit);
+                                                 std::uint64_t reference, std::uint64_t fixedLimit,
+                                                 std::optional<TextPools> pools = {});
 
     PayloadFormat format() const noexcept
     {

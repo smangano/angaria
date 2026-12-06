@@ -1,6 +1,6 @@
 # Public C++ API contract
 
-Framework **0.9.3** supports fixed Binary and bounded byte payloads, including FIX TagValue and SBE labels. Sources offer cancelable receive with Spin or Linux `eventfd`. Reliable direct writers can wait for transport credit. An eligible disk-limited producer can reclaim consumed history. The native Session format is **5.11**, producer log format is **3.3**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats. [Payload profiles](bounded-byte-payloads.md) · [Labeled payloads](labeled-payloads.md) · [Endpoint waits](endpoint-waits.md) · [Recorded retention](#recorded-retention)
+Framework **0.9.4** supports fixed Binary and bounded byte payloads, including FIX TagValue and SBE labels. Sources offer cancelable receive with Spin or Linux `eventfd`. Reliable direct writers can wait for transport credit. An eligible disk-limited producer can reclaim consumed history. The native Session format is **5.12**, producer log format is **3.3**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats. [Payload profiles](bounded-byte-payloads.md) · [Labeled payloads](labeled-payloads.md) · [Endpoint waits](endpoint-waits.md) · [Recorded retention](#recorded-retention)
 
 The [programmer primer](primer.md) contains thirty runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
 
@@ -13,6 +13,7 @@ The [programmer primer](primer.md) contains thirty runnable lessons using these 
 | `angaria/results.h` | Typed failures, owned publication outcomes and caller-buffer reports. |
 | `angaria/message.h` | Consistent MessageHeader in owning Message and borrowed MessageView; Delivery wraps a view and token. |
 | `angaria/runtime.h` | Session, Task, QueueWriter, SourceQueueSet and all-destination PublishingQueueSet operations. |
+| `angaria/text_pools.h` | Session-local interning, reference lookup and capacity counters. |
 | `angaria/registry.h` | Definition registration, discovery, activation and current/historical snapshots. |
 | `angaria/payload.h` | Exact schema-driven Binary payload codecs and supported scalar and compound values. |
 | `angaria/message_record.h` | Bounded portable publication framing, independently versioned from native storage. |
@@ -102,9 +103,9 @@ Established ID issuance, send/status, receive, acknowledgment/release/close and 
 
 ## Binary payload codecs
 
-Step 3.1 implements `BinaryPayloadCodec`, compiled from an exact `SchemaId` and an explicit payload byte cap. `from_registry` takes one consistent snapshot; `from_snapshot` also accepts a previously captured catalog. The codec owns resolved Field descriptors and their order, so it retains no Session, Task claim, or Registry view. `schema()` and `payload_size()` identify its layout; `fields()` borrows its ordered descriptors for the codec's lifetime.
+Step 3.1 implements `BinaryPayloadCodec`, compiled from an exact `SchemaId` and an explicit payload byte cap. `from_registry` takes one consistent snapshot; `from_snapshot` also accepts a previously captured catalog. The codec owns resolved Field descriptors and their order, and retains read-only pool access if the layout uses pooled text. It holds no Task claim or Registry view. `schema()` and `payload_size()` identify its layout; `fields()` borrows its ordered descriptors for the codec's lifetime.
 
-`PayloadValue` distinguishes ordinary char, integer, and floating-point values from distinct logical alternatives such as `bool`, `BitFieldValue`, `EnumValue`, and `FixedAsciiValue`. Step 9.2 adds wide masks, dates, times, durations, sequence numbers, and GUIDs with their own [value types](scalar-formats.md#declare-fields-in-toml). Step 9.3 adds the owning `ArrayValue`, `TupleValue`, and `GroupValue` alternatives. [Compound values](compound-fields.md#declare-and-use-compound-fields)
+`PayloadValue` distinguishes ordinary char, integer, and floating-point values from distinct logical alternatives such as `bool`, `BitFieldValue`, `EnumValue`, and `FixedAsciiValue`. Step 9.2 adds wide masks, dates, times, durations, sequence numbers, and GUIDs with their own [value types](scalar-formats.md#declare-fields-in-toml). Step 9.3 adds the owning `ArrayValue`, `TupleValue`, and `GroupValue` alternatives. Step 9.4 adds `SymbolValue` and `Utf8StringValue`. Intern these values before encoding and supply the originating Session’s pools when compiling a codec from a snapshot. [Compound values](compound-fields.md#declare-and-use-compound-fields) · [Pooled text](text-pools.md)
 
 `ScalarValue` remains an alias for `PayloadValue`. Exhaustive variant visitors need cases for the added alternatives. Enum values wrap an `IntegerValue` of the exact underlying width and sign. Fixed ASCII owns its text bytes. `encode` accepts exactly one matching alternative for each Field occurrence and returns owning bytes. `decode` requires exactly the compiled payload length and returns owning values. Fields are packed in schema order with explicit little-endian integer and IEEE floating-point representations. Repeated Fields and empty schemas remain meaningful. Each codec preserves the meaning of its exact schema.
 

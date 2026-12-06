@@ -6,6 +6,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <span>
 #include <vector>
 
@@ -55,6 +56,8 @@ namespace angaria
     // a Session; neither this helper nor a caller-built snapshot authenticates it.
     static Result<std::vector<PayloadValue>> decode_binary(const MessageRecordView& record,
                                                             const BinaryPayloadCodec& codec,
-                                                            SessionId schemaSession);
+                                                            SessionId schemaSession,
+                                                            std::uint64_t maxPooledTextBytes =
+                                                                std::numeric_limits<std::uint64_t>::max());
   };
 } // namespace angaria

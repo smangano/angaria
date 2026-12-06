@@ -7,10 +7,13 @@
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/field_representation.h"
+#include "angaria/detail/utf8.h"
 
 #include "angaria/registry.h"
 #include "runtime_state.h"
 #include "schema_metadata.h"
+#include "session_controller.h"
+#include "text_pool_storage.h"
 
 #include <algorithm>
 #include <array>
@@ -312,6 +315,26 @@ namespace angaria
       case FieldLogicalKind::Guid:
         require_payload_value<GuidValue>(field, value, index, "A GUID requires GuidValue");
         return;
+      case FieldLogicalKind::Symbol:
+      {
+        const auto& text = require_payload_value<SymbolValue>(field, value, index, "A symbol requires SymbolValue")._text;
+        const auto characters = text.size() <= 4u * field._logical._textLimit
+            ? detail::utf8_scalar_count(text) : std::nullopt;
+        if (!characters || *characters > field._logical._textLimit)
+        {
+          invalid_value(field, index, "Symbol text must be valid UTF-8 within its declared character limit");
+        }
+        return;
+      }
+      case FieldLogicalKind::Utf8String:
+      {
+        const auto& text = require_payload_value<Utf8StringValue>(field, value, index, "A UTF-8 string requires Utf8StringValue")._text;
+        if (text.size() > field._logical._textLimit || !detail::utf8_scalar_count(text))
+        {
+          invalid_value(field, index, "String text must be valid UTF-8 within its declared byte limit");
+        }
+        return;
+      }
       case FieldLogicalKind::Array:
       case FieldLogicalKind::Tuple:
       case FieldLogicalKind::RepeatingGroup:
@@ -462,7 +485,7 @@ namespace angaria
     }
 
     void write_field(std::span<std::byte> output, std::size_t offset,
-                       const FieldDescriptor& field, const PayloadValue& value)
+                       const FieldDescriptor& field, const PayloadValue& value, const TextPools* pools)
     {
       switch (field._logical._kind)
       {
@@ -537,6 +560,12 @@ namespace angaria
         std::copy(bytes.begin(), bytes.end(), output.data() + offset);
         return;
       }
+      case FieldLogicalKind::Symbol:
+        write_unsigned_le(output, offset, detail::runtime_value(pools->find_symbol(std::get<SymbolValue>(value)._text))._value);
+        return;
+      case FieldLogicalKind::Utf8String:
+        write_unsigned_le(output, offset, detail::runtime_value(pools->find_string(std::get<Utf8StringValue>(value)._text))._value);
+        return;
       case FieldLogicalKind::Array:
       case FieldLogicalKind::Tuple:
       case FieldLogicalKind::RepeatingGroup:
@@ -563,12 +592,12 @@ namespace angaria
     }
 
     void write_payload(std::span<const FieldDescriptor> fields, std::span<const PayloadValue> values,
-                       std::span<std::byte> output)
+                       std::span<std::byte> output, const TextPools* pools)
     {
       std::size_t offset{};
       for (std::size_t index = 0; index < values.size(); ++index)
       {
-        write_field(output, offset, fields[index], values[index]);
+        write_field(output, offset, fields[index], values[index], pools);
         offset += fields[index]._size;
       }
     }
@@ -684,7 +713,7 @@ namespace angaria
     }
 
     void validate_wire_field(const FieldDescriptor& field, std::span<const std::byte> input,
-                               std::size_t offset, std::size_t index)
+                               std::size_t offset, std::size_t index, const TextPools* pools = nullptr)
     {
       switch (field._logical._kind)
       {
@@ -735,6 +764,14 @@ namespace angaria
       case FieldLogicalKind::Timestamp:
         validate_offset(field, read_offset(field, input, offset + 8), index);
         return;
+      case FieldLogicalKind::Symbol:
+        detail::runtime_value(pools->validate_symbol(
+            {pools->session(), read_unsigned_le<std::uint32_t>(input, offset)}, field._logical._textLimit));
+        return;
+      case FieldLogicalKind::Utf8String:
+        detail::runtime_value(pools->validate_string(
+            {pools->session(), read_unsigned_le<std::uint64_t>(input, offset)}, field._logical._textLimit));
+        return;
       case FieldLogicalKind::Array:
       case FieldLogicalKind::Tuple:
       case FieldLogicalKind::RepeatingGroup:
@@ -743,8 +780,14 @@ namespace angaria
       detail::runtime_fail(ErrorCode::InvalidState, "payload.codec", "Codec contains an unknown logical Field kind");
     }
 
+    struct DecodeTextContext
+    {
+      const TextPools* _pools;
+      std::uint64_t _remainingBytes;
+    };
+
     PayloadValue read_field(const FieldDescriptor& field, std::span<const std::byte> input,
-                             std::size_t offset, std::size_t index)
+                             std::size_t offset, std::size_t index, DecodeTextContext& text)
     {
       switch (field._logical._kind)
       {
@@ -794,6 +837,22 @@ namespace angaria
         GuidValue guid;
         std::copy_n(input.data() + offset, guid._bytes.size(), guid._bytes.begin());
         return guid;
+      }
+      case FieldLogicalKind::Symbol:
+      {
+        const auto& pools = *text._pools;
+        auto value = detail::runtime_value(pools.resolve_symbol(
+            {pools.session(), read_unsigned_le<std::uint32_t>(input, offset)}, field._logical._textLimit, text._remainingBytes));
+        text._remainingBytes -= value.size();
+        return SymbolValue{std::move(value)};
+      }
+      case FieldLogicalKind::Utf8String:
+      {
+        const auto& pools = *text._pools;
+        auto value = detail::runtime_value(pools.resolve_string(
+            {pools.session(), read_unsigned_le<std::uint64_t>(input, offset)}, field._logical._textLimit, text._remainingBytes));
+        text._remainingBytes -= value.size();
+        return Utf8StringValue{std::move(value)};
       }
       case FieldLogicalKind::Array:
       case FieldLogicalKind::Tuple:
@@ -899,13 +958,13 @@ namespace angaria
     }
 
     void write_node(std::span<std::byte> output, std::size_t offset,
-                    const CompoundPayloadNode& node, const PayloadValue& value)
+                    const CompoundPayloadNode& node, const PayloadValue& value, const TextPools* pools)
     {
       const auto write_members = [&](std::size_t start, const TupleValue& tuple)
       {
         visit_fields(node._children, start, [&](const auto& child, std::size_t memberOffset, std::size_t member)
         {
-          write_node(output, memberOffset, child, tuple._fields[member]);
+          write_node(output, memberOffset, child, tuple._fields[member], pools);
         });
       };
       switch (node._field._logical._kind)
@@ -915,7 +974,7 @@ namespace angaria
         const auto& elements = std::get<ArrayValue>(value)._elements;
         visit_elements(node, offset, [&](const auto& child, std::size_t elementOffset, std::size_t element)
         {
-          write_node(output, elementOffset, child, elements[element]);
+          write_node(output, elementOffset, child, elements[element], pools);
         });
         return;
       }
@@ -937,7 +996,7 @@ namespace angaria
         return;
       }
       default:
-        write_field(output, offset, node._field, value);
+        write_field(output, offset, node._field, value, pools);
         return;
       }
     }
@@ -959,7 +1018,7 @@ namespace angaria
     }
 
     void validate_node_wire(const CompoundPayloadNode& node, std::span<const std::byte> input,
-                            std::size_t offset, std::size_t index)
+                            std::size_t offset, std::size_t index, const TextPools* pools)
     {
       if (!node._hasWireConstraints)
       {
@@ -967,7 +1026,7 @@ namespace angaria
       }
       const auto validate_child = [&](const auto& child, std::size_t childOffset, std::size_t)
       {
-        validate_node_wire(child, input, childOffset, index);
+        validate_node_wire(child, input, childOffset, index, pools);
       };
       switch (node._field._logical._kind)
       {
@@ -989,13 +1048,13 @@ namespace angaria
         return;
       }
       default:
-        validate_wire_field(node._field, input, offset, index);
+        validate_wire_field(node._field, input, offset, index, pools);
         return;
       }
     }
 
     PayloadValue read_node(const CompoundPayloadNode& node, std::span<const std::byte> input,
-                           std::size_t offset, std::size_t index)
+                           std::size_t offset, std::size_t index, DecodeTextContext& text)
     {
       const auto read_members = [&](std::size_t start)
       {
@@ -1003,7 +1062,7 @@ namespace angaria
         tuple._fields.reserve(node._children.size());
         visit_fields(node._children, start, [&](const auto& child, std::size_t memberOffset, std::size_t)
         {
-          tuple._fields.emplace_back(read_node(child, input, memberOffset, index));
+          tuple._fields.emplace_back(read_node(child, input, memberOffset, index, text));
         });
         return tuple;
       };
@@ -1015,7 +1074,7 @@ namespace angaria
         array._elements.reserve(node._field._logical._compoundCount);
         visit_elements(node, offset, [&](const auto& child, std::size_t elementOffset, std::size_t)
         {
-          array._elements.emplace_back(read_node(child, input, elementOffset, index));
+          array._elements.emplace_back(read_node(child, input, elementOffset, index, text));
         });
         return array;
       }
@@ -1035,7 +1094,7 @@ namespace angaria
         return group;
       }
       default:
-        return read_field(node._field, input, offset, index);
+        return read_field(node._field, input, offset, index, text);
       }
     }
 
@@ -1055,16 +1114,17 @@ namespace angaria
     }
 
     void write_resolved_payload(std::span<const FieldDescriptor> fields, const CompoundPayloadLayout* layout,
-                                std::span<const PayloadValue> values, std::span<std::byte> output)
+                                std::span<const PayloadValue> values, std::span<std::byte> output,
+                                const TextPools* pools)
     {
       if (!layout)
       {
-        write_payload(fields, values, output);
+        write_payload(fields, values, output, pools);
         return;
       }
       visit_fields(layout->_roots, 0, [&](const auto& node, std::size_t offset, std::size_t index)
       {
-        write_node(output, offset, node, values[index]);
+        write_node(output, offset, node, values[index], pools);
       });
     }
 
@@ -1235,9 +1295,12 @@ namespace angaria
 
   BinaryPayloadCodec::BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields,
                                            std::uint64_t payloadSize,
-                                           std::shared_ptr<const CompoundPayloadLayout> compoundLayout)
+                                           std::shared_ptr<const CompoundPayloadLayout> compoundLayout,
+                                           bool usesTextPools, std::optional<TextPools> pools)
       : _schema(schema), _fields(std::move(fields)), _payloadSize(payloadSize),
         _compoundLayout(std::move(compoundLayout)),
+        _textPools(usesTextPools && pools && pools->session() != SessionId{} ? std::move(pools) : std::nullopt),
+        _usesTextPools(usesTextPools),
         _hasWireConstraints(_compoundLayout
             ? std::ranges::any_of(_compoundLayout->_roots, [](const auto* node) { return node->_hasWireConstraints; })
             : std::ranges::any_of(_fields, has_wire_constraints))
@@ -1248,6 +1311,8 @@ namespace angaria
       : _schema(std::exchange(other._schema, {})), _fields(std::move(other._fields)),
         _payloadSize(std::exchange(other._payloadSize, 0)),
         _compoundLayout(std::move(other._compoundLayout)),
+        _textPools(std::exchange(other._textPools, std::nullopt)),
+        _usesTextPools(std::exchange(other._usesTextPools, false)),
         _hasWireConstraints(std::exchange(other._hasWireConstraints, false))
   {
     other._fields.clear();
@@ -1273,6 +1338,8 @@ namespace angaria
       _fields = std::move(other._fields);
       _payloadSize = std::exchange(other._payloadSize, 0);
       _compoundLayout = std::move(other._compoundLayout);
+      _textPools = std::exchange(other._textPools, std::nullopt);
+      _usesTextPools = std::exchange(other._usesTextPools, false);
       _hasWireConstraints = std::exchange(other._hasWireConstraints, false);
       other._fields.clear();
     }
@@ -1285,7 +1352,15 @@ namespace angaria
     try
     {
       const auto snapshot = detail::runtime_value(registry.snapshot());
-      return from_snapshot(snapshot, schema, maxPayloadBytes);
+      auto codec = compile(snapshot, select_schema(snapshot, schema), maxPayloadBytes);
+      if (codec.uses_text_pools())
+      {
+        const auto& state = *registry._state;
+        const auto& controller = *state._controller;
+        codec._textPools = detail::runtime_value(detail::TextPoolAccess::open(state._directory,
+            controller.session_id(), controller.configuration()._limits, false));
+      }
+      return codec;
     }
     catch (...)
     {
@@ -1294,11 +1369,11 @@ namespace angaria
   }
 
   Result<BinaryPayloadCodec> BinaryPayloadCodec::from_snapshot(const RegistrySnapshot& snapshot, SchemaId schema,
-                                                               std::uint64_t maxPayloadBytes)
+                                                               std::uint64_t maxPayloadBytes, std::optional<TextPools> pools)
   {
     try
     {
-      return compile(snapshot, select_schema(snapshot, schema), maxPayloadBytes);
+      return compile(snapshot, select_schema(snapshot, schema), maxPayloadBytes, std::move(pools));
     }
     catch (...)
     {
@@ -1307,7 +1382,7 @@ namespace angaria
   }
 
   BinaryPayloadCodec BinaryPayloadCodec::compile(const RegistrySnapshot& snapshot, const MessageDescriptor& selected,
-                                                  std::uint64_t maxPayloadBytes)
+                                                  std::uint64_t maxPayloadBytes, std::optional<TextPools> pools)
   {
     ANGARIA_DIAGNOSTIC_SCOPE(CodecBuild);
     if (selected._payloadProfile != PayloadProfile::FixedBinary)
@@ -1342,6 +1417,7 @@ namespace angaria
 
     std::uint64_t size{};
     bool hasCompound{};
+    bool usesTextPools{};
     for (const auto id : selected._fields)
     {
       const auto* field = referenced.at(id);
@@ -1356,6 +1432,7 @@ namespace angaria
       }
       size = *next;
       hasCompound |= detail::compound_kind(field->_logical._kind);
+      usesTextPools |= detail::pool_field_kind(field->_logical._kind);
     }
     if (!detail::fits_size_t(size) || size > std::vector<std::byte>{}.max_size() ||
         selected._fields.size() > std::vector<FieldDescriptor>{}.max_size())
@@ -1372,11 +1449,16 @@ namespace angaria
           detail::mapped::canonicalize_field_descriptor(*referenced.at(id))));
     }
     auto layout = hasCompound ? compile_compound_layout(snapshot, selected._fields) : nullptr;
-    return BinaryPayloadCodec{selected._schema, std::move(ordered), size, std::move(layout)};
+    usesTextPools = usesTextPools || (layout && std::ranges::any_of(layout->_nodes, [](const auto& entry)
+    {
+      return detail::pool_field_kind(entry.second._field._logical._kind);
+    }));
+    return BinaryPayloadCodec{selected._schema, std::move(ordered), size, std::move(layout), usesTextPools, std::move(pools)};
   }
 
   Result<detail::PayloadBinding> detail::PayloadBinding::from_snapshot(const RegistrySnapshot& snapshot, SchemaId schema,
-                                                                      std::uint64_t reference, std::uint64_t fixedLimit)
+                                                                      std::uint64_t reference, std::uint64_t fixedLimit,
+                                                                      std::optional<TextPools> pools)
   {
     try
     {
@@ -1387,7 +1469,7 @@ namespace angaria
         return PayloadBinding{schema, reference, descriptor._payloadProfile, format, *descriptor._maxPayloadBytes,
                               std::nullopt};
       }
-      auto codec = BinaryPayloadCodec::compile(snapshot, descriptor, fixedLimit);
+      auto codec = BinaryPayloadCodec::compile(snapshot, descriptor, fixedLimit, std::move(pools));
       const auto size = codec.payload_size();
       return PayloadBinding{schema, reference, descriptor._payloadProfile, format, size, std::move(codec)};
     }
@@ -1412,6 +1494,11 @@ namespace angaria
     return _fields;
   }
 
+  SessionId BinaryPayloadCodec::pool_session() const noexcept
+  {
+    return _textPools ? _textPools->session() : SessionId{};
+  }
+
   void BinaryPayloadCodec::check_valid() const
   {
     if (_schema._type == MessageType::Invalid || _schema._version == 0)
@@ -1420,9 +1507,23 @@ namespace angaria
     }
   }
 
+  const TextPools* BinaryPayloadCodec::checked_text_pools() const
+  {
+    if (!_usesTextPools)
+    {
+      return nullptr;
+    }
+    if (!_textPools)
+    {
+      detail::runtime_fail(ErrorCode::InvalidState, "payload.text_pools", "Pooled Fields require a matching Session text pool");
+    }
+    return &*_textPools;
+  }
+
   bool BinaryPayloadCodec::same_layout(const BinaryPayloadCodec& other) const
   {
     if (_schema != other._schema || _payloadSize != other._payloadSize ||
+        _usesTextPools != other._usesTextPools || (_usesTextPools && pool_session() != other.pool_session()) ||
         !std::ranges::equal(_fields, other._fields, same_field))
     {
       return false;
@@ -1444,9 +1545,10 @@ namespace angaria
     try
     {
       check_valid();
+      const auto* pools = checked_text_pools();
       validate_resolved_values(_fields, _compoundLayout.get(), values);
       std::vector<std::byte> result(static_cast<std::size_t>(_payloadSize));
-      write_resolved_payload(_fields, _compoundLayout.get(), values, result);
+      write_resolved_payload(_fields, _compoundLayout.get(), values, result, pools);
       return result;
     }
     catch (...)
@@ -1471,8 +1573,9 @@ namespace angaria
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.output_size",
                              "Output byte count must exactly match the schema");
       }
+      const auto* pools = checked_text_pools();
       // Finish reading all inputs before copying the private result. The
-      // caller's output may overlap a value or its owned ASCII bytes.
+      // caller's output may overlap a value or its owned text bytes.
       constexpr std::size_t stackPayloadBytes = 128;
       if (output.size() <= stackPayloadBytes)
       {
@@ -1481,7 +1584,7 @@ namespace angaria
         if (_compoundLayout)
         {
           validate_resolved_values(_fields, _compoundLayout.get(), values);
-          write_resolved_payload(_fields, _compoundLayout.get(), values, staged);
+          write_resolved_payload(_fields, _compoundLayout.get(), values, staged, pools);
         }
         else
         {
@@ -1493,7 +1596,7 @@ namespace angaria
           {
             const auto& field = _fields[index];
             validate_value(field, values[index], index);
-            write_field(staged, offset, field, values[index]);
+            write_field(staged, offset, field, values[index], pools);
             offset += field._size;
           }
         }
@@ -1503,7 +1606,7 @@ namespace angaria
       {
         validate_resolved_values(_fields, _compoundLayout.get(), values);
         std::vector<std::byte> scratch(output.size());
-        write_resolved_payload(_fields, _compoundLayout.get(), values, scratch);
+        write_resolved_payload(_fields, _compoundLayout.get(), values, scratch, pools);
         std::copy(scratch.begin(), scratch.end(), output.begin());
       }
       return std::monostate{};
@@ -1529,18 +1632,19 @@ namespace angaria
       {
         return std::monostate{};
       }
+      const auto* pools = checked_text_pools();
       if (_compoundLayout)
       {
         visit_fields(_compoundLayout->_roots, 0, [&](const auto& node, std::size_t offset, std::size_t index)
         {
-          validate_node_wire(node, payload, offset, index);
+          validate_node_wire(node, payload, offset, index, pools);
         });
         return std::monostate{};
       }
       std::size_t offset{};
       for (std::size_t index = 0; index < _fields.size(); ++index)
       {
-        validate_wire_field(_fields[index], payload, offset, index);
+        validate_wire_field(_fields[index], payload, offset, index, pools);
         offset += _fields[index]._size;
       }
       return std::monostate{};
@@ -1551,7 +1655,8 @@ namespace angaria
     }
   }
 
-  Result<std::vector<PayloadValue>> BinaryPayloadCodec::decode(std::span<const std::byte> payload) const
+  Result<std::vector<PayloadValue>> BinaryPayloadCodec::decode(std::span<const std::byte> payload,
+                                                              std::uint64_t maxPooledTextBytes) const
   {
     try
     {
@@ -1560,13 +1665,14 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "payload.size", "Payload byte count must exactly match the schema");
       }
+      DecodeTextContext text{checked_text_pools(), maxPooledTextBytes};
       std::vector<PayloadValue> result;
       result.reserve(_fields.size());
       if (_compoundLayout)
       {
         visit_fields(_compoundLayout->_roots, 0, [&](const auto& node, std::size_t offset, std::size_t index)
         {
-          result.push_back(read_node(node, payload, offset, index));
+          result.push_back(read_node(node, payload, offset, index, text));
         });
         return result;
       }
@@ -1574,7 +1680,7 @@ namespace angaria
       for (std::size_t index = 0; index < _fields.size(); ++index)
       {
         const auto& field = _fields[index];
-        result.push_back(read_field(field, payload, offset, index));
+        result.push_back(read_field(field, payload, offset, index, text));
         offset += field._size;
       }
       return result;

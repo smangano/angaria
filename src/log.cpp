@@ -298,6 +298,17 @@ namespace angaria
     });
   }
 
+  Result<TextPools> LogArchive::text_pools() const
+  {
+    return protect<TextPools>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Log archive is empty or moved-from");
+      const auto& pools = _state->_resources->_textPools;
+      require(pools.has_value(), ErrorCode::NotFound, "The archive catalog has no pooled Field definitions");
+      return *pools;
+    });
+  }
+
   Result<LogCursor> LogArchive::publications(LogFilter filter) const
   {
     return protect<LogCursor>([&]
@@ -420,7 +431,7 @@ namespace angaria
       inspectionLimits._maxRecordBytes = _state->_limits._maxRecordBytes;
       inspectionLimits._maxTextBytes = _state->_limits._maxTextBytes;
       auto inspector = runtime_value(MessageInspector::from_snapshot(
-          _state->_session, _state->_resources->_catalog, inspectionLimits));
+          _state->_session, _state->_resources->_catalog, inspectionLimits, _state->_resources->_textPools));
       while (auto record = runtime_value(cursor.read_next()))
       {
         const auto& header = record->_message._header;

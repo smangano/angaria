@@ -3,9 +3,11 @@
 #include "topology_policy.h"
 
 #include "angaria/detail/checked_arithmetic.h"
+#include "angaria/detail/field_representation.h"
 #include "angaria/detail/identity_helpers.h"
 #include "ephemeral_geometry.h"
 #include "payload_binding.h"
+#include "text_pool_storage.h"
 #include "topology_state.h"
 
 #include <algorithm>
@@ -179,6 +181,14 @@ namespace angaria::detail
     auto fixedPayloadLimit = session._options._producerLogBytes;
     const auto& directory = access._session->_directory;
     const auto& configuration = access._session->_controller->configuration();
+    if (std::ranges::any_of(catalog._fields, [](const auto& field)
+        {
+          return pool_field_kind(field._descriptor._logical._kind);
+        }))
+    {
+      resources->_textPools.emplace(runtime_value(TextPoolAccess::open(directory, configuration._session,
+                                                                        configuration._limits, false)));
+    }
     for (const auto& task : catalog._tasks)
     {
       const auto outgoing_ephemeral = std::ranges::any_of(catalog._queues, [&](const auto& entry)
@@ -272,7 +282,8 @@ namespace angaria::detail
     for (const auto& schema : schemas)
     {
       const auto id = schema._definition._descriptor._schema;
-      auto binding = runtime_value(PayloadBinding::from_snapshot(catalog, id, schema._reference, fixedPayloadLimit));
+      auto binding = runtime_value(PayloadBinding::from_snapshot(catalog, id, schema._reference, fixedPayloadLimit,
+                                                                  resources->_textPools));
       hasBoundedBytes |= binding._profile == PayloadProfile::BoundedBytes;
       bindings->push_back(std::move(binding));
     }

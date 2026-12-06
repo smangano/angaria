@@ -302,7 +302,9 @@ namespace angaria
     Guid,
     Array,
     Tuple,
-    RepeatingGroup
+    RepeatingGroup,
+    Symbol,
+    Utf8String
   };
 
   enum class DateShape
@@ -362,6 +364,9 @@ namespace angaria
     // and its maximum row count. Each reference names an immutable definition.
     std::vector<FieldId> _compoundFields{};
     std::uint32_t _compoundCount{};
+    // Symbol counts Unicode scalar values. Utf8String counts encoded bytes.
+    // Pooled Fields require an explicit positive limit. Other kinds use zero.
+    std::uint32_t _textLimit{};
 
     bool operator==(const FieldLogicalMetadata&) const = default;
   };

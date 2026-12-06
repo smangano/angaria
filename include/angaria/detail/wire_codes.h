@@ -79,7 +79,8 @@ namespace angaria::detail::wire
                                             FieldLogicalKind::Timestamp, FieldLogicalKind::Duration,
                                             FieldLogicalKind::Sequence, FieldLogicalKind::Guid,
                                             FieldLogicalKind::Array, FieldLogicalKind::Tuple,
-                                            FieldLogicalKind::RepeatingGroup};
+                                            FieldLogicalKind::RepeatingGroup, FieldLogicalKind::Symbol,
+                                            FieldLogicalKind::Utf8String};
   inline constexpr std::array date_shapes{DateShape::CalendarDate, DateShape::YearMonth,
                                          DateShape::Year, DateShape::MonthDay};
   inline constexpr std::array clock_notations{ClockNotation::TwentyFourHour, ClockNotation::TwelveHour};

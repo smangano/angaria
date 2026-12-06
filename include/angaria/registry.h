@@ -89,6 +89,7 @@ namespace angaria
   private:
     friend class Session;
     friend class Task;
+    friend class BinaryPayloadCodec;
     explicit Registry(std::shared_ptr<detail::SessionState> state,
                       std::shared_ptr<detail::TaskState> actor = {});
     std::shared_ptr<detail::SessionState> _state;

@@ -2,6 +2,7 @@
 
 #include "angaria/message.h"
 #include "angaria/registry.h"
+#include "angaria/text_pools.h"
 #include "angaria/results.h"
 
 #include <chrono>
@@ -212,12 +213,14 @@ namespace angaria
     SessionId identity() const;
     Result<SessionMetadata> metadata() const;
     Result<SessionOptions> options() const;
+    Result<TextPools> text_pools() const;
     Registry registry() const;
     Result<Task> attach_task(TaskId task);
     Result<Task> attach_task(std::string_view task);
 
   private:
     friend class LogArchive;
+    friend class MessageInspector;
     static Result<CreatedSession> create_configured(const SessionOptions& options,
                                                      const TaskDescriptor& creator,
                                                      const detail::ConfigurationPlan* configuration);

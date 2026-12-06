@@ -78,7 +78,8 @@ namespace angaria
     return _retention ? _retention->_session : SessionId{};
   }
 
-  Result<std::vector<PayloadValue>> Message::decode(const BinaryPayloadCodec& codec) const
+  Result<std::vector<PayloadValue>> Message::decode(const BinaryPayloadCodec& codec,
+                                                   std::uint64_t maxPooledTextBytes) const
   {
     try
     {
@@ -92,7 +93,7 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::SchemaConflict, "message.codec", "Codec differs from the exact retained schema definitions");
       }
-      return codec.decode(_payload);
+      return codec.decode(_payload, maxPooledTextBytes);
     }
     catch (...)
     {
@@ -131,6 +132,10 @@ namespace angaria::detail
       if (session == SessionId{} || binding._schema._type == MessageType::Invalid || binding._schema._version == 0)
       {
         runtime_fail(ErrorCode::InvalidState, "message.context", "Binding requires a Session and an exact resolved schema");
+      }
+      if (binding._codec && binding._codec->uses_text_pools() && binding._codec->pool_session() != session)
+      {
+        runtime_fail(ErrorCode::SchemaConflict, "message.pool_session", "Binding requires text pools from the exact Session");
       }
       MessageView result{std::move(header), payload};
       result._retention = std::make_shared<const MessageRetention>(session, binding);
