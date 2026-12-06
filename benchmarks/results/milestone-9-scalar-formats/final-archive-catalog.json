@@ -1,0 +1,3740 @@
+{
+  "archive_id": "2026-12-06-m9-2-scalar-formats-9301d40",
+  "archive_index_sha256": "01467b1aed6cf30543fa726a44683a0edd645b44e1ba0b1f8127cb46617f991e",
+  "checksums_sha256": "c758233c2ee29340d8f2e3c9c53c62451e8ac8548988a9b051d60a63ffcc4857",
+  "files": [
+    {
+      "archive_path": "final/mac/codec/drivers/baseline",
+      "bytes": 1320152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/drivers/baseline",
+      "sha256": "b7931e93854a8cbc6e7196b40fd02c394b3c811230cfed868aed5a299c5c2073"
+    },
+    {
+      "archive_path": "final/mac/codec/drivers/candidate",
+      "bytes": 1360584,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/drivers/candidate",
+      "sha256": "a5c9e8ef31f3e53ec8c0fa6d55ea10a9c498c938aff9f6bf26e07f9c88e28370"
+    },
+    {
+      "archive_path": "final/mac/codec/logs/after-codec.log",
+      "bytes": 5513,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/logs/after-codec.log",
+      "sha256": "eabf47a260435b28d71f93e745bfd1f0a207283a1becce7f2431d1ecd8773f03"
+    },
+    {
+      "archive_path": "final/mac/codec/logs/before-codec.log",
+      "bytes": 5524,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/logs/before-codec.log",
+      "sha256": "eae95a4a142c3ccf2dc75e5a76479806d150b2145cf84b012ba3fcf4bc7e8471"
+    },
+    {
+      "archive_path": "final/mac/codec/logs/codec.log",
+      "bytes": 1260,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/logs/codec.log",
+      "sha256": "7472fa1d3b58bc616e16470ce84929603909d47bc13fa3b4150851caed96f442"
+    },
+    {
+      "archive_path": "final/mac/codec/logs/verify.log",
+      "bytes": 48,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/logs/verify.log",
+      "sha256": "404c506b3b38c254b6595638eb76ccd8105746bb45b4f72979523e8a1ef2b614"
+    },
+    {
+      "archive_path": "final/mac/codec/setup/baseline-driver.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/setup/baseline-driver.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/setup/baseline.CMakeCache.txt",
+      "bytes": 23493,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/setup/baseline.CMakeCache.txt",
+      "sha256": "cb3a59dec59b1c95c15da8d265c0c62d8065268d6770bc937490b0d045b1e767"
+    },
+    {
+      "archive_path": "final/mac/codec/setup/candidate-driver.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/setup/candidate-driver.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/setup/candidate.CMakeCache.txt",
+      "bytes": 23503,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/setup/candidate.CMakeCache.txt",
+      "sha256": "878e8bf52b23af85eeb9844dfac41bee5fc9e141c10aee1f964a16534cfe0846"
+    },
+    {
+      "archive_path": "final/mac/codec/setup/compiler.log",
+      "bytes": 200,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/setup/compiler.log",
+      "sha256": "ce403379b194079b66c357f092406ba3c976e92f75e4a332c2580339788ba1b1"
+    },
+    {
+      "archive_path": "final/mac/codec/summary.json",
+      "bytes": 10791,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/summary.json",
+      "sha256": "7937fd12d2cb56133ad760121ae3b59ca62736ca131740203e656d600588ef6e"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/01/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/01/command.json",
+      "sha256": "ab215d23411ce33c783c2e38d352632e41e9173c2b28fafaef8bfa9d78624211"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/01/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/01/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/01/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/01/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/01/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/01/stdout.json",
+      "sha256": "a863e3b6adf02f4d1c7b30650743df460be3b5fa32a7cc7cbf07f995f8226076"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/02/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/02/command.json",
+      "sha256": "00e428a55b0b105493c377ff054d6059610c2f819353ce06c71af26fa9a4b62b"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/02/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/02/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/02/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/02/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/02/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/02/stdout.json",
+      "sha256": "c218e27f25373c09107f048345d6ac934a8b611a168f320ad036a63c3f71b306"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/03/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/03/command.json",
+      "sha256": "d6da5e53abac9a2c710cd7959e1bfc3894984f7e13d380c95523e38614f93fde"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/03/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/03/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/03/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/03/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/03/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/03/stdout.json",
+      "sha256": "8473d9e53c3dfa31d9c37fa8fa29adb4ce4ab6729dac6a1100c906539f36557e"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/04/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/04/command.json",
+      "sha256": "dc5011951b987027dcbd873002ebcad7da819347a7eb71a0eb05095f4bb207b1"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/04/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/04/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/04/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/04/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/04/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/04/stdout.json",
+      "sha256": "28b3307ba67ed48506ed1a9d5ff4b5e428ecd939e6ba43358408844ef60e3a7a"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/05/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/05/command.json",
+      "sha256": "6c47a7d2fb1e1a3ce0dd7808cdbf5f670c8d6d8d646ce47eb9ecd6b7aa936ee2"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/05/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/05/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/05/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/05/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/05/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/05/stdout.json",
+      "sha256": "43b92b1130412c39d1f6336305d74d56881699bd5abcb4716cad7a54061330a2"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/06/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/06/command.json",
+      "sha256": "bbc9553c9898a506d4b6a8770f26af1f9c771722910d9d79cfc7a75702666dad"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/06/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/06/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/06/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/06/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/06/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/06/stdout.json",
+      "sha256": "373fc0ac5228e4f934b3f8b571dfdf4cf60a64ea9c861d7d0f7faa7ca5ea6bc6"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/07/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/07/command.json",
+      "sha256": "cc6fc58da5adf77b49b2cf98e5ea87517f7cd4cccb39033d6e4afecac2e64745"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/07/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/07/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/07/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/07/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/07/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/07/stdout.json",
+      "sha256": "14a6d74d91baf0c5c28c3ff9995d780603a83815e85e6c9b883eac42af24d134"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/08/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/08/command.json",
+      "sha256": "7c6c4c47888a67428c0330470e9f1619280fd112608547fba6ab516b351763bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/08/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/08/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/08/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/08/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/08/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/08/stdout.json",
+      "sha256": "bf94758a67a330f2eb1e853a5167f0e21ac3e953d729f8fca32301b8cbced236"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/09/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/09/command.json",
+      "sha256": "516fb195133e8f194d20b0e460adcdc4377e33c896acd2cb02c32a8766754909"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/09/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/09/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/09/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/09/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/09/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/09/stdout.json",
+      "sha256": "4a5276c64693c257e1ddb95dfa65813c405f187068cd13af337d7a6ab0f2a69e"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/10/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/10/command.json",
+      "sha256": "10607c9366b9cf21fe7e1b398dfa76ff22482cc32bb53371bd71771e429534c2"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/10/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/10/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/10/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/10/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/10/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/10/stdout.json",
+      "sha256": "e4615076a6e28046e8214c638aa183384228f9cac975bb04fe505129192c843f"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/11/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/11/command.json",
+      "sha256": "dfed7c813527951e942aa9fcd9c802c441c66be093431e7edba14919de118c3e"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/11/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/11/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/11/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/11/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/11/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/11/stdout.json",
+      "sha256": "d3ce5382046f0fa44ebbf46267fc728325d2f323c506f3568165239831ef3417"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/12/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/12/command.json",
+      "sha256": "013e5ce49028c73902b610f9806212d3898225b497b937ce215a22ad4a740be9"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/12/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/12/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/12/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/12/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/12/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/12/stdout.json",
+      "sha256": "66662fad1dbb8aa030d98621a803cb6df34a15b23fba013e3a4e5808d8da64f3"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/13/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/13/command.json",
+      "sha256": "56428d492936e7aa63452837332d650bfdac18a66ab7c270c39e8cada1f17d77"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/13/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/13/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/13/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/13/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/13/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/13/stdout.json",
+      "sha256": "e820804c7cee1146be995ad05cc2abd7d5cbb8b6a40920d082c221c767ae85bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/14/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/14/command.json",
+      "sha256": "b59764e54980a827389856150a17beecf177116d4058125f63b018d50300f419"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/14/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/14/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/14/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/14/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/14/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/14/stdout.json",
+      "sha256": "db6b730e69de2bc4f51db9dcb003af6ec08749928c636b93385c03d396746ee7"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/15/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/15/command.json",
+      "sha256": "0fbc66e5fe811a70d8373b29c6075d21db55060a5f24479c5027d29ce11e1eb1"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/15/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/15/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/15/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/15/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/15/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/15/stdout.json",
+      "sha256": "03e091bc1babc9ea46893c3cb2cc60892d290a35ef0b8ffc8a85fa66e938e71f"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/16/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/16/command.json",
+      "sha256": "9d0cb429cbc9dbbe6947e453e260737ddcc6740b6779fcd75eeefd0ef64d1e57"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/16/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/16/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/16/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/16/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/16/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/16/stdout.json",
+      "sha256": "19b99478efb4d6acc030133dda1817430b6ec0a9c2f7ec15540b9f5bbcaccfa0"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/17/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/17/command.json",
+      "sha256": "32f3262212b9d9a1e96ba1b2fd29e5130fcfde8ba59860662ebd1e428842ff1a"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/17/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/17/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/17/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/17/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/17/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/17/stdout.json",
+      "sha256": "ba99e64717df7167a2c7677b43a49b74aa8ab0b5014b37fca3074cb1cc17ad0d"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/18/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/18/command.json",
+      "sha256": "2fb9d64d4df5676cce8192f61523aa49838a376064b12f6bc90a25a468d26b70"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/18/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/18/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/18/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/18/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/18/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/18/stdout.json",
+      "sha256": "010a301493692ee9a83d7db32014ea7deb846fee6c678cdd0ebd24adfd860763"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/19/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/19/command.json",
+      "sha256": "bbc9553c9898a506d4b6a8770f26af1f9c771722910d9d79cfc7a75702666dad"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/19/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/19/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/19/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/19/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/19/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/19/stdout.json",
+      "sha256": "71ea2ce9f786f3c047aaebb9f1bf9fce5ed22e3d90bf84eebe7545bbbcec4be8"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/20/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/20/command.json",
+      "sha256": "6c47a7d2fb1e1a3ce0dd7808cdbf5f670c8d6d8d646ce47eb9ecd6b7aa936ee2"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/20/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/20/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/20/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/20/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/20/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/20/stdout.json",
+      "sha256": "c952f3c712cc88ec5f5e1eeb59f886a4ac2fedd6e218ccabc484e02355b9a9a8"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/21/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/21/command.json",
+      "sha256": "dc5011951b987027dcbd873002ebcad7da819347a7eb71a0eb05095f4bb207b1"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/21/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/21/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/21/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/21/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/21/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/21/stdout.json",
+      "sha256": "4e04059a88655f32cdf25074cd8619b1faf009f570d384da0803d36f298fbccf"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/22/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/22/command.json",
+      "sha256": "d6da5e53abac9a2c710cd7959e1bfc3894984f7e13d380c95523e38614f93fde"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/22/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/22/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/22/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/22/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/22/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/22/stdout.json",
+      "sha256": "7eeef654925be650a9ff561cb57680b147c3d72d3b75bbadb1e46da0da79bf5a"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/23/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/23/command.json",
+      "sha256": "00e428a55b0b105493c377ff054d6059610c2f819353ce06c71af26fa9a4b62b"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/23/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/23/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/23/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/23/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/23/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/23/stdout.json",
+      "sha256": "d8a6febfa936f289eaced790340ebcf908c89acbc71930464b82e7e8b1cbee50"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/24/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/24/command.json",
+      "sha256": "ab215d23411ce33c783c2e38d352632e41e9173c2b28fafaef8bfa9d78624211"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/24/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/24/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/24/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/24/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/24/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/24/stdout.json",
+      "sha256": "719ca7fc51e1adf4d74022f91f77e485c78e120ca0072136ebf6b86813da4bc7"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/25/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/25/command.json",
+      "sha256": "013e5ce49028c73902b610f9806212d3898225b497b937ce215a22ad4a740be9"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/25/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/25/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/25/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/25/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/25/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/25/stdout.json",
+      "sha256": "2b0a913fcf3aad8df663a6c566676931faeec0ced91ab13a4b1a9e51ae4f52b9"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/26/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/26/command.json",
+      "sha256": "dfed7c813527951e942aa9fcd9c802c441c66be093431e7edba14919de118c3e"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/26/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/26/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/26/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/26/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/26/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/26/stdout.json",
+      "sha256": "f7833729382b416e9af684af9a5a737b901cd461e06f82f5907a09c6512d9d94"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/27/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/27/command.json",
+      "sha256": "10607c9366b9cf21fe7e1b398dfa76ff22482cc32bb53371bd71771e429534c2"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/27/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/27/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/27/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/27/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/27/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/27/stdout.json",
+      "sha256": "7799e3189102d3972f51ff9f498e2d51b9b0b9bc0513052a84fcc7bc1883e848"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/28/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/28/command.json",
+      "sha256": "516fb195133e8f194d20b0e460adcdc4377e33c896acd2cb02c32a8766754909"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/28/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/28/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/28/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/28/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/28/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/28/stdout.json",
+      "sha256": "f952e6f211df03d902cd27b426877c3e254a97b2d06b08193a45378f0dad355a"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/29/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/29/command.json",
+      "sha256": "7c6c4c47888a67428c0330470e9f1619280fd112608547fba6ab516b351763bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/29/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/29/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/29/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/29/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/29/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/29/stdout.json",
+      "sha256": "9ab06021e1bbe6348532f22cec27bb1365df8e30d2e3c02630a664082bae6eab"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/30/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/30/command.json",
+      "sha256": "cc6fc58da5adf77b49b2cf98e5ea87517f7cd4cccb39033d6e4afecac2e64745"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/30/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/30/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/30/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/30/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/30/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/30/stdout.json",
+      "sha256": "7b2219bbc78ce4911f96dc4a284b0df464836e4d00609e021a1b349d6c95d5ed"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/31/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/31/command.json",
+      "sha256": "2fb9d64d4df5676cce8192f61523aa49838a376064b12f6bc90a25a468d26b70"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/31/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/31/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/31/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/31/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/31/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/31/stdout.json",
+      "sha256": "0053527377d5a160bf1248295196a9c71753038ae3dc51d8464dcb88d2b953fb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/32/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/32/command.json",
+      "sha256": "32f3262212b9d9a1e96ba1b2fd29e5130fcfde8ba59860662ebd1e428842ff1a"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/32/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/32/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/32/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/32/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/32/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/32/stdout.json",
+      "sha256": "56dcf8a78742fd67fc2ff69b34b565ff64e362bf2f2828e7bb78ac20ac66e94d"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/33/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/33/command.json",
+      "sha256": "9d0cb429cbc9dbbe6947e453e260737ddcc6740b6779fcd75eeefd0ef64d1e57"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/33/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/33/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/33/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/33/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/33/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/33/stdout.json",
+      "sha256": "e045ccf2965c6b1e3cde420f06a4e27a9c93bcbd37e2c836c16da2930c0594b0"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/34/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/34/command.json",
+      "sha256": "0fbc66e5fe811a70d8373b29c6075d21db55060a5f24479c5027d29ce11e1eb1"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/34/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/34/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/34/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/34/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/34/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/34/stdout.json",
+      "sha256": "8fc00cf1168e12a100f1280bf264806749a4b26c534552b43f44fbc37986e6de"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/35/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/35/command.json",
+      "sha256": "b59764e54980a827389856150a17beecf177116d4058125f63b018d50300f419"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/35/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/35/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/35/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/35/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/35/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/35/stdout.json",
+      "sha256": "d086380c105176137710ccd42fdadc2b3316d1cb5817ae3f29dc9e792d5a5ed3"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/36/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/36/command.json",
+      "sha256": "56428d492936e7aa63452837332d650bfdac18a66ab7c270c39e8cada1f17d77"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/36/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/36/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/36/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/36/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/36/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/36/stdout.json",
+      "sha256": "a6547aecc1efc97751748fdfa1571b26fbd81fe53ba921512e0e54207b1b3134"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/37/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/37/command.json",
+      "sha256": "ab215d23411ce33c783c2e38d352632e41e9173c2b28fafaef8bfa9d78624211"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/37/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/37/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/37/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/37/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/37/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/37/stdout.json",
+      "sha256": "e174bc269ca32a7f44b8eb8ceb694e8341d3c7151efdf8aaade7623344afdb11"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/38/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/38/command.json",
+      "sha256": "00e428a55b0b105493c377ff054d6059610c2f819353ce06c71af26fa9a4b62b"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/38/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/38/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/38/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/38/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/38/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/38/stdout.json",
+      "sha256": "a7826724f5b4786e79a0cd49a42a06919532b07f0ce5d5b87b85b6d4422c7a23"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/39/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/39/command.json",
+      "sha256": "d6da5e53abac9a2c710cd7959e1bfc3894984f7e13d380c95523e38614f93fde"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/39/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/39/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/39/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/39/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/39/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/39/stdout.json",
+      "sha256": "79057829714a7c9870f0413f313a6eadb3490d244508e51aaa2f25c3ead3dedc"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/40/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/40/command.json",
+      "sha256": "dc5011951b987027dcbd873002ebcad7da819347a7eb71a0eb05095f4bb207b1"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/40/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/40/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/40/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/40/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/40/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/40/stdout.json",
+      "sha256": "dfc0263bda2a682948bfe81fd6001eb09adc2ce64605d93d4acbeebebe7a9109"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/41/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/41/command.json",
+      "sha256": "6c47a7d2fb1e1a3ce0dd7808cdbf5f670c8d6d8d646ce47eb9ecd6b7aa936ee2"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/41/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/41/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/41/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/41/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/41/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/41/stdout.json",
+      "sha256": "5c2bd8b4e985a9fd00cf8ff744420f5dc269dc39fae1acfa51d59a34f0e44fe1"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/42/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/42/command.json",
+      "sha256": "bbc9553c9898a506d4b6a8770f26af1f9c771722910d9d79cfc7a75702666dad"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/42/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/42/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/42/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/42/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/42/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/42/stdout.json",
+      "sha256": "ce701d0c55e9c57a3c258c9c2bc3a3e4c3c97fa7661ec74eb6a9bef11ad57ce8"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/43/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/43/command.json",
+      "sha256": "cc6fc58da5adf77b49b2cf98e5ea87517f7cd4cccb39033d6e4afecac2e64745"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/43/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/43/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/43/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/43/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/43/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/43/stdout.json",
+      "sha256": "441e387b6a33fe580d814e083857574fc242aa3cf9939d8dd150ac9ed03bcf53"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/44/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/44/command.json",
+      "sha256": "7c6c4c47888a67428c0330470e9f1619280fd112608547fba6ab516b351763bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/44/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/44/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/44/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/44/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/44/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/44/stdout.json",
+      "sha256": "e6ef8c8d1ca6284be1f7a4567329bb4dd9b0c4e24a851d5d724d6f62e924c991"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/45/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/45/command.json",
+      "sha256": "516fb195133e8f194d20b0e460adcdc4377e33c896acd2cb02c32a8766754909"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/45/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/45/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/45/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/45/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/45/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/45/stdout.json",
+      "sha256": "807a1f1197c854e4906138f4cd9902b3bb7902ffcb6c13dcefa561f0aa07dedc"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/46/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/46/command.json",
+      "sha256": "10607c9366b9cf21fe7e1b398dfa76ff22482cc32bb53371bd71771e429534c2"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/46/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/46/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/46/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/46/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/46/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/46/stdout.json",
+      "sha256": "885c12f41bf9108019cb41174ef140a215623d96663c8059dda3194fab89250d"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/47/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/47/command.json",
+      "sha256": "dfed7c813527951e942aa9fcd9c802c441c66be093431e7edba14919de118c3e"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/47/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/47/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/47/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/47/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/47/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/47/stdout.json",
+      "sha256": "7c6547609f0b1d2e57f655bfd71ee2894e89c082f40f13472552127a12131cc4"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/48/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/48/command.json",
+      "sha256": "013e5ce49028c73902b610f9806212d3898225b497b937ce215a22ad4a740be9"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/48/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/48/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/48/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/48/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/48/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/48/stdout.json",
+      "sha256": "eaedbcd40ab9d69c00072322b3b1d815d1b74550e08378775acdd3d878846291"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/49/command.json",
+      "bytes": 155,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/49/command.json",
+      "sha256": "56428d492936e7aa63452837332d650bfdac18a66ab7c270c39e8cada1f17d77"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/49/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/49/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/49/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/49/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/49/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/49/stdout.json",
+      "sha256": "2e1f9745f38c02be4db40325d3846fb077779c58b4f3fbbfc8b07266c2ee7724"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/50/command.json",
+      "bytes": 154,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/50/command.json",
+      "sha256": "b59764e54980a827389856150a17beecf177116d4058125f63b018d50300f419"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/50/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/50/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/50/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/50/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/50/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/50/stdout.json",
+      "sha256": "4b96c60d11d72696077e884d399a7020ffe34120850495c7c6ae9d43dfa3ecc8"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/51/command.json",
+      "bytes": 150,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/51/command.json",
+      "sha256": "0fbc66e5fe811a70d8373b29c6075d21db55060a5f24479c5027d29ce11e1eb1"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/51/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/51/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/51/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/51/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/51/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/51/stdout.json",
+      "sha256": "ba360fb2ace0f5f754a45abcd09dea419fdbac97cb20ddbcc46a741632ba32f6"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/52/command.json",
+      "bytes": 151,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/52/command.json",
+      "sha256": "9d0cb429cbc9dbbe6947e453e260737ddcc6740b6779fcd75eeefd0ef64d1e57"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/52/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/52/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/52/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/52/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/52/stdout.json",
+      "bytes": 245,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/52/stdout.json",
+      "sha256": "da231400bf776b62d3a100176f2e0348437f31859684978bcfe9e564b03a32b2"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/53/command.json",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/53/command.json",
+      "sha256": "32f3262212b9d9a1e96ba1b2fd29e5130fcfde8ba59860662ebd1e428842ff1a"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/53/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/53/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/53/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/53/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/53/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/53/stdout.json",
+      "sha256": "3b7a98559b992275d6d9a5db62e01c13342da368965adbc8fb106ebd33e3a77b"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/54/command.json",
+      "bytes": 153,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/54/command.json",
+      "sha256": "2fb9d64d4df5676cce8192f61523aa49838a376064b12f6bc90a25a468d26b70"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/54/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/54/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/54/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/54/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/54/stdout.json",
+      "bytes": 250,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/54/stdout.json",
+      "sha256": "4b566cfc15879e4609f59224e4cc512d1d62a25265088c6917d2db961c76a60c"
+    },
+    {
+      "archive_path": "final/mac/codec/timing/manifest.json",
+      "bytes": 9793,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/codec/timing/manifest.json",
+      "sha256": "12debda5ec285eef59ceca684c3b6fcaa551a643b5b49917c9b670421262c42f"
+    },
+    {
+      "archive_path": "final/mac/head/setup/ipc-build.log",
+      "bytes": 152,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/ipc-build.log",
+      "sha256": "35b8aed701294a2a6d380016e094464f4ecc0c0cd8f99b0e16eabbad3485203f"
+    },
+    {
+      "archive_path": "final/mac/head/setup/release/CMakeCache.txt",
+      "bytes": 23503,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/release/CMakeCache.txt",
+      "sha256": "878e8bf52b23af85eeb9844dfac41bee5fc9e141c10aee1f964a16534cfe0846"
+    },
+    {
+      "archive_path": "final/mac/head/setup/release/build.log",
+      "bytes": 269,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/release/build.log",
+      "sha256": "5ab056138199af71a7454d0b01f6a90fa548f9e8b9e6b8f554859338c74886ac"
+    },
+    {
+      "archive_path": "final/mac/head/setup/release/configure.log",
+      "bytes": 725,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/release/configure.log",
+      "sha256": "044de2685d9177176b971e7e5c048ef0f5982060d94fb5fe760710c57138b2cd"
+    },
+    {
+      "archive_path": "final/mac/head/setup/strict/CMakeCache.txt",
+      "bytes": 18403,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/strict/CMakeCache.txt",
+      "sha256": "d57b1a42b55d40af50321bd74d51fb1f354fe2679642476517dd7c5b38386459"
+    },
+    {
+      "archive_path": "final/mac/head/setup/strict/build.log",
+      "bytes": 8556,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/strict/build.log",
+      "sha256": "547936f97264dad55da435297a2ce5b2faab94d3c8df13afac1167fd0f0b183b"
+    },
+    {
+      "archive_path": "final/mac/head/setup/strict/configure.log",
+      "bytes": 187,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/strict/configure.log",
+      "sha256": "2fa930465f6b182df7ee15df6474861ec673d6be61b1eb3c94f015a478ee92f4"
+    },
+    {
+      "archive_path": "final/mac/head/setup/strict/ctest.log",
+      "bytes": 413083,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/strict/ctest.log",
+      "sha256": "e2591f5938fe076f8433a1ae87147ce2bde88e9c75c3835cae4be36370201ed7"
+    },
+    {
+      "archive_path": "final/mac/head/setup/strict/ctest.xml",
+      "bytes": 1258134,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/head/setup/strict/ctest.xml",
+      "sha256": "8476f1ee44224054b46f94d1f856600dd6386aaa2204ea7c99fcabf48445041f"
+    },
+    {
+      "archive_path": "final/mac/ipc/base/preflight.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/base/preflight.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/ipc/base/preflight.stdout.txt",
+      "bytes": 36664,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/base/preflight.stdout.txt",
+      "sha256": "e34accbe51f7b53305262b5f6c88bf0009bb3ef93d865e669289d30561e3ee87"
+    },
+    {
+      "archive_path": "final/mac/ipc/base/provenance/CMakeCache.txt",
+      "bytes": 23493,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/base/provenance/CMakeCache.txt",
+      "sha256": "cb3a59dec59b1c95c15da8d265c0c62d8065268d6770bc937490b0d045b1e767"
+    },
+    {
+      "archive_path": "final/mac/ipc/base/provenance/angaria-flags.make",
+      "bytes": 643,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/base/provenance/angaria-flags.make",
+      "sha256": "56a0c655ff8681efe9e35fc49b7a6f17cb66620aa0dad4ce1c86c07ec8724b02"
+    },
+    {
+      "archive_path": "final/mac/ipc/base/provenance/angaria-link.txt",
+      "bytes": 2410,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/base/provenance/angaria-link.txt",
+      "sha256": "b4795033f79922f063ce18075e6e6433fd2a18d2bc63a81ee357472820009e36"
+    },
+    {
+      "archive_path": "final/mac/ipc/base/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 932,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/base/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "e28e87bf6ff2a0797274abd03357fdd7cf914018b1814d2e09f121664407685c"
+    },
+    {
+      "archive_path": "final/mac/ipc/base/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 256,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/base/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "5f99ffe0b76e6f655f9c2a39c589a79d63c5abcd2fd5c96adcab47c89239361f"
+    },
+    {
+      "archive_path": "final/mac/ipc/comparison.csv",
+      "bytes": 14310,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/comparison.csv",
+      "sha256": "1198a6fb7c828850be0f13f671237f521942fd5313181e76d88355d2ece2c9d3"
+    },
+    {
+      "archive_path": "final/mac/ipc/head/preflight.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/head/preflight.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/mac/ipc/head/preflight.stdout.txt",
+      "bytes": 36842,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/head/preflight.stdout.txt",
+      "sha256": "86db72057d8ebf1023e8bd639dc6ae7773a83b93c775500afc47da8eb042b64c"
+    },
+    {
+      "archive_path": "final/mac/ipc/head/provenance/CMakeCache.txt",
+      "bytes": 23503,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/head/provenance/CMakeCache.txt",
+      "sha256": "878e8bf52b23af85eeb9844dfac41bee5fc9e141c10aee1f964a16534cfe0846"
+    },
+    {
+      "archive_path": "final/mac/ipc/head/provenance/angaria-flags.make",
+      "bytes": 656,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/head/provenance/angaria-flags.make",
+      "sha256": "0a09d5186be16937229a0352ce14dd4680f497fe79835edc55decc4d30c9b49f"
+    },
+    {
+      "archive_path": "final/mac/ipc/head/provenance/angaria-link.txt",
+      "bytes": 2410,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/head/provenance/angaria-link.txt",
+      "sha256": "b4795033f79922f063ce18075e6e6433fd2a18d2bc63a81ee357472820009e36"
+    },
+    {
+      "archive_path": "final/mac/ipc/head/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 958,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/head/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "caf4ddbb9630987a6da77d22c905dd4d5e902c60c8a7d26b13b32214821fbe5f"
+    },
+    {
+      "archive_path": "final/mac/ipc/head/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 256,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/head/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "5f99ffe0b76e6f655f9c2a39c589a79d63c5abcd2fd5c96adcab47c89239361f"
+    },
+    {
+      "archive_path": "final/mac/ipc/manifest.json",
+      "bytes": 127624,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/manifest.json",
+      "sha256": "6360c2a1f850bbb590babd29e34bd577df9ff7d2bb4e58dd9dd032db3887b105"
+    },
+    {
+      "archive_path": "final/mac/ipc/ordinary.py",
+      "bytes": 5495,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/ordinary.py",
+      "sha256": "8699245c34c3f492735e5bacd7827da3d065cf36a36ce90ae6385f3d3809d915"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0001.tar.gz",
+      "bytes": 690300,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0001.tar.gz",
+      "sha256": "e04b674eefeb0a145b59b46af6d0de3400c583c157990402f9b215aa816de65a"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0002.tar.gz",
+      "bytes": 693414,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0002.tar.gz",
+      "sha256": "b26e99c7c6261929458a7934f29f58a1cf5e50bc97497e55378c900afa5db8d1"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0003.tar.gz",
+      "bytes": 745449,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0003.tar.gz",
+      "sha256": "c3fc131da63d71b15db01f0304c83f15c1807e61e0454138d6424328b38837c3"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0004.tar.gz",
+      "bytes": 745118,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0004.tar.gz",
+      "sha256": "4557979820c96b0ac47beef466a1a25065e0105b3fe1c6f50ba5dc3d71f2f4c6"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0005.tar.gz",
+      "bytes": 763656,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0005.tar.gz",
+      "sha256": "139b70505f344153c528e8b8fce76f1d40452605202f82e8bf9acaeee276b4fb"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0006.tar.gz",
+      "bytes": 741743,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0006.tar.gz",
+      "sha256": "2806505452a9d22f26dceedc7523b75c5777094c2e3896ef86820f62f2252485"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0007.tar.gz",
+      "bytes": 692931,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0007.tar.gz",
+      "sha256": "911db012638ff9822d66be5c4fa4b50f59696c93072b1ca39dfff9cdeadeacd5"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0008.tar.gz",
+      "bytes": 695780,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0008.tar.gz",
+      "sha256": "9d69645bb15dcebe2877970d79c45fd31c17cdbd957b238329a57e9394125831"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0009.tar.gz",
+      "bytes": 739027,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0009.tar.gz",
+      "sha256": "cc68174289afb74f4c1090d9a8cb3b872ad50cba6b3c2a3ff7cb6b503d5991d4"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0010.tar.gz",
+      "bytes": 721685,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0010.tar.gz",
+      "sha256": "5b59338648b4e156b374eda0e9ecab13538161571ae7dfb717a0f160868b889d"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0011.tar.gz",
+      "bytes": 739386,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0011.tar.gz",
+      "sha256": "4c42c60e2a51bc15f7d905b1b3306ad042df9aa6908b1e4871368857cbf365b0"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0012.tar.gz",
+      "bytes": 745762,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0012.tar.gz",
+      "sha256": "7b83ea6a8918a9d1e352acf84141337e7cb164a9377d8dc9c2f9df5e38894523"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0013.tar.gz",
+      "bytes": 748483,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0013.tar.gz",
+      "sha256": "09d21afb8c83e2661182c02f4ee66526665d86d00da8f089d7d2e15801407173"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0014.tar.gz",
+      "bytes": 743778,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0014.tar.gz",
+      "sha256": "272744f5230f3b3ae043dca5609a19c055dd10e74937534330c5ef93928b5d7b"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0015.tar.gz",
+      "bytes": 699560,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0015.tar.gz",
+      "sha256": "d2fa8a967fcbb18429dd200f8c2493d6ca26a77758271230a4c2012747c0ecd9"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0016.tar.gz",
+      "bytes": 713525,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0016.tar.gz",
+      "sha256": "210e24d36ad50758df518b8358938ddec5d25f691ac5a11a7c2af08391f42674"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0017.tar.gz",
+      "bytes": 738122,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0017.tar.gz",
+      "sha256": "673a07d4ef02e69f6dbf8592aef461591703230d7117324906f6b388fbc56117"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0018.tar.gz",
+      "bytes": 749636,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0018.tar.gz",
+      "sha256": "cef87b1bf897e97da787d24bcebbd356cfdbe0fc0e142841798741cb63d27807"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0019.tar.gz",
+      "bytes": 742606,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0019.tar.gz",
+      "sha256": "c36965ec2ce3e52451e5925ddc6a87463e5625751ec46635ea64d333345554cf"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0020.tar.gz",
+      "bytes": 746406,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0020.tar.gz",
+      "sha256": "67a2a2331ba269146be875f2bc02d0dc3c2ad132f28d29574c8b253233a572bb"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0021.tar.gz",
+      "bytes": 738921,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0021.tar.gz",
+      "sha256": "5512cfed71038ec33d636a25b94688d570f921e259cb4a43537b64f54404031b"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0022.tar.gz",
+      "bytes": 728842,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0022.tar.gz",
+      "sha256": "0485abe9dc59fff7cee0059c277b11b61c6ab92f699b7e786e6dc24e3d2ccf1b"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0023.tar.gz",
+      "bytes": 707783,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0023.tar.gz",
+      "sha256": "13e0d98a9ed74e1446497e97b68d4b2460b555488f28d1ba3982f8cdc43bd451"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0024.tar.gz",
+      "bytes": 687357,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0024.tar.gz",
+      "sha256": "11e8ba258085f74ef1c906c0fbf02519abee6029cd8375ed44b9680954ea2c8d"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0025.tar.gz",
+      "bytes": 734029,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0025.tar.gz",
+      "sha256": "426c479bad96f0fbc33354fd5895d9f63daa29c1dba21d58cee61b87e1e872c0"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0026.tar.gz",
+      "bytes": 745142,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0026.tar.gz",
+      "sha256": "13687875a37d86f4c0b4d4786bc9352b8d91834f1320c3e61b98175942c7116e"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0027.tar.gz",
+      "bytes": 694699,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0027.tar.gz",
+      "sha256": "9bea45da919e8190d34477e854643efc63ebc2fd8de87601875a7f86d82e7b50"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0028.tar.gz",
+      "bytes": 697317,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0028.tar.gz",
+      "sha256": "f7becb427e9ba8922811daf96430c93bb6a695e4a269f34e40d7d7f7085c581c"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0029.tar.gz",
+      "bytes": 742573,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0029.tar.gz",
+      "sha256": "7e31a326eefa695693383238630001b10c43f8c89d722b223a65f5e23a493da5"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0030.tar.gz",
+      "bytes": 744055,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0030.tar.gz",
+      "sha256": "c05fdd3c89a37e67513205a0d46efc3c3eed91ab5ff675064233a5047ede411f"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0031.tar.gz",
+      "bytes": 735062,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0031.tar.gz",
+      "sha256": "6fceb87ce324bf4fc5b5106acc4298a5ce66c18a15f33b61a7cc411d26316fb0"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0032.tar.gz",
+      "bytes": 755842,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0032.tar.gz",
+      "sha256": "d7eeb3bee0f8bbc56de2241142b0f7c20c84e068cb0a17c71fe7b3aebe2bc80c"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0033.tar.gz",
+      "bytes": 740497,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0033.tar.gz",
+      "sha256": "7412f082e1e269a1b40afb56b8ba3468f68f163c04d5801b4125f9383aa5b2e2"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0034.tar.gz",
+      "bytes": 745548,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0034.tar.gz",
+      "sha256": "95bcc624e571db62a822dfbe1fc6d34ab0d88e693cac98bb2e8667215a0e32ab"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0035.tar.gz",
+      "bytes": 693546,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0035.tar.gz",
+      "sha256": "9227ba5d6b6aaead47ee607dae378891c328812a69703ee04dfae82e4ad1899e"
+    },
+    {
+      "archive_path": "final/mac/ipc/raw/attempt-0036.tar.gz",
+      "bytes": 690399,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/raw/attempt-0036.tar.gz",
+      "sha256": "7908ec5433ca7a1d454aa353e36623e17b0df0feb2387e14f2c045d2da166182"
+    },
+    {
+      "archive_path": "final/mac/ipc/reports.jsonl",
+      "bytes": 148499,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/reports.jsonl",
+      "sha256": "9fb77a0fcee004026cfceef22cec577b4975ea2cefd0ac03a7834f1855bd5148"
+    },
+    {
+      "archive_path": "final/mac/ipc/summary.json",
+      "bytes": 61144,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/ipc/summary.json",
+      "sha256": "ba216469fc787383f4e06ab8306a59b2e3c28934e1787bc5066dde483418ed8c"
+    },
+    {
+      "archive_path": "final/mac/logs/after-ipc.log",
+      "bytes": 5508,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/logs/after-ipc.log",
+      "sha256": "e0875496f89f5d8b3dfbd1be911ed27c4e5f6a5165ac17964b798ffa1442aaf8"
+    },
+    {
+      "archive_path": "final/mac/logs/before-ipc.log",
+      "bytes": 5513,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/logs/before-ipc.log",
+      "sha256": "6c3ad520dac4088ccdf2a5cc235f2305482d60443ea97d62a32a0a475944e7f6"
+    },
+    {
+      "archive_path": "final/mac/logs/ipc-verify.log",
+      "bytes": 61,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/logs/ipc-verify.log",
+      "sha256": "d92fc06ac5b6b4049193241c50faf9dc68b4d5652e07443645f682aef2cb369d"
+    },
+    {
+      "archive_path": "final/mac/logs/ipc.log",
+      "bytes": 1501,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/logs/ipc.log",
+      "sha256": "4d0cf4a78185c1928cf316c3334fa34fa8da0c68be711725ef02a111e5a350af"
+    },
+    {
+      "archive_path": "final/mac/logs/release-host.log",
+      "bytes": 1146,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/logs/release-host.log",
+      "sha256": "1845f4c57fbd0b53ce1c612ab41966ab42e09700b767a3866dbfb96214fa8b96"
+    },
+    {
+      "archive_path": "final/mac/logs/strict-host.log",
+      "bytes": 421826,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/logs/strict-host.log",
+      "sha256": "67349fc387f4c5fb3e63e1dcf1cb78a26d0b5b3ef602c7403af821cff774bc3f"
+    },
+    {
+      "archive_path": "final/mac/logs/time-host.log",
+      "bytes": 25128,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/logs/time-host.log",
+      "sha256": "8aacdb81b64615654413a12dec156595a6587713f7fa39a312ba4b3ee0b45282"
+    },
+    {
+      "archive_path": "final/mac/setup/base.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/setup/base.commit",
+      "sha256": "bc1f6705f438c51d85386b64d962812723b1daf1a223b6cb985b3cfb9e36e91d"
+    },
+    {
+      "archive_path": "final/mac/setup/final-source-check.log",
+      "bytes": 17,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/setup/final-source-check.log",
+      "sha256": "8666fff05c130a68268490b116e77099f1563a7f8c46a172f81b50567aed9030"
+    },
+    {
+      "archive_path": "final/mac/setup/final-source-git.log",
+      "bytes": 306,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/setup/final-source-git.log",
+      "sha256": "5fb391442097ce71ef1d79bafdeaed134fb00c4fff215247f1b9f720eddb30ce"
+    },
+    {
+      "archive_path": "final/mac/setup/head.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/mac/setup/head.commit",
+      "sha256": "1513b27177bd41feeecf91612e9398e55d9903a965bbb57ebf75ed4a1be408e0"
+    },
+    {
+      "archive_path": "final/neo/codec/drivers/baseline",
+      "bytes": 1694376,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/drivers/baseline",
+      "sha256": "d948179367f4d1eaabdc98a1adf2439537d5d4d17a223e6619f9727b3191ce63"
+    },
+    {
+      "archive_path": "final/neo/codec/drivers/candidate",
+      "bytes": 1737184,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/drivers/candidate",
+      "sha256": "098db324530844cfe029e542be13978dec8ff2b8c1b2d965160b4799d105b6b6"
+    },
+    {
+      "archive_path": "final/neo/codec/logs/after-codec.log",
+      "bytes": 3674,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/logs/after-codec.log",
+      "sha256": "5e545d84894ec573373efc9a8c7f95cc534c1935ddbd0e308852bb0bb648e62f"
+    },
+    {
+      "archive_path": "final/neo/codec/logs/before-codec.log",
+      "bytes": 3676,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/logs/before-codec.log",
+      "sha256": "2718f8174fd9f57e32b3e3c61cd3814f67510d964f62f8ea451283fc57ece873"
+    },
+    {
+      "archive_path": "final/neo/codec/logs/codec.log",
+      "bytes": 1260,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/logs/codec.log",
+      "sha256": "7472fa1d3b58bc616e16470ce84929603909d47bc13fa3b4150851caed96f442"
+    },
+    {
+      "archive_path": "final/neo/codec/logs/verify.log",
+      "bytes": 48,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/logs/verify.log",
+      "sha256": "404c506b3b38c254b6595638eb76ccd8105746bb45b4f72979523e8a1ef2b614"
+    },
+    {
+      "archive_path": "final/neo/codec/setup/baseline-driver.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/setup/baseline-driver.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/setup/baseline.CMakeCache.txt",
+      "bytes": 22870,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/setup/baseline.CMakeCache.txt",
+      "sha256": "02901a9a04252479ad46a7db240726d54da63b2f07b6585e798b90c18c5087e5"
+    },
+    {
+      "archive_path": "final/neo/codec/setup/candidate-driver.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/setup/candidate-driver.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/setup/candidate.CMakeCache.txt",
+      "bytes": 22874,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/setup/candidate.CMakeCache.txt",
+      "sha256": "7dc36f540a18722b642a8ed36ee6432e3c0d23fbb1f0cc6936b93cf09457f0ab"
+    },
+    {
+      "archive_path": "final/neo/codec/setup/compiler.log",
+      "bytes": 246,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/setup/compiler.log",
+      "sha256": "8d6e704227c739386853b14c98257428d8ffbffd817517db0b2e088d28c773f6"
+    },
+    {
+      "archive_path": "final/neo/codec/summary.json",
+      "bytes": 10927,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/summary.json",
+      "sha256": "63d697d0c83b7b1eaa63661973c70590461e55278845c2126433ef4fa3336150"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/01/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/01/command.json",
+      "sha256": "780f4e0bf50f8ba9826cbfc15edbcb1aa3232a9854b7da4d20732d32005604b2"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/01/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/01/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/01/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/01/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/01/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/01/stdout.json",
+      "sha256": "45862c00406b1dafb07e289d70667a07cdd6f64c7fe9af25cf5244fb65f087b5"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/02/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/02/command.json",
+      "sha256": "2623517a226ac3870a4741d89dedc1b8e228cb53096d9d57df545ea7ac3c36af"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/02/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/02/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/02/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/02/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/02/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/02/stdout.json",
+      "sha256": "62dd3a888e434b7db554742c5e660642077739dadc88919256477eeaa84248ba"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/03/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/03/command.json",
+      "sha256": "4110a1e46a6e8942c8a219bc8a2ef2e6fe5aae9c6248962b1221448ad4500d42"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/03/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/03/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/03/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/03/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/03/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/03/stdout.json",
+      "sha256": "1fff6bc18e7fb3d377889380e6e28431428ab5953ce336a2bb86fb602de8fe01"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/04/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/04/command.json",
+      "sha256": "ca66424d94a7e11348e4091c2805a38a01e8119ad34460db3ea4732ea2cfc8db"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/04/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/04/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/04/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/04/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/04/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/04/stdout.json",
+      "sha256": "f85af079f3ad0e61231da7b0178ac842fda77aa233fb51d53602e072eaee333b"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/05/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/05/command.json",
+      "sha256": "e4fa955da80795467a7f87fbfa52f72f23e09c9254652901e4a94405840083e8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/05/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/05/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/05/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/05/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/05/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/05/stdout.json",
+      "sha256": "cd027fb0f392036ee6cadba9a6cff33548d391fc16b6ffa7a7dfb133399f98af"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/06/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/06/command.json",
+      "sha256": "f4dbcf22b92f897c2bf18f9bf0096afeea5375bdf7cf14cb4128d3f44cc81dc1"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/06/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/06/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/06/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/06/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/06/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/06/stdout.json",
+      "sha256": "ee90e125bc1df47db4a7d8f7441ef964e9178ca611bb0c0a2129d90c2990fe0c"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/07/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/07/command.json",
+      "sha256": "e0f01cda14f11d24d420471345c12dfba2f91658c67a4e5f7fb2d092dac34c9c"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/07/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/07/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/07/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/07/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/07/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/07/stdout.json",
+      "sha256": "a1cd1f7abdacb962a3e1dc00baa7d6c3d1b5036456e76cca0155a2c0fa077bfc"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/08/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/08/command.json",
+      "sha256": "0a106cb32af69ac494741d342d190dbf9779941b920e0e39bd604957d628eefe"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/08/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/08/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/08/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/08/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/08/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/08/stdout.json",
+      "sha256": "41b4a8f3295e44e7ad714b64261472a077b101181a3370af356896f7c0807a4c"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/09/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/09/command.json",
+      "sha256": "c116a4ba96c73c09433bf9e8d2808da7e20c530de60e7bed73ae527de40b200a"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/09/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/09/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/09/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/09/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/09/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/09/stdout.json",
+      "sha256": "e6db13801a57bf4a934c8ace4ec65f55bdfde1a5a44ed2f3ebb8e59066a22fb3"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/10/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/10/command.json",
+      "sha256": "8b1bc96a8b7e956682ee88dd71b162f804933f9e63d8f43b4568ec1643bace81"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/10/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/10/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/10/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/10/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/10/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/10/stdout.json",
+      "sha256": "1431febd773dec3c1128560bcc7fbe75929d1b55ff6b65c87a634a9decf60a6f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/11/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/11/command.json",
+      "sha256": "ca1eaef762e85c4fce33b3fdcb2f1acd4713d5636df34c61511d6ba7d571376f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/11/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/11/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/11/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/11/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/11/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/11/stdout.json",
+      "sha256": "03615b0d4d1887f9d17054816ccd2ef57460d1675a219c69926bd059a47d2004"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/12/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/12/command.json",
+      "sha256": "4c3d9773a2b125b326d255af2d2aca658beafa7e9262c36080bc74d0a145a5e8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/12/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/12/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/12/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/12/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/12/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/12/stdout.json",
+      "sha256": "82167e7f4817026be52025fb76c77e0c7437fa22c35d723fe53c031bdbce6af3"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/13/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/13/command.json",
+      "sha256": "f52f229578762c7bd8c146bb5b5bcfb6cf56ef67b494b14658afe7f7bbd6e36a"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/13/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/13/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/13/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/13/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/13/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/13/stdout.json",
+      "sha256": "19e91197d5b866e754b326fbba9882025a6318f45cf8d2329c5d2770fb1a55ca"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/14/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/14/command.json",
+      "sha256": "dcba1b9448c04322f11a2338fe95bb8de0024783c4a51bdd43f07fa5ea16cf4f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/14/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/14/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/14/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/14/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/14/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/14/stdout.json",
+      "sha256": "5541c26aa5b2ede64a50cb2ab94ffa1609640997e62828a9c902096750d285af"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/15/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/15/command.json",
+      "sha256": "7e8c939011ebcd09b43ecd5b277b4706741426b066c20298275ea5ee09278ab8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/15/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/15/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/15/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/15/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/15/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/15/stdout.json",
+      "sha256": "5af2ad94b8641b25054a56385c0137bd1dad78c51d43ab47fc59d7121f0bab05"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/16/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/16/command.json",
+      "sha256": "c7dd7d62f4e32cf2d2808f511a9c81dfb97f8c6d1605183f78ae85e9a634d5a2"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/16/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/16/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/16/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/16/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/16/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/16/stdout.json",
+      "sha256": "bf18c547622ee525c232f6d17aa563611d11b0480a54ce8a28430d92cdfca09d"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/17/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/17/command.json",
+      "sha256": "53c1b96a19a93ae49ff103c3bec938c52573e215f7e3ae464db789bb42dab917"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/17/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/17/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/17/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/17/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/17/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/17/stdout.json",
+      "sha256": "ba5f9cc8821dc83edd157096074d6f5c52951f46fff6994ce911fcdfeeb49d0b"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/18/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/18/command.json",
+      "sha256": "24939f5f9cfd7c681e0b155274addb9528b53efd4b196bcce2d0eff6c2da7dde"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/18/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/18/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/18/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/18/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/18/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/18/stdout.json",
+      "sha256": "2d5ca080910fcf4847867e1b225877a81f25217348de2ad2b073887a8cfcc47b"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/19/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/19/command.json",
+      "sha256": "f4dbcf22b92f897c2bf18f9bf0096afeea5375bdf7cf14cb4128d3f44cc81dc1"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/19/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/19/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/19/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/19/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/19/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/19/stdout.json",
+      "sha256": "f57490d22c78d0562c984aef7c5054dfdba4812b156b9fdca1005a9ad862ee39"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/20/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/20/command.json",
+      "sha256": "e4fa955da80795467a7f87fbfa52f72f23e09c9254652901e4a94405840083e8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/20/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/20/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/20/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/20/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/20/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/20/stdout.json",
+      "sha256": "9b751d4e87d071cf5ab297dfd2d628ef752a3730a10e38dec3eaa56a26e5d2f4"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/21/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/21/command.json",
+      "sha256": "ca66424d94a7e11348e4091c2805a38a01e8119ad34460db3ea4732ea2cfc8db"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/21/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/21/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/21/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/21/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/21/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/21/stdout.json",
+      "sha256": "5812114abf4eb4a06c25303fe32f4604b6ad211646c6055590f89bde2970cc1a"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/22/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/22/command.json",
+      "sha256": "4110a1e46a6e8942c8a219bc8a2ef2e6fe5aae9c6248962b1221448ad4500d42"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/22/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/22/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/22/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/22/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/22/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/22/stdout.json",
+      "sha256": "e10483abb6afeac3cadb28082580ea058b389e51f438c14b6fb5838aa8debd12"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/23/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/23/command.json",
+      "sha256": "2623517a226ac3870a4741d89dedc1b8e228cb53096d9d57df545ea7ac3c36af"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/23/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/23/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/23/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/23/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/23/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/23/stdout.json",
+      "sha256": "c551d1b750aaccb5ec2f6bf0830ea4f3ffa13945d5fb018b444dc256badee244"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/24/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/24/command.json",
+      "sha256": "780f4e0bf50f8ba9826cbfc15edbcb1aa3232a9854b7da4d20732d32005604b2"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/24/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/24/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/24/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/24/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/24/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/24/stdout.json",
+      "sha256": "b80805073bd15dbc95c86a40996ff22d89f8bb7b8754cd7fecb52260ea340de2"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/25/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/25/command.json",
+      "sha256": "4c3d9773a2b125b326d255af2d2aca658beafa7e9262c36080bc74d0a145a5e8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/25/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/25/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/25/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/25/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/25/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/25/stdout.json",
+      "sha256": "beaef45ed2c7d2833675343515ef9a798797467ee57e9f7a5528538eef8b3a59"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/26/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/26/command.json",
+      "sha256": "ca1eaef762e85c4fce33b3fdcb2f1acd4713d5636df34c61511d6ba7d571376f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/26/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/26/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/26/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/26/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/26/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/26/stdout.json",
+      "sha256": "8d304a749a81795e9b5cea3e8411ef2130e706af49683516d87a021c75a75ef3"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/27/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/27/command.json",
+      "sha256": "8b1bc96a8b7e956682ee88dd71b162f804933f9e63d8f43b4568ec1643bace81"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/27/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/27/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/27/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/27/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/27/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/27/stdout.json",
+      "sha256": "cf58e6063ac0e0b916b78c8995a56f7fc92cf01937c608c67159fe54578ef61c"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/28/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/28/command.json",
+      "sha256": "c116a4ba96c73c09433bf9e8d2808da7e20c530de60e7bed73ae527de40b200a"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/28/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/28/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/28/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/28/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/28/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/28/stdout.json",
+      "sha256": "80d4b6e78ba30b1324941051f476c87e34f9715a155937f77c294b406cf51942"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/29/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/29/command.json",
+      "sha256": "0a106cb32af69ac494741d342d190dbf9779941b920e0e39bd604957d628eefe"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/29/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/29/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/29/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/29/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/29/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/29/stdout.json",
+      "sha256": "4db8f2097be1c2ae4afbbc7f246ef533b15702ad5215fe885a65f647fad2d5a5"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/30/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/30/command.json",
+      "sha256": "e0f01cda14f11d24d420471345c12dfba2f91658c67a4e5f7fb2d092dac34c9c"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/30/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/30/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/30/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/30/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/30/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/30/stdout.json",
+      "sha256": "373c2f26efb2d92d7764168eb5ec615d34e01a649949192f97467d24b1a35c7f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/31/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/31/command.json",
+      "sha256": "24939f5f9cfd7c681e0b155274addb9528b53efd4b196bcce2d0eff6c2da7dde"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/31/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/31/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/31/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/31/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/31/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/31/stdout.json",
+      "sha256": "4079cab1055817a11a2fca41d80f191c2cad9db1364ebd3ee28497c1013261a5"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/32/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/32/command.json",
+      "sha256": "53c1b96a19a93ae49ff103c3bec938c52573e215f7e3ae464db789bb42dab917"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/32/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/32/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/32/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/32/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/32/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/32/stdout.json",
+      "sha256": "a53b15a503037b6862f9bf6c328203d1dcb2fda22a99407d8325380de4f86080"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/33/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/33/command.json",
+      "sha256": "c7dd7d62f4e32cf2d2808f511a9c81dfb97f8c6d1605183f78ae85e9a634d5a2"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/33/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/33/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/33/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/33/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/33/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/33/stdout.json",
+      "sha256": "fc6362b8e5ae501dce9aecbe3c54c210d60c60526fd94b64c98539a359b546ee"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/34/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/34/command.json",
+      "sha256": "7e8c939011ebcd09b43ecd5b277b4706741426b066c20298275ea5ee09278ab8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/34/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/34/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/34/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/34/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/34/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/34/stdout.json",
+      "sha256": "88a08b0e49ad5be9b26b585f2a16bf4039b0d7b31438a8d2d5ab2b36537fff90"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/35/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/35/command.json",
+      "sha256": "dcba1b9448c04322f11a2338fe95bb8de0024783c4a51bdd43f07fa5ea16cf4f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/35/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/35/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/35/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/35/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/35/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/35/stdout.json",
+      "sha256": "cb23097b082f5a81f923d8f8b1904d2c248b95e071c4b5178ee3e0b6c726cb3c"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/36/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/36/command.json",
+      "sha256": "f52f229578762c7bd8c146bb5b5bcfb6cf56ef67b494b14658afe7f7bbd6e36a"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/36/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/36/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/36/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/36/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/36/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/36/stdout.json",
+      "sha256": "40bf888fd53b4c4db931cfbe04bdb571fb3d35919c457de23ce845bf5ed228a6"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/37/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/37/command.json",
+      "sha256": "780f4e0bf50f8ba9826cbfc15edbcb1aa3232a9854b7da4d20732d32005604b2"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/37/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/37/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/37/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/37/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/37/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/37/stdout.json",
+      "sha256": "50f171d9f187fc5493c5ae0b76931502cc5c38605310671077e690c2b391f600"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/38/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/38/command.json",
+      "sha256": "2623517a226ac3870a4741d89dedc1b8e228cb53096d9d57df545ea7ac3c36af"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/38/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/38/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/38/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/38/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/38/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/38/stdout.json",
+      "sha256": "dbf47ce0f07e5fa3a6e19ce25faad920b21f893b2a5d37d7b5b4b3c5f1bcda97"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/39/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/39/command.json",
+      "sha256": "4110a1e46a6e8942c8a219bc8a2ef2e6fe5aae9c6248962b1221448ad4500d42"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/39/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/39/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/39/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/39/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/39/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/39/stdout.json",
+      "sha256": "423fdc29a367d3bc42262ded7638f9f3f4e30e0d062b409eeb65073d6178b97f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/40/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/40/command.json",
+      "sha256": "ca66424d94a7e11348e4091c2805a38a01e8119ad34460db3ea4732ea2cfc8db"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/40/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/40/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/40/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/40/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/40/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/40/stdout.json",
+      "sha256": "9818f33021bd40087435e09652523b54d331eac98add7e8b1e09a7e223f33d95"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/41/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/41/command.json",
+      "sha256": "e4fa955da80795467a7f87fbfa52f72f23e09c9254652901e4a94405840083e8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/41/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/41/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/41/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/41/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/41/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/41/stdout.json",
+      "sha256": "4081765c1a8fb794da04325d5efcabf2703a75965e740f98f77d394eef14beb3"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/42/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/42/command.json",
+      "sha256": "f4dbcf22b92f897c2bf18f9bf0096afeea5375bdf7cf14cb4128d3f44cc81dc1"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/42/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/42/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/42/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/42/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/42/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/42/stdout.json",
+      "sha256": "f02ea0657180ae577953a9e021fb3693e609f1420f640c0f9378d8a8e2cd9f4f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/43/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/43/command.json",
+      "sha256": "e0f01cda14f11d24d420471345c12dfba2f91658c67a4e5f7fb2d092dac34c9c"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/43/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/43/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/43/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/43/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/43/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/43/stdout.json",
+      "sha256": "427a7202a4d08d52cc3160287d87b41344380624836dd1fb551866406d8dfbb4"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/44/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/44/command.json",
+      "sha256": "0a106cb32af69ac494741d342d190dbf9779941b920e0e39bd604957d628eefe"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/44/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/44/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/44/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/44/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/44/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/44/stdout.json",
+      "sha256": "2e9e1b3f4b20b0c0e4c05c3e6baa586d5628b41165911cbebfa92076944f32d9"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/45/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/45/command.json",
+      "sha256": "c116a4ba96c73c09433bf9e8d2808da7e20c530de60e7bed73ae527de40b200a"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/45/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/45/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/45/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/45/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/45/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/45/stdout.json",
+      "sha256": "4033f9c13b53bf4ef90fc36526cf40392018c585f35f70c68947225332831f81"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/46/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/46/command.json",
+      "sha256": "8b1bc96a8b7e956682ee88dd71b162f804933f9e63d8f43b4568ec1643bace81"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/46/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/46/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/46/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/46/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/46/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/46/stdout.json",
+      "sha256": "1fafaa5def48930be791dd705aaf6100d13538d6f5493312ac26ae24f631c5c8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/47/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/47/command.json",
+      "sha256": "ca1eaef762e85c4fce33b3fdcb2f1acd4713d5636df34c61511d6ba7d571376f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/47/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/47/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/47/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/47/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/47/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/47/stdout.json",
+      "sha256": "c664242e59a11a285e5326f205db540c120f7681c7f7ee97a61e07b9747cc28e"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/48/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/48/command.json",
+      "sha256": "4c3d9773a2b125b326d255af2d2aca658beafa7e9262c36080bc74d0a145a5e8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/48/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/48/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/48/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/48/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/48/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/48/stdout.json",
+      "sha256": "de543893bd4f54fbfc7fee2baf417cdbd75ee74fa4ced5a19e52fdf21d47107e"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/49/command.json",
+      "bytes": 165,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/49/command.json",
+      "sha256": "f52f229578762c7bd8c146bb5b5bcfb6cf56ef67b494b14658afe7f7bbd6e36a"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/49/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/49/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/49/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/49/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/49/stdout.json",
+      "bytes": 254,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/49/stdout.json",
+      "sha256": "8598aa2c44b7bf03b19e10b8a37a28072ef8c32c853b349399e720239b09649d"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/50/command.json",
+      "bytes": 164,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/50/command.json",
+      "sha256": "dcba1b9448c04322f11a2338fe95bb8de0024783c4a51bdd43f07fa5ea16cf4f"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/50/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/50/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/50/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/50/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/50/stdout.json",
+      "bytes": 252,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/50/stdout.json",
+      "sha256": "1fb681334ab2148a7da476c66dba0bbec8a310009ee7679b4c69b9809cdfe265"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/51/command.json",
+      "bytes": 160,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/51/command.json",
+      "sha256": "7e8c939011ebcd09b43ecd5b277b4706741426b066c20298275ea5ee09278ab8"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/51/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/51/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/51/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/51/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/51/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/51/stdout.json",
+      "sha256": "788fb6900c7e6d3fcc8e21eec8eb615713b54142488de3200a8351322d1587b5"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/52/command.json",
+      "bytes": 161,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/52/command.json",
+      "sha256": "c7dd7d62f4e32cf2d2808f511a9c81dfb97f8c6d1605183f78ae85e9a634d5a2"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/52/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/52/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/52/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/52/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/52/stdout.json",
+      "bytes": 248,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/52/stdout.json",
+      "sha256": "cb8777bcc6d4db7cd8e04d73c4711b229b58d02317c50925aa43d3dbc00a3247"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/53/command.json",
+      "bytes": 162,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/53/command.json",
+      "sha256": "53c1b96a19a93ae49ff103c3bec938c52573e215f7e3ae464db789bb42dab917"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/53/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/53/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/53/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/53/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/53/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/53/stdout.json",
+      "sha256": "c6af01b9d29ed50acc77c507324de204928e8e3ac37453cd18f06e2c7a24f456"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/54/command.json",
+      "bytes": 163,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/54/command.json",
+      "sha256": "24939f5f9cfd7c681e0b155274addb9528b53efd4b196bcce2d0eff6c2da7dde"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/54/result.json",
+      "bytes": 22,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/54/result.json",
+      "sha256": "1e3f6691f455051e8adb15d961e4bf3c7a17e83dd88b2afdd13315cc288250bb"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/54/stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/54/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/54/stdout.json",
+      "bytes": 251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/54/stdout.json",
+      "sha256": "d9c3489abf8706a99f00cfee98ded2c0d35142c1502bb8214cb92c2a83c1d7c1"
+    },
+    {
+      "archive_path": "final/neo/codec/timing/manifest.json",
+      "bytes": 9736,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/codec/timing/manifest.json",
+      "sha256": "23928ca1003834bc211ecca80fbcddc27125b0fe796dbd5e3844261dca45c084"
+    },
+    {
+      "archive_path": "final/neo/head/setup/ipc-build.log",
+      "bytes": 291,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/ipc-build.log",
+      "sha256": "d8ca693cbaf59e69c33833c76d8ef39be396494c1135899b59f6c310bef88076"
+    },
+    {
+      "archive_path": "final/neo/head/setup/release/CMakeCache.txt",
+      "bytes": 22874,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/release/CMakeCache.txt",
+      "sha256": "7dc36f540a18722b642a8ed36ee6432e3c0d23fbb1f0cc6936b93cf09457f0ab"
+    },
+    {
+      "archive_path": "final/neo/head/setup/release/build.log",
+      "bytes": 471,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/release/build.log",
+      "sha256": "5bf6f19c5be7b0308c6d8cae5cf34a89accd018759fcb838f54bedb7933e28ea"
+    },
+    {
+      "archive_path": "final/neo/head/setup/release/configure.log",
+      "bytes": 239,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/release/configure.log",
+      "sha256": "a9f4ff9506e7e0176de0ccc8e40ed6ee31c26e6a564f0f273ee1d910a220f9d9"
+    },
+    {
+      "archive_path": "final/neo/head/setup/strict/CMakeCache.txt",
+      "bytes": 17276,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/strict/CMakeCache.txt",
+      "sha256": "b0c6f18386caac2aa81e20f228f9bf374d8fd6fb61af1d8c4b2a0521c38b91a8"
+    },
+    {
+      "archive_path": "final/neo/head/setup/strict/build.log",
+      "bytes": 15175,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/strict/build.log",
+      "sha256": "927cb0b897086fe56f3378cf453931513e39d0a0072f8a6131e8a6053e4b70aa"
+    },
+    {
+      "archive_path": "final/neo/head/setup/strict/configure.log",
+      "bytes": 144,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/strict/configure.log",
+      "sha256": "538364b6b89c3275688caa140ab3dd94fa924b7268d358e83423908a350e004c"
+    },
+    {
+      "archive_path": "final/neo/head/setup/strict/ctest.log",
+      "bytes": 417640,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/strict/ctest.log",
+      "sha256": "8a48ac2aa472a65d0a40152ce5cbbfe6bec2c60f9ede2690ee374fc3ed5ea8b5"
+    },
+    {
+      "archive_path": "final/neo/head/setup/strict/ctest.xml",
+      "bytes": 1250507,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/head/setup/strict/ctest.xml",
+      "sha256": "9952e9fb5bd825f6d0777fb218fe0c6d52ca17e1ace1fd0734a955691888c48a"
+    },
+    {
+      "archive_path": "final/neo/ipc/base/preflight.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/base/preflight.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/ipc/base/preflight.stdout.txt",
+      "bytes": 38563,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/base/preflight.stdout.txt",
+      "sha256": "b9a9f3ea382a324263c5fec87b824c933402fdced989e12b2f92f2dd438b8431"
+    },
+    {
+      "archive_path": "final/neo/ipc/base/provenance/CMakeCache.txt",
+      "bytes": 22870,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/base/provenance/CMakeCache.txt",
+      "sha256": "02901a9a04252479ad46a7db240726d54da63b2f07b6585e798b90c18c5087e5"
+    },
+    {
+      "archive_path": "final/neo/ipc/base/provenance/angaria-flags.make",
+      "bytes": 471,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/base/provenance/angaria-flags.make",
+      "sha256": "cdfaa603f19938ffe62b5d9650ffa3e83522f47daeeb3e123bbe8f1ba6bf8d77"
+    },
+    {
+      "archive_path": "final/neo/ipc/base/provenance/angaria-link.txt",
+      "bytes": 2410,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/base/provenance/angaria-link.txt",
+      "sha256": "b4795033f79922f063ce18075e6e6433fd2a18d2bc63a81ee357472820009e36"
+    },
+    {
+      "archive_path": "final/neo/ipc/base/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 711,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/base/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "20dd38d4676e5a8b04b6a9f00be843e948d002c228961ff2ddd2e8a88be6979c"
+    },
+    {
+      "archive_path": "final/neo/ipc/base/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 205,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/base/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca"
+    },
+    {
+      "archive_path": "final/neo/ipc/comparison.csv",
+      "bytes": 13929,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/comparison.csv",
+      "sha256": "4827fd99969ea115b79b071a4cc92e8060df00c93c5993a560be755f739e3f67"
+    },
+    {
+      "archive_path": "final/neo/ipc/head/preflight.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/head/preflight.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "final/neo/ipc/head/preflight.stdout.txt",
+      "bytes": 38778,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/head/preflight.stdout.txt",
+      "sha256": "18f775cdd9bcd9bd6e7b9e2075ff4d3c7f8ac8ea09d3f26b6513e895cdf1004c"
+    },
+    {
+      "archive_path": "final/neo/ipc/head/provenance/CMakeCache.txt",
+      "bytes": 22874,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/head/provenance/CMakeCache.txt",
+      "sha256": "7dc36f540a18722b642a8ed36ee6432e3c0d23fbb1f0cc6936b93cf09457f0ab"
+    },
+    {
+      "archive_path": "final/neo/ipc/head/provenance/angaria-flags.make",
+      "bytes": 473,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/head/provenance/angaria-flags.make",
+      "sha256": "675071e0567fcba35d5d859c3eb711f896facff520134c79bb57bb99dcb667ef"
+    },
+    {
+      "archive_path": "final/neo/ipc/head/provenance/angaria-link.txt",
+      "bytes": 2410,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/head/provenance/angaria-link.txt",
+      "sha256": "b4795033f79922f063ce18075e6e6433fd2a18d2bc63a81ee357472820009e36"
+    },
+    {
+      "archive_path": "final/neo/ipc/head/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 715,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/head/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "996d0f37b3ff7930865ff61035cc17986375c11ef88c7269a3a481494066b941"
+    },
+    {
+      "archive_path": "final/neo/ipc/head/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 205,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/head/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "c90c166bf516cf0eafbcbc8cf6da97d541503652be4dcbcb2f51b1862e66d7ca"
+    },
+    {
+      "archive_path": "final/neo/ipc/manifest.json",
+      "bytes": 131405,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/manifest.json",
+      "sha256": "75d5620e4ad9f98e3e22938905562f24ceae30e18658458c9f32cf6e2b34896d"
+    },
+    {
+      "archive_path": "final/neo/ipc/ordinary.py",
+      "bytes": 5495,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/ordinary.py",
+      "sha256": "8699245c34c3f492735e5bacd7827da3d065cf36a36ce90ae6385f3d3809d915"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0001.tar.gz",
+      "bytes": 866192,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0001.tar.gz",
+      "sha256": "7428bccce03f582b16f43ba2c51a0f1f7d2d1edfeeaec11adbb31a1641296e30"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0002.tar.gz",
+      "bytes": 864463,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0002.tar.gz",
+      "sha256": "a5a56c1dd59c009fc14f9482781ce754f1051e1ffbf2723b2523aa3df1f71e69"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0003.tar.gz",
+      "bytes": 921047,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0003.tar.gz",
+      "sha256": "9fc0b74f4ddae9cc538ffb9f2bd99ab2d2ec580f1ada152bad01364c808f50b0"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0004.tar.gz",
+      "bytes": 920312,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0004.tar.gz",
+      "sha256": "edd4a56ce05347a1a54c1e78aa95fda453ab8e0abac66e1d75c28609c3a56fba"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0005.tar.gz",
+      "bytes": 843753,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0005.tar.gz",
+      "sha256": "5931c40e243d813fbf7de98501ceb2aa01e00caec0a81d5ad1d1ae5a7ea2f65b"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0006.tar.gz",
+      "bytes": 844222,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0006.tar.gz",
+      "sha256": "13a7dbeda53864af14a238bd488bbaa4bad10335a74558105efc7ffcc1d80866"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0007.tar.gz",
+      "bytes": 867199,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0007.tar.gz",
+      "sha256": "1d7604c0b18e3bd92a599cbbf9e1103f9ac9859170459a1594fb546cc889a9a3"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0008.tar.gz",
+      "bytes": 866264,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0008.tar.gz",
+      "sha256": "d7a2384d68b5b71755a5c6144fa3a80467e8c579347978660db800ca7e204afc"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0009.tar.gz",
+      "bytes": 845515,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0009.tar.gz",
+      "sha256": "b76875ffb7f248903b93797ca27c82419e43b7b68927761a9b6334ae655f8c24"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0010.tar.gz",
+      "bytes": 845037,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0010.tar.gz",
+      "sha256": "ac22f17d734366d68addd1d4cdefbba0a65ff6daa17aad15cdd4e77c9916c1e4"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0011.tar.gz",
+      "bytes": 921611,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0011.tar.gz",
+      "sha256": "f6cf00092e25a741bc212a167ec43e1a8fce1e356494789660e37e807e787f7a"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0012.tar.gz",
+      "bytes": 921755,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0012.tar.gz",
+      "sha256": "ca64c0be6b929083fc0aee428c6c71b50d686aa8200850134ec5315594b629d0"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0013.tar.gz",
+      "bytes": 921276,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0013.tar.gz",
+      "sha256": "0240f03a9e7a08cc3b6e44ea6926193befa615f9661b681dcb08aac9528f34b6"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0014.tar.gz",
+      "bytes": 921497,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0014.tar.gz",
+      "sha256": "2e2710bba91253250b1a5fd490ae91c11e9ffa472c1eb08fb5273750088e1391"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0015.tar.gz",
+      "bytes": 865703,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0015.tar.gz",
+      "sha256": "b2ff40ced0a873c5d74e2cbbbaaaeea21a2c83b47849d4ea9b7c2b76706045f0"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0016.tar.gz",
+      "bytes": 865054,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0016.tar.gz",
+      "sha256": "a3b80563e0b087cba2abd78fd10d38947f853131fe51fe63a187d00de91f4260"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0017.tar.gz",
+      "bytes": 844362,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0017.tar.gz",
+      "sha256": "1bea28330f9f43f8052f982c910e1e7a920ff24e2c16a8ef26cf5ccd7a624649"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0018.tar.gz",
+      "bytes": 845457,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0018.tar.gz",
+      "sha256": "79c889633cb6bed99bd0e4ae4fb020681b5c1bc4565ad3e19c0337ffcd92c725"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0019.tar.gz",
+      "bytes": 921082,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0019.tar.gz",
+      "sha256": "421cc7fbfd7ed3d0929f4edc41072c11e9347561ed0a456837c5bddf97d34ab5"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0020.tar.gz",
+      "bytes": 922755,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0020.tar.gz",
+      "sha256": "5c202ccf449d48b8d319b20b891d4d222cd2dcf74b3fcafda55869c1810e6728"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0021.tar.gz",
+      "bytes": 843023,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0021.tar.gz",
+      "sha256": "e63d544473fcb8fbee450228f6514755acfa1db8e5873bca8edbb7f3e426edbc"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0022.tar.gz",
+      "bytes": 844455,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0022.tar.gz",
+      "sha256": "29621a20d5c159c77f2677749d44b706d6084ca6821f36114b9bafdb78c30ad9"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0023.tar.gz",
+      "bytes": 865251,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0023.tar.gz",
+      "sha256": "c7d4fb462e81cccc85df9346f8a63898d2db35d6357096605b23597d0ff6205a"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0024.tar.gz",
+      "bytes": 863539,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0024.tar.gz",
+      "sha256": "185d3fddbc6a97ff05643adf7eb93e91a6e32047effc78cd84f1ef04b357e755"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0025.tar.gz",
+      "bytes": 844360,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0025.tar.gz",
+      "sha256": "a00bc2814466ef2fe949ccfa8b64bb8cca1a59d26bb24fcf6f5950e36ad8f522"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0026.tar.gz",
+      "bytes": 845183,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0026.tar.gz",
+      "sha256": "03291f749641ba2adffe29413e4c40cfc2271297fb0a85f926fde256992bee0e"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0027.tar.gz",
+      "bytes": 866814,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0027.tar.gz",
+      "sha256": "053939373080e70f7002cc9c6fe930f083c5e740d50428454beef1a243e18fcf"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0028.tar.gz",
+      "bytes": 867076,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0028.tar.gz",
+      "sha256": "b462212d3337f9d59964b1376afff61839ad80d19a26697b004aba171c552802"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0029.tar.gz",
+      "bytes": 922065,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0029.tar.gz",
+      "sha256": "5724ad92fea723d3b6f51c02bb107a37247cb96a24fd4f1894836592659513b3"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0030.tar.gz",
+      "bytes": 921440,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0030.tar.gz",
+      "sha256": "41b4af97440eadf75dda24a03ebac2237119a7ef1bb8cee3975f2cdf8a24f28d"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0031.tar.gz",
+      "bytes": 843742,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0031.tar.gz",
+      "sha256": "52554516a8db70eddd1eab0710057b0f6f43fb15b38f5a242913990780d9dfa2"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0032.tar.gz",
+      "bytes": 843814,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0032.tar.gz",
+      "sha256": "d9c8dd673a7f19a9a610af90abd8486b1f2999f1e374abd83c4ba60d181eb762"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0033.tar.gz",
+      "bytes": 920572,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0033.tar.gz",
+      "sha256": "4f943ec1c0a05d8bb1710d008e44c673899711a31a8b99a2c8e566da0f410ef3"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0034.tar.gz",
+      "bytes": 920503,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0034.tar.gz",
+      "sha256": "a77b3e76b6ad5abb6808c0c03d4244d28230546276d8f478a0fd60dd51c68cba"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0035.tar.gz",
+      "bytes": 865589,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0035.tar.gz",
+      "sha256": "61d5b322c317ad012c86de75a7e88a52fc45013f114da2e5b6198d70d70a3cb3"
+    },
+    {
+      "archive_path": "final/neo/ipc/raw/attempt-0036.tar.gz",
+      "bytes": 865378,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/raw/attempt-0036.tar.gz",
+      "sha256": "595521827409daa9ce29cb702813d9a873d17bab3e3bcb41e29f9874c9f6c7e6"
+    },
+    {
+      "archive_path": "final/neo/ipc/reports.jsonl",
+      "bytes": 148880,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/reports.jsonl",
+      "sha256": "1a9d068dcf0853f4fd449455740f8e297618fdf9db0797d3740aa00b3d593358"
+    },
+    {
+      "archive_path": "final/neo/ipc/summary.json",
+      "bytes": 61387,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/ipc/summary.json",
+      "sha256": "c3079c32e3cb1940006ba94de76be7fb215cac676b1b26ea7926836a61597400"
+    },
+    {
+      "archive_path": "final/neo/logs/after-ipc.log",
+      "bytes": 3674,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/logs/after-ipc.log",
+      "sha256": "e20e62fac080c9b10e9c3813942b76d65fbefc9c605c40f9e7e10288356725de"
+    },
+    {
+      "archive_path": "final/neo/logs/before-ipc.log",
+      "bytes": 3676,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/logs/before-ipc.log",
+      "sha256": "4c7560b849f58fc679ebfad5dbf5dce1279a1f0026b04d7e200c7478f90628f1"
+    },
+    {
+      "archive_path": "final/neo/logs/ipc-verify.log",
+      "bytes": 61,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/logs/ipc-verify.log",
+      "sha256": "d92fc06ac5b6b4049193241c50faf9dc68b4d5652e07443645f682aef2cb369d"
+    },
+    {
+      "archive_path": "final/neo/logs/ipc.log",
+      "bytes": 1477,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/logs/ipc.log",
+      "sha256": "f6bc25bf9987f3932e7d304f748038e89c467f77cbe3f569d0cafa63afab30ed"
+    },
+    {
+      "archive_path": "final/neo/logs/release-host.log",
+      "bytes": 1001,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/logs/release-host.log",
+      "sha256": "36f71783c9a8087283595c82b009767f028730636bd7046f8ad617459b7800a4"
+    },
+    {
+      "archive_path": "final/neo/logs/strict-host.log",
+      "bytes": 432959,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/logs/strict-host.log",
+      "sha256": "25bfe101121ba78117228628f5ebb2f1634ddf6839be0e5aef22d049d8226c16"
+    },
+    {
+      "archive_path": "final/neo/logs/time-host.log",
+      "bytes": 17792,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/logs/time-host.log",
+      "sha256": "a5fd7213d1053929e29ad188ca87df0680cdc7df49aa0b76ee553df26b41dd9a"
+    },
+    {
+      "archive_path": "final/neo/setup/base.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/setup/base.commit",
+      "sha256": "bc1f6705f438c51d85386b64d962812723b1daf1a223b6cb985b3cfb9e36e91d"
+    },
+    {
+      "archive_path": "final/neo/setup/final-source-check.log",
+      "bytes": 17,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/setup/final-source-check.log",
+      "sha256": "8666fff05c130a68268490b116e77099f1563a7f8c46a172f81b50567aed9030"
+    },
+    {
+      "archive_path": "final/neo/setup/final-source-git.log",
+      "bytes": 264,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/setup/final-source-git.log",
+      "sha256": "0a3ebdfb3023e147d8349120b83d0798617e2f2ee402f2d75062152e16f174d6"
+    },
+    {
+      "archive_path": "final/neo/setup/head.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/setup/head.commit",
+      "sha256": "1513b27177bd41feeecf91612e9398e55d9903a965bbb57ebf75ed4a1be408e0"
+    },
+    {
+      "archive_path": "final/neo/setup/neo-transfer/NEO-PAYLOADS.SHA256",
+      "bytes": 28612,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/setup/neo-transfer/NEO-PAYLOADS.SHA256",
+      "sha256": "6ed7e63bd5caa1d7be2a918592c1d25a23f2ec665fe97978464e21a133cb7488"
+    },
+    {
+      "archive_path": "final/neo/setup/neo-transfer/NEO-TRANSFER.SHA256",
+      "bytes": 83,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/setup/neo-transfer/NEO-TRANSFER.SHA256",
+      "sha256": "56d637e43b7b47e8a4a79500c0842279c569e0c83fd991b8b8111835c97ceff1"
+    },
+    {
+      "archive_path": "final/neo/setup/neo-transfer/verification.log",
+      "bytes": 51,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/neo/setup/neo-transfer/verification.log",
+      "sha256": "ffc34767d7bba82b3c7a15ec0fdbaece650feaa4f31f5e11874abb9d3b47faa9"
+    },
+    {
+      "archive_path": "final/reproduction/final.SHA256",
+      "bytes": 79,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/final.SHA256",
+      "sha256": "4859b7b24bca446dfd8f63ff433a23e276895bed3923043a174bd55f6839532c"
+    },
+    {
+      "archive_path": "final/reproduction/final.bundle",
+      "bytes": 2247,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/final.bundle",
+      "sha256": "3258413b986d147abd290ca7985ab0a19dc34e48010373b8e9ed40894e45e8db"
+    },
+    {
+      "archive_path": "final/reproduction/final.commit",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/final.commit",
+      "sha256": "1513b27177bd41feeecf91612e9398e55d9903a965bbb57ebf75ed4a1be408e0"
+    },
+    {
+      "archive_path": "final/reproduction/launch-neo-final.sh",
+      "bytes": 843,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/launch-neo-final.sh",
+      "sha256": "605eacf5602c8b7eb86f8a946290d1f91bcc0a9718786c7d21a95a9087dc97e5"
+    },
+    {
+      "archive_path": "final/reproduction/mac-final.log",
+      "bytes": 448406,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/mac-final.log",
+      "sha256": "3c028fce6507fb912ee75f8098e105df125a4fc852908a51c5928c16366e7d02"
+    },
+    {
+      "archive_path": "final/reproduction/neo-final-pack-transfer.log",
+      "bytes": 135,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/neo-final-pack-transfer.log",
+      "sha256": "1bb7ce881e2da50ead67701f0e8192f954ac656cfecaf8b4f753cb56c752f7a1"
+    },
+    {
+      "archive_path": "final/reproduction/neo-final.log",
+      "bytes": 452016,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/neo-final.log",
+      "sha256": "481ea4205a2b936e9f1eac57ef977f4e78717e67371a218b114ca0d341f6420e"
+    },
+    {
+      "archive_path": "final/reproduction/neo-receive-verification.log",
+      "bytes": 51,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/neo-receive-verification.log",
+      "sha256": "ffc34767d7bba82b3c7a15ec0fdbaece650feaa4f31f5e11874abb9d3b47faa9"
+    },
+    {
+      "archive_path": "final/reproduction/pack-and-receive-neo-final.sh",
+      "bytes": 1000,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/pack-and-receive-neo-final.sh",
+      "sha256": "e3e2bc3654d3715bab1bc9b9caf57e6a3fbbffc5b62b8438a67ae747950415e9"
+    },
+    {
+      "archive_path": "final/reproduction/run-final.sh",
+      "bytes": 1259,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/run-final.sh",
+      "sha256": "e9764e0ef514c98bc892a3ecea55fe8b41f392039d58003a4701371ffe15b85c"
+    },
+    {
+      "archive_path": "final/reproduction/run-native.sh",
+      "bytes": 2412,
+      "path": "benchmarks/results/milestone-9-scalar-formats/raw/final/reproduction/run-native.sh",
+      "sha256": "513fcc19cce235e6617d248813a0f666fd2b44897f512d3f76b0ff4252e4a243"
+    }
+  ],
+  "format": "angaria-m9-scalar-formats-archive-v1"
+}
