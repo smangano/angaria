@@ -1,0 +1,39 @@
+# Copy this file to a fresh directory before running lesson 35.
+config_version = 6
+
+[session]
+name = "Primer text pools"
+directory = "pool-session"
+max_log_bytes = 1048576
+
+[limits]
+tasks = 1
+queues = 0
+source_sets = 0
+publishing_sets = 0
+memberships_per_set = 0
+fields = 2
+message_schemas = 1
+symbols = 1
+string_pool_bytes = 4096
+
+[[tasks]]
+name = "Setup"
+
+[[fields]]
+name = "Label"
+id = 0xee000050
+type = "symbol"
+max_characters = 8
+
+[[fields]]
+name = "Description"
+id = 0xee000051
+type = "string"
+max_utf8_bytes = 32
+
+[[messages]]
+name = "Status"
+type = 1
+version = 1
+fields = ["Label", "Description"]

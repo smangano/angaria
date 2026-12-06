@@ -56,6 +56,7 @@ add_library(angaria STATIC
   src/journal_validation.cpp
   src/mutation_journal.cpp
   src/session_metadata.cpp
+  src/text_pool_storage.cpp
   src/runtime_state.cpp
   src/registry_snapshot.cpp
   src/runtime_session.cpp
@@ -132,6 +133,10 @@ if(ANGARIA_BUILD_BENCHMARKS)
   add_executable(angaria_compound_codec_cost benchmarks/compound_codec_cost.cpp)
   target_include_directories(angaria_compound_codec_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_compound_codec_cost PRIVATE angaria)
+
+  add_executable(angaria_text_pool_cost benchmarks/text_pool_cost.cpp)
+  target_include_directories(angaria_text_pool_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(angaria_text_pool_cost PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)
@@ -206,7 +211,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles 32_labeled_payloads 33_scalar_formats 34_compound_fields)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles 32_labeled_payloads 33_scalar_formats 34_compound_fields 35_text_pools)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -415,6 +420,10 @@ if(BUILD_TESTING)
   target_include_directories(angaria_native_registry_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
   target_link_libraries(angaria_native_registry_worker PRIVATE angaria)
 
+  add_executable(angaria_text_pool_worker test/text_pool_worker.cpp)
+  target_include_directories(angaria_text_pool_worker PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+  target_link_libraries(angaria_text_pool_worker PRIVATE angaria)
+
   add_executable(angaria_capture_diagnostic_worker test/capture_diagnostic_worker.cpp)
   target_link_libraries(angaria_capture_diagnostic_worker PRIVATE angaria)
 
@@ -494,6 +503,7 @@ if(BUILD_TESTING)
     test/test_task_registration_recovery.cpp
     test/test_schema_metadata.cpp
     test/test_schema_registry.cpp
+    test/test_text_pools.cpp
     test/test_schema_recovery.cpp
     test/test_topology_registry.cpp
     test/test_topology_recovery.cpp
@@ -517,6 +527,7 @@ if(BUILD_TESTING)
     ANGARIA_NATIVE_TOPOLOGY_WORKER="$<TARGET_FILE:angaria_native_topology_worker>"
     ANGARIA_NATIVE_ACTIVATION_WORKER="$<TARGET_FILE:angaria_native_activation_worker>"
     ANGARIA_NATIVE_REGISTRY_WORKER="$<TARGET_FILE:angaria_native_registry_worker>"
+    ANGARIA_TEXT_POOL_WORKER="$<TARGET_FILE:angaria_text_pool_worker>"
     ANGARIA_TEST_VERSION="${PROJECT_VERSION}"
     ANGARIA_PRODUCER_LOG_WORKER="$<TARGET_FILE:angaria_producer_log_worker>"
     ANGARIA_RECORDED_QUEUE_WORKER="$<TARGET_FILE:angaria_recorded_queue_worker>"
@@ -536,6 +547,7 @@ if(BUILD_TESTING)
   add_dependencies(angaria_tests angaria_recorded_acknowledged_queue_worker)
   add_dependencies(angaria_tests angaria_recorded_multi_source_recovery_worker)
   add_dependencies(angaria_tests angaria_recorded_loss_worker)
+  add_dependencies(angaria_tests angaria_text_pool_worker)
 
   include(GoogleTest)
   gtest_discover_tests(angaria_tests NO_PRETTY_VALUES PROPERTIES TIMEOUT 10)
@@ -585,6 +597,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/scalar-formats.toml"
             "$<TARGET_FILE:angaria_primer_34_compound_fields>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/compound-fields.toml"
+            "$<TARGET_FILE:angaria_primer_35_text_pools>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/text-pools.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

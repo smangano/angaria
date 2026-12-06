@@ -85,6 +85,14 @@ namespace angaria::detail
     return 0;
   }
 
+  inline constexpr std::uint32_t max_symbol_characters = 64;
+  inline constexpr std::uint32_t default_utf8_string_bytes = 1048576;
+
+  constexpr bool pool_field_kind(FieldLogicalKind kind)
+  {
+    return kind == FieldLogicalKind::Symbol || kind == FieldLogicalKind::Utf8String;
+  }
+
   constexpr std::optional<std::uint32_t> advanced_field_width(const FieldDescriptor& field)
   {
     const auto& logical = field._logical;
@@ -115,6 +123,10 @@ namespace angaria::detail
       return require_base(EFieldBase::BASE_UINT64, 8);
     case FieldLogicalKind::Guid:
       return require_base(EFieldBase::BASE_BYTES, 16);
+    case FieldLogicalKind::Symbol:
+      return require_base(EFieldBase::BASE_SYMBOL, 4);
+    case FieldLogicalKind::Utf8String:
+      return require_base(EFieldBase::BASE_STRING, 8);
     default:
       return std::nullopt;
     }

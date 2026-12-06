@@ -579,7 +579,7 @@ namespace
     mapped::SuperblockBytes bytes{};
     angaria::test_support::require_value(file.read_exact(0, bytes));
     const auto profile = angaria::test_support::require_value(mapped::decode_superblock(bytes));
-    EXPECT_EQ(profile._formatMinor, 11u);
+    EXPECT_EQ(profile._formatMinor, 12u);
     EXPECT_EQ(profile._requiredFeatures, 0xffu);
   }
 

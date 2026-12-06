@@ -487,6 +487,20 @@ def compound_fields_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Compound Fields lesson omitted {marker!r}: {output!r}")
 
 
+def text_pools_example(executable, fixture, workspace):
+    directory = workspace / "text-pools"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Repeating the symbol reused its reference.",
+        "Round-tripped pooled UTF-8 text in 12 Binary bytes after attachment.",
+        "A second distinct symbol returned CapacityExceeded.",
+    ):
+        check(marker in output.splitlines(), f"Text pools lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -526,6 +540,8 @@ def main():
     parser.add_argument("scalar_formats_configuration", type=Path, help="lesson 33 TOML fixture")
     parser.add_argument("compound_fields", type=Path, help="lesson 34 compound Fields executable")
     parser.add_argument("compound_fields_configuration", type=Path, help="lesson 34 TOML fixture")
+    parser.add_argument("text_pools", type=Path, help="lesson 35 shared text executable")
+    parser.add_argument("text_pools_configuration", type=Path, help="lesson 35 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -558,6 +574,8 @@ def main():
                                    arguments.scalar_formats_configuration.resolve(), workspace)
             compound_fields_example(arguments.compound_fields.resolve(),
                                       arguments.compound_fields_configuration.resolve(), workspace)
+            text_pools_example(arguments.text_pools.resolve(),
+                               arguments.text_pools_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1

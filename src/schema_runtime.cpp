@@ -268,6 +268,19 @@ namespace angaria::detail
     }
   }
 
+  void validate_field_pool_capacity(const FieldDescriptor& descriptor, const CapacityLimits& limits, ErrorCode code)
+  {
+    const auto kind = descriptor._logical._kind;
+    if (kind == FieldLogicalKind::Symbol && limits._symbols == 0)
+    {
+      runtime_fail(code, "limits.symbols", "A Symbol Field requires a positive Session symbol capacity");
+    }
+    if (kind == FieldLogicalKind::Utf8String && limits._stringPoolBytes == 0)
+    {
+      runtime_fail(code, "limits.string_pool_bytes", "A UTF-8 String Field requires a positive Session string byte capacity");
+    }
+  }
+
   std::vector<LoadedField> runtime_fields(RuntimeAccess& access)
   {
     const auto tasks = runtime_tasks(access);
@@ -282,6 +295,7 @@ namespace angaria::detail
     std::set<FieldId> ids;
     std::set<std::string> names;
     std::vector<LoadedField> fields;
+    const auto& limits = access._session->_controller->configuration()._limits;
     bool hasCompounds{};
     for (const auto& index : indexes)
     {
@@ -302,6 +316,7 @@ namespace angaria::detail
         runtime_fail(ErrorCode::IoError, "field.feature", "Stored Field requires basic_fields_v1 in its Session profile");
       }
       runtime_validate_field_policy(descriptor, ErrorCode::IoError);
+      validate_field_pool_capacity(descriptor, limits, ErrorCode::IoError);
       hasCompounds |= compound_kind(descriptor._logical._kind);
       fields.push_back(LoadedField{std::move(definition), index._reference, index._offset});
     }

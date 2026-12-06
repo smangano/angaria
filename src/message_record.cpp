@@ -332,7 +332,8 @@ namespace angaria
   }
 
   Result<std::vector<PayloadValue>> MessageRecordCodec::decode_binary(
-      const MessageRecordView& record, const BinaryPayloadCodec& codec, SessionId schemaSession)
+      const MessageRecordView& record, const BinaryPayloadCodec& codec, SessionId schemaSession,
+      std::uint64_t maxPooledTextBytes)
   {
     try
     {
@@ -359,7 +360,11 @@ namespace angaria
       {
         codec_fail(ErrorCode::SchemaConflict, "message_record.schema", "Record schema does not match the exact payload codec schema");
       }
-      return codec.decode(record._payload);
+      if (const auto poolSession = codec.pool_session(); poolSession != SessionId{} && poolSession != schemaSession)
+      {
+        codec_fail(ErrorCode::SchemaConflict, "message_record.pool_session", "Text pools belong to a different Session");
+      }
+      return codec.decode(record._payload, maxPooledTextBytes);
     }
     catch (...)
     {

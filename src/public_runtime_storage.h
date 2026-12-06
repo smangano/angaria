@@ -5,6 +5,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 
 namespace angaria::detail
 {
@@ -29,6 +30,7 @@ namespace angaria::detail
   struct RecordedSessionResources
   {
     RegistrySnapshot _catalog;
+    std::optional<TextPools> _textPools;
     std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings;
     std::map<TaskId, RecordedProducerResources> _producers;
     std::map<QueueId, recorded::RecordedQueueOptions> _queues;

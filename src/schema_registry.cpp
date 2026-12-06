@@ -180,6 +180,8 @@ namespace angaria::detail
       runtime_require_unsealed(access);
       runtime_value(mapped::validate_field_descriptor(descriptor));
       runtime_validate_field_policy(descriptor, ErrorCode::InvalidArgument);
+      validate_field_pool_capacity(descriptor, access._session->_controller->configuration()._limits,
+                                   ErrorCode::InvalidConfiguration);
       if (mapped::field_requires_basic_fields(descriptor) &&
           (access._session->_controller->configuration()._requiredFeatures & mapped::basic_fields_feature) == 0)
       {

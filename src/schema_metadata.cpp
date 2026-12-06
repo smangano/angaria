@@ -135,11 +135,28 @@ namespace angaria::detail::mapped
               "Tuple count must be zero and array and group counts must be positive");
     }
 
+    void check_text_limit(const FieldLogicalMetadata& logical, ErrorCode code)
+    {
+      switch (logical._kind)
+      {
+      case FieldLogicalKind::Symbol:
+        codec_require(logical._textLimit != 0 && logical._textLimit <= max_symbol_characters, code,
+                "field.max_characters", "A Symbol Field requires a limit of one through 64 Unicode scalar values");
+        return;
+      case FieldLogicalKind::Utf8String:
+        codec_require(logical._textLimit != 0, code, "field.max_utf8_bytes", "A UTF-8 string Field requires a positive byte limit");
+        return;
+      default:
+        codec_require(logical._textLimit == 0, code, "field.text_limit", "Only pooled Fields can declare a text limit");
+      }
+    }
+
     void check_logical(const FieldDescriptor& descriptor, ErrorCode code)
     {
       const auto& logical = descriptor._logical;
       static_cast<void>(logical_code(logical._kind, code));
       check_temporal_settings(logical, code);
+      check_text_limit(logical, code);
       if (logical._kind != FieldLogicalKind::Enumeration)
       {
         codec_require(logical._enumerators.empty(), code, "field.enumerators",
@@ -177,6 +194,8 @@ namespace angaria::detail::mapped
       case FieldLogicalKind::Duration:
       case FieldLogicalKind::Sequence:
       case FieldLogicalKind::Guid:
+      case FieldLogicalKind::Symbol:
+      case FieldLogicalKind::Utf8String:
       {
         const auto width = advanced_field_width(descriptor);
         codec_require(width.has_value(), code, "field.base", "Logical Field requires its defined storage base");
@@ -247,6 +266,10 @@ namespace angaria::detail::mapped
       {
         // The validated member count fits u32.
         return 16 + std::uint64_t{descriptor._logical._compoundFields.size()} * 4;
+      }
+      if (pool_field_kind(descriptor._logical._kind))
+      {
+        return 16;
       }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)
       {
@@ -373,6 +396,11 @@ namespace angaria::detail::mapped
         }
         return;
       }
+      if (pool_field_kind(logical._kind))
+      {
+        write_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 8, logical._textLimit);
+        return;
+      }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)
       {
         return;
@@ -459,6 +487,13 @@ namespace angaria::detail::mapped
                   "A compound Field requires valid child IDs distinct from its own identity");
           logical._compoundFields.push_back(child);
         }
+        return attributeEnd;
+      }
+      if (pool_field_kind(*kind))
+      {
+        codec_require(length == 16 && read_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 12) == 0,
+                ErrorCode::IoError, "field.attributes", "Invalid pooled Field attribute length or reserved bytes");
+        descriptor._logical._textLimit = read_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 8);
         return attributeEnd;
       }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)

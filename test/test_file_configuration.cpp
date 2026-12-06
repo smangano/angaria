@@ -1453,7 +1453,7 @@ fields = ["Price"]
     };
     const auto valid = complete_configuration();
     const std::array invalid{
-        Invalid{"config_version = 1", "config_version = 6", "config_version"},
+        Invalid{"config_version = 1", "config_version = 7", "config_version"},
         Invalid{"tasks = 8", "tasks = -1", "tasks"},
         Invalid{"tasks = 8", "tasks = 4294967296", "tasks"},
         Invalid{"priority = 7", "priority = -1", "priority"},
@@ -2060,6 +2060,90 @@ fields = ["Rows"]
                             ErrorCode::InvalidConfiguration, "fields[1].fields");
     expect_creation_failure(scalar + parent + "type = \"repeating_group\"\nfields = [\"Logical\"]\nmax_rows = 0\n",
                             ErrorCode::InvalidConfiguration, "fields[1].max_rows");
+  }
+
+  TEST_F(FileConfigurationTest, VersionSixDeclaresAndRetainsPooledTextLimits)
+  {
+    auto base = replace_once(logical_settings(), "config_version = 2", "config_version = 6");
+    base = replace_once(std::move(base), "symbols = 0", "symbols = 4");
+    base = replace_once(std::move(base), "string_pool_bytes = 0", "string_pool_bytes = 4096");
+    const auto declarations = R"toml(
+[[fields]]
+name = "Market"
+id = 0xEE000010
+type = "symbol"
+
+[[fields]]
+name = "Side"
+id = 0xEE000011
+type = "symbol"
+max_characters = 4
+
+[[fields]]
+name = "Description"
+id = 0xEE000012
+type = "string"
+
+[[fields]]
+name = "Note"
+id = 0xEE000013
+type = "string"
+max_utf8_bytes = 96
+
+[[messages]]
+name = "Quote"
+type = 1
+version = 1
+fields = ["Market", "Side", "Description", "Note"]
+)toml";
+    const auto text = base + tasks() + declarations;
+    const auto file = write_configuration(text);
+    const auto created = require_value(Session::create_from_file(file, "Setup"));
+    const auto registry = created._session.registry();
+    const std::array<std::uint32_t, 4> limits{64, 4, 1048576, 96};
+    for (std::uint32_t i = 0; i < limits.size(); ++i)
+    {
+      const auto field = require_value(registry.describe_field(FieldId{0xee000010u + i}));
+      EXPECT_EQ(field._base, i < 2 ? EFieldBase::BASE_SYMBOL : EFieldBase::BASE_STRING);
+      EXPECT_EQ(field._size, i < 2 ? 4u : 8u);
+      EXPECT_EQ(field._logical._kind, i < 2 ? FieldLogicalKind::Symbol : FieldLogicalKind::Utf8String);
+      EXPECT_EQ(field._logical._textLimit, limits[i]);
+    }
+    EXPECT_EQ(require_value(Session::attach_from_file(file)).identity(), created._session.identity());
+
+    // Attachment validates its supplied declarations and uses the immutable
+    // Registry definition when a valid supplied limit differs.
+    const auto altered = write_configuration(replace_once(text, "max_utf8_bytes = 96", "max_utf8_bytes = 95"),
+                                              "pooled-limit-mismatch.toml");
+    const auto attachment = require_value(Session::attach_from_file(altered));
+    const auto note = require_value(attachment.registry().describe_field(FieldId{0xee000013u}));
+    EXPECT_EQ(note._logical._textLimit, 96u);
+  }
+
+  TEST_F(FileConfigurationTest, RejectsInvalidPooledTextDeclarationsBeforePublishing)
+  {
+    const auto declaration = [](const char* type)
+    {
+      auto text = replace_once(one_logical_field(type), "config_version = 2", "config_version = 6");
+      text = replace_once(std::move(text), "symbols = 0", "symbols = 4");
+      return replace_once(std::move(text), "string_pool_bytes = 0", "string_pool_bytes = 4096");
+    };
+    const auto symbol = declaration("type = \"symbol\"\nmax_characters = 8");
+    const auto string = declaration("type = \"string\"\nmax_utf8_bytes = 96");
+    expect_creation_failure(replace_once(symbol, "config_version = 6", "config_version = 5"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_characters");
+    expect_creation_failure(replace_once(symbol, "max_characters = 8", "max_characters = 65"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_characters");
+    expect_creation_failure(replace_once(symbol, "max_characters = 8", "max_utf8_bytes = 8"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_utf8_bytes");
+    expect_creation_failure(replace_once(symbol, "symbols = 4", "symbols = 0"),
+                            ErrorCode::InvalidConfiguration, "limits.symbols");
+    expect_creation_failure(replace_once(string, "max_utf8_bytes = 96", "max_utf8_bytes = 0"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_utf8_bytes");
+    expect_creation_failure(replace_once(string, "max_utf8_bytes = 96", "max_utf8_bytes = 4294967296"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_utf8_bytes");
+    expect_creation_failure(replace_once(string, "string_pool_bytes = 4096", "string_pool_bytes = 0"),
+                            ErrorCode::InvalidConfiguration, "limits.string_pool_bytes");
   }
 
   TEST_F(FileConfigurationTest, NormalizesEveryEnumUnderlyingIntegerType)

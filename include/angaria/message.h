@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <span>
@@ -67,7 +68,8 @@ namespace angaria
 
     // Zero denotes an unbound manually constructed Message.
     SessionId schema_session() const noexcept;
-    Result<std::vector<PayloadValue>> decode(const BinaryPayloadCodec& codec) const;
+    Result<std::vector<PayloadValue>> decode(const BinaryPayloadCodec& codec,
+        std::uint64_t maxPooledTextBytes = std::numeric_limits<std::uint64_t>::max()) const;
     MessageView view() const & noexcept;
     MessageView view() const && = delete;
 

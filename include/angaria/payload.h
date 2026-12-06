@@ -2,13 +2,16 @@
 
 #include "angaria/descriptors.h"
 #include "angaria/results.h"
+#include "angaria/text_pools.h"
 
 #include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <limits>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <utility>
@@ -57,6 +60,18 @@ namespace angaria
   {
     std::string _text;
     bool operator==(const FixedAsciiValue&) const = default;
+  };
+
+  struct SymbolValue
+  {
+    std::string _text;
+    bool operator==(const SymbolValue&) const = default;
+  };
+
+  struct Utf8StringValue
+  {
+    std::string _text;
+    bool operator==(const Utf8StringValue&) const = default;
   };
 
   struct DateValue
@@ -133,7 +148,7 @@ namespace angaria
                                      BitFieldValue, EnumValue, FixedAsciiValue, BitField128Value,
                                      BitField256Value, DateValue, TimeValue, DateTimeValue,
                                      TimestampValue, DurationValue, SequenceValue, GuidValue,
-                                     ArrayValue, TupleValue, GroupValue>;
+                                     ArrayValue, TupleValue, GroupValue, SymbolValue, Utf8StringValue>;
 
   // A nested position accepts the same owning alternatives as a message Field.
   struct PayloadElement : PayloadValue
@@ -161,7 +176,7 @@ namespace angaria
     static Result<BinaryPayloadCodec> from_registry(const Registry& registry, SchemaId schema,
                                                      std::uint64_t maxPayloadBytes);
     static Result<BinaryPayloadCodec> from_snapshot(const RegistrySnapshot& snapshot, SchemaId schema,
-                                                     std::uint64_t maxPayloadBytes);
+                                                     std::uint64_t maxPayloadBytes, std::optional<TextPools> pools = {});
 
     BinaryPayloadCodec(const BinaryPayloadCodec&) = default;
     BinaryPayloadCodec& operator=(const BinaryPayloadCodec& other);
@@ -171,7 +186,13 @@ namespace angaria
     SchemaId schema() const;
     std::uint64_t payload_size() const;
     std::span<const FieldDescriptor> fields() const;
+    bool uses_text_pools() const noexcept
+    {
+      return _usesTextPools;
+    }
+    SessionId pool_session() const noexcept;
 
+    // Pooled text must already be interned in the codec's Session.
     Result<std::vector<std::byte>> encode(std::span<const PayloadValue> values) const;
     Result<std::vector<std::byte>> encode(std::initializer_list<PayloadValue> values) const;
     // The output must have exactly payload_size() bytes. Any error leaves it
@@ -180,23 +201,30 @@ namespace angaria
     // Check exact wire length and logical Field constraints without allocating
     // decoded values or copying application bytes. Used by native admission.
     OperationResult validate(std::span<const std::byte> payload) const;
-    Result<std::vector<PayloadValue>> decode(std::span<const std::byte> payload) const;
+    // Decoded pooled values own their UTF-8 text. Charge every copied value,
+    // including repeated references, to the supplied materialization budget.
+    Result<std::vector<PayloadValue>> decode(std::span<const std::byte> payload,
+        std::uint64_t maxPooledTextBytes = std::numeric_limits<std::uint64_t>::max()) const;
 
   private:
     friend class MessageInspector;
     friend struct Message;
     friend struct detail::PayloadBinding;
     static BinaryPayloadCodec compile(const RegistrySnapshot& snapshot, const MessageDescriptor& descriptor,
-                                     std::uint64_t maxPayloadBytes);
+                                     std::uint64_t maxPayloadBytes, std::optional<TextPools> pools = {});
     BinaryPayloadCodec(SchemaId schema, std::vector<FieldDescriptor> fields, std::uint64_t payloadSize,
-                       std::shared_ptr<const detail::CompoundPayloadLayout> compoundLayout);
+                       std::shared_ptr<const detail::CompoundPayloadLayout> compoundLayout,
+                       bool usesTextPools, std::optional<TextPools> pools);
     void check_valid() const;
+    const TextPools* checked_text_pools() const;
     bool same_layout(const BinaryPayloadCodec& other) const;
 
     SchemaId _schema;
     std::vector<FieldDescriptor> _fields;
     std::uint64_t _payloadSize{};
     std::shared_ptr<const detail::CompoundPayloadLayout> _compoundLayout;
+    std::optional<TextPools> _textPools;
+    bool _usesTextPools{};
     bool _hasWireConstraints{};
   };
 } // namespace angaria

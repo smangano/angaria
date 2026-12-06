@@ -5,6 +5,7 @@
 
 #include "build_version.h"
 #include "native_atomic.h"
+#include "text_pool_storage.h"
 
 #include <algorithm>
 #include <array>
@@ -308,6 +309,7 @@ namespace angaria
       CreationDirectory staging;
       create_staging_directory(staging, target);
       fs::create_directory(staging._path / "claims");
+      runtime_value(TextPoolAccess::create(staging._path, configuration._session, options._limits));
       {
         auto file = runtime_value(mapped::NativeFile::create_exclusive(staging._path / "session.ang", options._maxLogBytes));
         runtime_value(file.resize(layout._arenaBegin));
@@ -442,6 +444,20 @@ namespace angaria
       auto options = runtime_session_definition(access)._options;
       options._directory = _state->_directory;
       return options;
+    }
+    catch (...)
+    {
+      return runtime_caught_error();
+    }
+  }
+
+  Result<TextPools> Session::text_pools() const
+  {
+    try
+    {
+      check_plain_session(_state);
+      const auto& controller = *_state->_controller;
+      return TextPoolAccess::open(_state->_directory, controller.session_id(), controller.configuration()._limits);
     }
     catch (...)
     {

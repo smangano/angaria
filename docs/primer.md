@@ -1469,6 +1469,28 @@ Four history rows returned InvalidArgument.
 
 The message uses six bytes for its array and two for its status tuple. The group uses four bytes for the active row count and four for each of three reserved row slots. Every message therefore uses 24 bytes, and the decoder returns as many history rows as the count describes. [Compound Field contract](compound-fields.md)
 
+## 35. Share text with Symbols and UTF-8 strings
+
+A **text pool** stores text once so that messages can carry a small number that refers to it. To **intern** text means to add it to the pool or reuse its number when the exact text is already there. A `Symbol` suits short labels that appear repeatedly, such as a market name. A `Utf8String` suits longer text, such as a description. Both use UTF-8, an encoding that represents text from many languages.
+
+The sample Session reserves one distinct Symbol in `limits.symbols` and 4096 bytes of string storage in `limits.string_pool_bytes`. The `Label` Field accepts at most eight Unicode scalar values. The `é` in `café` counts as one scalar value and uses two UTF-8 bytes. The `Description` Field accepts at most 32 UTF-8 bytes per value. The string pool budget covers all distinct stored strings and their record overhead. [Text pool TOML file](../examples/primer/text-pools.toml)
+
+The program calls `intern_symbol` and `intern_string` before encoding. `BinaryPayloadCodec` looks up the text in those pools and writes a four-byte Symbol reference and an eight-byte string reference. It opens a second attachment to the same Session and decodes using that attachment's Registry. Both attachments can resolve the same references, and the decoded values own copies of their text. [Runnable lesson](../examples/primer/35_text_pools.cpp)
+
+```sh
+mkdir "$primer_workspace/35-text-pools"
+cp examples/primer/text-pools.toml "$primer_workspace/35-text-pools/settings.toml"
+./build/angaria_primer_35_text_pools "$primer_workspace/35-text-pools/settings.toml"
+```
+
+```text
+Repeating the symbol reused its reference.
+Round-tripped pooled UTF-8 text in 12 Binary bytes after attachment.
+A second distinct symbol returned CapacityExceeded.
+```
+
+Angaria keeps pool entries for the life of the Session. Repeating a value also works after the pool reaches its capacity. Keep the matching Session available to decode saved payload bytes that use its pooled references. [Text pool contract](text-pools.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1530,13 +1552,13 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 35 cover labeled bytes, scalar and compound Fields, and shared text. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 9 | Use shared pools, constraints, and additional serialization formats. |
+| 9 | Use C++ Field operations, optional constraints, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.

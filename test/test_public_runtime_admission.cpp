@@ -275,6 +275,180 @@ namespace
     EXPECT_NE(output.find("\"Samples\" group<max_rows=2> = [([-1, 2], true)]"), std::string::npos);
   }
 
+  TEST(PublicRuntimeAdmission, PooledFieldsKeepAnExactSessionContextThroughCaptureAndReplay)
+  {
+    PublicRuntimeFixture fixture({._symbols = 2, ._stringBytes = 512});
+    auto& created = fixture.created();
+    auto registry = created._creator.registry();
+    FieldDescriptor symbol;
+    symbol._id = FieldId{0xee000002};
+    symbol._name = "Symbol";
+    symbol._base = EFieldBase::BASE_SYMBOL;
+    symbol._size = 4;
+    symbol._logical._kind = FieldLogicalKind::Symbol;
+    symbol._logical._textLimit = 1;
+    FieldDescriptor string;
+    string._id = FieldId{0xee000003};
+    string._name = "Note";
+    string._base = EFieldBase::BASE_STRING;
+    string._size = 8;
+    string._logical._kind = FieldLogicalKind::Utf8String;
+    string._logical._textLimit = 12;
+    FieldDescriptor tuple;
+    tuple._id = FieldId{0xee000004};
+    tuple._name = "Text";
+    tuple._base = EFieldBase::BASE_BYTES;
+    tuple._size = 12;
+    tuple._logical._kind = FieldLogicalKind::Tuple;
+    tuple._logical._compoundFields = {require_value(registry.register_field(symbol)),
+                                      require_value(registry.register_field(string))};
+    MessageDescriptor example;
+    example._name = "Pooled";
+    example._schema = {MessageType{2}, 1};
+    example._fields = {require_value(registry.register_field(tuple))};
+    const auto schema = require_value(registry.register_message(example));
+    const auto codec = require_value(BinaryPayloadCodec::from_registry(registry, schema, 12));
+    auto writer = require_value(created._creator.open_writer(fixture.queues()[0]));
+    auto pools = require_value(created._session.text_pools());
+    const std::string bird{"\xf0\x9f\x90\xa6"}; // Four UTF-8 bytes, one Unicode scalar.
+    const std::string note{"\xc3\xa9\0x", 4};
+    const std::array<PayloadValue, 1> values{TupleValue{{SymbolValue{bird}, Utf8StringValue{note}}}};
+    expect_error(codec.encode(values), ErrorCode::NotFound);
+
+    // The writer and codec have already opened read-only handles. They must
+    // see entries published by another handle after the catalog was sealed.
+    const auto birdRef = require_value(pools.intern_symbol(bird));
+    const auto longSymbol = require_value(pools.intern_symbol("AB"));
+    const auto noteRef = require_value(pools.intern_string(note));
+    EXPECT_EQ(require_value(pools.intern_symbol(bird)), birdRef);
+    EXPECT_EQ(require_value(pools.intern_string(note)), noteRef);
+    expect_error(pools.intern_symbol("Z"), ErrorCode::CapacityExceeded);
+    const auto payload = require_value(codec.encode(values));
+    ASSERT_EQ(payload.size(), 12u);
+    ASSERT_EQ(longSymbol._value, 2u);
+    auto oversizedSymbol = payload;
+    oversizedSymbol[0] = std::byte{2};
+    auto unassigned = payload;
+    std::fill_n(unassigned.begin(), 4, std::byte{0xff});
+    const auto id = require_value(created._creator.next_publication_id());
+    MessageHeader header;
+    header._schema = schema;
+    header._payloadBytes = payload.size();
+    expect_error(writer.send(id, MessageView{header, oversizedSymbol}), ErrorCode::InvalidArgument);
+    expect_error(writer.send(id, MessageView{header, unassigned}), ErrorCode::NotFound);
+    expect_accepted(require_value(writer.send(id, MessageView{header, payload})), id, fixture.queues()[0]);
+    expect_error(writer.send(id, MessageView{header, oversizedSymbol}), ErrorCode::Conflict);
+
+    auto consumer = require_value(created._session.attach_task(fixture.consumer_ids()[0]));
+    auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+    const auto received = source.receive();
+    const auto* delivery = std::get_if<Delivery>(&received);
+    ASSERT_NE(delivery, nullptr);
+    const auto copy = require_value(delivery->_message.copy_message(12));
+    EXPECT_EQ(require_value(copy.decode(codec)), (std::vector<PayloadValue>{values[0]}));
+    expect_error(copy.decode(codec, 7), ErrorCode::CapacityExceeded);
+    require_value(source.acknowledge(delivery->_token));
+    require_value(source.close());
+
+    auto attached = require_value(Session::attach(fixture.directory()));
+    auto archive = require_value(LogArchive::capture_live(attached));
+    auto cursor = require_value(archive.publications());
+    const auto record = require_value(cursor.read_next());
+    ASSERT_TRUE(record);
+    auto readPools = require_value(archive.text_pools());
+    EXPECT_FALSE(readPools.writable());
+    expect_error(readPools.intern_string("forbidden"), ErrorCode::ReadOnlyRegistry);
+    const auto catalog = require_value(archive.catalog());
+    const auto replayCodec = require_value(BinaryPayloadCodec::from_snapshot(catalog, schema, 12, readPools));
+    EXPECT_EQ(require_value(record->_message.decode(replayCodec)), (std::vector<PayloadValue>{values[0]}));
+    std::stringstream captured;
+    require_value(archive.export_capture(captured));
+    auto reader = require_value(MessageCaptureReader::create(captured, 512, 1024));
+    const auto exported = require_value(reader.read_next());
+    ASSERT_TRUE(exported);
+    const auto inspector = require_value(MessageInspector::from_snapshot(attached.identity(), catalog, {}, readPools));
+    const auto rendered = require_value(inspector.inspect(exported->view()));
+    EXPECT_NE(rendered.find("\\xf0\\x9f\\x90\\xa6"), std::string::npos);
+    EXPECT_NE(rendered.find("\\xc3\\xa9\\x00x"), std::string::npos);
+    const auto withoutPools = require_value(MessageInspector::from_snapshot(attached.identity(), catalog));
+    expect_error(withoutPools.inspect(exported->view()), ErrorCode::InvalidState);
+
+    PublicRuntimeFixture foreign({._symbols = 2, ._stringBytes = 512});
+    auto otherPools = require_value(foreign.created()._session.text_pools());
+    const auto otherCodec = require_value(BinaryPayloadCodec::from_snapshot(catalog, schema, 12, otherPools));
+    expect_error(copy.decode(otherCodec), ErrorCode::SchemaConflict);
+    expect_error(MessageRecordCodec::decode_binary(exported->view(), otherCodec, attached.identity()),
+                 ErrorCode::SchemaConflict);
+    auto foreignRegistry = foreign.created()._creator.registry();
+    require_value(foreignRegistry.register_field(symbol));
+    require_value(foreignRegistry.register_field(string));
+    require_value(foreignRegistry.register_field(tuple));
+    require_value(foreignRegistry.register_message(example));
+    EXPECT_EQ(require_value(otherPools.intern_symbol("Q"))._value, birdRef._value);
+    EXPECT_EQ(require_value(otherPools.intern_string("different"))._value, noteRef._value);
+    auto foreignWriter = require_value(foreign.created()._creator.open_writer(foreign.queues()[0]));
+    const auto foreignId = require_value(foreign.created()._creator.next_publication_id());
+    // Identical ordinals in another Session can denote entirely different text.
+    expect_error(foreignWriter.send(foreignId, copy.view()), ErrorCode::SchemaConflict);
+    expect_accepted(require_value(foreignWriter.send(foreignId, MessageView{header, payload})),
+                    foreignId, foreign.queues()[0]);
+  }
+
+  TEST(PublicRuntimeAdmission, ReclaimingProducerHistoryPreservesPooledReferences)
+  {
+    PublicRuntimeFixture fixture({._mode = AcknowledgmentMode::None, ._symbols = 1,
+                                  ._diskLimitedSegmentBytes = 8192});
+    auto& created = fixture.created();
+    auto& producer = created._creator;
+    auto registry = producer.registry();
+    FieldDescriptor symbol;
+    symbol._id = FieldId{0xee000002};
+    symbol._name = "Symbol";
+    symbol._base = EFieldBase::BASE_SYMBOL;
+    symbol._size = 4;
+    symbol._logical._kind = FieldLogicalKind::Symbol;
+    symbol._logical._textLimit = 8;
+    MessageDescriptor example;
+    example._name = "Instrument";
+    example._schema = {MessageType{2}, 1};
+    example._fields = {require_value(registry.register_field(symbol))};
+    const auto schema = require_value(registry.register_message(example));
+    auto pools = require_value(created._session.text_pools());
+    const auto reference = require_value(pools.intern_symbol("MSFT"));
+    const auto codec = require_value(BinaryPayloadCodec::from_registry(registry, schema, 4));
+    const auto payload = require_value(codec.encode({SymbolValue{"MSFT"}}));
+    MessageHeader header;
+    header._schema = schema;
+    header._payloadBytes = payload.size();
+    auto writer = require_value(producer.open_writer(fixture.queues()[0]));
+    auto consumer = require_value(created._session.attach_task(fixture.consumer_ids()[0]));
+    auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+    std::optional<Message> first;
+    for (std::uint64_t sequence = 1; sequence <= 64; ++sequence)
+    {
+      const auto id = require_value(producer.next_publication_id());
+      expect_accepted(require_value(writer.send(id, MessageView{header, payload})), id, fixture.queues()[0]);
+      const auto received = source.receive();
+      const auto* view = std::get_if<MessageView>(&received);
+      ASSERT_NE(view, nullptr);
+      if (sequence == 1)
+      {
+        first = require_value(view->copy_message(4));
+      }
+    }
+    // Release the Source's retention guard. The owning copy still refers to
+    // the original symbol even after its producer-log extent is gone.
+    require_value(source.close());
+    const auto reclaimed = require_value(writer.reclaim_recorded_prefix(63));
+    EXPECT_GT(reclaimed._reclaimedBytes, 0u);
+    EXPECT_GT(reclaimed._retained._firstQueueSequence, 1u);
+    EXPECT_EQ(require_value(first->decode(codec)), (std::vector<PayloadValue>{SymbolValue{"MSFT"}}));
+    auto attached = require_value(Session::attach(fixture.directory()));
+    auto reopened = require_value(attached.text_pools());
+    EXPECT_EQ(require_value(reopened.intern_symbol("MSFT")), reference);
+    EXPECT_EQ(require_value(reopened.usage())._symbols, 1u);
+  }
+
   TEST(PublicRuntimeAdmission, DefaultAcknowledgmentKeepsAnExactPinUntilAcknowledgeOrRelease)
   {
     PublicRuntimeFixture fixture;

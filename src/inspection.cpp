@@ -2,13 +2,17 @@
 
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
+#include "angaria/detail/field_representation.h"
 #include "angaria/detail/text_escaping.h"
 #include "angaria/detail/wire_codes.h"
 #include "angaria/runtime.h"
 #include "compound_fields.h"
 #include "compound_payload_layout.h"
+#include "runtime_state.h"
 #include "schema_metadata.h"
+#include "text_pool_storage.h"
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <charconv>
@@ -105,6 +109,10 @@ namespace angaria
       else if (detail::compound_kind(field._logical._kind))
       {
         bytes = add_bytes(bytes, add_bytes(16, multiply_bytes(field._logical._compoundFields.size(), 4)));
+      }
+      else if (detail::pool_field_kind(field._logical._kind))
+      {
+        bytes = add_bytes(bytes, 16);
       }
       else if (field._logical._kind != FieldLogicalKind::None)
       {
@@ -367,6 +375,16 @@ namespace angaria
         text.integer(field._logical._compoundCount);
         text.append(">");
         return;
+      case FieldLogicalKind::Symbol:
+        text.append("symbol<max_characters=");
+        text.integer(field._logical._textLimit);
+        text.append(">");
+        return;
+      case FieldLogicalKind::Utf8String:
+        text.append("utf8<max_bytes=");
+        text.integer(field._logical._textLimit);
+        text.append(">");
+        return;
       }
       fail(ErrorCode::InvalidArgument, "inspection.field", "Unknown logical Field kind");
     }
@@ -555,7 +573,8 @@ namespace angaria
           }, number);
           text.append(")");
         }
-        else if constexpr (std::is_same_v<T, FixedAsciiValue>)
+        else if constexpr (std::is_same_v<T, FixedAsciiValue> || std::is_same_v<T, SymbolValue> ||
+                           std::is_same_v<T, Utf8StringValue>)
         {
           text.quoted(item._text);
         }
@@ -713,8 +732,9 @@ namespace angaria
     }
   } // namespace
 
-  MessageInspector::MessageInspector(SessionId session, RegistrySnapshot catalog, InspectionLimits limits)
-      : _session(session), _catalog(std::move(catalog)), _limits(limits)
+  MessageInspector::MessageInspector(SessionId session, RegistrySnapshot catalog, InspectionLimits limits,
+                                     std::optional<TextPools> pools)
+      : _session(session), _catalog(std::move(catalog)), _limits(limits), _textPools(std::move(pools))
   {
   }
 
@@ -729,7 +749,8 @@ namespace angaria
   }
 
   MessageInspector::MessageInspector(MessageInspector&& other) noexcept
-      : _session(std::exchange(other._session, {})), _catalog(std::move(other._catalog)), _limits(other._limits)
+      : _session(std::exchange(other._session, {})), _catalog(std::move(other._catalog)), _limits(other._limits),
+        _textPools(std::move(other._textPools))
   {
     other._catalog = {};
   }
@@ -741,6 +762,7 @@ namespace angaria
       _session = std::exchange(other._session, {});
       _catalog = std::move(other._catalog);
       _limits = other._limits;
+      _textPools = std::move(other._textPools);
       other._catalog = {};
     }
     return *this;
@@ -762,7 +784,17 @@ namespace angaria
         fail(ErrorCode::InvalidState, "inspection.session", "Inspector needs a live Session handle");
       }
       const auto catalog = detail::value_or_throw<InspectionFailure>(session.registry().snapshot());
-      return from_snapshot(identity, catalog, limits);
+      std::optional<TextPools> pools;
+      if (std::ranges::any_of(catalog._fields, [](const auto& field)
+          {
+            return detail::pool_field_kind(field._descriptor._logical._kind);
+          }))
+      {
+        const auto& state = *session._state;
+        pools.emplace(detail::value_or_throw<InspectionFailure>(detail::TextPoolAccess::open(
+            state._directory, identity, state._controller->configuration()._limits, false)));
+      }
+      return from_snapshot(identity, catalog, limits, std::move(pools));
     }
     catch (...)
     {
@@ -772,7 +804,8 @@ namespace angaria
 
   Result<MessageInspector> MessageInspector::from_snapshot(SessionId schemaSession,
                                                             const RegistrySnapshot& snapshot,
-                                                            InspectionLimits limits)
+                                                            InspectionLimits limits,
+                                                            std::optional<TextPools> pools)
   {
     try
     {
@@ -780,6 +813,10 @@ namespace angaria
       if (schemaSession == SessionId{})
       {
         fail(ErrorCode::InvalidArgument, "inspection.session", "Schema Session identity must be nonzero");
+      }
+      if (pools && pools->session() != schemaSession)
+      {
+        fail(ErrorCode::SchemaConflict, "inspection.pool_session", "Text pools belong to a different Session");
       }
       validate_catalog(snapshot, limits);
       RegistrySnapshot catalog;
@@ -792,7 +829,7 @@ namespace angaria
                                     field._registration});
       }
       catalog._messages = snapshot._messages;
-      return MessageInspector{schemaSession, std::move(catalog), limits};
+      return MessageInspector{schemaSession, std::move(catalog), limits, std::move(pools)};
     }
     catch (...)
     {
@@ -879,8 +916,9 @@ namespace angaria
         }
       }
       const auto codec = detail::value_or_throw<InspectionFailure>(BinaryPayloadCodec::from_snapshot(
-          _catalog, selected->_schema, _limits._maxRecordBytes - MessageRecordCodec::header_bytes));
-      const auto values = detail::value_or_throw<InspectionFailure>(MessageRecordCodec::decode_binary(record, codec, _session));
+          _catalog, selected->_schema, _limits._maxRecordBytes - MessageRecordCodec::header_bytes, _textPools));
+      const auto values = detail::value_or_throw<InspectionFailure>(MessageRecordCodec::decode_binary(
+          record, codec, _session, _limits._maxTextBytes));
       return render_message(record, *selected, codec.fields(), values, _limits._maxTextBytes, codec._compoundLayout.get());
     }
     catch (...)

@@ -37,7 +37,7 @@ namespace angaria::detail
   {
     using Table = std::shared_ptr<cpptoml::table>;
     using Node = std::shared_ptr<cpptoml::base>;
-    constexpr std::uint64_t latest_configuration_version = 5;
+    constexpr std::uint64_t latest_configuration_version = 6;
 
     [[noreturn]] void invalid(const std::string& path, const std::string& message)
     {
@@ -378,6 +378,37 @@ namespace angaria::detail
         break;
       default:
         invalid(path + ".type", "Unknown advanced scalar Field type");
+      }
+      descriptor._size = advanced_field_width(descriptor).value();
+    }
+
+    void parse_pool_field(const Table& table, const std::string& path, std::string_view type,
+                          const CapacityLimits& limits, FieldDescriptor& descriptor)
+    {
+      auto& logical = descriptor._logical;
+      if (type == "symbol")
+      {
+        check_keys(table, path, {"name", "type", "id", "doc", "max_characters"});
+        if (limits._symbols == 0)
+        {
+          invalid("limits.symbols", "A Symbol Field requires a nonzero symbol capacity");
+        }
+        logical._kind = FieldLogicalKind::Symbol;
+        logical._textLimit = static_cast<std::uint32_t>(unsigned_value(table, "max_characters", path, 1,
+            max_symbol_characters, max_symbol_characters));
+        descriptor._base = EFieldBase::BASE_SYMBOL;
+      }
+      else
+      {
+        check_keys(table, path, {"name", "type", "id", "doc", "max_utf8_bytes"});
+        if (limits._stringPoolBytes == 0)
+        {
+          invalid("limits.string_pool_bytes", "A UTF-8 string Field requires a nonzero string pool capacity");
+        }
+        logical._kind = FieldLogicalKind::Utf8String;
+        logical._textLimit = static_cast<std::uint32_t>(unsigned_value(table, "max_utf8_bytes", path, 1,
+            std::numeric_limits<std::uint32_t>::max(), default_utf8_string_bytes));
+        descriptor._base = EFieldBase::BASE_STRING;
       }
       descriptor._size = advanced_field_width(descriptor).value();
     }
@@ -1141,6 +1172,7 @@ namespace angaria::detail
           const auto type = string_value(table, "type", path);
           const auto advanced = advanced_field_kind(type);
           const auto compound = compound_field_kind(type);
+          const bool pooled = _version >= 6 && (type == "symbol" || type == "string");
           if (compound && _version < 5)
           {
             invalid(path + ".type", "Field type '" + type + "' requires config_version = 5");
@@ -1185,7 +1217,7 @@ namespace angaria::detail
           {
             check_keys(table, path, {"name", "type", "id", "doc", "size"});
           }
-          else if (!compound && (!advanced || _version < 4))
+          else if (!compound && !pooled && (!advanced || _version < 4))
           {
             check_keys(table, path, {"name", "type", "id", "doc"});
           }
@@ -1255,6 +1287,10 @@ namespace angaria::detail
           else if (compound)
           {
             depth = parse_compound_field(table, path, *compound, descriptor);
+          }
+          else if (pooled)
+          {
+            parse_pool_field(table, path, type, _plan._options._limits, descriptor);
           }
           else
           {

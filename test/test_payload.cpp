@@ -128,6 +128,15 @@ namespace
     return descriptor;
   }
 
+  FieldDescriptor pooled_field(FieldLogicalKind kind, std::uint32_t textLimit, std::uint32_t id, std::string name)
+  {
+    const bool symbol = kind == FieldLogicalKind::Symbol;
+    auto descriptor = logical_field(kind, symbol ? EFieldBase::BASE_SYMBOL : EFieldBase::BASE_STRING,
+                                      symbol ? 4 : 8, id, std::move(name));
+    descriptor._logical._textLimit = textLimit;
+    return descriptor;
+  }
+
   // Native send needs to admit caller-supplied bytes without building a vector
   // of application values. Validation enforces the same logical wire rules as
   // decode, including an error in the last Field after a valid earlier prefix.
@@ -1189,13 +1198,17 @@ namespace
       fs::remove_all(_root, ignored);
     }
 
-    CreatedSession create() const
+    CreatedSession create(bool enableTextPools = false) const
     {
       SessionOptions options;
       options._name = "Payload examples";
       options._directory = _root / "session";
       options._maxLogBytes = 1048576;
       options._limits = CapacityLimits::empty().tasks(2).fields(4).message_schemas(4);
+      if (enableTextPools)
+      {
+        options._limits.symbols(8).string_pool_bytes(256);
+      }
       TaskDescriptor creator;
       creator._name = "Setup";
       return require_value(Session::create(options, creator));
@@ -1214,6 +1227,115 @@ namespace
 
     fs::path _root;
   };
+
+  TEST_F(PayloadRegistryTest, PooledFieldsRequireMatchingSessionContextAndOwnDecodedText)
+  {
+    const std::string symbolText = "\xce\xa9\xf0\x9f\x94\xa5"; // Two Unicode scalar values, six UTF-8 bytes.
+    const std::string stringText{"Desk\0\xce\xb2", 7};
+    const std::array<PayloadValue, 2> values{SymbolValue{symbolText}, Utf8StringValue{stringText}};
+    const auto golden = octets({1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0});
+    std::optional<BinaryPayloadCodec> retained;
+    {
+      auto created = create(true);
+      auto registry = created._creator.registry();
+      const auto symbol = pooled_field(FieldLogicalKind::Symbol, 2, 0xee000001, "Market");
+      const auto string = pooled_field(FieldLogicalKind::Utf8String, 7, 0xee000002, "Desk");
+      require_value(registry.register_field(symbol));
+      require_value(registry.register_field(string));
+      MessageDescriptor message;
+      message._schema = sample_schema;
+      message._name = "TradingDesk";
+      message._fields = {symbol._id, string._id};
+      require_value(registry.register_message(message));
+
+      const auto definitions = require_value(registry.snapshot());
+      const auto unbound = require_value(BinaryPayloadCodec::from_snapshot(definitions, sample_schema, 12));
+      EXPECT_TRUE(unbound.uses_text_pools());
+      EXPECT_EQ(unbound.pool_session(), SessionId{});
+      expect_error(unbound.encode(values), ErrorCode::InvalidState, "payload.text_pools");
+      expect_error(unbound.validate(golden), ErrorCode::InvalidState, "payload.text_pools");
+      expect_error(unbound.decode(golden), ErrorCode::InvalidState, "payload.text_pools");
+
+      // Binding resolves the Session namespace. Encoding looks up existing
+      // text, and the application controls when entries consume pool space.
+      retained.emplace(require_value(BinaryPayloadCodec::from_registry(registry, sample_schema, 12)));
+      EXPECT_EQ(retained->pool_session(), created._session.identity());
+      EXPECT_EQ(retained->payload_size(), 12u);
+      auto pools = require_value(created._session.text_pools());
+      expect_error(retained->encode(values), ErrorCode::NotFound);
+      EXPECT_EQ(require_value(pools.usage())._symbols, 0u);
+      EXPECT_EQ(require_value(pools.usage())._strings, 0u);
+      require_value(pools.intern_symbol(symbolText));
+      require_value(pools.intern_string(stringText));
+      EXPECT_EQ(require_value(retained->encode(values)), golden);
+      require_value(retained->validate(golden));
+    }
+
+    // An open codec keeps read access without keeping a Task claim, and each
+    // decoded value owns its text after even that codec is destroyed.
+    auto reopened = require_value(Session::attach(_root / "session"));
+    auto replacement = require_value(reopened.attach_task(TaskId{1}));
+    EXPECT_EQ(replacement.claim()._incarnation, 2u);
+    auto decoded = require_value(retained->decode(golden));
+    retained.reset();
+    EXPECT_EQ(decoded, (std::vector<PayloadValue>(values.begin(), values.end())));
+  }
+
+  TEST_F(PayloadRegistryTest, NestedPooledTextChecksWireLimitsAndChargesEveryMaterializedReference)
+  {
+    auto created = create(true);
+    auto pools = require_value(created._session.text_pools());
+    const std::string word = "\xce\xb2";
+    const std::string twoCharacters = "\xce\xb2\xce\xb3";
+    require_value(pools.intern_symbol(word));
+    require_value(pools.intern_symbol(twoCharacters));
+    require_value(pools.intern_string(word));
+    require_value(pools.intern_string(twoCharacters));
+    const auto symbol = pooled_field(FieldLogicalKind::Symbol, 1, 0xee000001, "Code");
+    const auto string = pooled_field(FieldLogicalKind::Utf8String, 2, 0xee000002, "Text");
+    const auto group = compound_field(FieldLogicalKind::RepeatingGroup, 28, 0xee000003, "Rows",
+                                        {symbol._id, string._id}, 2);
+    const auto definitions = snapshot({group, string, symbol}, {group._id});
+    const auto wire = require_value(BinaryPayloadCodec::from_snapshot(definitions, sample_schema, 28, pools));
+    const TupleValue row{{SymbolValue{word}, Utf8StringValue{word}}};
+    const std::array<PayloadValue, 1> values{GroupValue{{row, row}}};
+    const auto bytes = require_value(wire.encode(values));
+    const auto golden = octets({2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+                                 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0});
+    EXPECT_EQ(bytes, golden);
+    require_value(wire.validate(golden));
+    // Both rows carry the same references. Each owning occurrence still
+    // consumes its actual UTF-8 length from the decode budget.
+    expect_error(wire.decode(golden, 7), ErrorCode::CapacityExceeded);
+    EXPECT_EQ(require_value(wire.decode(golden, 8)), (std::vector<PayloadValue>{values.front()}));
+
+    auto wrongSymbol = golden;
+    wrongSymbol[4] = std::byte{2};
+    expect_error(wire.validate(wrongSymbol), ErrorCode::InvalidArgument);
+    expect_error(wire.decode(wrongSymbol), ErrorCode::InvalidArgument);
+    auto wrongString = golden;
+    wrongString[8] = std::byte{2};
+    expect_error(wire.validate(wrongString), ErrorCode::InvalidArgument);
+    expect_error(wire.decode(wrongString), ErrorCode::InvalidArgument);
+    auto unassigned = golden;
+    unassigned[20] = std::byte{0xff};
+    expect_error(wire.validate(unassigned), ErrorCode::NotFound);
+
+    // A missing reference or invalid UTF-8 in the last row leaves caller
+    // storage intact even though staging read the first row successfully.
+    std::vector<std::byte> output(bytes.size(), std::byte{0x5a});
+    const auto unchanged = output;
+    const TupleValue unknown{{SymbolValue{word}, Utf8StringValue{"x"}}};
+    const std::array<PayloadValue, 1> missing{GroupValue{{row, unknown}}};
+    expect_error(wire.encode_into(missing, output), ErrorCode::NotFound);
+    EXPECT_EQ(output, unchanged);
+    const TupleValue malformed{{SymbolValue{word}, Utf8StringValue{"\xc0\x80"}}};
+    const std::array<PayloadValue, 1> invalid{GroupValue{{row, malformed}}};
+    expect_error(wire.encode_into(invalid, output), ErrorCode::InvalidArgument, "payload.values");
+    EXPECT_EQ(output, unchanged);
+    require_value(wire.encode_into(values, output));
+    EXPECT_EQ(output, golden);
+  }
 
   TEST_F(PayloadRegistryTest, ExactVersionsRemainUsableAfterSessionClosureWithoutRetainingClaims)
   {

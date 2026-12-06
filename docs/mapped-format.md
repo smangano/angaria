@@ -1,6 +1,6 @@
-# Native Session format 5.11
+# Native Session format 5.12
 
-Step **9.3**, framework **0.9.3**, uses native Session format **5.11**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **9.4**, framework **0.9.4**, uses native Session format **5.12**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
@@ -19,6 +19,7 @@ Integers are fixed-width little-endian values in eight-bit bytes. Native atomics
 | `producer-N.messages.ang.segment-K` | A segmented producer's zero-based segment K, reserved on first use. |
 | `producer-N.messages.ang.index-K` | A disk-limited producer's zero-based lookup index extent K, reserved on first use. |
 | `producer-N.messages.ang.retention` | A stable claim inode for eligible producers. A shared claim protects a Source or archive for its lifetime. Reclaim requires an exclusive claim. |
+| `text-pools.ang` | Session-wide immutable strings and symbols. Created during Session setup if at least one corresponding capacity is positive. |
 | `queue-N.transport.ang` | Fixed Queue descriptor hints, returned credit, incarnation and acknowledgment hints. Accepted bytes remain in the producer log. |
 | `source-N.progress.ang` | One Source owner, scheduler and pin, with separate input rows; required mode adds receipt ledgers, while None also reserves gap rows and rare loss-settlement images for AllowLoss. |
 
@@ -30,7 +31,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **11**. |
+| 8 / 10 | u16 each | Major **5**, minor **12**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -86,6 +87,10 @@ Compound Fields use the byte-array base with code `23`. The ordinary logical att
 | 16 onward | u32 each | Ordered child Field IDs. These are immutable Registry identities. |
 
 The complete attribute block has `16 + 4 × child count` bytes. Registry registration requires each child to exist before its parent. Layout validation recomputes widths, checks the complete resolved graph, and rejects missing, cyclic, oversized, or excessively nested definitions. [Compound wire layouts](compound-fields.md#wire-layout-and-validation) · [Field codec](../src/schema_metadata.cpp)
+
+## Pooled text attributes
+
+Symbol and UTF-8 string Fields use logical encoding 1 with kind codes 15 and 16. They use Field base codes 24 and 25 respectively. In their 16-byte attribute block, bytes 4–7 and 12–15 are zero, and the u32 at byte 8 is the positive per-Field limit. A Symbol measures Unicode scalar values and has a four-byte reference. A UTF-8 string measures payload bytes and has an eight-byte reference. See the [pool layout and lifetime contract](text-pools.md#native-layout).
 
 ## Administrative commit and the seal
 
