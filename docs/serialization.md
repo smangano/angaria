@@ -24,6 +24,8 @@ The codec applies the same value types, Field widths, numeric bounds, and text p
 | Duration | A signed decimal count in the Field's declared unit. |
 | Array, tuple, repeating group | Lists. A repeating group is a list of its active row lists. |
 
+The writer emits canonical lowercase bit masks and GUIDs. The reader also accepts uppercase hexadecimal digits and shorter or unprefixed bit masks that fit the Field.
+
 Angaria reads integer tokens at their declared widths, including the complete `uint64_t` range. An intermediary that converts every JSON number to binary64 can lose precision on large integers. Preserve the decimal digits when forwarding these documents.
 
 ## Format framing
