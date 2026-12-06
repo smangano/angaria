@@ -1791,6 +1791,9 @@ fields = []
     EXPECT_EQ(bounded._maxPayloadBytes, 513u);
     EXPECT_TRUE(bounded._fields.empty());
     EXPECT_EQ(require_value(registry.describe_message(SchemaId{MessageType{2}, 3}))._maxPayloadBytes, 1u);
+    const auto explicitDefault = replace_once(text, "max_payload_bytes = 513",
+                                              "max_payload_bytes = 513\npayload_format = \"opaque_bytes\"");
+    require_value(Session::attach_from_file(write_configuration(explicitDefault)));
     EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), before);
 
     const auto changedBound = replace_once(text, "max_payload_bytes = 513", "max_payload_bytes = 514");
@@ -1800,6 +1803,47 @@ fields = []
                                             "payload_profile = \"fixed_binary\"\nfields = []");
     expect_error(Session::attach_from_file(write_configuration(changedProfile)), ErrorCode::ConfigurationMismatch,
                  "messages[1].payload_profile");
+    EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), before);
+  }
+
+  // TOML creates the same exact, immutable definitions as C++ registration.
+  // Attaching a file with a different label cannot reinterpret existing bytes.
+  TEST_F(FileConfigurationTest, CreatesAndChecksExactFixTagValueAndSbeLabels)
+  {
+    const auto text = replace_once(complete_configuration(), "config_version = 1", "config_version = 3") + R"toml(
+[[messages]]
+name = "Quote"
+type = 1
+version = 3
+payload_profile = "bounded_bytes"
+payload_format = "fix_tag_value"
+max_payload_bytes = 512
+
+[[messages]]
+name = "Quote"
+type = 1
+version = 4
+payload_profile = "bounded_bytes"
+payload_format = "sbe"
+max_payload_bytes = 256
+)toml";
+    const auto settings = write_configuration(text);
+    auto created = require_value(Session::create_from_file(settings, "Setup"));
+    const auto before = read_bytes(_root / "session" / "session.ang");
+    const auto registry = require_value(Session::attach_from_file(settings)).registry();
+    const auto fix = require_value(registry.describe_message(SchemaId{MessageType{1}, 3}));
+    EXPECT_EQ(fix.payload_format(), PayloadFormat::FixTagValue);
+    EXPECT_EQ(fix._maxPayloadBytes, 512u);
+    const auto sbe = require_value(registry.describe_message(SchemaId{MessageType{1}, 4}));
+    EXPECT_EQ(sbe.payload_format(), PayloadFormat::Sbe);
+    EXPECT_EQ(sbe._maxPayloadBytes, 256u);
+
+    for (const auto* replacement : {"payload_format = \"sbe\"", ""})
+    {
+      const auto changed = replace_once(text, "payload_format = \"fix_tag_value\"", replacement);
+      expect_error(Session::attach_from_file(write_configuration(changed)), ErrorCode::ConfigurationMismatch,
+                   "messages[2].payload_format");
+    }
     EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), before);
   }
 
@@ -1826,6 +1870,25 @@ fields = []
                             ErrorCode::InvalidConfiguration, "messages[2].max_payload_bytes");
     expect_creation_failure(replace_once(valid, "bounded_bytes", "opaque"), ErrorCode::InvalidConfiguration,
                             "messages[2].payload_profile");
+  }
+
+  TEST_F(FileConfigurationTest, RejectsUnsupportedPayloadFormatDeclarationsBeforePublishingASession)
+  {
+    const auto fixed = complete_configuration() + "\n[[messages]]\nname = \"Quote\"\ntype = 1\nversion = 3\nfields = []\n";
+    for (const auto* version : {"config_version = 1", "config_version = 2"})
+    {
+      expect_creation_failure(replace_once(fixed, "config_version = 1", version) + "payload_format = \"binary\"\n",
+                              ErrorCode::InvalidConfiguration, "messages[2].payload_format");
+    }
+    const auto current = replace_once(fixed, "config_version = 1", "config_version = 3");
+    expect_creation_failure(current + "payload_format = \"sbe\"\n", ErrorCode::InvalidConfiguration,
+                            "messages[2].payload_format");
+    const auto bounded = current + "payload_profile = \"bounded_bytes\"\nmax_payload_bytes = 64\n";
+    for (const auto* format : {"\"binary\"", "\"json\"", "7"})
+    {
+      expect_creation_failure(bounded + "payload_format = " + format + "\n", ErrorCode::InvalidConfiguration,
+                              "messages[2].payload_format");
+    }
   }
 
   TEST_F(FileConfigurationTest, AcceptsEveryBasicBitWidthAndMaximumFixedAsciiSizeWithoutPayloadAllocation)

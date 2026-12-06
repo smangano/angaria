@@ -60,7 +60,8 @@ namespace angaria::detail
     {
       return left._schema == right._schema && left._name == right._name &&
              left._fields == right._fields && left._doc == right._doc &&
-             left._payloadProfile == right._payloadProfile && left._maxPayloadBytes == right._maxPayloadBytes;
+             left._payloadProfile == right._payloadProfile && left._maxPayloadBytes == right._maxPayloadBytes &&
+             left.payload_format() == right.payload_format();
     }
 
     std::uint64_t add_bytes(std::uint64_t left, std::uint64_t right)

@@ -444,6 +444,20 @@ def queue_profiles_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Queue profiles lesson omitted {marker!r}: {output!r}")
 
 
+def labeled_payloads_example(executable, fixture, workspace):
+    directory = workspace / "labeled-payloads"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Received FIX TagValue (73 bytes).",
+        "Received SBE (12 bytes).",
+        "Replay preserved both payload labels, lengths, and bytes.",
+    ):
+        check(marker in output.splitlines(), f"Labeled payloads lesson omitted {marker!r}: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -477,6 +491,8 @@ def main():
     parser.add_argument("recorded_retention_configuration", type=Path, help="lesson 30 TOML fixture")
     parser.add_argument("queue_profiles", type=Path, help="lesson 31 Queue profiles executable")
     parser.add_argument("queue_profiles_configuration", type=Path, help="lesson 31 TOML fixture")
+    parser.add_argument("labeled_payloads", type=Path, help="lesson 32 labeled payloads executable")
+    parser.add_argument("labeled_payloads_configuration", type=Path, help="lesson 32 TOML fixture")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -503,6 +519,8 @@ def main():
             recorded_retention_example(arguments.recorded_retention.resolve(),
                                        arguments.recorded_retention_configuration.resolve(), workspace)
             queue_profiles_example(arguments.queue_profiles.resolve(), arguments.queue_profiles_configuration.resolve(), workspace)
+            labeled_payloads_example(arguments.labeled_payloads.resolve(),
+                                     arguments.labeled_payloads_configuration.resolve(), workspace)
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1

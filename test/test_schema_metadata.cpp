@@ -169,11 +169,14 @@ namespace
     definition._descriptor._payloadProfile = PayloadProfile::BoundedBytes;
     definition._descriptor._maxPayloadBytes = 0x01020304u;
     EXPECT_EQ(require_value(mapped::encode_schema_definition(definition, record_offset)), golden_bounded_schema());
+    definition._descriptor._payloadFormat = PayloadFormat::OpaqueBytes;
+    EXPECT_EQ(require_value(mapped::encode_schema_definition(definition, record_offset)), golden_bounded_schema());
     auto bytes = golden_bounded_schema();
     bytes.insert(bytes.begin(), std::byte{0xa5});
     const auto decoded = require_value(mapped::decode_schema_definition(std::span{bytes}.subspan(1), record_offset));
     EXPECT_EQ(decoded._descriptor._schema, definition._descriptor._schema);
     EXPECT_EQ(decoded._descriptor._payloadProfile, PayloadProfile::BoundedBytes);
+    EXPECT_EQ(decoded._descriptor.payload_format(), PayloadFormat::OpaqueBytes);
     EXPECT_EQ(decoded._descriptor._maxPayloadBytes, 0x01020304u);
     EXPECT_TRUE(decoded._descriptor._fields.empty());
     EXPECT_EQ(decoded._descriptor._name, "Quote");
@@ -181,14 +184,41 @@ namespace
     EXPECT_EQ(decoded._registration._revision, 11u);
   }
 
-  TEST(SchemaMetadata, BoundedBytesRejectsNoncanonicalProfilesCountsAndMaximums)
+  TEST(SchemaMetadata, LabeledBytesUseStableFormatWordsAndPreserveTheByteMaximum)
+  {
+    auto definition = schema_definition();
+    auto& descriptor = definition._descriptor;
+    descriptor._fields.clear();
+    descriptor._payloadProfile = PayloadProfile::BoundedBytes;
+    descriptor._maxPayloadBytes = 0x01020304u;
+    const std::array cases{std::pair{PayloadFormat::FixTagValue, 7u}, std::pair{PayloadFormat::Sbe, 8u}};
+    for (const auto& [format, code] : cases)
+    {
+      descriptor._payloadFormat = format;
+      auto bytes = golden_bounded_schema();
+      put_integer(bytes, 80, code, 8);
+      EXPECT_EQ(require_value(mapped::encode_schema_definition(definition, record_offset)), bytes);
+      const auto decoded = require_value(mapped::decode_schema_definition(bytes, record_offset));
+      EXPECT_EQ(decoded._descriptor.payload_format(), format);
+      EXPECT_EQ(decoded._descriptor._maxPayloadBytes, descriptor._maxPayloadBytes);
+      EXPECT_TRUE(decoded._descriptor._fields.empty());
+      EXPECT_EQ(decoded._descriptor._name, "Quote");
+    }
+  }
+
+  TEST(SchemaMetadata, BoundedBytesRejectNoncanonicalProfilesFormatsAndMaximums)
   {
     auto bytes = golden_bounded_schema();
     put_integer(bytes, 66, 2, 2);
     expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
-    bytes = golden_bounded_schema();
-    put_integer(bytes, 80, 1, 8);
-    expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
+    // Binary and unassigned codes cannot label bounded bytes. The OpaqueBytes
+    // code in a message header is valid, but the schema word requires zero.
+    for (const auto word : {1u, 6u, 9u, 0x10007u})
+    {
+      bytes = golden_bounded_schema();
+      put_integer(bytes, 80, word, 8);
+      expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
+    }
     for (const auto maximum : {std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()})
     {
       bytes = golden_bounded_schema();
@@ -197,6 +227,9 @@ namespace
     }
 
     auto definition = schema_definition();
+    definition._descriptor._payloadFormat = PayloadFormat::Sbe;
+    expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
+    definition._descriptor._payloadFormat.reset();
     definition._descriptor._maxPayloadBytes = 32;
     expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
     definition._descriptor._payloadProfile = PayloadProfile::BoundedBytes;
@@ -212,6 +245,9 @@ namespace
     const auto greatestMaximum = (ceiling - ceiling % 64) - 4096 - 160;
     definition._descriptor._maxPayloadBytes = greatestMaximum;
     require_value(mapped::validate_message_descriptor(definition._descriptor));
+    definition._descriptor._payloadFormat = PayloadFormat::Binary;
+    expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
+    definition._descriptor._payloadFormat.reset();
     definition._descriptor._maxPayloadBytes = greatestMaximum + 1;
     expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
   }

@@ -23,7 +23,8 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::InvalidArgument, "message.payload", "Declared payload length must equal the supplied bytes");
       }
-      if (header._schema != retention->_binding._schema)
+      const auto& binding = retention->_binding;
+      if (header._schema != binding._schema)
       {
         detail::runtime_fail(ErrorCode::SchemaConflict, "message.schema", "Message schema differs from its retained decoding context");
       }
@@ -32,9 +33,13 @@ namespace angaria
       {
         detail::runtime_fail(ErrorCode::SchemaConflict, "message.session", "Message publication belongs to a different schema Session");
       }
-      if (retention->_binding._profile == PayloadProfile::BoundedBytes)
+      if (binding._profile == PayloadProfile::BoundedBytes)
       {
-        detail::runtime_value(retention->_binding.validate_fresh_payload(header._format, payload));
+        detail::runtime_value(binding.validate_fresh_payload(header._format, payload));
+      }
+      else if (header._format != binding.format())
+      {
+        detail::runtime_fail(ErrorCode::UnsupportedPolicy, "payload.format", "Payload format differs from the admitted schema");
       }
     }
 
@@ -87,7 +92,7 @@ namespace angaria
     {
       check_bound_message(_header, _payload, _retention);
       const auto& retained = _retention->_binding._codec;
-      if (_header._format != PayloadFormat::Binary || !retained)
+      if (!retained)
       {
         detail::runtime_fail(ErrorCode::UnsupportedPolicy, "message.format", "Binary decoding requires the Binary payload format");
       }
@@ -124,7 +129,8 @@ namespace angaria::detail
   Result<MessageView> MessageAccess::bind(MessageHeader header, std::span<const std::byte> payload,
                                            SessionId session, BinaryPayloadCodec codec)
   {
-    const PayloadBinding binding{codec.schema(), 0, PayloadProfile::FixedBinary, codec.payload_size(), std::move(codec)};
+    const PayloadBinding binding{codec.schema(), 0, PayloadProfile::FixedBinary, PayloadFormat::Binary,
+                                 codec.payload_size(), std::move(codec)};
     return bind(std::move(header), payload, session, binding);
   }
 

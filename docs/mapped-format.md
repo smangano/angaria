@@ -1,6 +1,6 @@
-# Native Session format 5.8
+# Native Session format 5.9
 
-Step **8.5**, framework **0.8.5**, uses native Session format **5.8**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **9.1**, framework **0.9.1**, uses native Session format **5.9**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
@@ -30,7 +30,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **8**. |
+| 8 / 10 | u16 each | Major **5**, minor **9**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -58,9 +58,9 @@ The immutable Schema body has an **88-byte fixed prefix**. Its declared type and
 | 66 | u16 | Profile code `0` | Profile code `1` |
 | 68 | u32 | Schema version | Schema version |
 | 72 | u64 | Field array reference, or zero for an empty array | Positive maximum payload length in bytes |
-| 80 | u64 | Field count | Zero |
+| 80 | u64 | Field count | Format selector. Zero for generic opaque bytes, `7` for FIX TagValue, `8` for SBE. |
 
-The decoder reads the profile before interpreting the next words. A nonempty fixed-Binary Field array starts at byte 88 of the body and retains each full u32 Field ID in order. A bounded byte body starts its text slices at byte 88. The same canonical text and allocation-padding rules apply to both profiles. Stored unknown profiles, invalid maxima, nonzero bounded byte Field counts, and malformed slices return `IoError`. [Schema codec](../src/schema_metadata.cpp) · [Bounded byte contract](bounded-byte-payloads.md)
+The decoder reads the profile before interpreting the next words. A nonempty fixed-Binary Field array starts at byte 88 of the body and retains each full u32 Field ID in order. A bounded byte body starts its text slices at byte 88. The same canonical text and allocation-padding rules apply to both profiles. Stored unknown profiles, invalid maxima, unsupported bounded format selectors, and malformed slices return `IoError`. [Schema codec](../src/schema_metadata.cpp) · [Labeled byte contract](labeled-payloads.md)
 
 ## Administrative commit and the seal
 

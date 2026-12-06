@@ -651,33 +651,40 @@ TEST(ProducerLogFormat, RetryCarriesOnlyTheOriginalReferenceAndNewlyAcceptedRows
   expect_error(recorded::decode_publication_record(expected, partial_header(), reference), ErrorCode::UnsupportedPolicy);
 }
 
-TEST(ProducerLogFormat, OpaqueFormatUsesCodeSixAndRequiresCapabilityOnInitialAndRetryRecords)
+TEST(ProducerLogFormat, BoundedLabelsUseStableCodesAndRequireCapabilityOnInitialAndRetryRecords)
 {
   auto direct = fixture_header();
   direct._requiredFeatures |= recorded::bounded_bytes_log_feature;
-  auto initial = golden_record();
-  put_integer(initial, 66, 6, 2);
   const std::array destinations{accepted_destination()};
   const std::array payload{std::byte{0xff}, std::byte{}, std::byte{0x42}};
-  auto publication = fixture_publication(direct, destinations, payload);
-  publication._header._format = PayloadFormat::OpaqueBytes;
-  std::array<std::byte, 192> output{};
-  const auto reference = require_value(recorded::encode_publication_record(publication, direct, fixture_offset, output));
-  EXPECT_TRUE(std::ranges::equal(output, initial));
-  EXPECT_EQ(require_value(recorded::decode_publication_record(initial, direct, reference))._header._format,
-            PayloadFormat::OpaqueBytes);
-  expect_error(recorded::plan_publication_record(publication, fixture_header(), fixture_offset), ErrorCode::InvalidArgument);
-  expect_error(recorded::decode_publication_record(initial, fixture_header(), reference), ErrorCode::IoError);
-
   auto header = retry_header();
   header._requiredFeatures |= recorded::bounded_bytes_log_feature;
-  auto retry = golden_retry_record();
-  put_integer(retry, 66, 6, 2);
-  const auto view = require_value(recorded::decode_publication_record(retry, header, reference));
-  EXPECT_EQ(view._header._format, PayloadFormat::OpaqueBytes);
-  EXPECT_EQ(view._originalOffset, 4672u);
-  EXPECT_TRUE(view._payload.empty());
-  expect_error(recorded::decode_publication_record(retry, retry_header(), reference), ErrorCode::IoError);
+  for (const auto& [format, code] : {std::pair{PayloadFormat::OpaqueBytes, 6u},
+                                    std::pair{PayloadFormat::FixTagValue, 7u},
+                                    std::pair{PayloadFormat::Sbe, 8u}})
+  {
+    SCOPED_TRACE(code);
+    auto initial = golden_record();
+    put_integer(initial, 66, code, 2);
+    auto publication = fixture_publication(direct, destinations, payload);
+    publication._header._format = format;
+    std::array<std::byte, 192> output{};
+    const auto reference = require_value(recorded::encode_publication_record(publication, direct, fixture_offset, output));
+    EXPECT_TRUE(std::ranges::equal(output, initial));
+    const auto original = require_value(recorded::decode_publication_record(initial, direct, reference));
+    EXPECT_EQ(original._header._format, format);
+    EXPECT_TRUE(std::ranges::equal(original._payload, payload));
+    expect_error(recorded::plan_publication_record(publication, fixture_header(), fixture_offset), ErrorCode::InvalidArgument);
+    expect_error(recorded::decode_publication_record(initial, fixture_header(), reference), ErrorCode::IoError);
+
+    auto retry = golden_retry_record();
+    put_integer(retry, 66, code, 2);
+    const auto view = require_value(recorded::decode_publication_record(retry, header, reference));
+    EXPECT_EQ(view._header._format, format);
+    EXPECT_EQ(view._originalOffset, 4672u);
+    EXPECT_TRUE(view._payload.empty());
+    expect_error(recorded::decode_publication_record(retry, retry_header(), reference), ErrorCode::IoError);
+  }
 }
 
 TEST(ProducerLogFormat, RetryRejectsInvalidBackwardReferenceAndNonAcceptance)
@@ -889,7 +896,7 @@ TEST(ProducerLogFormat, MalformedRecordLengthsReferencesAndPaddingAreRejected)
   };
   const std::array changes{Mutation{8, 256, 8}, Mutation{16, 8256, 8}, Mutation{24, 0, 8},
                            Mutation{32, 0, 8}, Mutation{48, 18, 8}, Mutation{56, 4097, 8},
-                           Mutation{64, 0, 2}, Mutation{66, 65535, 2}, Mutation{68, 0, 4},
+                           Mutation{64, 0, 2}, Mutation{66, 9, 2}, Mutation{66, 65535, 2}, Mutation{68, 0, 4},
                            Mutation{80, 0, 8}, Mutation{88, 0, 4}, Mutation{96, maximum, 8},
                            Mutation{104, 0, 8}, Mutation{112, 1, 2}, Mutation{128, 0, 2},
                            Mutation{130, 3, 2}, Mutation{132, 14, 2}, Mutation{136, 0, 8}};

@@ -1,0 +1,52 @@
+config_version = 3
+
+[session]
+name = "Labeled payload messages"
+directory = "labeled-payloads-session"
+max_log_bytes = 1048576
+producer_log_bytes = 1048576
+producer_log_publications = 64
+
+[limits]
+tasks = 2
+queues = 1
+source_sets = 1
+publishing_sets = 0
+memberships_per_set = 1
+fields = 0
+message_schemas = 2
+symbols = 0
+string_pool_bytes = 0
+
+[[tasks]]
+name = "Feed"
+
+[[tasks]]
+name = "Consumer"
+
+[[source_sets]]
+name = "ConsumerInput"
+owner = "Consumer"
+acknowledgment = "none"
+
+[[queues]]
+name = "Frames"
+producer = "Feed"
+source_set = "ConsumerInput"
+ring_capacity = 2
+
+[[messages]]
+name = "Heartbeat"
+type = 1
+version = 1
+payload_profile = "bounded_bytes"
+payload_format = "fix_tag_value"
+max_payload_bytes = 128
+
+[[messages]]
+name = "Sample"
+type = 2
+version = 1
+payload_profile = "bounded_bytes"
+payload_format = "sbe"
+max_payload_bytes = 32

@@ -3,6 +3,7 @@
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
 #include "angaria/detail/text_escaping.h"
+#include "angaria/detail/wire_codes.h"
 #include "angaria/runtime.h"
 #include "schema_metadata.h"
 
@@ -388,6 +389,17 @@ namespace angaria
       }, value);
     }
 
+    constexpr std::string_view bounded_format_name(PayloadFormat format) noexcept
+    {
+      switch (format)
+      {
+        case PayloadFormat::OpaqueBytes: return "opaque_bytes";
+        case PayloadFormat::FixTagValue: return "fix_tag_value";
+        case PayloadFormat::Sbe: return "sbe";
+        default: return {};
+      }
+    }
+
     std::string render_message(const MessageRecordView& record, const MessageDescriptor& message,
                                  std::span<const FieldDescriptor> fields, std::span<const PayloadValue> values,
                                  std::uint64_t textLimit)
@@ -414,9 +426,12 @@ namespace angaria
       text.integer(header._publishedAt.time_since_epoch().count());
       text.append(" flags=0x");
       text.hex(header._flags, 8);
-      if (header._format == PayloadFormat::OpaqueBytes)
+      const auto format = bounded_format_name(header._format);
+      if (!format.empty())
       {
-        text.append(" format=opaque_bytes bytes=");
+        text.append(" format=");
+        text.append(format);
+        text.append(" bytes=");
         text.integer(header._payloadBytes);
       }
       text.append("\n");
@@ -556,10 +571,11 @@ namespace angaria
       {
         fail(ErrorCode::SchemaConflict, "inspection.session", "Record and schema catalog belong to different Sessions");
       }
-      const bool opaque = record._header._format == PayloadFormat::OpaqueBytes;
-      if (record._header._format != PayloadFormat::Binary && !opaque)
+      const auto format = record._header._format;
+      const bool bounded = detail::wire::is_bounded_payload_format(format);
+      if (format != PayloadFormat::Binary && !bounded)
       {
-        fail(ErrorCode::UnsupportedPolicy, "inspection.format", "Inspection requires Binary or OpaqueBytes payload format");
+        fail(ErrorCode::UnsupportedPolicy, "inspection.format", "Inspection requires a Binary or bounded-byte payload format");
       }
       const MessageDescriptor* selected{};
       for (const auto& entry : _catalog._messages)
@@ -574,11 +590,11 @@ namespace angaria
       {
         fail(ErrorCode::NotFound, "inspection.schema", "The exact record schema is absent from the retained catalog");
       }
-      if (opaque != (selected->_payloadProfile == PayloadProfile::BoundedBytes))
+      if (format != selected->payload_format())
       {
-        fail(ErrorCode::UnsupportedPolicy, "inspection.format", "Record format differs from its exact schema profile");
+        fail(ErrorCode::UnsupportedPolicy, "inspection.format", "Record format differs from its exact schema label");
       }
-      if (opaque)
+      if (bounded)
       {
         if (record._payload.size() > *selected->_maxPayloadBytes)
         {

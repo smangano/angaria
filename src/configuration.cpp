@@ -1049,7 +1049,8 @@ namespace angaria::detail
           const auto path = indexed_path("messages", index);
           if (_version >= 3)
           {
-            check_keys(table, path, {"name", "type", "version", "fields", "doc", "payload_profile", "max_payload_bytes"});
+            check_keys(table, path, {"name", "type", "version", "fields", "doc", "payload_profile",
+                                     "payload_format", "max_payload_bytes"});
           }
           else
           {
@@ -1064,6 +1065,13 @@ namespace angaria::detail
           descriptor._payloadProfile = enum_value<PayloadProfile>(table, "payload_profile", path,
               {{"fixed_binary", PayloadProfile::FixedBinary}, {"bounded_bytes", PayloadProfile::BoundedBytes}},
               PayloadProfile::FixedBinary);
+          if (table->contains("payload_format"))
+          {
+            descriptor._payloadFormat = enum_value<PayloadFormat>(table, "payload_format", path,
+                {{"binary", PayloadFormat::Binary}, {"opaque_bytes", PayloadFormat::OpaqueBytes},
+                 {"fix_tag_value", PayloadFormat::FixTagValue}, {"sbe", PayloadFormat::Sbe}},
+                descriptor.payload_format());
+          }
           if (descriptor._payloadProfile == PayloadProfile::BoundedBytes || table->contains("max_payload_bytes"))
           {
             descriptor._maxPayloadBytes = unsigned_value(table, "max_payload_bytes", path, 1, mapped::max_log_bytes);
@@ -1110,6 +1118,11 @@ namespace angaria::detail
             {
               runtime_fail(ErrorCode::ConfigurationMismatch, path + ".max_payload_bytes",
                            "Supplied payload maximum differs from the registered schema");
+            }
+            if (descriptor.payload_format() != existing->_descriptor.payload_format())
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, path + ".payload_format",
+                           "Supplied payload format differs from the registered schema");
             }
           }
           _plan._messages.push_back({std::move(descriptor), path});

@@ -211,10 +211,14 @@ namespace angaria::detail::mapped
       switch (descriptor._payloadProfile)
       {
       case PayloadProfile::FixedBinary:
+        codec_require(descriptor.payload_format() == PayloadFormat::Binary, code, "message.payload_format",
+                "Fixed Binary schemas require the Binary payload format");
         codec_require(!descriptor._maxPayloadBytes, code, "message.max_payload_bytes",
                 "Fixed Binary schemas have no configured payload maximum");
         break;
       case PayloadProfile::BoundedBytes:
+        codec_require(wire::is_bounded_payload_format(descriptor.payload_format()), code, "message.payload_format",
+                "Bounded-byte schemas require OpaqueBytes, FIX TagValue, or SBE");
         codec_require(descriptor._fields.empty(), code, "message.fields",
                 "Bounded-byte schemas cannot declare Fields");
         check_bounded_maximum(descriptor._maxPayloadBytes.value_or(0), code);
@@ -574,6 +578,11 @@ namespace angaria::detail::mapped
       if (definition._descriptor._payloadProfile == PayloadProfile::BoundedBytes)
       {
         write_unsigned_le<std::uint64_t>(bytes, 72, *definition._descriptor._maxPayloadBytes);
+        const auto format = definition._descriptor.payload_format();
+        if (format != PayloadFormat::OpaqueBytes)
+        {
+          write_unsigned_le<std::uint64_t>(bytes, 80, *wire::encode(format, wire::payload_formats));
+        }
       }
       else if (!definition._descriptor._fields.empty())
       {
@@ -611,17 +620,28 @@ namespace angaria::detail::mapped
       codec_require(descriptor._schema._type != MessageType::Invalid && descriptor._schema._version != 0 &&
                   read_unsigned_le<std::uint64_t>(immutableBody, 0) == expectedKey,
               ErrorCode::IoError, "message.schema", "Stored Schema key and type/version disagree");
-      const auto count = read_unsigned_le<std::uint64_t>(immutableBody, 80);
       const auto profileValue = read_unsigned_le<std::uint64_t>(immutableBody, 72);
+      const auto countOrFormat = read_unsigned_le<std::uint64_t>(immutableBody, 80);
       descriptor._payloadProfile = *profile;
+      std::uint64_t count{};
       if (*profile == PayloadProfile::BoundedBytes)
       {
-        codec_require(count == 0, ErrorCode::IoError, "message.fields", "Bounded-byte schemas have no stored Fields");
+        // Zero is the canonical spelling of the default OpaqueBytes label.
+        // FIX TagValue and SBE use their shared payload-format wire codes.
+        if (countOrFormat != 0)
+        {
+          const auto format = countOrFormat <= std::numeric_limits<std::uint16_t>::max() ?
+              wire::decode(static_cast<std::uint16_t>(countOrFormat), wire::payload_formats) : std::nullopt;
+          codec_require(format && *format != PayloadFormat::OpaqueBytes && wire::is_bounded_payload_format(*format),
+                  ErrorCode::IoError, "message.payload_format", "Invalid stored bounded-byte format word");
+          descriptor._payloadFormat = *format;
+        }
         check_bounded_maximum(profileValue, ErrorCode::IoError);
         descriptor._maxPayloadBytes = profileValue;
       }
       else
       {
+        count = countOrFormat;
         codec_require(profileValue == (count == 0 ? 0 : begin + fixed_bytes), ErrorCode::IoError,
                 "message.fields", "Schema Field array is outside its canonical owning body");
       }
