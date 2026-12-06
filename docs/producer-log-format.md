@@ -40,7 +40,7 @@ The logical end bound is a multiple of 64, fits the host's addressable range, an
 
 `decode_producer_header()` requires exactly the immutable 256 bytes. It rejects unsupported format/synchronization/feature encodings separately from malformed bytes. It permits a foreign nonzero ABI for offline inspection. `live_profile_compatibility()` separately requires equality with an already qualified native profile; decoding alone admits no live access.
 
-Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 9.4 uses Session format 5.12 and producer log format 3.3. Pooled Binary payloads store references to immutable text in the [Session pool](text-pools.md). Recreate Sessions from earlier formats.
+Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 9.5 uses Session format 5.13 and producer log format 3.3. Pooled Binary payloads store references to immutable text in the [Session pool](text-pools.md). Recreate Sessions from earlier formats.
 
 `validate_committed_tail()` checks that a previously acquired value is aligned to 64 and lies between `4096` and the logical end bound, inclusive. Recovery walks retained records and validates that the tail marks the end of a complete committed record.
 

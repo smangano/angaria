@@ -9,12 +9,15 @@
 
 #include "compound_fields.h"
 #include "definition_metadata.h"
+#include "field_constraints.h"
 #include "producer_log_format.h"
+#include "runtime_state.h"
 
 #include <algorithm>
 #include <array>
 #include <bit>
 #include <chrono>
+#include <cmath>
 #include <limits>
 #include <new>
 #include <optional>
@@ -50,6 +53,12 @@ namespace angaria::detail::mapped
     using angaria::detail::write_unsigned_le;
 
     constexpr std::size_t fixed_bytes = 88;
+    constexpr std::uint16_t logical_attributes = 1;
+    constexpr std::uint16_t constraint_attributes = 2;
+    constexpr std::uint16_t minimum_present = 1;
+    constexpr std::uint16_t maximum_present = 2;
+    constexpr std::uint16_t pattern_present = 4;
+    constexpr std::uint16_t units_present = 8;
 
     std::uint16_t base_code(EFieldBase base, ErrorCode code)
     {
@@ -239,6 +248,79 @@ namespace angaria::detail::mapped
       }
     }
 
+    FieldBound normalized_bound(const FieldDescriptor& descriptor, const FieldBound& bound,
+                                ErrorCode code, std::string_view path)
+    {
+      if (const auto shape = integer_bound_shape(descriptor))
+      {
+        if (shape->_signed)
+        {
+          const auto* value = std::get_if<std::int64_t>(&bound);
+          const auto maximum = shape->_bytes == 8 ? std::numeric_limits<std::int64_t>::max() :
+              (std::int64_t{1} << (shape->_bytes * 8 - 1)) - 1;
+          codec_require(value && *value >= -maximum - 1 && *value <= maximum, code, path,
+                        "Bound must be a signed integer within the Field's width");
+        }
+        else
+        {
+          const auto* value = std::get_if<std::uint64_t>(&bound);
+          const auto maximum = shape->_bytes == 8 ? std::numeric_limits<std::uint64_t>::max() :
+              (std::uint64_t{1} << (shape->_bytes * 8)) - 1;
+          codec_require(value && *value <= maximum, code, path,
+                        "Bound must be an unsigned integer within the Field's width");
+        }
+        return bound;
+      }
+      codec_require(floating_bound(descriptor), code, path, "Only supported numeric Fields allow a bound");
+      const auto* value = std::get_if<double>(&bound);
+      codec_require(value && std::isfinite(*value), code, path, "Bound must be a finite floating-point value");
+      if (descriptor._base == EFieldBase::BASE_FLOAT32)
+      {
+        codec_require(std::abs(*value) <= std::numeric_limits<float>::max(), code, path,
+                      "Bound must fit the finite float32 range");
+      }
+      return canonical_field_bound(descriptor, bound);
+    }
+
+    void check_constraints(const FieldDescriptor& descriptor, ErrorCode code)
+    {
+      const auto& constraints = descriptor._constraints;
+      std::optional<FieldBound> minimum;
+      if (constraints._minimum)
+      {
+        minimum = normalized_bound(descriptor, *constraints._minimum, code, "field.minimum");
+      }
+      if (constraints._maximum)
+      {
+        const auto maximum = normalized_bound(descriptor, *constraints._maximum, code, "field.maximum");
+        codec_require(!minimum || *minimum <= maximum, code, "field.maximum",
+                      "Maximum must be at least the minimum in the Field's storage representation");
+      }
+      if (constraints._pattern)
+      {
+        const auto kind = descriptor._logical._kind;
+        codec_require(kind == FieldLogicalKind::FixedAscii || pool_field_kind(kind), code, "field.pattern",
+                      "Only FixedAscii, Symbol, and Utf8String Fields allow a pattern");
+        const auto& pattern = *constraints._pattern;
+        value_or_throw<CodecFailure>(validate_metadata_text(pattern, false, true, "field.pattern", code));
+        try
+        {
+          validate_field_pattern(pattern, code);
+        }
+        catch (const RuntimeFailure& failure)
+        {
+          throw CodecFailure{failure._error};
+        }
+      }
+      if (constraints._units)
+      {
+        const auto& units = *constraints._units;
+        codec_require(units.size() <= std::numeric_limits<std::uint32_t>::max(), code, "field.units",
+                      "Units text is too long for the Field definition");
+        value_or_throw<CodecFailure>(validate_metadata_text(units, true, true, "field.units", code));
+      }
+    }
+
     void check_field(const FieldDescriptor& descriptor, ErrorCode code)
     {
       codec_require(valid_field_id(static_cast<std::uint32_t>(descriptor._id)), code, "field.id",
@@ -247,6 +329,10 @@ namespace angaria::detail::mapped
       value_or_throw<CodecFailure>(validate_metadata_text(descriptor._doc, false, false, "field.doc", code));
       static_cast<void>(base_code(descriptor._base, code));
       check_logical(descriptor, code);
+      if (!descriptor._constraints.empty())
+      {
+        check_constraints(descriptor, code);
+      }
     }
 
     std::uint64_t checked_sum(std::uint64_t left, std::uint64_t right, ErrorCode code)
@@ -256,7 +342,7 @@ namespace angaria::detail::mapped
       return *result;
     }
 
-    std::uint64_t attributes_bytes(const FieldDescriptor& descriptor, ErrorCode code)
+    std::uint64_t logical_attributes_bytes(const FieldDescriptor& descriptor, ErrorCode code)
     {
       if (descriptor._logical._kind == FieldLogicalKind::None)
       {
@@ -281,6 +367,25 @@ namespace angaria::detail::mapped
       for (const auto& entry : descriptor._logical._enumerators)
       {
         bytes = checked_sum(bytes, entry._name.size(), code);
+      }
+      return bytes;
+    }
+
+    std::uint64_t attributes_bytes(const FieldDescriptor& descriptor, ErrorCode code)
+    {
+      auto bytes = logical_attributes_bytes(descriptor, code);
+      const auto& constraints = descriptor._constraints;
+      if (!constraints.empty())
+      {
+        bytes = checked_sum(bytes, field_constraint_footer_bytes, code);
+        if (constraints._pattern)
+        {
+          bytes = checked_sum(bytes, constraints._pattern->size(), code);
+        }
+        if (constraints._units)
+        {
+          bytes = checked_sum(bytes, constraints._units->size(), code);
+        }
       }
       return bytes;
     }
@@ -358,16 +463,9 @@ namespace angaria::detail::mapped
       return number;
     }
 
-    void write_attributes(std::span<std::byte> bytes, const FieldDescriptor& descriptor,
-                            std::uint64_t begin, std::uint64_t attributeBytes)
+    void write_logical_attributes(std::span<std::byte> bytes, const FieldDescriptor& descriptor,
+                                    std::uint64_t begin)
     {
-      if (attributeBytes == 0)
-      {
-        return;
-      }
-      write_unsigned_le<std::uint16_t>(bytes, 66, 1);
-      write_unsigned_le<std::uint64_t>(bytes, 72, begin + fixed_bytes);
-      write_unsigned_le<std::uint64_t>(bytes, 80, attributeBytes);
       write_unsigned_le<std::uint16_t>(bytes, fixed_bytes, 1);
       write_unsigned_le<std::uint16_t>(bytes, fixed_bytes + 2,
           logical_code(descriptor._logical._kind, ErrorCode::InvalidArgument));
@@ -432,22 +530,95 @@ namespace angaria::detail::mapped
       }
     }
 
-    std::size_t read_attributes(std::span<const std::byte> bytes, FieldDescriptor& descriptor,
-                                 std::uint64_t begin)
+    std::uint64_t bound_bits(const FieldBound& bound)
     {
-      const auto flags = read_unsigned_le<std::uint16_t>(bytes, 66);
-      const auto reference = read_unsigned_le<std::uint64_t>(bytes, 72);
-      const auto length = read_unsigned_le<std::uint64_t>(bytes, 80);
-      if (flags == 0)
+      return std::visit([](auto value)
       {
-        codec_require(reference == 0 && length == 0, ErrorCode::IoError, "field.attributes",
-                "An ordinary scalar Field requires an empty attributes slice");
-        return fixed_bytes;
+        if constexpr (std::is_same_v<decltype(value), double>)
+        {
+          return std::bit_cast<std::uint64_t>(value);
+        }
+        else
+        {
+          return static_cast<std::uint64_t>(value);
+        }
+      }, bound);
+    }
+
+    std::string_view constraint_text(const std::optional<std::string>& value)
+    {
+      return value ? std::string_view{*value} : std::string_view{};
+    }
+
+    void write_constraints(std::span<std::byte> bytes, const FieldDescriptor& descriptor, std::size_t end)
+    {
+      const auto& constraints = descriptor._constraints;
+      const auto pattern = constraint_text(constraints._pattern);
+      const auto units = constraint_text(constraints._units);
+      const auto footer = end - field_constraint_footer_bytes;
+      auto cursor = footer - pattern.size() - units.size();
+      for (auto text : {pattern, units})
+      {
+        for (const auto byte : std::as_bytes(std::span{text}))
+        {
+          bytes[cursor++] = byte;
+        }
       }
-      codec_require(flags == 1, ErrorCode::IoError, "field.flags", "Unknown required Field flags");
-      codec_require(reference == begin + fixed_bytes && length >= 8 && length <= bytes.size() - fixed_bytes,
-              ErrorCode::IoError, "field.attributes", "Logical attributes exceed their canonical owning body");
-      const auto attributeEnd = fixed_bytes + host_size(length, ErrorCode::IoError);
+      std::uint16_t mask{};
+      if (constraints._minimum)
+      {
+        mask |= minimum_present;
+        write_unsigned_le(bytes, footer + 8, bound_bits(normalized_bound(descriptor, *constraints._minimum,
+                                                                         ErrorCode::InvalidArgument, "field.minimum")));
+      }
+      if (constraints._maximum)
+      {
+        mask |= maximum_present;
+        write_unsigned_le(bytes, footer + 16, bound_bits(normalized_bound(descriptor, *constraints._maximum,
+                                                                          ErrorCode::InvalidArgument, "field.maximum")));
+      }
+      if (constraints._pattern)
+      {
+        mask |= pattern_present;
+      }
+      if (constraints._units)
+      {
+        mask |= units_present;
+      }
+      write_unsigned_le<std::uint16_t>(bytes, footer, 1);
+      write_unsigned_le(bytes, footer + 2, mask);
+      write_unsigned_le(bytes, footer + 24, static_cast<std::uint32_t>(pattern.size()));
+      write_unsigned_le(bytes, footer + 28, static_cast<std::uint32_t>(units.size()));
+    }
+
+    void write_attributes(std::span<std::byte> bytes, const FieldDescriptor& descriptor,
+                            std::uint64_t begin, std::uint64_t attributeBytes)
+    {
+      if (attributeBytes == 0)
+      {
+        return;
+      }
+      std::uint16_t flags{};
+      if (descriptor._logical._kind != FieldLogicalKind::None)
+      {
+        flags |= logical_attributes;
+        write_logical_attributes(bytes, descriptor, begin);
+      }
+      if (!descriptor._constraints.empty())
+      {
+        flags |= constraint_attributes;
+        write_constraints(bytes, descriptor, fixed_bytes + host_size(attributeBytes, ErrorCode::InvalidArgument));
+      }
+      write_unsigned_le(bytes, 66, flags);
+      write_unsigned_le<std::uint64_t>(bytes, 72, begin + fixed_bytes);
+      write_unsigned_le<std::uint64_t>(bytes, 80, attributeBytes);
+    }
+
+    void read_logical_attributes(std::span<const std::byte> bytes, FieldDescriptor& descriptor,
+                                 std::uint64_t begin, std::size_t attributeEnd)
+    {
+      const auto length = attributeEnd - fixed_bytes;
+      codec_require(length >= 8, ErrorCode::IoError, "field.attributes", "Truncated logical attribute header");
       codec_require(read_unsigned_le<std::uint16_t>(bytes, fixed_bytes) == 1,
               ErrorCode::IoError, "field.attributes.version", "Unknown required logical attribute encoding");
       const auto kind = wire::decode(read_unsigned_le<std::uint16_t>(bytes, fixed_bytes + 2), wire::logical_kinds, 0);
@@ -487,19 +658,19 @@ namespace angaria::detail::mapped
                   "A compound Field requires valid child IDs distinct from its own identity");
           logical._compoundFields.push_back(child);
         }
-        return attributeEnd;
+        return;
       }
       if (pool_field_kind(*kind))
       {
         codec_require(length == 16 && read_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 12) == 0,
                 ErrorCode::IoError, "field.attributes", "Invalid pooled Field attribute length or reserved bytes");
         descriptor._logical._textLimit = read_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 8);
-        return attributeEnd;
+        return;
       }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)
       {
         codec_require(length == 8, ErrorCode::IoError, "field.attributes", "Unexpected logical attribute trailing bytes");
-        return attributeEnd;
+        return;
       }
       codec_require(length >= 16, ErrorCode::IoError, "field.enumerators", "Truncated enumeration header");
       const auto shape = integer_shape(descriptor._base);
@@ -549,7 +720,106 @@ namespace angaria::detail::mapped
             decode_number(read_unsigned_le<std::uint64_t>(bytes, entryOffset), *shape, ErrorCode::IoError,
                           "field.enumerators")});
       }
-      return attributeEnd;
+    }
+
+    FieldBound decode_bound(const FieldDescriptor& descriptor, std::uint64_t bits, std::string_view path)
+    {
+      FieldBound decoded;
+      if (floating_bound(descriptor))
+      {
+        decoded = std::bit_cast<double>(bits);
+      }
+      else if (const auto shape = integer_bound_shape(descriptor); shape && shape->_signed)
+      {
+        decoded = signed_from_bits<std::int64_t>(bits);
+      }
+      else
+      {
+        decoded = bits;
+      }
+      const auto normal = normalized_bound(descriptor, decoded, ErrorCode::IoError, path);
+      codec_require(bound_bits(normal) == bits, ErrorCode::IoError, path, "Stored bound is not canonical");
+      return normal;
+    }
+
+    void read_constraints(std::span<const std::byte> bytes, FieldDescriptor& descriptor,
+                          std::uint64_t begin, std::size_t end, bool hasLogical)
+    {
+      constexpr auto code = ErrorCode::IoError;
+      codec_require(end - fixed_bytes >= field_constraint_footer_bytes, code, "field.constraints",
+                    "Truncated Field constraint footer");
+      const auto footer = end - field_constraint_footer_bytes;
+      const auto mask = read_unsigned_le<std::uint16_t>(bytes, footer + 2);
+      constexpr auto known = minimum_present | maximum_present | pattern_present | units_present;
+      codec_require(read_unsigned_le<std::uint16_t>(bytes, footer) == 1 && mask != 0 && (mask & ~known) == 0 &&
+                    read_unsigned_le<std::uint32_t>(bytes, footer + 4) == 0, code, "field.constraints",
+                    "Invalid Field constraint version, mask, or reserved bytes");
+      const auto patternBytes = read_unsigned_le<std::uint32_t>(bytes, footer + 24);
+      const auto unitsBytes = read_unsigned_le<std::uint32_t>(bytes, footer + 28);
+      const auto textBytes = std::uint64_t{patternBytes} + unitsBytes;
+      codec_require(textBytes <= footer - fixed_bytes && patternBytes <= max_field_pattern_bytes &&
+                    ((mask & pattern_present) || patternBytes == 0) && ((mask & units_present) != 0) == (unitsBytes != 0),
+                    code, "field.constraints", "Field constraint strings exceed their canonical attributes block");
+      const auto textBegin = footer - static_cast<std::size_t>(textBytes);
+      if (hasLogical)
+      {
+        read_logical_attributes(bytes, descriptor, begin, textBegin);
+      }
+      else
+      {
+        codec_require(textBegin == fixed_bytes, code, "field.constraints", "Unexpected bytes before constraint text");
+      }
+      auto& constraints = descriptor._constraints;
+      const auto minimumBits = read_unsigned_le<std::uint64_t>(bytes, footer + 8);
+      const auto maximumBits = read_unsigned_le<std::uint64_t>(bytes, footer + 16);
+      codec_require(((mask & minimum_present) || minimumBits == 0) && ((mask & maximum_present) || maximumBits == 0),
+                    code, "field.constraints", "Absent bounds require zeroed storage");
+      if (mask & minimum_present)
+      {
+        constraints._minimum = decode_bound(descriptor, minimumBits, "field.minimum");
+      }
+      if (mask & maximum_present)
+      {
+        constraints._maximum = decode_bound(descriptor, maximumBits, "field.maximum");
+      }
+      const auto* text = reinterpret_cast<const char*>(bytes.data() + textBegin);
+      if (mask & pattern_present)
+      {
+        constraints._pattern.emplace(text, patternBytes);
+      }
+      if (mask & units_present)
+      {
+        constraints._units.emplace(text + patternBytes, unitsBytes);
+      }
+    }
+
+    std::size_t read_attributes(std::span<const std::byte> bytes, FieldDescriptor& descriptor,
+                                 std::uint64_t begin)
+    {
+      constexpr auto code = ErrorCode::IoError;
+      const auto flags = read_unsigned_le<std::uint16_t>(bytes, 66);
+      const auto reference = read_unsigned_le<std::uint64_t>(bytes, 72);
+      const auto length = read_unsigned_le<std::uint64_t>(bytes, 80);
+      if (flags == 0)
+      {
+        codec_require(reference == 0 && length == 0, code, "field.attributes",
+                      "A Field without attributes requires an empty attributes slice");
+        return fixed_bytes;
+      }
+      codec_require((flags & ~(logical_attributes | constraint_attributes)) == 0,
+                    code, "field.flags", "Unknown required Field flags");
+      codec_require(reference == begin + fixed_bytes && length <= bytes.size() - fixed_bytes,
+                    code, "field.attributes", "Field attributes exceed their canonical owning body");
+      const auto end = fixed_bytes + host_size(length, code);
+      if (flags & constraint_attributes)
+      {
+        read_constraints(bytes, descriptor, begin, end, (flags & logical_attributes) != 0);
+      }
+      else
+      {
+        read_logical_attributes(bytes, descriptor, begin, end);
+      }
+      return end;
     }
 
     void write_common(std::span<std::byte> bytes, std::uint64_t key, const RegistrationMetadata& registration)
@@ -605,6 +875,16 @@ namespace angaria::detail::mapped
       {
         return left._value < right._value;
       });
+      if (normalized._constraints._minimum)
+      {
+        normalized._constraints._minimum = normalized_bound(descriptor, *normalized._constraints._minimum,
+                                                            ErrorCode::InvalidArgument, "field.minimum");
+      }
+      if (normalized._constraints._maximum)
+      {
+        normalized._constraints._maximum = normalized_bound(descriptor, *normalized._constraints._maximum,
+                                                            ErrorCode::InvalidArgument, "field.maximum");
+      }
       return normalized;
     }
     catch (const CodecFailure& failure)

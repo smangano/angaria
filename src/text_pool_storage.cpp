@@ -486,6 +486,19 @@ namespace angaria::detail
   {
     runtime_value(pools.validate_string({pools.session(), ordinal}, maxBytes));
   }
+
+  std::string_view TextPoolAccess::symbol_text(const TextPools& pools, std::uint32_t ordinal,
+                                                std::uint32_t maxCharacters)
+  {
+    auto& state = check_state(pools._state);
+    return checked_entry(state, PoolKind::Symbol, state._session, ordinal, maxCharacters)._text;
+  }
+
+  std::string_view TextPoolAccess::string_text(const TextPools& pools, std::uint64_t ordinal, std::uint32_t maxBytes)
+  {
+    auto& state = check_state(pools._state);
+    return checked_entry(state, PoolKind::String, state._session, ordinal, maxBytes)._text;
+  }
 }
 
 namespace angaria

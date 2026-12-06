@@ -371,6 +371,23 @@ namespace angaria
     bool operator==(const FieldLogicalMetadata&) const = default;
   };
 
+  using FieldBound = std::variant<std::int64_t, std::uint64_t, double>;
+
+  struct FieldConstraints
+  {
+    std::optional<FieldBound> _minimum{};
+    std::optional<FieldBound> _maximum{};
+    std::optional<std::string> _pattern{};
+    std::optional<std::string> _units{};
+
+    constexpr bool empty() const noexcept
+    {
+      return !_minimum && !_maximum && !_pattern && !_units;
+    }
+
+    bool operator==(const FieldConstraints&) const = default;
+  };
+
   struct FieldDescriptor
   {
     FieldId _id{};
@@ -379,6 +396,7 @@ namespace angaria
     std::uint32_t _size{};
     std::string _doc{};
     FieldLogicalMetadata _logical{};
+    FieldConstraints _constraints{};
   };
 
   struct MessageDescriptor

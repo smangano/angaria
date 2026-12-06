@@ -68,7 +68,9 @@ Step **9.3**, framework **0.9.3**, adds [fixed Binary arrays, tuples, and repeat
 
 Step **9.4**, framework **0.9.4**, adds [symbols and a configurable UTF-8 string pool](../text-pools.md). Tests follow stable references through independent process attachment, capacity exhaustion, native replay and portable inspection. [Lesson 35](../primer.md#35-share-text-with-symbols-and-utf-8-strings) demonstrates the API and TOML v6 limits. [Mac Studio and Neo qualification](../../benchmarks/results/milestone-9-text-pools/REPORT.md)
 
-Implement the remaining Field constraints and units. Keep the CSV, JSON, XML and text serializers for schema-defined data. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile.
+Step **9.5**, framework **0.9.5**, adds [numeric bounds, whole-text patterns, units and C++ bit-mask operations](../field-operations.md). Bounds and patterns apply to native admission and replay as well as application codecs. [Mac Studio and Neo qualification](../../benchmarks/results/milestone-9-field-constraints/REPORT.md)
+
+Implement the CSV, JSON, XML and text serializers for schema-defined data. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile.
 
 Gate the milestone on schema-driven inspection, valid and invalid round trips, constraint enforcement, pool exhaustion and stable references through recorded reclamation, and compatibility with the qualified delivery profiles. Measure encode, decode, and pool costs and guard existing exact-size and bounded-byte messaging. Update the primer with a runnable nested-schema walkthrough.
 

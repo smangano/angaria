@@ -5,6 +5,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 
 namespace angaria::detail
@@ -91,6 +92,40 @@ namespace angaria::detail
   constexpr bool pool_field_kind(FieldLogicalKind kind)
   {
     return kind == FieldLogicalKind::Symbol || kind == FieldLogicalKind::Utf8String;
+  }
+
+  constexpr std::optional<IntegerShape> integer_bound_shape(const FieldDescriptor& field)
+  {
+    switch (field._logical._kind)
+    {
+    case FieldLogicalKind::None: return integer_shape(field._base);
+    case FieldLogicalKind::Sequence: return IntegerShape{false, 8};
+    case FieldLogicalKind::Duration: return IntegerShape{true, 8};
+    default: return std::nullopt;
+    }
+  }
+
+  constexpr bool floating_bound(const FieldDescriptor& field)
+  {
+    return field._logical._kind == FieldLogicalKind::None &&
+           (field._base == EFieldBase::BASE_FLOAT32 || field._base == EFieldBase::BASE_FLOAT64);
+  }
+
+  constexpr FieldBound canonical_field_bound(const FieldDescriptor& field, FieldBound bound)
+  {
+    if (auto* value = std::get_if<double>(&bound))
+    {
+      constexpr double limit = std::numeric_limits<float>::max();
+      if (field._base == EFieldBase::BASE_FLOAT32 && *value >= -limit && *value <= limit)
+      {
+        *value = static_cast<double>(static_cast<float>(*value));
+      }
+      if (*value == 0.0)
+      {
+        *value = 0.0;
+      }
+    }
+    return bound;
   }
 
   constexpr std::optional<std::uint32_t> advanced_field_width(const FieldDescriptor& field)

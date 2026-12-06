@@ -6,7 +6,7 @@ The [Wiki's Fields section](https://github.com/smangano/angaria/wiki/Angaria#fie
 
 This contract separates logical meaning from the existing base codes. Codes `0..25` retain their established meaning; booleans, bit fields, and enumerations do not reuse a code with a different meaning. `FieldDescriptor::_logical` owns a `FieldLogicalMetadata` kind and enumerator list. Ordinary scalar Fields have kind `None` and no enumerators. Registration, snapshots, historical inspection, and codec compilation preserve and validate this metadata together with the storage base and declared byte size.
 
-A Field's name never supplies missing type information: an untagged byte named `TradingEnabled` remains an ordinary byte. An untagged `BASE_CHARS` definition remains a recognized unsupported representation rather than acquiring ASCII rules by inference. Arbitrary attribute dictionaries and optional units/range/regex constraints retain their later milestone scope.
+A Field's name never supplies missing type information: an untagged byte named `TradingEnabled` remains an ordinary byte. An untagged `BASE_CHARS` definition remains a recognized unsupported representation rather than acquiring ASCII rules by inference. Step 9.5 adds [optional numeric bounds, patterns and units](field-operations.md). The Field representation determines which rules can apply.
 
 ## Representations and bounds
 
