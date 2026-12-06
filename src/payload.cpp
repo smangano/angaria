@@ -941,6 +941,15 @@ namespace angaria
       }
     }
 
+    void check_pattern(const FieldDescriptor& field, std::size_t index, const re2::RE2& pattern,
+                        std::string_view text)
+    {
+      if (!detail::matches_field_pattern(pattern, text))
+      {
+        invalid_value(field, index, "Text does not match its whole-Field pattern");
+      }
+    }
+
     void validate_field_rules(const FieldDescriptor& field, const re2::RE2* pattern,
                               std::span<const std::byte> input, std::size_t offset,
                               std::size_t index, const TextPools* pools)
@@ -963,10 +972,7 @@ namespace angaria
           text = std::string_view{reinterpret_cast<const char*>(input.data() + offset), field._size};
           break;
         }
-        if (!detail::matches_field_pattern(*pattern, text))
-        {
-          invalid_value(field, index, "Text does not match its whole-Field pattern");
-        }
+        check_pattern(field, index, *pattern, text);
         return;
       }
 
@@ -1277,6 +1283,75 @@ namespace angaria
       }
       default:
         validate_field_rules(node._field, node._pattern.get(), input, offset, index, pools);
+        return;
+      }
+    }
+
+    // Text codecs work with owning text independently of pool storage. Use the
+    // same bounds and compiled pattern as native wire validation.
+    void validate_typed_rules(const FieldDescriptor& field, const re2::RE2* pattern,
+                              const PayloadValue& value, std::size_t index)
+    {
+      std::visit([&](const auto& item)
+      {
+        using Type = std::decay_t<decltype(item)>;
+        if constexpr (std::is_same_v<Type, FixedAsciiValue> || std::is_same_v<Type, SymbolValue> ||
+                      std::is_same_v<Type, Utf8StringValue>)
+        {
+          check_pattern(field, index, *pattern, item._text);
+        }
+        else if constexpr (std::is_same_v<Type, DurationValue>)
+        {
+          check_bounds(field, index, item._count);
+        }
+        else if constexpr (std::is_same_v<Type, SequenceValue>)
+        {
+          check_bounds(field, index, item._value);
+        }
+        else if constexpr (std::is_floating_point_v<Type>)
+        {
+          check_bounds(field, index, static_cast<double>(item));
+        }
+        else if constexpr (std::is_integral_v<Type> && !std::is_same_v<Type, bool> && !std::is_same_v<Type, char>)
+        {
+          using Bound = std::conditional_t<std::is_signed_v<Type>, std::int64_t, std::uint64_t>;
+          check_bounds(field, index, static_cast<Bound>(item));
+        }
+      }, value);
+    }
+
+    void validate_typed_node_rules(const CompoundPayloadNode& node, const PayloadValue& value, std::size_t index)
+    {
+      if (!node._hasValueConstraints)
+      {
+        return;
+      }
+      const auto members = [&](const TupleValue& tuple)
+      {
+        for (std::size_t member = 0; member < tuple._fields.size(); ++member)
+        {
+          validate_typed_node_rules(*node._children[member], tuple._fields[member], index);
+        }
+      };
+      switch (node._field._logical._kind)
+      {
+      case FieldLogicalKind::Array:
+        for (const auto& element : std::get<ArrayValue>(value)._elements)
+        {
+          validate_typed_node_rules(*node._children.front(), element, index);
+        }
+        return;
+      case FieldLogicalKind::Tuple:
+        members(std::get<TupleValue>(value));
+        return;
+      case FieldLogicalKind::RepeatingGroup:
+        for (const auto& row : std::get<GroupValue>(value)._rows)
+        {
+          members(row);
+        }
+        return;
+      default:
+        validate_typed_rules(node._field, node._pattern.get(), value, index);
         return;
       }
     }
@@ -1731,6 +1806,28 @@ namespace angaria
     for (const auto& check : _flatFieldRules->_fields)
     {
       validate_field_rules(_fields[check._index], check._pattern.get(), bytes, check._offset, check._index, pools);
+    }
+  }
+
+  void BinaryPayloadCodec::validate_text_values(std::span<const PayloadValue> values) const
+  {
+    check_valid();
+    validate_resolved_values(_fields, _compoundLayout.get(), values);
+    if (!_hasValueConstraints)
+    {
+      return;
+    }
+    if (_compoundLayout)
+    {
+      for (std::size_t index = 0; index < values.size(); ++index)
+      {
+        validate_typed_node_rules(*_compoundLayout->_roots[index], values[index], index);
+      }
+      return;
+    }
+    for (const auto& check : _flatFieldRules->_fields)
+    {
+      validate_typed_rules(_fields[check._index], check._pattern.get(), values[check._index], check._index);
     }
   }
 

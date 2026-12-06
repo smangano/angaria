@@ -3,10 +3,42 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 
 namespace angaria::detail
 {
+  // Append the UTF-8 encoding of an already validated Unicode scalar value.
+  inline void append_utf8_scalar(std::string& output, std::uint32_t scalar)
+  {
+    const auto continuation = [&output](std::uint32_t part)
+    {
+      output.push_back(static_cast<char>(0x80u | (part & 0x3fu)));
+    };
+    if (scalar <= 0x7fu)
+    {
+      output.push_back(static_cast<char>(scalar));
+    }
+    else if (scalar <= 0x7ffu)
+    {
+      output.push_back(static_cast<char>(0xc0u | (scalar >> 6)));
+      continuation(scalar);
+    }
+    else if (scalar <= 0xffffu)
+    {
+      output.push_back(static_cast<char>(0xe0u | (scalar >> 12)));
+      continuation(scalar >> 6);
+      continuation(scalar);
+    }
+    else
+    {
+      output.push_back(static_cast<char>(0xf0u | (scalar >> 18)));
+      continuation(scalar >> 12);
+      continuation(scalar >> 6);
+      continuation(scalar);
+    }
+  }
+
   // Count Unicode scalar values in well-formed UTF-8, including U+0000.
   inline std::optional<std::size_t> utf8_scalar_count(std::string_view text) noexcept
   {

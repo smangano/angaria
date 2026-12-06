@@ -56,6 +56,10 @@ add_library(angaria STATIC
   src/recorded_queue.cpp
   src/recorded_progress.cpp
   src/payload.cpp
+  src/serialization.cpp
+  src/serialization_json.cpp
+  src/serialization_markup.cpp
+  src/serialization_rows.cpp
   src/field_constraints.cpp
   src/field_operations.cpp
   src/configuration.cpp
@@ -158,6 +162,10 @@ if(ANGARIA_BUILD_BENCHMARKS)
   add_executable(angaria_field_constraint_cost benchmarks/field_constraint_cost.cpp)
   target_include_directories(angaria_field_constraint_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_field_constraint_cost PRIVATE angaria)
+
+  add_executable(angaria_serialization_cost benchmarks/serialization_cost.cpp)
+  target_include_directories(angaria_serialization_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(angaria_serialization_cost PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)
@@ -232,7 +240,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles 32_labeled_payloads 33_scalar_formats 34_compound_fields 35_text_pools 36_field_constraints)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles 32_labeled_payloads 33_scalar_formats 34_compound_fields 35_text_pools 36_field_constraints 37_serialize_payloads)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -527,6 +535,7 @@ if(BUILD_TESTING)
     test/test_schema_registry.cpp
     test/test_text_pools.cpp
     test/test_field_operations.cpp
+    test/test_serialization.cpp
     test/test_schema_recovery.cpp
     test/test_topology_registry.cpp
     test/test_topology_recovery.cpp
@@ -624,6 +633,7 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/text-pools.toml"
             "$<TARGET_FILE:angaria_primer_36_field_constraints>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/field-constraints.toml"
+            "$<TARGET_FILE:angaria_primer_37_serialize_payloads>"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(
