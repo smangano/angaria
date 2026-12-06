@@ -527,7 +527,7 @@ if (const auto* error = std::get_if<angaria::Error>(&payload_result))
 auto payload = std::get<std::vector<std::byte>>(std::move(payload_result));
 ```
 
-Fixed ASCII has no automatic terminator, padding, trimming, or truncation. `IBM` needs three explicit spaces to fill the six-byte Field here. A NUL byte is also permitted and preserved; it does not end the Field. Larger 128- and 256-bit Fields, UTF-8 pooled strings, and additional text representations follow in milestone 9.
+Fixed ASCII has no automatic terminator, padding, trimming, or truncation. `IBM` needs three explicit spaces to fill the six-byte Field here. A NUL byte is also permitted and preserved; it does not end the Field. [Lesson 33](#33-encode-dates-times-and-other-fixed-width-scalars) uses the larger 128- and 256-bit masks.
 
 Look for these complete output lines:
 
@@ -1424,6 +1424,29 @@ Replay preserved both payload labels, lengths, and bytes.
 
 Angaria checks that the header label matches the configured schema and that the byte count fits its limit. The sending application encodes the payload, and the receiving application interprets and validates those bytes using its own rules. SBE bytes can contain zeroes, so pass a span with its full length. [Bounded-byte contract](bounded-byte-payloads.md)
 
+## 33. Encode dates, times, and other fixed-width scalars
+
+A **scalar** is one value in a message. The [program](../examples/primer/33_scalar_formats.cpp) creates a Session from [TOML version 4](../examples/primer/scalar-formats.toml) and finds version 1 of its `MonitoringSample` Binary schema. Its Fields use 128- and 256-bit masks, a calendar date, a local clock, a UTC date-time, a timestamp, a duration, a sequence number, and a GUID, which is a 16-byte identifier.
+
+Use `std::chrono` to construct dates and times in C++. The local clock in this lesson is 13:15 with a UTC offset of +05:30. The offset is the difference between the local clock and UTC. Angaria packs the clock as elapsed time since midnight and retains the numeric offset because this Field uses `zone = "recorded_offset"`. The timestamp separately identifies an instant measured from the Unix epoch, 1970-01-01 at midnight UTC. The duration stores a signed count of microseconds.
+
+The lesson compiles a codec from the Registry with a 128-byte limit. It encodes and decodes the sample, checks all nine returned values, then tries an impossible calendar date. The encoded byte vector and the decoded value vector own their contents. The operations run locally in the application.
+
+```sh
+mkdir "$primer_workspace/33-scalar-formats"
+cp examples/primer/scalar-formats.toml "$primer_workspace/33-scalar-formats/settings.toml"
+./build/angaria_primer_33_scalar_formats "$primer_workspace/33-scalar-formats/settings.toml"
+```
+
+```text
+Round-tripped 9 Fields in 116 Binary bytes.
+Local clock counts 795 minutes since midnight, with UTC offset +330 minutes.
+Sequence is 42.
+February 30 returned InvalidArgument.
+```
+
+The sample number 42 belongs to the application. Angaria assigns separate identities when the application publishes a message to a Queue. [Scalar representations and limits](scalar-formats.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1491,7 +1514,7 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 9 | Use advanced Field types, shared pools, and additional serialization formats. |
+| 9 | Use compound Fields, shared pools, constraints, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.

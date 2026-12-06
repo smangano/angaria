@@ -95,10 +95,36 @@ namespace angaria::detail::mapped
       return *encoded;
     }
 
+    bool has_zone(FieldLogicalKind kind)
+    {
+      return kind == FieldLogicalKind::Time || kind == FieldLogicalKind::DateTime ||
+             kind == FieldLogicalKind::Timestamp;
+    }
+
+    void check_temporal_settings(const FieldLogicalMetadata& logical, ErrorCode code)
+    {
+      if (logical._dateShape != DateShape::CalendarDate)
+      {
+        codec_require(logical._kind == FieldLogicalKind::Date && wire::encode(logical._dateShape, wire::date_shapes, 0),
+                code, "field.shape", "Only a Date Field accepts a valid alternate date shape");
+      }
+      if (logical._clockNotation != ClockNotation::TwentyFourHour)
+      {
+        codec_require(logical._kind == FieldLogicalKind::Time && wire::encode(logical._clockNotation, wire::clock_notations, 0),
+                code, "field.notation", "Only a Time Field accepts a valid alternate clock notation");
+      }
+      if (logical._zone != ZoneRepresentation::Utc)
+      {
+        codec_require(has_zone(logical._kind) && wire::encode(logical._zone, wire::zone_representations, 0),
+                code, "field.zone", "Only Time, DateTime, and Timestamp Fields accept a recorded offset");
+      }
+    }
+
     void check_logical(const FieldDescriptor& descriptor, ErrorCode code)
     {
       const auto& logical = descriptor._logical;
       static_cast<void>(logical_code(logical._kind, code));
+      check_temporal_settings(logical, code);
       if (logical._kind != FieldLogicalKind::Enumeration)
       {
         codec_require(logical._enumerators.empty(), code, "field.enumerators",
@@ -119,8 +145,22 @@ namespace angaria::detail::mapped
       case FieldLogicalKind::Bits:
       {
         const auto shape = integer_shape(descriptor._base);
-        codec_require(shape && !shape->_signed && descriptor._size == shape->_bytes,
-                code, "field.logical", "A bit Field requires unsigned 8/16/32/64-bit storage of the exact width");
+        codec_require((shape && !shape->_signed && descriptor._size == shape->_bytes) ||
+                advanced_field_width(descriptor), code, "field.logical",
+                "A bit Field requires exact unsigned 8/16/32/64-bit storage or 16/32 bytes");
+        return;
+      }
+      case FieldLogicalKind::Date:
+      case FieldLogicalKind::Time:
+      case FieldLogicalKind::DateTime:
+      case FieldLogicalKind::Timestamp:
+      case FieldLogicalKind::Duration:
+      case FieldLogicalKind::Sequence:
+      case FieldLogicalKind::Guid:
+      {
+        const auto width = advanced_field_width(descriptor);
+        codec_require(width.has_value(), code, "field.base", "Logical Field requires its defined storage base");
+        codec_require(descriptor._size == *width, code, "field.size", "Logical Field requires its exact wire width");
         return;
       }
       case FieldLogicalKind::FixedAscii:
@@ -271,6 +311,19 @@ namespace angaria::detail::mapped
       write_unsigned_le<std::uint16_t>(bytes, fixed_bytes, 1);
       write_unsigned_le<std::uint16_t>(bytes, fixed_bytes + 2,
           logical_code(descriptor._logical._kind, ErrorCode::InvalidArgument));
+      const auto& logical = descriptor._logical;
+      if (logical._kind == FieldLogicalKind::Date)
+      {
+        bytes[fixed_bytes + 4] = static_cast<std::byte>(*wire::encode(logical._dateShape, wire::date_shapes, 0));
+      }
+      if (logical._kind == FieldLogicalKind::Time)
+      {
+        bytes[fixed_bytes + 5] = static_cast<std::byte>(*wire::encode(logical._clockNotation, wire::clock_notations, 0));
+      }
+      if (has_zone(logical._kind))
+      {
+        bytes[fixed_bytes + 6] = static_cast<std::byte>(*wire::encode(logical._zone, wire::zone_representations, 0));
+      }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)
       {
         return;
@@ -320,12 +373,25 @@ namespace angaria::detail::mapped
       const auto attributeEnd = fixed_bytes + host_size(length, ErrorCode::IoError);
       codec_require(read_unsigned_le<std::uint16_t>(bytes, fixed_bytes) == 1,
               ErrorCode::IoError, "field.attributes.version", "Unknown required logical attribute encoding");
-      codec_require(all_zero(bytes.subspan(fixed_bytes + 4, 4)), ErrorCode::IoError, "field.attributes.reserved",
-              "Logical attribute reserved bytes must be zero");
       const auto kind = wire::decode(read_unsigned_le<std::uint16_t>(bytes, fixed_bytes + 2), wire::logical_kinds, 0);
       codec_require(kind && *kind != FieldLogicalKind::None, ErrorCode::IoError,
                     "field.logical.kind", "Unknown required logical Field kind");
       descriptor._logical._kind = *kind;
+      if (read_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 4) != 0)
+      {
+        codec_require(bytes[fixed_bytes + 7] == std::byte{0}, ErrorCode::IoError, "field.attributes.reserved",
+                "Logical attribute reserved bytes must be zero");
+        const auto dateShape = wire::decode(std::to_integer<std::uint16_t>(bytes[fixed_bytes + 4]), wire::date_shapes, 0);
+        const auto clockNotation = wire::decode(std::to_integer<std::uint16_t>(bytes[fixed_bytes + 5]), wire::clock_notations, 0);
+        const auto zone = wire::decode(std::to_integer<std::uint16_t>(bytes[fixed_bytes + 6]), wire::zone_representations, 0);
+        codec_require(dateShape.has_value(), ErrorCode::IoError, "field.shape", "Unknown stored Date shape");
+        codec_require(clockNotation.has_value(), ErrorCode::IoError, "field.notation", "Unknown stored Time notation");
+        codec_require(zone.has_value(), ErrorCode::IoError, "field.zone", "Unknown stored zone representation");
+        descriptor._logical._dateShape = *dateShape;
+        descriptor._logical._clockNotation = *clockNotation;
+        descriptor._logical._zone = *zone;
+        check_temporal_settings(descriptor._logical, ErrorCode::IoError);
+      }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)
       {
         codec_require(length == 8, ErrorCode::IoError, "field.attributes", "Unexpected logical attribute trailing bytes");

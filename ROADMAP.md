@@ -250,7 +250,7 @@ Step **8.7**, framework **0.8.7**, integrates Milestone 8 into `main`. The [comp
 ## 9 Structured Fields, pools and serialization
 
 - Step **9.1**, framework **0.9.1**, adds explicit [FIX TagValue and SBE labels](docs/labeled-payloads.md) for application-encoded bounded bytes. Preserve the registered label, exact length and bytes throughout delivery and recorded replay.
-- Complete bit fields through 256 bits, date/time/timestamp representations, duration units, sequence numbers, and GUIDs.
+- Step **9.2**, framework **0.9.2**, adds [fixed-width scalar formats](docs/scalar-formats.md) for 128- and 256-bit masks, calendar dates, time, date-time, timestamps, durations, sequence numbers, and GUIDs. [Lesson 33](docs/primer.md#33-encode-dates-times-and-other-fixed-width-scalars) demonstrates their TOML definitions and C++ round trips.
 - Implement fixed homogeneous arrays, heterogeneous tuples, and repeating groups.
 - Implement symbols with the wiki's 64-character limit and a configurable UTF-8 string pool, including reference lifetime, retention, and exhaustion behavior.
 - Complete C++ field operations and optional minimum/maximum, enumeration, regex, and units metadata.

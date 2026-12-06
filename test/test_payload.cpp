@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -608,6 +609,211 @@ namespace
     }
   }
 
+  // These cases compile public, exact FixedBinary schemas, then compare
+  // typed values with independent bytes and exercise admission validation.
+  TEST(AdvancedScalarPayloadTest, WideBitsKeepTheirWidthAndByteOrder)
+  {
+    const auto narrow = codec(one_field_snapshot(logical_field(FieldLogicalKind::Bits, EFieldBase::BASE_BYTES, 16)));
+    const auto wide = codec(one_field_snapshot(logical_field(FieldLogicalKind::Bits, EFieldBase::BASE_BYTES, 32)));
+    BitField128Value bits128;
+    bits128._bytes.front() = std::byte{1};
+    bits128._bytes.back() = std::byte{0x80};
+    BitField256Value bits256;
+    bits256._bytes.front() = std::byte{2};
+    bits256._bytes[16] = std::byte{0xa5};
+    bits256._bytes.back() = std::byte{0x80};
+    const auto golden128 = octets({1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x80});
+    const auto golden256 = octets({2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                   0xa5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x80});
+    EXPECT_EQ(require_value(narrow.encode({bits128})), golden128);
+    EXPECT_EQ(require_value(wide.encode({bits256})), golden256);
+    EXPECT_EQ(require_value(narrow.decode(golden128)), (std::vector<PayloadValue>{bits128}));
+    EXPECT_EQ(require_value(wide.decode(golden256)), (std::vector<PayloadValue>{bits256}));
+    require_value(narrow.validate(golden128));
+    require_value(wide.validate(golden256));
+    expect_error(narrow.encode({bits256}), ErrorCode::InvalidArgument);
+    expect_error(wide.encode({bits128}), ErrorCode::InvalidArgument);
+    expect_error(wide.encode({BitFieldValue{1}}), ErrorCode::InvalidArgument);
+    expect_error(wide.validate(golden128), ErrorCode::InvalidArgument, "payload.size");
+  }
+
+  TEST(AdvancedScalarPayloadTest, GregorianDateShapesPreserveOnlyDeclaredComponents)
+  {
+    using namespace std::chrono;
+    struct DateCase
+    {
+      DateShape _shape;
+      DateValue _value;
+      DateValue _invalidValue;
+      std::vector<std::byte> _golden;
+      std::vector<std::byte> _invalidBytes;
+    };
+    const std::array cases{
+        DateCase{DateShape::CalendarDate, DateValue{year{0} / February / 29}, DateValue{year{1900} / February / 29},
+                 octets({0, 0, 2, 29}), octets({0x6c, 0x07, 2, 29})},
+        DateCase{DateShape::YearMonth, DateValue{year{-1} / December}, DateValue{year{2024} / month{0}},
+                 octets({0xff, 0xff, 12}), octets({0xe8, 0x07, 0})},
+        DateCase{DateShape::Year, DateValue{year{-32767}}, DateValue{January / 1},
+                 octets({1, 0x80}), octets({0, 0x80})},
+        DateCase{DateShape::MonthDay, DateValue{February / 29}, DateValue{June / 31},
+                 octets({2, 29}), octets({6, 31})}};
+    for (const auto& test : cases)
+    {
+      SCOPED_TRACE(static_cast<unsigned>(test._shape));
+      auto date = logical_field(FieldLogicalKind::Date, EFieldBase::BASE_DATE,
+          static_cast<std::uint32_t>(test._golden.size()));
+      date._logical._dateShape = test._shape;
+      const auto encoder = codec(one_field_snapshot(date));
+      EXPECT_EQ(require_value(encoder.encode({test._value})), test._golden);
+      EXPECT_EQ(require_value(encoder.decode(test._golden)), (std::vector<PayloadValue>{test._value}));
+      require_value(encoder.validate(test._golden));
+      expect_error(encoder.encode({test._invalidValue}), ErrorCode::InvalidArgument, "payload.values[0]");
+      expect_error(encoder.validate(test._invalidBytes), ErrorCode::InvalidArgument, "payload.values[0]");
+      expect_error(encoder.decode(test._invalidBytes), ErrorCode::InvalidArgument, "payload.values[0]");
+    }
+    const auto calendar = codec(one_field_snapshot(logical_field(FieldLogicalKind::Date, EFieldBase::BASE_DATE, 4)));
+    expect_error(calendar.encode({DateValue{year{2024} / February}}), ErrorCode::InvalidArgument);
+    expect_error(calendar.encode({std::int32_t{20240229}}), ErrorCode::InvalidArgument);
+  }
+
+  TEST(AdvancedScalarPayloadTest, TimeUsesNanosecondsAndAnExplicitRecordedOffset)
+  {
+    using namespace std::chrono;
+    auto clock = logical_field(FieldLogicalKind::Time, EFieldBase::BASE_TIME, 12);
+    clock._logical._zone = ZoneRepresentation::RecordedOffset;
+    clock._logical._clockNotation = ClockNotation::TwelveHour;
+    const auto encoder = codec(one_field_snapshot(clock));
+    const TimeValue lastOfDay{days{1} - nanoseconds{1}, seconds{-86399}};
+    const auto lastGolden = octets({0xff, 0xff, 0x4e, 0x91, 0x94, 0x4e, 0, 0, 0x81, 0xae, 0xfe, 0xff});
+    EXPECT_EQ(require_value(encoder.encode({lastOfDay})), lastGolden);
+    EXPECT_EQ(require_value(encoder.decode(lastGolden)), (std::vector<PayloadValue>{lastOfDay}));
+    require_value(encoder.validate(lastGolden));
+    const TimeValue midnight{nanoseconds{0}, seconds{86399}};
+    const auto midnightGolden = octets({0, 0, 0, 0, 0, 0, 0, 0, 0x7f, 0x51, 1, 0});
+    EXPECT_EQ(require_value(encoder.encode({midnight})), midnightGolden);
+    EXPECT_EQ(require_value(encoder.decode(midnightGolden)), (std::vector<PayloadValue>{midnight}));
+    for (const auto invalid : {TimeValue{nanoseconds{-1}, {}}, TimeValue{days{1}, {}},
+                               TimeValue{nanoseconds{0}, seconds{-86400}}, TimeValue{nanoseconds{0}, seconds{86400}}})
+    {
+      expect_error(encoder.encode({invalid}), ErrorCode::InvalidArgument);
+    }
+    for (const auto& invalid : {octets({0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0}),
+                                octets({0, 0, 0x4f, 0x91, 0x94, 0x4e, 0, 0, 0, 0, 0, 0}),
+                                octets({0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0xae, 0xfe, 0xff}),
+                                octets({0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0x51, 1, 0})})
+    {
+      expect_error(encoder.validate(invalid), ErrorCode::InvalidArgument, "payload.values[0]");
+      expect_error(encoder.decode(invalid), ErrorCode::InvalidArgument, "payload.values[0]");
+    }
+
+    // Clock notation changes presentation metadata, while UTC omits the offset word.
+    clock._size = 8;
+    clock._logical._zone = ZoneRepresentation::Utc;
+    const auto utc = codec(one_field_snapshot(clock));
+    const auto utcGolden = octets({0xff, 0xff, 0x4e, 0x91, 0x94, 0x4e, 0, 0});
+    EXPECT_EQ(require_value(utc.encode({TimeValue{lastOfDay._sinceMidnight, {}}})), utcGolden);
+    expect_error(utc.encode({lastOfDay}), ErrorCode::InvalidArgument);
+  }
+
+  TEST(AdvancedScalarPayloadTest, CivilDateTimeAndUtcTimestampStayDistinct)
+  {
+    using namespace std::chrono;
+    auto civil = logical_field(FieldLogicalKind::DateTime, EFieldBase::BASE_DATE, 16);
+    civil._logical._zone = ZoneRepresentation::RecordedOffset;
+    auto instant = logical_field(FieldLogicalKind::Timestamp, EFieldBase::BASE_TIMESTAMP, 12,
+                                 0xee000002, "UtcInstant");
+    instant._logical._zone = ZoneRepresentation::RecordedOffset;
+    const auto encoder = codec(snapshot({civil, instant}, {civil._id, instant._id}));
+    const DateTimeValue dateTime{year{2024} / February / 29, {nanoseconds{1}, seconds{-1}}};
+    const TimestampValue timestamp{UtcTimestamp{nanoseconds::min()}, seconds{1}};
+    const std::vector<PayloadValue> values{dateTime, timestamp};
+    const auto golden = octets({0xe8, 0x07, 2, 29, 1, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff,
+                                0, 0, 0, 0, 0, 0, 0, 0x80, 1, 0, 0, 0});
+    EXPECT_EQ(require_value(encoder.encode(values)), golden);
+    EXPECT_EQ(require_value(encoder.decode(golden)), values);
+    require_value(encoder.validate(golden));
+    auto invalidDate = golden;
+    invalidDate[3] = std::byte{30};
+    expect_error(encoder.validate(invalidDate), ErrorCode::InvalidArgument, "payload.values[0]");
+    auto invalidOffset = golden;
+    invalidOffset.back() = std::byte{0x80};
+    expect_error(encoder.validate(invalidOffset), ErrorCode::InvalidArgument, "payload.values[1]");
+    expect_error(encoder.decode(invalidOffset), ErrorCode::InvalidArgument, "payload.values[1]");
+
+    const std::vector<PayloadValue> wrongOrder{timestamp, dateTime};
+    expect_error(encoder.encode(wrongOrder), ErrorCode::InvalidArgument, "payload.values[0]");
+    // A bad offset in a later value leaves all caller-owned bytes unchanged.
+    const std::vector<PayloadValue> invalidLate{dateTime, TimestampValue{timestamp._utc, days{1}}};
+    std::vector<std::byte> output(28, std::byte{0x5a});
+    expect_error(encoder.encode_into(invalidLate, output), ErrorCode::InvalidArgument, "payload.values[1]");
+    EXPECT_EQ(output, std::vector<std::byte>(28, std::byte{0x5a}));
+
+    civil._size = 12;
+    civil._logical._zone = ZoneRepresentation::Utc;
+    instant._size = 8;
+    instant._logical._zone = ZoneRepresentation::Utc;
+    const auto utc = codec(snapshot({civil, instant}, {civil._id, instant._id}));
+    const std::vector<PayloadValue> utcValues{DateTimeValue{dateTime._date, {nanoseconds{1}, {}}},
+                                              TimestampValue{UtcTimestamp{nanoseconds::max()}, {}}};
+    const auto utcGolden = octets({0xe8, 0x07, 2, 29, 1, 0, 0, 0, 0, 0, 0, 0,
+                                   0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f});
+    EXPECT_EQ(require_value(utc.encode(utcValues)), utcGolden);
+    EXPECT_EQ(require_value(utc.decode(utcGolden)), utcValues);
+    expect_error(utc.encode({std::get<DateTimeValue>(utcValues[0]), timestamp}), ErrorCode::InvalidArgument,
+                 "payload.values[1]");
+  }
+
+  TEST(AdvancedScalarPayloadTest, DurationsPreserveSignedCountsAndTheExactDeclaredUnit)
+  {
+    const std::array cases{
+        std::pair{EFieldBase::BASE_YEARS, DurationUnit::Years},
+        std::pair{EFieldBase::BASE_MONTHS, DurationUnit::Months},
+        std::pair{EFieldBase::BASE_DAYS, DurationUnit::Days},
+        std::pair{EFieldBase::BASE_HOURS, DurationUnit::Hours},
+        std::pair{EFieldBase::BASE_MINS, DurationUnit::Minutes},
+        std::pair{EFieldBase::BASE_SECS, DurationUnit::Seconds},
+        std::pair{EFieldBase::BASE_MILLISECS, DurationUnit::Milliseconds},
+        std::pair{EFieldBase::BASE_MICROSECS, DurationUnit::Microseconds},
+        std::pair{EFieldBase::BASE_NANOSECS, DurationUnit::Nanoseconds}};
+    const auto golden = octets({0, 0, 0, 0, 0, 0, 0, 0x80});
+    for (const auto& [base, unit] : cases)
+    {
+      SCOPED_TRACE(static_cast<unsigned>(unit));
+      const DurationValue duration{std::numeric_limits<std::int64_t>::min(), unit};
+      const auto encoder = codec(one_field_snapshot(logical_field(FieldLogicalKind::Duration, base, 8)));
+      EXPECT_EQ(require_value(encoder.encode({duration})), golden);
+      EXPECT_EQ(require_value(encoder.decode(golden)), (std::vector<PayloadValue>{duration}));
+      require_value(encoder.validate(golden));
+      expect_error(encoder.encode({duration._count}), ErrorCode::InvalidArgument);
+    }
+    const auto months = codec(one_field_snapshot(logical_field(FieldLogicalKind::Duration, EFieldBase::BASE_MONTHS, 8)));
+    expect_error(months.encode({DurationValue{1, DurationUnit::Years}}), ErrorCode::InvalidArgument);
+  }
+
+  TEST(AdvancedScalarPayloadTest, SequenceAndGuidAreApplicationValuesWithDistinctTypes)
+  {
+    const auto sequence = logical_field(FieldLogicalKind::Sequence, EFieldBase::BASE_UINT64, 8);
+    const auto identifier = logical_field(FieldLogicalKind::Guid, EFieldBase::BASE_BYTES, 16,
+                                          0xee000002, "Identifier");
+    const auto encoder = codec(snapshot({sequence, identifier}, {sequence._id, identifier._id}));
+    const SequenceValue number{0xf102030405060708ull};
+    const GuidValue guid{{std::byte{0x00}, std::byte{0x11}, std::byte{0x22}, std::byte{0x33},
+                          std::byte{0x44}, std::byte{0x55}, std::byte{0x66}, std::byte{0x77},
+                          std::byte{0x88}, std::byte{0x99}, std::byte{0xaa}, std::byte{0xbb},
+                          std::byte{0xcc}, std::byte{0xdd}, std::byte{0xee}, std::byte{0xff}}};
+    const auto golden = octets({8, 7, 6, 5, 4, 3, 2, 0xf1,
+                                0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
+                                0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff});
+    EXPECT_EQ(require_value(encoder.encode({number, guid})), golden);
+    EXPECT_EQ(require_value(encoder.decode(golden)), (std::vector<PayloadValue>{number, guid}));
+    require_value(encoder.validate(golden));
+    // Zero and max are legal application values, even when transport uses different sentinels.
+    require_value(encoder.encode({SequenceValue{0}, GuidValue{}}));
+    require_value(encoder.encode({SequenceValue{std::numeric_limits<std::uint64_t>::max()}, guid}));
+    expect_error(encoder.encode({number._value, guid}), ErrorCode::InvalidArgument, "payload.values[0]");
+    expect_error(encoder.encode({number, BitField128Value{guid._bytes}}), ErrorCode::InvalidArgument, "payload.values[1]");
+  }
+
   TEST(LogicalPayloadTest, SignedEightBitScalarsHaveIndependentTwosComplementBytes)
   {
     const auto encoder = codec(scalar_snapshot(EFieldBase::BASE_INT8, 1));
@@ -722,6 +928,41 @@ namespace
     EXPECT_EQ(require_value(encoder.encode({false, FixedAsciiValue{"CD"}})), octets({0, 'C', 'D'}));
     const auto empty = codec(snapshot({}, {}), 0);
     require_value(empty.encode_into({}, {}));
+  }
+
+  TEST(LogicalPayloadTest, CallerOutputMayOverlapAnInputValue)
+  {
+    const auto bits = logical_field(FieldLogicalKind::Bits, EFieldBase::BASE_UINT16, 2);
+    const auto encoder = codec(snapshot({bits}, {bits._id, bits._id}));
+    std::array<PayloadValue, 2> values{BitFieldValue{0x3456}, BitFieldValue{0xabcd}};
+    auto& backing = std::get<BitFieldValue>(values[1])._value;
+    const auto output = std::as_writable_bytes(std::span{&backing, 1}).first(4);
+    // A write of the first field can overlap the second field's input bytes.
+    // Both values must be read before the result is copied into caller storage.
+    require_value(encoder.encode_into(values, output));
+    const auto golden = octets({0x56, 0x34, 0xcd, 0xab});
+    EXPECT_TRUE(std::ranges::equal(output, golden));
+
+    values[0] = std::uint16_t{0};
+    expect_error(encoder.encode_into(values, output.first(3)), ErrorCode::InvalidArgument, "payload.output_size");
+    expect_error(encoder.encode_into(values, output), ErrorCode::InvalidArgument, "payload.values[0]");
+    EXPECT_TRUE(std::ranges::equal(output, golden));
+  }
+
+  TEST(LogicalPayloadTest, CallerOutputMayReuseTheOwnedAsciiBytes)
+  {
+    for (const auto size : {128u, 129u})
+    {
+      const auto ascii = logical_field(FieldLogicalKind::FixedAscii, EFieldBase::BASE_CHARS, size);
+      const auto encoder = codec(one_field_snapshot(ascii));
+      const std::string expected = "A" + std::string(size - 2, 'B') + '\0';
+      std::array<PayloadValue, 1> values{FixedAsciiValue{expected}};
+      auto& text = std::get<FixedAsciiValue>(values[0])._text;
+      auto output = std::as_writable_bytes(std::span{text.data(), text.size()});
+      // Include both sides of the staging boundary and a significant NUL byte.
+      require_value(encoder.encode_into(values, output));
+      EXPECT_EQ(text, expected);
+    }
   }
 
   TEST(LogicalPayloadTest, RepeatedLogicalFieldsKeepOrderAndExactByteBudgets)

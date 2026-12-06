@@ -2,7 +2,7 @@
 
 Milestone 3 implements `BinaryPayloadCodec` in [angaria/payload.h](../include/angaria/payload.h): step 3.1 introduced scalar values, and step 3.3 adds basic logical Fields and int8. A **payload** is the application data carried by a message. The codec converts the values of one exact registered schema into bytes and back. Step 3.4 adds the [portable message envelope](message-record.md); storage, publication, and delivery follow their implementation steps.
 
-The [ninth primer example](../examples/primer/09_payload.cpp) registers two Quote versions. The [tenth example](../examples/primer/10_logical_fields.cpp) uses TOML version 2 and logical values, including an exact caller-owned output buffer. Both operate without a Queue. See the [milestone 3 review plan](milestones/milestone-3.md) for the remaining work.
+The [ninth primer example](../examples/primer/09_payload.cpp) registers two Quote versions. The [tenth example](../examples/primer/10_logical_fields.cpp) uses TOML version 2 and logical values, including an exact caller-owned output buffer. The [thirty-third example](../examples/primer/33_scalar_formats.cpp) uses TOML version 4 and the extended scalars. These examples all operate without a Queue.
 
 ## Select an exact schema
 
@@ -39,11 +39,11 @@ The table above describes ordinary scalar Fields, whose logical kind is `None`. 
 | Logical kind | `PayloadValue` alternative | Constraint |
 | --- | --- | --- |
 | Boolean | `bool` | Exactly `00` or `01`; a raw byte is not a Boolean input. |
-| Bits | `BitFieldValue{unsigned_value}` | The value fits the registered 8/16/32/64-bit unsigned width. |
+| Bits up to 64 | `BitFieldValue{unsigned_value}` | The value fits the registered 8/16/32/64-bit unsigned width. |
 | Enumeration | `EnumValue{typed_integer}` | The exact underlying width/sign matches and the number has a registered label. For byte storage, use `EnumValue{std::uint8_t{1}}`. |
 | FixedAscii | `FixedAsciiValue{string}` | Exactly the declared number of bytes in `00..7f`, preserving NUL and caller-supplied padding. |
 
-There is no implicit wrapping, padding, truncation, or logical inference from names. The [logical Field contract](logical-fields.md) defines the metadata, enum canonicalization, and required file profile. Scalar and logical Fields share the same sequential packed layout; the exact schema supplies their meaning. `ScalarValue` remains an alias for `PayloadValue` so earlier scalar examples still compile.
+Each value must satisfy its declared representation exactly. The [logical Field contract](logical-fields.md) defines basic Field metadata and enum canonicalization. Step 9.2 adds [wide masks, calendar and time values, durations, sequences, and GUIDs](scalar-formats.md#binary-representations). All of them use the same sequential packed layout, with meaning supplied by the exact schema. `ScalarValue` remains an alias for `PayloadValue`.
 
 For Quote v1 with `PriceTicks` as int64 and `Quantity` as uint64, the values `-2` and `7` produce exactly 16 bytes:
 
@@ -80,4 +80,4 @@ Errors carry a path and message. Value errors identify the payload input, includ
 
 The Registry factory can also propagate errors from its snapshot operation, such as invalid ownership or failure to validate the Session. A payload codec does not bypass those Registry checks.
 
-Step 3.3 supports the eleven scalar bases and four logical kinds above. Compound Fields, pools, and additional payload formats follow later milestones. Recognition of another Field base in persisted metadata does not implement its payload encoding. The legacy [field templates](../include/angaria/field.h) and v0 queue demo have a separate earlier format and do not define this codec's layout.
+Compound Fields, pools, and additional structured payload formats follow later steps. Each supported Binary value pairs the storage base, logical metadata, and exact width described in the Field contracts. The legacy [field templates](../include/angaria/field.h) and v0 queue demo have a separate earlier format.

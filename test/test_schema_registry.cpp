@@ -611,6 +611,38 @@ namespace
     EXPECT_EQ(historical._messages.front()._descriptor.payload_format(), PayloadFormat::FixTagValue);
   }
 
+  TEST_F(SchemaRegistryTest, TemporalAttributesArePartOfExactFieldIdentity)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    auto date = field(0xee000001, "Date", EFieldBase::BASE_DATE, 2);
+    date._logical._kind = FieldLogicalKind::Date;
+    date._logical._dateShape = DateShape::Year;
+    auto time = field(0xee000002, "Time", EFieldBase::BASE_TIME, 12);
+    time._logical._kind = FieldLogicalKind::Time;
+    time._logical._clockNotation = ClockNotation::TwelveHour;
+    time._logical._zone = ZoneRepresentation::RecordedOffset;
+    EXPECT_EQ(require_value(actor.register_field(date)), date._id);
+    EXPECT_EQ(require_value(actor.register_field(time)), time._id);
+    const auto before = observe();
+
+    // Each change is independently valid and fits the same bytes. It still
+    // changes the meaning of the registered Field and must fail exact retry.
+    auto changed = date;
+    changed._logical._dateShape = DateShape::MonthDay;
+    expect_error(actor.register_field(changed), ErrorCode::Conflict);
+    changed = time;
+    changed._logical._clockNotation = ClockNotation::TwentyFourHour;
+    expect_error(actor.register_field(changed), ErrorCode::Conflict);
+    EXPECT_EQ(require_value(actor.register_field(date)), date._id);
+    EXPECT_EQ(require_value(actor.register_field(time)), time._id);
+    EXPECT_EQ(observe(), before);
+
+    auto reopened = require_value(Session::attach(_directory));
+    EXPECT_EQ(require_value(reopened.registry().describe_field(date._id))._logical, date._logical);
+    EXPECT_EQ(require_value(reopened.registry().describe_field(time._id))._logical, time._logical);
+  }
+
   // Unknown wire identities and malformed text are invalid input. Recognized
   // non-scalar bases remain explicit UnsupportedPolicy until their payload
   // encodings arrive; no rejection reserves an index or changes history.

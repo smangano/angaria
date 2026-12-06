@@ -1,6 +1,6 @@
 # Basic logical Field contract
 
-**Implemented in Milestone 3, Step 3.3, framework `0.3.3`.** The representations below are supported by `FieldDescriptor`, TOML versions 2 and 3, persisted definitions, and `BinaryPayloadCodec`. The current [native Session format](mapped-format.md) retains these logical Field encodings. The [tenth primer program](../examples/primer/10_logical_fields.cpp) demonstrates the public API and its [TOML configuration](../examples/primer/logical-fields.toml).
+**Implemented in Milestone 3, Step 3.3, framework `0.3.3`.** The representations below are supported by `FieldDescriptor`, TOML versions 2 through 4, persisted definitions, and `BinaryPayloadCodec`. The current [native Session format](mapped-format.md) retains these logical Field encodings. The [tenth primer program](../examples/primer/10_logical_fields.cpp) demonstrates the public API and its [TOML configuration](../examples/primer/logical-fields.toml).
 
 The [Wiki's Fields section](https://github.com/smangano/angaria/wiki/Angaria#fields) calls for booleans, bit fields, user-defined enumerations, and fixed-length ASCII sequences. A **logical representation** describes what a Field's bytes mean and which values are valid. Its **storage base** describes the underlying integer or character bytes. For example, a Boolean and a byte both occupy one byte, but only a Boolean restricts that byte to zero or one.
 
@@ -19,7 +19,7 @@ A Field's name never supplies missing type information: an untagged byte named `
 
 Step 3.3 also adds the Wiki's signed 8-bit integer as `BASE_INT8` at new explicit code **26**, with `std::int8_t` values and one-byte two's-complement encoding. Existing codes remain unchanged. Enum storage may be `byte` (unsigned 8-bit), `int8`, `int16`, `uint16`, `int32`, `uint32`, `int64`, or `uint64`. `char`, floating point, Boolean, another enumeration, and pooled representations cannot be enum storage bases. Signed bounds are `-2^(bits-1)..2^(bits-1)-1`; unsigned bounds are `0..2^bits-1`.
 
-Bit-field widths follow the Wiki's discrete widths. They are independent Fields, without packing adjacent Fields or naming individual bits in this step. Widths 128 and 256 and additional bit metadata remain milestone 9 work.
+Bit-field widths follow the Wiki's discrete widths. Each mask occupies one independent Field. [Step 9.2](scalar-formats.md) adds widths of 128 and 256 with dedicated fixed-size value types.
 
 Fixed ASCII has no automatic terminator, padding, trimming, truncation, or Unicode conversion. A caller wanting `IBM` in a six-byte Field supplies `IBM` followed by three chosen ASCII bytes. Supplying three bytes to a six-byte Field fails. A generic inspector must escape control bytes so embedded NULs and line breaks remain visible. Variable-length UTF-8 strings, symbols, and shared pools remain milestone 9 work.
 
@@ -35,7 +35,7 @@ Logical kind, storage base, size, enum labels/values, name, and documentation ar
 
 ## TOML version 2
 
-Version 2 introduces the Field forms below and the `int8` scalar type. Version 3 keeps the same Field syntax and adds [bounded byte message schemas](configuration.md#bounded-byte-message-declarations). Version 1 keeps its scalar syntax. Unknown or inapplicable keys are configuration errors.
+Version 2 introduces the Field forms below and the `int8` scalar type. Version 3 adds [bounded byte message schemas](configuration.md#bounded-byte-message-declarations), and version 4 adds [extended scalar Fields](scalar-formats.md#declare-fields-in-toml). Both retain the version-2 Field forms. Version 1 keeps its scalar syntax. Unknown or inapplicable keys are configuration errors.
 
 | Field `type` | Additional required keys | Effective metadata |
 | --- | --- | --- |

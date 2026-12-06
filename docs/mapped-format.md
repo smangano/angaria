@@ -1,6 +1,6 @@
-# Native Session format 5.9
+# Native Session format 5.10
 
-Step **9.1**, framework **0.9.1**, uses native Session format **5.9**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **9.2**, framework **0.9.2**, uses native Session format **5.10**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
@@ -30,7 +30,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **9**. |
+| 8 / 10 | u16 each | Major **5**, minor **10**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -61,6 +61,19 @@ The immutable Schema body has an **88-byte fixed prefix**. Its declared type and
 | 80 | u64 | Field count | Format selector. Zero for generic opaque bytes, `7` for FIX TagValue, `8` for SBE. |
 
 The decoder reads the profile before interpreting the next words. A nonempty fixed-Binary Field array starts at byte 88 of the body and retains each full u32 Field ID in order. A bounded byte body starts its text slices at byte 88. The same canonical text and allocation-padding rules apply to both profiles. Stored unknown profiles, invalid maxima, unsupported bounded format selectors, and malformed slices return `IoError`. [Schema codec](../src/schema_metadata.cpp) · [Labeled byte contract](labeled-payloads.md)
+
+## Scalar Field attributes
+
+A logical Field stores its attributes immediately after its 88-byte fixed prefix. The first u16 stores attribute encoding `1` and the next u16 stores the kind. Format 5.10 assigns `5` to Date, `6` to Time, `7` to DateTime, `8` to Timestamp, `9` to Duration, `10` to Sequence, and `11` to GUID. Existing bit-field kind `2` now also admits sizes 16 and 32 with the byte-array base. Time uses Field base code `27`. A Duration's unit is identified by its existing Field base code.
+
+| Attribute-relative byte | Valid values |
+| ---: | --- |
+| 4 | Date shape `0` calendar date, `1` year/month, `2` year, `3` month/day. |
+| 5 | Time notation `0` 24-hour, `1` 12-hour. |
+| 6 | Time, DateTime or Timestamp zone `0` UTC, `1` recorded offset. |
+| 7 | Reserved zero. |
+
+Bytes unused by the selected kind must be zero. The decoder validates the kind, storage base, options and fixed size before exposing the definition. [Scalar wire layouts](scalar-formats.md) · [Field codec](../src/schema_metadata.cpp)
 
 ## Administrative commit and the seal
 

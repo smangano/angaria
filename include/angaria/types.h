@@ -43,7 +43,8 @@ namespace angaria
     BASE_BYTES,
     BASE_SYMBOL,
     BASE_STRING,
-    BASE_INT8 = 26
+    BASE_INT8 = 26,
+    BASE_TIME = 27
   };
 
   template <typename T>

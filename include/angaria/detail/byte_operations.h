@@ -93,4 +93,17 @@ namespace angaria::detail
     }
     return static_cast<Signed>(-Signed{1} - static_cast<Signed>(std::numeric_limits<Unsigned>::max() - bits));
   }
+
+  template <typename Signed>
+  constexpr Signed read_signed_le(std::span<const std::byte> bytes, std::size_t offset)
+  {
+    return signed_from_bits<Signed>(read_unsigned_le<std::make_unsigned_t<Signed>>(bytes, offset));
+  }
+
+  template <typename Signed>
+  constexpr void write_signed_le(std::span<std::byte> bytes, std::size_t offset, Signed value)
+  {
+    static_assert(std::is_signed_v<Signed> && std::is_integral_v<Signed> && sizeof(Signed) <= 8);
+    write_unsigned_le(bytes, offset, static_cast<std::make_unsigned_t<Signed>>(value));
+  }
 } // namespace angaria::detail

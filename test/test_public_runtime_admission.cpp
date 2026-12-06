@@ -2,6 +2,9 @@
 // open endpoints, and handle explicit publication/processing results. Private
 // infrastructure is used only for observation and the administrative/local
 // lock regressions below; ordinary message exchange uses the public API.
+#include "angaria/capture.h"
+#include "angaria/inspection.h"
+#include "angaria/log.h"
 #include "public_runtime_fixture.h"
 #include "result_assertions.h"
 #include "native_fixture.h"
@@ -19,6 +22,7 @@
 #include <mutex>
 #include <optional>
 #include <span>
+#include <sstream>
 #include <stop_token>
 #include <string>
 #include <thread>
@@ -103,6 +107,77 @@ namespace
     const auto bytes = fixture.payload(3);
     expect_accepted(require_value(writer.send(first, fixture.message(bytes))), first, fixture.queues()[0]);
     EXPECT_EQ(require_value(producer.publication_status(first))._status, AcceptanceStatus::Accepted);
+  }
+
+  TEST(PublicRuntimeAdmission, ScalarFieldsAreValidatedBeforeSendAndRetainTheirMeaningInReplay)
+  {
+    using namespace std::chrono;
+    PublicRuntimeFixture fixture;
+    auto& created = fixture.created();
+    auto registry = created._creator.registry();
+    FieldDescriptor clock;
+    clock._name = "FeedTime";
+    clock._id = FieldId{0xee000002};
+    clock._base = EFieldBase::BASE_TIME;
+    clock._size = 12;
+    clock._logical._kind = FieldLogicalKind::Time;
+    clock._logical._zone = ZoneRepresentation::RecordedOffset;
+    FieldDescriptor sequence;
+    sequence._name = "FeedSequence";
+    sequence._id = FieldId{0xee000003};
+    sequence._base = EFieldBase::BASE_UINT64;
+    sequence._size = 8;
+    sequence._logical._kind = FieldLogicalKind::Sequence;
+    MessageDescriptor tick;
+    tick._name = "Tick";
+    tick._schema = {MessageType{2}, 1};
+    tick._fields = {require_value(registry.register_field(clock)), require_value(registry.register_field(sequence))};
+    const auto schema = require_value(registry.register_message(tick));
+    const auto codec = require_value(BinaryPayloadCodec::from_registry(registry, schema, 20));
+    const std::array<PayloadValue, 2> values{TimeValue{hours{9} + nanoseconds{42}, seconds{3600}}, SequenceValue{78}};
+    const auto payload = require_value(codec.encode(values));
+    auto writer = require_value(created._creator.open_writer(fixture.queues()[0]));
+    auto consumer = require_value(created._session.attach_task(fixture.consumer_ids()[0]));
+    auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+    const auto id = require_value(created._creator.next_publication_id());
+    MessageHeader header;
+    header._schema = schema;
+    header._payloadBytes = payload.size();
+
+    // A raw Binary MessageView can bypass the application codec. The writer
+    // rejects an out-of-range clock before acceptance, then accepts the same ID
+    // once the bytes are corrected. The application sequence stays separate.
+    auto malformed = payload;
+    std::fill_n(malformed.begin(), 8, std::byte{0xff});
+    expect_error(writer.send(id, MessageView{header, malformed}), ErrorCode::InvalidArgument);
+    expect_accepted(require_value(writer.send(id, MessageView{header, payload})), id, fixture.queues()[0]);
+    expect_error(writer.send(id, MessageView{header, malformed}), ErrorCode::Conflict);
+    const auto received = source.receive();
+    const auto* delivery = std::get_if<Delivery>(&received);
+    ASSERT_NE(delivery, nullptr);
+    const auto copy = require_value(delivery->_message.copy_message(20));
+    EXPECT_EQ(require_value(copy.decode(codec)), (std::vector<PayloadValue>{values[0], values[1]}));
+    EXPECT_EQ(delivery->_message._header._queueSequence, 1u);
+    require_value(source.acknowledge(delivery->_token));
+    require_value(source.close());
+
+    auto archive = require_value(LogArchive::capture_live(created._session));
+    EXPECT_EQ(archive.publication_count(), 1u);
+    auto cursor = require_value(archive.publications());
+    const auto replayed = require_value(cursor.read_next());
+    ASSERT_TRUE(replayed);
+    EXPECT_EQ(replayed->_message._header._publication, id);
+    EXPECT_EQ(replayed->_message._payload, payload);
+    const auto inspector = require_value(MessageInspector::from_snapshot(archive.session(), require_value(archive.catalog())));
+    std::stringstream stream;
+    require_value(archive.export_capture(stream));
+    auto reader = require_value(MessageCaptureReader::create(stream, 512, 1024));
+    const auto captured = require_value(reader.read_next());
+    ASSERT_TRUE(captured);
+    EXPECT_EQ(captured->_payload, payload);
+    const auto output = require_value(inspector.inspect(MessageRecordView{captured->_header, captured->_payload}));
+    EXPECT_NE(output.find("\"FeedTime\" time<24h,recorded_offset> = 09:00:00.000000042+01:00:00"), std::string::npos);
+    EXPECT_NE(output.find("\"FeedSequence\" sequence = 78"), std::string::npos);
   }
 
   TEST(PublicRuntimeAdmission, DefaultAcknowledgmentKeepsAnExactPinUntilAcknowledgeOrRelease)

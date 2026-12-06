@@ -292,7 +292,47 @@ namespace angaria
     Boolean,
     Bits,
     Enumeration,
-    FixedAscii
+    FixedAscii,
+    Date,
+    Time,
+    DateTime,
+    Timestamp,
+    Duration,
+    Sequence,
+    Guid
+  };
+
+  enum class DateShape
+  {
+    CalendarDate,
+    YearMonth,
+    Year,
+    MonthDay
+  };
+
+  enum class ClockNotation
+  {
+    TwentyFourHour,
+    TwelveHour
+  };
+
+  enum class ZoneRepresentation
+  {
+    Utc,
+    RecordedOffset
+  };
+
+  enum class DurationUnit
+  {
+    Years,
+    Months,
+    Days,
+    Hours,
+    Minutes,
+    Seconds,
+    Milliseconds,
+    Microseconds,
+    Nanoseconds
   };
 
   // Metadata numbers retain signedness and the entire 64-bit range. The
@@ -311,6 +351,9 @@ namespace angaria
   {
     FieldLogicalKind _kind{FieldLogicalKind::None};
     std::vector<EnumeratorDescriptor> _enumerators{};
+    DateShape _dateShape{DateShape::CalendarDate};
+    ClockNotation _clockNotation{ClockNotation::TwentyFourHour};
+    ZoneRepresentation _zone{ZoneRepresentation::Utc};
 
     bool operator==(const FieldLogicalMetadata&) const = default;
   };
