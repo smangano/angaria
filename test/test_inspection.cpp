@@ -174,6 +174,41 @@ namespace
         "  [7] \"Anniversary\" date<month_day> = --02-29\n");
   }
 
+  TEST(MessageInspection, RendersCompoundValuesWithTheirExactChildDefinitions)
+  {
+    auto code = field(1, "Side", EFieldBase::BASE_BYTE, 1, FieldLogicalKind::Enumeration);
+    code._logical._enumerators = {{"Buy", std::uint64_t{1}}};
+    auto array = field(2, "Sides", EFieldBase::BASE_BYTES, 2, FieldLogicalKind::Array);
+    array._logical._compoundFields = {code._id};
+    array._logical._compoundCount = 2;
+    auto tuple = field(3, "Row", EFieldBase::BASE_BYTES, 2, FieldLogicalKind::Tuple);
+    tuple._logical._compoundFields = {array._id};
+    auto group = field(4, "Rows", EFieldBase::BASE_BYTES, 8, FieldLogicalKind::RepeatingGroup);
+    group._logical._compoundFields = {tuple._id};
+    group._logical._compoundCount = 2;
+    auto definitions = catalog({group, tuple, array, code});
+    definitions._messages[0]._descriptor._fields = {group._id, tuple._id, array._id};
+
+    const EnumValue side{std::uint8_t{1}};
+    const ArrayValue sides{{side, side}};
+    const TupleValue row{{sides}};
+    const GroupValue rows{{TupleValue{{row}}}};
+    const auto bytes = encode(definitions, {rows, row, sides});
+    const auto inspector = angaria::test_support::require_value(MessageInspector::from_snapshot(source_session, definitions));
+    const auto output = angaria::test_support::require_value(inspector.inspect(bytes));
+    EXPECT_EQ(output, heading() +
+        "  [0] \"Rows\" group<max_rows=2> = [(([\"Buy\" (1), \"Buy\" (1)]))]\n"
+        "  [1] \"Row\" tuple = ([\"Buy\" (1), \"Buy\" (1)])\n"
+        "  [2] \"Sides\" array<2> = [\"Buy\" (1), \"Buy\" (1)]\n");
+
+    InspectionLimits budget;
+    budget._maxTextBytes = output.size() - 1;
+    const auto limited = angaria::test_support::require_value(MessageInspector::from_snapshot(source_session, definitions, budget));
+    expect_error(limited.inspect(bytes), ErrorCode::CapacityExceeded);
+    definitions._fields.pop_back();
+    expect_error(MessageInspector::from_snapshot(source_session, definitions), ErrorCode::InvalidArgument);
+  }
+
   // Catalog names are valid UTF-8 but may contain controls. Every metadata byte
   // is escaped under the same rules as values, so names cannot inject lines.
   TEST(MessageInspection, EscapesMetadataLabelsQuotesBackslashesAndNonAscii)
@@ -544,7 +579,7 @@ namespace
     mapped::SuperblockBytes bytes{};
     angaria::test_support::require_value(file.read_exact(0, bytes));
     const auto profile = angaria::test_support::require_value(mapped::decode_superblock(bytes));
-    EXPECT_EQ(profile._formatMinor, 10u);
+    EXPECT_EQ(profile._formatMinor, 11u);
     EXPECT_EQ(profile._requiredFeatures, 0xffu);
   }
 

@@ -4,6 +4,7 @@
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/field_representation.h"
 #include "angaria/detail/identity_helpers.h"
+#include "compound_fields.h"
 #include "runtime_state.h"
 #include "schema_metadata.h"
 #include "topology_append.h"
@@ -36,7 +37,7 @@ namespace angaria::detail
   {
     using Table = std::shared_ptr<cpptoml::table>;
     using Node = std::shared_ptr<cpptoml::base>;
-    constexpr std::uint64_t latest_configuration_version = 4;
+    constexpr std::uint64_t latest_configuration_version = 5;
 
     [[noreturn]] void invalid(const std::string& path, const std::string& message)
     {
@@ -302,6 +303,23 @@ namespace angaria::detail
         {
           return kind;
         }
+      }
+      return std::nullopt;
+    }
+
+    std::optional<FieldLogicalKind> compound_field_kind(std::string_view type)
+    {
+      if (type == "array")
+      {
+        return FieldLogicalKind::Array;
+      }
+      if (type == "tuple")
+      {
+        return FieldLogicalKind::Tuple;
+      }
+      if (type == "repeating_group")
+      {
+        return FieldLogicalKind::RepeatingGroup;
       }
       return std::nullopt;
     }
@@ -617,6 +635,12 @@ namespace angaria::detail
       DeliveryPolicy _delivery{};
     };
 
+    struct FieldReference
+    {
+      std::size_t _position{};
+      unsigned _depth{};
+    };
+
     class PlanParser
     {
     public:
@@ -736,7 +760,7 @@ namespace angaria::detail
         check_text(name, path);
         if (const auto declared = _fields.find(name); declared != _fields.end())
         {
-          return declared->second;
+          return _plan._fields[declared->second._position]._descriptor._id;
         }
         if (_existing)
         {
@@ -746,6 +770,114 @@ namespace angaria::detail
           }
         }
         invalid(path, "Field reference '" + name + "' does not resolve");
+      }
+
+      unsigned registered_field_depth(const FieldDescriptor& descriptor)
+      {
+        if (!compound_kind(descriptor._logical._kind))
+        {
+          return 0;
+        }
+        if (const auto cached = _registeredFieldDepths.find(descriptor._id); cached != _registeredFieldDepths.end())
+        {
+          return cached->second;
+        }
+        // Registry snapshots expose only previously validated compound graphs.
+        std::vector<unsigned> depths;
+        depths.reserve(descriptor._logical._compoundFields.size());
+        for (const auto id : descriptor._logical._compoundFields)
+        {
+          depths.push_back(registered_field_depth(*_registeredFieldsById.at(id)));
+        }
+        const auto depth = compound_field_depth(depths, ErrorCode::InvalidConfiguration);
+        _registeredFieldDepths.emplace(descriptor._id, depth);
+        return depth;
+      }
+
+      const FieldDescriptor& compound_member(const std::string& name, const std::string& path,
+                                             unsigned& depth)
+      {
+        check_text(name, path);
+        if (const auto declared = _fields.find(name); declared != _fields.end())
+        {
+          depth = declared->second._depth;
+          return _plan._fields[declared->second._position]._descriptor;
+        }
+        if (_existing)
+        {
+          if (!_registeredFields)
+          {
+            _registeredFields.emplace(runtime_value(_existing->snapshot())._fields);
+            for (const auto& field : *_registeredFields)
+            {
+              const auto& descriptor = field._descriptor;
+              _registeredFieldsByName.emplace(descriptor._name, &descriptor);
+              _registeredFieldsById.emplace(descriptor._id, &descriptor);
+            }
+          }
+          if (const auto registered = _registeredFieldsByName.find(name); registered != _registeredFieldsByName.end())
+          {
+            depth = registered_field_depth(*registered->second);
+            return *registered->second;
+          }
+        }
+        invalid(path, "Child Field '" + name + "' must already be declared or registered");
+      }
+
+      unsigned parse_compound_field(const Table& table, const std::string& path, FieldLogicalKind kind,
+                                    FieldDescriptor& descriptor)
+      {
+        constexpr auto maxCount = std::numeric_limits<std::uint32_t>::max();
+        descriptor._base = EFieldBase::BASE_BYTES;
+        auto& logical = descriptor._logical;
+        logical._kind = kind;
+        std::vector<const FieldDescriptor*> children;
+        std::vector<unsigned> depths;
+        if (kind == FieldLogicalKind::Array)
+        {
+          check_keys(table, path, {"name", "type", "id", "doc", "element", "count"});
+          logical._compoundCount = static_cast<std::uint32_t>(unsigned_value(table, "count", path, 1, maxCount));
+          unsigned depth{};
+          const auto& child = compound_member(string_value(table, "element", path), path + ".element", depth);
+          children.push_back(&child);
+          depths.push_back(depth);
+        }
+        else
+        {
+          if (kind == FieldLogicalKind::RepeatingGroup)
+          {
+            check_keys(table, path, {"name", "type", "id", "doc", "fields", "max_rows"});
+            logical._compoundCount = static_cast<std::uint32_t>(unsigned_value(table, "max_rows", path, 1, maxCount));
+          }
+          else
+          {
+            check_keys(table, path, {"name", "type", "id", "doc", "fields"});
+          }
+          const auto names = string_array(table, "fields", path);
+          if (names.empty())
+          {
+            invalid(path + ".fields", "A compound Field requires at least one child Field");
+          }
+          children.reserve(names.size());
+          depths.reserve(names.size());
+          for (std::size_t index = 0; index < names.size(); ++index)
+          {
+            unsigned depth{};
+            const auto& child = compound_member(names[index], indexed_path(path + ".fields", index), depth);
+            children.push_back(&child);
+            depths.push_back(depth);
+          }
+        }
+        logical._compoundFields.reserve(children.size());
+        for (const auto* child : children)
+        {
+          logical._compoundFields.push_back(child->_id);
+        }
+        return at_path(path, [&]
+        {
+          descriptor._size = compound_field_width(descriptor, children, ErrorCode::InvalidConfiguration);
+          return compound_field_depth(depths, ErrorCode::InvalidConfiguration);
+        });
       }
 
       void parse_tasks(std::string_view creator)
@@ -1008,6 +1140,11 @@ namespace angaria::detail
           const auto path = indexed_path("fields", index);
           const auto type = string_value(table, "type", path);
           const auto advanced = advanced_field_kind(type);
+          const auto compound = compound_field_kind(type);
+          if (compound && _version < 5)
+          {
+            invalid(path + ".type", "Field type '" + type + "' requires config_version = 5");
+          }
           if (_version < 4)
           {
             for (const auto* key : {"shape", "notation", "zone", "unit"})
@@ -1048,11 +1185,12 @@ namespace angaria::detail
           {
             check_keys(table, path, {"name", "type", "id", "doc", "size"});
           }
-          else if (!advanced || _version < 4)
+          else if (!compound && (!advanced || _version < 4))
           {
             check_keys(table, path, {"name", "type", "id", "doc"});
           }
           FieldDescriptor descriptor;
+          unsigned depth{};
           const auto fieldName = borrowed_string_value(table, "name", path);
           const auto fieldDoc = borrowed_string_value(table, "doc", path, false);
           check_text(fieldName, path + ".name");
@@ -1114,6 +1252,10 @@ namespace angaria::detail
           {
             parse_advanced_field(table, path, *advanced, descriptor);
           }
+          else if (compound)
+          {
+            depth = parse_compound_field(table, path, *compound, descriptor);
+          }
           else
           {
             descriptor._base = field_base(table, "type", path);
@@ -1126,7 +1268,7 @@ namespace angaria::detail
             descriptor = runtime_value(mapped::canonicalize_field_descriptor(descriptor));
             runtime_validate_field_policy(descriptor, ErrorCode::InvalidConfiguration);
           });
-          if (!_fields.emplace(descriptor._name, descriptor._id).second)
+          if (!_fields.emplace(descriptor._name, FieldReference{_plan._fields.size(), depth}).second)
           {
             invalid(path + ".name", "Duplicate Field name '" + descriptor._name + "'");
           }
@@ -1489,7 +1631,11 @@ namespace angaria::detail
       bool _allowLoss{};
       ConfigurationPlan _plan;
       std::map<std::string, TaskReference> _tasks;
-      std::map<std::string, FieldId> _fields;
+      std::map<std::string, FieldReference> _fields;
+      std::optional<std::vector<FieldSnapshot>> _registeredFields;
+      std::map<std::string_view, const FieldDescriptor*> _registeredFieldsByName;
+      std::map<FieldId, const FieldDescriptor*> _registeredFieldsById;
+      std::map<FieldId, unsigned> _registeredFieldDepths;
       std::map<std::string, SourceReference> _sources;
       std::map<std::string, QueueReference> _queues;
       std::set<std::string> _setNames;

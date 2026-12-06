@@ -5,6 +5,8 @@
 #include "angaria/detail/text_escaping.h"
 #include "angaria/detail/wire_codes.h"
 #include "angaria/runtime.h"
+#include "compound_fields.h"
+#include "compound_payload_layout.h"
 #include "schema_metadata.h"
 
 #include <array>
@@ -100,6 +102,10 @@ namespace angaria
           bytes = add_bytes(bytes, entry._name.size());
         }
       }
+      else if (detail::compound_kind(field._logical._kind))
+      {
+        bytes = add_bytes(bytes, add_bytes(16, multiply_bytes(field._logical._compoundFields.size(), 4)));
+      }
       else if (field._logical._kind != FieldLogicalKind::None)
       {
         bytes = add_bytes(bytes, 8);
@@ -151,6 +157,16 @@ namespace angaria
         if (!fields.emplace(field._id, &field).second || !fieldNames.insert(field._name).second)
         {
           fail(ErrorCode::InvalidArgument, "inspection.catalog.fields", "Field IDs and names must uniquely identify definitions");
+        }
+      }
+      for (const auto& entry : snapshot._fields)
+      {
+        for (const auto child : entry._descriptor._logical._compoundFields)
+        {
+          if (!fields.contains(child))
+          {
+            fail(ErrorCode::InvalidArgument, "inspection.catalog.fields", "Compound Field references a missing child");
+          }
         }
       }
       std::set<std::pair<MessageType, std::uint32_t>> identities;
@@ -338,6 +354,19 @@ namespace angaria
       case FieldLogicalKind::Guid:
         text.append("guid");
         return;
+      case FieldLogicalKind::Array:
+        text.append("array<");
+        text.integer(field._logical._compoundCount);
+        text.append(">");
+        return;
+      case FieldLogicalKind::Tuple:
+        text.append("tuple");
+        return;
+      case FieldLogicalKind::RepeatingGroup:
+        text.append("group<max_rows=");
+        text.integer(field._logical._compoundCount);
+        text.append(">");
+        return;
       }
       fail(ErrorCode::InvalidArgument, "inspection.field", "Unknown logical Field kind");
     }
@@ -447,7 +476,26 @@ namespace angaria
       }
     }
 
-    void render_value(BoundedText& text, const FieldDescriptor& field, const PayloadValue& value)
+    void render_value(BoundedText& text, const FieldDescriptor& field, const PayloadValue& value,
+                       const detail::CompoundPayloadNode* node);
+
+    void render_tuple(BoundedText& text, const TupleValue& tuple, const detail::CompoundPayloadNode& node)
+    {
+      text.append("(");
+      for (std::size_t index = 0; index < tuple._fields.size(); ++index)
+      {
+        if (index != 0)
+        {
+          text.append(", ");
+        }
+        const auto* child = node._children[index];
+        render_value(text, child->_field, tuple._fields[index], child);
+      }
+      text.append(")");
+    }
+
+    void render_value(BoundedText& text, const FieldDescriptor& field, const PayloadValue& value,
+                       const detail::CompoundPayloadNode* node)
     {
       std::visit([&](const auto& item)
       {
@@ -550,6 +598,44 @@ namespace angaria
             text.hex(std::to_integer<unsigned>(item._bytes[index]), 2);
           }
         }
+        else if constexpr (std::is_same_v<T, ArrayValue> || std::is_same_v<T, TupleValue> || std::is_same_v<T, GroupValue>)
+        {
+          if (!node)
+          {
+            fail(ErrorCode::InvalidState, "inspection.field", "Compound Field has no compiled child layout");
+          }
+          if constexpr (std::is_same_v<T, TupleValue>)
+          {
+            render_tuple(text, item, *node);
+          }
+          else if constexpr (std::is_same_v<T, ArrayValue>)
+          {
+            const auto* element = node->_children.front();
+            text.append("[");
+            for (std::size_t index = 0; index < item._elements.size(); ++index)
+            {
+              if (index != 0)
+              {
+                text.append(", ");
+              }
+              render_value(text, element->_field, item._elements[index], element);
+            }
+            text.append("]");
+          }
+          else
+          {
+            text.append("[");
+            for (std::size_t index = 0; index < item._rows.size(); ++index)
+            {
+              if (index != 0)
+              {
+                text.append(", ");
+              }
+              render_tuple(text, item._rows[index], *node);
+            }
+            text.append("]");
+          }
+        }
         else if constexpr (std::is_floating_point_v<T>)
         {
           render_float(text, item);
@@ -578,7 +664,7 @@ namespace angaria
 
     std::string render_message(const MessageRecordView& record, const MessageDescriptor& message,
                                  std::span<const FieldDescriptor> fields, std::span<const PayloadValue> values,
-                                 std::uint64_t textLimit)
+                                 std::uint64_t textLimit, const detail::CompoundPayloadLayout* layout = nullptr)
     {
       const auto& header = record._header;
       const auto& producer = header._publication._producer;
@@ -620,7 +706,7 @@ namespace angaria
         text.append(" ");
         render_type(text, fields[index]);
         text.append(" = ");
-        render_value(text, fields[index], values[index]);
+        render_value(text, fields[index], values[index], layout ? layout->_roots[index] : nullptr);
         text.append("\n");
       }
       return std::move(text).finish();
@@ -795,7 +881,7 @@ namespace angaria
       const auto codec = detail::value_or_throw<InspectionFailure>(BinaryPayloadCodec::from_snapshot(
           _catalog, selected->_schema, _limits._maxRecordBytes - MessageRecordCodec::header_bytes));
       const auto values = detail::value_or_throw<InspectionFailure>(MessageRecordCodec::decode_binary(record, codec, _session));
-      return render_message(record, *selected, codec.fields(), values, _limits._maxTextBytes);
+      return render_message(record, *selected, codec.fields(), values, _limits._maxTextBytes, codec._compoundLayout.get());
     }
     catch (...)
     {

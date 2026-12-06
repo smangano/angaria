@@ -1447,6 +1447,28 @@ February 30 returned InvalidArgument.
 
 The sample number 42 belongs to the application. Angaria assigns separate identities when the application publishes a message to a Queue. [Scalar representations and limits](scalar-formats.md)
 
+## 34. Combine arrays, tuples, and repeating groups
+
+A **fixed array** uses the same Field definition for every element. A **tuple** keeps a fixed set of Fields in a declared order, and their types can differ. A **repeating group** uses a single row definition and carries as many rows as the application needs, up to a declared limit.
+
+The [TOML file](../examples/primer/compound-fields.toml) declares a room sensor message. `CurrentReadings` is an array of three unsigned readings. `Status` is a tuple with the sensor ID and a Boolean ready flag. Each `History` row contains that same status tuple and one reading. Define a child Field before the configuration entry that refers to it.
+
+The [program](../examples/primer/34_compound_fields.cpp) compiles the exact schema and constructs its values with `ArrayValue`, `TupleValue`, and `GroupValue`. It encodes and decodes two history rows, checks the full round trip, and tries an empty history and one with too many rows. The returned bytes and decoded values own their contents.
+
+```sh
+mkdir "$primer_workspace/34-compound-fields"
+cp examples/primer/compound-fields.toml "$primer_workspace/34-compound-fields/settings.toml"
+./build/angaria_primer_34_compound_fields "$primer_workspace/34-compound-fields/settings.toml"
+```
+
+```text
+Round-tripped three readings, one status tuple, and 2 history rows in 24 Binary bytes.
+An empty history group uses 24 Binary bytes for the same message.
+Four history rows returned InvalidArgument.
+```
+
+The message uses six bytes for its array and two for its status tuple. The group uses four bytes for the active row count and four for each of three reserved row slots. Every message therefore uses 24 bytes, and the decoder returns as many history rows as the count describes. [Compound Field contract](compound-fields.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1514,7 +1536,7 @@ The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 9 | Use compound Fields, shared pools, constraints, and additional serialization formats. |
+| 9 | Use shared pools, constraints, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.

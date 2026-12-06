@@ -7,6 +7,7 @@
 #include "angaria/detail/identity_helpers.h"
 #include "angaria/detail/wire_codes.h"
 
+#include "compound_fields.h"
 #include "definition_metadata.h"
 #include "producer_log_format.h"
 
@@ -120,6 +121,20 @@ namespace angaria::detail::mapped
       }
     }
 
+    void check_compound_shape(FieldLogicalKind kind, std::uint32_t count, std::uint64_t members,
+                              ErrorCode code)
+    {
+      codec_require(members > 0 && members <= std::numeric_limits<std::uint32_t>::max(),
+              code, "field.compound_fields", "A compound Field requires an encodable, nonempty list of child Fields");
+      if (kind == FieldLogicalKind::Array)
+      {
+        codec_require(members == 1, code, "field.compound_fields", "An array requires exactly one element Field");
+      }
+      const bool tuple = kind == FieldLogicalKind::Tuple;
+      codec_require((count == 0) == tuple, code, "field.compound_count",
+              "Tuple count must be zero and array and group counts must be positive");
+    }
+
     void check_logical(const FieldDescriptor& descriptor, ErrorCode code)
     {
       const auto& logical = descriptor._logical;
@@ -129,6 +144,11 @@ namespace angaria::detail::mapped
       {
         codec_require(logical._enumerators.empty(), code, "field.enumerators",
                 "Only an enumeration Field can contain enumerator entries");
+      }
+      if (!compound_kind(logical._kind))
+      {
+        codec_require(logical._compoundFields.empty() && logical._compoundCount == 0, code,
+                "field.compound_fields", "Only compound Fields can declare child Fields or a repeat count");
       }
       switch (logical._kind)
       {
@@ -166,6 +186,18 @@ namespace angaria::detail::mapped
       case FieldLogicalKind::FixedAscii:
         codec_require(descriptor._base == EFieldBase::BASE_CHARS && descriptor._size != 0,
                 code, "field.logical", "A fixed ASCII Field requires chars storage and a positive byte size");
+        return;
+      case FieldLogicalKind::Array:
+      case FieldLogicalKind::Tuple:
+      case FieldLogicalKind::RepeatingGroup:
+        codec_require(descriptor._base == EFieldBase::BASE_BYTES && descriptor._size != 0, code,
+                "field.logical", "A compound Field requires byte storage and a positive wire width");
+        check_compound_shape(logical._kind, logical._compoundCount, logical._compoundFields.size(), code);
+        for (const auto child : logical._compoundFields)
+        {
+          codec_require(valid_field_id(child) && child != descriptor._id, code, "field.compound_fields",
+                  "A compound Field requires valid child IDs distinct from its own identity");
+        }
         return;
       case FieldLogicalKind::Enumeration:
         break;
@@ -210,6 +242,11 @@ namespace angaria::detail::mapped
       if (descriptor._logical._kind == FieldLogicalKind::None)
       {
         return 0;
+      }
+      if (compound_kind(descriptor._logical._kind))
+      {
+        // The validated member count fits u32.
+        return 16 + std::uint64_t{descriptor._logical._compoundFields.size()} * 4;
       }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)
       {
@@ -324,6 +361,18 @@ namespace angaria::detail::mapped
       {
         bytes[fixed_bytes + 6] = static_cast<std::byte>(*wire::encode(logical._zone, wire::zone_representations, 0));
       }
+      if (compound_kind(logical._kind))
+      {
+        write_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 8, logical._compoundCount);
+        write_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 12,
+                                         static_cast<std::uint32_t>(logical._compoundFields.size()));
+        for (std::size_t index = 0; index < logical._compoundFields.size(); ++index)
+        {
+          write_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 16 + index * 4,
+                                             static_cast<std::uint32_t>(logical._compoundFields[index]));
+        }
+        return;
+      }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)
       {
         return;
@@ -391,6 +440,26 @@ namespace angaria::detail::mapped
         descriptor._logical._clockNotation = *clockNotation;
         descriptor._logical._zone = *zone;
         check_temporal_settings(descriptor._logical, ErrorCode::IoError);
+      }
+      if (compound_kind(*kind))
+      {
+        const auto code = ErrorCode::IoError;
+        codec_require(length >= 16, code, "field.attributes", "Truncated compound Field attribute header");
+        auto& logical = descriptor._logical;
+        logical._compoundCount = read_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 8);
+        const auto members = read_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 12);
+        check_compound_shape(*kind, logical._compoundCount, members, code);
+        codec_require(length == 16 + std::uint64_t{members} * 4, code, "field.attributes",
+                "Compound child IDs must exactly fill the attribute block");
+        logical._compoundFields.reserve(host_size(members, code));
+        for (std::size_t index = 0; index < members; ++index)
+        {
+          const auto child = static_cast<FieldId>(read_unsigned_le<std::uint32_t>(bytes, fixed_bytes + 16 + index * 4));
+          codec_require(valid_field_id(child) && child != descriptor._id, code, "field.compound_fields",
+                  "A compound Field requires valid child IDs distinct from its own identity");
+          logical._compoundFields.push_back(child);
+        }
+        return attributeEnd;
       }
       if (descriptor._logical._kind != FieldLogicalKind::Enumeration)
       {

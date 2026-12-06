@@ -128,6 +128,10 @@ if(ANGARIA_BUILD_BENCHMARKS)
   add_executable(angaria_scalar_codec_cost benchmarks/scalar_codec_cost.cpp)
   target_include_directories(angaria_scalar_codec_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_scalar_codec_cost PRIVATE angaria)
+
+  add_executable(angaria_compound_codec_cost benchmarks/compound_codec_cost.cpp)
+  target_include_directories(angaria_compound_codec_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  target_link_libraries(angaria_compound_codec_cost PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)
@@ -202,7 +206,7 @@ target_include_directories(angaria_public_api_review PRIVATE "${CMAKE_CURRENT_SO
 target_compile_features(angaria_public_api_review PRIVATE cxx_std_20)
 
 # Primer programs use implemented public APIs and remain runnable without tests.
-foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles 32_labeled_payloads 33_scalar_formats)
+foreach(lesson IN ITEMS 01_session 02_tasks 03_schemas 04_connections 05_fanout 06_processes 07_configuration 08_registry 09_payload 10_logical_fields 11_message_record 12_capture 13_process_exchange 14_direct_send 15_receive 16_unacknowledged 17_native_pipeline 18_log_replay 19_source_selection 20_allowed_loss 21_publishing 22_trading 23_bounded_bytes 24_cancelable_receive 25_producer_credit_wait 26_producer_capacity 27_ephemeral_queue 28_segmented_recording 29_disk_limited_recording 30_reclaim_recorded_history 31_choose_queue_profiles 32_labeled_payloads 33_scalar_formats 34_compound_fields)
   add_executable(angaria_primer_${lesson} examples/primer/${lesson}.cpp)
   target_link_libraries(angaria_primer_${lesson} PRIVATE angaria)
 endforeach()
@@ -579,6 +583,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/labeled-payloads.toml"
             "$<TARGET_FILE:angaria_primer_33_scalar_formats>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/scalar-formats.toml"
+            "$<TARGET_FILE:angaria_primer_34_compound_fields>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/compound-fields.toml"
   )
   set_tests_properties(primer_examples PROPERTIES TIMEOUT 45)
   add_test(

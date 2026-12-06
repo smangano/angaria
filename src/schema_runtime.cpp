@@ -1,5 +1,6 @@
 #include "runtime_state.h"
 
+#include "compound_fields.h"
 #include "performance_diagnostics.h"
 
 #include "angaria/detail/byte_operations.h"
@@ -10,6 +11,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <set>
 #include <string>
@@ -92,10 +94,133 @@ namespace angaria::detail
         runtime_fail(ErrorCode::IoError, "registry.metadata", "Definition, index, envelope, or creator attribution disagrees");
       }
     }
+
+    unsigned resolve_compound_field(const FieldDescriptor& field, const std::map<FieldId, const LoadedField*>& prior,
+                                    std::uint64_t revision, ErrorCode code)
+    {
+      const auto& references = field._logical._compoundFields;
+      std::vector<const FieldDescriptor*> children;
+      std::vector<unsigned> depths;
+      children.reserve(references.size());
+      depths.reserve(references.size());
+      for (const auto id : references)
+      {
+        const auto found = prior.find(id);
+        if (found == prior.end() || found->second->_definition._registration._revision >= revision)
+        {
+          runtime_fail(code, "field.children", "Compound Field children must already be registered");
+        }
+        children.push_back(&found->second->_definition._descriptor);
+        depths.push_back(found->second->_compoundDepth);
+      }
+      if (field._size != compound_field_width(field, children, code))
+      {
+        runtime_fail(code, "field.size", "Declared Field size differs from the compound wire width");
+      }
+      return compound_field_depth(depths, code);
+    }
+
+    void validate_loaded_compounds(std::span<LoadedField> fields)
+    {
+      // A prior registration revision provides the topological order. It also
+      // rules out cycles in a retained catalog even if its index is reordered.
+      std::vector<LoadedField*> ordered;
+      ordered.reserve(fields.size());
+      for (auto& field : fields)
+      {
+        ordered.push_back(&field);
+      }
+      std::sort(ordered.begin(), ordered.end(), [](const auto* a, const auto* b)
+      {
+        return a->_definition._registration._revision < b->_definition._registration._revision;
+      });
+      std::map<FieldId, const LoadedField*> prior;
+      for (auto* field : ordered)
+      {
+        const auto& definition = field->_definition;
+        if (compound_kind(definition._descriptor._logical._kind))
+        {
+          field->_compoundDepth = resolve_compound_field(definition._descriptor, prior,
+              definition._registration._revision, ErrorCode::IoError);
+        }
+        prior.emplace(definition._descriptor._id, field);
+      }
+    }
   } // namespace
+
+  std::uint32_t compound_field_width(const FieldDescriptor& field,
+                                     std::span<const FieldDescriptor* const> children, ErrorCode code)
+  {
+    const auto kind = field._logical._kind;
+    const auto count = field._logical._compoundCount;
+    if (!compound_kind(kind) || children.empty() || children.size() != field._logical._compoundFields.size() ||
+        (kind == FieldLogicalKind::Array && children.size() != 1) ||
+        ((kind == FieldLogicalKind::Tuple) != (count == 0)))
+    {
+      runtime_fail(code, "field.children", "Invalid children or count for the compound Field kind");
+    }
+    constexpr auto maxWidth = std::numeric_limits<std::uint32_t>::max();
+    std::uint32_t rowWidth{};
+    for (const auto* child : children)
+    {
+      if (child->_size == 0 || child->_size > maxWidth - rowWidth)
+      {
+        runtime_fail(code, "field.size", "Compound Field row exceeds the stored Field width");
+      }
+      rowWidth += child->_size;
+    }
+    if (kind == FieldLogicalKind::Tuple)
+    {
+      return rowWidth;
+    }
+    const auto header = kind == FieldLogicalKind::RepeatingGroup ? repeating_group_count_bytes : 0;
+    const auto width = std::uint64_t{rowWidth} * count + header;
+    if (width > maxWidth)
+    {
+      runtime_fail(code, "field.size", "Compound Field exceeds the stored Field width");
+    }
+    return static_cast<std::uint32_t>(width);
+  }
+
+  unsigned compound_field_depth(std::span<const unsigned> childDepths, ErrorCode code)
+  {
+    unsigned depth{};
+    for (const auto childDepth : childDepths)
+    {
+      depth = std::max(depth, childDepth);
+    }
+    if (depth >= max_compound_depth)
+    {
+      runtime_fail(code, "field.depth", "Compound Field nesting exceeds sixteen layers");
+    }
+    return depth + 1;
+  }
+
+  void validate_compound_field(const FieldDescriptor& descriptor, std::span<const LoadedField> fields,
+                               ErrorCode code)
+  {
+    if (!compound_kind(descriptor._logical._kind))
+    {
+      return;
+    }
+    std::map<FieldId, const LoadedField*> prior;
+    for (const auto& field : fields)
+    {
+      prior.emplace(field._definition._descriptor._id, &field);
+    }
+    static_cast<void>(resolve_compound_field(descriptor, prior, std::numeric_limits<std::uint64_t>::max(), code));
+  }
 
   void runtime_validate_field_policy(const FieldDescriptor& descriptor, ErrorCode invalidCode)
   {
+    if (compound_kind(descriptor._logical._kind))
+    {
+      if (descriptor._base != EFieldBase::BASE_BYTES || descriptor._size == 0)
+      {
+        runtime_fail(invalidCode, "field.size", "Compound Fields require byte storage and a positive exact width");
+      }
+      return;
+    }
     std::uint32_t width{};
     if (const auto scalar = scalar_width(descriptor._base))
     {
@@ -157,6 +282,7 @@ namespace angaria::detail
     std::set<FieldId> ids;
     std::set<std::string> names;
     std::vector<LoadedField> fields;
+    bool hasCompounds{};
     for (const auto& index : indexes)
     {
       const auto& envelope = access.record_envelope(index._reference, 6);
@@ -176,7 +302,12 @@ namespace angaria::detail
         runtime_fail(ErrorCode::IoError, "field.feature", "Stored Field requires basic_fields_v1 in its Session profile");
       }
       runtime_validate_field_policy(descriptor, ErrorCode::IoError);
+      hasCompounds |= compound_kind(descriptor._logical._kind);
       fields.push_back(LoadedField{std::move(definition), index._reference, index._offset});
+    }
+    if (hasCompounds)
+    {
+      validate_loaded_compounds(fields);
     }
     return fields;
   }

@@ -1453,7 +1453,7 @@ fields = ["Price"]
     };
     const auto valid = complete_configuration();
     const std::array invalid{
-        Invalid{"config_version = 1", "config_version = 5", "config_version"},
+        Invalid{"config_version = 1", "config_version = 6", "config_version"},
         Invalid{"tasks = 8", "tasks = -1", "tasks"},
         Invalid{"tasks = 8", "tasks = 4294967296", "tasks"},
         Invalid{"priority = 7", "priority = -1", "priority"},
@@ -1983,6 +1983,83 @@ max_payload_bytes = 256
           "config_version = " + std::to_string(invalid._version));
       expect_creation_failure(text, ErrorCode::InvalidConfiguration, invalid._path);
     }
+  }
+
+  TEST_F(FileConfigurationTest, VersionFiveDerivesWidthsForOrderedCompoundDeclarations)
+  {
+    const auto base = replace_once(logical_settings(), "config_version = 2", "config_version = 5");
+    const auto group = R"toml(
+[[fields]]
+name = "Rows"
+id = 0xEE000013
+type = "repeating_group"
+fields = ["Row"]
+max_rows = 3
+)toml";
+    const auto declarations = R"toml(
+[[fields]]
+name = "Quantity"
+id = 0xEE000010
+type = "uint16"
+
+[[fields]]
+name = "Levels"
+id = 0xEE000011
+type = "array"
+element = "Quantity"
+count = 3
+
+[[fields]]
+name = "Row"
+id = 0xEE000012
+type = "tuple"
+fields = ["Levels", "Quantity", "Quantity"]
+)toml";
+    const auto message = R"toml(
+[[messages]]
+name = "Quote"
+type = 1
+version = 1
+fields = ["Rows"]
+)toml";
+    const auto file = write_configuration(base + tasks() + declarations + group + message);
+    const auto created = require_value(Session::create_from_file(file, "Setup"));
+    const auto registry = created._session.registry();
+    const auto array = require_value(registry.describe_field(FieldId{0xee000011}));
+    EXPECT_EQ(array._size, 6u);
+    EXPECT_EQ(array._logical._compoundCount, 3u);
+    const auto tuple = require_value(registry.describe_field(FieldId{0xee000012}));
+    EXPECT_EQ(tuple._size, 10u);
+    EXPECT_EQ(tuple._logical._compoundFields,
+              (std::vector<FieldId>{FieldId{0xee000011}, FieldId{0xee000010}, FieldId{0xee000010}}));
+    const auto rows = require_value(registry.describe_field(FieldId{0xee000013}));
+    EXPECT_EQ(rows._size, 34u);
+    EXPECT_EQ(rows._logical._compoundCount, 3u);
+    EXPECT_EQ(require_value(Session::attach_from_file(file)).identity(), created._session.identity());
+
+    // A validation-only attachment can resolve an omitted child through the
+    // registered catalog, including the compound layers below that child.
+    const auto partial = write_configuration(base + std::string{group} + message, "partial-compound.toml");
+    EXPECT_EQ(require_value(Session::attach_from_file(partial)).identity(), created._session.identity());
+  }
+
+  TEST_F(FileConfigurationTest, InvalidCompoundsRejectBeforeCreatingAnySession)
+  {
+    const auto scalar = replace_once(one_logical_field("type = \"uint16\""), "config_version = 2", "config_version = 5");
+    const auto parent = "\n[[fields]]\nname = \"Container\"\nid = 0xEE000011\n";
+    const auto array = scalar + parent + "type = \"array\"\nelement = \"Logical\"\ncount = 2\n";
+    expect_creation_failure(replace_once(array, "config_version = 5", "config_version = 4"),
+                            ErrorCode::InvalidConfiguration, "fields[1].type");
+    expect_creation_failure(replace_once(array, "element = \"Logical\"", "element = \"Later\""),
+                            ErrorCode::InvalidConfiguration, "fields[1].element");
+    expect_creation_failure(replace_once(array, "count = 2", "count = 0"),
+                            ErrorCode::InvalidConfiguration, "fields[1].count");
+    expect_creation_failure(replace_once(array, "count = 2", "count = 4294967295"),
+                            ErrorCode::InvalidConfiguration, "fields[1].size");
+    expect_creation_failure(scalar + parent + "type = \"tuple\"\nfields = []\n",
+                            ErrorCode::InvalidConfiguration, "fields[1].fields");
+    expect_creation_failure(scalar + parent + "type = \"repeating_group\"\nfields = [\"Logical\"]\nmax_rows = 0\n",
+                            ErrorCode::InvalidConfiguration, "fields[1].max_rows");
   }
 
   TEST_F(FileConfigurationTest, NormalizesEveryEnumUnderlyingIntegerType)

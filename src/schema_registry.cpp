@@ -200,6 +200,7 @@ namespace angaria::detail
           return registered._id;
         }
       }
+      validate_compound_field(descriptor, fields, ErrorCode::InvalidArgument);
       const auto index = allocate_index(access, mapped::SectionKind::FieldIndex,
           access._session->_controller->configuration()._limits._fields,
           std::span<const LoadedField>{fields}, "limits.fields");

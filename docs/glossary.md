@@ -52,7 +52,7 @@ Framework **0.4.39** admits this protocol through the public API. The [public re
 | Term | Meaning in Angaria |
 | --- | --- |
 | **Codec** | Code that encodes process-local values into specified bytes and decodes those bytes into values. The superblock codec also validates immutable metadata and section geometry. It does not serialize native C++ object layouts. |
-| **Required capability** | A bit in an immutable header's required-feature mask. Live binaries must understand the required format, capabilities and synchronization revision before mutable access. Current public Sessions use format **5.10**, required-feature mask **0xff** and synchronization revision **2**. |
+| **Required capability** | A bit in an immutable header's required-feature mask. Live binaries must understand the required format, capabilities and synchronization revision before mutable access. Current public Sessions use format **5.11**, required-feature mask **0xff** and synchronization revision **2**. |
 | **Message record** | A portable 80-byte header plus application payload, defined by the [message-record contract](message-record.md). It carries a complete publication identity and exact schema context without native offsets or destination receipt state. Encoding it does not admit a publication. |
 | **Message / MessageView / Delivery** | Message owns its header, payload bytes, and bound decoding context. MessageView owns the same MessageHeader value and borrows bytes. Delivery combines a MessageView with its active acknowledgment/release token. Copying a message preserves its entire header but does not retain the delivery obligation; see the [API contract](api.md#messages-and-receive-events). |
 | **Log archive** | An owning public view of accepted publications within captured per-producer cuts and their exact schema catalog. Cursors keep those cuts and their reader claims alive after the archive handle is dropped. An owning copy of a message is independent of those claims. |
@@ -65,6 +65,9 @@ Framework **0.4.39** admits this protocol through the public API. The [public re
 | **Logical representation** | A Field's meaning and value constraints beyond its storage bytes. For example, a Boolean permits only zero and one. [Basic logical Fields](logical-fields.md) · [Extended scalars](scalar-formats.md) |
 | **Scalar** | One value at one position in a schema, such as an integer, date, or duration. |
 | **UTC offset** | The local clock's difference from UTC in seconds. A positive offset means the local clock is ahead of UTC. |
+| **Fixed array** | A fixed number of values with one shared element Field definition. [Compound Fields](compound-fields.md) |
+| **Tuple** | A fixed sequence of Field values. The member definitions may differ. [Compound Fields](compound-fields.md) |
+| **Repeating group** | A fixed Binary Field containing an active row count and space for a fixed maximum number of rows. Each active row follows the same tuple definition. [Compound Fields](compound-fields.md) |
 | **GUID** | Globally unique identifier. Angaria preserves all 16 octets and prints their standard hexadecimal grouping. [Extended scalars](scalar-formats.md#binary-representations) |
 | **Storage base** | The underlying integer or character representation and fixed byte width used by a Field. Logical metadata can constrain it without changing an existing base code's meaning. |
 | **Closed enumeration** | A named mapping of distinct numeric values to distinct labels; numbers outside the mapping are invalid. Changing the mapping requires a new immutable Field identity. |
