@@ -1,0 +1,930 @@
+{
+  "revisions": [
+    {
+      "commit": "2afd9c784a1fe46e47d54003b70748f6cb61d057",
+      "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "layout": {
+        "destination_bytes": 32,
+        "view_alignment_bytes": 8,
+        "view_bytes": 304
+      },
+      "release_flags": "-O3 -DNDEBUG",
+      "side": "baseline",
+      "symbols": [
+        {
+          "address": "000000000002afa2",
+          "calls_to_read_destination": 0,
+          "file": "001-read_destination.asm",
+          "function": "read_destination",
+          "instructions": 18,
+          "name": "angaria::detail::recorded::(anonymous namespace)::read_destination(std::span<std::byte const, 18446744073709551615ul>, angaria::ErrorCode) [clone .constprop.0] [clone .isra.0] [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116read_destinationESt4spanIKSt4byteLm18446744073709551615EENS_9ErrorCodeE.constprop.0.isra.0.cold",
+          "text_bytes": 94
+        },
+        {
+          "address": "000000000002b09b",
+          "calls_to_read_destination": 0,
+          "file": "002-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 29,
+          "name": "void angaria::detail::recorded::(anonymous namespace)::check_multiple_destinations<angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}>(unsigned long, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}&&, angaria::AcceptancePolicy, unsigned long, angaria::ErrorCode) [clone .constprop.0] [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_127check_multiple_destinationsIZZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEENKUlvE_clEvEUlmE_EEvmOT_NS_16AcceptancePolicyEmNS_9ErrorCodeE.constprop.0.cold",
+          "text_bytes": 165
+        },
+        {
+          "address": "000000000002b6c5",
+          "calls_to_read_destination": 0,
+          "file": "003-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 136,
+          "name": "std::variant<angaria::detail::recorded::PublicationRecordView, angaria::Error> angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>(angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}&&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_17protectINS1_21PublicationRecordViewEZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEEUlvE_EESt7variantIJT_NS_5ErrorEEEOT0_.cold",
+          "text_bytes": 705
+        },
+        {
+          "address": "000000000002b986",
+          "calls_to_read_destination": 0,
+          "file": "004-PublicationRecordView-destination_at.asm",
+          "function": "PublicationRecordView::destination_at",
+          "instructions": 36,
+          "name": "angaria::detail::recorded::PublicationRecordView::destination_at(unsigned long) const [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZNK7angaria6detail8recorded21PublicationRecordView14destination_atEm.cold",
+          "text_bytes": 168
+        },
+        {
+          "address": "000000000002c6f9",
+          "calls_to_read_destination": 0,
+          "file": "005-decode_reference.asm",
+          "function": "decode_reference",
+          "instructions": 31,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116decode_referenceERKNS2_7LogDataERKNS1_12LogReferenceE.cold",
+          "text_bytes": 156
+        },
+        {
+          "address": "000000000002cc9b",
+          "calls_to_read_destination": 0,
+          "file": "006-decode_resolved_reference.asm",
+          "function": "decode_resolved_reference",
+          "instructions": 10,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_resolved_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_125decode_resolved_referenceERKNS2_7LogDataERKNS1_12LogReferenceE.cold",
+          "text_bytes": 49
+        },
+        {
+          "address": "000000000002cdc7",
+          "calls_to_read_destination": 0,
+          "file": "007-index_next.asm",
+          "function": "index_next",
+          "instructions": 141,
+          "name": "angaria::detail::recorded::(anonymous namespace)::index_next(angaria::detail::recorded::(anonymous namespace)::LogData&, unsigned long) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_110index_nextERNS2_7LogDataEm.cold",
+          "text_bytes": 726
+        },
+        {
+          "address": "0000000000034fa3",
+          "calls_to_read_destination": 0,
+          "file": "008-routes_queue.asm",
+          "function": "routes_queue",
+          "instructions": 11,
+          "name": "angaria::detail::recorded::(anonymous namespace)::routes_queue(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_112routes_queueERKNS1_21PublicationRecordViewENS_7QueueIdE.cold",
+          "text_bytes": 52
+        },
+        {
+          "address": "0000000000035337",
+          "calls_to_read_destination": 0,
+          "file": "009-selected_destination.asm",
+          "function": "selected_destination",
+          "instructions": 30,
+          "name": "angaria::detail::recorded::(anonymous namespace)::selected_destination(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_120selected_destinationERKNS1_21PublicationRecordViewENS_7QueueIdE.cold",
+          "text_bytes": 170
+        },
+        {
+          "address": "000000000003549b",
+          "calls_to_read_destination": 0,
+          "file": "010-bound_message.asm",
+          "function": "bound_message",
+          "instructions": 46,
+          "name": "angaria::detail::recorded::(anonymous namespace)::bound_message(angaria::detail::recorded::(anonymous namespace)::Connection&, angaria::detail::recorded::PublicationRecordView const&, angaria::TaskClaim, unsigned long, std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >, std::optional<angaria::detail::recorded::LogReference> const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_113bound_messageERNS2_10ConnectionERKNS1_21PublicationRecordViewENS_9TaskClaimEmNSt6chrono10time_pointINS9_3_V212system_clockENS9_8durationIlSt5ratioILl1ELl1000000000EEEEEERKSt8optionalINS1_12LogReferenceEE.cold",
+          "text_bytes": 250
+        },
+        {
+          "address": "000000000003b712",
+          "calls_to_read_destination": 0,
+          "file": "011-RecordedSource-try_receive.asm",
+          "function": "RecordedSource::try_receive",
+          "instructions": 51,
+          "name": "angaria::detail::recorded::RecordedSource::try_receive(std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource11try_receiveESt8optionalINSt6chrono10time_pointINS4_3_V212system_clockENS4_8durationIlSt5ratioILl1ELl1000000000EEEEEEE.cold",
+          "text_bytes": 211
+        },
+        {
+          "address": "0000000000146490",
+          "calls_to_read_destination": 0,
+          "file": "012-read_destination.asm",
+          "function": "read_destination",
+          "instructions": 111,
+          "name": "angaria::detail::recorded::(anonymous namespace)::read_destination(std::span<std::byte const, 18446744073709551615ul>, angaria::ErrorCode) [clone .constprop.0] [clone .isra.0]",
+          "rsp_subtractions_bytes": [
+            24
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116read_destinationESt4spanIKSt4byteLm18446744073709551615EENS_9ErrorCodeE.constprop.0.isra.0",
+          "text_bytes": 433
+        },
+        {
+          "address": "0000000000146840",
+          "calls_to_read_destination": 1,
+          "file": "013-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 119,
+          "name": "void angaria::detail::recorded::(anonymous namespace)::check_multiple_destinations<angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}>(unsigned long, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}&&, angaria::AcceptancePolicy, unsigned long, angaria::ErrorCode) [clone .constprop.0]",
+          "rsp_subtractions_bytes": [
+            4096,
+            4096,
+            88
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_127check_multiple_destinationsIZZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEENKUlvE_clEvEUlmE_EEvmOT_NS_16AcceptancePolicyEmNS_9ErrorCodeE.constprop.0",
+          "text_bytes": 527
+        },
+        {
+          "address": "0000000000147c30",
+          "calls_to_read_destination": 1,
+          "file": "014-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 707,
+          "name": "std::variant<angaria::detail::recorded::PublicationRecordView, angaria::Error> angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>(angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}&&)",
+          "rsp_subtractions_bytes": [
+            424
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_17protectINS1_21PublicationRecordViewEZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEEUlvE_EESt7variantIJT_NS_5ErrorEEEOT0_",
+          "text_bytes": 3048
+        },
+        {
+          "address": "0000000000148820",
+          "calls_to_read_destination": 0,
+          "file": "015-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 23,
+          "name": "angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            48
+          ],
+          "symbol": "_ZN7angaria6detail8recorded25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceE",
+          "text_bytes": 95
+        },
+        {
+          "address": "0000000000148880",
+          "calls_to_read_destination": 1,
+          "file": "016-PublicationRecordView-destination_at.asm",
+          "function": "PublicationRecordView::destination_at",
+          "instructions": 30,
+          "name": "angaria::detail::recorded::PublicationRecordView::destination_at(unsigned long) const",
+          "rsp_subtractions_bytes": [
+            48
+          ],
+          "symbol": "_ZNK7angaria6detail8recorded21PublicationRecordView14destination_atEm",
+          "text_bytes": 129
+        },
+        {
+          "address": "000000000014dab0",
+          "calls_to_read_destination": 0,
+          "file": "017-decode_reference.asm",
+          "function": "decode_reference",
+          "instructions": 247,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            664
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116decode_referenceERKNS2_7LogDataERKNS1_12LogReferenceE",
+          "text_bytes": 1305
+        },
+        {
+          "address": "000000000014f710",
+          "calls_to_read_destination": 0,
+          "file": "018-decode_resolved_reference.asm",
+          "function": "decode_resolved_reference",
+          "instructions": 93,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_resolved_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            344
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_125decode_resolved_referenceERKNS2_7LogDataERKNS1_12LogReferenceE",
+          "text_bytes": 444
+        },
+        {
+          "address": "000000000014fec0",
+          "calls_to_read_destination": 0,
+          "file": "019-index_next.asm",
+          "function": "index_next",
+          "instructions": 717,
+          "name": "angaria::detail::recorded::(anonymous namespace)::index_next(angaria::detail::recorded::(anonymous namespace)::LogData&, unsigned long)",
+          "rsp_subtractions_bytes": [
+            568,
+            96
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_110index_nextERNS2_7LogDataEm",
+          "text_bytes": 3350
+        },
+        {
+          "address": "0000000000169070",
+          "calls_to_read_destination": 0,
+          "file": "020-routes_queue.asm",
+          "function": "routes_queue",
+          "instructions": 70,
+          "name": "angaria::detail::recorded::(anonymous namespace)::routes_queue(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId)",
+          "rsp_subtractions_bytes": [
+            184
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_112routes_queueERKNS1_21PublicationRecordViewENS_7QueueIdE",
+          "text_bytes": 280
+        },
+        {
+          "address": "000000000016b420",
+          "calls_to_read_destination": 0,
+          "file": "021-selected_destination.asm",
+          "function": "selected_destination",
+          "instructions": 80,
+          "name": "angaria::detail::recorded::(anonymous namespace)::selected_destination(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId)",
+          "rsp_subtractions_bytes": [
+            176
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_120selected_destinationERKNS1_21PublicationRecordViewENS_7QueueIdE",
+          "text_bytes": 330
+        },
+        {
+          "address": "000000000016b790",
+          "calls_to_read_destination": 0,
+          "file": "022-bound_message.asm",
+          "function": "bound_message",
+          "instructions": 288,
+          "name": "angaria::detail::recorded::(anonymous namespace)::bound_message(angaria::detail::recorded::(anonymous namespace)::Connection&, angaria::detail::recorded::PublicationRecordView const&, angaria::TaskClaim, unsigned long, std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >, std::optional<angaria::detail::recorded::LogReference> const&)",
+          "rsp_subtractions_bytes": [
+            232
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_113bound_messageERNS2_10ConnectionERKNS1_21PublicationRecordViewENS_9TaskClaimEmNSt6chrono10time_pointINS9_3_V212system_clockENS9_8durationIlSt5ratioILl1ELl1000000000EEEEEERKSt8optionalINS1_12LogReferenceEE",
+          "text_bytes": 1467
+        },
+        {
+          "address": "00000000001816f0",
+          "calls_to_read_destination": 0,
+          "file": "023-RecordedSource-try_receive.asm",
+          "function": "RecordedSource::try_receive",
+          "instructions": 135,
+          "name": "angaria::detail::recorded::RecordedSource::try_receive(std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)",
+          "rsp_subtractions_bytes": [
+            304
+          ],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource11try_receiveESt8optionalINSt6chrono10time_pointINS4_3_V212system_clockENS4_8durationIlSt5ratioILl1ELl1000000000EEEEEEE",
+          "text_bytes": 757
+        },
+        {
+          "address": "0000000000185050",
+          "calls_to_read_destination": 0,
+          "file": "024-choose_single.asm",
+          "function": "choose_single",
+          "instructions": 507,
+          "name": "angaria::detail::recorded::RecordedSource::State::choose_single()",
+          "rsp_subtractions_bytes": [
+            1096
+          ],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource5State13choose_singleEv",
+          "text_bytes": 3077
+        }
+      ],
+      "worker_sha256": "761248273da34c4293b3fb66c669683b5b4436b34cc38495781feb533cb419b9"
+    },
+    {
+      "commit": "fd01a1c93aa03ce6e3fdd276f21cc1c1f0ff7c54",
+      "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "layout": {
+        "destination_bytes": 32,
+        "view_alignment_bytes": 8,
+        "view_bytes": 328
+      },
+      "release_flags": "-O3 -DNDEBUG",
+      "side": "wide",
+      "symbols": [
+        {
+          "address": "000000000002afa2",
+          "calls_to_read_destination": 0,
+          "file": "001-read_destination.asm",
+          "function": "read_destination",
+          "instructions": 18,
+          "name": "angaria::detail::recorded::(anonymous namespace)::read_destination(std::span<std::byte const, 18446744073709551615ul>, angaria::ErrorCode) [clone .constprop.0] [clone .isra.0] [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116read_destinationESt4spanIKSt4byteLm18446744073709551615EENS_9ErrorCodeE.constprop.0.isra.0.cold",
+          "text_bytes": 94
+        },
+        {
+          "address": "000000000002b09b",
+          "calls_to_read_destination": 0,
+          "file": "002-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 29,
+          "name": "void angaria::detail::recorded::(anonymous namespace)::check_multiple_destinations<angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}>(unsigned long, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}&&, angaria::AcceptancePolicy, unsigned long, angaria::ErrorCode) [clone .constprop.0] [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_127check_multiple_destinationsIZZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEENKUlvE_clEvEUlmE_EEvmOT_NS_16AcceptancePolicyEmNS_9ErrorCodeE.constprop.0.cold",
+          "text_bytes": 165
+        },
+        {
+          "address": "000000000002b6c5",
+          "calls_to_read_destination": 0,
+          "file": "003-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 146,
+          "name": "std::variant<angaria::detail::recorded::PublicationRecordView, angaria::Error> angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>(angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}&&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_17protectINS1_21PublicationRecordViewEZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEEUlvE_EESt7variantIJT_NS_5ErrorEEEOT0_.cold",
+          "text_bytes": 759
+        },
+        {
+          "address": "000000000002b9bc",
+          "calls_to_read_destination": 0,
+          "file": "004-PublicationRecordView-destination_at.asm",
+          "function": "PublicationRecordView::destination_at",
+          "instructions": 36,
+          "name": "angaria::detail::recorded::PublicationRecordView::destination_at(unsigned long) const [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZNK7angaria6detail8recorded21PublicationRecordView14destination_atEm.cold",
+          "text_bytes": 168
+        },
+        {
+          "address": "000000000002c86d",
+          "calls_to_read_destination": 0,
+          "file": "005-decode_reference.asm",
+          "function": "decode_reference",
+          "instructions": 31,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116decode_referenceERKNS2_7LogDataERKNS1_12LogReferenceE.cold",
+          "text_bytes": 156
+        },
+        {
+          "address": "000000000002ccd1",
+          "calls_to_read_destination": 0,
+          "file": "006-decode_resolved_reference.asm",
+          "function": "decode_resolved_reference",
+          "instructions": 10,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_resolved_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_125decode_resolved_referenceERKNS2_7LogDataERKNS1_12LogReferenceE.cold",
+          "text_bytes": 49
+        },
+        {
+          "address": "000000000002cdfd",
+          "calls_to_read_destination": 0,
+          "file": "007-index_next.asm",
+          "function": "index_next",
+          "instructions": 141,
+          "name": "angaria::detail::recorded::(anonymous namespace)::index_next(angaria::detail::recorded::(anonymous namespace)::LogData&, unsigned long) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_110index_nextERNS2_7LogDataEm.cold",
+          "text_bytes": 726
+        },
+        {
+          "address": "000000000003501a",
+          "calls_to_read_destination": 0,
+          "file": "008-routes_queue.asm",
+          "function": "routes_queue",
+          "instructions": 11,
+          "name": "angaria::detail::recorded::(anonymous namespace)::routes_queue(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_112routes_queueERKNS1_21PublicationRecordViewENS_7QueueIdE.cold",
+          "text_bytes": 52
+        },
+        {
+          "address": "00000000000353a7",
+          "calls_to_read_destination": 0,
+          "file": "009-selected_destination.asm",
+          "function": "selected_destination",
+          "instructions": 30,
+          "name": "angaria::detail::recorded::(anonymous namespace)::selected_destination(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_120selected_destinationERKNS1_21PublicationRecordViewENS_7QueueIdE.cold",
+          "text_bytes": 170
+        },
+        {
+          "address": "000000000003550b",
+          "calls_to_read_destination": 0,
+          "file": "010-bound_message.asm",
+          "function": "bound_message",
+          "instructions": 46,
+          "name": "angaria::detail::recorded::(anonymous namespace)::bound_message(angaria::detail::recorded::(anonymous namespace)::Connection&, angaria::detail::recorded::PublicationRecordView const&, angaria::TaskClaim, unsigned long, std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >, std::optional<angaria::detail::recorded::LogReference> const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_113bound_messageERNS2_10ConnectionERKNS1_21PublicationRecordViewENS_9TaskClaimEmNSt6chrono10time_pointINS9_3_V212system_clockENS9_8durationIlSt5ratioILl1ELl1000000000EEEEEERKSt8optionalINS1_12LogReferenceEE.cold",
+          "text_bytes": 250
+        },
+        {
+          "address": "000000000003b7b2",
+          "calls_to_read_destination": 0,
+          "file": "011-RecordedSource-try_receive.asm",
+          "function": "RecordedSource::try_receive",
+          "instructions": 51,
+          "name": "angaria::detail::recorded::RecordedSource::try_receive(std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource11try_receiveESt8optionalINSt6chrono10time_pointINS4_3_V212system_clockENS4_8durationIlSt5ratioILl1ELl1000000000EEEEEEE.cold",
+          "text_bytes": 211
+        },
+        {
+          "address": "0000000000146590",
+          "calls_to_read_destination": 0,
+          "file": "012-read_destination.asm",
+          "function": "read_destination",
+          "instructions": 111,
+          "name": "angaria::detail::recorded::(anonymous namespace)::read_destination(std::span<std::byte const, 18446744073709551615ul>, angaria::ErrorCode) [clone .constprop.0] [clone .isra.0]",
+          "rsp_subtractions_bytes": [
+            24
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116read_destinationESt4spanIKSt4byteLm18446744073709551615EENS_9ErrorCodeE.constprop.0.isra.0",
+          "text_bytes": 433
+        },
+        {
+          "address": "0000000000146940",
+          "calls_to_read_destination": 1,
+          "file": "013-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 119,
+          "name": "void angaria::detail::recorded::(anonymous namespace)::check_multiple_destinations<angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}>(unsigned long, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}&&, angaria::AcceptancePolicy, unsigned long, angaria::ErrorCode) [clone .constprop.0]",
+          "rsp_subtractions_bytes": [
+            4096,
+            4096,
+            88
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_127check_multiple_destinationsIZZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEENKUlvE_clEvEUlmE_EEvmOT_NS_16AcceptancePolicyEmNS_9ErrorCodeE.constprop.0",
+          "text_bytes": 527
+        },
+        {
+          "address": "0000000000147d30",
+          "calls_to_read_destination": 2,
+          "file": "014-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 749,
+          "name": "std::variant<angaria::detail::recorded::PublicationRecordView, angaria::Error> angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>(angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}&&)",
+          "rsp_subtractions_bytes": [
+            504
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_17protectINS1_21PublicationRecordViewEZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEEUlvE_EESt7variantIJT_NS_5ErrorEEEOT0_",
+          "text_bytes": 3319
+        },
+        {
+          "address": "0000000000148a30",
+          "calls_to_read_destination": 0,
+          "file": "015-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 23,
+          "name": "angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            48
+          ],
+          "symbol": "_ZN7angaria6detail8recorded25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceE",
+          "text_bytes": 95
+        },
+        {
+          "address": "0000000000148a90",
+          "calls_to_read_destination": 1,
+          "file": "016-PublicationRecordView-destination_at.asm",
+          "function": "PublicationRecordView::destination_at",
+          "instructions": 45,
+          "name": "angaria::detail::recorded::PublicationRecordView::destination_at(unsigned long) const",
+          "rsp_subtractions_bytes": [
+            48
+          ],
+          "symbol": "_ZNK7angaria6detail8recorded21PublicationRecordView14destination_atEm",
+          "text_bytes": 192
+        },
+        {
+          "address": "000000000014df70",
+          "calls_to_read_destination": 0,
+          "file": "017-decode_reference.asm",
+          "function": "decode_reference",
+          "instructions": 253,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            712
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116decode_referenceERKNS2_7LogDataERKNS1_12LogReferenceE",
+          "text_bytes": 1353
+        },
+        {
+          "address": "000000000014f980",
+          "calls_to_read_destination": 0,
+          "file": "018-decode_resolved_reference.asm",
+          "function": "decode_resolved_reference",
+          "instructions": 57,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_resolved_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            344
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_125decode_resolved_referenceERKNS2_7LogDataERKNS1_12LogReferenceE",
+          "text_bytes": 287
+        },
+        {
+          "address": "0000000000150090",
+          "calls_to_read_destination": 0,
+          "file": "019-index_next.asm",
+          "function": "index_next",
+          "instructions": 717,
+          "name": "angaria::detail::recorded::(anonymous namespace)::index_next(angaria::detail::recorded::(anonymous namespace)::LogData&, unsigned long)",
+          "rsp_subtractions_bytes": [
+            600,
+            96
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_110index_nextERNS2_7LogDataEm",
+          "text_bytes": 3350
+        },
+        {
+          "address": "0000000000169190",
+          "calls_to_read_destination": 0,
+          "file": "020-routes_queue.asm",
+          "function": "routes_queue",
+          "instructions": 70,
+          "name": "angaria::detail::recorded::(anonymous namespace)::routes_queue(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId)",
+          "rsp_subtractions_bytes": [
+            184
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_112routes_queueERKNS1_21PublicationRecordViewENS_7QueueIdE",
+          "text_bytes": 280
+        },
+        {
+          "address": "000000000016b4f0",
+          "calls_to_read_destination": 0,
+          "file": "021-selected_destination.asm",
+          "function": "selected_destination",
+          "instructions": 80,
+          "name": "angaria::detail::recorded::(anonymous namespace)::selected_destination(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId)",
+          "rsp_subtractions_bytes": [
+            176
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_120selected_destinationERKNS1_21PublicationRecordViewENS_7QueueIdE",
+          "text_bytes": 330
+        },
+        {
+          "address": "000000000016b860",
+          "calls_to_read_destination": 0,
+          "file": "022-bound_message.asm",
+          "function": "bound_message",
+          "instructions": 288,
+          "name": "angaria::detail::recorded::(anonymous namespace)::bound_message(angaria::detail::recorded::(anonymous namespace)::Connection&, angaria::detail::recorded::PublicationRecordView const&, angaria::TaskClaim, unsigned long, std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >, std::optional<angaria::detail::recorded::LogReference> const&)",
+          "rsp_subtractions_bytes": [
+            232
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_113bound_messageERNS2_10ConnectionERKNS1_21PublicationRecordViewENS_9TaskClaimEmNSt6chrono10time_pointINS9_3_V212system_clockENS9_8durationIlSt5ratioILl1ELl1000000000EEEEEERKSt8optionalINS1_12LogReferenceEE",
+          "text_bytes": 1467
+        },
+        {
+          "address": "0000000000181700",
+          "calls_to_read_destination": 0,
+          "file": "023-RecordedSource-try_receive.asm",
+          "function": "RecordedSource::try_receive",
+          "instructions": 135,
+          "name": "angaria::detail::recorded::RecordedSource::try_receive(std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)",
+          "rsp_subtractions_bytes": [
+            304
+          ],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource11try_receiveESt8optionalINSt6chrono10time_pointINS4_3_V212system_clockENS4_8durationIlSt5ratioILl1ELl1000000000EEEEEEE",
+          "text_bytes": 757
+        },
+        {
+          "address": "0000000000185030",
+          "calls_to_read_destination": 0,
+          "file": "024-choose_single.asm",
+          "function": "choose_single",
+          "instructions": 522,
+          "name": "angaria::detail::recorded::RecordedSource::State::choose_single()",
+          "rsp_subtractions_bytes": [
+            1160
+          ],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource5State13choose_singleEv",
+          "text_bytes": 3180
+        }
+      ],
+      "worker_sha256": "b80848ab0cb63b04683d9f55515cc749fca71a75607afb771451e92512921c8e"
+    },
+    {
+      "commit": "5b8955e6cdb451834e8752047dcbfd1c75448f2f",
+      "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "layout": {
+        "destination_bytes": 32,
+        "view_alignment_bytes": 8,
+        "view_bytes": 304
+      },
+      "release_flags": "-O3 -DNDEBUG",
+      "side": "compact",
+      "symbols": [
+        {
+          "address": "000000000002afa2",
+          "calls_to_read_destination": 0,
+          "file": "001-read_destination.asm",
+          "function": "read_destination",
+          "instructions": 18,
+          "name": "angaria::detail::recorded::(anonymous namespace)::read_destination(std::span<std::byte const, 18446744073709551615ul>, angaria::ErrorCode) [clone .constprop.0] [clone .isra.0] [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116read_destinationESt4spanIKSt4byteLm18446744073709551615EENS_9ErrorCodeE.constprop.0.isra.0.cold",
+          "text_bytes": 94
+        },
+        {
+          "address": "000000000002b09b",
+          "calls_to_read_destination": 0,
+          "file": "002-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 29,
+          "name": "void angaria::detail::recorded::(anonymous namespace)::check_multiple_destinations<angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}>(unsigned long, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}&&, angaria::AcceptancePolicy, unsigned long, angaria::ErrorCode) [clone .constprop.0] [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_127check_multiple_destinationsIZZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEENKUlvE_clEvEUlmE_EEvmOT_NS_16AcceptancePolicyEmNS_9ErrorCodeE.constprop.0.cold",
+          "text_bytes": 165
+        },
+        {
+          "address": "000000000002b6c5",
+          "calls_to_read_destination": 0,
+          "file": "003-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 146,
+          "name": "std::variant<angaria::detail::recorded::PublicationRecordView, angaria::Error> angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>(angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}&&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_17protectINS1_21PublicationRecordViewEZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEEUlvE_EESt7variantIJT_NS_5ErrorEEEOT0_.cold",
+          "text_bytes": 759
+        },
+        {
+          "address": "000000000002b9bc",
+          "calls_to_read_destination": 0,
+          "file": "004-PublicationRecordView-destination_at.asm",
+          "function": "PublicationRecordView::destination_at",
+          "instructions": 37,
+          "name": "angaria::detail::recorded::PublicationRecordView::destination_at(unsigned long) const [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZNK7angaria6detail8recorded21PublicationRecordView14destination_atEm.cold",
+          "text_bytes": 171
+        },
+        {
+          "address": "000000000002c871",
+          "calls_to_read_destination": 0,
+          "file": "005-decode_reference.asm",
+          "function": "decode_reference",
+          "instructions": 31,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116decode_referenceERKNS2_7LogDataERKNS1_12LogReferenceE.cold",
+          "text_bytes": 156
+        },
+        {
+          "address": "000000000002ccd5",
+          "calls_to_read_destination": 0,
+          "file": "006-decode_resolved_reference.asm",
+          "function": "decode_resolved_reference",
+          "instructions": 10,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_resolved_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_125decode_resolved_referenceERKNS2_7LogDataERKNS1_12LogReferenceE.cold",
+          "text_bytes": 49
+        },
+        {
+          "address": "000000000002ce01",
+          "calls_to_read_destination": 0,
+          "file": "007-index_next.asm",
+          "function": "index_next",
+          "instructions": 141,
+          "name": "angaria::detail::recorded::(anonymous namespace)::index_next(angaria::detail::recorded::(anonymous namespace)::LogData&, unsigned long) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_110index_nextERNS2_7LogDataEm.cold",
+          "text_bytes": 726
+        },
+        {
+          "address": "000000000003501e",
+          "calls_to_read_destination": 0,
+          "file": "008-routes_queue.asm",
+          "function": "routes_queue",
+          "instructions": 11,
+          "name": "angaria::detail::recorded::(anonymous namespace)::routes_queue(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_112routes_queueERKNS1_21PublicationRecordViewENS_7QueueIdE.cold",
+          "text_bytes": 52
+        },
+        {
+          "address": "00000000000353b3",
+          "calls_to_read_destination": 0,
+          "file": "009-selected_destination.asm",
+          "function": "selected_destination",
+          "instructions": 30,
+          "name": "angaria::detail::recorded::(anonymous namespace)::selected_destination(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_120selected_destinationERKNS1_21PublicationRecordViewENS_7QueueIdE.cold",
+          "text_bytes": 170
+        },
+        {
+          "address": "0000000000035517",
+          "calls_to_read_destination": 0,
+          "file": "010-bound_message.asm",
+          "function": "bound_message",
+          "instructions": 46,
+          "name": "angaria::detail::recorded::(anonymous namespace)::bound_message(angaria::detail::recorded::(anonymous namespace)::Connection&, angaria::detail::recorded::PublicationRecordView const&, angaria::TaskClaim, unsigned long, std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >, std::optional<angaria::detail::recorded::LogReference> const&) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_113bound_messageERNS2_10ConnectionERKNS1_21PublicationRecordViewENS_9TaskClaimEmNSt6chrono10time_pointINS9_3_V212system_clockENS9_8durationIlSt5ratioILl1ELl1000000000EEEEEERKSt8optionalINS1_12LogReferenceEE.cold",
+          "text_bytes": 250
+        },
+        {
+          "address": "000000000003b78e",
+          "calls_to_read_destination": 0,
+          "file": "011-RecordedSource-try_receive.asm",
+          "function": "RecordedSource::try_receive",
+          "instructions": 51,
+          "name": "angaria::detail::recorded::RecordedSource::try_receive(std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >) [clone .cold]",
+          "rsp_subtractions_bytes": [],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource11try_receiveESt8optionalINSt6chrono10time_pointINS4_3_V212system_clockENS4_8durationIlSt5ratioILl1ELl1000000000EEEEEEE.cold",
+          "text_bytes": 211
+        },
+        {
+          "address": "0000000000146510",
+          "calls_to_read_destination": 0,
+          "file": "012-read_destination.asm",
+          "function": "read_destination",
+          "instructions": 111,
+          "name": "angaria::detail::recorded::(anonymous namespace)::read_destination(std::span<std::byte const, 18446744073709551615ul>, angaria::ErrorCode) [clone .constprop.0] [clone .isra.0]",
+          "rsp_subtractions_bytes": [
+            24
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116read_destinationESt4spanIKSt4byteLm18446744073709551615EENS_9ErrorCodeE.constprop.0.isra.0",
+          "text_bytes": 433
+        },
+        {
+          "address": "00000000001468c0",
+          "calls_to_read_destination": 1,
+          "file": "013-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 119,
+          "name": "void angaria::detail::recorded::(anonymous namespace)::check_multiple_destinations<angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}>(unsigned long, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}::operator()() const::{lambda(unsigned long)#1}&&, angaria::AcceptancePolicy, unsigned long, angaria::ErrorCode) [clone .constprop.0]",
+          "rsp_subtractions_bytes": [
+            4096,
+            4096,
+            88
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_127check_multiple_destinationsIZZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEENKUlvE_clEvEUlmE_EEvmOT_NS_16AcceptancePolicyEmNS_9ErrorCodeE.constprop.0",
+          "text_bytes": 527
+        },
+        {
+          "address": "0000000000147cb0",
+          "calls_to_read_destination": 2,
+          "file": "014-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 750,
+          "name": "std::variant<angaria::detail::recorded::PublicationRecordView, angaria::Error> angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>(angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}&&)",
+          "rsp_subtractions_bytes": [
+            488
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_17protectINS1_21PublicationRecordViewEZNS1_25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceEEUlvE_EESt7variantIJT_NS_5ErrorEEEOT0_",
+          "text_bytes": 3327
+        },
+        {
+          "address": "00000000001489b0",
+          "calls_to_read_destination": 0,
+          "file": "015-decode_publication_record.asm",
+          "function": "decode_publication_record",
+          "instructions": 23,
+          "name": "angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            48
+          ],
+          "symbol": "_ZN7angaria6detail8recorded25decode_publication_recordESt4spanIKSt4byteLm18446744073709551615EERKNS1_17ProducerLogHeaderERKNS1_12LogReferenceE",
+          "text_bytes": 95
+        },
+        {
+          "address": "0000000000148a10",
+          "calls_to_read_destination": 1,
+          "file": "016-PublicationRecordView-destination_at.asm",
+          "function": "PublicationRecordView::destination_at",
+          "instructions": 51,
+          "name": "angaria::detail::recorded::PublicationRecordView::destination_at(unsigned long) const",
+          "rsp_subtractions_bytes": [
+            48
+          ],
+          "symbol": "_ZNK7angaria6detail8recorded21PublicationRecordView14destination_atEm",
+          "text_bytes": 236
+        },
+        {
+          "address": "000000000014df20",
+          "calls_to_read_destination": 0,
+          "file": "017-decode_reference.asm",
+          "function": "decode_reference",
+          "instructions": 245,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            664
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_116decode_referenceERKNS2_7LogDataERKNS1_12LogReferenceE",
+          "text_bytes": 1289
+        },
+        {
+          "address": "000000000014f8f0",
+          "calls_to_read_destination": 0,
+          "file": "018-decode_resolved_reference.asm",
+          "function": "decode_resolved_reference",
+          "instructions": 57,
+          "name": "angaria::detail::recorded::(anonymous namespace)::decode_resolved_reference(angaria::detail::recorded::(anonymous namespace)::LogData const&, angaria::detail::recorded::LogReference const&)",
+          "rsp_subtractions_bytes": [
+            328
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_125decode_resolved_referenceERKNS2_7LogDataERKNS1_12LogReferenceE",
+          "text_bytes": 287
+        },
+        {
+          "address": "0000000000150000",
+          "calls_to_read_destination": 0,
+          "file": "019-index_next.asm",
+          "function": "index_next",
+          "instructions": 717,
+          "name": "angaria::detail::recorded::(anonymous namespace)::index_next(angaria::detail::recorded::(anonymous namespace)::LogData&, unsigned long)",
+          "rsp_subtractions_bytes": [
+            568,
+            96
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_110index_nextERNS2_7LogDataEm",
+          "text_bytes": 3350
+        },
+        {
+          "address": "0000000000168fb0",
+          "calls_to_read_destination": 0,
+          "file": "020-routes_queue.asm",
+          "function": "routes_queue",
+          "instructions": 70,
+          "name": "angaria::detail::recorded::(anonymous namespace)::routes_queue(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId)",
+          "rsp_subtractions_bytes": [
+            184
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_112routes_queueERKNS1_21PublicationRecordViewENS_7QueueIdE",
+          "text_bytes": 280
+        },
+        {
+          "address": "000000000016b360",
+          "calls_to_read_destination": 0,
+          "file": "021-selected_destination.asm",
+          "function": "selected_destination",
+          "instructions": 80,
+          "name": "angaria::detail::recorded::(anonymous namespace)::selected_destination(angaria::detail::recorded::PublicationRecordView const&, angaria::QueueId)",
+          "rsp_subtractions_bytes": [
+            176
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_120selected_destinationERKNS1_21PublicationRecordViewENS_7QueueIdE",
+          "text_bytes": 330
+        },
+        {
+          "address": "000000000016b6d0",
+          "calls_to_read_destination": 0,
+          "file": "022-bound_message.asm",
+          "function": "bound_message",
+          "instructions": 288,
+          "name": "angaria::detail::recorded::(anonymous namespace)::bound_message(angaria::detail::recorded::(anonymous namespace)::Connection&, angaria::detail::recorded::PublicationRecordView const&, angaria::TaskClaim, unsigned long, std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >, std::optional<angaria::detail::recorded::LogReference> const&)",
+          "rsp_subtractions_bytes": [
+            232
+          ],
+          "symbol": "_ZN7angaria6detail8recorded12_GLOBAL__N_113bound_messageERNS2_10ConnectionERKNS1_21PublicationRecordViewENS_9TaskClaimEmNSt6chrono10time_pointINS9_3_V212system_clockENS9_8durationIlSt5ratioILl1ELl1000000000EEEEEERKSt8optionalINS1_12LogReferenceEE",
+          "text_bytes": 1467
+        },
+        {
+          "address": "00000000001814e0",
+          "calls_to_read_destination": 0,
+          "file": "023-RecordedSource-try_receive.asm",
+          "function": "RecordedSource::try_receive",
+          "instructions": 135,
+          "name": "angaria::detail::recorded::RecordedSource::try_receive(std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)",
+          "rsp_subtractions_bytes": [
+            304
+          ],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource11try_receiveESt8optionalINSt6chrono10time_pointINS4_3_V212system_clockENS4_8durationIlSt5ratioILl1ELl1000000000EEEEEEE",
+          "text_bytes": 757
+        },
+        {
+          "address": "0000000000184e40",
+          "calls_to_read_destination": 0,
+          "file": "024-choose_single.asm",
+          "function": "choose_single",
+          "instructions": 516,
+          "name": "angaria::detail::recorded::RecordedSource::State::choose_single()",
+          "rsp_subtractions_bytes": [
+            1096
+          ],
+          "symbol": "_ZN7angaria6detail8recorded14RecordedSource5State13choose_singleEv",
+          "text_bytes": 3094
+        }
+      ],
+      "worker_sha256": "edb63ffb906f547b9829583e078c20c13d88105dc28014e29d98865f27749bba"
+    }
+  ],
+  "tools": {
+    "c++filt": "GNU c++filt (GNU Binutils for Ubuntu) 2.42",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.42",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  }
+}

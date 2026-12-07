@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="940" viewBox="0 0 1180 940" role="img" aria-labelledby="title description">
+<title id="title">Three receive variants · linux-x86-64-2</title>
+<desc id="description">Median matched percentage changes from baseline for FIX and JSON, by payload size, credit depth, and acknowledgment mode.</desc>
+<rect x="0" y="0" width="1180" height="940" rx="0" fill="#F4F7F9" stroke="none"/>
+<text x="18" y="42" fill="#172D3C" font-size="29" font-weight="750" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Three receive variants · linux-x86-64-2</text>
+<text x="18" y="72" fill="#455D6B" font-size="15" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">AMD EPYC 9V74 80-Core Processor · 6 matched rounds per cell</text>
+<circle cx="24" cy="103" r="4.5" fill="white" stroke="#455D6B" stroke-width="1.6"/>
+<text x="36" y="108" fill="#172D3C" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Wide</text>
+<rect x="98" y="98.5" width="9" height="9" rx="1" fill="#455D6B" stroke="none"/>
+<text x="114" y="108" fill="#172D3C" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Compact</text>
+<text x="204" y="108" fill="#15735E" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">None (N)</text>
+<text x="288" y="108" fill="#176DB2" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Required (R)</text>
+<text x="434" y="108" fill="#455D6B" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Change from baseline · higher throughput and lower latency are better</text>
+<rect x="18" y="130" width="565" height="790" rx="12" fill="white" stroke="#D9E3E9"/>
+<text x="36" y="159" fill="#172D3C" font-size="20" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Completed throughput Δ</text>
+<line x1="149" y1="177" x2="149" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="149" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">-25%</text>
+<line x1="218" y1="177" x2="218" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="218" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">-20%</text>
+<line x1="287" y1="177" x2="287" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="287" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">-15%</text>
+<line x1="356" y1="177" x2="356" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="356" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">-10%</text>
+<line x1="425" y1="177" x2="425" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="425" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">-5%</text>
+<line x1="494" y1="177" x2="494" y2="878" stroke="#455D6B" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="494" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0%</text>
+<line x1="563" y1="177" x2="563" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="563" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">+5%</text>
+<text x="36" y="197" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">FIX · 72 B</text>
+<text x="36" y="215" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">8 credits</text>
+<text x="106" y="209" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="478.893" y1="201" x2="520.112" y2="209" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="478.893" cy="201" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="515.612" y="204.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="106" y="248" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="493.243" y1="240" x2="500.494" y2="248" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="493.243" cy="240" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="495.994" y="243.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="36" y="282" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">FIX · 72 B</text>
+<text x="36" y="300" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64 credits</text>
+<text x="106" y="294" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="472.373" y1="286" x2="520.739" y2="294" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="472.373" cy="286" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="516.239" y="289.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="106" y="333" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="485.299" y1="325" x2="487.034" y2="333" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="485.299" cy="325" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="482.534" y="328.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="36" y="367" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">FIX · 1024 B</text>
+<text x="36" y="385" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">8 credits</text>
+<text x="106" y="379" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="260.005" y1="371" x2="518.595" y2="379" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="260.005" cy="371" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="514.095" y="374.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="106" y="418" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="318.772" y1="410" x2="487.814" y2="418" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="318.772" cy="410" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="483.314" y="413.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="36" y="452" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">FIX · 1024 B</text>
+<text x="36" y="470" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64 credits</text>
+<text x="106" y="464" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="188.843" y1="456" x2="500.166" y2="464" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="188.843" cy="456" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="495.666" y="459.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="106" y="503" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="275.472" y1="495" x2="496.034" y2="503" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="275.472" cy="495" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="491.534" y="498.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="36" y="537" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">JSON · 72 B</text>
+<text x="36" y="555" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">8 credits</text>
+<text x="106" y="549" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="487.935" y1="541" x2="529.685" y2="549" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="487.935" cy="541" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="525.185" y="544.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="106" y="588" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="479.331" y1="580" x2="499.007" y2="588" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="479.331" cy="580" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="494.507" y="583.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="36" y="622" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">JSON · 72 B</text>
+<text x="36" y="640" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64 credits</text>
+<text x="106" y="634" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="476.561" y1="626" x2="522.421" y2="634" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="476.561" cy="626" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="517.921" y="629.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="106" y="673" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="492.587" y1="665" x2="499.628" y2="673" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="492.587" cy="665" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="495.128" y="668.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="36" y="707" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">JSON · 1024 B</text>
+<text x="36" y="725" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">8 credits</text>
+<text x="106" y="719" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="250.41" y1="711" x2="512.328" y2="719" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="250.41" cy="711" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="507.828" y="714.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="106" y="758" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="319.396" y1="750" x2="502.641" y2="758" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="319.396" cy="750" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="498.141" y="753.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="36" y="792" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">JSON · 1024 B</text>
+<text x="36" y="810" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64 credits</text>
+<text x="106" y="804" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="188.909" y1="796" x2="510.785" y2="804" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="188.909" cy="796" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="506.285" y="799.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="106" y="843" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="284.6" y1="835" x2="495.748" y2="843" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="284.6" cy="835" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="491.248" y="838.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<rect x="597" y="130" width="565" height="790" rx="12" fill="white" stroke="#D9E3E9"/>
+<text x="615" y="159" fill="#172D3C" font-size="20" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Delivery p99 Δ</text>
+<line x1="728" y1="177" x2="728" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="728" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">-10%</text>
+<line x1="810.8" y1="177" x2="810.8" y2="878" stroke="#455D6B" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="810.8" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0%</text>
+<line x1="893.6" y1="177" x2="893.6" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="893.6" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">+10%</text>
+<line x1="976.4" y1="177" x2="976.4" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="976.4" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">+20%</text>
+<line x1="1059.2" y1="177" x2="1059.2" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="1059.2" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">+30%</text>
+<line x1="1142" y1="177" x2="1142" y2="878" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="1142" y="901" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">+40%</text>
+<text x="615" y="197" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">FIX · 72 B</text>
+<text x="615" y="215" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">8 credits</text>
+<text x="685" y="209" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="841.331" y1="201" x2="789.084" y2="209" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="841.331" cy="201" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="784.584" y="204.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="685" y="248" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="782.207" y1="240" x2="847.845" y2="248" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="782.207" cy="240" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="843.345" y="243.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="615" y="282" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">FIX · 72 B</text>
+<text x="615" y="300" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64 credits</text>
+<text x="685" y="294" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="793.054" y1="286" x2="781.318" y2="294" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="793.054" cy="286" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="776.818" y="289.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="685" y="333" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="827.202" y1="325" x2="817.785" y2="333" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="827.202" cy="325" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="813.285" y="328.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="615" y="367" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">FIX · 1024 B</text>
+<text x="615" y="385" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">8 credits</text>
+<text x="685" y="379" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="811.562" y1="371" x2="734.053" y2="379" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="811.562" cy="371" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="729.553" y="374.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="685" y="418" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="868.726" y1="410" x2="831.777" y2="418" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="868.726" cy="410" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="827.277" y="413.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="615" y="452" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">FIX · 1024 B</text>
+<text x="615" y="470" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64 credits</text>
+<text x="685" y="464" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="1104.37" y1="456" x2="802.002" y2="464" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="1104.37" cy="456" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="797.502" y="459.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="685" y="503" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="966.236" y1="495" x2="796.492" y2="503" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="966.236" cy="495" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="791.992" y="498.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="615" y="537" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">JSON · 72 B</text>
+<text x="615" y="555" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">8 credits</text>
+<text x="685" y="549" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="819.664" y1="541" x2="779.831" y2="549" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="819.664" cy="541" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="775.331" y="544.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="685" y="588" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="808.7" y1="580" x2="971.652" y2="588" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="808.7" cy="580" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="967.152" y="583.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="615" y="622" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">JSON · 72 B</text>
+<text x="615" y="640" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64 credits</text>
+<text x="685" y="634" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="797.158" y1="626" x2="778.51" y2="634" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="797.158" cy="626" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="774.01" y="629.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="685" y="673" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="814.026" y1="665" x2="788.621" y2="673" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="814.026" cy="665" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="784.121" y="668.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="615" y="707" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">JSON · 1024 B</text>
+<text x="615" y="725" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">8 credits</text>
+<text x="685" y="719" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="923.417" y1="711" x2="736.27" y2="719" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="923.417" cy="711" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="731.77" y="714.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="685" y="758" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="838.909" y1="750" x2="808.42" y2="758" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="838.909" cy="750" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="803.92" y="753.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+<text x="615" y="792" fill="#172D3C" font-size="13" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">JSON · 1024 B</text>
+<text x="615" y="810" fill="#455D6B" font-size="12" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64 credits</text>
+<text x="685" y="804" fill="#15735E" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">N</text>
+<line x1="1097.18" y1="796" x2="775.597" y2="804" stroke="#15735E" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="1097.18" cy="796" r="4.5" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="771.097" y="799.5" width="9" height="9" rx="1" fill="#15735E" stroke="none"/>
+<text x="685" y="843" fill="#176DB2" font-size="11" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">R</text>
+<line x1="923.017" y1="835" x2="814.84" y2="843" stroke="#176DB2" stroke-width="1" opacity="0.5" stroke-linecap="round"/>
+<circle cx="923.017" cy="835" r="4.5" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="810.34" y="838.5" width="9" height="9" rx="1" fill="#176DB2" stroke="none"/>
+</svg>
