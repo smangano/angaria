@@ -1560,6 +1560,35 @@ Run the [receive example](#15-receive-release-copy-and-close) into a fresh Sessi
 
 Producer status reports three retained records. Queue pressure reports that all three credits have returned. Replay prints the middle record with `PriceTicks` equal to `12346`. The last two arguments are the first and last Queue sequences to include. Omit the last one to read through the captured cut. Ephemeral Queues and expired history return `HistoryUnavailable`. [Operator commands](operator-inspection.md)
 
+## 40. Convert and validate a configuration
+
+A converter reads a supported source format and writes TOML for the same loader used when an application creates a Session. This example gives the Session a name, a directory, and one Process Task named `Setup`.
+
+```sh
+mkdir "$primer_workspace/40-config"
+cat > "$primer_workspace/40-config/source.json" <<'JSON'
+{
+  "config_version": 1,
+  "session": {
+    "name": "Converted Session",
+    "directory": "sample-session",
+    "max_log_bytes": 4194304
+  },
+  "limits": {
+    "tasks": 1, "queues": 0, "source_sets": 0, "publishing_sets": 0,
+    "memberships_per_set": 0, "fields": 0, "message_schemas": 0,
+    "symbols": 0, "string_pool_bytes": 0
+  },
+  "tasks": [{"name": "Setup"}]
+}
+JSON
+python3 ./build/angaria_convert.py json \
+  "$primer_workspace/40-config/source.json" "$primer_workspace/40-config/settings.toml"
+./build/angaria_config validate "$primer_workspace/40-config/settings.toml"
+```
+
+The validator prints `Configuration is valid for Session creation.` The converted TOML points to `sample-session` next to `source.json`. Run your application with the TOML when you are ready to create the Session. Use the same converter with `yaml` or `xml` for those source formats. [Format examples and limits](configuration-tools.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1621,13 +1650,13 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Lesson 38 uses the operator inspection command on the mixed Queue Session. Lesson 39 samples live resource status and selects an accepted Queue sequence for replay. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Lesson 38 uses the operator inspection command on the mixed Queue Session. Lesson 39 samples live resource status and selects an accepted Queue sequence for replay. Lesson 40 converts and validates a creation plan. YAML, JSON, and XML converters produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 10 | Convert configuration formats and follow the qualified 1.0.0 walkthrough. |
+| 10 | Follow the qualified five-process walkthrough and release checks for 1.0.0. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.
 

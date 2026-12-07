@@ -235,6 +235,11 @@ endif()
 add_executable(angaria_inspect tools/inspect.cpp)
 target_link_libraries(angaria_inspect PRIVATE angaria)
 
+add_executable(angaria_config tools/config.cpp)
+target_link_libraries(angaria_config PRIVATE angaria)
+configure_file(tools/angaria_convert.py angaria_convert.py COPYONLY)
+configure_file(tools/config_source.py config_source.py COPYONLY)
+
 # Compile the future runtime API example as a declaration contract.
 add_library(angaria_api_contract OBJECT examples/trading_api.cpp)
 target_link_libraries(angaria_api_contract PRIVATE angaria)
@@ -262,6 +267,20 @@ include(CTest)
 if(BUILD_TESTING)
   find_package(GTest REQUIRED)
   find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+
+  execute_process(COMMAND "${Python3_EXECUTABLE}" -B -c "import yaml"
+                  RESULT_VARIABLE angaria_yaml_import OUTPUT_QUIET ERROR_QUIET)
+  set(angaria_yaml_test_argument)
+  if(angaria_yaml_import EQUAL 0)
+    set(angaria_yaml_test_argument --yaml)
+  else()
+    message(STATUS "PyYAML is absent from the test Python. Configuration tests cover TOML, JSON, and XML.")
+  endif()
+  add_test(NAME configuration_tools
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/configuration_tools.py"
+            "$<TARGET_FILE:angaria_config>" "${CMAKE_CURRENT_BINARY_DIR}/angaria_convert.py"
+            --registry "$<TARGET_FILE:angaria_primer_08_registry>" ${angaria_yaml_test_argument})
+  set_tests_properties(configuration_tools PROPERTIES TIMEOUT 60)
 
   add_test(NAME loss_study_schema
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_loss_study.py")
