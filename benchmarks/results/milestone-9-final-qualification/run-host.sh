@@ -76,13 +76,13 @@ for directory in "$transport_build" "$codec_build" "$release"; do
   done
 done
 
-fixed_affinity=()
-mixed_affinity=()
-local_affinity=()
+fixed_affinity=(env)
+mixed_options=(--host "$host")
+local_options=(--host "$host" --commit "$pin")
 if [[ "$host" == Neo ]]; then
   fixed_affinity=(taskset -c 2,3)
-  mixed_affinity=(--cpus 2 3)
-  local_affinity=(--cpu 2)
+  mixed_options+=(--cpus 2 3)
+  local_options+=(--cpu 2)
 fi
 
 measure()
@@ -103,15 +103,14 @@ bash "$capture" "$logs/verify-fixed.log" python3 -B "$ordinary" --head-root "$he
 
 measure mixed python3 -B "$study/study.py" mixed collect --baseline-source "$transport_base" --candidate-source "$head" \
   --baseline "$transport_build/angaria_loss_comparison" --candidate "$release/angaria_loss_comparison" \
-  --host "$host" --output "$evidence/mixed" "${mixed_affinity[@]}"
+  --output "$evidence/mixed" "${mixed_options[@]}"
 measure codec python3 -B "$study/study.py" codec collect --baseline-source "$codec_base" --candidate-source "$head" \
   --baseline "$codec_build/angaria_compound_codec_cost" --candidate "$release/angaria_compound_codec_cost" \
-  --host "$host" --commit "$pin" --output "$evidence/codec" "${local_affinity[@]}"
+  --output "$evidence/codec" "${local_options[@]}"
 measure pool python3 -B "$study/study.py" pool collect --candidate-source "$head" --candidate "$release/angaria_text_pool_cost" \
-  --host "$host" --commit "$pin" --output "$evidence/pool" "${local_affinity[@]}"
+  --output "$evidence/pool" "${local_options[@]}"
 measure serialization python3 -B "$study/study.py" serialization collect --source "$head" \
-  --candidate "$release/angaria_serialization_cost" --host "$host" --commit "$pin" \
-  --output "$evidence/serialization" "${local_affinity[@]}"
+  --candidate "$release/angaria_serialization_cost" --output "$evidence/serialization" "${local_options[@]}"
 
 for lane in mixed codec pool serialization; do
   bash "$capture" "$logs/verify-$lane.log" python3 -B "$study/study.py" "$lane" verify "$evidence/$lane" \
