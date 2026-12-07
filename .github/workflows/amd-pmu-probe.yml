@@ -1,0 +1,97 @@
+name: AMD runner PMU capability
+
+on:
+  push:
+    branches: [codex/fix-json-amd]
+    paths: [.github/workflows/amd-pmu-probe.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Hosted x86-64 PMU probe ${{ matrix.probe }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Open and read the hardware counters
+        run: |
+          mkdir -p evidence
+          cat > evidence/pmu-probe.c <<'C'
+          #define _GNU_SOURCE
+          #include <errno.h>
+          #include <inttypes.h>
+          #include <linux/perf_event.h>
+          #include <stdint.h>
+          #include <stdio.h>
+          #include <string.h>
+          #include <sys/ioctl.h>
+          #include <sys/syscall.h>
+          #include <unistd.h>
+
+          static int probe(const char *name, uint64_t configuration)
+          {
+            struct perf_event_attr event = {
+              .type = PERF_TYPE_HARDWARE, .size = sizeof(event), .config = configuration,
+              .disabled = 1, .exclude_kernel = 1, .exclude_hv = 1,
+              .read_format = PERF_FORMAT_TOTAL_TIME_ENABLED | PERF_FORMAT_TOTAL_TIME_RUNNING
+            };
+            int descriptor = syscall(SYS_perf_event_open, &event, 0, -1, -1, PERF_FLAG_FD_CLOEXEC);
+            if (descriptor < 0)
+            {
+              printf("%s open failed (%d): %s\n", name, errno, strerror(errno));
+              return 1;
+            }
+            if (ioctl(descriptor, PERF_EVENT_IOC_ENABLE, 0) < 0)
+            {
+              perror("enable");
+              close(descriptor);
+              return 1;
+            }
+            volatile uint64_t work = 1;
+            for (uint64_t index = 0; index < 2000000; ++index)
+              work = work * 1664525 + index;
+            int status = ioctl(descriptor, PERF_EVENT_IOC_DISABLE, 0);
+            uint64_t values[3] = {0};
+            ssize_t bytes = read(descriptor, values, sizeof(values));
+            close(descriptor);
+            printf("%s count=%" PRIu64 " enabled_ns=%" PRIu64 " running_ns=%" PRIu64 "\n",
+                   name, values[0], values[1], values[2]);
+            return status < 0 || bytes != (ssize_t) sizeof(values) || !values[0] || !values[2];
+          }
+
+          int main(void)
+          {
+            int cycles = probe("cycles:u", PERF_COUNT_HW_CPU_CYCLES);
+            int instructions = probe("instructions:u", PERF_COUNT_HW_INSTRUCTIONS);
+            return cycles || instructions;
+          }
+          C
+          bash benchmarks/run_with_log.sh evidence/pmu-probe.log bash -euo pipefail -c '
+            uname -a
+            lscpu
+            printf "PMU sources\n"
+            ls -1 /sys/bus/event_source/devices
+            printf "Perf permission level\n"
+            cat /proc/sys/kernel/perf_event_paranoid
+            cc -std=gnu11 -O2 -Wall -Wextra -Werror evidence/pmu-probe.c -o /tmp/angaria-pmu-probe
+            printf "Unprivileged counters\n"
+            if /tmp/angaria-pmu-probe; then exit 0; fi
+            printf "Counters as root\n"
+            if sudo -n /tmp/angaria-pmu-probe; then exit 0; fi
+            printf "Hardware counters could not be read on this allocation\n"
+          '
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: amd-pmu-probe-${{ matrix.probe }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
