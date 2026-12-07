@@ -124,6 +124,19 @@ class Simulation:
         self.peers = {}
         self.queues = {}
 
+    def initialize(self):
+        transcript = self.logs / "setup.log"
+        with transcript.open("xb") as output:
+            setup = subprocess.run(
+                [str(self.executable), str(self.configuration), "init"], stdin=subprocess.DEVNULL,
+                stdout=output, stderr=subprocess.STDOUT, timeout=DEADLINE_SECONDS,
+            )
+        result = transcript.read_bytes()
+        check(setup.returncode == 0 and result == b"INITIALIZED\n",
+              f"Session setup failed: {result.decode('utf-8', errors='replace')}")
+        for role in ROLES:
+            self.start(role, 1)
+
     def start(self, role, incarnation):
         peer = Peer(self.executable, self.configuration, role, self.trace,
                     self.logs / f"{role}-{incarnation}.log")
@@ -232,7 +245,7 @@ class Simulation:
             self.expect("Audit", "record", "APPLIED")
             self.acknowledge("Audit")
 
-    def orders(self, acceptance):
+    def orders(self, acceptance, *, before_first_order=None):
         quote = self.publish_quote(1)
         check(quote == Publication(1, 1), "Feed's first publication did not start its first claim")
         # Kill the publisher after acceptance, before either consumer has
@@ -240,6 +253,8 @@ class Simulation:
         self.replace("MarketData")
         self.accepted("MarketData", "status 1 1", ("StrategyQuotes", 1), ("RiskQuotes", 1), publication=quote)
         self.quotes(1, quote)
+        if before_first_order is not None:
+            before_first_order()
         first = self.accepted("Strategy", "order", ("AuditOrders", 1), ("RiskOrders", 1))
         first_audit = self.finish_order(1, first)
 
@@ -340,15 +355,7 @@ def run(executable, template, workspace, options):
     configure(template, configuration, options.acceptance, options.quotes, options.selection)
     with ExitStack() as cleanup:
         simulation = Simulation(executable, configuration, workspace, cleanup)
-        setup = subprocess.run(
-            [str(executable), str(configuration), "init"], stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=DEADLINE_SECONDS,
-        )
-        (simulation.logs / "setup.log").write_bytes(setup.stdout)
-        check(setup.returncode == 0 and setup.stdout == b"INITIALIZED\n",
-              f"Session setup failed: {setup.stdout.decode('utf-8', errors='replace')}")
-        for role in ROLES:
-            simulation.start(role, 1)
+        simulation.initialize()
         audit_events = simulation.orders(options.acceptance)
         simulation.fill_quote_log(options.quotes)
         audited = simulation.finish(audit_events)
