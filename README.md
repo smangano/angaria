@@ -8,6 +8,8 @@
 
 Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets and producer-owned Publishing Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. A Publishing Queue Set lets a producer publish one message to several destination Queues, with all-destination acceptance or partial acceptance and explicit retry. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria).
 
+Framework **0.9.9** integrates Milestone 9. The [completion review](docs/milestones/milestone-9-completion.md) links the runnable message-format lessons and the Mac Studio and Neo results.
+
 Framework **0.9.3** adds [fixed Binary arrays, tuples, and repeating groups](docs/compound-fields.md). [Lesson 34](docs/primer.md#34-combine-arrays-tuples-and-repeating-groups) shows nested Fields and bounded rows.
 
 Framework **0.9.2** adds [Binary scalar formats](docs/scalar-formats.md) for wide bit masks, calendar and time values, durations, sequence numbers, and GUIDs. [Lesson 33](docs/primer.md#33-encode-dates-times-and-other-fixed-width-scalars) demonstrates their TOML setup and C++ round trip.
@@ -80,7 +82,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its 32 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to endpoint waits, producer capacity, ephemeral Queues, recorded logs, and labeled bounded bytes.
+Start with the [programmer primer](docs/primer.md). Its 37 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to endpoint waits, producer capacity, ephemeral Queues, recorded logs, labeled bounded bytes, structured Fields, shared text, and text serialization.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive

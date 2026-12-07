@@ -258,6 +258,8 @@ Step **8.7**, framework **0.8.7**, integrates Milestone 8 into `main`. The [comp
 - Step **9.7**, framework **0.9.7**, completes [native qualification](docs/milestones/milestone-9-native-qualification.md). It checks archive-to-text round trips with nested Field rules and compares fixed Binary and bounded byte delivery on Mac Studio and Neo.
 - Step **9.8**, framework **0.9.8**, reduces Source overhead in receive, acknowledge, and release. The [transport study](benchmarks/results/milestone-9-transport/REPORT.md#source-optimization-confirmation) records fixed and mixed-payload results on Mac Studio and Neo.
 
+Step **9.9**, framework **0.9.9**, integrates Milestone 9 into `main`. The [completion review](docs/milestones/milestone-9-completion.md) links the six runnable lessons and records the supported formats and measured Source tradeoffs. [Mac Studio and Neo integration checks](benchmarks/results/milestone-9-integration/REPORT.md)
+
 Completion requires round-trip encoding, schema-driven inspection, pool-reference lifetime checks, and validation of supported constraints across every field family, including nested structures. The bounded opaque byte profile arrives in Milestone 7 and serves as a regression control here.
 
 ## 10 Tools and release qualification

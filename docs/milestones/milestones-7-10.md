@@ -74,6 +74,10 @@ Step **9.6**, framework **0.9.6**, adds [schema-driven JSON, XML, CSV and text](
 
 Step **9.7**, framework **0.9.7**, completes [native qualification](milestone-9-native-qualification.md). The archive readback scenario checks exact schema identity, nested constraints, and all four text formats. The [Mac Studio and Neo report](../../benchmarks/results/milestone-9-final-qualification/REPORT.md) includes fixed and mixed-length delivery controls, Binary codec, text pool, and serialization measurements. [Lesson 37](../primer.md#37-serialize-the-same-values-in-four-text-formats) exchanges two active rows containing sample tuples.
 
+Step **9.8**, framework **0.9.8**, reduces Source overhead in receive, acknowledge, and release. [Mac Studio and Neo transport study](../../benchmarks/results/milestone-9-transport/REPORT.md#source-optimization-confirmation)
+
+Step **9.9**, framework **0.9.9**, integrates Milestone 9 into `main` with the [completion review](milestone-9-completion.md) and [native integration checks](../../benchmarks/results/milestone-9-integration/REPORT.md).
+
 ## 10 Tools and release qualification
 
 Expose the supported policy matrix, live ownership, Queue pressure, per-Task usage, retained ranges and the availability of replay through operator tools. Complete recorded replay with explicit identity and ordering rules, and qualify the YAML, JSON and XML converters against the common TOML loader. Expand the five-process walkthrough to demonstrate shutdown, capacity alerts, recorded order recovery and bounded ephemeral traffic.

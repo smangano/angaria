@@ -1,0 +1,83 @@
+{
+  "attempts": 36,
+  "rows": [
+    {
+      "median_change_percent": -1.232710709768181,
+      "metric": "completed_rate",
+      "paired_change_percent": [
+        8.628437893223072,
+        7.308730873087321,
+        -3.5653398562004335,
+        -0.23225806451613318,
+        -2.233163355020229,
+        -3.41335946431488
+      ],
+      "profile": "public-send-recorded"
+    },
+    {
+      "median_change_percent": -9.691119691119688,
+      "metric": "delivery_p99",
+      "paired_change_percent": [
+        -8.571428571428575,
+        -42.307692307692314,
+        -23.684210526315784,
+        5.555555555555558,
+        10.000000000000009,
+        -10.81081081081081
+      ],
+      "profile": "public-send-recorded"
+    },
+    {
+      "median_change_percent": 0.3239482160065199,
+      "metric": "completed_rate",
+      "paired_change_percent": [
+        1.5593397272786635,
+        -3.0082987551867113,
+        -5.776597059186949,
+        1.446492575524827,
+        0.2772002772002846,
+        0.3706961548127552
+      ],
+      "profile": "public-send-acknowledged"
+    },
+    {
+      "median_change_percent": -3.6922904527117884,
+      "metric": "delivery_p99",
+      "paired_change_percent": [
+        -9.278350515463918,
+        -3.2608695652173947,
+        6.796116504854366,
+        -54.187192118226605,
+        2.0408163265306145,
+        -4.123711340206182
+      ],
+      "profile": "public-send-acknowledged"
+    },
+    {
+      "median_change_percent": -3.38618833754869,
+      "metric": "completed_rate",
+      "paired_change_percent": [
+        -14.019759392432295,
+        33.850832266325234,
+        -6.799394574455697,
+        0.027017899358305897,
+        -7.43155149934811,
+        22.693183340029456
+      ],
+      "profile": "nanomsg"
+    },
+    {
+      "median_change_percent": 13.003663003663002,
+      "metric": "delivery_p99",
+      "paired_change_percent": [
+        336.3636363636363,
+        -12.5,
+        -2.564102564102566,
+        28.57142857142858,
+        -77.41935483870968,
+        245.45454545454547
+      ],
+      "profile": "nanomsg"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Angaria configuration and lifecycle contract
 
-The TOML factories and programmatic setup use the same descriptor and policy validation. Framework **0.9.7** uses native Session format **5.13** with required mask **0xff**, producer log format **3.3**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate development Sessions from earlier formats before using this runtime.
+The TOML factories and programmatic setup use the same descriptor and policy validation. The current runtime uses native Session format **5.13** with required mask **0xff**, producer log format **3.3**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate development Sessions from earlier formats before using this runtime.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 

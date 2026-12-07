@@ -2,7 +2,7 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry messages between those participants.
 
-Framework **0.9.5** adds Field constraints, unit labels, and checked bit-mask operations. The 36 lessons below use public headers and real public calls, with explicit configuration and error handling. The complete interface review identifies runnable features and planned methods. [Interface review](public-interface.md)
+Framework **0.9.9** integrates Milestone 9. The 37 lessons below use public headers and real public calls, with explicit configuration and error handling. [Milestone 9 completion review](milestones/milestone-9-completion.md) · [Interface review](public-interface.md)
 
 Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings. Lesson 21 publishes one message to two independent consumers and shows what happens when one Queue fills. Lesson 22 puts these calls together in five cooperating processes.
 
