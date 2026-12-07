@@ -1574,7 +1574,11 @@ cat > "$primer_workspace/40-config/source.json" <<'JSON'
     "directory": "sample-session",
     "max_log_bytes": 4194304
   },
-  "limits": {"tasks": 1, "symbols": 0, "string_pool_bytes": 0},
+  "limits": {
+    "tasks": 1, "queues": 0, "source_sets": 0, "publishing_sets": 0,
+    "memberships_per_set": 0, "fields": 0, "message_schemas": 0,
+    "symbols": 0, "string_pool_bytes": 0
+  },
   "tasks": [{"name": "Setup"}]
 }
 JSON

@@ -41,6 +41,12 @@ For example, this XML represents the `session` table and the `tasks` declaration
   </session>
   <limits>
     <tasks type="integer">1</tasks>
+    <queues type="integer">0</queues>
+    <source_sets type="integer">0</source_sets>
+    <publishing_sets type="integer">0</publishing_sets>
+    <memberships_per_set type="integer">0</memberships_per_set>
+    <fields type="integer">0</fields>
+    <message_schemas type="integer">0</message_schemas>
     <symbols type="integer">0</symbols>
     <string_pool_bytes type="integer">0</string_pool_bytes>
   </limits>
