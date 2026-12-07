@@ -10,6 +10,7 @@
 #include <memory>
 #include <span>
 #include <utility>
+#include <variant>
 
 namespace angaria::detail::recorded
 {
@@ -151,7 +152,9 @@ namespace angaria::detail::recorded
   private:
     friend Result<PublicationRecordView> decode_publication_record(
         std::span<const std::byte>, const ProducerLogHeader&, const LogReference&);
-    std::span<const std::byte> _destinationRows;
+    // A direct view retains the destination already validated during decode.
+    // Publishing and retry views still borrow their physical destination rows.
+    std::variant<std::span<const std::byte>, DestinationRecord> _destinations;
   };
 
   using ProducerLogHeaderBytes = std::array<std::byte, producer_immutable_bytes>;

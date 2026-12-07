@@ -194,6 +194,12 @@ namespace angaria::detail::recorded
       }
     }
 
+    void check_single_destination(const DestinationRecord& destination, std::uint64_t capacity, ErrorCode code)
+    {
+      check_destination(destination, capacity, code);
+      require(destination._status == DestinationStatus::Accepted, code, "Publication has no accepted destination");
+    }
+
     template <typename Read>
     void check_multiple_destinations(std::size_t count, Read&& read, AcceptancePolicy acceptance,
                                      std::uint64_t capacity, ErrorCode code)
@@ -220,9 +226,7 @@ namespace angaria::detail::recorded
       if (count == 1)
       {
         // The common point-to-point path does not initialize uniqueness scratch.
-        const auto destination = read(0);
-        check_destination(destination, capacity, code);
-        require(destination._status == DestinationStatus::Accepted, code, "Publication has no accepted destination");
+        check_single_destination(read(0), capacity, code);
         return;
       }
       check_multiple_destinations(count, std::forward<Read>(read), acceptance, capacity, code);
@@ -520,11 +524,23 @@ namespace angaria::detail::recorded
         check_retry(header, view._header, view._publishingSet, view._acceptance, reference._offset,
                     view._originalOffset, view._retryIncarnation, ErrorCode::IoError);
       }
-      view._destinationRows = bytes.subspan(publication_fixed_bytes, count * destination_bytes);
-      check_destinations(count, [&](std::size_t index)
+      const auto destinations = bytes.subspan(publication_fixed_bytes, count * destination_bytes);
+      if (view._publishingSet == PublishingQueueSetId::Invalid)
       {
-        return read_destination(view._destinationRows.subspan(index * destination_bytes, destination_bytes), ErrorCode::IoError);
-      }, retry ? AcceptancePolicy::AllDestinations : view._acceptance, header._publicationCapacity, ErrorCode::IoError);
+        // check_fields required exactly one row. Reuse the decoded value in
+        // indexing and selection instead of reading the immutable row again.
+        const auto destination = read_destination(destinations, ErrorCode::IoError);
+        check_single_destination(destination, header._publicationCapacity, ErrorCode::IoError);
+        view._destinations = destination;
+      }
+      else
+      {
+        check_destinations(count, [&](std::size_t index)
+        {
+          return read_destination(destinations.subspan(index * destination_bytes, destination_bytes), ErrorCode::IoError);
+        }, retry ? AcceptancePolicy::AllDestinations : view._acceptance, header._publicationCapacity, ErrorCode::IoError);
+        view._destinations = destinations;
+      }
       view._payload = bytes.subspan(layout._payloadOffset, static_cast<std::size_t>(payloadBytes));
       require(all_zero(bytes.subspan(layout._payloadOffset + static_cast<std::size_t>(payloadBytes))),
               ErrorCode::IoError, "Nonzero publication alignment padding");
@@ -534,15 +550,21 @@ namespace angaria::detail::recorded
 
   std::size_t PublicationRecordView::destination_count() const noexcept
   {
-    return _destinationRows.size() / destination_bytes;
+    const auto* rows = std::get_if<std::span<const std::byte>>(&_destinations);
+    return rows ? rows->size() / destination_bytes : 1;
   }
 
   Result<DestinationRecord> PublicationRecordView::destination_at(std::size_t index) const
   {
+    if (const auto* direct = std::get_if<DestinationRecord>(&_destinations); direct && index == 0)
+    {
+      return *direct;
+    }
     return protect<DestinationRecord>([&]
     {
-      require(index < destination_count(), ErrorCode::InvalidArgument, "Destination index is out of bounds");
-      return read_destination(_destinationRows.subspan(index * destination_bytes, destination_bytes), ErrorCode::IoError);
+      const auto* rows = std::get_if<std::span<const std::byte>>(&_destinations);
+      require(rows && index < rows->size() / destination_bytes, ErrorCode::InvalidArgument, "Destination index is out of bounds");
+      return read_destination(rows->subspan(index * destination_bytes, destination_bytes), ErrorCode::IoError);
     });
   }
 
