@@ -739,6 +739,14 @@ if(BUILD_TESTING)
             --acceptance partial --quotes allow_loss --selection fair
   )
   set_tests_properties(trading_all_destinations trading_partial_retry PROPERTIES TIMEOUT 60)
+
+  add_test(
+    NAME trading_release_walkthrough
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/run_trading_release.py"
+            "$<TARGET_FILE:angaria_primer_22_trading>" "$<TARGET_FILE:angaria_inspect>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/trading-release.toml"
+  )
+  set_tests_properties(trading_release_walkthrough PROPERTIES TIMEOUT 60)
   add_test(
     NAME protocol_model
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/protocol_model.py"

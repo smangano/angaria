@@ -1589,6 +1589,21 @@ python3 ./build/angaria_convert.py json \
 
 The validator prints `Configuration is valid for Session creation.` The converted TOML points to `sample-session` next to `source.json`. Run your application with the TOML when you are ready to create the Session. Use the same converter with `yaml` or `xml` for those source formats. [Format examples and limits](configuration-tools.md)
 
+## 41. Watch, stop, and replay the five-process application
+
+Return to the five trading roles from [lesson 22](#22-run-a-five-process-trading-simulation). The release walkthrough also has a one-slot **ephemeral** Queue for Audit telemetry. The telemetry belongs to a separate Task in the MarketData process. The recorded order path keeps its own Queue credit and producer budget.
+
+```sh
+./build/angaria_config validate examples/primer/trading-release.toml
+python3 -B examples/primer/run_trading_release.py \
+  ./build/angaria_primer_22_trading ./build/angaria_inspect \
+  examples/primer/trading-release.toml --workspace "$primer_workspace/41-trading"
+```
+
+The runner fills the telemetry slot and verifies that a second telemetry send returns `QueueFull`. The recorded orders continue while Audit leaves telemetry waiting. Strategy's log has room for one more record when the capacity alert appears. Audit takes the live sample and checks its bytes before releasing the slot.
+
+The runner finishes the accepted work, requests stop during Audit’s empty receive, and waits for each role to close. It reads back the recorded Audit orders after shutdown. The telemetry Queue has no retained history. [Operator walkthrough and measurements](trading-walkthrough.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1650,13 +1665,13 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Lesson 38 uses the operator inspection command on the mixed Queue Session. Lesson 39 samples live resource status and selects an accepted Queue sequence for replay. Lesson 40 converts and validates a creation plan. YAML, JSON, and XML converters produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Lesson 38 uses the operator inspection command on the mixed Queue Session. Lesson 39 samples live resource status and selects an accepted Queue sequence for replay. Lesson 40 converts and validates a creation plan. Lesson 41 operates and shuts down the expanded five-process application. YAML, JSON, and XML converters produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 10 | Follow the qualified five-process walkthrough and release checks for 1.0.0. |
+| 10 | Review the qualified policy and platform matrix and release checks for 1.0.0. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.
 

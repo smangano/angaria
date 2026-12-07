@@ -9,13 +9,16 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <latch>
 #include <limits>
 #include <map>
 #include <optional>
 #include <sstream>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <thread>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -137,10 +140,21 @@ namespace trading
     class Role
     {
     public:
-      Role(Task& task, std::string_view role, const std::filesystem::path& auditPath,
+      Role(Session& session, Task& task, std::string_view role, const std::filesystem::path& auditPath,
            SchemaId schema, const BinaryPayloadCodec& codec)
-          : _task(task), _role(role), _auditPath(auditPath), _schema(schema), _codec(codec)
+          : _session(session), _task(task), _role(role), _auditPath(auditPath), _schema(schema), _codec(codec)
       {
+      }
+
+      ~Role()
+      {
+        if (_receiver.joinable())
+        {
+          // An error or control-pipe EOF still has to stop the worker before
+          // its Source and result storage go out of scope.
+          _shutdown.request_stop();
+          _receiver.join();
+        }
       }
 
       OperationResult serve()
@@ -188,6 +202,14 @@ namespace trading
         std::cout << "READY " << _role << ' ' << _task.claim()._incarnation << std::endl;
         for (std::string line; std::getline(std::cin, line);)
         {
+          if (line == "shutdown")
+          {
+            return shutdown();
+          }
+          if (_receiver.joinable())
+          {
+            return Error{ErrorCode::OperationBusy, "Send shutdown to stop the waiting receive", "trading.commands"};
+          }
           auto result = command(line);
           if (const auto* error = std::get_if<Error>(&result))
           {
@@ -223,6 +245,14 @@ namespace trading
             return send({EventKind::Quote, id, basePrice + id});
           }
         }
+        else if (action == "telemetry-send" && _role == "MarketData")
+        {
+          std::uint64_t sample{};
+          if (input >> sample && end_of_command(input) && sample >= 1 && sample <= maximumBusinessId)
+          {
+            return send_telemetry(sample);
+          }
+        }
         else if (action == "retry-order" || action == "status")
         {
           // A replacement has a new incarnation. Lookup and retry still take
@@ -248,6 +278,14 @@ namespace trading
         }
         else if (end_of_command(input))
         {
+          if (action == "begin-wait")
+          {
+            return begin_wait();
+          }
+          if (_role == "Audit" && action == "telemetry-receive")
+          {
+            return receive_telemetry();
+          }
           if (action == "ack")
           {
             return acknowledge();
@@ -275,6 +313,173 @@ namespace trading
           }
         }
         return Error{ErrorCode::InvalidArgument, "Command does not fit this role or its current work", "trading.commands"};
+      }
+
+      OperationResult send_telemetry(std::uint64_t sample)
+      {
+        if (!_telemetryWriter)
+        {
+          auto attached = _session.attach_task("MarketTelemetry");
+          if (const auto* error = std::get_if<Error>(&attached))
+          {
+            return *error;
+          }
+          auto telemetry = std::get<Task>(std::move(attached));
+          auto opened = telemetry.open_ephemeral_writer("TelemetryFeed");
+          if (const auto* error = std::get_if<Error>(&opened))
+          {
+            return *error;
+          }
+          // The writer keeps the separate telemetry Task's claim alive.
+          _telemetryWriter.emplace(std::get<EphemeralQueueWriter>(std::move(opened)));
+        }
+        const auto issued = _telemetryWriter->next_publication_id();
+        if (const auto* error = std::get_if<Error>(&issued))
+        {
+          return *error;
+        }
+        const std::array<PayloadValue, 3> values{static_cast<std::uint64_t>(EventKind::Quote), sample,
+                                                basePrice + sample};
+        std::array<std::byte, eventBytes> payload{};
+        const auto encoded = _codec.encode_into(values, payload);
+        if (const auto* error = std::get_if<Error>(&encoded))
+        {
+          return *error;
+        }
+        MessageHeader header;
+        header._schema = _schema;
+        header._payloadBytes = payload.size();
+        const auto sent = _telemetryWriter->send(std::get<PublicationId>(issued), MessageView{header, payload});
+        if (const auto* error = std::get_if<Error>(&sent))
+        {
+          if (error->_code != ErrorCode::QueueFull)
+          {
+            return *error;
+          }
+          // This sample never committed. The walkthrough drops it rather
+          // than waiting for space on the telemetry path.
+          std::cout << "TELEMETRY_FULL" << std::endl;
+          return std::monostate{};
+        }
+        std::cout << "TELEMETRY_ACCEPTED " << std::get<std::uint64_t>(sent) << std::endl;
+        return std::monostate{};
+      }
+
+      OperationResult receive_telemetry()
+      {
+        if (!_telemetrySource)
+        {
+          auto opened = _task.open_ephemeral_source("AuditTelemetry");
+          if (const auto* error = std::get_if<Error>(&opened))
+          {
+            return *error;
+          }
+          _telemetrySource.emplace(std::get<EphemeralSource>(std::move(opened)));
+        }
+        // Beginning the next receive returns the slot held by the prior view.
+        auto received = _telemetrySource->receive();
+        if (const auto* error = std::get_if<Error>(&received))
+        {
+          return *error;
+        }
+        if (std::holds_alternative<ReceiveTimeout>(received))
+        {
+          std::cout << "TELEMETRY_EMPTY" << std::endl;
+          return std::monostate{};
+        }
+        const auto claim = _task.claim();
+        const auto* message = std::get_if<MessageView>(&received);
+        if (!message || !message->_header._queueSequence || message->_header._consumer != claim)
+        {
+          return Error{ErrorCode::InvalidState, "Expected an unacknowledged telemetry view", "trading.telemetry"};
+        }
+        // Read the exact values while the view still holds its slot.
+        const auto decoded = decode_event(*message, claim._session, "trading.telemetry");
+        if (const auto* error = std::get_if<Error>(&decoded))
+        {
+          return *error;
+        }
+        const auto& event = std::get<Event>(decoded);
+        if (event._kind != EventKind::Quote)
+        {
+          return Error{ErrorCode::InvalidState, "Expected a telemetry quote sample", "trading.telemetry"};
+        }
+        std::cout << "TELEMETRY " << *message->_header._queueSequence << ' ' << event._id << ' '
+                  << event._value << std::endl;
+        return std::monostate{};
+      }
+
+      OperationResult begin_wait()
+      {
+        if (!_source || _pending)
+        {
+          return Error{ErrorCode::InvalidState, "Settle recorded deliveries before waiting for shutdown",
+                       "trading.shutdown"};
+        }
+        // This role owns a Process Task, so its receiving thread can use the
+        // Source while the command thread receives the stop instruction.
+        _shutdown = std::stop_source{};
+        _receiver = std::thread([this, stop = _shutdown.get_token()]
+        {
+          _receiveStarting.count_down();
+          _waitResult = _source->receive(std::chrono::seconds{10}, stop);
+        });
+        _receiveStarting.wait();
+        std::cout << "WAITING" << std::endl;
+        return std::monostate{};
+      }
+
+      OperationResult shutdown()
+      {
+        if (_pending)
+        {
+          return Error{ErrorCode::InvalidState, "Settle the outstanding recorded delivery before shutdown",
+                       "trading.shutdown"};
+        }
+        const bool waiting = _receiver.joinable();
+        if (waiting)
+        {
+          _shutdown.request_stop();
+          _receiver.join();
+          const auto* result = std::get_if<Error>(&_waitResult);
+          if (!result || result->_code != ErrorCode::Cancelled)
+          {
+            return Error{ErrorCode::InvalidState, "Expected shutdown to cancel the recorded receive",
+                         "trading.shutdown"};
+          }
+        }
+        if (_source)
+        {
+          const auto closed = _source->close();
+          if (const auto* error = std::get_if<Error>(&closed))
+          {
+            return *error;
+          }
+          _source.reset();
+        }
+        if (_telemetrySource)
+        {
+          const auto closed = _telemetrySource->close();
+          if (const auto* error = std::get_if<Error>(&closed))
+          {
+            return *error;
+          }
+          _telemetrySource.reset();
+        }
+        if (_telemetryWriter)
+        {
+          const auto closed = _telemetryWriter->close();
+          if (const auto* error = std::get_if<Error>(&closed))
+          {
+            return *error;
+          }
+          _telemetryWriter.reset();
+        }
+        _publisher.reset();
+        _decisions.reset();
+        _approvals.reset();
+        std::cout << "SHUTDOWN " << _role << (waiting ? " CANCELLED" : "") << std::endl;
+        return std::monostate{};
       }
 
       OperationResult send(Event event, std::optional<PublicationId> original = {})
@@ -380,27 +585,13 @@ namespace trading
           return Error{ErrorCode::InvalidState, "Expected a delivery owned by this Source", "trading.receive"};
         }
         const auto& message = delivery->_message;
-        const auto& id = message._header._publication;
-        if (message._header._schema != _schema || message._header._format != PayloadFormat::Binary ||
-            id._producer._session != claim._session || id._producer._incarnation == 0 || id._sequence == 0 ||
-            message._header._payloadBytes != eventBytes || message._payload.size() != eventBytes)
-        {
-          return Error{ErrorCode::InvalidState, "Unexpected trading delivery header or schema", "trading.receive"};
-        }
-        auto decoded = _codec.decode(message._payload);
+        const auto decoded = decode_event(message, claim._session, "trading.receive");
         if (const auto* error = std::get_if<Error>(&decoded))
         {
           return *error;
         }
-        const auto& fields = std::get<std::vector<PayloadValue>>(decoded);
-        if (fields.size() != 3 || !std::holds_alternative<std::uint64_t>(fields[0]) ||
-            !std::holds_alternative<std::uint64_t>(fields[1]) || !std::holds_alternative<std::uint64_t>(fields[2]))
-        {
-          return Error{ErrorCode::SchemaConflict, "Expected three unsigned trading fields", "trading.receive"};
-        }
-        const Event event{static_cast<EventKind>(std::get<std::uint64_t>(fields[0])),
-                          std::get<std::uint64_t>(fields[1]), std::get<std::uint64_t>(fields[2])};
-        if (!valid_event(event) || !expects(event._kind))
+        const auto& event = std::get<Event>(decoded);
+        if (!expects(event._kind))
         {
           return Error{ErrorCode::InvalidState, "Unexpected trading event for this role", "trading.receive"};
         }
@@ -411,11 +602,41 @@ namespace trading
         // Keep the business fields and this Source's token. The borrowed
         // MessageView itself remains inside this receive operation.
         _pending = Pending{delivery->_token, event};
+        const auto& id = message._header._publication;
         std::cout << "DELIVERY " << static_cast<unsigned>(*message._header._queue) << ' '
                   << *message._header._queueSequence << ' ' << name(event._kind) << ' '
                   << event._id << ' ' << event._value << ' ' << id._producer._incarnation << ' '
                   << id._sequence << std::endl;
         return std::monostate{};
+      }
+
+      Result<Event> decode_event(const MessageView& message, SessionId session, const char* path) const
+      {
+        const auto& id = message._header._publication;
+        if (message._header._schema != _schema || message._header._format != PayloadFormat::Binary ||
+            id._producer._session != session || id._producer._incarnation == 0 || id._sequence == 0 ||
+            message._header._payloadBytes != eventBytes || message._payload.size() != eventBytes)
+        {
+          return Error{ErrorCode::InvalidState, "Unexpected trading delivery header or schema", path};
+        }
+        auto decoded = _codec.decode(message._payload);
+        if (const auto* error = std::get_if<Error>(&decoded))
+        {
+          return *error;
+        }
+        const auto& fields = std::get<std::vector<PayloadValue>>(decoded);
+        if (fields.size() != 3 || !std::holds_alternative<std::uint64_t>(fields[0]) ||
+            !std::holds_alternative<std::uint64_t>(fields[1]) || !std::holds_alternative<std::uint64_t>(fields[2]))
+        {
+          return Error{ErrorCode::SchemaConflict, "Expected three unsigned trading fields", path};
+        }
+        const Event event{static_cast<EventKind>(std::get<std::uint64_t>(fields[0])),
+                          std::get<std::uint64_t>(fields[1]), std::get<std::uint64_t>(fields[2])};
+        if (!valid_event(event))
+        {
+          return Error{ErrorCode::InvalidState, "Unexpected trading event values", path};
+        }
+        return event;
       }
 
       bool expects(EventKind kind) const
@@ -535,6 +756,7 @@ namespace trading
         return std::monostate{};
       }
 
+      Session& _session;
       Task& _task;
       std::string_view _role;
       const std::filesystem::path& _auditPath;
@@ -549,6 +771,12 @@ namespace trading
       std::optional<Event> _quote;
       std::optional<OrderAttempt> _lastOrder;
       std::map<std::pair<EventKind, std::uint64_t>, std::uint64_t> _audit;
+      std::optional<EphemeralQueueWriter> _telemetryWriter;
+      std::optional<EphemeralSource> _telemetrySource;
+      std::stop_source _shutdown{std::nostopstate};
+      std::latch _receiveStarting{1};
+      ReceiveResult _waitResult{ReceiveTimeout{}};
+      std::thread _receiver;
     };
   } // namespace
 
@@ -582,7 +810,7 @@ namespace trading
     {
       return Error{ErrorCode::SchemaConflict, "Expected the 24-byte TradingEvent schema", "trading.schema"};
     }
-    Role worker{task, role, auditPath, schema, codec};
+    Role worker{session, task, role, auditPath, schema, codec};
     return worker.serve();
   }
 } // namespace trading

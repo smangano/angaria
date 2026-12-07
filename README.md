@@ -72,6 +72,8 @@ Framework **0.10.1** adds [operator inspection](docs/operator-inspection.md). Us
 
 Framework **0.10.3** adds [configuration tools](docs/configuration-tools.md). Validate TOML with `angaria_config validate` and convert JSON, XML, or YAML using the Python converter.
 
+Framework **0.10.4** adds the [five-process release walkthrough](docs/trading-walkthrough.md), which exercises recorded orders, a bounded ephemeral feed, capacity alerts, and cooperative shutdown.
+
 ## Build and test
 
 Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. On macOS, use Xcode 26 or later for standard stop-token support. CMake fetches pinned versions of cpptoml for TOML and RE2 for regular expressions. Boost and Intel TBB may be used where warranted.
@@ -86,7 +88,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its 40 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to endpoint waits, producer capacity, ephemeral Queues, recorded logs, labeled bounded bytes, structured Fields, shared text, and text serialization.
+Start with the [programmer primer](docs/primer.md). Its 41 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to endpoint waits, producer capacity, ephemeral Queues, recorded logs, labeled bounded bytes, structured Fields, shared text, and text serialization.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive
