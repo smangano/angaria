@@ -272,6 +272,8 @@ Step **10.3**, framework **0.10.3**, adds [configuration conversion and validati
 
 Step **10.4**, framework **0.10.4**, extends the [five-process walkthrough](docs/trading-walkthrough.md) with bounded ephemeral telemetry alongside recorded orders, an operator-visible alert, cooperative shutdown and targeted replay.
 
+Step **10.5**, framework **0.10.5**, records the [native policy and platform matrix](docs/milestones/milestone-10-native-qualification.md) and exercises blocked peers, process replacement, exhaustion and retention. The [release qualification report](benchmarks/results/milestone-10-release-qualification/REPORT.md) identifies the measured configurations and links the evidence.
+
 - Complete Registry, topology, Task lifecycle, Queue, delivery and message inspection, including capacity and retained-range reporting.
 - Complete explicit replay for recorded Queues with defined ordering, destination, identity and expiration semantics. Show live status for ephemeral Queues and surface their lack of retained history.
 - Provide YAML, JSON, and XML configuration converters that emit schema-valid TOML, including tests for equivalent configurations and explicit errors for unsupported or lossy mappings.

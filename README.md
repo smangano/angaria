@@ -74,6 +74,8 @@ Framework **0.10.3** adds [configuration tools](docs/configuration-tools.md). Va
 
 Framework **0.10.4** adds the [five-process release walkthrough](docs/trading-walkthrough.md), which exercises recorded orders, a bounded ephemeral feed, capacity alerts, and cooperative shutdown.
 
+Framework **0.10.5** documents the [qualified native policies and platforms](docs/milestones/milestone-10-native-qualification.md). The [release qualification report](benchmarks/results/milestone-10-release-qualification/REPORT.md) covers transport and resource measurements on Mac Studio and Neo.
+
 ## Build and test
 
 Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. On macOS, use Xcode 26 or later for standard stop-token support. CMake fetches pinned versions of cpptoml for TOML and RE2 for regular expressions. Boost and Intel TBB may be used where warranted.

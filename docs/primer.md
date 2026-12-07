@@ -1651,7 +1651,7 @@ After an uncertain acknowledgment or release, stop reading the earlier borrowed 
 
 `LogFull` stops a fresh producer-log append. It does not by itself prevent reserved acknowledgment, release or claim replacement; those operations have their own I/O and counter limits. Consumer replacement does not free accepted message bytes. Processing progress is consumer-owned and does not append a Session transaction for each acknowledgment.
 
-The [qualification guide](native-qualification.md) shows how tests combine ring wrap, producer/consumer death, repeated recovery, full logs, final counter values, and an actual OS refusal to grow the file. Its private crash hooks and boundary edits are test techniques. Continue using the public setup and error handling shown by the runnable lessons.
+The [native qualification guide](milestones/milestone-10-native-qualification.md) shows which Queue profiles work on each platform. It links tests for blocked peers, process replacement, exhausted space and reclaimed history. These tests use private crash checkpoints to control when a process stops. The runnable lessons show how applications recover using public calls.
 
 ## Reading performance measurements
 
