@@ -1,0 +1,111 @@
+name: FIX and JSON IPC comparison
+
+on:
+  push:
+    branches: [codex/fix-json-linux-ipc]
+    paths:
+      - .github/workflows/fix-json-ipc.yml
+      - "benchmarks/fix_json*"
+      - benchmarks/loss_comparison.cpp
+      - benchmarks/loss_study.py
+      - benchmarks/text_payload_fixture.h
+      - benchmarks/run_with_log.sh
+      - CMakeLists.txt
+      - VERSION
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Linux x86-64 runner ${{ matrix.repeat }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        repeat: [1, 2]
+    env:
+      ANGARIA_BENCH_RUNNER: linux-x86-64-${{ matrix.repeat }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Record runner identity and CPU topology
+        run: |
+          mkdir -p evidence/logs
+          bash benchmarks/run_with_log.sh evidence/logs/runner.log bash -euo pipefail -c '
+            test "$(uname -m)" = x86_64
+            printf "%s\n" "$ANGARIA_BENCH_RUNNER" "$RUNNER_OS" "$RUNNER_ARCH" "$GITHUB_SHA"
+            uname -a
+            lscpu
+            lscpu -e
+            taskset -pc "$$"
+          '
+
+      - name: Install build dependencies
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/dependencies.log bash -euo pipefail -c '
+            sudo apt-get update
+            sudo apt-get install --yes cmake g++ libboost-dev python3
+          '
+
+      - name: Build the matched Release comparison
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/configure.log cmake -S . -B build/fix-json-release \
+            -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror" \
+            -DBUILD_TESTING=OFF -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=ON \
+            -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_ENABLE_CACHEGRIND=OFF
+          bash benchmarks/run_with_log.sh evidence/logs/build.log cmake --build build/fix-json-release \
+            --target angaria_loss_comparison --parallel 3
+
+      - name: Snapshot host before timing
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/before.log bash -euo pipefail -c '
+            date -u
+            uptime
+            free -m
+            df -h . /dev/shm
+            vmstat 1 3
+          '
+
+      - name: Collect all profiles and sizes on this runner
+        timeout-minutes: 18
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/collect.log python3 -B benchmarks/fix_json_ipc.py collect \
+            --build build/fix-json-release --commit "$GITHUB_SHA" \
+            --runner "$ANGARIA_BENCH_RUNNER" --output evidence/fix-json
+
+      - name: Snapshot host after timing
+        if: always() && hashFiles('benchmarks/run_with_log.sh') != ''
+        run: |
+          mkdir -p evidence/logs
+          bash benchmarks/run_with_log.sh evidence/logs/after.log bash -euo pipefail -c '
+            date -u
+            uptime
+            free -m
+            df -h . /dev/shm
+            vmstat 1 3
+          '
+
+      - name: Reconstruct and verify the collected evidence
+        timeout-minutes: 4
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/verify.log python3 -B benchmarks/fix_json_ipc.py verify \
+            evidence/fix-json --output evidence/summary.json
+          test -s evidence/summary.json
+
+      - name: Retain completed and incomplete evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fix-json-ipc-linux-x86-64-${{ matrix.repeat }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
