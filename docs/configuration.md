@@ -217,9 +217,9 @@ Returned credit and processing acknowledgment update delivery progress. Eligible
 
 Syntax failures include the input filename and the parser's line diagnostic where available. Semantic failures identify the configuration key path, offending value or reference, and violated rule. Unknown keys, unsupported policies, out-of-range values, unresolved references, conflicting identities, and exceeded capacities are explicit errors.
 
-YAML, JSON, and XML conversion is defined against this configuration schema. Equivalent supported values produce equivalent effective TOML configuration. Unsupported or lossy mappings produce conversion errors. Relative-path meaning must be preserved when converted TOML is written to another directory.
+Use `angaria_config validate FILE` to check a TOML creation plan through the common loader. The converter uses that command before publishing TOML from YAML, JSON, or XML. It preserves supported scalar types, ordered declarations, and the meaning of source-relative Session paths. [Configuration tools](configuration-tools.md)
 
-The [loader tests](../test/test_file_configuration.cpp) exercise public file factories, semantic failures, capacity boundaries, effective attachment settings, and preservation of existing Sessions. The parser-compatibility check also keeps the documented example within the pinned parser's syntax. Converter implementations and equivalence tests follow in milestone 10.
+The [loader tests](../test/test_file_configuration.cpp) exercise public file factories, semantic failures, capacity boundaries, effective attachment settings, and preservation of existing Sessions. The parser-compatibility check also keeps the documented example within the pinned parser's syntax. The [converter tests](../test/configuration_tools.py) compare all supported source formats, check real Registry registrations, and verify rejected inputs and output paths.
 
 ## Multi-input policy semantics
 

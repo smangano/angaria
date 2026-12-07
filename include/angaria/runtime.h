@@ -207,6 +207,12 @@ namespace angaria
     static Result<CreatedSession> create(const SessionOptions& options, const TaskDescriptor& creator);
     static Result<CreatedSession> create_from_file(const std::filesystem::path& configuration,
                                                    std::string_view creator);
+    // Validate a standalone TOML plan and its bootstrap byte budget without
+    // creating or attaching a Session. By default use the first declared Process
+    // Task as creator. Availability and permissions of the destination are only
+    // checked when creating the Session.
+    static OperationResult validate_configuration(const std::filesystem::path& configuration,
+                                                   std::string_view creator = {});
     static Result<Session> attach(const std::filesystem::path& directory);
     static Result<Session> attach_from_file(const std::filesystem::path& configuration);
 

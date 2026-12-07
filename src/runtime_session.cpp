@@ -11,6 +11,8 @@
 #include <array>
 #include <cerrno>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <limits>
@@ -18,6 +20,8 @@
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <utility>
+#include <vector>
 
 #include <fcntl.h>
 #include <pwd.h>
@@ -59,15 +63,19 @@ namespace angaria
       }
     };
 
-    fs::path creation_path(const fs::path& requested)
+    fs::path creation_path(const fs::path& requested, bool checkAvailability)
     {
       if (requested.empty() || requested.native().find('\0') != std::string::npos ||
           requested.filename().empty() || requested.filename() == "." || requested.filename() == "..")
       {
         runtime_fail(ErrorCode::InvalidConfiguration, "session.directory", "Session needs a nonempty directory name");
       }
-      const auto parent = fs::canonical(requested.has_parent_path() ? requested.parent_path() : fs::path{"."});
-      const auto target = parent / requested.filename();
+      const auto parent = requested.has_parent_path() ? requested.parent_path() : fs::path{"."};
+      if (!checkAvailability)
+      {
+        return fs::weakly_canonical(parent) / requested.filename();
+      }
+      const auto target = fs::canonical(parent) / requested.filename();
       std::error_code error;
       const auto status = fs::symlink_status(target, error);
       if (error && error != std::errc::no_such_file_or_directory)
@@ -186,6 +194,76 @@ namespace angaria
       return runtime_value(std::move(result));
     }
 
+    void check_bootstrap_descriptors(const SessionOptions& options, const TaskDescriptor& creator)
+    {
+      runtime_validate_options(options, ErrorCode::InvalidConfiguration);
+      (void)runtime_value(mapped::task_producer_log_limits(creator, options, ErrorCode::InvalidArgument));
+      if (creator._kind != TaskKind::Process || creator._process)
+      {
+        runtime_fail(ErrorCode::InvalidConfiguration, "creator", "Session creator must be a Process Task without a parent");
+      }
+    }
+
+    struct SessionBootstrap
+    {
+      fs::path _target;
+      std::uint64_t _arenaBegin;
+      std::vector<std::byte> _sessionBody;
+      std::vector<std::byte> _taskBody;
+      std::vector<mapped::RedoCommand> _commands;
+    };
+
+    SessionBootstrap prepare_session_bootstrap(const SessionOptions& options, const TaskDescriptor& creator,
+                                               SessionId identity, UtcTimestamp timestamp,
+                                               const ConfigurationPlan* initialConfiguration,
+                                               bool checkAvailability)
+    {
+      const auto layout = *mapped::make_fixed_layout(options._limits);
+      if (layout._arenaBegin > options._maxLogBytes)
+      {
+        runtime_fail(ErrorCode::LogFull, "session.max_log_bytes", "Fixed reservations exceed the log byte ceiling");
+      }
+
+      mapped::SessionDefinition sessionDefinition;
+      sessionDefinition._options = options;
+      sessionDefinition._metadata = SessionMetadata{identity, TaskId{1}, timestamp, framework_version,
+          options._applicationVersion, creator_user()};
+      const mapped::TaskDefinition taskDefinition{TaskId{1}, creator,
+          RegistrationMetadata{TaskId{1}, timestamp, 1}};
+      const auto sessionOffset = layout._arenaBegin;
+      // Validate raw directory UTF-8 before resolving its parent. A malformed
+      // configuration path must not be mistaken for an I/O lookup failure.
+      (void)configuration_value(mapped::encode_session_definition(sessionDefinition, sessionOffset));
+      auto target = creation_path(options._directory, checkAvailability);
+      sessionDefinition._options._directory = target;
+      auto sessionBody = configuration_value(mapped::encode_session_definition(sessionDefinition, sessionOffset));
+      const auto taskOffset = record_end(sessionOffset, sessionBody.size());
+      auto taskBody = configuration_value(mapped::encode_task_definition(taskDefinition, taskOffset));
+      const auto manifestOffset = record_end(taskOffset, taskBody.size());
+
+      const auto indexOffset = layout._sections[0]._offset;
+      const std::array<std::uint64_t, 1> root{sessionOffset};
+      const std::array<std::uint64_t, 4> index{1, taskOffset, 1, 0};
+      mapped::Manifest manifest;
+      manifest._actor = TaskId{1};
+      manifest._actorIncarnation = 1;
+      manifest._newRevision = 1;
+      manifest._records = {sessionOffset, taskOffset};
+      manifest._commands = {runtime_write_words(72, root), runtime_write_words(indexOffset, index)};
+      const auto manifestBody = configuration_value(mapped::encode_manifest_body(manifest, manifestOffset));
+      const auto bootstrapTail = record_end(manifestOffset, manifestBody.size());
+      if (bootstrapTail > options._maxLogBytes)
+      {
+        runtime_fail(ErrorCode::LogFull, "session.max_log_bytes", "Complete Session bootstrap exceeds the log byte ceiling");
+      }
+      if (initialConfiguration)
+      {
+        preflight_configuration(*initialConfiguration, bootstrapTail);
+      }
+      return SessionBootstrap{std::move(target), layout._arenaBegin, std::move(sessionBody), std::move(taskBody),
+          std::move(manifest._commands)};
+    }
+
     void check_plain_session(const std::shared_ptr<SessionState>& state)
     {
       if (!state || !state->_controller)
@@ -243,17 +321,36 @@ namespace angaria
     }
   }
 
+  OperationResult Session::validate_configuration(const fs::path& configuration, std::string_view creator)
+  {
+    try
+    {
+      runtime_value(mapped::validate_metadata_text(creator, false, true, "creator", ErrorCode::InvalidConfiguration));
+      const auto plan = runtime_value(load_configuration(configuration, creator));
+      if (plan._tasks.empty() || plan._tasks.front()._descriptor._kind != TaskKind::Process)
+      {
+        runtime_fail(ErrorCode::InvalidConfiguration, "creator", "Configuration must declare a Process Task");
+      }
+      const auto& descriptor = plan._tasks.front()._descriptor;
+      check_bootstrap_descriptors(plan._options, descriptor);
+      (void)runtime_value(mapped::qualify_native_profile());
+      // The bootstrap uses fixed-width identity and timestamp fields. Example
+      // values give the same budget without issuing a real Session identity.
+      (void)prepare_session_bootstrap(plan._options, descriptor, SessionId{0, 1}, UtcTimestamp{}, &plan, false);
+      return std::monostate{};
+    }
+    catch (...)
+    {
+      return runtime_caught_error();
+    }
+  }
+
   Result<CreatedSession> Session::create_configured(const SessionOptions& options, const TaskDescriptor& creator,
                                                      const ConfigurationPlan* initialConfiguration)
   {
     try
     {
-      runtime_validate_options(options, ErrorCode::InvalidConfiguration);
-      (void)runtime_value(mapped::task_producer_log_limits(creator, options, ErrorCode::InvalidArgument));
-      if (creator._kind != TaskKind::Process || creator._process)
-      {
-        runtime_fail(ErrorCode::InvalidConfiguration, "creator", "Session creator must be a Process Task without a parent");
-      }
+      check_bootstrap_descriptors(options, creator);
       const auto profile = runtime_value(mapped::qualify_native_profile());
       mapped::SuperblockConfiguration configuration;
       configuration._requiredFeatures = mapped::recorded_delivery_features;
@@ -261,64 +358,23 @@ namespace angaria
       configuration._maxLogBytes = options._maxLogBytes;
       configuration._limits = options._limits;
       configuration._liveAbiProfile = profile._liveAbiProfile;
-      const auto layout = *mapped::make_fixed_layout(options._limits);
-      if (layout._arenaBegin > options._maxLogBytes)
-      {
-        runtime_fail(ErrorCode::LogFull, "session.max_log_bytes", "Fixed reservations exceed the log byte ceiling");
-      }
-
-      mapped::SessionDefinition sessionDefinition;
-      sessionDefinition._options = options;
-      sessionDefinition._metadata = SessionMetadata{configuration._session, TaskId{1},
-          UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}}, framework_version,
-          options._applicationVersion, creator_user()};
-      mapped::TaskDefinition taskDefinition{TaskId{1}, creator,
-          RegistrationMetadata{TaskId{1}, sessionDefinition._metadata._createdAt, 1}};
-      const auto sessionOffset = layout._arenaBegin;
-      // Validate raw directory UTF-8 before resolving its parent. A malformed
-      // configuration path must not be mistaken for an I/O lookup failure.
-      (void)configuration_value(mapped::encode_session_definition(sessionDefinition, sessionOffset));
-      const auto target = creation_path(options._directory);
-      sessionDefinition._options._directory = target;
-      auto sessionBody = configuration_value(mapped::encode_session_definition(sessionDefinition, sessionOffset));
-      const auto taskOffset = record_end(sessionOffset, sessionBody.size());
-      auto taskBody = configuration_value(mapped::encode_task_definition(taskDefinition, taskOffset));
-      const auto manifestOffset = record_end(taskOffset, taskBody.size());
-
-      const auto indexOffset = layout._sections[0]._offset;
-      const std::array<std::uint64_t, 1> root{sessionOffset};
-      const std::array<std::uint64_t, 4> index{1, taskOffset, 1, 0};
-      mapped::Manifest manifest;
-      manifest._actor = TaskId{1};
-      manifest._actorIncarnation = 1;
-      manifest._newRevision = 1;
-      manifest._records = {sessionOffset, taskOffset};
-      manifest._commands = {runtime_write_words(72, root), runtime_write_words(indexOffset, index)};
-      const auto manifestBody = configuration_value(mapped::encode_manifest_body(manifest, manifestOffset));
-      const auto bootstrapTail = record_end(manifestOffset, manifestBody.size());
-      if (bootstrapTail > options._maxLogBytes)
-      {
-        runtime_fail(ErrorCode::LogFull, "session.max_log_bytes", "Complete Session bootstrap exceeds the log byte ceiling");
-      }
-      if (initialConfiguration)
-      {
-        preflight_configuration(*initialConfiguration, bootstrapTail);
-      }
+      auto bootstrap = prepare_session_bootstrap(options, creator, configuration._session,
+          UtcTimestamp{std::chrono::nanoseconds{runtime_now_ns()}}, initialConfiguration, true);
       const auto prefix = runtime_value(mapped::encode_initial_superblock(configuration));
 
       CreationDirectory staging;
-      create_staging_directory(staging, target);
+      create_staging_directory(staging, bootstrap._target);
       fs::create_directory(staging._path / "claims");
       runtime_value(TextPoolAccess::create(staging._path, configuration._session, options._limits));
       {
         auto file = runtime_value(mapped::NativeFile::create_exclusive(staging._path / "session.ang", options._maxLogBytes));
-        runtime_value(file.resize(layout._arenaBegin));
+        runtime_value(file.resize(bootstrap._arenaBegin));
         runtime_value(file.write_exact(0, prefix));
         auto gate = runtime_value(mapped::NativeFile::create_exclusive(staging._path / "mutation.lock"));
         (void)gate;
       }
       auto state = std::make_shared<SessionState>();
-      state->_directory = target;
+      state->_directory = bootstrap._target;
       state->_controller = runtime_value(mapped::SessionController::open_existing(staging._path));
       {
         RuntimeAccess access(state, false);
@@ -333,9 +389,9 @@ namespace angaria
         plan._actor = TaskId{1};
         plan._actorIncarnation = 1;
         plan._newRevision = 1;
-        plan._records.push_back(mapped::JournalRecord{1, 1, 0, std::move(sessionBody), {}});
-        plan._records.push_back(mapped::JournalRecord{2, 1, 0, std::move(taskBody), {}});
-        plan._commands = std::move(manifest._commands);
+        plan._records.push_back(mapped::JournalRecord{1, 1, 0, std::move(bootstrap._sessionBody), {}});
+        plan._records.push_back(mapped::JournalRecord{2, 1, 0, std::move(bootstrap._taskBody), {}});
+        plan._commands = std::move(bootstrap._commands);
         runtime_value(access.execute(plan));
       }
       auto taskState = runtime_value(attach_runtime_task(state, TaskId{1}, true, std::move(creatorLease)));
@@ -347,7 +403,7 @@ namespace angaria
         // activation, or I/O failure destroys its handles before staging cleanup.
         apply_configuration(result, *initialConfiguration);
       }
-      publish_directory(staging, target);
+      publish_directory(staging, bootstrap._target);
       return result;
     }
     catch (...)

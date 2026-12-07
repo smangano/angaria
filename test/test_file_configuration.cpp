@@ -1663,14 +1663,54 @@ destinations = []
     const auto short_file = replace_once(valid, "max_log_bytes = 1048576",
         "max_log_bytes = " + std::to_string(required - 1));
     expect_creation_failure(short_file, ErrorCode::LogFull, "max_log_bytes");
+    const auto before_validation = directory_entries(_root);
+    expect_error(Session::validate_configuration(_root / "application.toml", "Setup"),
+                 ErrorCode::LogFull, "max_log_bytes");
     const auto exact_file = replace_once(valid, "max_log_bytes = 1048576",
         "max_log_bytes = " + std::to_string(required));
-    auto created = require_value(Session::create_from_file(write_configuration(exact_file), "Setup"));
+    const auto configuration = write_configuration(exact_file);
+    require_value(Session::validate_configuration(configuration, "Setup"));
+    EXPECT_EQ(directory_entries(_root), before_validation);
+    auto created = require_value(Session::create_from_file(configuration, "Setup"));
     EXPECT_EQ(fs::file_size(_root / "session" / "session.ang"), required);
     const auto queue = require_value(created._session.registry().find_queue("Quotes"));
     EXPECT_EQ(require_value(created._session.registry().state(queue)), EntityState::Active);
     const auto empty = require_value(created._session.registry().find_source_set("EmptyInputs"));
     EXPECT_EQ(require_value(created._session.registry().state(empty)), EntityState::Draft);
+  }
+
+  TEST_F(FileConfigurationTest, ValidatesStandaloneConfigurationWithoutOpeningDestination)
+  {
+    const auto complete = complete_configuration() + R"toml(
+[[tasks]]
+name = "ThreadConsumer"
+kind = "thread"
+process = "Consumer"
+)toml";
+    const auto file = write_configuration(complete);
+    const auto uncreated = directory_entries(_root);
+    // A caller can specify the eventual creator, or check the plan with its
+    // first declared Process Task. Both operations only prepare bootstrap data.
+    require_value(Session::validate_configuration(file));
+    require_value(Session::validate_configuration(file, "Setup"));
+    expect_error(Session::validate_configuration(file, "ThreadConsumer"), ErrorCode::InvalidConfiguration, "creator");
+    EXPECT_EQ(directory_entries(_root), uncreated);
+
+    // Checking the plan is also useful after deployment. The validator leaves
+    // the published Session and any interrupted state it may contain alone.
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+    const auto image = read_bytes(_root / "session" / "session.ang");
+    const auto published = directory_entries(_root);
+    require_value(Session::validate_configuration(file));
+    EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), image);
+    EXPECT_EQ(directory_entries(_root), published);
+
+    const auto bad_reference = replace_once(complete, "producer = \"Feed\"", "producer = \"Missing\"");
+    expect_error(Session::validate_configuration(write_configuration(bad_reference)),
+                 ErrorCode::InvalidConfiguration, "producer");
+    const auto missing_parent = replace_once(complete, "directory = \"session\"", "directory = \"new-parent/session\"");
+    require_value(Session::validate_configuration(write_configuration(missing_parent)));
+    EXPECT_EQ(directory_entries(_root), published);
   }
 
   TEST_F(FileConfigurationTest, NeverOverwritesAnExistingSessionDirectory)
