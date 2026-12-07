@@ -434,26 +434,15 @@ namespace angaria::detail::recorded
       }
     }
 
-    std::unique_ptr<Connection> open_connection(const RecordedQueueOptions& options, bool consumer)
+    void validate_connection_file(const RecordedQueueOptions& options, const mapped::NativeFile& file,
+                                  mapped::FileIdentity connectionIdentity, mapped::FileIdentity logIdentity,
+                                  std::span<const PayloadBinding> schemas)
     {
-      auto connection = std::make_unique<Connection>(options, checked_options(options));
-      if (consumer)
-      {
-        connection->_claim.emplace(value(mapped::NativeClaim::acquire_existing(options._connectionPath)));
-      }
-      auto log = value(mapped::NativeFile::open_existing(options._producerPaths._log, mapped::FileAccess::ReadOnly,
-                                                         options._log._header._fileBytes));
-      const auto logIdentity = value(log.identity());
-      connection->_file = value(mapped::NativeFile::open_existing(options._connectionPath, mapped::FileAccess::ReadWrite,
-                                                                   connection_size(options)));
-      const auto connectionIdentity = value(connection->_file.identity());
-      require(!connection->_claim || value(connection->_claim->identity()) == connectionIdentity,
-              ErrorCode::ConfigurationMismatch, "Claimed connection inode changed while opening");
       mapped::FileIdentity progressIdentity{};
-      require(value(connection->_file.size()) == connection_size(options) && connectionIdentity != logIdentity,
+      require(value(file.size()) == connection_size(options) && connectionIdentity != logIdentity,
               ErrorCode::ConfigurationMismatch, "Recorded connection has an invalid reservation or resource alias");
       ConnectionHeader actual{};
-      value(connection->_file.read_exact(0, actual));
+      value(file.read_exact(0, actual));
       require(std::equal(connection_magic.begin(), connection_magic.end(), actual.begin(), [](char expected, std::byte stored)
               {
                 return static_cast<unsigned char>(expected) == std::to_integer<unsigned char>(stored);
@@ -472,8 +461,26 @@ namespace angaria::detail::recorded
         require(progressIdentity != connectionIdentity && progressIdentity != logIdentity,
                 ErrorCode::ConfigurationMismatch, "Acknowledged progress aliases a connection resource");
       }
-      require(actual == connection_header(options, logIdentity, *connection->_payloadBindings, connectionIdentity, progressIdentity),
+      require(actual == connection_header(options, logIdentity, schemas, connectionIdentity, progressIdentity),
               ErrorCode::ConfigurationMismatch, "Recorded connection differs from its sealed context or generation");
+    }
+
+    std::unique_ptr<Connection> open_connection(const RecordedQueueOptions& options, bool consumer)
+    {
+      auto connection = std::make_unique<Connection>(options, checked_options(options));
+      if (consumer)
+      {
+        connection->_claim.emplace(value(mapped::NativeClaim::acquire_existing(options._connectionPath)));
+      }
+      auto log = value(mapped::NativeFile::open_existing(options._producerPaths._log, mapped::FileAccess::ReadOnly,
+                                                         options._log._header._fileBytes));
+      const auto logIdentity = value(log.identity());
+      connection->_file = value(mapped::NativeFile::open_existing(options._connectionPath, mapped::FileAccess::ReadWrite,
+                                                                   connection_size(options)));
+      const auto connectionIdentity = value(connection->_file.identity());
+      require(!connection->_claim || value(connection->_claim->identity()) == connectionIdentity,
+              ErrorCode::ConfigurationMismatch, "Claimed connection inode changed while opening");
+      validate_connection_file(options, connection->_file, connectionIdentity, logIdentity, *connection->_payloadBindings);
       connection->_mapping = value(connection->_file.map_read_write(0, connection_size(options)));
       const auto bytes = value(connection->_mapping.writable_bytes());
       connection->_credit.emplace(value(mapped::AtomicWord::bind(bytes, credit_offset)));
@@ -678,6 +685,50 @@ namespace angaria::detail::recorded
     {
       (void)checked_options(options);
       return connection_size(options);
+    });
+  }
+
+  Result<QueuePressureStatus> queue_pressure(const RecordedQueueOptions& options, ResourceScanLimits limits)
+  {
+    return protect<QueuePressureStatus>([&]
+    {
+      require(limits._maxBytes >= producer_header_bytes && limits._maxRecords != 0,
+              ErrorCode::InvalidArgument, "Queue pressure scan limits must permit a producer header and at least one record");
+      const auto& header = options._log._header;
+      require(disk_limited_log(header) ||
+                  (header._fileBytes <= limits._maxBytes && header._publicationCapacity <= limits._maxRecords),
+              ErrorCode::CapacityExceeded, "Configured producer reservation exceeds Queue pressure scan limits");
+      const auto schemas = checked_options(options);
+      auto reader = value(ProducerLogReader::open(options._producerPaths._log, options._log, true,
+                                                  ProducerScanBounds{limits._maxBytes, limits._maxRecords}));
+      auto file = value(mapped::NativeFile::open_existing(options._connectionPath, mapped::FileAccess::ReadOnly,
+                                                          connection_size(options)));
+      validate_connection_file(options, file, value(file.identity()), value(reader.file_identity()), *schemas);
+      const auto mapping = value(file.map_read_only(0, connection_prefix_bytes));
+      const auto credit = value(mapped::AtomicReadWord::bind(value(mapping.bytes()), credit_offset));
+
+      // A stable monotonic credit word on either side of the acquired commit
+      // boundary puts the accepted and returned sequences at the same cut.
+      for (unsigned attempt = 0; attempt != 4; ++attempt)
+      {
+        const auto returned = credit.load_acquire();
+        (void)value(reader.capture());
+        if (returned != credit.load_acquire())
+        {
+          continue;
+        }
+        const auto accepted = value(reader.queue_sequence(options._queue));
+        require(returned <= accepted, ErrorCode::IoError, "Returned Queue credit exceeds the accepted sequence");
+        const auto unreturned = accepted - returned;
+        QueuePressureStatus status{options._queue, options._delivery, options._capacity, accepted, returned, unreturned, {}};
+        if (options._delivery == DeliveryPolicy::RecoverFromLog)
+        {
+          require(unreturned <= options._capacity, ErrorCode::IoError, "Reliable Queue exceeds its credit capacity");
+          status._availableCredits = options._capacity - unreturned;
+        }
+        return status;
+      }
+      codec_fail(ErrorCode::OperationBusy, "queue.pressure", "Queue credit changed while sampling the producer cut");
     });
   }
 

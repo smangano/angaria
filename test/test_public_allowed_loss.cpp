@@ -103,6 +103,35 @@ namespace
     }
   }
 
+  TEST(PublicAllowedLoss, OperatorPressureReportsLagWithoutAnAdmissionCreditLimit)
+  {
+    PublicMultiSourceFixture fixture(loss_configuration(AcknowledgmentMode::None, 2));
+    for (std::int64_t value = 1; value <= 4; ++value)
+    {
+      fixture.send_value(0, value);
+    }
+    auto observer = require_value(Session::attach(fixture.directory()));
+    const auto queue = fixture.queues()[0];
+    const auto initial = require_value(observer.queue_pressure(queue));
+    EXPECT_EQ(initial._delivery, DeliveryPolicy::AllowLoss);
+    EXPECT_EQ(initial._ringCapacity, 2u);
+    EXPECT_EQ(initial._acceptedSequence, 4u);
+    EXPECT_EQ(initial._returnedSequence, 0u);
+    EXPECT_EQ(initial._unreturned, 4u);
+    EXPECT_FALSE(initial._availableCredits);
+
+    // Inspecting the lossy Queue leaves its exact missing range for the
+    // real Source to discover and resolve.
+    auto source = fixture.open_source();
+    expect_gap(receive_result(source), queue, 1, 2);
+    expect_sequence(receive_result(source), queue, 3);
+    const auto after = require_value(observer.queue_pressure(queue));
+    EXPECT_EQ(after._acceptedSequence, 4u);
+    EXPECT_EQ(after._returnedSequence, 3u);
+    EXPECT_EQ(after._unreturned, 1u);
+    EXPECT_FALSE(after._availableCredits);
+  }
+
   TEST(PublicAllowedLoss, GapRepeatsAfterReplacementAndItsAnchorSurvivesNewerArrivals)
   {
     for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})

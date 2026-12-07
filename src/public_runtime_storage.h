@@ -25,6 +25,8 @@ namespace angaria::detail
     std::uint64_t _payloadBytes{};
   };
 
+  Result<QueuePressureStatus> ephemeral_queue_pressure(const EphemeralQueueResources& options, SessionId session);
+
   // Built from the authoritative, validated Registry under its administrative
   // gate. Established endpoints retain this immutable catalog independently.
   struct RecordedSessionResources

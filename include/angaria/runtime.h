@@ -214,9 +214,19 @@ namespace angaria
     Result<SessionMetadata> metadata() const;
     Result<SessionOptions> options() const;
     Result<TextPools> text_pools() const;
+    // Sample credit without claiming a Task or opening an endpoint. The
+    // catalog must already be sealed. ResourceScanLimits bound recorded-log
+    // scanning. Ephemeral Queues require an active shared-memory generation.
+    // A rapidly advancing consumer can yield OperationBusy. Credit describes
+    // the sampled instant and is not a permit for a later send.
+    Result<QueuePressureStatus> queue_pressure(QueueId queue, ResourceScanLimits limits = {}) const;
     Registry registry() const;
     Result<Task> attach_task(TaskId task);
     Result<Task> attach_task(std::string_view task);
+    // Observe committed recorded usage and retained ranges in a sealed
+    // Session without acquiring the producer claim. A concurrent append can
+    // reserve more storage, so allocated bytes are omitted by this observer.
+    Result<RecordedProducerStatus> recorded_producer_status(TaskId producer, ResourceScanLimits limits = {}) const;
 
   private:
     friend class LogArchive;

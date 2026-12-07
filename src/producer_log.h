@@ -1,6 +1,7 @@
 #pragma once
 
 #include "producer_log_format.h"
+#include "native_file.h"
 
 #include <chrono>
 #include <cstddef>
@@ -264,6 +265,9 @@ namespace angaria::detail::recorded
                                           std::optional<ProducerScanBounds> bounds = {});
     // Validate only newly acquired committed ranges and freeze an explicit cut.
     Result<ProducerReplayCursor> capture();
+    // Reposition inside this frozen cut using the validated record index. Its
+    // immediate successor denotes exhaustion without including a newer record.
+    OperationResult seek_ordinal(ProducerReplayCursor& cursor, std::uint64_t ordinal) const;
     Result<std::optional<PublicationRecordView>> next(ProducerReplayCursor& cursor) const;
     Result<PublicationRecordView> original(const PublicationRecordView& retry) const;
     // Explicit live extension of this cursor. After its current cut is
@@ -293,9 +297,13 @@ namespace angaria::detail::recorded
                                                std::uint64_t maxPayloadBytes) const;
     Result<std::uint64_t> committed_end() const;
 
+    Result<mapped::FileIdentity> file_identity() const;
+
     // Cached accepted progress for one Queue in this producer's shared log.
     // Capture/poll validation advances it; this query does not scan storage.
     Result<std::uint64_t> queue_sequence(QueueId queue) const;
+    // Summarize the currently validated cut without acquiring a later tail.
+    Result<RecordedProducerStatus> resource_status() const;
 
   private:
     struct State;

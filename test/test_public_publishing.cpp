@@ -572,6 +572,18 @@ namespace
     ASSERT_TRUE(beforeRetry);
     EXPECT_EQ(beforeRetry->publication_count(), 3u);
     EXPECT_EQ(afterRetry.publication_count(), 3u);
+    // The bounded view names the destination's acceptance sequence, even
+    // when the original publication came from a previous incarnation.
+    expect_error(beforeRetry->replay_queue(blocked, 3, 3), ErrorCode::NotFound);
+    auto replayedRetry = require_value(afterRetry.replay_queue(blocked, 3, 3));
+    const auto selected = require_value(replayedRetry.read_next());
+    ASSERT_TRUE(selected);
+    EXPECT_EQ(selected->_message._header._publication, mixedId);
+    EXPECT_EQ(selected->_message._payload, mixedBytes);
+    ASSERT_EQ(selected->_destinations.size(), 2u);
+    EXPECT_EQ(selected->_destinations.front()._queue, blocked);
+    EXPECT_EQ(selected->_destinations.front()._queueSequence, 3u);
+    EXPECT_FALSE(require_value(replayedRetry.read_next()));
     const std::array<const LogArchive*, 2> cuts{&*beforeRetry, &afterRetry};
     const LogFilter blockedFilter{{}, {}, blocked};
     for (const auto* cut : cuts)

@@ -18,7 +18,7 @@ def run(executable, *arguments, expected_error=None):
     if (result.returncode == 0) != (expected_error is None):
         raise RuntimeError(f"{executable.name}: {result.stdout}\n{result.stderr}")
     if expected_error is not None and expected_error not in result.stderr:
-        raise RuntimeError("Export rejection did not identify its occupied output path")
+        raise RuntimeError(f"Expected {expected_error!r}, got {result.stderr!r}")
     return result.stdout
 
 
@@ -55,6 +55,30 @@ def main():
         for value in (12345, 12346, 12347):
             if f'"PriceTicks" int64 = {value}' not in inspected:
                 raise RuntimeError("Generic public inspector lost the exact Quote field value")
+        # Select an accepted Queue sequence in the middle and keep the
+        # original producer publication identity and exact decoded payload.
+        selected = run(options.inspect.resolve(), "--replay", session, "FeedToStrategy", 2, 2)
+        if ('"PriceTicks" int64 = 12346' not in selected or 'publication=2' not in selected or
+                '"PriceTicks" int64 = 12345' in selected or '"PriceTicks" int64 = 12347' in selected or
+                sum(line.startswith("producer=") for line in selected.splitlines()) != 1):
+            raise RuntimeError("Explicit replay did not select exactly Queue sequence 2")
+        through_cut = run(options.inspect.resolve(), "--replay", session, "FeedToStrategy", 3)
+        if '"PriceTicks" int64 = 12347' not in through_cut:
+            raise RuntimeError("Open-ended replay did not read the frozen last sequence")
+        run(options.inspect.resolve(), "--replay", session, "FeedToStrategy", 3, 4, expected_error="NotFound")
+        run(options.inspect.resolve(), "--replay", session, "FeedToStrategy", 0, 2, expected_error="InvalidArgument")
+
+        # After the original receiver returns credit, the retained log is still
+        # present. Operator reads should report both facts independently.
+        capacity = run(options.inspect.resolve(), "--producer-status", session, "Feed")
+        if ("used_records=3" not in capacity or "first_sequence=1" not in capacity or
+                "last_sequence=3" not in capacity):
+            raise RuntimeError("Producer status lost committed usage or retained Queue bounds")
+        pressure = run(options.inspect.resolve(), "--queue-pressure", session, "FeedToStrategy")
+        if ("accepted_sequence=3" not in pressure or "returned_sequence=3" not in pressure or
+                "unreturned=0" not in pressure):
+            raise RuntimeError("Queue pressure confused retained records with unreturned credit")
+
         original = capture.read_bytes()
         run(options.replay.resolve(), session, capture, expected_error="Capture output must be a new file")
         link = directory / "capture-link.angcap"
