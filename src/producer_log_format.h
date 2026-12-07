@@ -137,6 +137,13 @@ namespace angaria::detail::recorded
     std::uint64_t _schemaReference{};
     std::uint64_t _topologyRevision{};
     PublishingQueueSetId _publishingSet{};
+
+  private:
+    // Uses the alignment space before _acceptance. An Invalid Queue means
+    // the storage below holds a borrowed span instead of a direct route.
+    QueueId _directQueue{};
+
+  public:
     AcceptancePolicy _acceptance{AcceptancePolicy::AllDestinations};
     std::span<const std::byte> _payload;
     std::uint64_t _originalOffset{};
@@ -151,7 +158,23 @@ namespace angaria::detail::recorded
   private:
     friend Result<PublicationRecordView> decode_publication_record(
         std::span<const std::byte>, const ProducerLogHeader&, const LogReference&);
-    std::span<const std::byte> _destinationRows;
+
+    struct DirectDestination
+    {
+      std::uint64_t _sequence;
+      UtcTimestamp _enqueuedAt;
+    };
+
+    union DestinationStorage
+    {
+      std::span<const std::byte> _rows{};
+      DirectDestination _direct;
+    };
+
+    static_assert(sizeof(PublishingQueueSetId) + sizeof(QueueId) == alignof(AcceptancePolicy));
+    static_assert(sizeof(DestinationStorage) == sizeof(std::span<const std::byte>));
+    static_assert(alignof(DestinationStorage) == alignof(std::span<const std::byte>));
+    DestinationStorage _destinations;
   };
 
   using ProducerLogHeaderBytes = std::array<std::byte, producer_immutable_bytes>;
