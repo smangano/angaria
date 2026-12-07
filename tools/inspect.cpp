@@ -1,25 +1,29 @@
 #include "angaria/capture.h"
+#include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
 #include "angaria/detail/text_escaping.h"
 #include "angaria/inspection.h"
 #include "angaria/runtime.h"
 
-#include <array>
+#include <algorithm>
 #include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <new>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace
 {
@@ -41,6 +45,7 @@ namespace
   void usage(std::ostream& output)
   {
     output << "Usage: angaria_inspect <session-directory> <capture-file> [limits]\n"
+           << "       angaria_inspect --session <session-directory>\n"
            << "  --max-record-bytes N   Header plus payload per record (default 1048576)\n"
            << "  --max-capture-bytes N  Total capture bytes (default 67108864)\n"
            << "  --max-text-bytes N     Rendered bytes per record (default 4194304)\n"
@@ -49,7 +54,10 @@ namespace
            << "Reads a completed capture through retained native Registry definitions.\n"
            << "Session attachment requires its qualified native ABI and may recover/write\n"
            << "Session state. The capture itself is opened read-only; live tailing and\n"
-           << "foreign or physically read-only Session-file inspection are later work.\n";
+           << "foreign or physically read-only Session-file inspection are later work.\n"
+           << "--session reports configured topology, replay profiles and sampled Task\n"
+           << "ownership. It does not open endpoints, measure Queue occupancy or read\n"
+           << "retained messages. Topology and ownership are separate observations.\n";
   }
 
   struct Options
@@ -126,6 +134,279 @@ namespace
     // any required recovery finish before capture reading begins.
   }
 
+  std::string_view selection_name(SelectionPolicy policy)
+  {
+    switch (policy)
+    {
+      case SelectionPolicy::Strict: return "strict";
+      case SelectionPolicy::Fair: return "fair";
+      case SelectionPolicy::WeightedRandom: return "weighted_random";
+      case SelectionPolicy::RoundRobin: return "round_robin";
+    }
+    return "unknown";
+  }
+
+  std::string_view delivery_name(DeliveryPolicy policy)
+  {
+    switch (policy)
+    {
+      case DeliveryPolicy::RecoverFromLog: return "recover_from_log";
+      case DeliveryPolicy::AllowLoss: return "allow_loss";
+      case DeliveryPolicy::Ephemeral: return "ephemeral";
+    }
+    return "unknown";
+  }
+
+  std::string_view payload_name(PayloadFormat format)
+  {
+    switch (format)
+    {
+      case PayloadFormat::Binary: return "binary";
+      case PayloadFormat::Json: return "json";
+      case PayloadFormat::Xml: return "xml";
+      case PayloadFormat::Csv: return "csv";
+      case PayloadFormat::Text: return "text";
+      case PayloadFormat::OpaqueBytes: return "opaque_bytes";
+      case PayloadFormat::FixTagValue: return "fix_tag_value";
+      case PayloadFormat::Sbe: return "sbe";
+    }
+    return "unknown";
+  }
+
+  std::string_view state_name(EntityState state)
+  {
+    return state == EntityState::Active ? "active" : "draft";
+  }
+
+  template<typename Number>
+  void write_optional(std::ostream& output, std::optional<Number> value)
+  {
+    if (value)
+    {
+      output << *value;
+    }
+    else
+    {
+      output << "n/a";
+    }
+  }
+
+  template<typename Id>
+  void write_ids(std::ostream& output, const std::vector<Id>& ids)
+  {
+    const char* separator = "";
+    for (const auto id : ids)
+    {
+      output << separator << static_cast<std::uint64_t>(id);
+      separator = ",";
+    }
+  }
+
+  void write_session_header(std::ostream& output, const SessionMetadata& metadata, const SessionOptions& options,
+                             const RegistrySnapshot& snapshot)
+  {
+    output << "SESSION\tid=" << std::hex << std::setfill('0') << std::setw(16) << metadata._session._high
+           << std::setw(16) << metadata._session._low << std::dec << std::setfill(' ') << "\tname=";
+    write_diagnostic_text(output, options._name);
+    output << "\tregistry_revision=" << snapshot._revision << "\tangaria_version=";
+    write_diagnostic_text(output, metadata._angariaVersion);
+    output << "\tapplication_version=";
+    write_diagnostic_text(output, metadata._applicationVersion);
+    output << "\tstorage=" << (options._storage == StorageMapping::TwoPlane ? "two_plane" : "segmented")
+           << "\tsegment_bytes=";
+    write_optional(output, options._segmentBytes);
+    const auto& limits = options._limits;
+    output << "\nLIMITS\ttasks=" << limits._tasks << "\tqueues=" << limits._queues
+           << "\tsource_sets=" << limits._sourceSets << "\tpublishing_sets=" << limits._publishingSets
+           << "\tmemberships_per_set=" << limits._membershipsPerSet << "\tfields=" << limits._fields
+           << "\tmessage_schemas=" << limits._messageSchemas << "\tsymbols=" << limits._symbols
+           << "\tstring_pool_bytes=" << limits._stringPoolBytes << "\tregistry_log_bytes=" << options._maxLogBytes
+           << "\tdefault_producer_log_bytes=" << options._producerLogBytes
+           << "\tdefault_producer_log_publications=" << options._producerLogPublications << '\n';
+  }
+
+  void write_tasks(std::ostream& output, const RegistrySnapshot& snapshot, const SessionOptions& options,
+                   const std::vector<TaskRuntimeInfo>& ownership)
+  {
+    for (const auto& entry : snapshot._tasks)
+    {
+      const auto& task = entry._descriptor;
+      output << "TASK\tid=" << static_cast<std::uint64_t>(entry._id) << "\tname=";
+      write_diagnostic_text(output, task._name);
+      output << "\tkind=" << (task._kind == TaskKind::Process ? "process" : "thread") << "\tparent_task_id=";
+      if (task._process)
+      {
+        output << static_cast<std::uint64_t>(*task._process);
+      }
+      else
+      {
+        output << "n/a";
+      }
+      output << "\tproducer_log=" << (task._producerLogDiskLimited ? "disk_limited" : "bounded")
+             << "\tproducer_log_bytes=";
+      write_optional(output, task._producerLogDiskLimited ? std::nullopt :
+          std::optional{task._producerLogBytes.value_or(options._producerLogBytes)});
+      output << "\tproducer_log_publications=";
+      write_optional(output, task._producerLogDiskLimited ? std::nullopt :
+          std::optional{task._producerLogPublications.value_or(options._producerLogPublications)});
+      output << "\tproducer_log_segment_bytes=";
+      write_optional(output, task._producerLogSegmentBytes);
+      output << '\n';
+    }
+
+    // The ownership sample can include Tasks registered after the topology cut.
+    // Join on identity so it cannot associate those samples with another Task.
+    for (const auto& info : ownership)
+    {
+      const auto entry = std::lower_bound(snapshot._tasks.begin(), snapshot._tasks.end(), info._task,
+          [](const TaskSnapshot& candidate, TaskId id)
+      {
+        return candidate._id < id;
+      });
+      if (entry == snapshot._tasks.end() || entry->_id != info._task)
+      {
+        continue;
+      }
+      output << "OWNERSHIP\ttask_id=" << static_cast<std::uint64_t>(info._task)
+             << "\tattached=" << (info._attached ? "yes" : "no")
+             << "\tprocess_id=" << info._processId << "\tthread_id=" << info._threadId
+             << "\tincarnation=" << info._incarnation << "\trestart_count=" << info._restartCount
+             << "\tlast_attached_ns=";
+      if (info._lastAttachedAt)
+      {
+        output << info._lastAttachedAt->time_since_epoch().count();
+      }
+      else
+      {
+        output << "n/a";
+      }
+      output << '\n';
+    }
+  }
+
+  void write_topology(std::ostream& output, const RegistrySnapshot& snapshot, const PolicyDefaults& defaults)
+  {
+    for (const auto& entry : snapshot._queues)
+    {
+      const auto& queue = entry._descriptor;
+      const auto delivery = queue._delivery.value_or(defaults._delivery);
+      const auto ring = queue._ringCapacity.value_or(defaults._ringCapacity);
+      output << "QUEUE\tid=" << static_cast<std::uint64_t>(entry._id) << "\tname=";
+      write_diagnostic_text(output, queue._name);
+      output << "\tstate=" << state_name(entry._state)
+             << "\tproducer_task_id=" << static_cast<std::uint64_t>(queue._producer)
+             << "\tsource_id=" << static_cast<std::uint64_t>(queue._sourceSet)
+             << "\tpriority=" << static_cast<unsigned>(queue._priority)
+             << "\tdelivery=" << delivery_name(delivery) << "\tring_capacity=" << ring << "\tcredit_limit=";
+      write_optional(output, delivery == DeliveryPolicy::AllowLoss ? std::nullopt : std::optional{ring});
+      output << "\treplay=" << (delivery == DeliveryPolicy::Ephemeral ? "none" : "recorded")
+             << "\tephemeral_payload_bytes=";
+      write_optional(output, queue._ephemeralPayloadBytes);
+      output << '\n';
+    }
+    for (const auto& entry : snapshot._sources)
+    {
+      const auto& source = entry._descriptor;
+      output << "SOURCE\tid=" << static_cast<std::uint64_t>(entry._id) << "\tname=";
+      write_diagnostic_text(output, source._name);
+      output << "\tstate=" << state_name(entry._state) << "\towner_task_id=" << static_cast<std::uint64_t>(source._owner)
+             << "\tselection=" << selection_name(source._selection.value_or(defaults._selection))
+             << "\twait=" << (source._wait.value_or(defaults._wait) == WaitPolicy::Spin ? "spin" : "eventfd")
+             << "\tacknowledgment="
+             << (source._acknowledgment.value_or(defaults._acknowledgment) == AcknowledgmentMode::None ? "none" : "required")
+             << "\tmembers=";
+      write_ids(output, entry._members);
+      output << '\n';
+    }
+    for (const auto& entry : snapshot._publishing)
+    {
+      const auto& publishing = entry._descriptor;
+      output << "PUBLISHING\tid=" << static_cast<std::uint64_t>(entry._id) << "\tname=";
+      write_diagnostic_text(output, publishing._name);
+      output << "\tstate=" << state_name(entry._state)
+             << "\towner_task_id=" << static_cast<std::uint64_t>(publishing._owner)
+             << "\tacceptance="
+             << (publishing._acceptance.value_or(defaults._acceptance) == AcceptancePolicy::Partial ? "partial" : "all_destinations")
+             << "\ttopology_revision=" << entry._topologyRevision << "\tdestinations=";
+      write_ids(output, publishing._destinations);
+      output << '\n';
+    }
+  }
+
+  std::uint64_t fixed_payload_bytes(const MessageDescriptor& schema, const std::vector<FieldSnapshot>& fields)
+  {
+    std::uint64_t bytes{};
+    for (const auto id : schema._fields)
+    {
+      const auto field = std::lower_bound(fields.begin(), fields.end(), id, [](const FieldSnapshot& entry, FieldId key)
+      {
+        return entry._descriptor._id < key;
+      });
+      const auto end = field == fields.end() || field->_descriptor._id != id ? std::nullopt :
+          angaria::detail::checked_add(bytes, field->_descriptor._size);
+      if (!end)
+      {
+        fail(ErrorCode::IoError, "registry.schema.fields", "Invalid Field width in the captured schema");
+      }
+      // A registered Field's width already includes any nested layout.
+      bytes = *end;
+    }
+    return bytes;
+  }
+
+  void write_schemas(std::ostream& output, const RegistrySnapshot& snapshot)
+  {
+    for (const auto& entry : snapshot._fields)
+    {
+      const auto& field = entry._descriptor;
+      output << "FIELD\tid=" << static_cast<std::uint64_t>(field._id) << "\tname=";
+      write_diagnostic_text(output, field._name);
+      output << "\tbytes=" << field._size << '\n';
+    }
+    for (const auto& entry : snapshot._messages)
+    {
+      const auto& schema = entry._descriptor;
+      const bool fixed = schema._payloadProfile == PayloadProfile::FixedBinary;
+      output << "SCHEMA\ttype=" << static_cast<std::uint64_t>(schema._schema._type)
+             << "\tversion=" << schema._schema._version << "\tname=";
+      write_diagnostic_text(output, schema._name);
+      output << "\tpayload_profile=" << (fixed ? "fixed_binary" : "bounded_bytes")
+             << "\tpayload_format=" << payload_name(schema.payload_format()) << "\tmax_payload_bytes=";
+      write_optional(output, schema._maxPayloadBytes);
+      output << "\tfixed_payload_bytes=";
+      write_optional(output, fixed ? std::optional{fixed_payload_bytes(schema, snapshot._fields)} : std::nullopt);
+      output << "\tfields=";
+      write_ids(output, schema._fields);
+      output << '\n';
+    }
+  }
+
+  void flush_output(const char* errorMessage)
+  {
+    std::cout.flush();
+    if (!std::cout)
+    {
+      fail(ErrorCode::IoError, "cli.stdout", errorMessage);
+    }
+  }
+
+  void inspect_session(const std::filesystem::path& directory)
+  {
+    using angaria::detail::value_or_throw;
+    auto session = value_or_throw<ToolFailure>(Session::attach(directory));
+    const auto metadata = value_or_throw<ToolFailure>(session.metadata());
+    const auto options = value_or_throw<ToolFailure>(session.options());
+    const auto registry = session.registry();
+    const auto snapshot = value_or_throw<ToolFailure>(registry.snapshot());
+    const auto ownership = value_or_throw<ToolFailure>(registry.task_statuses());
+
+    write_session_header(std::cout, metadata, options, snapshot);
+    write_tasks(std::cout, snapshot, options, ownership);
+    write_topology(std::cout, snapshot, options._defaults);
+    write_schemas(std::cout, snapshot);
+    flush_output("Cannot flush Session report output");
+  }
+
   void inspect_capture(const Options& options)
   {
     const auto inspector = open_inspector(options);
@@ -168,11 +449,7 @@ namespace
       }
       outputBytes += text.size();
     }
-    std::cout.flush();
-    if (!std::cout)
-    {
-      fail(ErrorCode::IoError, "cli.stdout", "Cannot flush rendered capture output");
-    }
+    flush_output("Cannot flush rendered capture output");
   }
 }
 
@@ -185,7 +462,18 @@ int main(int argc, char** argv)
   }
   try
   {
-    inspect_capture(parse_options(argc, argv));
+    if (argc > 1 && std::string_view{argv[1]} == "--session")
+    {
+      if (argc != 3)
+      {
+        fail(ErrorCode::InvalidArgument, "cli.session", "--session requires one Session directory");
+      }
+      inspect_session(argv[2]);
+    }
+    else
+    {
+      inspect_capture(parse_options(argc, argv));
+    }
     return 0;
   }
   catch (const ToolFailure& failure)

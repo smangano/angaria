@@ -70,6 +70,9 @@ namespace angaria
     Result<RegistrationMetadata> metadata(FieldId id) const;
     Result<RegistrationMetadata> metadata(SchemaId id) const;
     Result<TaskRuntimeInfo> task_status(TaskId id) const;
+    // Observe current Task ownership in Task ID order with one Registry access.
+    // Native claims can end during sampling, even while the Registry gate is held.
+    Result<std::vector<TaskRuntimeInfo>> task_statuses() const;
 
     Result<EntityState> state(QueueId id) const;
     Result<EntityState> state(SourceQueueSetId id) const;

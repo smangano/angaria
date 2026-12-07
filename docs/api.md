@@ -90,6 +90,8 @@ The first successful endpoint opening or publication-ID issuance seals an author
 
 `Registry::snapshot(revision)` returns an owning coherent definition snapshot: Tasks, Fields, exact schemas, topology states and membership. Omission selects current Registry revision; zero is InvalidArgument and a future revision is NotFound. Historical cuts preserve definitions and topology at that Registry revision. They do not reconstruct earlier Task liveness, message-log tails or consumer receive order.
 
+Use `Registry::task_status(id)` for one current ownership observation or `Registry::task_statuses()` for all registered Tasks in Task ID order. The batch validates the Task catalog once under the Registry gate. It samples the native claims during that call, so a process can exit before its result is used. Both queries return the last attachment details for a detached Task when available. Thread ownership also depends on the live parent Process incarnation. The [operator command](operator-inspection.md) reports this ownership observation separately from its topology snapshot.
+
 Snapshots retain no Task claim and remain usable after native handles close. Session attachment and snapshot acquisition may validate/recover administrative state. General foreign-ABI or physically read-only Session attachment is not supplied by these APIs.
 
 ## Endpoint ownership and lifetime

@@ -242,4 +242,5 @@ namespace angaria::detail
                                                         TaskAttachmentObserver* observer = nullptr);
   Result<PublicationId> runtime_next_publication_id(const std::shared_ptr<TaskState>& task);
   Result<TaskRuntimeInfo> runtime_task_status(RuntimeAccess& access, TaskId task);
+  std::vector<TaskRuntimeInfo> runtime_task_statuses(RuntimeAccess& access);
 } // namespace angaria::detail

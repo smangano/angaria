@@ -107,6 +107,36 @@ namespace angaria::detail
       return result;
     }
 
+    TaskRuntimeInfo sample_task_status(RuntimeAccess& access, const LoadedTask& loaded, auto&& findParent)
+    {
+      const auto words = task_words(access, loaded);
+      TaskRuntimeInfo info;
+      info._task = loaded._definition._id;
+      info._processId = words[3];
+      info._threadId = words[4];
+      info._incarnation = words[0];
+      info._restartCount = words[2];
+      if ((words[6] & task_attachment_time_flag) != 0)
+      {
+        info._lastAttachedAt = UtcTimestamp{std::chrono::nanoseconds{std::bit_cast<std::int64_t>(words[5])}};
+      }
+      info._attached = (words[6] & task_attached_flag) != 0 &&
+                       runtime_value(access._session->_controller->probe_task_claim(info._task));
+      if (info._attached && loaded._definition._descriptor._kind == TaskKind::Thread)
+      {
+        const auto& parent = findParent(*loaded._definition._descriptor._process);
+        const auto parentWords = task_words(access, parent);
+        if (parent._definition._descriptor._kind != TaskKind::Process)
+        {
+          runtime_fail(ErrorCode::IoError, "task.process", "Thread Task parent is not a Process Task");
+        }
+        info._attached = parentWords[0] == words[7] && parentWords[3] == words[3] &&
+                         (parentWords[6] & task_attached_flag) != 0 &&
+                         runtime_value(access._session->_controller->probe_task_claim(parent._definition._id));
+      }
+      return info;
+    }
+
     void check_native(const std::shared_ptr<TaskState>& task, bool requireThread = true)
     {
       ANGARIA_DIAGNOSTIC_SCOPE(TaskCheck);
@@ -402,36 +432,40 @@ namespace angaria::detail
     try
     {
       const auto loaded = runtime_task(access, task);
-      const auto words = task_words(access, loaded);
-      TaskRuntimeInfo info;
-      info._task = task;
-      info._processId = words[3];
-      info._threadId = words[4];
-      info._incarnation = words[0];
-      info._restartCount = words[2];
-      if ((words[6] & task_attachment_time_flag) != 0)
+      return sample_task_status(access, loaded, [&](TaskId parent)
       {
-        info._lastAttachedAt = UtcTimestamp{std::chrono::nanoseconds{std::bit_cast<std::int64_t>(words[5])}};
-      }
-      info._attached = (words[6] & task_attached_flag) != 0 &&
-                       runtime_value(access._session->_controller->probe_task_claim(task));
-      if (info._attached && loaded._definition._descriptor._kind == TaskKind::Thread)
-      {
-        const auto parent = runtime_task(access, *loaded._definition._descriptor._process);
-        const auto parentWords = task_words(access, parent);
-        if (parent._definition._descriptor._kind != TaskKind::Process)
-        {
-          runtime_fail(ErrorCode::IoError, "task.process", "Thread Task parent is not a Process Task");
-        }
-        info._attached = parentWords[0] == words[7] && parentWords[3] == words[3] &&
-                         (parentWords[6] & task_attached_flag) != 0 &&
-                         runtime_value(access._session->_controller->probe_task_claim(parent._definition._id));
-      }
-      return info;
+        return runtime_task(access, parent);
+      });
     }
     catch (...)
     {
       return runtime_caught_error();
     }
+  }
+
+  std::vector<TaskRuntimeInfo> runtime_task_statuses(RuntimeAccess& access)
+  {
+    auto tasks = runtime_tasks(access);
+    const auto id = [](const LoadedTask& task)
+    {
+      return task._definition._id;
+    };
+    std::ranges::sort(tasks, {}, id);
+    const auto findParent = [&](TaskId parent) -> const LoadedTask&
+    {
+      const auto found = std::ranges::lower_bound(tasks, parent, {}, id);
+      if (found == tasks.end() || id(*found) != parent)
+      {
+        runtime_fail(ErrorCode::IoError, "task.process", "Thread Task parent is missing");
+      }
+      return *found;
+    };
+    std::vector<TaskRuntimeInfo> result;
+    result.reserve(tasks.size());
+    for (const auto& task : tasks)
+    {
+      result.push_back(sample_task_status(access, task, findParent));
+    }
+    return result;
   }
 } // namespace angaria::detail

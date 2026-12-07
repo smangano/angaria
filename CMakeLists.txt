@@ -166,6 +166,9 @@ if(ANGARIA_BUILD_BENCHMARKS)
   add_executable(angaria_serialization_cost benchmarks/serialization_cost.cpp)
   target_include_directories(angaria_serialization_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_serialization_cost PRIVATE angaria)
+
+  add_executable(angaria_operator_task_status_cost benchmarks/operator_task_status_cost.cpp)
+  target_link_libraries(angaria_operator_task_status_cost PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)
@@ -649,6 +652,9 @@ if(BUILD_TESTING)
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/registry_walkthrough.py"
             "$<TARGET_FILE:angaria_primer_08_registry>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/configuration.toml"
+            --inspector "$<TARGET_FILE:angaria_inspect>"
+            --queue-profiles "$<TARGET_FILE:angaria_primer_31_choose_queue_profiles>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/queue-profiles.toml"
   )
   set_tests_properties(registry_walkthrough PROPERTIES TIMEOUT 45)
   add_test(

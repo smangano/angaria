@@ -2,6 +2,7 @@
 // revision describes definitions/topology, not historical native Task claims.
 #include "result_helpers.h"
 #include "angaria/runtime.h"
+#include "performance_diagnostics.h"
 #include "runtime_state.h"
 
 #include <gtest/gtest.h>
@@ -151,6 +152,57 @@ namespace
     EXPECT_TRUE(snapshot._publishing.empty());
     EXPECT_EQ(image(_root / "session" / "session.ang"), before);
     expect_error(created._session.attach_task(TaskId{1}), ErrorCode::OwnershipBusy);
+  }
+
+  // A separate observer samples native claims without changing them. Include
+  // a live Thread so looking up its Process parent exercises the same batch.
+  TEST_F(RegistrySnapshotTest, BatchTaskStatusMatchesPointQueriesWithOneCatalogScan)
+  {
+    namespace diagnostics = angaria::detail::diagnostics;
+    auto created = create();
+    auto actor = created._creator.registry();
+    TaskDescriptor offline;
+    offline._name = "Offline";
+    const auto offlineId = require_value(actor.register_task(offline));
+    TaskDescriptor thread;
+    thread._name = "RunningThread";
+    thread._kind = TaskKind::Thread;
+    thread._process = created._creator.claim()._task;
+    const auto threadId = require_value(actor.register_task(thread));
+    auto attached = require_value(created._session.attach_task(threadId));
+    const auto reader = created._session.registry();
+    const auto slots = require_value(created._session.options())._limits._tasks;
+    const auto before = image(_root / "session" / "session.ang");
+
+    diagnostics::Sample batchCost;
+    const auto batch = [&]
+    {
+      diagnostics::Capture capture(batchCost, diagnostics::Collection::Counts);
+      return require_value(reader.task_statuses());
+    }();
+    ASSERT_EQ(batch.size(), 3u);
+    EXPECT_EQ(batch[0]._task, created._creator.claim()._task);
+    EXPECT_EQ(batch[1]._task, offlineId);
+    EXPECT_EQ(batch[2]._task, attached.claim()._task);
+    EXPECT_TRUE(batch[0]._attached);
+    EXPECT_FALSE(batch[1]._attached);
+    EXPECT_TRUE(batch[2]._attached);
+    for (const auto& status : batch)
+    {
+      const auto point = require_value(reader.task_status(status._task));
+      EXPECT_EQ(status._attached, point._attached);
+      EXPECT_EQ(status._processId, point._processId);
+      EXPECT_EQ(status._threadId, point._threadId);
+      EXPECT_EQ(status._incarnation, point._incarnation);
+      EXPECT_EQ(status._restartCount, point._restartCount);
+      EXPECT_EQ(status._lastAttachedAt, point._lastAttachedAt);
+    }
+    if constexpr (diagnostics::instrumentation_enabled)
+    {
+      EXPECT_EQ(batchCost._counters[static_cast<std::size_t>(diagnostics::Counter::TaskSlots)], slots);
+    }
+    expect_error(Registry{}.task_statuses(), ErrorCode::InvalidState);
+    EXPECT_EQ(image(_root / "session" / "session.ang"), before);
   }
 
   // Insertion order can differ from identity order. Exact schema versions and
