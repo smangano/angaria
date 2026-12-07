@@ -23,6 +23,7 @@ MODES = ("fixed", "segmented", "disk-limited", "nanomsg")
 SEGMENT_BYTES = segmented.SEGMENT_BYTES
 HEADER_BYTES = segmented.HEADER_BYTES
 INDEX_ROW = struct.Struct("<5Q")
+LEGACY_PRODUCER_LOG_FORMAT = (3, 2)
 require, load_json, write_json, sha256 = source.require, source.load_json, source.write_json, source.sha256
 
 
@@ -61,12 +62,15 @@ def workload(options, request):
     return values
 
 
-def tool_hashes():
+def tool_hashes(verifier_driver=None):
     directory = Path(__file__).resolve().parent
-    return {**segmented.tool_hashes(), Path(__file__).name: sha256(directory / Path(__file__).name)}
+    hashes = {**segmented.tool_hashes(), Path(__file__).name: sha256(directory / Path(__file__).name)}
+    if verifier_driver is not None:
+        hashes[verifier_driver.name] = sha256(verifier_driver)
+    return hashes
 
 
-def disk_storage(directory, request, actors, sent):
+def disk_storage(directory, request, actors, sent, *, producer_log_format=LEGACY_PRODUCER_LOG_FORMAT):
     entries = load_json((directory / "producer-0.samples.storage.json").read_text())["files"]
     sender = actors["ready"]["producer-0"]
     control_name = f'producer-{sender["task"]}.messages.ang'
@@ -76,13 +80,17 @@ def disk_storage(directory, request, actors, sent):
     control_file = by_name.pop(control_name)
     control = bytes.fromhex(control_file["prefix_hex"])
     require(len(control) == control_file["file_bytes"] == HEADER_BYTES and control[:8] == b"ANGAPLOG" and
-            struct.unpack_from("<HH", control, 8) == (3, 2) and struct.unpack_from("<QQH", control, 16) == owner,
+            struct.unpack_from("<HHI", control, 8) == (*producer_log_format, HEADER_BYTES) and
+            struct.unpack_from("<QQH", control, 16) == owner,
             "Disk producer control file shape or identity differs")
     catalog, address_bound, publication_bound = struct.unpack_from("<3Q", control, 40)
     require(address_bound == (1 << 63) - 64 and publication_bound == (address_bound - HEADER_BYTES) // 192 and
             segmented.u64(control, 72) == (1 | 32 | 64) and segmented.u64(control, 96) == SEGMENT_BYTES,
             "Disk producer control file feature bits or address bounds differ")
     tail = segmented.u64(control, 256)
+    if producer_log_format == (3, 3):
+        require(tuple(segmented.u64(control, offset) for offset in (512, 768, 1024)) == (1, 0, 0),
+                "Disk growth unexpectedly reclaimed retained history")
     record_bytes = (160 + request["payload"] + 63) // 64 * 64
     records_per_data = (SEGMENT_BYTES - HEADER_BYTES) // record_bytes
     rows_per_index = (SEGMENT_BYTES - HEADER_BYTES) // INDEX_ROW.size
@@ -172,7 +180,7 @@ def memory_observations(directory, case, actors, producer, consumer, request):
     return result, historical
 
 
-def inspect_attempt(directory, manifest, request):
+def inspect_attempt(directory, manifest, request, *, producer_log_format=LEGACY_PRODUCER_LOG_FORMAT):
     options, build_snapshot = manifest["options"], manifest["build"]
     case = workload(options, request)
     result = source.validate_attempt(directory, request, case, build_snapshot["version"], manifest["dependency"],
@@ -183,7 +191,8 @@ def inspect_attempt(directory, manifest, request):
     warmup = case["warmup"]
     index_first = []
     if request["mode"] == "disk-limited":
-        storage, data_first, index_first = disk_storage(directory, request, actors, sent)
+        storage, data_first, index_first = disk_storage(
+            directory, request, actors, sent, producer_log_format=producer_log_format)
     else:
         storage, data_first = segmented.inspect_storage(directory, request, case, actors, sent)
     accepts = [row[4] - row[3] for row in sent[warmup:]]
@@ -252,7 +261,7 @@ def summarize(rows):
     return summary
 
 
-def collect(args):
+def collect(args, *, producer_log_format=LEGACY_PRODUCER_LOG_FORMAT, verifier_driver=None):
     options = dict(cohort=args.cohort, cpus=args.cpus)
     cpus = segmented.actor_cpus(options)
     require(cpus is None or sys.platform.startswith("linux"), "Explicit actor affinity requires Linux")
@@ -265,7 +274,8 @@ def collect(args):
     directory = args.build.resolve()
     snapshot = build.build_snapshot(directory, args.commit)
     manifest = dict(format=FORMAT, complete=False, options=options, build=snapshot, dependency=ipc.pinned_dependency(),
-                    host=dict(label=args.host, platform=platform.platform()), tool_sha256=tool_hashes(),
+                    host=dict(label=args.host, platform=platform.platform()),
+                    tool_sha256=tool_hashes(verifier_driver),
                     raw_sha256={}, attempts=attempts, failures=[], command=sys.argv,
                     started_utc=datetime.now(timezone.utc).isoformat())
     segmented.checkpoint(output, manifest)
@@ -277,7 +287,7 @@ def collect(args):
         try:
             source.execute(snapshot["executable"], request, workload(options, request), original,
                            180 if args.cohort == "long" else 45, 25, cpus)
-            row = inspect_attempt(original, manifest, request)
+            row = inspect_attempt(original, manifest, request, producer_log_format=producer_log_format)
             rows.append(row)
             with (output / "reports.jsonl").open("a") as stream:
                 stream.write(json.dumps(row, sort_keys=True, allow_nan=False) + "\n")
@@ -293,7 +303,8 @@ def collect(args):
         print(f"Retained {request['attempt']}/{len(attempts)} {request['payload']} B "
               f"{request['offer_rate'] or 'unpaced'} {request['mode']}", flush=True)
     pending.rmdir()
-    require(snapshot == build.build_snapshot(directory, args.commit) and manifest["tool_sha256"] == tool_hashes(),
+    require(snapshot == build.build_snapshot(directory, args.commit) and
+            manifest["tool_sha256"] == tool_hashes(verifier_driver),
             "The build or replay tools changed during collection")
     write_json(output / "summary.json", summarize(rows))
     manifest["complete"] = True
@@ -301,11 +312,11 @@ def collect(args):
     segmented.checkpoint(output, manifest)
 
 
-def verify(output):
+def verify(output, *, producer_log_format=LEGACY_PRODUCER_LOG_FORMAT, verifier_driver=None):
     manifest = load_json((output / "manifest.json").read_text())
     attempts = plan(manifest["options"])
     require(manifest["format"] == FORMAT and manifest["complete"] and not manifest["failures"] and
-            manifest["attempts"] == attempts and manifest["tool_sha256"] == tool_hashes() and
+            manifest["attempts"] == attempts and manifest["tool_sha256"] == tool_hashes(verifier_driver) and
             not (output / "pending").exists(), "Incomplete collection or changed verification tools")
     raw = {f"raw/attempt-{request['attempt']:04d}.tar.gz" for request in attempts}
     require(raw == set(manifest["raw_sha256"]) == {str(path.relative_to(output)) for path in (output / "raw").iterdir()},
@@ -319,7 +330,7 @@ def verify(output):
             original = Path(temporary)
             source.extract_attempt(path, original)
             require(load_json((original / "request.json").read_text()) == request, "Original attempt request differs")
-            rows.append(inspect_attempt(original, manifest, request))
+            rows.append(inspect_attempt(original, manifest, request, producer_log_format=producer_log_format))
     summary = summarize(rows)
     require(rows == [load_json(line) for line in (output / "reports.jsonl").read_text().splitlines()] and
             summary == load_json((output / "summary.json").read_text()), "Reconstructed observations differ")
@@ -327,7 +338,7 @@ def verify(output):
     return manifest, summary, rows
 
 
-def main():
+def main(*, producer_log_format=LEGACY_PRODUCER_LOG_FORMAT, verifier_driver=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     collection = commands.add_parser("collect")
@@ -340,9 +351,9 @@ def main():
     commands.add_parser("verify").add_argument("output", type=Path)
     args = parser.parse_args()
     if args.action == "collect":
-        collect(args)
+        collect(args, producer_log_format=producer_log_format, verifier_driver=verifier_driver)
     else:
-        verify(args.output)
+        verify(args.output, producer_log_format=producer_log_format, verifier_driver=verifier_driver)
 
 
 if __name__ == "__main__":

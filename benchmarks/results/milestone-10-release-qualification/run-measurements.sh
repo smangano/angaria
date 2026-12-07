@@ -9,7 +9,8 @@ shift 4
 study=$(cd "$(dirname "$0")" && pwd -P)
 source=$(cd "$study/../../.." && pwd -P)
 capture="$source/benchmarks/run_with_log.sh"
-mkdir -p "$output"
+mkdir -p "$(dirname "$output")"
+mkdir "$output"
 snapshot()
 {
   date -u

@@ -1,0 +1,245 @@
+{
+  "1024B-unpaced": {
+    "disk-limited": {
+      "between_rotations_send_p99_ns": {
+        "maximum": 32000,
+        "median": 31000.0,
+        "minimum": 30000
+      },
+      "completed_messages_per_second": {
+        "maximum": 252343.96959674096,
+        "median": 251742.9710333869,
+        "minimum": 251141.9724700328
+      },
+      "consumer_peak_rss_bytes": {
+        "maximum": 5308416,
+        "median": 5300224.0,
+        "minimum": 5292032
+      },
+      "cpu_ns_per_publication": {
+        "maximum": 7175.773620605469,
+        "median": 7169.023513793945,
+        "minimum": 7162.273406982422
+      },
+      "delivery_p99_ns": {
+        "maximum": 54000,
+        "median": 53000.0,
+        "minimum": 52000
+      },
+      "disk_index_file_bytes": {
+        "maximum": 10747904,
+        "median": 10747904.0,
+        "minimum": 10747904
+      },
+      "disk_index_files": {
+        "maximum": 41,
+        "median": 41.0,
+        "minimum": 41
+      },
+      "first_index_send_p99_ns": {
+        "maximum": 259000,
+        "median": 244500.0,
+        "minimum": 230000
+      },
+      "first_segment_send_p99_ns": {
+        "maximum": 279000,
+        "median": 269500.0,
+        "minimum": 260000
+      },
+      "index_rotations": {
+        "maximum": 40,
+        "median": 40.0,
+        "minimum": 40
+      },
+      "paired_change_vs_segmented_percent": {
+        "between_rotations_send_p99_ns": {
+          "maximum": 10.344827586206895,
+          "median": 8.743842364532018,
+          "minimum": 7.14285714285714
+        },
+        "completed_messages_per_second": {
+          "maximum": -5.049300254452927,
+          "median": -7.127301556325955,
+          "minimum": -9.205302858198984
+        },
+        "consumer_peak_rss_bytes": {
+          "maximum": -98.50931677018635,
+          "median": -98.51096709756325,
+          "minimum": -98.51261742494015
+        },
+        "delivery_p99_ns": {
+          "maximum": 30.000000000000004,
+          "median": 26.363636363636367,
+          "minimum": 22.72727272727273
+        },
+        "first_segment_send_p99_ns": {
+          "maximum": -1.1406844106463865,
+          "median": -6.143590612966504,
+          "minimum": -11.146496815286621
+        },
+        "producer-0_peak_rss_bytes": {
+          "maximum": -98.54912256459859,
+          "median": -98.55593220546126,
+          "minimum": -98.56274184632393
+        },
+        "producer_log_allocated_bytes": {
+          "maximum": 3.2878497412572427,
+          "median": 3.2878497412572427,
+          "minimum": 3.2878497412572427
+        },
+        "producer_log_committed_tail_bytes": {
+          "maximum": 0.0,
+          "median": 0.0,
+          "minimum": 0.0
+        },
+        "producer_log_file_bytes": {
+          "maximum": 3.2878497412572427,
+          "median": 3.2878497412572427,
+          "minimum": 3.2878497412572427
+        },
+        "rotation_delivery_p99_ns": {
+          "maximum": 2.5889967637540368,
+          "median": -1.3815579561511524,
+          "minimum": -5.3521126760563416
+        },
+        "send_accept_p99_ns": {
+          "maximum": 33.33333333333333,
+          "median": 30.729166666666664,
+          "minimum": 28.125
+        }
+      },
+      "producer-0_peak_rss_bytes": {
+        "maximum": 5160960,
+        "median": 5136384.0,
+        "minimum": 5111808
+      },
+      "producer_log_allocated_bytes": {
+        "maximum": 337645568,
+        "median": 337645568.0,
+        "minimum": 337645568
+      },
+      "producer_log_committed_tail_bytes": {
+        "maximum": 326688256,
+        "median": 326688256.0,
+        "minimum": 326688256
+      },
+      "producer_log_file_bytes": {
+        "maximum": 337645568,
+        "median": 337645568.0,
+        "minimum": 337645568
+      },
+      "producer_log_files": {
+        "maximum": 1289,
+        "median": 1289.0,
+        "minimum": 1289
+      },
+      "rotation_delivery_p99_ns": {
+        "maximum": 336000,
+        "median": 326500.0,
+        "minimum": 317000
+      },
+      "segment_rotations": {
+        "maximum": 1237,
+        "median": 1237.0,
+        "minimum": 1237
+      },
+      "send_accept_p99_ns": {
+        "maximum": 41000,
+        "median": 40500.0,
+        "minimum": 40000
+      },
+      "verified_messages": {
+        "maximum": 262144,
+        "median": 262144.0,
+        "minimum": 262144
+      }
+    },
+    "segmented": {
+      "between_rotations_send_p99_ns": {
+        "maximum": 29000,
+        "median": 28500.0,
+        "minimum": 28000
+      },
+      "completed_messages_per_second": {
+        "maximum": 277928.0922129583,
+        "median": 271212.66204246157,
+        "minimum": 264497.2318719649
+      },
+      "consumer_peak_rss_bytes": {
+        "maximum": 356106240,
+        "median": 355950592.0,
+        "minimum": 355794944
+      },
+      "cpu_ns_per_publication": {
+        "maximum": 6925.3997802734375,
+        "median": 6790.5426025390625,
+        "minimum": 6655.6854248046875
+      },
+      "delivery_p99_ns": {
+        "maximum": 44000,
+        "median": 42000.0,
+        "minimum": 40000
+      },
+      "first_segment_send_p99_ns": {
+        "maximum": 314000,
+        "median": 288500.0,
+        "minimum": 263000
+      },
+      "first_send_in_segment_max_ns": {
+        "maximum": 6192000,
+        "median": 3575500.0,
+        "minimum": 959000
+      },
+      "first_send_in_segment_p99_ns": {
+        "maximum": 314000,
+        "median": 288500.0,
+        "minimum": 263000
+      },
+      "producer-0_peak_rss_bytes": {
+        "maximum": 355713024,
+        "median": 355688448.0,
+        "minimum": 355663872
+      },
+      "producer_log_allocated_bytes": {
+        "maximum": 326897664,
+        "median": 326897664.0,
+        "minimum": 326897664
+      },
+      "producer_log_committed_tail_bytes": {
+        "maximum": 326688256,
+        "median": 326688256.0,
+        "minimum": 326688256
+      },
+      "producer_log_file_bytes": {
+        "maximum": 326897664,
+        "median": 326897664.0,
+        "minimum": 326897664
+      },
+      "producer_log_files": {
+        "maximum": 1248,
+        "median": 1248.0,
+        "minimum": 1248
+      },
+      "rotation_delivery_p99_ns": {
+        "maximum": 355000,
+        "median": 332000.0,
+        "minimum": 309000
+      },
+      "segment_rotations": {
+        "maximum": 1237,
+        "median": 1237.0,
+        "minimum": 1237
+      },
+      "send_accept_p99_ns": {
+        "maximum": 32000,
+        "median": 31000.0,
+        "minimum": 30000
+      },
+      "verified_messages": {
+        "maximum": 262144,
+        "median": 262144.0,
+        "minimum": 262144
+      }
+    }
+  }
+}
