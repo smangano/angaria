@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_36_field_constraints`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_37_serialize_payloads`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -636,7 +636,7 @@ Record encoding only: no messages were sent.
 
 `decode_view` returns a header value plus a **borrowed span** into the input record's payload bytes. Keep that input buffer alive and unchanged while using the span. `decode` instead copies the payload into an owning `MessageRecord`. The example destroys the original encoded buffer, then successfully decodes the owning record's retained payload.
 
-`retained.view().message()` provides a `MessageView` whose payload is the original 16 application bytes. This adapter borrows the owning record, so keep that record alive too. It supplies the view shape accepted by direct send in lesson 14; this lesson makes no Queue call. The portable 80-byte header is separate from the native arena's storage and receipt records. Recognition of JSON, XML, CSV, or Text in a record header also does not provide a serializer for those formats; typed decoding here uses the Binary payload codec.
+`retained.view().message()` provides a `MessageView` whose payload is the original 16 application bytes. This adapter borrows the owning record, so keep that record alive too. It supplies the view shape accepted by direct send in lesson 14; this lesson makes no Queue call. The portable 80-byte header is separate from the native arena's storage and receipt records. This lesson uses the Binary payload codec. [Lesson 37](#37-serialize-the-same-values-in-four-text-formats) uses the text payload codec for JSON, XML, CSV, and text.
 
 ## 12. Capture and inspect multiple message types
 
@@ -1512,6 +1512,27 @@ A lowercase quote code returned InvalidArgument.
 
 The price still takes eight bytes, the code takes four, and the mask takes two. Both an out-of-range price and a lowercase code fit their Field widths. The constraints give the codec enough information to reject those values before the application sends them. Typed decoding and native admission check the same rules. [Field operations and constraints](field-operations.md)
 
+## 37. Serialize the same values in four text formats
+
+To **serialize** a message is to turn its values into an ordered representation you can save or pass to another program. `TextPayloadCodec` uses one exact schema version to serialize and parse JSON, XML, CSV, and plain text. The caller picks the format and supplies the schema. The decoded values own their data.
+
+The program supplies a small Registry snapshot in memory and sets two limits of 1024 text bytes and 16 value nodes. A node is a single value, an array, or the outer message. `SensorReport` contains an ASCII sensor label and a fixed array of three unsigned readings. JSON puts the two Fields into an outer array in schema order. The three readings form the inner array. [Runnable lesson](../examples/primer/37_serialize_payloads.cpp)
+
+```sh
+./build/angaria_primer_37_serialize_payloads
+```
+
+```text
+JSON ["R<&1",[20,21,22]]
+Round-tripped JSON.
+Round-tripped XML.
+Round-tripped CSV.
+Round-tripped text.
+A short array returned InvalidArgument.
+```
+
+The same label includes `<` and `&` in every format. XML escapes those characters in its string element. CSV keeps a JSON token for each Field in its own cell. Plain text puts the Field name and JSON value on one line. Each parser checks that the data fits the schema. The last call tries two readings, so the parser reports an error. [Serialization contract](serialization.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1573,13 +1594,12 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 36 cover labeled bytes, scalar and compound Fields, shared text, and Field constraints. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 9 | Use additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.

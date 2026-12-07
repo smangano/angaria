@@ -23,6 +23,7 @@ namespace angaria
 {
   class Registry;
   class MessageInspector;
+  class TextPayloadCodec;
   namespace detail
   {
     struct CompoundPayloadLayout;
@@ -244,6 +245,7 @@ namespace angaria
 
   private:
     friend class MessageInspector;
+    friend class TextPayloadCodec;
     friend struct Message;
     friend struct detail::PayloadBinding;
     static BinaryPayloadCodec compile(const RegistrySnapshot& snapshot, const MessageDescriptor& descriptor,
@@ -254,6 +256,7 @@ namespace angaria
     void check_valid() const;
     const TextPools* checked_text_pools() const;
     void check_field_rules(std::span<const std::byte> bytes, const TextPools* pools) const;
+    void validate_text_values(std::span<const PayloadValue> values) const;
     bool same_layout(const BinaryPayloadCodec& other) const;
 
     SchemaId _schema;

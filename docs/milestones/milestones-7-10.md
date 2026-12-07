@@ -70,7 +70,7 @@ Step **9.4**, framework **0.9.4**, adds [symbols and a configurable UTF-8 string
 
 Step **9.5**, framework **0.9.5**, adds [numeric bounds, whole-text patterns, units and C++ bit-mask operations](../field-operations.md). Bounds and patterns apply to native admission and replay as well as application codecs. [Mac Studio and Neo qualification](../../benchmarks/results/milestone-9-field-constraints/REPORT.md)
 
-Implement the CSV, JSON, XML and text serializers for schema-defined data. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile.
+Step **9.6**, framework **0.9.6**, adds [schema-driven JSON, XML, CSV and text](../serialization.md). It preserves exact values and Field order through compound round trips and enforces the Field rules on serialization and parsing. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile. [Mac Studio and Neo qualification](../../benchmarks/results/milestone-9-serialization/REPORT.md)
 
 Gate the milestone on schema-driven inspection, valid and invalid round trips, constraint enforcement, pool exhaustion and stable references through recorded reclamation, and compatibility with the qualified delivery profiles. Measure encode, decode, and pool costs and guard existing exact-size and bounded-byte messaging. Update the primer with a runnable nested-schema walkthrough.
 

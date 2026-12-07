@@ -1,6 +1,6 @@
 # Public C++ API contract
 
-Framework **0.9.5** supports fixed Binary and bounded byte payloads, including FIX TagValue and SBE labels. Sources offer cancelable receive with Spin or Linux `eventfd`. Reliable direct writers can wait for transport credit. An eligible disk-limited producer can reclaim consumed history. The native Session format is **5.13**, producer log format is **3.3**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats. [Payload profiles](bounded-byte-payloads.md) · [Labeled payloads](labeled-payloads.md) · [Endpoint waits](endpoint-waits.md) · [Recorded retention](#recorded-retention)
+Framework **0.9.6** supports fixed Binary and bounded byte payloads, including FIX TagValue and SBE labels. Sources offer cancelable receive with Spin or Linux `eventfd`. Reliable direct writers can wait for transport credit. An eligible disk-limited producer can reclaim consumed history. The native Session format is **5.13**, producer log format is **3.3**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats. [Payload profiles](bounded-byte-payloads.md) · [Labeled payloads](labeled-payloads.md) · [Endpoint waits](endpoint-waits.md) · [Recorded retention](#recorded-retention)
 
 The [programmer primer](primer.md) contains thirty runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
 
@@ -14,6 +14,7 @@ The [programmer primer](primer.md) contains thirty runnable lessons using these 
 | `angaria/message.h` | Consistent MessageHeader in owning Message and borrowed MessageView; Delivery wraps a view and token. |
 | `angaria/runtime.h` | Session, Task, QueueWriter, SourceQueueSet and all-destination PublishingQueueSet operations. |
 | `angaria/text_pools.h` | Session-local interning, reference lookup and capacity counters. |
+| `angaria/serialization.h` | Schema-driven JSON, XML, CSV and plain-text payloads. |
 | `angaria/registry.h` | Definition registration, discovery, activation and current/historical snapshots. |
 | `angaria/payload.h` | Exact schema-driven Binary payload codecs and supported scalar and compound values. |
 | `angaria/message_record.h` | Bounded portable publication framing, independently versioned from native storage. |

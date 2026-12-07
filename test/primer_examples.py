@@ -516,6 +516,19 @@ def field_constraints_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Field constraints lesson omitted {marker!r}: {output!r}")
 
 
+def serialize_payloads_example(executable):
+    output = command(executable)
+    expected = [
+        'JSON ["R<&1",[20,21,22]]',
+        "Round-tripped JSON.",
+        "Round-tripped XML.",
+        "Round-tripped CSV.",
+        "Round-tripped text.",
+        "A short array returned InvalidArgument.",
+    ]
+    check(output.splitlines() == expected, f"Unexpected serialization lesson output: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -559,6 +572,7 @@ def main():
     parser.add_argument("text_pools_configuration", type=Path, help="lesson 35 TOML fixture")
     parser.add_argument("field_constraints", type=Path, help="lesson 36 Field constraints executable")
     parser.add_argument("field_constraints_configuration", type=Path, help="lesson 36 TOML fixture")
+    parser.add_argument("serialize_payloads", type=Path, help="lesson 37 serialization executable")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -595,6 +609,7 @@ def main():
                                arguments.text_pools_configuration.resolve(), workspace)
             field_constraints_example(arguments.field_constraints.resolve(),
                                       arguments.field_constraints_configuration.resolve(), workspace)
+            serialize_payloads_example(arguments.serialize_payloads.resolve())
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1

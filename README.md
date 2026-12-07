@@ -64,6 +64,8 @@ Framework **0.9.4** adds [Symbol and UTF-8 string Fields](docs/text-pools.md). F
 
 Framework **0.9.5** adds [optional Field constraints and units](docs/field-operations.md), along with checked bit-mask operations. Use [primer lesson 36](docs/primer.md#36-check-field-values-against-a-schema) for a working example.
 
+Framework **0.9.6** adds [JSON, XML, CSV and plain-text serialization](docs/serialization.md) for scalar and compound Fields. [Primer lesson 37](docs/primer.md#37-serialize-the-same-values-in-four-text-formats) shows how to round-trip an ordered message.
+
 ## Build and test
 
 Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. On macOS, use Xcode 26 or later for standard stop-token support. CMake fetches pinned versions of cpptoml for TOML and RE2 for regular expressions. Boost and Intel TBB may be used where warranted.
