@@ -264,6 +264,8 @@ Completion requires round-trip encoding, schema-driven inspection, pool-referenc
 
 ## 10 Tools and release qualification
 
+Step **10.1**, framework **0.10.1**, adds [operator inspection](docs/operator-inspection.md) for native Session topology, configured bounds, recording profiles, and live Task ownership. The [review plan](docs/milestones/milestones-7-10.md#10-tools-and-release-qualification) sequences replay, configuration, the walkthrough, and release qualification.
+
 - Complete Registry, topology, Task lifecycle, Queue, delivery and message inspection, including capacity and retained-range reporting.
 - Complete explicit replay for recorded Queues with defined ordering, destination, identity and expiration semantics. Show live status for ephemeral Queues and surface their lack of retained history.
 - Provide YAML, JSON, and XML configuration converters that emit schema-valid TOML, including tests for equivalent configurations and explicit errors for unsupported or lossy mappings.

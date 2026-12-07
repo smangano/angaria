@@ -1535,6 +1535,18 @@ The same label includes `<` and `&` in every format. XML escapes those character
 
 For a recorded Binary message, check the result of `archive.catalog()` and pass the snapshot and the record's exact schema to `TextPayloadCodec::from_snapshot`. Decode the Binary message into owning values first, then serialize those values to the chosen text format. If the Binary schema uses pooled Fields, use the matching Session pools for Binary decoding. Lesson 32 shows how to open the archive and read back its records. [Recorded archive walkthrough](#32-carry-fix-tagvalue-and-sbe-bytes) · [Pool lifetime](#35-share-text-with-symbols-and-utf-8-strings)
 
+## 38. Inspect a Session as an operator
+
+Use the mixed Queue Session from [lesson 31](#31-choose-a-queue-for-orders-and-telemetry). After the example has finished, open the Session directory with the inspection tool.
+
+```sh
+./build/angaria_inspect --session "$primer_workspace/31-queue-profiles/queue-profiles-session"
+```
+
+Find the `QUEUE` line for `Orders` and look for `replay=recorded`. The `Telemetry` line says `replay=none` because the ephemeral payloads live only in the running Queue. The `ring_capacity` fields show configured limits. To check which Tasks currently have an owner, read the `OWNERSHIP` lines and match each `task_id` to its `TASK` line. This finished example has no live owners. If you inspect a running application, a process may exit or restart after the tool checks it.
+
+The tool opens no writers or Sources. It can recover interrupted Session administration while attaching, so run it with normal Session access. [Operator inspection contract](operator-inspection.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1596,13 +1608,13 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Lesson 38 uses the operator inspection command on the mixed Queue Session. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
+| 10 | Inspect live resource usage and retained ranges, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.
 

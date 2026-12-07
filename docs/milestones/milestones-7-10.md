@@ -80,9 +80,18 @@ Step **9.9**, framework **0.9.9**, integrates Milestone 9 into `main` with the [
 
 ## 10 Tools and release qualification
 
-Expose the supported policy matrix, live ownership, Queue pressure, per-Task usage, retained ranges and the availability of replay through operator tools. Complete recorded replay with explicit identity and ordering rules, and qualify the YAML, JSON and XML converters against the common TOML loader. Expand the five-process walkthrough to demonstrate shutdown, capacity alerts, recorded order recovery and bounded ephemeral traffic.
+Staging branch `milestone-10` starts at the [Milestone 9 integration on main](https://github.com/smangano/angaria/pull/118). Step PRs target `milestone-10`.
 
-Before 1.0, qualify the documented combinations on the supported x86-64 and ARM64 targets under bursts, blocked peers, restart, resource exhaustion and log retention. Publish the tested configuration and operating envelope alongside latency, throughput, CPU, memory and storage results. Use the [benchmark archive policy](../../benchmarks/results/README.md) for retained evidence.
+| Step | Deliverable and exit condition |
+| --- | --- |
+| 10.1 · Operator inspection | Framework **0.10.1** reports the native Registry, topology, Task ownership, configured Queue bounds and recording profiles. The command uses the [operator inspection contract](../operator-inspection.md) and qualifies the cost of batching live ownership checks. |
+| 10.2 · Recorded replay and live resource status | Define replay order, destination selection, publication identity, and expired or unavailable history. Give operators live Queue pressure, producer usage, and retained ranges through owner-independent observations. Verify behavior alongside live owners, peer exit, and reclamation. |
+| 10.3 · Configuration tools | Convert YAML, JSON, and XML to schema-valid TOML. Run the same loader and validation path and test equivalent input, unsupported constructs, and lossy mappings. Add a TOML validation command. |
+| 10.4 · Walkthrough and documentation | Extend the five-process walkthrough with recorded orders, a bounded ephemeral feed, capacity alerts, and graceful shutdown. Complete the programmer, operator, configuration, and performance guidance. |
+| 10.5 · Native qualification | Verify supported combinations on Linux x86-64, Linux ARM64 and macOS ARM64. Exercise concurrency, blocked peers, process replacement, exhaustion and retention, and publish latency, throughput, CPU, memory and storage evidence with configuration and provenance. |
+| 10.6 · Integration and release | Review the supported platform and policy matrix, reconstruct archived evidence, rerun the walkthrough and release checks, and integrate the qualified milestone for **1.0.0**. |
+
+Use the [benchmark archive policy](../../benchmarks/results/README.md) for retained evidence. Keep measurements of observer cost, live messaging, and replay distinct.
 
 ## Decisions to revisit after qualification
 

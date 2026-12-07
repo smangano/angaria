@@ -568,4 +568,17 @@ namespace angaria
       return runtime_caught_error();
     }
   }
+
+  Result<std::vector<TaskRuntimeInfo>> Registry::task_statuses() const
+  {
+    try
+    {
+      auto access = registry_access(_state, _actor);
+      return runtime_task_statuses(access);
+    }
+    catch (...)
+    {
+      return runtime_caught_error();
+    }
+  }
 } // namespace angaria
