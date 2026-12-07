@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="835" viewBox="0 0 1040 835" role="img" aria-labelledby="title description" font-family="system-ui, sans-serif">
+<title id="title">FIX and JSON IPC by payload size</title>
+<desc id="description">Completed throughput and delivery p99 for nanomsg and both Angaria modes. Points are medians across runs and whiskers span the observed ranges.</desc>
+<rect width="1040" height="835" fill="#F4F7F9"/>
+<text x="20.00" y="47.00" font-size="33" fill="#182D39" font-weight="750" text-anchor="start">FIX and JSON IPC by payload size</text>
+<text x="20.00" y="77.00" font-size="15" fill="#516570" font-weight="400" text-anchor="start">linux-x86-64-1 · AMD EPYC 9V74 80-Core Processor</text>
+<line x1="25.00" y1="104.00" x2="45.00" y2="104.00" stroke="#B3550A" stroke-width="3" opacity="1"/>
+<text x="52.00" y="109.00" font-size="14" fill="#B3550A" font-weight="700" text-anchor="start">nanomsg</text>
+<line x1="208.00" y1="104.00" x2="228.00" y2="104.00" stroke="#15735E" stroke-width="3" opacity="1"/>
+<text x="235.00" y="109.00" font-size="14" fill="#15735E" font-weight="700" text-anchor="start">Angaria None</text>
+<line x1="391.00" y1="104.00" x2="411.00" y2="104.00" stroke="#176DB2" stroke-width="3" opacity="1"/>
+<text x="418.00" y="109.00" font-size="14" fill="#176DB2" font-weight="700" text-anchor="start">Angaria Required</text>
+<rect x="15" y="129" width="497" height="309" rx="13" fill="#FFFFFF" stroke="#DCE6EB"/>
+<text x="35.00" y="166.00" font-size="21" fill="#182D39" font-weight="700" text-anchor="start">FIX TagValue · Completed throughput (k msg/s)</text>
+<line x1="88.00" y1="395.00" x2="477.00" y2="395.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="399.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">0</text>
+<line x1="88.00" y1="347.00" x2="477.00" y2="347.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="351.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">500</text>
+<line x1="88.00" y1="299.00" x2="477.00" y2="299.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="303.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">1,000</text>
+<line x1="88.00" y1="251.00" x2="477.00" y2="251.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="255.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">1,500</text>
+<line x1="88.00" y1="203.00" x2="477.00" y2="203.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="207.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">2,000</text>
+<text x="112.00" y="419.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">72 B</text>
+<text x="225.67" y="419.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">256 B</text>
+<text x="339.33" y="419.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">512 B</text>
+<text x="453.00" y="419.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">1,024 B</text>
+<line x1="102.00" y1="342.93" x2="102.00" y2="342.29" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="98.00" y1="342.93" x2="106.00" y2="342.93" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="98.00" y1="342.29" x2="106.00" y2="342.29" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="215.67" y1="367.17" x2="215.67" y2="344.41" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="211.67" y1="367.17" x2="219.67" y2="367.17" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="211.67" y1="344.41" x2="219.67" y2="344.41" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="329.33" y1="345.70" x2="329.33" y2="344.88" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="325.33" y1="345.70" x2="333.33" y2="345.70" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="325.33" y1="344.88" x2="333.33" y2="344.88" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="443.00" y1="351.33" x2="443.00" y2="350.78" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="439.00" y1="351.33" x2="447.00" y2="351.33" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="439.00" y1="350.78" x2="447.00" y2="350.78" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<polyline points="102.00,342.77 215.67,344.92 329.33,345.17 443.00,350.99" fill="none" stroke="#B3550A" stroke-width="2.5"/>
+<circle cx="102.00" cy="342.77" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 72 B · median 544.05 · range 542.42–549.11</title></circle>
+<circle cx="215.67" cy="344.92" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 256 B · median 521.64 · range 289.89–527.01</title></circle>
+<circle cx="329.33" cy="345.17" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 512 B · median 519.05 · range 513.50–522.10</title></circle>
+<circle cx="443.00" cy="350.99" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 1,024 B · median 458.41 · range 454.90–460.59</title></circle>
+<line x1="112.00" y1="245.00" x2="112.00" y2="237.07" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="108.00" y1="245.00" x2="116.00" y2="245.00" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="108.00" y1="237.07" x2="116.00" y2="237.07" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="225.67" y1="255.10" x2="225.67" y2="251.96" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="221.67" y1="255.10" x2="229.67" y2="255.10" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="221.67" y1="251.96" x2="229.67" y2="251.96" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="339.33" y1="270.35" x2="339.33" y2="268.48" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="335.33" y1="270.35" x2="343.33" y2="270.35" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="335.33" y1="268.48" x2="343.33" y2="268.48" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="453.00" y1="292.51" x2="453.00" y2="289.66" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="449.00" y1="292.51" x2="457.00" y2="292.51" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="449.00" y1="289.66" x2="457.00" y2="289.66" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<polyline points="112.00,238.59 225.67,252.21 339.33,269.17 453.00,290.07" fill="none" stroke="#15735E" stroke-width="2.5"/>
+<circle cx="112.00" cy="238.59" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 72 B · median 1,629.30 · range 1,562.55–1,645.09</title></circle>
+<circle cx="225.67" cy="252.21" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 256 B · median 1,487.36 · range 1,457.31–1,489.97</title></circle>
+<circle cx="339.33" cy="269.17" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 512 B · median 1,310.78 · range 1,298.42–1,317.96</title></circle>
+<circle cx="453.00" cy="290.07" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 1,024 B · median 1,093.04 · range 1,067.60–1,097.33</title></circle>
+<line x1="122.00" y1="308.59" x2="122.00" y2="307.02" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="118.00" y1="308.59" x2="126.00" y2="308.59" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="118.00" y1="307.02" x2="126.00" y2="307.02" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="235.67" y1="313.28" x2="235.67" y2="312.63" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="231.67" y1="313.28" x2="239.67" y2="313.28" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="231.67" y1="312.63" x2="239.67" y2="312.63" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="349.33" y1="323.43" x2="349.33" y2="318.13" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="345.33" y1="323.43" x2="353.33" y2="323.43" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="345.33" y1="318.13" x2="353.33" y2="318.13" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="463.00" y1="328.17" x2="463.00" y2="326.21" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="459.00" y1="328.17" x2="467.00" y2="328.17" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="459.00" y1="326.21" x2="467.00" y2="326.21" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<polyline points="122.00,307.57 235.67,312.96 349.33,318.66 463.00,327.66" fill="none" stroke="#176DB2" stroke-width="2.5"/>
+<circle cx="122.00" cy="307.57" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 72 B · median 910.77 · range 900.14–916.46</title></circle>
+<circle cx="235.67" cy="312.96" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 256 B · median 854.56 · range 851.24–858.05</title></circle>
+<circle cx="349.33" cy="318.66" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 512 B · median 795.23 · range 745.52–800.71</title></circle>
+<circle cx="463.00" cy="327.66" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 1,024 B · median 701.50 · range 696.10–716.52</title></circle>
+<rect x="525" y="129" width="497" height="309" rx="13" fill="#FFFFFF" stroke="#DCE6EB"/>
+<text x="545.00" y="166.00" font-size="21" fill="#182D39" font-weight="700" text-anchor="start">FIX TagValue · Delivery p99 (µs)</text>
+<line x1="598.00" y1="395.00" x2="987.00" y2="395.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="588.00" y="399.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">0</text>
+<line x1="598.00" y1="331.00" x2="987.00" y2="331.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="588.00" y="335.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">50</text>
+<line x1="598.00" y1="267.00" x2="987.00" y2="267.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="588.00" y="271.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">100</text>
+<line x1="598.00" y1="203.00" x2="987.00" y2="203.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="588.00" y="207.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">150</text>
+<text x="622.00" y="419.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">72 B</text>
+<text x="735.67" y="419.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">256 B</text>
+<text x="849.33" y="419.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">512 B</text>
+<text x="963.00" y="419.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">1,024 B</text>
+<line x1="612.00" y1="351.30" x2="612.00" y2="350.76" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="608.00" y1="351.30" x2="616.00" y2="351.30" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="608.00" y1="350.76" x2="616.00" y2="350.76" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="725.67" y1="355.03" x2="725.67" y2="234.72" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="721.67" y1="355.03" x2="729.67" y2="355.03" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="721.67" y1="234.72" x2="729.67" y2="234.72" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="839.33" y1="357.22" x2="839.33" y2="354.30" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="835.33" y1="357.22" x2="843.33" y2="357.22" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="835.33" y1="354.30" x2="843.33" y2="354.30" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="953.00" y1="354.86" x2="953.00" y2="274.19" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="949.00" y1="354.86" x2="957.00" y2="354.86" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="949.00" y1="274.19" x2="957.00" y2="274.19" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<polyline points="612.00,351.11 725.67,354.77 839.33,355.54 953.00,353.85" fill="none" stroke="#B3550A" stroke-width="2.5"/>
+<circle cx="612.00" cy="351.11" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 72 B · median 34.29 · range 34.14–34.56</title></circle>
+<circle cx="725.67" cy="354.77" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 256 B · median 31.43 · range 31.23–125.22</title></circle>
+<circle cx="839.33" cy="355.54" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 512 B · median 30.83 · range 29.51–31.80</title></circle>
+<circle cx="953.00" cy="353.85" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 1,024 B · median 32.15 · range 31.36–94.38</title></circle>
+<line x1="622.00" y1="339.25" x2="622.00" y2="320.68" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="618.00" y1="339.25" x2="626.00" y2="339.25" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="618.00" y1="320.68" x2="626.00" y2="320.68" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="735.67" y1="334.89" x2="735.67" y2="325.37" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="731.67" y1="334.89" x2="739.67" y2="334.89" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="731.67" y1="325.37" x2="739.67" y2="325.37" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="849.33" y1="325.32" x2="849.33" y2="311.09" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="845.33" y1="325.32" x2="853.33" y2="325.32" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="845.33" y1="311.09" x2="853.33" y2="311.09" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="963.00" y1="316.10" x2="963.00" y2="310.04" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="959.00" y1="316.10" x2="967.00" y2="316.10" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="959.00" y1="310.04" x2="967.00" y2="310.04" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<polyline points="622.00,337.44 735.67,329.99 849.33,315.08 963.00,312.75" fill="none" stroke="#15735E" stroke-width="2.5"/>
+<circle cx="622.00" cy="337.44" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 72 B · median 44.97 · range 43.55–58.06</title></circle>
+<circle cx="735.67" cy="329.99" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 256 B · median 50.79 · range 46.96–54.40</title></circle>
+<circle cx="849.33" cy="315.08" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 512 B · median 62.44 · range 54.44–65.56</title></circle>
+<circle cx="963.00" cy="312.75" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 1,024 B · median 64.25 · range 61.64–66.38</title></circle>
+<line x1="632.00" y1="278.68" x2="632.00" y2="263.76" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="628.00" y1="278.68" x2="636.00" y2="278.68" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="628.00" y1="263.76" x2="636.00" y2="263.76" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="745.67" y1="272.18" x2="745.67" y2="253.66" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="741.67" y1="272.18" x2="749.67" y2="272.18" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="741.67" y1="253.66" x2="749.67" y2="253.66" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="859.33" y1="260.43" x2="859.33" y2="247.19" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="855.33" y1="260.43" x2="863.33" y2="260.43" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="855.33" y1="247.19" x2="863.33" y2="247.19" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="973.00" y1="252.40" x2="973.00" y2="236.62" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="969.00" y1="252.40" x2="977.00" y2="252.40" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="969.00" y1="236.62" x2="977.00" y2="236.62" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<polyline points="632.00,277.39 745.67,269.37 859.33,255.29 973.00,247.76" fill="none" stroke="#176DB2" stroke-width="2.5"/>
+<circle cx="632.00" cy="277.39" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 72 B · median 91.88 · range 90.87–102.53</title></circle>
+<circle cx="745.67" cy="269.37" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 256 B · median 98.15 · range 95.95–110.42</title></circle>
+<circle cx="859.33" cy="255.29" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 512 B · median 109.15 · range 105.14–115.48</title></circle>
+<circle cx="973.00" cy="247.76" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 1,024 B · median 115.03 · range 111.40–123.73</title></circle>
+<rect x="15" y="453" width="497" height="309" rx="13" fill="#FFFFFF" stroke="#DCE6EB"/>
+<text x="35.00" y="490.00" font-size="21" fill="#182D39" font-weight="700" text-anchor="start">JSON · Completed throughput (k msg/s)</text>
+<line x1="88.00" y1="719.00" x2="477.00" y2="719.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="723.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">0</text>
+<line x1="88.00" y1="671.00" x2="477.00" y2="671.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="675.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">500</text>
+<line x1="88.00" y1="623.00" x2="477.00" y2="623.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="627.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">1,000</text>
+<line x1="88.00" y1="575.00" x2="477.00" y2="575.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="579.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">1,500</text>
+<line x1="88.00" y1="527.00" x2="477.00" y2="527.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="78.00" y="531.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">2,000</text>
+<text x="112.00" y="743.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">72 B</text>
+<text x="225.67" y="743.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">256 B</text>
+<text x="339.33" y="743.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">512 B</text>
+<text x="453.00" y="743.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">1,024 B</text>
+<line x1="102.00" y1="667.22" x2="102.00" y2="666.63" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="98.00" y1="667.22" x2="106.00" y2="667.22" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="98.00" y1="666.63" x2="106.00" y2="666.63" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="215.67" y1="669.87" x2="215.67" y2="668.34" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="211.67" y1="669.87" x2="219.67" y2="669.87" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="211.67" y1="668.34" x2="219.67" y2="668.34" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="329.33" y1="678.57" x2="329.33" y2="668.83" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="325.33" y1="678.57" x2="333.33" y2="678.57" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="325.33" y1="668.83" x2="333.33" y2="668.83" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="443.00" y1="675.02" x2="443.00" y2="674.55" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="439.00" y1="675.02" x2="447.00" y2="675.02" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="439.00" y1="674.55" x2="447.00" y2="674.55" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<polyline points="102.00,666.78 215.67,668.55 329.33,669.30 443.00,674.79" fill="none" stroke="#B3550A" stroke-width="2.5"/>
+<circle cx="102.00" cy="666.78" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 72 B · median 543.99 · range 539.33–545.52</title></circle>
+<circle cx="215.67" cy="668.55" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 256 B · median 525.48 · range 511.75–527.74</title></circle>
+<circle cx="329.33" cy="669.30" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 512 B · median 517.73 · range 421.10–522.56</title></circle>
+<circle cx="443.00" cy="674.79" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 1,024 B · median 460.57 · range 458.10–463.05</title></circle>
+<line x1="112.00" y1="568.12" x2="112.00" y2="562.36" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="108.00" y1="568.12" x2="116.00" y2="568.12" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="108.00" y1="562.36" x2="116.00" y2="562.36" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="225.67" y1="581.14" x2="225.67" y2="574.92" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="221.67" y1="581.14" x2="229.67" y2="581.14" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="221.67" y1="574.92" x2="229.67" y2="574.92" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="339.33" y1="596.62" x2="339.33" y2="591.59" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="335.33" y1="596.62" x2="343.33" y2="596.62" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="335.33" y1="591.59" x2="343.33" y2="591.59" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="453.00" y1="619.52" x2="453.00" y2="614.08" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="449.00" y1="619.52" x2="457.00" y2="619.52" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="449.00" y1="614.08" x2="457.00" y2="614.08" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<polyline points="112.00,563.44 225.67,577.80 339.33,593.05 453.00,614.90" fill="none" stroke="#15735E" stroke-width="2.5"/>
+<circle cx="112.00" cy="563.44" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 72 B · median 1,620.38 · range 1,571.68–1,631.65</title></circle>
+<circle cx="225.67" cy="577.80" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 256 B · median 1,470.79 · range 1,435.99–1,500.87</title></circle>
+<circle cx="339.33" cy="593.05" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 512 B · median 1,311.98 · range 1,274.81–1,327.21</title></circle>
+<circle cx="453.00" cy="614.90" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 1,024 B · median 1,084.40 · range 1,036.29–1,092.91</title></circle>
+<line x1="122.00" y1="634.73" x2="122.00" y2="630.64" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="118.00" y1="634.73" x2="126.00" y2="634.73" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="118.00" y1="630.64" x2="126.00" y2="630.64" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="235.67" y1="636.85" x2="235.67" y2="635.83" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="231.67" y1="636.85" x2="239.67" y2="636.85" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="231.67" y1="635.83" x2="239.67" y2="635.83" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="349.33" y1="643.66" x2="349.33" y2="641.80" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="345.33" y1="643.66" x2="353.33" y2="643.66" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="345.33" y1="641.80" x2="353.33" y2="641.80" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="463.00" y1="651.60" x2="463.00" y2="650.67" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="459.00" y1="651.60" x2="467.00" y2="651.60" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="459.00" y1="650.67" x2="467.00" y2="650.67" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<polyline points="122.00,631.85 235.67,636.20 349.33,642.65 463.00,651.06" fill="none" stroke="#176DB2" stroke-width="2.5"/>
+<circle cx="122.00" cy="631.85" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 72 B · median 907.81 · range 877.82–920.37</title></circle>
+<circle cx="235.67" cy="636.20" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 256 B · median 862.51 · range 855.71–866.40</title></circle>
+<circle cx="349.33" cy="642.65" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 512 B · median 795.27 · range 784.79–804.19</title></circle>
+<circle cx="463.00" cy="651.06" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 1,024 B · median 707.76 · range 702.06–711.81</title></circle>
+<rect x="525" y="453" width="497" height="309" rx="13" fill="#FFFFFF" stroke="#DCE6EB"/>
+<text x="545.00" y="490.00" font-size="21" fill="#182D39" font-weight="700" text-anchor="start">JSON · Delivery p99 (µs)</text>
+<line x1="598.00" y1="719.00" x2="987.00" y2="719.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="588.00" y="723.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">0</text>
+<line x1="598.00" y1="655.00" x2="987.00" y2="655.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="588.00" y="659.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">50</text>
+<line x1="598.00" y1="591.00" x2="987.00" y2="591.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="588.00" y="595.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">100</text>
+<line x1="598.00" y1="527.00" x2="987.00" y2="527.00" stroke="#DCE6EB" stroke-width="1" opacity="1"/>
+<text x="588.00" y="531.00" font-size="12" fill="#516570" font-weight="400" text-anchor="end">150</text>
+<text x="622.00" y="743.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">72 B</text>
+<text x="735.67" y="743.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">256 B</text>
+<text x="849.33" y="743.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">512 B</text>
+<text x="963.00" y="743.00" font-size="13" fill="#516570" font-weight="400" text-anchor="middle">1,024 B</text>
+<line x1="612.00" y1="675.47" x2="612.00" y2="675.06" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="608.00" y1="675.47" x2="616.00" y2="675.47" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="608.00" y1="675.06" x2="616.00" y2="675.06" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="725.67" y1="679.17" x2="725.67" y2="677.95" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="721.67" y1="679.17" x2="729.67" y2="679.17" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="721.67" y1="677.95" x2="729.67" y2="677.95" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="839.33" y1="681.13" x2="839.33" y2="676.86" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="835.33" y1="681.13" x2="843.33" y2="681.13" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="835.33" y1="676.86" x2="843.33" y2="676.86" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="953.00" y1="678.10" x2="953.00" y2="587.66" stroke="#B3550A" stroke-width="2" opacity="0.48"/>
+<line x1="949.00" y1="678.10" x2="957.00" y2="678.10" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<line x1="949.00" y1="587.66" x2="957.00" y2="587.66" stroke="#B3550A" stroke-width="1" opacity="0.55"/>
+<polyline points="612.00,675.24 725.67,678.85 839.33,679.78 953.00,675.42" fill="none" stroke="#B3550A" stroke-width="2.5"/>
+<circle cx="612.00" cy="675.24" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 72 B · median 34.19 · range 34.01–34.33</title></circle>
+<circle cx="725.67" cy="678.85" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 256 B · median 31.37 · range 31.11–32.07</title></circle>
+<circle cx="839.33" cy="679.78" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 512 B · median 30.64 · range 29.58–32.92</title></circle>
+<circle cx="953.00" cy="675.42" r="4.5" fill="#B3550A" stroke="white"><title>nanomsg · 1,024 B · median 34.05 · range 31.96–102.61</title></circle>
+<line x1="622.00" y1="663.40" x2="622.00" y2="650.10" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="618.00" y1="663.40" x2="626.00" y2="663.40" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="618.00" y1="650.10" x2="626.00" y2="650.10" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="735.67" y1="657.43" x2="735.67" y2="650.93" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="731.67" y1="657.43" x2="739.67" y2="657.43" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="731.67" y1="650.93" x2="739.67" y2="650.93" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="849.33" y1="651.77" x2="849.33" y2="637.96" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="845.33" y1="651.77" x2="853.33" y2="651.77" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="845.33" y1="637.96" x2="853.33" y2="637.96" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="963.00" y1="641.06" x2="963.00" y2="610.87" stroke="#15735E" stroke-width="2" opacity="0.48"/>
+<line x1="959.00" y1="641.06" x2="967.00" y2="641.06" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<line x1="959.00" y1="610.87" x2="967.00" y2="610.87" stroke="#15735E" stroke-width="1" opacity="0.55"/>
+<polyline points="622.00,657.48 735.67,655.32 849.33,646.96 963.00,636.44" fill="none" stroke="#15735E" stroke-width="2.5"/>
+<circle cx="622.00" cy="657.48" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 72 B · median 48.06 · range 43.43–53.83</title></circle>
+<circle cx="735.67" cy="655.32" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 256 B · median 49.75 · range 48.10–53.18</title></circle>
+<circle cx="849.33" cy="646.96" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 512 B · median 56.28 · range 52.53–63.31</title></circle>
+<circle cx="963.00" cy="636.44" r="4.5" fill="#15735E" stroke="white"><title>Angaria None · 1,024 B · median 64.50 · range 60.89–84.47</title></circle>
+<line x1="632.00" y1="599.53" x2="632.00" y2="591.04" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="628.00" y1="599.53" x2="636.00" y2="599.53" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="628.00" y1="591.04" x2="636.00" y2="591.04" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="745.67" y1="596.45" x2="745.67" y2="585.82" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="741.67" y1="596.45" x2="749.67" y2="596.45" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="741.67" y1="585.82" x2="749.67" y2="585.82" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="859.33" y1="589.26" x2="859.33" y2="572.27" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="855.33" y1="589.26" x2="863.33" y2="589.26" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="855.33" y1="572.27" x2="863.33" y2="572.27" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="973.00" y1="575.45" x2="973.00" y2="570.49" stroke="#176DB2" stroke-width="2" opacity="0.48"/>
+<line x1="969.00" y1="575.45" x2="977.00" y2="575.45" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<line x1="969.00" y1="570.49" x2="977.00" y2="570.49" stroke="#176DB2" stroke-width="1" opacity="0.55"/>
+<polyline points="632.00,596.64 745.67,594.15 859.33,583.84 973.00,573.33" fill="none" stroke="#176DB2" stroke-width="2.5"/>
+<circle cx="632.00" cy="596.64" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 72 B · median 95.60 · range 93.34–99.97</title></circle>
+<circle cx="745.67" cy="594.15" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 256 B · median 97.54 · range 95.74–104.04</title></circle>
+<circle cx="859.33" cy="583.84" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 512 B · median 105.59 · range 101.36–114.63</title></circle>
+<circle cx="973.00" cy="573.33" r="4.5" fill="#176DB2" stroke="white"><title>Angaria Required · 1,024 B · median 113.80 · range 112.14–116.02</title></circle>
+<text x="20.00" y="810.00" font-size="13" fill="#516570" font-weight="400" text-anchor="start">6 attempts per point · Dots show medians · Whiskers show the full observed range</text>
+</svg>
