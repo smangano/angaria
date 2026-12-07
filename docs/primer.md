@@ -1516,22 +1516,24 @@ The price still takes eight bytes, the code takes four, and the mask takes two. 
 
 To **serialize** a message is to turn its values into an ordered representation you can save or pass to another program. `TextPayloadCodec` uses one exact schema version to serialize and parse JSON, XML, CSV, and plain text. The caller picks the format and supplies the schema. The decoded values own their data.
 
-The program supplies a small Registry snapshot in memory and sets two limits of 1024 text bytes and 16 value nodes. A node is a single value, an array, or the outer message. `SensorReport` contains an ASCII sensor label and a fixed array of three unsigned readings. JSON puts the two Fields into an outer array in schema order. The three readings form the inner array. [Runnable lesson](../examples/primer/37_serialize_payloads.cpp)
+The program supplies a small Registry snapshot in memory and sets two limits of 1024 text bytes and 16 value nodes. A node is a single value or a list, including the outer message. `SensorReport` contains an ASCII sensor label and a `History` repeating group with room for three rows. Each row contains a `Sample` tuple with a reading and a Boolean ready flag. In JSON, the outer list holds the label and the history. The history holds two active rows, each with its own sample tuple. [Runnable lesson](../examples/primer/37_serialize_payloads.cpp) · [Compound Fields](#34-combine-arrays-tuples-and-repeating-groups)
 
 ```sh
 ./build/angaria_primer_37_serialize_payloads
 ```
 
 ```text
-JSON ["R<&1",[20,21,22]]
+JSON ["R<&1",[[[20,true]],[[21,false]]]]
 Round-tripped JSON.
 Round-tripped XML.
 Round-tripped CSV.
 Round-tripped text.
-A short array returned InvalidArgument.
+A sample without its ready flag returned InvalidArgument.
 ```
 
-The same label includes `<` and `&` in every format. XML escapes those characters in its string element. CSV keeps a JSON token for each Field in its own cell. Plain text puts the Field name and JSON value on one line. Each parser checks that the data fits the schema. The last call tries two readings, so the parser reports an error. [Serialization contract](serialization.md)
+The same label includes `<` and `&` in every format. XML escapes those characters in its string element. CSV keeps a JSON token for each Field in its own cell. Plain text puts the Field name and JSON value on one line. The last call leaves the ready flag out of a sample tuple, so the parser reports an error. [Serialization contract](serialization.md)
+
+For a recorded Binary message, check the result of `archive.catalog()` and pass the snapshot and the record's exact schema to `TextPayloadCodec::from_snapshot`. Decode the Binary message into owning values first, then serialize those values to the chosen text format. If the Binary schema uses pooled Fields, use the matching Session pools for Binary decoding. Lesson 32 shows how to open the archive and read back its records. [Recorded archive walkthrough](#32-carry-fix-tagvalue-and-sbe-bytes) · [Pool lifetime](#35-share-text-with-symbols-and-utf-8-strings)
 
 ## Understand bounds and ordinary failures
 
