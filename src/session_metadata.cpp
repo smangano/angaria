@@ -4,6 +4,7 @@
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
+#include "angaria/detail/utf8.h"
 #include "angaria/detail/wire_codes.h"
 
 #include <algorithm>
@@ -43,66 +44,10 @@ namespace angaria::detail::mapped
              publications <= (bytes - recorded::producer_header_bytes) / recorded::minimum_publication_bytes;
     }
 
-    bool valid_utf8(std::string_view text)
-    {
-      std::size_t cursor{};
-      while (cursor < text.size())
-      {
-        const auto first = static_cast<unsigned char>(text[cursor++]);
-        if (first < 0x80)
-        {
-          continue;
-        }
-        unsigned continuations{};
-        std::uint32_t value{};
-        std::uint32_t minimum{};
-        if (first >= 0xc2 && first <= 0xdf)
-        {
-          continuations = 1;
-          value = first & 0x1f;
-          minimum = 0x80;
-        }
-        else if (first >= 0xe0 && first <= 0xef)
-        {
-          continuations = 2;
-          value = first & 0x0f;
-          minimum = 0x800;
-        }
-        else if (first >= 0xf0 && first <= 0xf4)
-        {
-          continuations = 3;
-          value = first & 0x07;
-          minimum = 0x10000;
-        }
-        else
-        {
-          return false;
-        }
-        if (continuations > text.size() - cursor)
-        {
-          return false;
-        }
-        for (unsigned index = 0; index != continuations; ++index)
-        {
-          const auto next = static_cast<unsigned char>(text[cursor++]);
-          if ((next & 0xc0) != 0x80)
-          {
-            return false;
-          }
-          value = (value << 6) | (next & 0x3f);
-        }
-        if (value < minimum || value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff))
-        {
-          return false;
-        }
-      }
-      return true;
-    }
-
     void check_text(std::string_view text, bool required, bool noNull, ErrorCode code, const char* path)
     {
       codec_require(!required || !text.empty(), code, path, "Required metadata string is empty");
-      codec_require(valid_utf8(text), code, path, "Metadata string is not valid UTF-8");
+      codec_require(utf8_scalar_count(text).has_value(), code, path, "Metadata string is not valid UTF-8");
       codec_require(!noNull || text.find('\0') == text.npos, code, path, "Metadata string contains a null character");
     }
 

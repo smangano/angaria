@@ -60,9 +60,23 @@ Start qualification with a reliable direct Queue. On Mac Studio and Neo, grow th
 
 ## 9 Structured Fields, pools and serialization
 
-Complete the planned Field families, fixed homogeneous arrays, tuples, repeating groups, symbols, configurable UTF-8 string pools, constraints and units. Specify nested representations and stable pool-reference lifetimes under recorded retention. Keep the CSV, JSON, XML and text serializers for schema-defined data. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile.
+Step **9.1**, framework **0.9.1**, adds [FIX TagValue and SBE labels](../labeled-payloads.md) to bounded byte schemas in C++ and TOML. Verify the declared label and byte maximum in delivery and retain the exact label, bytes, and length through recorded retry, capture, inspection, and replay. Qualify labeled and generic bounded bytes alongside the existing fixed Binary profile.
 
-Gate the milestone on schema-driven inspection, valid and invalid round trips, constraint enforcement, pool exhaustion and reclamation, and compatibility with the qualified delivery profiles. Measure encode, decode, and pool costs and guard existing exact-size and bounded-byte messaging. Update the primer with a runnable nested-schema walkthrough.
+Step **9.2**, framework **0.9.2**, adds [extended Binary scalars](../scalar-formats.md) with fixed-width representations, immutable schema parameters, separate C++ values, and TOML version 4 declarations. Native tests cover admission, typed round trips, recorded inspection, and the new primer lesson. The [Mac Studio and Neo report](../../benchmarks/results/milestone-9-scalar-formats/REPORT.md) records matched existing codec and IPC fixtures, a byte-width control for the new types, and paired measurements of two encoder changes.
+
+Step **9.3**, framework **0.9.3**, adds [fixed Binary arrays, tuples, and repeating groups](../compound-fields.md) and TOML v5. Native tests cover nested layouts, owning values, fixed group slots, runtime admission, and recorded inspection. The [Mac Studio and Neo report](../../benchmarks/results/milestone-9-compound-fields/REPORT.md) includes the compound workload, matched flat controls, and the Neo delivery-tail breakdown.
+
+Step **9.4**, framework **0.9.4**, adds [symbols and a configurable UTF-8 string pool](../text-pools.md). Tests follow stable references through independent process attachment, capacity exhaustion, native replay and portable inspection. [Lesson 35](../primer.md#35-share-text-with-symbols-and-utf-8-strings) demonstrates the API and TOML v6 limits. [Mac Studio and Neo qualification](../../benchmarks/results/milestone-9-text-pools/REPORT.md)
+
+Step **9.5**, framework **0.9.5**, adds [numeric bounds, whole-text patterns, units and C++ bit-mask operations](../field-operations.md). Bounds and patterns apply to native admission and replay as well as application codecs. [Mac Studio and Neo qualification](../../benchmarks/results/milestone-9-field-constraints/REPORT.md)
+
+Step **9.6**, framework **0.9.6**, adds [schema-driven JSON, XML, CSV and text](../serialization.md). It preserves exact values and Field order through compound round trips and enforces the Field rules on serialization and parsing. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile. [Mac Studio and Neo qualification](../../benchmarks/results/milestone-9-serialization/REPORT.md)
+
+Step **9.7**, framework **0.9.7**, completes [native qualification](milestone-9-native-qualification.md). The archive readback scenario checks exact schema identity, nested constraints, and all four text formats. The [Mac Studio and Neo report](../../benchmarks/results/milestone-9-final-qualification/REPORT.md) includes fixed and mixed-length delivery controls, Binary codec, text pool, and serialization measurements. [Lesson 37](../primer.md#37-serialize-the-same-values-in-four-text-formats) exchanges two active rows containing sample tuples.
+
+Step **9.8**, framework **0.9.8**, reduces Source overhead in receive, acknowledge, and release. [Mac Studio and Neo transport study](../../benchmarks/results/milestone-9-transport/REPORT.md#source-optimization-confirmation)
+
+Step **9.9**, framework **0.9.9**, integrates Milestone 9 into `main` with the [completion review](milestone-9-completion.md) and [native integration checks](../../benchmarks/results/milestone-9-integration/REPORT.md).
 
 ## 10 Tools and release qualification
 

@@ -1,6 +1,7 @@
 #include "public_runtime_storage.h"
 #include "runtime_state.h"
 
+#include "angaria/detail/field_representation.h"
 #include "angaria/detail/identity_helpers.h"
 #include "angaria/detail/record_layout.h"
 #include "registry_access.h"
@@ -26,16 +27,29 @@ namespace angaria::detail
   {
     bool same_descriptor(const FieldDescriptor& left, const FieldDescriptor& right)
     {
+      const auto same_bound = [&right](const std::optional<FieldBound>& stored,
+                                      const std::optional<FieldBound>& requested)
+      {
+        return requested ? stored == canonical_field_bound(right, *requested) : !stored;
+      };
       if (left._id != right._id || left._name != right._name || left._base != right._base ||
           left._size != right._size || left._doc != right._doc ||
           left._logical._kind != right._logical._kind ||
-          left._logical._enumerators.size() != right._logical._enumerators.size())
+          left._logical._enumerators.size() != right._logical._enumerators.size() ||
+          left._constraints._pattern != right._constraints._pattern ||
+          left._constraints._units != right._constraints._units ||
+          !same_bound(left._constraints._minimum, right._constraints._minimum) ||
+          !same_bound(left._constraints._maximum, right._constraints._maximum))
       {
         return false;
       }
       if (left._logical == right._logical)
       {
         return true;
+      }
+      if (left._logical._kind != FieldLogicalKind::Enumeration)
+      {
+        return false;
       }
       // Registration order has no enum meaning. Borrow labels while comparing
       // the canonical stored mapping, so exact retries need no definition copy
@@ -60,7 +74,8 @@ namespace angaria::detail
     {
       return left._schema == right._schema && left._name == right._name &&
              left._fields == right._fields && left._doc == right._doc &&
-             left._payloadProfile == right._payloadProfile && left._maxPayloadBytes == right._maxPayloadBytes;
+             left._payloadProfile == right._payloadProfile && left._maxPayloadBytes == right._maxPayloadBytes &&
+             left.payload_format() == right.payload_format();
     }
 
     std::uint64_t add_bytes(std::uint64_t left, std::uint64_t right)
@@ -175,6 +190,8 @@ namespace angaria::detail
       runtime_require_unsealed(access);
       runtime_value(mapped::validate_field_descriptor(descriptor));
       runtime_validate_field_policy(descriptor, ErrorCode::InvalidArgument);
+      validate_field_pool_capacity(descriptor, access._session->_controller->configuration()._limits,
+                                   ErrorCode::InvalidConfiguration);
       if (mapped::field_requires_basic_fields(descriptor) &&
           (access._session->_controller->configuration()._requiredFeatures & mapped::basic_fields_feature) == 0)
       {
@@ -195,6 +212,7 @@ namespace angaria::detail
           return registered._id;
         }
       }
+      validate_compound_field(descriptor, fields, ErrorCode::InvalidArgument);
       const auto index = allocate_index(access, mapped::SectionKind::FieldIndex,
           access._session->_controller->configuration()._limits._fields,
           std::span<const LoadedField>{fields}, "limits.fields");

@@ -105,6 +105,8 @@ namespace angaria
     // Counts original publications once each, independent of retry records.
     std::uint64_t publication_count() const noexcept;
     Result<RegistrySnapshot> catalog() const;
+    // Read-only namespace required to decode exported pooled payloads.
+    Result<TextPools> text_pools() const;
     Result<LogCursor> publications(LogFilter filter = {}) const;
     // Uses MessageInspector's exact schema-aware rendering and its default
     // 16 MiB catalog budget. Capacity errors leave only complete output units;

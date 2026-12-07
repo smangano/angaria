@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -169,11 +170,14 @@ namespace
     definition._descriptor._payloadProfile = PayloadProfile::BoundedBytes;
     definition._descriptor._maxPayloadBytes = 0x01020304u;
     EXPECT_EQ(require_value(mapped::encode_schema_definition(definition, record_offset)), golden_bounded_schema());
+    definition._descriptor._payloadFormat = PayloadFormat::OpaqueBytes;
+    EXPECT_EQ(require_value(mapped::encode_schema_definition(definition, record_offset)), golden_bounded_schema());
     auto bytes = golden_bounded_schema();
     bytes.insert(bytes.begin(), std::byte{0xa5});
     const auto decoded = require_value(mapped::decode_schema_definition(std::span{bytes}.subspan(1), record_offset));
     EXPECT_EQ(decoded._descriptor._schema, definition._descriptor._schema);
     EXPECT_EQ(decoded._descriptor._payloadProfile, PayloadProfile::BoundedBytes);
+    EXPECT_EQ(decoded._descriptor.payload_format(), PayloadFormat::OpaqueBytes);
     EXPECT_EQ(decoded._descriptor._maxPayloadBytes, 0x01020304u);
     EXPECT_TRUE(decoded._descriptor._fields.empty());
     EXPECT_EQ(decoded._descriptor._name, "Quote");
@@ -181,14 +185,41 @@ namespace
     EXPECT_EQ(decoded._registration._revision, 11u);
   }
 
-  TEST(SchemaMetadata, BoundedBytesRejectsNoncanonicalProfilesCountsAndMaximums)
+  TEST(SchemaMetadata, LabeledBytesUseStableFormatWordsAndPreserveTheByteMaximum)
+  {
+    auto definition = schema_definition();
+    auto& descriptor = definition._descriptor;
+    descriptor._fields.clear();
+    descriptor._payloadProfile = PayloadProfile::BoundedBytes;
+    descriptor._maxPayloadBytes = 0x01020304u;
+    const std::array cases{std::pair{PayloadFormat::FixTagValue, 7u}, std::pair{PayloadFormat::Sbe, 8u}};
+    for (const auto& [format, code] : cases)
+    {
+      descriptor._payloadFormat = format;
+      auto bytes = golden_bounded_schema();
+      put_integer(bytes, 80, code, 8);
+      EXPECT_EQ(require_value(mapped::encode_schema_definition(definition, record_offset)), bytes);
+      const auto decoded = require_value(mapped::decode_schema_definition(bytes, record_offset));
+      EXPECT_EQ(decoded._descriptor.payload_format(), format);
+      EXPECT_EQ(decoded._descriptor._maxPayloadBytes, descriptor._maxPayloadBytes);
+      EXPECT_TRUE(decoded._descriptor._fields.empty());
+      EXPECT_EQ(decoded._descriptor._name, "Quote");
+    }
+  }
+
+  TEST(SchemaMetadata, BoundedBytesRejectNoncanonicalProfilesFormatsAndMaximums)
   {
     auto bytes = golden_bounded_schema();
     put_integer(bytes, 66, 2, 2);
     expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
-    bytes = golden_bounded_schema();
-    put_integer(bytes, 80, 1, 8);
-    expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
+    // Binary and unassigned codes cannot label bounded bytes. The OpaqueBytes
+    // code in a message header is valid, but the schema word requires zero.
+    for (const auto word : {1u, 6u, 9u, 0x10007u})
+    {
+      bytes = golden_bounded_schema();
+      put_integer(bytes, 80, word, 8);
+      expect_error(mapped::decode_schema_definition(bytes, record_offset), ErrorCode::IoError);
+    }
     for (const auto maximum : {std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()})
     {
       bytes = golden_bounded_schema();
@@ -197,6 +228,9 @@ namespace
     }
 
     auto definition = schema_definition();
+    definition._descriptor._payloadFormat = PayloadFormat::Sbe;
+    expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
+    definition._descriptor._payloadFormat.reset();
     definition._descriptor._maxPayloadBytes = 32;
     expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
     definition._descriptor._payloadProfile = PayloadProfile::BoundedBytes;
@@ -212,6 +246,9 @@ namespace
     const auto greatestMaximum = (ceiling - ceiling % 64) - 4096 - 160;
     definition._descriptor._maxPayloadBytes = greatestMaximum;
     require_value(mapped::validate_message_descriptor(definition._descriptor));
+    definition._descriptor._payloadFormat = PayloadFormat::Binary;
+    expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
+    definition._descriptor._payloadFormat.reset();
     definition._descriptor._maxPayloadBytes = greatestMaximum + 1;
     expect_error(mapped::validate_message_descriptor(definition._descriptor), ErrorCode::InvalidArgument);
   }
@@ -363,7 +400,7 @@ namespace
       expect_error(mapped::decode_field_definition(body, record_offset), ErrorCode::IoError);
     }
     auto body = golden_field();
-    put_integer(body, 64, 27, 2);
+    put_integer(body, 64, 28, 2);
     expect_error(mapped::decode_field_definition(body, record_offset), ErrorCode::IoError);
   }
 
@@ -668,6 +705,361 @@ namespace
       put_integer(damaged, 68, size, 4);
       expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
     }
+  }
+
+  // These bodies spell kind and base codes explicitly. The same size on a
+  // different base or with a different qualifier can describe different bytes.
+  TEST(LogicalMetadata, AdvancedScalarsKeepCanonicalBaseKindWidthAndTemporalSettings)
+  {
+    struct Shape
+    {
+      FieldLogicalMetadata _logical;
+      EFieldBase _base;
+      std::uint16_t _baseCode;
+      std::uint16_t _kindCode;
+      std::uint32_t _width;
+      std::uint32_t _settings;
+    };
+    const std::array cases{
+        Shape{{FieldLogicalKind::Bits}, EFieldBase::BASE_BYTES, 23, 2, 16, 0},
+        Shape{{FieldLogicalKind::Bits}, EFieldBase::BASE_BYTES, 23, 2, 32, 0},
+        Shape{{FieldLogicalKind::Date, {}, DateShape::CalendarDate}, EFieldBase::BASE_DATE, 11, 5, 4, 0},
+        Shape{{FieldLogicalKind::Date, {}, DateShape::YearMonth}, EFieldBase::BASE_DATE, 11, 5, 3, 1},
+        Shape{{FieldLogicalKind::Date, {}, DateShape::Year}, EFieldBase::BASE_DATE, 11, 5, 2, 2},
+        Shape{{FieldLogicalKind::Date, {}, DateShape::MonthDay}, EFieldBase::BASE_DATE, 11, 5, 2, 3},
+        Shape{{FieldLogicalKind::Time}, EFieldBase::BASE_TIME, 27, 6, 8, 0},
+        Shape{{FieldLogicalKind::Time, {}, DateShape::CalendarDate, ClockNotation::TwelveHour,
+               ZoneRepresentation::RecordedOffset}, EFieldBase::BASE_TIME, 27, 6, 12, 0x010100},
+        Shape{{FieldLogicalKind::DateTime, {}, DateShape::CalendarDate, ClockNotation::TwentyFourHour,
+               ZoneRepresentation::RecordedOffset}, EFieldBase::BASE_DATE, 11, 7, 16, 0x010000},
+        Shape{{FieldLogicalKind::Timestamp}, EFieldBase::BASE_TIMESTAMP, 12, 8, 8, 0},
+        Shape{{FieldLogicalKind::Duration}, EFieldBase::BASE_YEARS, 13, 9, 8, 0},
+        Shape{{FieldLogicalKind::Duration}, EFieldBase::BASE_NANOSECS, 21, 9, 8, 0},
+        Shape{{FieldLogicalKind::Sequence}, EFieldBase::BASE_UINT64, 8, 10, 8, 0},
+        Shape{{FieldLogicalKind::Guid}, EFieldBase::BASE_BYTES, 23, 11, 16, 0}};
+    for (const auto& shape : cases)
+    {
+      SCOPED_TRACE(shape._kindCode);
+      auto definition = field_definition();
+      auto& field = definition._descriptor;
+      field._base = shape._base;
+      field._size = shape._width;
+      field._logical = shape._logical;
+      auto bytes = golden_field();
+      bytes.insert(bytes.begin() + 88, 8, std::byte{0});
+      put_integer(bytes, 32, 8352, 8);
+      put_integer(bytes, 48, 8357, 8);
+      put_integer(bytes, 64, shape._baseCode, 2);
+      put_integer(bytes, 66, 1, 2);
+      put_integer(bytes, 68, shape._width, 4);
+      put_integer(bytes, 72, 8344, 8);
+      put_integer(bytes, 80, 8, 8);
+      put_integer(bytes, 88, 1, 2);
+      put_integer(bytes, 90, shape._kindCode, 2);
+      put_integer(bytes, 92, shape._settings, 4);
+      EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+      const auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+      EXPECT_EQ(decoded._descriptor._logical, field._logical);
+      EXPECT_EQ(decoded._descriptor._base, field._base);
+      EXPECT_EQ(decoded._descriptor._size, field._size);
+      put_integer(bytes, 68, shape._width + 1, 4);
+      expect_error(mapped::decode_field_definition(bytes, record_offset), ErrorCode::IoError);
+      field._base = EFieldBase::BASE_NONE;
+      expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    }
+  }
+
+  TEST(LogicalMetadata, AdvancedScalarSettingsRejectUnknownAndInapplicableCodes)
+  {
+    auto definition = field_definition();
+    auto& field = definition._descriptor;
+    field._base = EFieldBase::BASE_TIME;
+    field._size = 8;
+    field._logical._kind = FieldLogicalKind::Time;
+    const auto valid = require_value(mapped::encode_field_definition(definition, record_offset));
+    const std::array invalid{
+        std::pair{92u, std::byte{1}}, std::pair{93u, std::byte{2}},
+        std::pair{94u, std::byte{2}}, std::pair{95u, std::byte{1}}};
+    for (const auto& [offset, value] : invalid)
+    {
+      auto damaged = valid;
+      damaged[offset] = value;
+      expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+    }
+    field._logical._dateShape = DateShape::Year;
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._logical._dateShape = DateShape::CalendarDate;
+    field._logical._clockNotation = static_cast<ClockNotation>(2);
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._logical._clockNotation = ClockNotation::TwentyFourHour;
+    field._logical._zone = static_cast<ZoneRepresentation>(2);
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+  }
+
+  // Compound attributes store position-bearing IDs, so repeated members and
+  // declaration order are part of the definition. Spell out the wire codes and
+  // physically shift both string addresses in the expected body.
+  TEST(LogicalMetadata, CompoundAttributesMatchIndependentGoldenBodies)
+  {
+    struct Compound
+    {
+      FieldLogicalKind _kind;
+      unsigned _code;
+      std::uint32_t _count;
+      std::uint32_t _size;
+      std::vector<FieldId> _children;
+    };
+    const std::array cases{
+        Compound{FieldLogicalKind::Array, 12, 3, 6, {FieldId{0xeeabcdef}}},
+        Compound{FieldLogicalKind::Tuple, 13, 0, 9,
+            {FieldId{0xeeffffff}, FieldId{0xee000000}, FieldId{0xeeffffff}}},
+        Compound{FieldLogicalKind::RepeatingGroup, 14, 2, 16, {FieldId{0xee123456}, FieldId{0xee654321}}}};
+    for (const auto& compound : cases)
+    {
+      SCOPED_TRACE(compound._code);
+      auto definition = field_definition();
+      auto& field = definition._descriptor;
+      field._base = EFieldBase::BASE_BYTES;
+      field._size = compound._size;
+      field._logical._kind = compound._kind;
+      field._logical._compoundCount = compound._count;
+      field._logical._compoundFields = compound._children;
+
+      const auto attributeBytes = 16 + compound._children.size() * 4;
+      auto bytes = golden_field();
+      bytes.insert(bytes.begin() + 88, attributeBytes, std::byte{0});
+      put_integer(bytes, 32, 8344 + attributeBytes, 8);
+      put_integer(bytes, 48, 8349 + attributeBytes, 8);
+      put_integer(bytes, 64, 23, 2);
+      put_integer(bytes, 66, 1, 2);
+      put_integer(bytes, 68, compound._size, 4);
+      put_integer(bytes, 72, 8344, 8);
+      put_integer(bytes, 80, attributeBytes, 8);
+      put_integer(bytes, 88, 1, 2);
+      put_integer(bytes, 90, compound._code, 2);
+      put_integer(bytes, 96, compound._count, 4);
+      put_integer(bytes, 100, compound._children.size(), 4);
+      for (std::size_t index = 0; index < compound._children.size(); ++index)
+      {
+        put_integer(bytes, 104 + index * 4, static_cast<std::uint32_t>(compound._children[index]), 4);
+      }
+      EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+      const auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+      EXPECT_EQ(decoded._descriptor._logical, field._logical);
+      EXPECT_EQ(decoded._descriptor._size, field._size);
+      EXPECT_EQ(decoded._descriptor._base, EFieldBase::BASE_BYTES);
+
+      // Forged attribute ranges, count, and IDs must fail before a corrupted
+      // child vector could be interpreted as a graph by a Session reader.
+      for (const auto& [offset, value, width] : std::array{
+          std::array<std::uint64_t, 3>{80, attributeBytes - 1, 8},
+          std::array<std::uint64_t, 3>{92, 1, 4},
+          std::array<std::uint64_t, 3>{96, compound._count == 0 ? 1u : 0u, 4},
+          std::array<std::uint64_t, 3>{100, 0xffffffffu, 4},
+          std::array<std::uint64_t, 3>{104, 0xffabcdefu, 4},
+          std::array<std::uint64_t, 3>{104, 0xee000001u, 4}})
+      {
+        auto damaged = bytes;
+        put_integer(damaged, offset, value, width);
+        expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+      }
+
+      field._base = EFieldBase::BASE_INT64;
+      expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+      field._base = EFieldBase::BASE_BYTES;
+      field._logical._kind = FieldLogicalKind::None;
+      expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    }
+  }
+
+  // The text limit is part of the immutable Field definition. The message
+  // payload uses the exact reference width while attributes keep the limit.
+  TEST(LogicalMetadata, PooledTextAttributesMatchIndependentGoldenBodies)
+  {
+    struct Pooled
+    {
+      FieldLogicalKind _kind;
+      EFieldBase _base;
+      std::uint16_t _kindCode;
+      std::uint16_t _baseCode;
+      std::uint32_t _size;
+      std::uint32_t _limit;
+    };
+    const std::array cases{
+        Pooled{FieldLogicalKind::Symbol, EFieldBase::BASE_SYMBOL, 15, 24, 4, 64},
+        Pooled{FieldLogicalKind::Utf8String, EFieldBase::BASE_STRING, 16, 25, 8, 0xffffffffu}};
+    for (const auto& pooled : cases)
+    {
+      SCOPED_TRACE(pooled._kindCode);
+      auto definition = field_definition();
+      auto& field = definition._descriptor;
+      field._base = pooled._base;
+      field._size = pooled._size;
+      field._logical._kind = pooled._kind;
+      field._logical._textLimit = pooled._limit;
+
+      auto bytes = golden_field();
+      bytes.insert(bytes.begin() + 88, 16, std::byte{0});
+      put_integer(bytes, 32, 8360, 8);
+      put_integer(bytes, 48, 8365, 8);
+      put_integer(bytes, 64, pooled._baseCode, 2);
+      put_integer(bytes, 66, 1, 2);
+      put_integer(bytes, 68, pooled._size, 4);
+      put_integer(bytes, 72, 8344, 8);
+      put_integer(bytes, 80, 16, 8);
+      put_integer(bytes, 88, 1, 2);
+      put_integer(bytes, 90, pooled._kindCode, 2);
+      put_integer(bytes, 96, pooled._limit, 4);
+      EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+      const auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+      EXPECT_EQ(decoded._descriptor._logical, field._logical);
+      EXPECT_EQ(decoded._descriptor._base, field._base);
+      EXPECT_EQ(decoded._descriptor._size, field._size);
+
+      for (const auto& [offset, value, width] : std::array{
+          std::array<std::uint64_t, 3>{64, 2, 2},
+          std::array<std::uint64_t, 3>{68, pooled._size + 1, 4},
+          std::array<std::uint64_t, 3>{80, 15, 8},
+          std::array<std::uint64_t, 3>{96, 0, 4},
+          std::array<std::uint64_t, 3>{100, 1, 4}})
+      {
+        auto damaged = bytes;
+        put_integer(damaged, offset, value, width);
+        expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+      }
+      if (pooled._kind == FieldLogicalKind::Symbol)
+      {
+        put_integer(bytes, 96, 65, 4);
+        expect_error(mapped::decode_field_definition(bytes, record_offset), ErrorCode::IoError);
+      }
+
+      field._logical._textLimit = 0;
+      expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    }
+    auto scalar = field_definition()._descriptor;
+    scalar._logical._textLimit = 1;
+    expect_error(mapped::validate_field_descriptor(scalar), ErrorCode::InvalidArgument);
+  }
+
+  // Bounds and units are immutable data after the Field header. Numeric bits
+  // reflect the Field's domain, and attribution and ordinary text follow them.
+  TEST(FieldConstraintMetadata, SignedBoundsAndUtf8UnitsMatchIndependentGoldenBody)
+  {
+    auto definition = field_definition();
+    definition._descriptor._constraints = {std::int64_t{-2}, std::int64_t{0x0102030405060708},
+                                            {}, "\xc2\xb0" "C"};
+    auto bytes = golden_field();
+    bytes.insert(bytes.begin() + 88, 35, std::byte{0});
+    put_integer(bytes, 32, 8379, 8);
+    put_integer(bytes, 48, 8384, 8);
+    put_integer(bytes, 66, 2, 2);
+    put_integer(bytes, 72, 8344, 8);
+    put_integer(bytes, 80, 35, 8);
+    put_integer(bytes, 88, 0xc2, 1);
+    put_integer(bytes, 89, 0xb0, 1);
+    put_integer(bytes, 90, 'C', 1);
+    put_integer(bytes, 91, 1, 2);
+    put_integer(bytes, 93, 11, 2);
+    put_integer(bytes, 99, 0xfffffffffffffffeULL, 8);
+    put_integer(bytes, 107, 0x0102030405060708, 8);
+    put_integer(bytes, 119, 3, 4);
+    EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+    EXPECT_EQ(require_value(mapped::field_definition_body_bytes(definition._descriptor)), bytes.size());
+    const auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+    EXPECT_EQ(decoded._descriptor._constraints, definition._descriptor._constraints);
+
+    // Reject unknown metadata, a stale absent bound, reversed bounds, and
+    // text lengths or bytes that are not part of the canonical definition.
+    for (const auto& [offset, value, width] : std::array{
+        std::array<std::uint64_t, 3>{66, 6, 2},
+        std::array<std::uint64_t, 3>{80, 31, 8},
+        std::array<std::uint64_t, 3>{88, 0xff, 1},
+        std::array<std::uint64_t, 3>{91, 2, 2},
+        std::array<std::uint64_t, 3>{93, 27, 2},
+        std::array<std::uint64_t, 3>{93, 10, 2},
+        std::array<std::uint64_t, 3>{95, 1, 4},
+        std::array<std::uint64_t, 3>{99, 0x7fffffffffffffffULL, 8},
+        std::array<std::uint64_t, 3>{119, 4, 4}})
+    {
+      auto damaged = bytes;
+      put_integer(damaged, offset, value, width);
+      expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+    }
+  }
+
+  TEST(FieldConstraintMetadata, PatternFollowsLogicalAttributesAndCanBePresentButEmpty)
+  {
+    auto definition = field_definition();
+    auto& field = definition._descriptor;
+    field._base = EFieldBase::BASE_CHARS;
+    field._size = 4;
+    field._logical._kind = FieldLogicalKind::FixedAscii;
+    field._constraints._pattern = "A[0-9]";
+
+    auto bytes = golden_field();
+    bytes.insert(bytes.begin() + 88, 46, std::byte{0});
+    put_integer(bytes, 32, 8390, 8);
+    put_integer(bytes, 48, 8395, 8);
+    put_integer(bytes, 64, 22, 2);
+    put_integer(bytes, 66, 3, 2);
+    put_integer(bytes, 68, 4, 4);
+    put_integer(bytes, 72, 8344, 8);
+    put_integer(bytes, 80, 46, 8);
+    put_integer(bytes, 88, 1, 2);
+    put_integer(bytes, 90, 4, 2);
+    const std::string pattern = "A[0-9]";
+    for (std::size_t index = 0; index < pattern.size(); ++index)
+    {
+      put_integer(bytes, 96 + index, pattern[index], 1);
+    }
+    put_integer(bytes, 102, 1, 2);
+    put_integer(bytes, 104, 4, 2);
+    put_integer(bytes, 126, 6, 4);
+    EXPECT_EQ(require_value(mapped::encode_field_definition(definition, record_offset)), bytes);
+    auto decoded = require_value(mapped::decode_field_definition(bytes, record_offset));
+    EXPECT_EQ(decoded._descriptor._logical, field._logical);
+    EXPECT_EQ(decoded._descriptor._constraints, field._constraints);
+
+    put_integer(bytes, 97, '(', 1);
+    expect_error(mapped::decode_field_definition(bytes, record_offset), ErrorCode::IoError);
+    field._constraints._pattern = "";
+    const auto emptyPattern = require_value(mapped::encode_field_definition(definition, record_offset));
+    decoded = require_value(mapped::decode_field_definition(emptyPattern, record_offset));
+    EXPECT_EQ(decoded._descriptor._constraints._pattern, std::optional<std::string>{""});
+
+    field._constraints._pattern = std::string(1025, 'A');
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._constraints._pattern = std::string{"A\0", 2};
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+  }
+
+  TEST(FieldConstraintMetadata, Float32RoundsBoundsAndRejectsNoncanonicalStoredBits)
+  {
+    auto definition = field_definition();
+    auto& field = definition._descriptor;
+    field._base = EFieldBase::BASE_FLOAT32;
+    field._size = 4;
+    field._constraints._minimum = -0.0;
+    field._constraints._maximum = 0.1;
+    const auto canonical = require_value(mapped::canonicalize_field_descriptor(field));
+    EXPECT_FALSE(std::signbit(std::get<double>(*canonical._constraints._minimum)));
+    EXPECT_EQ(std::get<double>(*canonical._constraints._maximum), static_cast<double>(0.1f));
+
+    const auto bytes = require_value(mapped::encode_field_definition(definition, record_offset));
+    EXPECT_EQ(get_integer(bytes, 96, 8), 0u);
+    EXPECT_EQ(get_integer(bytes, 104, 8), 0x3fb99999a0000000ULL);
+    auto damaged = bytes;
+    put_integer(damaged, 96, 0x8000000000000000ULL, 8);
+    expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+    damaged = bytes;
+    put_integer(damaged, 104, 0x3fb999999999999aULL, 8);
+    expect_error(mapped::decode_field_definition(damaged, record_offset), ErrorCode::IoError);
+    field._constraints._maximum = std::numeric_limits<double>::infinity();
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._constraints._maximum = std::numeric_limits<double>::max();
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
+    field._constraints._maximum = std::int64_t{1};
+    expect_error(mapped::validate_field_descriptor(field), ErrorCode::InvalidArgument);
   }
 
   // Representation metadata must agree with its storage base and width. An

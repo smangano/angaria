@@ -1,6 +1,6 @@
-# Native Session format 5.8
+# Native Session format 5.13
 
-Step **8.5**, framework **0.8.5**, uses native Session format **5.8**, synchronization revision **2**, and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
+Step **9.5** introduced native Session format **5.13**. The current runtime uses this format with synchronization revision **2** and required-feature mask **0xff**. Session creation sets the Source readiness **0x40** and Queue credit waiting **0x80** layout capabilities, including for Spin. Create fresh development Sessions with matching programs and libraries. [Public runtime guide](public-runtime-admission.md)
 
 Queue definitions store an additional eight-byte ephemeral payload bound at offset 80 and use delivery code 3 for Ephemeral. An active ephemeral Queue leaves its fixed Queue ring pointer and slot count at zero. Its payloads, slot counters and consumer progress live in separately shared memory. [Ephemeral Queue lifecycle](ephemeral-queue.md)
 
@@ -19,6 +19,7 @@ Integers are fixed-width little-endian values in eight-bit bytes. Native atomics
 | `producer-N.messages.ang.segment-K` | A segmented producer's zero-based segment K, reserved on first use. |
 | `producer-N.messages.ang.index-K` | A disk-limited producer's zero-based lookup index extent K, reserved on first use. |
 | `producer-N.messages.ang.retention` | A stable claim inode for eligible producers. A shared claim protects a Source or archive for its lifetime. Reclaim requires an exclusive claim. |
+| `text-pools.ang` | Session-wide immutable strings and symbols. Created during Session setup if at least one corresponding capacity is positive. |
 | `queue-N.transport.ang` | Fixed Queue descriptor hints, returned credit, incarnation and acknowledgment hints. Accepted bytes remain in the producer log. |
 | `source-N.progress.ang` | One Source owner, scheduler and pin, with separate input rows; required mode adds receipt ledgers, while None also reserves gap rows and rare loss-settlement images for AllowLoss. |
 
@@ -30,7 +31,7 @@ Offsets in this table are absolute bytes in the SuperBlock:
 
 | Offset | Width | Meaning |
 | --- | --- | --- |
-| 8 / 10 | u16 each | Major **5**, minor **8**. |
+| 8 / 10 | u16 each | Major **5**, minor **13**. |
 | 12 | u32 | SuperBlock bytes, **4096**. |
 | 16 / 24 | u64 each | Session identity halves. |
 | 32 | u64 | Administrative `max_log_bytes`. |
@@ -58,9 +59,54 @@ The immutable Schema body has an **88-byte fixed prefix**. Its declared type and
 | 66 | u16 | Profile code `0` | Profile code `1` |
 | 68 | u32 | Schema version | Schema version |
 | 72 | u64 | Field array reference, or zero for an empty array | Positive maximum payload length in bytes |
-| 80 | u64 | Field count | Zero |
+| 80 | u64 | Field count | Format selector. Zero for generic opaque bytes, `7` for FIX TagValue, `8` for SBE. |
 
-The decoder reads the profile before interpreting the next words. A nonempty fixed-Binary Field array starts at byte 88 of the body and retains each full u32 Field ID in order. A bounded byte body starts its text slices at byte 88. The same canonical text and allocation-padding rules apply to both profiles. Stored unknown profiles, invalid maxima, nonzero bounded byte Field counts, and malformed slices return `IoError`. [Schema codec](../src/schema_metadata.cpp) · [Bounded byte contract](bounded-byte-payloads.md)
+The decoder reads the profile before interpreting the next words. A nonempty fixed-Binary Field array starts at byte 88 of the body and retains each full u32 Field ID in order. A bounded byte body starts its text slices at byte 88. The same canonical text and allocation-padding rules apply to both profiles. Stored unknown profiles, invalid maxima, unsupported bounded format selectors, and malformed slices return `IoError`. [Schema codec](../src/schema_metadata.cpp) · [Labeled byte contract](labeled-payloads.md)
+
+## Scalar Field attributes
+
+A logical Field stores its attributes immediately after its 88-byte fixed prefix. The first u16 stores attribute encoding `1` and the next u16 stores the kind. Format 5.10 assigns `5` to Date, `6` to Time, `7` to DateTime, `8` to Timestamp, `9` to Duration, `10` to Sequence, and `11` to GUID. Existing bit-field kind `2` now also admits sizes 16 and 32 with the byte-array base. Time uses Field base code `27`. A Duration's unit is identified by its existing Field base code.
+
+| Attribute-relative byte | Valid values |
+| ---: | --- |
+| 4 | Date shape `0` calendar date, `1` year/month, `2` year, `3` month/day. |
+| 5 | Time notation `0` 24-hour, `1` 12-hour. |
+| 6 | Time, DateTime or Timestamp zone `0` UTC, `1` recorded offset. |
+| 7 | Reserved zero. |
+
+Bytes unused by the selected kind must be zero. The decoder validates the kind, storage base, options and fixed size before exposing the definition. [Scalar wire layouts](scalar-formats.md) · [Field codec](../src/schema_metadata.cpp)
+
+## Compound Field attributes
+
+Compound Fields use the byte-array base with code `23`. The ordinary logical attribute header still uses encoding `1`, with kinds `12` for Array, `13` for Tuple, and `14` for RepeatingGroup. Bytes 4 through 7 of the attributes are zero. The width declared in the fixed prefix must match the width derived from the child definitions.
+
+| Attribute-relative byte | Width | Meaning |
+| ---: | --- | --- |
+| 8 | u32 | Array element count, zero for a tuple, or maximum group row count. |
+| 12 | u32 | Number of child Field IDs. Arrays have one child. Tuples and groups have at least one. |
+| 16 onward | u32 each | Ordered child Field IDs. These are immutable Registry identities. |
+
+The complete attribute block has `16 + 4 × child count` bytes. Registry registration requires each child to exist before its parent. Layout validation recomputes widths, checks the complete resolved graph, and rejects missing, cyclic, oversized, or excessively nested definitions. [Compound wire layouts](compound-fields.md#wire-layout-and-validation) · [Field codec](../src/schema_metadata.cpp)
+
+## Pooled text attributes
+
+Symbol and UTF-8 string Fields use logical encoding 1 with kind codes 15 and 16. They use Field base codes 24 and 25 respectively. In their 16-byte attribute block, bytes 4–7 and 12–15 are zero, and the u32 at byte 8 is the positive per-Field limit. A Symbol measures Unicode scalar values and has a four-byte reference. A UTF-8 string measures payload bytes and has an eight-byte reference. See the [pool layout and lifetime contract](text-pools.md#native-layout).
+
+## Optional Field constraints
+
+A Field's u16 flags at body byte 66 use bit 0 for logical attributes and bit 1 for optional constraints. The existing Field prefix, text slices and logical attributes retain their layouts. If bit 1 is present, pattern bytes and unit bytes follow the logical attributes in that order, followed by this 32-byte footer.
+
+| Footer-relative byte | Width | Meaning |
+| ---: | --- | --- |
+| 0 | u16 | Constraint encoding version 1. |
+| 2 | u16 | Presence mask. Bit 0 is minimum, bit 1 maximum, bit 2 pattern, and bit 3 units. |
+| 4 | u32 | Reserved zero. |
+| 8 | u64 | Minimum bound bits. |
+| 16 | u64 | Maximum bound bits. |
+| 24 | u32 | Pattern length in UTF-8 bytes. |
+| 28 | u32 | Unit label length in UTF-8 bytes. |
+
+Unused slots and lengths are zero. The Field representation determines whether numeric slots store signed two's-complement, unsigned integers or IEEE 754 doubles. Native float32 bounds store the exactly promoted float32 value. The pattern presence bit distinguishes an absent rule from an empty pattern. Field width and Binary payload bytes are independent of the constraints footer. [Field rules and compatibility](field-operations.md)
 
 ## Administrative commit and the seal
 

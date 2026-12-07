@@ -52,8 +52,14 @@ namespace angaria::detail::wire
   inline constexpr std::array acceptance_policies{AcceptancePolicy::AllDestinations, AcceptancePolicy::Partial};
   inline constexpr std::array acknowledgment_modes{AcknowledgmentMode::Required, AcknowledgmentMode::None};
   inline constexpr std::array payload_formats{PayloadFormat::Binary, PayloadFormat::Json, PayloadFormat::Xml,
-                                              PayloadFormat::Csv, PayloadFormat::Text, PayloadFormat::OpaqueBytes};
+                                              PayloadFormat::Csv, PayloadFormat::Text, PayloadFormat::OpaqueBytes,
+                                              PayloadFormat::FixTagValue, PayloadFormat::Sbe};
   inline constexpr std::array payload_profiles{PayloadProfile::FixedBinary, PayloadProfile::BoundedBytes};
+  constexpr bool is_bounded_payload_format(PayloadFormat format) noexcept
+  {
+    return format == PayloadFormat::OpaqueBytes || format == PayloadFormat::FixTagValue || format == PayloadFormat::Sbe;
+  }
+
   inline constexpr std::array task_kinds{TaskKind::Process, TaskKind::Thread};
   inline constexpr std::array entity_states{EntityState::Draft, EntityState::Active};
   inline constexpr std::array field_bases{
@@ -65,10 +71,20 @@ namespace angaria::detail::wire
       EFieldBase::BASE_DAYS, EFieldBase::BASE_HOURS, EFieldBase::BASE_MINS,
       EFieldBase::BASE_SECS, EFieldBase::BASE_MILLISECS, EFieldBase::BASE_MICROSECS,
       EFieldBase::BASE_NANOSECS, EFieldBase::BASE_CHARS, EFieldBase::BASE_BYTES,
-      EFieldBase::BASE_SYMBOL, EFieldBase::BASE_STRING, EFieldBase::BASE_INT8};
+      EFieldBase::BASE_SYMBOL, EFieldBase::BASE_STRING, EFieldBase::BASE_INT8, EFieldBase::BASE_TIME};
   inline constexpr std::array logical_kinds{FieldLogicalKind::None, FieldLogicalKind::Boolean,
                                             FieldLogicalKind::Bits, FieldLogicalKind::Enumeration,
-                                            FieldLogicalKind::FixedAscii};
+                                            FieldLogicalKind::FixedAscii, FieldLogicalKind::Date,
+                                            FieldLogicalKind::Time, FieldLogicalKind::DateTime,
+                                            FieldLogicalKind::Timestamp, FieldLogicalKind::Duration,
+                                            FieldLogicalKind::Sequence, FieldLogicalKind::Guid,
+                                            FieldLogicalKind::Array, FieldLogicalKind::Tuple,
+                                            FieldLogicalKind::RepeatingGroup, FieldLogicalKind::Symbol,
+                                            FieldLogicalKind::Utf8String};
+  inline constexpr std::array date_shapes{DateShape::CalendarDate, DateShape::YearMonth,
+                                         DateShape::Year, DateShape::MonthDay};
+  inline constexpr std::array clock_notations{ClockNotation::TwentyFourHour, ClockNotation::TwelveHour};
+  inline constexpr std::array zone_representations{ZoneRepresentation::Utc, ZoneRepresentation::RecordedOffset};
 
   // Rejection reasons start at zero, unlike the policy families above.
   inline constexpr std::array error_codes{

@@ -1,8 +1,10 @@
 #pragma once
 
 #include "angaria/message_record.h"
+#include "angaria/text_pools.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 
 namespace angaria
@@ -16,14 +18,14 @@ namespace angaria
     std::uint64_t _maxTextBytes{4194304};
   };
 
-  // Owns only retained Field/schema definitions, never a Session or Task claim.
+  // Owns retained Field/schema definitions and any supplied text-pool reader.
   // Rendered output is bounded and contains no unescaped control/non-ASCII bytes.
   class MessageInspector
   {
   public:
     static Result<MessageInspector> from_session(const Session& session, InspectionLimits limits = {});
     static Result<MessageInspector> from_snapshot(SessionId schemaSession, const RegistrySnapshot& snapshot,
-                                                   InspectionLimits limits = {});
+                                                   InspectionLimits limits = {}, std::optional<TextPools> pools = {});
 
     MessageInspector(const MessageInspector&) = default;
     MessageInspector& operator=(const MessageInspector& other);
@@ -35,9 +37,11 @@ namespace angaria
     Result<std::string> inspect(const MessageRecordView& record) const;
 
   private:
-    MessageInspector(SessionId session, RegistrySnapshot catalog, InspectionLimits limits);
+    MessageInspector(SessionId session, RegistrySnapshot catalog, InspectionLimits limits,
+                     std::optional<TextPools> pools);
     SessionId _session{};
     RegistrySnapshot _catalog;
     InspectionLimits _limits;
+    std::optional<TextPools> _textPools;
   };
 } // namespace angaria

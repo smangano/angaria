@@ -598,7 +598,7 @@ namespace angaria
         runtime_fail(ErrorCode::CapacityExceeded, "ephemeral.sequence", "Queue sequence is exhausted");
       }
       const auto& binding = _state->_resources->_payloadBindings->at(binding_index(*_state, message._header._schema));
-      runtime_value(binding.validate_fresh_payload(message._header._format, message._payload));
+      runtime_value(MessageAccess::validate_outgoing(message, binding));
 
       const auto sequence = tail + 1;
       const SlotHeader header{id, sequence, runtime_now_ns(), message._header._schema._version,

@@ -10,6 +10,8 @@
 
 namespace angaria::detail::mapped
 {
+  inline constexpr std::size_t field_constraint_footer_bytes = 32;
+
   // Owning metadata values; the portable bodies use explicit format-2 fields,
   // logical slices, and little-endian integers rather than native structures.
   struct FieldDefinition

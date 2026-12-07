@@ -40,7 +40,7 @@ The logical end bound is a multiple of 64, fits the host's addressable range, an
 
 `decode_producer_header()` requires exactly the immutable 256 bytes. It rejects unsupported format/synchronization/feature encodings separately from malformed bytes. It permits a foreign nonzero ABI for offline inspection. `live_profile_compatibility()` separately requires equality with an already qualified native profile; decoding alone admits no live access.
 
-Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 8.5 uses Session format 5.8 and producer log format 3.3. Recreate Sessions from earlier formats.
+Opening compares the decoded header with the expected sealed catalog profile before accessing records. The local codec can decode mask `7` for private fixtures. Public Active partial sets use the retry capability. Step 9.5 uses Session format 5.13 and producer log format 3.3. Pooled Binary payloads store references to immutable text in the [Session pool](text-pools.md). Recreate Sessions from earlier formats.
 
 `validate_committed_tail()` checks that a previously acquired value is aligned to 64 and lies between `4096` and the logical end bound, inclusive. Recovery walks retained records and validates that the tail marks the end of a complete committed record.
 
@@ -151,7 +151,7 @@ For `D` destination rows and `P` payload bytes, the payload starts at `128 + 32*
 
 The private input/output uses the common `MessageHeader` value. An initial record stores the schema, format, publication ID and time, payload length, and flags. Input containing delivery-specific header fields rejects. Accepted destination context is stored in its row, and receive supplies consumer and dequeue context. The byte codec alone decodes a retry's physical record. Resolving its backward reference supplies the complete logical `MessageHeader` and payload.
 
-OpaqueBytes uses format code `6` in both initial and retry records. The codec requires producer feature `0x10` for that code. During live open and committed-prefix indexing, the runtime checks each original's schema reference, format and payload length against its sealed binding. A retry resolves the original and keeps its exact byte span. The retry's physical zero-length field continues to describe the retry record itself.
+Initial and retry records use `6` for OpaqueBytes, `7` for FIX TagValue, and `8` for SBE. The codec requires producer feature `0x10` for all three bounded formats. During live open and committed-prefix indexing, the runtime checks each original's schema reference, format and payload length against its sealed binding. A retry resolves the original and keeps its exact byte span. The retry's physical zero-length field continues to describe the retry record itself.
 
 ## Error and performance evidence
 

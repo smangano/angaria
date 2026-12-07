@@ -360,7 +360,7 @@ namespace
     };
     for (const auto mutation : {Mutation{0, std::byte{}, ErrorCode::InvalidArgument},
                                 Mutation{8, std::byte{2}, ErrorCode::UnsupportedPolicy},
-                                Mutation{12, std::byte{7}, ErrorCode::InvalidArgument},
+                                Mutation{12, std::byte{9}, ErrorCode::InvalidArgument},
                                 Mutation{18, std::byte{1}, ErrorCode::InvalidArgument}})
     {
       auto bytes = golden_record();
@@ -384,18 +384,21 @@ namespace
 
   TEST(CaptureTest, KnownNonBinaryFormatsRemainOpaqueCaptureBytes)
   {
-    auto metadata = header();
-    metadata._format = PayloadFormat::Json;
     const std::array payload{std::byte{}, std::byte{0xff}, std::byte{0x5a}};
-    std::ostringstream output;
-    auto writer = require_value(MessageCaptureWriter::create(output, 83, 83));
-    require_value(writer.append(metadata, payload));
-    std::istringstream input{output.str()};
-    auto reader = require_value(MessageCaptureReader::create(input, 83, 83));
-    auto record = require_value(reader.read_next());
-    ASSERT_TRUE(record);
-    EXPECT_EQ(record->_header._format, PayloadFormat::Json);
-    EXPECT_TRUE(std::equal(record->_payload.begin(), record->_payload.end(), payload.begin(), payload.end()));
+    for (const auto format : {PayloadFormat::Json, PayloadFormat::FixTagValue, PayloadFormat::Sbe})
+    {
+      auto metadata = header();
+      metadata._format = format;
+      std::ostringstream output;
+      auto writer = require_value(MessageCaptureWriter::create(output, 83, 83));
+      require_value(writer.append(metadata, payload));
+      std::istringstream input{output.str()};
+      auto reader = require_value(MessageCaptureReader::create(input, 83, 83));
+      auto record = require_value(reader.read_next());
+      ASSERT_TRUE(record);
+      EXPECT_EQ(record->_header._format, format);
+      EXPECT_TRUE(std::equal(record->_payload.begin(), record->_payload.end(), payload.begin(), payload.end()));
+    }
   }
 
   TEST(CaptureTest, EofExceptionMasksPreserveCleanBoundaryAndTruncationMeaning)

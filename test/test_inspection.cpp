@@ -20,6 +20,7 @@
 #include <limits>
 #include <locale>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -134,6 +135,80 @@ namespace
         "  [3] \"Code\" chars<6> = \"IBM\\x00 \\x0a\"\n");
   }
 
+  TEST(MessageInspection, RendersWideBitsAndTemporalValuesWithoutLocalTimeZone)
+  {
+    using namespace std::chrono;
+    auto clock = field(2, "Clock", EFieldBase::BASE_TIME, 12, FieldLogicalKind::Time);
+    clock._logical._clockNotation = ClockNotation::TwelveHour;
+    clock._logical._zone = ZoneRepresentation::RecordedOffset;
+    auto timestamp = field(4, "Instant", EFieldBase::BASE_TIMESTAMP, 12, FieldLogicalKind::Timestamp);
+    timestamp._logical._zone = ZoneRepresentation::RecordedOffset;
+    auto monthDay = field(8, "Anniversary", EFieldBase::BASE_DATE, 2, FieldLogicalKind::Date);
+    monthDay._logical._dateShape = DateShape::MonthDay;
+    const auto definitions = catalog({field(1, "Mask", EFieldBase::BASE_BYTES, 32, FieldLogicalKind::Bits), clock,
+        field(3, "DateTime", EFieldBase::BASE_DATE, 12, FieldLogicalKind::DateTime), timestamp,
+        field(5, "Age", EFieldBase::BASE_MONTHS, 8, FieldLogicalKind::Duration),
+        field(6, "FeedSequence", EFieldBase::BASE_UINT64, 8, FieldLogicalKind::Sequence),
+        field(7, "Identity", EFieldBase::BASE_BYTES, 16, FieldLogicalKind::Guid), monthDay});
+
+    BitField256Value bits;
+    bits._bytes.front() = std::byte{0x25};
+    bits._bytes.back() = std::byte{0x80};
+    GuidValue guid{{std::byte{0x00}, std::byte{0x11}, std::byte{0x22}, std::byte{0x33},
+                    std::byte{0x44}, std::byte{0x55}, std::byte{0x66}, std::byte{0x77},
+                    std::byte{0x88}, std::byte{0x99}, std::byte{0xaa}, std::byte{0xbb},
+                    std::byte{0xcc}, std::byte{0xdd}, std::byte{0xee}, std::byte{0xff}}};
+    const auto bytes = encode(definitions, {bits, TimeValue{hours{13} + nanoseconds{5}, seconds{3661}},
+        DateTimeValue{year{2024}/February/29, TimeValue{minutes{1}}},
+        TimestampValue{UtcTimestamp{nanoseconds{-1}}, seconds{-1}}, DurationValue{-3, DurationUnit::Months},
+        SequenceValue{18446744073709551615ULL}, guid, DateValue{February/29}});
+    const auto inspector = angaria::test_support::require_value(MessageInspector::from_snapshot(source_session, definitions));
+    EXPECT_EQ(angaria::test_support::require_value(inspector.inspect(bytes)), heading() +
+        "  [0] \"Mask\" bits256 = 0x8000000000000000000000000000000000000000000000000000000000000025\n"
+        "  [1] \"Clock\" time<12h,recorded_offset> = 01:00:00.000000005 PM +01:01:01\n"
+        "  [2] \"DateTime\" datetime<utc> = 2024-02-29T00:01:00.000000000Z\n"
+        "  [3] \"Instant\" timestamp<recorded_offset> = -1 ns @-00:00:01\n"
+        "  [4] \"Age\" duration<months> = -3\n"
+        "  [5] \"FeedSequence\" sequence = 18446744073709551615\n"
+        "  [6] \"Identity\" guid = 00112233-4455-6677-8899-aabbccddeeff\n"
+        "  [7] \"Anniversary\" date<month_day> = --02-29\n");
+  }
+
+  TEST(MessageInspection, RendersCompoundValuesWithTheirExactChildDefinitions)
+  {
+    auto code = field(1, "Side", EFieldBase::BASE_BYTE, 1, FieldLogicalKind::Enumeration);
+    code._logical._enumerators = {{"Buy", std::uint64_t{1}}};
+    auto array = field(2, "Sides", EFieldBase::BASE_BYTES, 2, FieldLogicalKind::Array);
+    array._logical._compoundFields = {code._id};
+    array._logical._compoundCount = 2;
+    auto tuple = field(3, "Row", EFieldBase::BASE_BYTES, 2, FieldLogicalKind::Tuple);
+    tuple._logical._compoundFields = {array._id};
+    auto group = field(4, "Rows", EFieldBase::BASE_BYTES, 8, FieldLogicalKind::RepeatingGroup);
+    group._logical._compoundFields = {tuple._id};
+    group._logical._compoundCount = 2;
+    auto definitions = catalog({group, tuple, array, code});
+    definitions._messages[0]._descriptor._fields = {group._id, tuple._id, array._id};
+
+    const EnumValue side{std::uint8_t{1}};
+    const ArrayValue sides{{side, side}};
+    const TupleValue row{{sides}};
+    const GroupValue rows{{TupleValue{{row}}}};
+    const auto bytes = encode(definitions, {rows, row, sides});
+    const auto inspector = angaria::test_support::require_value(MessageInspector::from_snapshot(source_session, definitions));
+    const auto output = angaria::test_support::require_value(inspector.inspect(bytes));
+    EXPECT_EQ(output, heading() +
+        "  [0] \"Rows\" group<max_rows=2> = [(([\"Buy\" (1), \"Buy\" (1)]))]\n"
+        "  [1] \"Row\" tuple = ([\"Buy\" (1), \"Buy\" (1)])\n"
+        "  [2] \"Sides\" array<2> = [\"Buy\" (1), \"Buy\" (1)]\n");
+
+    InspectionLimits budget;
+    budget._maxTextBytes = output.size() - 1;
+    const auto limited = angaria::test_support::require_value(MessageInspector::from_snapshot(source_session, definitions, budget));
+    expect_error(limited.inspect(bytes), ErrorCode::CapacityExceeded);
+    definitions._fields.pop_back();
+    expect_error(MessageInspector::from_snapshot(source_session, definitions), ErrorCode::InvalidArgument);
+  }
+
   // Catalog names are valid UTF-8 but may contain controls. Every metadata byte
   // is escaped under the same rules as values, so names cannot inject lines.
   TEST(MessageInspection, EscapesMetadataLabelsQuotesBackslashesAndNonAscii)
@@ -240,6 +315,36 @@ namespace
     auto trailing = bytes;
     trailing.push_back(std::byte{});
     expect_error(inspector.inspect(trailing), ErrorCode::InvalidArgument);
+  }
+
+  TEST(MessageInspection, ReportsEachBoundedLabelAndSizeUsingItsExactSchema)
+  {
+    const std::array bytes{std::byte{0xff}, std::byte{}, std::byte{0x01}, std::byte{0x42}};
+    auto prefix = heading();
+    prefix.pop_back();
+    for (const auto& [format, label] : {std::pair{PayloadFormat::OpaqueBytes, "opaque_bytes"},
+                                       std::pair{PayloadFormat::FixTagValue, "fix_tag_value"},
+                                       std::pair{PayloadFormat::Sbe, "sbe"}})
+    {
+      SCOPED_TRACE(label);
+      auto definitions = catalog({});
+      auto& descriptor = definitions._messages.front()._descriptor;
+      descriptor._payloadProfile = PayloadProfile::BoundedBytes;
+      descriptor._maxPayloadBytes = 3;
+      descriptor._payloadFormat = format;
+      const auto inspector = angaria::test_support::require_value(MessageInspector::from_snapshot(source_session, definitions));
+      auto framed = header(bytes.size());
+      framed._format = format;
+      expect_error(inspector.inspect(MessageRecordView{framed, bytes}), ErrorCode::PayloadTooLarge);
+      framed._payloadBytes = 3;
+      const auto payload = std::span{bytes}.first(3);
+      EXPECT_EQ(angaria::test_support::require_value(inspector.inspect(MessageRecordView{framed, payload})),
+                prefix + " format=" + label + " bytes=3\n");
+
+      // Relabeling a portable record does not give it a matching definition.
+      framed._format = format == PayloadFormat::Sbe ? PayloadFormat::FixTagValue : PayloadFormat::Sbe;
+      expect_error(inspector.inspect(MessageRecordView{framed, payload}), ErrorCode::UnsupportedPolicy);
+    }
   }
 
   TEST(MessageInspection, TextBudgetIsExactAndBoundsEscapedLabelExpansion)
@@ -413,10 +518,8 @@ namespace
     std::filesystem::path _root;
   };
 
-  // Private compatibility setup follows the predecessor scalar layout: close
-  // all owners before recording its 2.0 profile. This is a test fixture, never
-  // an application downgrade/migration API. The public inspector then reads
-  // that native catalog and retains its meaning after every native owner exits.
+  // The public inspector reads the current catalog and retains its meaning
+  // after every native owner exits.
   TEST_F(InspectionRegistryTest, CurrentCatalogInspectsRecordsAcrossProducerReplacement)
   {
     namespace mapped = angaria::detail::mapped;
@@ -476,7 +579,7 @@ namespace
     mapped::SuperblockBytes bytes{};
     angaria::test_support::require_value(file.read_exact(0, bytes));
     const auto profile = angaria::test_support::require_value(mapped::decode_superblock(bytes));
-    EXPECT_EQ(profile._formatMinor, 8u);
+    EXPECT_EQ(profile._formatMinor, 13u);
     EXPECT_EQ(profile._requiredFeatures, 0xffu);
   }
 

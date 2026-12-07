@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -116,6 +117,24 @@ namespace
   {
     const auto id = descriptor._id;
     return snapshot({std::move(descriptor)}, {id});
+  }
+
+  FieldDescriptor compound_field(FieldLogicalKind kind, std::uint32_t size, std::uint32_t id,
+                                  std::string name, std::vector<FieldId> members, std::uint32_t count = 0)
+  {
+    auto descriptor = logical_field(kind, EFieldBase::BASE_BYTES, size, id, std::move(name));
+    descriptor._logical._compoundFields = std::move(members);
+    descriptor._logical._compoundCount = count;
+    return descriptor;
+  }
+
+  FieldDescriptor pooled_field(FieldLogicalKind kind, std::uint32_t textLimit, std::uint32_t id, std::string name)
+  {
+    const bool symbol = kind == FieldLogicalKind::Symbol;
+    auto descriptor = logical_field(kind, symbol ? EFieldBase::BASE_SYMBOL : EFieldBase::BASE_STRING,
+                                      symbol ? 4 : 8, id, std::move(name));
+    descriptor._logical._textLimit = textLimit;
+    return descriptor;
   }
 
   // Native send needs to admit caller-supplied bytes without building a vector
@@ -608,6 +627,211 @@ namespace
     }
   }
 
+  // These cases compile public, exact FixedBinary schemas, then compare
+  // typed values with independent bytes and exercise admission validation.
+  TEST(AdvancedScalarPayloadTest, WideBitsKeepTheirWidthAndByteOrder)
+  {
+    const auto narrow = codec(one_field_snapshot(logical_field(FieldLogicalKind::Bits, EFieldBase::BASE_BYTES, 16)));
+    const auto wide = codec(one_field_snapshot(logical_field(FieldLogicalKind::Bits, EFieldBase::BASE_BYTES, 32)));
+    BitField128Value bits128;
+    bits128._bytes.front() = std::byte{1};
+    bits128._bytes.back() = std::byte{0x80};
+    BitField256Value bits256;
+    bits256._bytes.front() = std::byte{2};
+    bits256._bytes[16] = std::byte{0xa5};
+    bits256._bytes.back() = std::byte{0x80};
+    const auto golden128 = octets({1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x80});
+    const auto golden256 = octets({2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                   0xa5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x80});
+    EXPECT_EQ(require_value(narrow.encode({bits128})), golden128);
+    EXPECT_EQ(require_value(wide.encode({bits256})), golden256);
+    EXPECT_EQ(require_value(narrow.decode(golden128)), (std::vector<PayloadValue>{bits128}));
+    EXPECT_EQ(require_value(wide.decode(golden256)), (std::vector<PayloadValue>{bits256}));
+    require_value(narrow.validate(golden128));
+    require_value(wide.validate(golden256));
+    expect_error(narrow.encode({bits256}), ErrorCode::InvalidArgument);
+    expect_error(wide.encode({bits128}), ErrorCode::InvalidArgument);
+    expect_error(wide.encode({BitFieldValue{1}}), ErrorCode::InvalidArgument);
+    expect_error(wide.validate(golden128), ErrorCode::InvalidArgument, "payload.size");
+  }
+
+  TEST(AdvancedScalarPayloadTest, GregorianDateShapesPreserveOnlyDeclaredComponents)
+  {
+    using namespace std::chrono;
+    struct DateCase
+    {
+      DateShape _shape;
+      DateValue _value;
+      DateValue _invalidValue;
+      std::vector<std::byte> _golden;
+      std::vector<std::byte> _invalidBytes;
+    };
+    const std::array cases{
+        DateCase{DateShape::CalendarDate, DateValue{year{0} / February / 29}, DateValue{year{1900} / February / 29},
+                 octets({0, 0, 2, 29}), octets({0x6c, 0x07, 2, 29})},
+        DateCase{DateShape::YearMonth, DateValue{year{-1} / December}, DateValue{year{2024} / month{0}},
+                 octets({0xff, 0xff, 12}), octets({0xe8, 0x07, 0})},
+        DateCase{DateShape::Year, DateValue{year{-32767}}, DateValue{January / 1},
+                 octets({1, 0x80}), octets({0, 0x80})},
+        DateCase{DateShape::MonthDay, DateValue{February / 29}, DateValue{June / 31},
+                 octets({2, 29}), octets({6, 31})}};
+    for (const auto& test : cases)
+    {
+      SCOPED_TRACE(static_cast<unsigned>(test._shape));
+      auto date = logical_field(FieldLogicalKind::Date, EFieldBase::BASE_DATE,
+          static_cast<std::uint32_t>(test._golden.size()));
+      date._logical._dateShape = test._shape;
+      const auto encoder = codec(one_field_snapshot(date));
+      EXPECT_EQ(require_value(encoder.encode({test._value})), test._golden);
+      EXPECT_EQ(require_value(encoder.decode(test._golden)), (std::vector<PayloadValue>{test._value}));
+      require_value(encoder.validate(test._golden));
+      expect_error(encoder.encode({test._invalidValue}), ErrorCode::InvalidArgument, "payload.values[0]");
+      expect_error(encoder.validate(test._invalidBytes), ErrorCode::InvalidArgument, "payload.values[0]");
+      expect_error(encoder.decode(test._invalidBytes), ErrorCode::InvalidArgument, "payload.values[0]");
+    }
+    const auto calendar = codec(one_field_snapshot(logical_field(FieldLogicalKind::Date, EFieldBase::BASE_DATE, 4)));
+    expect_error(calendar.encode({DateValue{year{2024} / February}}), ErrorCode::InvalidArgument);
+    expect_error(calendar.encode({std::int32_t{20240229}}), ErrorCode::InvalidArgument);
+  }
+
+  TEST(AdvancedScalarPayloadTest, TimeUsesNanosecondsAndAnExplicitRecordedOffset)
+  {
+    using namespace std::chrono;
+    auto clock = logical_field(FieldLogicalKind::Time, EFieldBase::BASE_TIME, 12);
+    clock._logical._zone = ZoneRepresentation::RecordedOffset;
+    clock._logical._clockNotation = ClockNotation::TwelveHour;
+    const auto encoder = codec(one_field_snapshot(clock));
+    const TimeValue lastOfDay{days{1} - nanoseconds{1}, seconds{-86399}};
+    const auto lastGolden = octets({0xff, 0xff, 0x4e, 0x91, 0x94, 0x4e, 0, 0, 0x81, 0xae, 0xfe, 0xff});
+    EXPECT_EQ(require_value(encoder.encode({lastOfDay})), lastGolden);
+    EXPECT_EQ(require_value(encoder.decode(lastGolden)), (std::vector<PayloadValue>{lastOfDay}));
+    require_value(encoder.validate(lastGolden));
+    const TimeValue midnight{nanoseconds{0}, seconds{86399}};
+    const auto midnightGolden = octets({0, 0, 0, 0, 0, 0, 0, 0, 0x7f, 0x51, 1, 0});
+    EXPECT_EQ(require_value(encoder.encode({midnight})), midnightGolden);
+    EXPECT_EQ(require_value(encoder.decode(midnightGolden)), (std::vector<PayloadValue>{midnight}));
+    for (const auto invalid : {TimeValue{nanoseconds{-1}, {}}, TimeValue{days{1}, {}},
+                               TimeValue{nanoseconds{0}, seconds{-86400}}, TimeValue{nanoseconds{0}, seconds{86400}}})
+    {
+      expect_error(encoder.encode({invalid}), ErrorCode::InvalidArgument);
+    }
+    for (const auto& invalid : {octets({0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0}),
+                                octets({0, 0, 0x4f, 0x91, 0x94, 0x4e, 0, 0, 0, 0, 0, 0}),
+                                octets({0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0xae, 0xfe, 0xff}),
+                                octets({0, 0, 0, 0, 0, 0, 0, 0, 0x80, 0x51, 1, 0})})
+    {
+      expect_error(encoder.validate(invalid), ErrorCode::InvalidArgument, "payload.values[0]");
+      expect_error(encoder.decode(invalid), ErrorCode::InvalidArgument, "payload.values[0]");
+    }
+
+    // Clock notation changes presentation metadata, while UTC omits the offset word.
+    clock._size = 8;
+    clock._logical._zone = ZoneRepresentation::Utc;
+    const auto utc = codec(one_field_snapshot(clock));
+    const auto utcGolden = octets({0xff, 0xff, 0x4e, 0x91, 0x94, 0x4e, 0, 0});
+    EXPECT_EQ(require_value(utc.encode({TimeValue{lastOfDay._sinceMidnight, {}}})), utcGolden);
+    expect_error(utc.encode({lastOfDay}), ErrorCode::InvalidArgument);
+  }
+
+  TEST(AdvancedScalarPayloadTest, CivilDateTimeAndUtcTimestampStayDistinct)
+  {
+    using namespace std::chrono;
+    auto civil = logical_field(FieldLogicalKind::DateTime, EFieldBase::BASE_DATE, 16);
+    civil._logical._zone = ZoneRepresentation::RecordedOffset;
+    auto instant = logical_field(FieldLogicalKind::Timestamp, EFieldBase::BASE_TIMESTAMP, 12,
+                                 0xee000002, "UtcInstant");
+    instant._logical._zone = ZoneRepresentation::RecordedOffset;
+    const auto encoder = codec(snapshot({civil, instant}, {civil._id, instant._id}));
+    const DateTimeValue dateTime{year{2024} / February / 29, {nanoseconds{1}, seconds{-1}}};
+    const TimestampValue timestamp{UtcTimestamp{nanoseconds::min()}, seconds{1}};
+    const std::vector<PayloadValue> values{dateTime, timestamp};
+    const auto golden = octets({0xe8, 0x07, 2, 29, 1, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff,
+                                0, 0, 0, 0, 0, 0, 0, 0x80, 1, 0, 0, 0});
+    EXPECT_EQ(require_value(encoder.encode(values)), golden);
+    EXPECT_EQ(require_value(encoder.decode(golden)), values);
+    require_value(encoder.validate(golden));
+    auto invalidDate = golden;
+    invalidDate[3] = std::byte{30};
+    expect_error(encoder.validate(invalidDate), ErrorCode::InvalidArgument, "payload.values[0]");
+    auto invalidOffset = golden;
+    invalidOffset.back() = std::byte{0x80};
+    expect_error(encoder.validate(invalidOffset), ErrorCode::InvalidArgument, "payload.values[1]");
+    expect_error(encoder.decode(invalidOffset), ErrorCode::InvalidArgument, "payload.values[1]");
+
+    const std::vector<PayloadValue> wrongOrder{timestamp, dateTime};
+    expect_error(encoder.encode(wrongOrder), ErrorCode::InvalidArgument, "payload.values[0]");
+    // A bad offset in a later value leaves all caller-owned bytes unchanged.
+    const std::vector<PayloadValue> invalidLate{dateTime, TimestampValue{timestamp._utc, days{1}}};
+    std::vector<std::byte> output(28, std::byte{0x5a});
+    expect_error(encoder.encode_into(invalidLate, output), ErrorCode::InvalidArgument, "payload.values[1]");
+    EXPECT_EQ(output, std::vector<std::byte>(28, std::byte{0x5a}));
+
+    civil._size = 12;
+    civil._logical._zone = ZoneRepresentation::Utc;
+    instant._size = 8;
+    instant._logical._zone = ZoneRepresentation::Utc;
+    const auto utc = codec(snapshot({civil, instant}, {civil._id, instant._id}));
+    const std::vector<PayloadValue> utcValues{DateTimeValue{dateTime._date, {nanoseconds{1}, {}}},
+                                              TimestampValue{UtcTimestamp{nanoseconds::max()}, {}}};
+    const auto utcGolden = octets({0xe8, 0x07, 2, 29, 1, 0, 0, 0, 0, 0, 0, 0,
+                                   0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f});
+    EXPECT_EQ(require_value(utc.encode(utcValues)), utcGolden);
+    EXPECT_EQ(require_value(utc.decode(utcGolden)), utcValues);
+    expect_error(utc.encode({std::get<DateTimeValue>(utcValues[0]), timestamp}), ErrorCode::InvalidArgument,
+                 "payload.values[1]");
+  }
+
+  TEST(AdvancedScalarPayloadTest, DurationsPreserveSignedCountsAndTheExactDeclaredUnit)
+  {
+    const std::array cases{
+        std::pair{EFieldBase::BASE_YEARS, DurationUnit::Years},
+        std::pair{EFieldBase::BASE_MONTHS, DurationUnit::Months},
+        std::pair{EFieldBase::BASE_DAYS, DurationUnit::Days},
+        std::pair{EFieldBase::BASE_HOURS, DurationUnit::Hours},
+        std::pair{EFieldBase::BASE_MINS, DurationUnit::Minutes},
+        std::pair{EFieldBase::BASE_SECS, DurationUnit::Seconds},
+        std::pair{EFieldBase::BASE_MILLISECS, DurationUnit::Milliseconds},
+        std::pair{EFieldBase::BASE_MICROSECS, DurationUnit::Microseconds},
+        std::pair{EFieldBase::BASE_NANOSECS, DurationUnit::Nanoseconds}};
+    const auto golden = octets({0, 0, 0, 0, 0, 0, 0, 0x80});
+    for (const auto& [base, unit] : cases)
+    {
+      SCOPED_TRACE(static_cast<unsigned>(unit));
+      const DurationValue duration{std::numeric_limits<std::int64_t>::min(), unit};
+      const auto encoder = codec(one_field_snapshot(logical_field(FieldLogicalKind::Duration, base, 8)));
+      EXPECT_EQ(require_value(encoder.encode({duration})), golden);
+      EXPECT_EQ(require_value(encoder.decode(golden)), (std::vector<PayloadValue>{duration}));
+      require_value(encoder.validate(golden));
+      expect_error(encoder.encode({duration._count}), ErrorCode::InvalidArgument);
+    }
+    const auto months = codec(one_field_snapshot(logical_field(FieldLogicalKind::Duration, EFieldBase::BASE_MONTHS, 8)));
+    expect_error(months.encode({DurationValue{1, DurationUnit::Years}}), ErrorCode::InvalidArgument);
+  }
+
+  TEST(AdvancedScalarPayloadTest, SequenceAndGuidAreApplicationValuesWithDistinctTypes)
+  {
+    const auto sequence = logical_field(FieldLogicalKind::Sequence, EFieldBase::BASE_UINT64, 8);
+    const auto identifier = logical_field(FieldLogicalKind::Guid, EFieldBase::BASE_BYTES, 16,
+                                          0xee000002, "Identifier");
+    const auto encoder = codec(snapshot({sequence, identifier}, {sequence._id, identifier._id}));
+    const SequenceValue number{0xf102030405060708ull};
+    const GuidValue guid{{std::byte{0x00}, std::byte{0x11}, std::byte{0x22}, std::byte{0x33},
+                          std::byte{0x44}, std::byte{0x55}, std::byte{0x66}, std::byte{0x77},
+                          std::byte{0x88}, std::byte{0x99}, std::byte{0xaa}, std::byte{0xbb},
+                          std::byte{0xcc}, std::byte{0xdd}, std::byte{0xee}, std::byte{0xff}}};
+    const auto golden = octets({8, 7, 6, 5, 4, 3, 2, 0xf1,
+                                0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
+                                0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff});
+    EXPECT_EQ(require_value(encoder.encode({number, guid})), golden);
+    EXPECT_EQ(require_value(encoder.decode(golden)), (std::vector<PayloadValue>{number, guid}));
+    require_value(encoder.validate(golden));
+    // Zero and max are legal application values, even when transport uses different sentinels.
+    require_value(encoder.encode({SequenceValue{0}, GuidValue{}}));
+    require_value(encoder.encode({SequenceValue{std::numeric_limits<std::uint64_t>::max()}, guid}));
+    expect_error(encoder.encode({number._value, guid}), ErrorCode::InvalidArgument, "payload.values[0]");
+    expect_error(encoder.encode({number, BitField128Value{guid._bytes}}), ErrorCode::InvalidArgument, "payload.values[1]");
+  }
+
   TEST(LogicalPayloadTest, SignedEightBitScalarsHaveIndependentTwosComplementBytes)
   {
     const auto encoder = codec(scalar_snapshot(EFieldBase::BASE_INT8, 1));
@@ -724,6 +948,41 @@ namespace
     require_value(empty.encode_into({}, {}));
   }
 
+  TEST(LogicalPayloadTest, CallerOutputMayOverlapAnInputValue)
+  {
+    const auto bits = logical_field(FieldLogicalKind::Bits, EFieldBase::BASE_UINT16, 2);
+    const auto encoder = codec(snapshot({bits}, {bits._id, bits._id}));
+    std::array<PayloadValue, 2> values{BitFieldValue{0x3456}, BitFieldValue{0xabcd}};
+    auto& backing = std::get<BitFieldValue>(values[1])._value;
+    const auto output = std::as_writable_bytes(std::span{&backing, 1}).first(4);
+    // A write of the first field can overlap the second field's input bytes.
+    // Both values must be read before the result is copied into caller storage.
+    require_value(encoder.encode_into(values, output));
+    const auto golden = octets({0x56, 0x34, 0xcd, 0xab});
+    EXPECT_TRUE(std::ranges::equal(output, golden));
+
+    values[0] = std::uint16_t{0};
+    expect_error(encoder.encode_into(values, output.first(3)), ErrorCode::InvalidArgument, "payload.output_size");
+    expect_error(encoder.encode_into(values, output), ErrorCode::InvalidArgument, "payload.values[0]");
+    EXPECT_TRUE(std::ranges::equal(output, golden));
+  }
+
+  TEST(LogicalPayloadTest, CallerOutputMayReuseTheOwnedAsciiBytes)
+  {
+    for (const auto size : {128u, 129u})
+    {
+      const auto ascii = logical_field(FieldLogicalKind::FixedAscii, EFieldBase::BASE_CHARS, size);
+      const auto encoder = codec(one_field_snapshot(ascii));
+      const std::string expected = "A" + std::string(size - 2, 'B') + '\0';
+      std::array<PayloadValue, 1> values{FixedAsciiValue{expected}};
+      auto& text = std::get<FixedAsciiValue>(values[0])._text;
+      auto output = std::as_writable_bytes(std::span{text.data(), text.size()});
+      // Include both sides of the staging boundary and a significant NUL byte.
+      require_value(encoder.encode_into(values, output));
+      EXPECT_EQ(text, expected);
+    }
+  }
+
   TEST(LogicalPayloadTest, RepeatedLogicalFieldsKeepOrderAndExactByteBudgets)
   {
     const auto value = logical_field(FieldLogicalKind::Boolean, EFieldBase::BASE_BYTE, 1);
@@ -778,6 +1037,151 @@ namespace
     EXPECT_EQ(output, before);
   }
 
+  TEST(CompoundPayloadTest, PackedNestedValuesPreserveIndependentGoldenAndCodecOwnership)
+  {
+    const auto enabled = logical_field(FieldLogicalKind::Boolean, EFieldBase::BASE_BYTE, 1,
+                                        0xee000001, "Enabled");
+    const auto word = field(EFieldBase::BASE_UINT16, 2, 0xee000002, "Word");
+    const auto array = compound_field(FieldLogicalKind::Array, 4, 0xee000003, "Words", {word._id}, 2);
+    const auto tuple = compound_field(FieldLogicalKind::Tuple, 5, 0xee000004, "Quote", {enabled._id, array._id});
+    const auto group = compound_field(FieldLogicalKind::RepeatingGroup, 14, 0xee000005, "Quotes", {tuple._id}, 2);
+
+    // Snapshots own definitions and may present them in any order. The codec
+    // resolves shared array/tuple definitions once and does not borrow them.
+    auto definitions = snapshot({group, tuple, enabled, word, array}, {tuple._id, group._id, enabled._id});
+    auto compiled = codec(definitions, 20);
+    auto retained = compiled;
+    auto moved = std::move(compiled);
+    definitions = {};
+    EXPECT_EQ(retained.payload_size(), 20u);
+    ASSERT_EQ(retained.fields().size(), 3u);
+    EXPECT_EQ(retained.fields()[1]._id, group._id);
+
+    const TupleValue standalone{{true, ArrayValue{{std::uint16_t{0xa1b2}, std::uint16_t{0xc3d4}}}}};
+    const TupleValue entry{{false, ArrayValue{{std::uint16_t{0x0123}, std::uint16_t{0x4567}}}}};
+    const std::vector<PayloadValue> values{standalone, GroupValue{{TupleValue{{entry}}}}, true};
+    const auto golden = octets({1, 0xb2, 0xa1, 0xd4, 0xc3,
+                                1, 0, 0, 0, 0, 0x23, 0x01, 0x67, 0x45, 0, 0, 0, 0, 0,
+                                1});
+    EXPECT_EQ(require_value(moved.encode(values)), golden);
+    EXPECT_EQ(require_value(retained.decode(golden)), values);
+    require_value(retained.validate(golden));
+    auto caller = golden;
+    std::ranges::fill(caller, std::byte{0x7f});
+    require_value(retained.encode_into(values, caller));
+    EXPECT_EQ(caller, golden);
+    expect_error(compiled.decode(golden), ErrorCode::InvalidState);
+  }
+
+  TEST(CompoundPayloadTest, GroupSlotsValidateActiveValuesAndCanonicalUnusedBytes)
+  {
+    const auto side = enum_field(EFieldBase::BASE_BYTE, 1,
+        {{"Buy", std::uint64_t{1}}, {"Sell", std::uint64_t{2}}}, 0xee000001, "Side");
+    const auto group = compound_field(FieldLogicalKind::RepeatingGroup, 6, 0xee000002, "Orders", {side._id}, 2);
+    const auto array = compound_field(FieldLogicalKind::Array, 12, 0xee000003, "Books", {group._id}, 2);
+    const auto compiled = codec(snapshot({side, group, array}, {array._id}), 12);
+    const GroupValue full{{TupleValue{{EnumValue{std::uint8_t{2}}}}, TupleValue{{EnumValue{std::uint8_t{1}}}}}};
+    const ArrayValue both{{GroupValue{}, full}};
+    // The empty group has no active enum values. Its reserved zero slots are
+    // valid even though zero is not a declared application enum number.
+    const auto golden = octets({0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 2, 1});
+    EXPECT_EQ(require_value(compiled.encode({both})), golden);
+    EXPECT_EQ(require_value(compiled.decode(golden)), (std::vector<PayloadValue>{both}));
+    require_value(compiled.validate(golden));
+
+    auto malformed = golden;
+    malformed[9] = std::byte{1}; // Count is decoded little endian and checked before walking a row.
+    expect_error(compiled.validate(malformed), ErrorCode::InvalidArgument, "payload.values[0]");
+    expect_error(compiled.decode(malformed), ErrorCode::InvalidArgument, "payload.values[0]");
+    malformed = golden;
+    malformed[4] = std::byte{1}; // An inactive slot must be all zero, even if its byte is otherwise legal.
+    expect_error(compiled.validate(malformed), ErrorCode::InvalidArgument);
+    expect_error(compiled.decode(malformed), ErrorCode::InvalidArgument);
+    malformed = golden;
+    malformed[11] = std::byte{}; // An active slot still obeys its child Field's validation.
+    expect_error(compiled.validate(malformed), ErrorCode::InvalidArgument);
+    expect_error(compiled.decode(malformed), ErrorCode::InvalidArgument);
+    expect_error(compiled.validate(std::span{golden}.first(11)), ErrorCode::InvalidArgument, "payload.size");
+    malformed = golden;
+    malformed.push_back(std::byte{});
+    expect_error(compiled.decode(malformed), ErrorCode::InvalidArgument, "payload.size");
+  }
+
+  TEST(CompoundPayloadTest, NestedTypedFailuresLeaveCallerBytesAsTheyWere)
+  {
+    const auto leaf = field(EFieldBase::BASE_UINT16, 2, 0xee000001, "Leaf");
+    const auto array = compound_field(FieldLogicalKind::Array, 4, 0xee000002, "Pair", {leaf._id}, 2);
+    const auto tuple = compound_field(FieldLogicalKind::Tuple, 4, 0xee000003, "Tuple", {array._id});
+    const auto group = compound_field(FieldLogicalKind::RepeatingGroup, 8, 0xee000004, "Group", {tuple._id}, 1);
+    const auto compiled = codec(snapshot({group, leaf, tuple, array}, {group._id}));
+    const auto complete = TupleValue{{ArrayValue{{std::uint16_t{0}, std::uint16_t{1}}}}};
+    const std::array<PayloadValue, 6> failures{
+        TupleValue{{complete}},
+        GroupValue{{TupleValue{{complete}}, TupleValue{{complete}}}},
+        GroupValue{{TupleValue{}}},
+        GroupValue{{TupleValue{{TupleValue{}}}}},
+        GroupValue{{TupleValue{{TupleValue{{ArrayValue{{std::uint16_t{0}}}}}}}}},
+        GroupValue{{TupleValue{{TupleValue{{ArrayValue{{std::uint16_t{0}, std::uint8_t{1}}}}}}}}},
+    };
+    const std::vector<std::byte> untouched(8, std::byte{0xa5});
+    for (const auto& value : failures)
+    {
+      const std::array<PayloadValue, 1> inputs{value};
+      auto caller = untouched;
+      expect_error(compiled.encode_into(inputs, caller), ErrorCode::InvalidArgument, "payload.values[0]");
+      EXPECT_EQ(caller, untouched);
+    }
+  }
+
+  TEST(CompoundPayloadTest, CompilationRejectsInvalidDescendantsWidthsAndCycles)
+  {
+    const auto leaf = field(EFieldBase::BASE_UINT16, 2, 0xee000001, "Leaf");
+    const auto pair = compound_field(FieldLogicalKind::Array, 4, 0xee000002, "Pair", {leaf._id}, 2);
+    const auto outer = compound_field(FieldLogicalKind::Tuple, 4, 0xee000003, "Outer", {pair._id});
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, pair}, {outer._id}), sample_schema, 64),
+                 ErrorCode::NotFound, "field.children");
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, pair, leaf, leaf}, {outer._id}), sample_schema, 64),
+                 ErrorCode::InvalidArgument, "field.children");
+    auto invalid = pair;
+    invalid._size = 3;
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, invalid, leaf}, {outer._id}), sample_schema, 64),
+                 ErrorCode::InvalidArgument, "field.size");
+    invalid = pair;
+    invalid._logical._compoundCount = std::numeric_limits<std::uint32_t>::max();
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, invalid, leaf}, {outer._id}), sample_schema, 64),
+                 ErrorCode::InvalidArgument, "field.size");
+    const auto cycle = compound_field(FieldLogicalKind::Tuple, 4, 0xee000002, "Loop", {outer._id});
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, cycle}, {outer._id}), sample_schema, 64),
+                 ErrorCode::InvalidArgument, "field.children");
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot({outer, pair, leaf}, {outer._id}), sample_schema, 3),
+                 ErrorCode::CapacityExceeded, "payload.capacity");
+  }
+
+  TEST(CompoundPayloadTest, SixteenCompoundLayersAreAcceptedAndDeeperGraphsReject)
+  {
+    const auto leaf = field(EFieldBase::BASE_BYTE, 1, 0xee000001, "Leaf");
+    std::vector<FieldDescriptor> fields{leaf};
+    PayloadValue nested = std::uint8_t{42};
+    for (std::uint32_t index = 1; index <= 16; ++index)
+    {
+      const auto child = fields.back()._id;
+      fields.push_back(compound_field(FieldLogicalKind::Tuple, 1, 0xee000001 + index,
+                                      "Layer" + std::to_string(index), {child}));
+      nested = TupleValue{{std::move(nested)}};
+    }
+    const auto top = fields.back()._id;
+    const auto compiled = codec(snapshot(fields, {top}));
+    EXPECT_EQ(require_value(compiled.encode({nested})), octets({42}));
+    EXPECT_EQ(require_value(compiled.decode(octets({42}))), (std::vector<PayloadValue>{nested}));
+
+    // Earlier roots can cache a reachable subtree. Checking its resolved
+    // height still detects an over-depth later root without recursing anew.
+    const auto extra = compound_field(FieldLogicalKind::Tuple, 1, 0xee000012, "Extra", {top});
+    fields.push_back(extra);
+    expect_error(BinaryPayloadCodec::from_snapshot(snapshot(fields, {top, extra._id}), sample_schema, 8),
+                 ErrorCode::InvalidArgument, "field.depth");
+  }
+
   class PayloadRegistryTest : public testing::Test
   {
   protected:
@@ -794,13 +1198,17 @@ namespace
       fs::remove_all(_root, ignored);
     }
 
-    CreatedSession create() const
+    CreatedSession create(bool enableTextPools = false) const
     {
       SessionOptions options;
       options._name = "Payload examples";
       options._directory = _root / "session";
       options._maxLogBytes = 1048576;
       options._limits = CapacityLimits::empty().tasks(2).fields(4).message_schemas(4);
+      if (enableTextPools)
+      {
+        options._limits.symbols(8).string_pool_bytes(256);
+      }
       TaskDescriptor creator;
       creator._name = "Setup";
       return require_value(Session::create(options, creator));
@@ -819,6 +1227,115 @@ namespace
 
     fs::path _root;
   };
+
+  TEST_F(PayloadRegistryTest, PooledFieldsRequireMatchingSessionContextAndOwnDecodedText)
+  {
+    const std::string symbolText = "\xce\xa9\xf0\x9f\x94\xa5"; // Two Unicode scalar values, six UTF-8 bytes.
+    const std::string stringText{"Desk\0\xce\xb2", 7};
+    const std::array<PayloadValue, 2> values{SymbolValue{symbolText}, Utf8StringValue{stringText}};
+    const auto golden = octets({1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0});
+    std::optional<BinaryPayloadCodec> retained;
+    {
+      auto created = create(true);
+      auto registry = created._creator.registry();
+      const auto symbol = pooled_field(FieldLogicalKind::Symbol, 2, 0xee000001, "Market");
+      const auto string = pooled_field(FieldLogicalKind::Utf8String, 7, 0xee000002, "Desk");
+      require_value(registry.register_field(symbol));
+      require_value(registry.register_field(string));
+      MessageDescriptor message;
+      message._schema = sample_schema;
+      message._name = "TradingDesk";
+      message._fields = {symbol._id, string._id};
+      require_value(registry.register_message(message));
+
+      const auto definitions = require_value(registry.snapshot());
+      const auto unbound = require_value(BinaryPayloadCodec::from_snapshot(definitions, sample_schema, 12));
+      EXPECT_TRUE(unbound.uses_text_pools());
+      EXPECT_EQ(unbound.pool_session(), SessionId{});
+      expect_error(unbound.encode(values), ErrorCode::InvalidState, "payload.text_pools");
+      expect_error(unbound.validate(golden), ErrorCode::InvalidState, "payload.text_pools");
+      expect_error(unbound.decode(golden), ErrorCode::InvalidState, "payload.text_pools");
+
+      // Binding resolves the Session namespace. Encoding looks up existing
+      // text, and the application controls when entries consume pool space.
+      retained.emplace(require_value(BinaryPayloadCodec::from_registry(registry, sample_schema, 12)));
+      EXPECT_EQ(retained->pool_session(), created._session.identity());
+      EXPECT_EQ(retained->payload_size(), 12u);
+      auto pools = require_value(created._session.text_pools());
+      expect_error(retained->encode(values), ErrorCode::NotFound);
+      EXPECT_EQ(require_value(pools.usage())._symbols, 0u);
+      EXPECT_EQ(require_value(pools.usage())._strings, 0u);
+      require_value(pools.intern_symbol(symbolText));
+      require_value(pools.intern_string(stringText));
+      EXPECT_EQ(require_value(retained->encode(values)), golden);
+      require_value(retained->validate(golden));
+    }
+
+    // An open codec keeps read access without keeping a Task claim, and each
+    // decoded value owns its text after even that codec is destroyed.
+    auto reopened = require_value(Session::attach(_root / "session"));
+    auto replacement = require_value(reopened.attach_task(TaskId{1}));
+    EXPECT_EQ(replacement.claim()._incarnation, 2u);
+    auto decoded = require_value(retained->decode(golden));
+    retained.reset();
+    EXPECT_EQ(decoded, (std::vector<PayloadValue>(values.begin(), values.end())));
+  }
+
+  TEST_F(PayloadRegistryTest, NestedPooledTextChecksWireLimitsAndChargesEveryMaterializedReference)
+  {
+    auto created = create(true);
+    auto pools = require_value(created._session.text_pools());
+    const std::string word = "\xce\xb2";
+    const std::string twoCharacters = "\xce\xb2\xce\xb3";
+    require_value(pools.intern_symbol(word));
+    require_value(pools.intern_symbol(twoCharacters));
+    require_value(pools.intern_string(word));
+    require_value(pools.intern_string(twoCharacters));
+    const auto symbol = pooled_field(FieldLogicalKind::Symbol, 1, 0xee000001, "Code");
+    const auto string = pooled_field(FieldLogicalKind::Utf8String, 2, 0xee000002, "Text");
+    const auto group = compound_field(FieldLogicalKind::RepeatingGroup, 28, 0xee000003, "Rows",
+                                        {symbol._id, string._id}, 2);
+    const auto definitions = snapshot({group, string, symbol}, {group._id});
+    const auto wire = require_value(BinaryPayloadCodec::from_snapshot(definitions, sample_schema, 28, pools));
+    const TupleValue row{{SymbolValue{word}, Utf8StringValue{word}}};
+    const std::array<PayloadValue, 1> values{GroupValue{{row, row}}};
+    const auto bytes = require_value(wire.encode(values));
+    const auto golden = octets({2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+                                 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0});
+    EXPECT_EQ(bytes, golden);
+    require_value(wire.validate(golden));
+    // Both rows carry the same references. Each owning occurrence still
+    // consumes its actual UTF-8 length from the decode budget.
+    expect_error(wire.decode(golden, 7), ErrorCode::CapacityExceeded);
+    EXPECT_EQ(require_value(wire.decode(golden, 8)), (std::vector<PayloadValue>{values.front()}));
+
+    auto wrongSymbol = golden;
+    wrongSymbol[4] = std::byte{2};
+    expect_error(wire.validate(wrongSymbol), ErrorCode::InvalidArgument);
+    expect_error(wire.decode(wrongSymbol), ErrorCode::InvalidArgument);
+    auto wrongString = golden;
+    wrongString[8] = std::byte{2};
+    expect_error(wire.validate(wrongString), ErrorCode::InvalidArgument);
+    expect_error(wire.decode(wrongString), ErrorCode::InvalidArgument);
+    auto unassigned = golden;
+    unassigned[20] = std::byte{0xff};
+    expect_error(wire.validate(unassigned), ErrorCode::NotFound);
+
+    // A missing reference or invalid UTF-8 in the last row leaves caller
+    // storage intact even though staging read the first row successfully.
+    std::vector<std::byte> output(bytes.size(), std::byte{0x5a});
+    const auto unchanged = output;
+    const TupleValue unknown{{SymbolValue{word}, Utf8StringValue{"x"}}};
+    const std::array<PayloadValue, 1> missing{GroupValue{{row, unknown}}};
+    expect_error(wire.encode_into(missing, output), ErrorCode::NotFound);
+    EXPECT_EQ(output, unchanged);
+    const TupleValue malformed{{SymbolValue{word}, Utf8StringValue{"\xc0\x80"}}};
+    const std::array<PayloadValue, 1> invalid{GroupValue{{row, malformed}}};
+    expect_error(wire.encode_into(invalid, output), ErrorCode::InvalidArgument, "payload.values");
+    EXPECT_EQ(output, unchanged);
+    require_value(wire.encode_into(values, output));
+    EXPECT_EQ(output, golden);
+  }
 
   TEST_F(PayloadRegistryTest, ExactVersionsRemainUsableAfterSessionClosureWithoutRetainingClaims)
   {

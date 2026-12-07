@@ -2,7 +2,7 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry messages between those participants.
 
-Framework **0.8.5** adds explicit reclamation of consumed disk-limited history. The thirty lessons below use public headers and real public calls, with explicit configuration and error handling. The [complete interface review](public-interface.md) identifies runnable features and planned methods.
+Framework **0.9.9** integrates Milestone 9. The 37 lessons below use public headers and real public calls, with explicit configuration and error handling. [Milestone 9 completion review](milestones/milestone-9-completion.md) · [Interface review](public-interface.md)
 
 Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings. Lesson 21 publishes one message to two independent consumers and shows what happens when one Queue fills. Lesson 22 puts these calls together in five cooperating processes.
 
@@ -10,7 +10,7 @@ Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and cap
 
 Acknowledgment remains the default for recorded Sources. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Recorded Queues retain accepted messages for replay in either acknowledgment mode. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay. Ephemeral Queues carry live messages without a processing acknowledgment or replay history. [Lesson 27](#27-send-live-telemetry-through-an-ephemeral-queue) demonstrates the shared-memory profile.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.8** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
+Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.13** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -40,7 +40,7 @@ For example, a feed and an order generator can each have their own queue in a ri
 
 ## Build the examples
 
-Use Linux or macOS with a C++20 compiler, CMake 3.20 or later, and Boost 1.70 or later. The normal test build also needs GoogleTest and Python 3.9 or later. The [README build instructions](../README.md#build-and-test) give an Ubuntu package command. CMake fetches the pinned cpptoml headers for TOML loading; see the README for the offline override.
+Use Linux or macOS with a C++20 compiler, CMake 3.20 or later, and Boost 1.70 or later. The normal test build also needs GoogleTest and Python 3.9 or later. CMake fetches pinned releases of cpptoml for TOML loading and RE2 for Field patterns. The build instructions give an Ubuntu package command and offline dependency overrides. [Build and test](../README.md#build-and-test)
 
 Lessons 1–13 are included in milestone-3 integration release `0.3.7` on `main`; lessons 14–17 join the milestone-4 staging branch at `0.4.8`–`0.4.12`. The [milestone review plan](milestones/milestone-3.md) records the six reviewed steps that added encoding, capture, and inspection to the earlier Registry lessons. Use the guide and examples from the same checkout so commands match the API you build.
 
@@ -59,7 +59,7 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_30_reclaim_recorded_history`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_37_serialize_payloads`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -527,7 +527,7 @@ if (const auto* error = std::get_if<angaria::Error>(&payload_result))
 auto payload = std::get<std::vector<std::byte>>(std::move(payload_result));
 ```
 
-Fixed ASCII has no automatic terminator, padding, trimming, or truncation. `IBM` needs three explicit spaces to fill the six-byte Field here. A NUL byte is also permitted and preserved; it does not end the Field. Larger 128- and 256-bit Fields, UTF-8 pooled strings, and additional text representations follow in milestone 9.
+Fixed ASCII has no automatic terminator, padding, trimming, or truncation. `IBM` needs three explicit spaces to fill the six-byte Field here. A NUL byte is also permitted and preserved; it does not end the Field. [Lesson 33](#33-encode-dates-times-and-other-fixed-width-scalars) uses the larger 128- and 256-bit masks.
 
 Look for these complete output lines:
 
@@ -636,7 +636,7 @@ Record encoding only: no messages were sent.
 
 `decode_view` returns a header value plus a **borrowed span** into the input record's payload bytes. Keep that input buffer alive and unchanged while using the span. `decode` instead copies the payload into an owning `MessageRecord`. The example destroys the original encoded buffer, then successfully decodes the owning record's retained payload.
 
-`retained.view().message()` provides a `MessageView` whose payload is the original 16 application bytes. This adapter borrows the owning record, so keep that record alive too. It supplies the view shape accepted by direct send in lesson 14; this lesson makes no Queue call. The portable 80-byte header is separate from the native arena's storage and receipt records. Recognition of JSON, XML, CSV, or Text in a record header also does not provide a serializer for those formats; typed decoding here uses the Binary payload codec.
+`retained.view().message()` provides a `MessageView` whose payload is the original 16 application bytes. This adapter borrows the owning record, so keep that record alive too. It supplies the view shape accepted by direct send in lesson 14; this lesson makes no Queue call. The portable 80-byte header is separate from the native arena's storage and receipt records. This lesson uses the Binary payload codec. [Lesson 37](#37-serialize-the-same-values-in-four-text-formats) uses the text payload codec for JSON, XML, CSV, and text.
 
 ## 12. Capture and inspect multiple message types
 
@@ -1404,6 +1404,137 @@ After the endpoints closed, the archive replayed the order as its only record.
 
 In an application, keep the order receiver moving even when the telemetry receiver is blocked. Separate Tasks and Queues give these paths separate credit and storage. Their processes can still compete for host resources such as CPU and memory. [Ephemeral Queue contract](ephemeral-queue.md) · [Milestone 8 completion review](milestones/milestone-8-completion.md)
 
+## 32. Carry FIX TagValue and SBE bytes
+
+**FIX TagValue** represents a Financial Information eXchange (FIX) message as `tag=value` fields separated by the byte `0x01`. **Simple Binary Encoding (SBE)** represents messages as binary fields defined by an application schema. In the [TOML setup](../examples/primer/labeled-payloads.toml), both Angaria schemas use the bounded byte profile from lesson 23. `Heartbeat` has `payload_format = "fix_tag_value"` with a maximum of 128 bytes. `Sample` has `payload_format = "sbe"` with a maximum of 32 bytes.
+
+The [program](../examples/primer/32_labeled_payloads.cpp) starts with the encoded bytes of a FIX heartbeat and an SBE sample. Its producer checks each schema's label through `payload_format()` and puts that label and the message's actual byte count in the header. Its consumer reads the borrowed bytes before the next receive. After closing the Source, it reads both messages back from the recorded log and checks their labels, lengths, and bytes.
+
+```sh
+mkdir "$primer_workspace/32-labeled-payloads"
+cp examples/primer/labeled-payloads.toml "$primer_workspace/32-labeled-payloads/settings.toml"
+./build/angaria_primer_32_labeled_payloads "$primer_workspace/32-labeled-payloads/settings.toml"
+```
+
+```text
+Received FIX TagValue (73 bytes).
+Received SBE (12 bytes).
+Replay preserved both payload labels, lengths, and bytes.
+```
+
+Angaria checks that the header label matches the configured schema and that the byte count fits its limit. The sending application encodes the payload, and the receiving application interprets and validates those bytes using its own rules. SBE bytes can contain zeroes, so pass a span with its full length. [Bounded-byte contract](bounded-byte-payloads.md)
+
+## 33. Encode dates, times, and other fixed-width scalars
+
+A **scalar** is one value in a message. The [program](../examples/primer/33_scalar_formats.cpp) creates a Session from [TOML version 4](../examples/primer/scalar-formats.toml) and finds version 1 of its `MonitoringSample` Binary schema. Its Fields use 128- and 256-bit masks, a calendar date, a local clock, a UTC date-time, a timestamp, a duration, a sequence number, and a GUID, which is a 16-byte identifier.
+
+Use `std::chrono` to construct dates and times in C++. The local clock in this lesson is 13:15 with a UTC offset of +05:30. The offset is the difference between the local clock and UTC. Angaria packs the clock as elapsed time since midnight and retains the numeric offset because this Field uses `zone = "recorded_offset"`. The timestamp separately identifies an instant measured from the Unix epoch, 1970-01-01 at midnight UTC. The duration stores a signed count of microseconds.
+
+The lesson compiles a codec from the Registry with a 128-byte limit. It encodes and decodes the sample, checks all nine returned values, then tries an impossible calendar date. The encoded byte vector and the decoded value vector own their contents. The operations run locally in the application.
+
+```sh
+mkdir "$primer_workspace/33-scalar-formats"
+cp examples/primer/scalar-formats.toml "$primer_workspace/33-scalar-formats/settings.toml"
+./build/angaria_primer_33_scalar_formats "$primer_workspace/33-scalar-formats/settings.toml"
+```
+
+```text
+Round-tripped 9 Fields in 116 Binary bytes.
+Local clock counts 795 minutes since midnight, with UTC offset +330 minutes.
+Sequence is 42.
+February 30 returned InvalidArgument.
+```
+
+The sample number 42 belongs to the application. Angaria assigns separate identities when the application publishes a message to a Queue. [Scalar representations and limits](scalar-formats.md)
+
+## 34. Combine arrays, tuples, and repeating groups
+
+A **fixed array** uses the same Field definition for every element. A **tuple** keeps a fixed set of Fields in a declared order, and their types can differ. A **repeating group** uses a single row definition and carries as many rows as the application needs, up to a declared limit.
+
+The [TOML file](../examples/primer/compound-fields.toml) declares a room sensor message. `CurrentReadings` is an array of three unsigned readings. `Status` is a tuple with the sensor ID and a Boolean ready flag. Each `History` row contains that same status tuple and one reading. Define a child Field before the configuration entry that refers to it.
+
+The [program](../examples/primer/34_compound_fields.cpp) compiles the exact schema and constructs its values with `ArrayValue`, `TupleValue`, and `GroupValue`. It encodes and decodes two history rows, checks the full round trip, and tries an empty history and one with too many rows. The returned bytes and decoded values own their contents.
+
+```sh
+mkdir "$primer_workspace/34-compound-fields"
+cp examples/primer/compound-fields.toml "$primer_workspace/34-compound-fields/settings.toml"
+./build/angaria_primer_34_compound_fields "$primer_workspace/34-compound-fields/settings.toml"
+```
+
+```text
+Round-tripped three readings, one status tuple, and 2 history rows in 24 Binary bytes.
+An empty history group uses 24 Binary bytes for the same message.
+Four history rows returned InvalidArgument.
+```
+
+The message uses six bytes for its array and two for its status tuple. The group uses four bytes for the active row count and four for each of three reserved row slots. Every message therefore uses 24 bytes, and the decoder returns as many history rows as the count describes. [Compound Field contract](compound-fields.md)
+
+## 35. Share text with Symbols and UTF-8 strings
+
+A **text pool** stores text once so that messages can carry a small number that refers to it. To **intern** text means to add it to the pool or reuse its number when the exact text is already there. A `Symbol` suits short labels that appear repeatedly, such as a market name. A `Utf8String` suits longer text, such as a description. Both use UTF-8, an encoding that represents text from many languages.
+
+The sample Session reserves one distinct Symbol in `limits.symbols` and 4096 bytes of string storage in `limits.string_pool_bytes`. The `Label` Field accepts at most eight Unicode scalar values. The `é` in `café` counts as one scalar value and uses two UTF-8 bytes. The `Description` Field accepts at most 32 UTF-8 bytes per value. The string pool budget covers all distinct stored strings and their record overhead. [Text pool TOML file](../examples/primer/text-pools.toml)
+
+The program calls `intern_symbol` and `intern_string` before encoding. `BinaryPayloadCodec` looks up the text in those pools and writes a four-byte Symbol reference and an eight-byte string reference. It opens a second attachment to the same Session and decodes using that attachment's Registry. Both attachments can resolve the same references, and the decoded values own copies of their text. [Runnable lesson](../examples/primer/35_text_pools.cpp)
+
+```sh
+mkdir "$primer_workspace/35-text-pools"
+cp examples/primer/text-pools.toml "$primer_workspace/35-text-pools/settings.toml"
+./build/angaria_primer_35_text_pools "$primer_workspace/35-text-pools/settings.toml"
+```
+
+```text
+Repeating the symbol reused its reference.
+Round-tripped pooled UTF-8 text in 12 Binary bytes after attachment.
+A second distinct symbol returned CapacityExceeded.
+```
+
+Angaria keeps pool entries for the life of the Session. Repeating a value also works after the pool reaches its capacity. Keep the matching Session available to decode saved payload bytes that use its pooled references. [Text pool contract](text-pools.md)
+
+## 36. Check Field values against a schema
+
+A **constraint** is a rule about which values a Field accepts. The quote schema uses TOML version 7. It allows a `Price` from 0 through 999 and labels it in `ticks`, the price steps the application uses. The label describes the value without changing it. `Code` holds four ASCII bytes. Its `pattern`, `[A-Z]{4}`, requires four capital letters. Angaria checks the whole code against that pattern. [Quote schema](../examples/primer/field-constraints.toml)
+
+`Flags` is a **bit mask**, a number whose individual bits act as switches. The example imports `0x0001`, a hexadecimal number with bit 0 set. `flags.set(7, 16)` turns on bit 7 in the 16-bit Field. It checks the operation before it encodes a quote whose three values meet the schema. The decoder recovers the same price, code, and flags. [Runnable lesson](../examples/primer/36_field_constraints.cpp)
+
+```sh
+mkdir "$primer_workspace/36-field-constraints"
+cp examples/primer/field-constraints.toml "$primer_workspace/36-field-constraints/settings.toml"
+./build/angaria_primer_36_field_constraints "$primer_workspace/36-field-constraints/settings.toml"
+```
+
+```text
+Built the 16-bit flags mask 0x0081.
+Round-tripped BOND at 125 ticks in 14 Binary bytes.
+An out-of-range price returned InvalidArgument.
+A lowercase quote code returned InvalidArgument.
+```
+
+The price still takes eight bytes, the code takes four, and the mask takes two. Both an out-of-range price and a lowercase code fit their Field widths. The constraints give the codec enough information to reject those values before the application sends them. Typed decoding and native admission check the same rules. [Field operations and constraints](field-operations.md)
+
+## 37. Serialize the same values in four text formats
+
+To **serialize** a message is to turn its values into an ordered representation you can save or pass to another program. `TextPayloadCodec` uses one exact schema version to serialize and parse JSON, XML, CSV, and plain text. The caller picks the format and supplies the schema. The decoded values own their data.
+
+The program supplies a small Registry snapshot in memory and sets two limits of 1024 text bytes and 16 value nodes. A node is a single value or a list, including the outer message. `SensorReport` contains an ASCII sensor label and a `History` repeating group with room for three rows. Each row contains a `Sample` tuple with a reading and a Boolean ready flag. In JSON, the outer list holds the label and the history. The history holds two active rows, each with its own sample tuple. [Runnable lesson](../examples/primer/37_serialize_payloads.cpp) · [Compound Fields](#34-combine-arrays-tuples-and-repeating-groups)
+
+```sh
+./build/angaria_primer_37_serialize_payloads
+```
+
+```text
+JSON ["R<&1",[[[20,true]],[[21,false]]]]
+Round-tripped JSON.
+Round-tripped XML.
+Round-tripped CSV.
+Round-tripped text.
+A sample without its ready flag returned InvalidArgument.
+```
+
+The same label includes `<` and `&` in every format. XML escapes those characters in its string element. CSV keeps a JSON token for each Field in its own cell. Plain text puts the Field name and JSON value on one line. The last call leaves the ready flag out of a sample tuple, so the parser reports an error. [Serialization contract](serialization.md)
+
+For a recorded Binary message, check the result of `archive.catalog()` and pass the snapshot and the record's exact schema to `TextPayloadCodec::from_snapshot`. Decode the Binary message into owning values first, then serialize those values to the chosen text format. If the Binary schema uses pooled Fields, use the matching Session pools for Binary decoding. Lesson 32 shows how to open the archive and read back its records. [Recorded archive walkthrough](#32-carry-fix-tagvalue-and-sbe-bytes) · [Pool lifetime](#35-share-text-with-symbols-and-utf-8-strings)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1465,13 +1596,12 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 9 | Use advanced Field types, shared pools, and additional serialization formats. |
 | 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.

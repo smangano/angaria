@@ -71,7 +71,9 @@ namespace angaria
     Xml,
     Csv,
     Text,
-    OpaqueBytes
+    OpaqueBytes,
+    FixTagValue,
+    Sbe
   };
 
   enum class PayloadProfile
@@ -290,7 +292,52 @@ namespace angaria
     Boolean,
     Bits,
     Enumeration,
-    FixedAscii
+    FixedAscii,
+    Date,
+    Time,
+    DateTime,
+    Timestamp,
+    Duration,
+    Sequence,
+    Guid,
+    Array,
+    Tuple,
+    RepeatingGroup,
+    Symbol,
+    Utf8String
+  };
+
+  enum class DateShape
+  {
+    CalendarDate,
+    YearMonth,
+    Year,
+    MonthDay
+  };
+
+  enum class ClockNotation
+  {
+    TwentyFourHour,
+    TwelveHour
+  };
+
+  enum class ZoneRepresentation
+  {
+    Utc,
+    RecordedOffset
+  };
+
+  enum class DurationUnit
+  {
+    Years,
+    Months,
+    Days,
+    Hours,
+    Minutes,
+    Seconds,
+    Milliseconds,
+    Microseconds,
+    Nanoseconds
   };
 
   // Metadata numbers retain signedness and the entire 64-bit range. The
@@ -309,8 +356,36 @@ namespace angaria
   {
     FieldLogicalKind _kind{FieldLogicalKind::None};
     std::vector<EnumeratorDescriptor> _enumerators{};
+    DateShape _dateShape{DateShape::CalendarDate};
+    ClockNotation _clockNotation{ClockNotation::TwentyFourHour};
+    ZoneRepresentation _zone{ZoneRepresentation::Utc};
+    // Array stores one element Field and its repeat count. Tuple stores ordered
+    // member Fields and a zero count. RepeatingGroup stores ordered row Fields
+    // and its maximum row count. Each reference names an immutable definition.
+    std::vector<FieldId> _compoundFields{};
+    std::uint32_t _compoundCount{};
+    // Symbol counts Unicode scalar values. Utf8String counts encoded bytes.
+    // Pooled Fields require an explicit positive limit. Other kinds use zero.
+    std::uint32_t _textLimit{};
 
     bool operator==(const FieldLogicalMetadata&) const = default;
+  };
+
+  using FieldBound = std::variant<std::int64_t, std::uint64_t, double>;
+
+  struct FieldConstraints
+  {
+    std::optional<FieldBound> _minimum{};
+    std::optional<FieldBound> _maximum{};
+    std::optional<std::string> _pattern{};
+    std::optional<std::string> _units{};
+
+    constexpr bool empty() const noexcept
+    {
+      return !_minimum && !_maximum && !_pattern && !_units;
+    }
+
+    bool operator==(const FieldConstraints&) const = default;
   };
 
   struct FieldDescriptor
@@ -321,6 +396,7 @@ namespace angaria
     std::uint32_t _size{};
     std::string _doc{};
     FieldLogicalMetadata _logical{};
+    FieldConstraints _constraints{};
   };
 
   struct MessageDescriptor
@@ -331,6 +407,13 @@ namespace angaria
     std::string _doc{};
     PayloadProfile _payloadProfile{PayloadProfile::FixedBinary};
     std::optional<std::uint64_t> _maxPayloadBytes{};
+    std::optional<PayloadFormat> _payloadFormat{};
+
+    constexpr PayloadFormat payload_format() const noexcept
+    {
+      return _payloadFormat.value_or(_payloadProfile == PayloadProfile::FixedBinary
+          ? PayloadFormat::Binary : PayloadFormat::OpaqueBytes);
+    }
   };
   struct RegistrationMetadata
   {

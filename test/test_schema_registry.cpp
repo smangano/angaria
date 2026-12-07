@@ -553,6 +553,12 @@ namespace
     EXPECT_EQ(require_value(actor.register_message(bounded)), bounded._schema);
     const auto before = observe();
     EXPECT_EQ(require_value(actor.register_message(bounded)), bounded._schema);
+    auto explicitDefault = bounded;
+    explicitDefault._payloadFormat = PayloadFormat::OpaqueBytes;
+    EXPECT_EQ(require_value(actor.register_message(explicitDefault)), bounded._schema);
+    explicitDefault = fixed;
+    explicitDefault._payloadFormat = PayloadFormat::Binary;
+    EXPECT_EQ(require_value(actor.register_message(explicitDefault)), fixed._schema);
 
     auto changed = bounded;
     changed._maxPayloadBytes = *bounded._maxPayloadBytes + 1;
@@ -574,6 +580,139 @@ namespace
     EXPECT_EQ(historical._messages[0]._descriptor._schema, fixed._schema);
     EXPECT_EQ(historical._messages[0]._descriptor._payloadProfile, PayloadProfile::FixedBinary);
     EXPECT_FALSE(historical._messages[0]._descriptor._maxPayloadBytes);
+  }
+
+  // A label is part of an exact schema definition. A new version can use
+  // another label while the older label remains readable after attachment.
+  TEST_F(SchemaRegistryTest, LabeledSchemasPreserveTheirExactVersionThroughAttachment)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    auto schema = message(1, 1, "WireOrder");
+    schema._payloadProfile = PayloadProfile::BoundedBytes;
+    schema._maxPayloadBytes = 128;
+    schema._payloadFormat = PayloadFormat::FixTagValue;
+    const auto fix = require_value(actor.register_message(schema));
+    const auto revision = require_value(actor.metadata(fix))._revision;
+    const auto beforeRetry = observe();
+    EXPECT_EQ(require_value(actor.register_message(schema)), fix);
+    schema._payloadFormat = PayloadFormat::Sbe;
+    expect_error(actor.register_message(schema), ErrorCode::SchemaConflict);
+    EXPECT_EQ(observe(), beforeRetry);
+    schema._schema._version = 2;
+    const auto sbe = require_value(actor.register_message(schema));
+
+    auto attached = require_value(Session::attach(_directory));
+    const auto registry = attached.registry();
+    EXPECT_EQ(require_value(registry.describe_message(fix)).payload_format(), PayloadFormat::FixTagValue);
+    EXPECT_EQ(require_value(registry.describe_message(sbe)).payload_format(), PayloadFormat::Sbe);
+    const auto historical = require_value(registry.snapshot(revision));
+    ASSERT_EQ(historical._messages.size(), 1u);
+    EXPECT_EQ(historical._messages.front()._descriptor.payload_format(), PayloadFormat::FixTagValue);
+  }
+
+  TEST_F(SchemaRegistryTest, TemporalAttributesArePartOfExactFieldIdentity)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    auto date = field(0xee000001, "Date", EFieldBase::BASE_DATE, 2);
+    date._logical._kind = FieldLogicalKind::Date;
+    date._logical._dateShape = DateShape::Year;
+    auto time = field(0xee000002, "Time", EFieldBase::BASE_TIME, 12);
+    time._logical._kind = FieldLogicalKind::Time;
+    time._logical._clockNotation = ClockNotation::TwelveHour;
+    time._logical._zone = ZoneRepresentation::RecordedOffset;
+    EXPECT_EQ(require_value(actor.register_field(date)), date._id);
+    EXPECT_EQ(require_value(actor.register_field(time)), time._id);
+    const auto before = observe();
+
+    // Each change is independently valid and fits the same bytes. It still
+    // changes the meaning of the registered Field and must fail exact retry.
+    auto changed = date;
+    changed._logical._dateShape = DateShape::MonthDay;
+    expect_error(actor.register_field(changed), ErrorCode::Conflict);
+    changed = time;
+    changed._logical._clockNotation = ClockNotation::TwentyFourHour;
+    expect_error(actor.register_field(changed), ErrorCode::Conflict);
+    EXPECT_EQ(require_value(actor.register_field(date)), date._id);
+    EXPECT_EQ(require_value(actor.register_field(time)), time._id);
+    EXPECT_EQ(observe(), before);
+
+    auto reopened = require_value(Session::attach(_directory));
+    EXPECT_EQ(require_value(reopened.registry().describe_field(date._id))._logical, date._logical);
+    EXPECT_EQ(require_value(reopened.registry().describe_field(time._id))._logical, time._logical);
+  }
+
+  TEST_F(SchemaRegistryTest, CompoundFieldsRequireEarlierChildrenAndPreserveOrderedIdentity)
+  {
+    auto created = create();
+    auto actor = created._creator.registry();
+    const auto price = field(0xee000001, "Price", EFieldBase::BASE_INT64, 8);
+    const auto size = field(0xee000002, "Size", EFieldBase::BASE_UINT64, 8);
+    auto levels = field(0xee000003, "Levels", EFieldBase::BASE_BYTES, 24);
+    levels._logical._kind = FieldLogicalKind::Array;
+    levels._logical._compoundCount = 3;
+    levels._logical._compoundFields = {size._id};
+
+    // Even a well-shaped array needs an existing child. A failed registration
+    // leaves both its index slot and the immutable history untouched.
+    const auto empty = observe();
+    expect_error(actor.register_field(levels), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), empty);
+
+    require_value(actor.register_field(price));
+    require_value(actor.register_field(size));
+    auto malformed = levels;
+    --malformed._size;
+    const auto registeredChildren = observe();
+    expect_error(actor.register_field(malformed), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), registeredChildren);
+    require_value(actor.register_field(levels));
+
+    auto row = field(0xee000004, "Row", EFieldBase::BASE_BYTES, 40);
+    row._logical._kind = FieldLogicalKind::Tuple;
+    row._logical._compoundFields = {levels._id, price._id, size._id};
+    require_value(actor.register_field(row));
+    auto group = field(0xee000005, "Rows", EFieldBase::BASE_BYTES, 84);
+    group._logical._kind = FieldLogicalKind::RepeatingGroup;
+    group._logical._compoundCount = 2;
+    group._logical._compoundFields = {row._id};
+    require_value(actor.register_field(group));
+    const auto quote = message(1, 1, "Quote", {group._id});
+    require_value(actor.register_message(quote));
+
+    const auto beforeRetry = observe();
+    EXPECT_EQ(require_value(actor.register_field(row)), row._id);
+    auto changedOrder = row;
+    std::swap(changedOrder._logical._compoundFields[1], changedOrder._logical._compoundFields[2]);
+    expect_error(actor.register_field(changedOrder), ErrorCode::Conflict);
+    EXPECT_EQ(observe(), beforeRetry);
+
+    auto reopened = require_value(Session::attach(_directory));
+    const auto reader = reopened.registry();
+    EXPECT_EQ(require_value(reader.describe_field(group._id))._logical, group._logical);
+    EXPECT_EQ(require_value(reader.describe_field(row._id))._logical, row._logical);
+    EXPECT_EQ(require_value(reader.describe_message(quote._schema))._fields, quote._fields);
+  }
+
+  TEST_F(SchemaRegistryTest, CompoundDepthLimitCountsEveryNestedLayer)
+  {
+    auto created = create(24);
+    auto actor = created._creator.registry();
+    auto child = require_value(actor.register_field(field(0xee000000, "Leaf")));
+    for (unsigned depth = 1; depth <= 16; ++depth)
+    {
+      auto node = field(0xee000000u + depth, "Level" + std::to_string(depth), EFieldBase::BASE_BYTES, 8);
+      node._logical._kind = FieldLogicalKind::Tuple;
+      node._logical._compoundFields = {child};
+      child = require_value(actor.register_field(node));
+    }
+    auto excessive = field(0xee000011, "TooDeep", EFieldBase::BASE_BYTES, 8);
+    excessive._logical._kind = FieldLogicalKind::Tuple;
+    excessive._logical._compoundFields = {child};
+    const auto before = observe();
+    expect_error(actor.register_field(excessive), ErrorCode::InvalidArgument);
+    EXPECT_EQ(observe(), before);
   }
 
   // Unknown wire identities and malformed text are invalid input. Recognized

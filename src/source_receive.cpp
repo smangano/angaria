@@ -12,12 +12,27 @@ namespace angaria::detail
   {
     using Clock = std::chrono::steady_clock;
 
-    void require_active(const SourceQueueSetState& state)
+    void preflight_source(const std::shared_ptr<SourceQueueSetState>& state)
+    {
+      // Binding copies the Task's owner affinity. Keep the original diagnostic
+      // path for missing, closed, or foreign handles before touching the slot.
+      if (!state || !mapped::owns_process(state->_process) ||
+          (state->_threadAffine && state->_ownerThread != std::this_thread::get_id()) ||
+          !state->_reservation || state->_reservation->_phase.load(std::memory_order_acquire) != SourcePhase::Active)
+      {
+        (void)runtime_source_task(state);
+      }
+    }
+
+    void require_active_owner(const SourceQueueSetState& state)
     {
       if (!state._reservation || state._reservation->_phase.load(std::memory_order_acquire) != SourcePhase::Active)
       {
         runtime_fail(ErrorCode::InvalidState, "source", "Source is closed");
       }
+      // Close clears the retained Task only while holding this same slot. Use
+      // the live claim by reference instead of atomically copying its handle.
+      runtime_check_messaging_owner(state._task);
     }
 
     void check_stop(const std::stop_token& stop)
@@ -54,7 +69,7 @@ namespace angaria::detail
     {
       const bool finite = timeout.count() > 0;
       const auto start = finite ? Clock::now() : Clock::time_point{};
-      const auto task = runtime_source_task(state);
+      preflight_source(state);
       if (timeout.count() < 0)
       {
         runtime_fail(ErrorCode::InvalidArgument, "source.timeout", "Receive timeout cannot be negative");
@@ -86,7 +101,7 @@ namespace angaria::detail
         }
         std::this_thread::yield();
       }
-      require_active(*state);
+      require_active_owner(*state);
       check_stop(stop);
       auto* notification = finite ? state->_consumer.notification() : nullptr;
       for (;;)
@@ -156,10 +171,10 @@ namespace angaria::detail
   {
     try
     {
-      const auto task = runtime_source_task(state);
+      preflight_source(state);
       SourceOperationScope operation(state->_operation);
       operation.acquire_mutation();
-      require_active(*state);
+      require_active_owner(*state);
       return state->_consumer.acknowledge(token);
     }
     catch (...)
@@ -172,10 +187,10 @@ namespace angaria::detail
   {
     try
     {
-      const auto task = runtime_source_task(state);
+      preflight_source(state);
       SourceOperationScope operation(state->_operation);
       operation.acquire_mutation();
-      require_active(*state);
+      require_active_owner(*state);
       return state->_consumer.release(token);
     }
     catch (...)

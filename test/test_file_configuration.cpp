@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -1453,7 +1454,7 @@ fields = ["Price"]
     };
     const auto valid = complete_configuration();
     const std::array invalid{
-        Invalid{"config_version = 1", "config_version = 4", "config_version"},
+        Invalid{"config_version = 1", "config_version = 8", "config_version"},
         Invalid{"tasks = 8", "tasks = -1", "tasks"},
         Invalid{"tasks = 8", "tasks = 4294967296", "tasks"},
         Invalid{"priority = 7", "priority = -1", "priority"},
@@ -1791,6 +1792,9 @@ fields = []
     EXPECT_EQ(bounded._maxPayloadBytes, 513u);
     EXPECT_TRUE(bounded._fields.empty());
     EXPECT_EQ(require_value(registry.describe_message(SchemaId{MessageType{2}, 3}))._maxPayloadBytes, 1u);
+    const auto explicitDefault = replace_once(text, "max_payload_bytes = 513",
+                                              "max_payload_bytes = 513\npayload_format = \"opaque_bytes\"");
+    require_value(Session::attach_from_file(write_configuration(explicitDefault)));
     EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), before);
 
     const auto changedBound = replace_once(text, "max_payload_bytes = 513", "max_payload_bytes = 514");
@@ -1800,6 +1804,47 @@ fields = []
                                             "payload_profile = \"fixed_binary\"\nfields = []");
     expect_error(Session::attach_from_file(write_configuration(changedProfile)), ErrorCode::ConfigurationMismatch,
                  "messages[1].payload_profile");
+    EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), before);
+  }
+
+  // TOML creates the same exact, immutable definitions as C++ registration.
+  // Attaching a file with a different label cannot reinterpret existing bytes.
+  TEST_F(FileConfigurationTest, CreatesAndChecksExactFixTagValueAndSbeLabels)
+  {
+    const auto text = replace_once(complete_configuration(), "config_version = 1", "config_version = 3") + R"toml(
+[[messages]]
+name = "Quote"
+type = 1
+version = 3
+payload_profile = "bounded_bytes"
+payload_format = "fix_tag_value"
+max_payload_bytes = 512
+
+[[messages]]
+name = "Quote"
+type = 1
+version = 4
+payload_profile = "bounded_bytes"
+payload_format = "sbe"
+max_payload_bytes = 256
+)toml";
+    const auto settings = write_configuration(text);
+    auto created = require_value(Session::create_from_file(settings, "Setup"));
+    const auto before = read_bytes(_root / "session" / "session.ang");
+    const auto registry = require_value(Session::attach_from_file(settings)).registry();
+    const auto fix = require_value(registry.describe_message(SchemaId{MessageType{1}, 3}));
+    EXPECT_EQ(fix.payload_format(), PayloadFormat::FixTagValue);
+    EXPECT_EQ(fix._maxPayloadBytes, 512u);
+    const auto sbe = require_value(registry.describe_message(SchemaId{MessageType{1}, 4}));
+    EXPECT_EQ(sbe.payload_format(), PayloadFormat::Sbe);
+    EXPECT_EQ(sbe._maxPayloadBytes, 256u);
+
+    for (const auto* replacement : {"payload_format = \"sbe\"", ""})
+    {
+      const auto changed = replace_once(text, "payload_format = \"fix_tag_value\"", replacement);
+      expect_error(Session::attach_from_file(write_configuration(changed)), ErrorCode::ConfigurationMismatch,
+                   "messages[2].payload_format");
+    }
     EXPECT_EQ(read_bytes(_root / "session" / "session.ang"), before);
   }
 
@@ -1828,6 +1873,25 @@ fields = []
                             "messages[2].payload_profile");
   }
 
+  TEST_F(FileConfigurationTest, RejectsUnsupportedPayloadFormatDeclarationsBeforePublishingASession)
+  {
+    const auto fixed = complete_configuration() + "\n[[messages]]\nname = \"Quote\"\ntype = 1\nversion = 3\nfields = []\n";
+    for (const auto* version : {"config_version = 1", "config_version = 2"})
+    {
+      expect_creation_failure(replace_once(fixed, "config_version = 1", version) + "payload_format = \"binary\"\n",
+                              ErrorCode::InvalidConfiguration, "messages[2].payload_format");
+    }
+    const auto current = replace_once(fixed, "config_version = 1", "config_version = 3");
+    expect_creation_failure(current + "payload_format = \"sbe\"\n", ErrorCode::InvalidConfiguration,
+                            "messages[2].payload_format");
+    const auto bounded = current + "payload_profile = \"bounded_bytes\"\nmax_payload_bytes = 64\n";
+    for (const auto* format : {"\"binary\"", "\"json\"", "7"})
+    {
+      expect_creation_failure(bounded + "payload_format = " + format + "\n", ErrorCode::InvalidConfiguration,
+                              "messages[2].payload_format");
+    }
+  }
+
   TEST_F(FileConfigurationTest, AcceptsEveryBasicBitWidthAndMaximumFixedAsciiSizeWithoutPayloadAllocation)
   {
     const std::array<std::pair<unsigned, EFieldBase>, 4> widths{{
@@ -1850,6 +1914,350 @@ fields = []
         one_logical_field("type = \"chars\"\nsize = 4294967295")), "Setup"));
     EXPECT_EQ(require_value(created._session.registry().describe_field(static_cast<FieldId>(0xEE000010u)))._size,
               std::numeric_limits<std::uint32_t>::max());
+  }
+
+  // Load each declaration through Session creation and read it back from the
+  // persisted Registry, including alternate temporal interpretation settings.
+  TEST_F(FileConfigurationTest, CreatesAdvancedScalarFieldsWithVersionFour)
+  {
+    struct Scalar
+    {
+      const char* _declaration;
+      FieldLogicalMetadata _logical;
+      EFieldBase _base;
+      std::uint32_t _size;
+    };
+    const std::array cases{
+        Scalar{"type = \"bits\"\nbits = 128", {FieldLogicalKind::Bits}, EFieldBase::BASE_BYTES, 16},
+        Scalar{"type = \"bits\"\nbits = 256", {FieldLogicalKind::Bits}, EFieldBase::BASE_BYTES, 32},
+        Scalar{"type = \"date\"", {FieldLogicalKind::Date}, EFieldBase::BASE_DATE, 4},
+        Scalar{"type = \"date\"\nshape = \"year_month\"", {FieldLogicalKind::Date, {}, DateShape::YearMonth}, EFieldBase::BASE_DATE, 3},
+        Scalar{"type = \"time\"", {FieldLogicalKind::Time}, EFieldBase::BASE_TIME, 8},
+        Scalar{"type = \"time\"\nnotation = \"twelve_hour\"\nzone = \"recorded_offset\"",
+               {FieldLogicalKind::Time, {}, DateShape::CalendarDate, ClockNotation::TwelveHour,
+                ZoneRepresentation::RecordedOffset}, EFieldBase::BASE_TIME, 12},
+        Scalar{"type = \"date_time\"\nzone = \"recorded_offset\"",
+               {FieldLogicalKind::DateTime, {}, DateShape::CalendarDate, ClockNotation::TwentyFourHour,
+                ZoneRepresentation::RecordedOffset}, EFieldBase::BASE_DATE, 16},
+        Scalar{"type = \"timestamp\"", {FieldLogicalKind::Timestamp}, EFieldBase::BASE_TIMESTAMP, 8},
+        Scalar{"type = \"duration\"\nunit = \"months\"", {FieldLogicalKind::Duration}, EFieldBase::BASE_MONTHS, 8},
+        Scalar{"type = \"sequence\"", {FieldLogicalKind::Sequence}, EFieldBase::BASE_UINT64, 8},
+        Scalar{"type = \"guid\"", {FieldLogicalKind::Guid}, EFieldBase::BASE_BYTES, 16}};
+    for (std::size_t index = 0; index < cases.size(); ++index)
+    {
+      const auto& scalar = cases[index];
+      SCOPED_TRACE(scalar._declaration);
+      auto text = replace_once(one_logical_field(scalar._declaration), "config_version = 2", "config_version = 4");
+      text = replace_once(text, "directory = \"session\"", "directory = \"scalar-" + std::to_string(index) + "\"");
+      auto created = require_value(Session::create_from_file(write_configuration(text), "Setup"));
+      const auto field = require_value(created._session.registry().describe_field(FieldId{0xEE000010u}));
+      EXPECT_EQ(field._logical, scalar._logical);
+      EXPECT_EQ(field._base, scalar._base);
+      EXPECT_EQ(field._size, scalar._size);
+    }
+  }
+
+  TEST_F(FileConfigurationTest, RejectsWrongAdvancedScalarVersionAndSettingsBeforePublishing)
+  {
+    struct Invalid
+    {
+      const char* _declaration;
+      const char* _path;
+      int _version;
+    };
+    const std::array cases{
+        Invalid{"type = \"time\"", "fields[0].type", 3},
+        Invalid{"type = \"bits\"\nbits = 128", "fields[0].bits", 3},
+        Invalid{"type = \"date\"\nshape = \"year\"", "fields[0].shape", 3},
+        Invalid{"type = \"bits\"\nbits = 192", "fields[0].bits", 4},
+        Invalid{"type = \"date\"\nshape = \"day\"", "fields[0].shape", 4},
+        Invalid{"type = \"time\"\nnotation = 12", "fields[0].notation", 4},
+        Invalid{"type = \"time\"\nzone = \"named_zone\"", "fields[0].zone", 4},
+        Invalid{"type = \"date_time\"\nnotation = \"twelve_hour\"", "fields[0].notation", 4},
+        Invalid{"type = \"duration\"", "fields[0].unit", 4},
+        Invalid{"type = \"duration\"\nunit = \"weeks\"", "fields[0].unit", 4},
+        Invalid{"type = \"guid\"\nsize = 16", "fields[0].size", 4}};
+    for (const auto& invalid : cases)
+    {
+      SCOPED_TRACE(invalid._declaration);
+      const auto text = replace_once(one_logical_field(invalid._declaration), "config_version = 2",
+          "config_version = " + std::to_string(invalid._version));
+      expect_creation_failure(text, ErrorCode::InvalidConfiguration, invalid._path);
+    }
+  }
+
+  TEST_F(FileConfigurationTest, VersionFiveDerivesWidthsForOrderedCompoundDeclarations)
+  {
+    const auto base = replace_once(logical_settings(), "config_version = 2", "config_version = 5");
+    const auto group = R"toml(
+[[fields]]
+name = "Rows"
+id = 0xEE000013
+type = "repeating_group"
+fields = ["Row"]
+max_rows = 3
+)toml";
+    const auto declarations = R"toml(
+[[fields]]
+name = "Quantity"
+id = 0xEE000010
+type = "uint16"
+
+[[fields]]
+name = "Levels"
+id = 0xEE000011
+type = "array"
+element = "Quantity"
+count = 3
+
+[[fields]]
+name = "Row"
+id = 0xEE000012
+type = "tuple"
+fields = ["Levels", "Quantity", "Quantity"]
+)toml";
+    const auto message = R"toml(
+[[messages]]
+name = "Quote"
+type = 1
+version = 1
+fields = ["Rows"]
+)toml";
+    const auto file = write_configuration(base + tasks() + declarations + group + message);
+    const auto created = require_value(Session::create_from_file(file, "Setup"));
+    const auto registry = created._session.registry();
+    const auto array = require_value(registry.describe_field(FieldId{0xee000011}));
+    EXPECT_EQ(array._size, 6u);
+    EXPECT_EQ(array._logical._compoundCount, 3u);
+    const auto tuple = require_value(registry.describe_field(FieldId{0xee000012}));
+    EXPECT_EQ(tuple._size, 10u);
+    EXPECT_EQ(tuple._logical._compoundFields,
+              (std::vector<FieldId>{FieldId{0xee000011}, FieldId{0xee000010}, FieldId{0xee000010}}));
+    const auto rows = require_value(registry.describe_field(FieldId{0xee000013}));
+    EXPECT_EQ(rows._size, 34u);
+    EXPECT_EQ(rows._logical._compoundCount, 3u);
+    EXPECT_EQ(require_value(Session::attach_from_file(file)).identity(), created._session.identity());
+
+    // A validation-only attachment can resolve an omitted child through the
+    // registered catalog, including the compound layers below that child.
+    const auto partial = write_configuration(base + std::string{group} + message, "partial-compound.toml");
+    EXPECT_EQ(require_value(Session::attach_from_file(partial)).identity(), created._session.identity());
+  }
+
+  TEST_F(FileConfigurationTest, InvalidCompoundsRejectBeforeCreatingAnySession)
+  {
+    const auto scalar = replace_once(one_logical_field("type = \"uint16\""), "config_version = 2", "config_version = 5");
+    const auto parent = "\n[[fields]]\nname = \"Container\"\nid = 0xEE000011\n";
+    const auto array = scalar + parent + "type = \"array\"\nelement = \"Logical\"\ncount = 2\n";
+    expect_creation_failure(replace_once(array, "config_version = 5", "config_version = 4"),
+                            ErrorCode::InvalidConfiguration, "fields[1].type");
+    expect_creation_failure(replace_once(array, "element = \"Logical\"", "element = \"Later\""),
+                            ErrorCode::InvalidConfiguration, "fields[1].element");
+    expect_creation_failure(replace_once(array, "count = 2", "count = 0"),
+                            ErrorCode::InvalidConfiguration, "fields[1].count");
+    expect_creation_failure(replace_once(array, "count = 2", "count = 4294967295"),
+                            ErrorCode::InvalidConfiguration, "fields[1].size");
+    expect_creation_failure(scalar + parent + "type = \"tuple\"\nfields = []\n",
+                            ErrorCode::InvalidConfiguration, "fields[1].fields");
+    expect_creation_failure(scalar + parent + "type = \"repeating_group\"\nfields = [\"Logical\"]\nmax_rows = 0\n",
+                            ErrorCode::InvalidConfiguration, "fields[1].max_rows");
+  }
+
+  TEST_F(FileConfigurationTest, VersionSixDeclaresAndRetainsPooledTextLimits)
+  {
+    auto base = replace_once(logical_settings(), "config_version = 2", "config_version = 6");
+    base = replace_once(std::move(base), "symbols = 0", "symbols = 4");
+    base = replace_once(std::move(base), "string_pool_bytes = 0", "string_pool_bytes = 4096");
+    const auto declarations = R"toml(
+[[fields]]
+name = "Market"
+id = 0xEE000010
+type = "symbol"
+
+[[fields]]
+name = "Side"
+id = 0xEE000011
+type = "symbol"
+max_characters = 4
+
+[[fields]]
+name = "Description"
+id = 0xEE000012
+type = "string"
+
+[[fields]]
+name = "Note"
+id = 0xEE000013
+type = "string"
+max_utf8_bytes = 96
+
+[[messages]]
+name = "Quote"
+type = 1
+version = 1
+fields = ["Market", "Side", "Description", "Note"]
+)toml";
+    const auto text = base + tasks() + declarations;
+    const auto file = write_configuration(text);
+    const auto created = require_value(Session::create_from_file(file, "Setup"));
+    const auto registry = created._session.registry();
+    const std::array<std::uint32_t, 4> limits{64, 4, 1048576, 96};
+    for (std::uint32_t i = 0; i < limits.size(); ++i)
+    {
+      const auto field = require_value(registry.describe_field(FieldId{0xee000010u + i}));
+      EXPECT_EQ(field._base, i < 2 ? EFieldBase::BASE_SYMBOL : EFieldBase::BASE_STRING);
+      EXPECT_EQ(field._size, i < 2 ? 4u : 8u);
+      EXPECT_EQ(field._logical._kind, i < 2 ? FieldLogicalKind::Symbol : FieldLogicalKind::Utf8String);
+      EXPECT_EQ(field._logical._textLimit, limits[i]);
+    }
+    EXPECT_EQ(require_value(Session::attach_from_file(file)).identity(), created._session.identity());
+
+    // Attachment validates its supplied declarations and uses the immutable
+    // Registry definition when a valid supplied limit differs.
+    const auto altered = write_configuration(replace_once(text, "max_utf8_bytes = 96", "max_utf8_bytes = 95"),
+                                              "pooled-limit-mismatch.toml");
+    const auto attachment = require_value(Session::attach_from_file(altered));
+    const auto note = require_value(attachment.registry().describe_field(FieldId{0xee000013u}));
+    EXPECT_EQ(note._logical._textLimit, 96u);
+  }
+
+  TEST_F(FileConfigurationTest, RejectsInvalidPooledTextDeclarationsBeforePublishing)
+  {
+    const auto declaration = [](const char* type)
+    {
+      auto text = replace_once(one_logical_field(type), "config_version = 2", "config_version = 6");
+      text = replace_once(std::move(text), "symbols = 0", "symbols = 4");
+      return replace_once(std::move(text), "string_pool_bytes = 0", "string_pool_bytes = 4096");
+    };
+    const auto symbol = declaration("type = \"symbol\"\nmax_characters = 8");
+    const auto string = declaration("type = \"string\"\nmax_utf8_bytes = 96");
+    expect_creation_failure(replace_once(symbol, "config_version = 6", "config_version = 5"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_characters");
+    expect_creation_failure(replace_once(symbol, "max_characters = 8", "max_characters = 65"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_characters");
+    expect_creation_failure(replace_once(symbol, "max_characters = 8", "max_utf8_bytes = 8"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_utf8_bytes");
+    expect_creation_failure(replace_once(symbol, "symbols = 4", "symbols = 0"),
+                            ErrorCode::InvalidConfiguration, "limits.symbols");
+    expect_creation_failure(replace_once(string, "max_utf8_bytes = 96", "max_utf8_bytes = 0"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_utf8_bytes");
+    expect_creation_failure(replace_once(string, "max_utf8_bytes = 96", "max_utf8_bytes = 4294967296"),
+                            ErrorCode::InvalidConfiguration, "fields[0].max_utf8_bytes");
+    expect_creation_failure(replace_once(string, "string_pool_bytes = 4096", "string_pool_bytes = 0"),
+                            ErrorCode::InvalidConfiguration, "limits.string_pool_bytes");
+  }
+
+  TEST_F(FileConfigurationTest, VersionSevenPersistsBoundsPatternsAndUnits)
+  {
+    auto base = replace_once(logical_settings(), "config_version = 2", "config_version = 7");
+    base = replace_once(std::move(base), "symbols = 0", "symbols = 4");
+    const auto declarations = R"toml(
+[[fields]]
+name = "Delta"
+id = 0xEE000010
+type = "int16"
+minimum = -4
+maximum = 12
+units = "ticks"
+
+[[fields]]
+name = "Ratio"
+id = 0xEE000011
+type = "float32"
+minimum = -0.0
+maximum = 0.1
+
+[[fields]]
+name = "Serial"
+id = 0xEE000012
+type = "sequence"
+minimum = 0
+maximum = "18446744073709551615"
+
+[[fields]]
+name = "Delay"
+id = 0xEE000013
+type = "duration"
+unit = "seconds"
+minimum = -3
+units = "s"
+
+[[fields]]
+name = "Code"
+id = 0xEE000014
+type = "chars"
+size = 6
+pattern = '(AB|CD)[0-9]{2}'
+
+[[fields]]
+name = "Venue"
+id = 0xEE000015
+type = "symbol"
+max_characters = 8
+pattern = "[A-Z]{2,8}"
+
+[[messages]]
+name = "Quote"
+type = 1
+version = 1
+fields = ["Delta", "Ratio", "Serial", "Delay", "Code", "Venue"]
+)toml";
+    const auto text = base + tasks() + declarations;
+    const auto file = write_configuration(text);
+    auto created = require_value(Session::create_from_file(file, "Setup"));
+    // Resolve the definitions from an independent attachment. The owning
+    // metadata keeps the declared domain and confines floating bounds to float32.
+    const auto attached = require_value(Session::attach_from_file(file));
+    const auto registry = attached.registry();
+    const std::array expected{
+        FieldConstraints{std::int64_t{-4}, std::int64_t{12}, {}, "ticks"},
+        FieldConstraints{0.0, static_cast<double>(0.1f)},
+        FieldConstraints{std::uint64_t{0}, std::numeric_limits<std::uint64_t>::max()},
+        FieldConstraints{std::int64_t{-3}, {}, {}, "s"},
+        FieldConstraints{{}, {}, "(AB|CD)[0-9]{2}"},
+        FieldConstraints{{}, {}, "[A-Z]{2,8}"}};
+    EXPECT_EQ(attached.identity(), created._session.identity());
+    for (std::uint32_t index = 0; index < expected.size(); ++index)
+    {
+      const auto field = require_value(registry.describe_field(FieldId{0xee000010u + index}));
+      EXPECT_EQ(field._constraints, expected[index]);
+      if (index == 1)
+      {
+        EXPECT_FALSE(std::signbit(std::get<double>(*field._constraints._minimum)));
+      }
+    }
+  }
+
+  TEST_F(FileConfigurationTest, RejectsInvalidConstraintsBeforePublishing)
+  {
+    struct Invalid
+    {
+      const char* _declaration;
+      const char* _key;
+      unsigned _version{7};
+    };
+    const std::array cases{
+        Invalid{"type = \"int16\"\nminimum = 0", "fields[0].minimum", 6},
+        Invalid{"type = \"int16\"\nminimum = 1.0", "fields[0].minimum"},
+        Invalid{"type = \"int16\"\nminimum = -32769", "fields[0].minimum"},
+        Invalid{"type = \"int16\"\nminimum = 7\nmaximum = 6", "fields[0].maximum"},
+        Invalid{"type = \"uint64\"\nmaximum = \"18446744073709551616\"", "fields[0].maximum"},
+        Invalid{"type = \"uint64\"\nmaximum = \"01\"", "fields[0].maximum"},
+        Invalid{"type = \"sequence\"\nminimum = -1", "fields[0].minimum"},
+        Invalid{"type = \"float32\"\nminimum = 1", "fields[0].minimum"},
+        Invalid{"type = \"float32\"\nmaximum = 1.0e90", "fields[0].maximum"},
+        Invalid{"type = \"bool\"\nmaximum = 1", "fields[0].maximum"},
+        Invalid{"type = \"int16\"\npattern = \"[0-9]\"", "fields[0].pattern"},
+        Invalid{"type = \"chars\"\nsize = 4\npattern = \"(\"", "fields[0].pattern"},
+        Invalid{"type = \"chars\"\nsize = 4\npattern = false", "fields[0].pattern"},
+        Invalid{"type = \"int16\"\nunits = \"\"", "fields[0].units"}};
+    for (const auto& test : cases)
+    {
+      SCOPED_TRACE(test._declaration);
+      const auto text = replace_once(one_logical_field(test._declaration), "config_version = 2",
+                                     "config_version = " + std::to_string(test._version));
+      expect_creation_failure(text, ErrorCode::InvalidConfiguration, test._key);
+    }
   }
 
   TEST_F(FileConfigurationTest, NormalizesEveryEnumUnderlyingIntegerType)

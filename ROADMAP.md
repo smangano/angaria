@@ -249,11 +249,16 @@ Step **8.7**, framework **0.8.7**, integrates Milestone 8 into `main`. The [comp
 
 ## 9 Structured Fields, pools and serialization
 
-- Complete bit fields through 256 bits, date/time/timestamp representations, duration units, sequence numbers, and GUIDs.
-- Implement fixed homogeneous arrays, heterogeneous tuples, and repeating groups.
-- Implement symbols with the wiki's 64-character limit and a configurable UTF-8 string pool, including reference lifetime, retention, and exhaustion behavior.
-- Complete C++ field operations and optional minimum/maximum, enumeration, regex, and units metadata.
-- Implement CSV, JSON, XML, and text representations, including defined representations for compound values.
+- Step **9.1**, framework **0.9.1**, adds explicit [FIX TagValue and SBE labels](docs/labeled-payloads.md) for application-encoded bounded bytes. Preserve the registered label, exact length and bytes throughout delivery and recorded replay.
+- Step **9.2**, framework **0.9.2**, adds [fixed-width scalar formats](docs/scalar-formats.md) for 128- and 256-bit masks, calendar dates, time, date-time, timestamps, durations, sequence numbers, and GUIDs. [Lesson 33](docs/primer.md#33-encode-dates-times-and-other-fixed-width-scalars) demonstrates their TOML definitions and C++ round trips.
+- Step **9.3**, framework **0.9.3**, adds [fixed homogeneous arrays, heterogeneous tuples, and repeating groups](docs/compound-fields.md). [Lesson 34](docs/primer.md#34-combine-arrays-tuples-and-repeating-groups) demonstrates nested Fields with a fixed Binary message size.
+- Step **9.4**, framework **0.9.4**, adds [symbols and a configurable UTF-8 string pool](docs/text-pools.md). A fixed Binary Field stores a Session-local reference to immutable text. [Lesson 35](docs/primer.md#35-share-text-with-symbols-and-utf-8-strings) demonstrates interning, round trips, and capacity reporting. [Mac Studio and Neo qualification](benchmarks/results/milestone-9-text-pools/REPORT.md)
+- Step **9.5**, framework **0.9.5**, adds [optional Field bounds, whole-text patterns, units, and checked bit-mask operations](docs/field-operations.md). Enumeration Fields keep their closed value sets and immutable labels. [Lesson 36](docs/primer.md#36-check-field-values-against-a-schema) demonstrates TOML v7 and validation. [Mac Studio and Neo qualification](benchmarks/results/milestone-9-field-constraints/REPORT.md)
+- Step **9.6**, framework **0.9.6**, adds [schema-driven JSON, XML, CSV and plain-text serialization](docs/serialization.md), including arrays, tuples and active repeating-group rows. [Lesson 37](docs/primer.md#37-serialize-the-same-values-in-four-text-formats) demonstrates owning round trips. [Mac Studio and Neo qualification](benchmarks/results/milestone-9-serialization/REPORT.md)
+- Step **9.7**, framework **0.9.7**, completes [native qualification](docs/milestones/milestone-9-native-qualification.md). It checks archive-to-text round trips with nested Field rules and compares fixed Binary and bounded byte delivery on Mac Studio and Neo.
+- Step **9.8**, framework **0.9.8**, reduces Source overhead in receive, acknowledge, and release. The [transport study](benchmarks/results/milestone-9-transport/REPORT.md#source-optimization-confirmation) records fixed and mixed-payload results on Mac Studio and Neo.
+
+Step **9.9**, framework **0.9.9**, integrates Milestone 9 into `main`. The [completion review](docs/milestones/milestone-9-completion.md) links the six runnable lessons and records the supported formats and measured Source tradeoffs. [Mac Studio and Neo integration checks](benchmarks/results/milestone-9-integration/REPORT.md)
 
 Completion requires round-trip encoding, schema-driven inspection, pool-reference lifetime checks, and validation of supported constraints across every field family, including nested structures. The bounded opaque byte profile arrives in Milestone 7 and serves as a regression control here.
 

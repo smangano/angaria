@@ -444,6 +444,91 @@ def queue_profiles_example(executable, fixture, workspace):
         check(marker in output.splitlines(), f"Queue profiles lesson omitted {marker!r}: {output!r}")
 
 
+def labeled_payloads_example(executable, fixture, workspace):
+    directory = workspace / "labeled-payloads"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Received FIX TagValue (73 bytes).",
+        "Received SBE (12 bytes).",
+        "Replay preserved both payload labels, lengths, and bytes.",
+    ):
+        check(marker in output.splitlines(), f"Labeled payloads lesson omitted {marker!r}: {output!r}")
+
+
+def scalar_formats_example(executable, fixture, workspace):
+    directory = workspace / "scalar-formats"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Round-tripped 9 Fields in 116 Binary bytes.",
+        "Local clock counts 795 minutes since midnight, with UTC offset +330 minutes.",
+        "Sequence is 42.",
+        "February 30 returned InvalidArgument.",
+    ):
+        check(marker in output.splitlines(), f"Scalar formats lesson omitted {marker!r}: {output!r}")
+
+
+def compound_fields_example(executable, fixture, workspace):
+    directory = workspace / "compound-fields"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Round-tripped three readings, one status tuple, and 2 history rows in 24 Binary bytes.",
+        "An empty history group uses 24 Binary bytes for the same message.",
+        "Four history rows returned InvalidArgument.",
+    ):
+        check(marker in output.splitlines(), f"Compound Fields lesson omitted {marker!r}: {output!r}")
+
+
+def text_pools_example(executable, fixture, workspace):
+    directory = workspace / "text-pools"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Repeating the symbol reused its reference.",
+        "Round-tripped pooled UTF-8 text in 12 Binary bytes after attachment.",
+        "A second distinct symbol returned CapacityExceeded.",
+    ):
+        check(marker in output.splitlines(), f"Text pools lesson omitted {marker!r}: {output!r}")
+
+
+def field_constraints_example(executable, fixture, workspace):
+    directory = workspace / "field-constraints"
+    directory.mkdir()
+    settings = directory / "settings.toml"
+    shutil.copyfile(fixture, settings)
+    output = command(executable, settings)
+    for marker in (
+        "Built the 16-bit flags mask 0x0081.",
+        "Round-tripped BOND at 125 ticks in 14 Binary bytes.",
+        "An out-of-range price returned InvalidArgument.",
+        "A lowercase quote code returned InvalidArgument.",
+    ):
+        check(marker in output.splitlines(), f"Field constraints lesson omitted {marker!r}: {output!r}")
+
+
+def serialize_payloads_example(executable):
+    output = command(executable)
+    expected = [
+        'JSON ["R<&1",[[[20,true]],[[21,false]]]]',
+        "Round-tripped JSON.",
+        "Round-tripped XML.",
+        "Round-tripped CSV.",
+        "Round-tripped text.",
+        "A sample without its ready flag returned InvalidArgument.",
+    ]
+    check(output.splitlines() == expected, f"Unexpected serialization lesson output: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("examples", type=Path, nargs=7, help="primer executables in lesson order")
@@ -477,6 +562,17 @@ def main():
     parser.add_argument("recorded_retention_configuration", type=Path, help="lesson 30 TOML fixture")
     parser.add_argument("queue_profiles", type=Path, help="lesson 31 Queue profiles executable")
     parser.add_argument("queue_profiles_configuration", type=Path, help="lesson 31 TOML fixture")
+    parser.add_argument("labeled_payloads", type=Path, help="lesson 32 labeled payloads executable")
+    parser.add_argument("labeled_payloads_configuration", type=Path, help="lesson 32 TOML fixture")
+    parser.add_argument("scalar_formats", type=Path, help="lesson 33 scalar formats executable")
+    parser.add_argument("scalar_formats_configuration", type=Path, help="lesson 33 TOML fixture")
+    parser.add_argument("compound_fields", type=Path, help="lesson 34 compound Fields executable")
+    parser.add_argument("compound_fields_configuration", type=Path, help="lesson 34 TOML fixture")
+    parser.add_argument("text_pools", type=Path, help="lesson 35 shared text executable")
+    parser.add_argument("text_pools_configuration", type=Path, help="lesson 35 TOML fixture")
+    parser.add_argument("field_constraints", type=Path, help="lesson 36 Field constraints executable")
+    parser.add_argument("field_constraints_configuration", type=Path, help="lesson 36 TOML fixture")
+    parser.add_argument("serialize_payloads", type=Path, help="lesson 37 serialization executable")
     arguments = parser.parse_args()
     executables = [path.resolve() for path in arguments.examples]
     try:
@@ -503,6 +599,17 @@ def main():
             recorded_retention_example(arguments.recorded_retention.resolve(),
                                        arguments.recorded_retention_configuration.resolve(), workspace)
             queue_profiles_example(arguments.queue_profiles.resolve(), arguments.queue_profiles_configuration.resolve(), workspace)
+            labeled_payloads_example(arguments.labeled_payloads.resolve(),
+                                     arguments.labeled_payloads_configuration.resolve(), workspace)
+            scalar_formats_example(arguments.scalar_formats.resolve(),
+                                   arguments.scalar_formats_configuration.resolve(), workspace)
+            compound_fields_example(arguments.compound_fields.resolve(),
+                                      arguments.compound_fields_configuration.resolve(), workspace)
+            text_pools_example(arguments.text_pools.resolve(),
+                               arguments.text_pools_configuration.resolve(), workspace)
+            field_constraints_example(arguments.field_constraints.resolve(),
+                                      arguments.field_constraints_configuration.resolve(), workspace)
+            serialize_payloads_example(arguments.serialize_payloads.resolve())
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"primer_examples: {error}", file=sys.stderr)
         return 1

@@ -1,0 +1,80 @@
+# Copy this file to a fresh directory before running lesson 33.
+config_version = 4
+
+[session]
+name = "Primer scalar formats"
+directory = "scalar-session"
+max_log_bytes = 1048576
+
+[limits]
+tasks = 1
+queues = 0
+source_sets = 0
+publishing_sets = 0
+memberships_per_set = 0
+fields = 9
+message_schemas = 1
+symbols = 0
+string_pool_bytes = 0
+
+[[tasks]]
+name = "Setup"
+
+[[fields]]
+name = "Channels"
+id = 0xee000030
+type = "bits"
+bits = 128
+
+[[fields]]
+name = "Alarms"
+id = 0xee000031
+type = "bits"
+bits = 256
+
+[[fields]]
+name = "TradingDate"
+id = 0xee000032
+type = "date"
+
+[[fields]]
+name = "LocalClock"
+id = 0xee000033
+type = "time"
+notation = "twelve_hour"
+zone = "recorded_offset"
+
+[[fields]]
+name = "DateAndTime"
+id = 0xee000034
+type = "date_time"
+
+[[fields]]
+name = "ObservedAt"
+id = 0xee000035
+type = "timestamp"
+
+[[fields]]
+name = "ClockAdjustment"
+id = 0xee000036
+type = "duration"
+unit = "microseconds"
+
+[[fields]]
+name = "SampleNumber"
+id = 0xee000037
+type = "sequence"
+
+[[fields]]
+name = "Instrument"
+id = 0xee000038
+type = "guid"
+
+[[messages]]
+name = "MonitoringSample"
+type = 1
+version = 1
+fields = [
+  "Channels", "Alarms", "TradingDate", "LocalClock", "DateAndTime", "ObservedAt",
+  "ClockAdjustment", "SampleNumber", "Instrument"
+]

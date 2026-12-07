@@ -1,0 +1,196 @@
+{
+  "attempts": 25,
+  "cpus": null,
+  "host": "Mac Studio",
+  "lanes": {
+    "baseline-opaque": {
+      "completed_per_second": {
+        "attempts": [
+          414386.1601497294,
+          360072.08474352775,
+          542014.0267301839,
+          369591.6986239567,
+          369875.3837818313
+        ],
+        "maximum": 542014.0267301839,
+        "median": 369875.3837818313,
+        "minimum": 360072.08474352775
+      },
+      "delivery_p99_ns": {
+        "attempts": [
+          48000,
+          36000,
+          133000,
+          43000,
+          104000
+        ],
+        "maximum": 133000,
+        "median": 48000,
+        "minimum": 36000
+      },
+      "native_committed_bytes": {
+        "attempts": [
+          5431296,
+          5431296,
+          5431296,
+          5431296,
+          5431296
+        ],
+        "maximum": 5431296,
+        "median": 5431296,
+        "minimum": 5431296
+      }
+    },
+    "candidate-opaque": {
+      "completed_per_second": {
+        "attempts": [
+          366893.5865281261,
+          357307.9774937846,
+          584433.1882713848,
+          426800.0416796916,
+          617239.3007836045
+        ],
+        "maximum": 617239.3007836045,
+        "median": 426800.0416796916,
+        "minimum": 357307.9774937846
+      },
+      "delivery_p99_ns": {
+        "attempts": [
+          69000,
+          41000,
+          47000,
+          35000,
+          82000
+        ],
+        "maximum": 82000,
+        "median": 47000,
+        "minimum": 35000
+      },
+      "native_committed_bytes": {
+        "attempts": [
+          5431296,
+          5431296,
+          5431296,
+          5431296,
+          5431296
+        ],
+        "maximum": 5431296,
+        "median": 5431296,
+        "minimum": 5431296
+      }
+    },
+    "fix-tag-value": {
+      "completed_per_second": {
+        "attempts": [
+          358135.8747923407,
+          369358.40209206904,
+          360436.46603308694,
+          348922.39543402335,
+          361534.04828103626
+        ],
+        "maximum": 369358.40209206904,
+        "median": 360436.46603308694,
+        "minimum": 348922.39543402335
+      },
+      "delivery_p99_ns": {
+        "attempts": [
+          43000,
+          37000,
+          33000,
+          77000,
+          40000
+        ],
+        "maximum": 77000,
+        "median": 40000,
+        "minimum": 33000
+      },
+      "native_committed_bytes": {
+        "attempts": [
+          5431296,
+          5431296,
+          5431296,
+          5431296,
+          5431296
+        ],
+        "maximum": 5431296,
+        "median": 5431296,
+        "minimum": 5431296
+      }
+    },
+    "nanomsg": {
+      "completed_per_second": {
+        "attempts": [
+          671255.3261225828,
+          411059.2603743289,
+          372295.9461916015,
+          375211.83529519534,
+          382964.79827965033
+        ],
+        "maximum": 671255.3261225828,
+        "median": 382964.79827965033,
+        "minimum": 372295.9461916015
+      },
+      "delivery_p99_ns": {
+        "attempts": [
+          1750000,
+          30000,
+          37000,
+          36000,
+          1400000
+        ],
+        "maximum": 1750000,
+        "median": 37000,
+        "minimum": 30000
+      }
+    },
+    "sbe": {
+      "completed_per_second": {
+        "attempts": [
+          349071.0755070735,
+          360785.6954109046,
+          350880.1987407376,
+          359219.4694146021,
+          347767.023263712
+        ],
+        "maximum": 360785.6954109046,
+        "median": 350880.1987407376,
+        "minimum": 347767.023263712
+      },
+      "delivery_p99_ns": {
+        "attempts": [
+          31000,
+          40000,
+          42000,
+          43000,
+          34000
+        ],
+        "maximum": 43000,
+        "median": 40000,
+        "minimum": 31000
+      },
+      "native_committed_bytes": {
+        "attempts": [
+          5431296,
+          5431296,
+          5431296,
+          5431296,
+          5431296
+        ],
+        "maximum": 5431296,
+        "median": 5431296,
+        "minimum": 5431296
+      }
+    }
+  },
+  "workload": {
+    "budget_ms": 60000,
+    "consumer_delay_ms": 0,
+    "inputs": 1,
+    "messages": 8192,
+    "nanomsg_topology": "separate",
+    "payload_bytes": 1024,
+    "payload_schedule": "mixed",
+    "ring_slots": 64,
+    "warmup": 512
+  }
+}

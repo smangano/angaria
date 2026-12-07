@@ -8,6 +8,14 @@
 
 Angaria is a C++ inter-process messaging framework for bounded cooperating processes on one machine. It provides a shared Registry, producer-owned message logs, consumer-owned Source Queue Sets and producer-owned Publishing Queue Sets. A Source can select among several inputs using Strict, Fair, RoundRobin or WeightedRandom. A Publishing Queue Set lets a producer publish one message to several destination Queues, with all-destination acceptance or partial acceptance and explicit retry. The [roadmap](ROADMAP.md) traces these features to the [original design wiki](https://github.com/smangano/angaria/wiki/Angaria).
 
+Framework **0.9.9** integrates Milestone 9. The [completion review](docs/milestones/milestone-9-completion.md) links the runnable message-format lessons and the Mac Studio and Neo results.
+
+Framework **0.9.3** adds [fixed Binary arrays, tuples, and repeating groups](docs/compound-fields.md). [Lesson 34](docs/primer.md#34-combine-arrays-tuples-and-repeating-groups) shows nested Fields and bounded rows.
+
+Framework **0.9.2** adds [Binary scalar formats](docs/scalar-formats.md) for wide bit masks, calendar and time values, durations, sequence numbers, and GUIDs. [Lesson 33](docs/primer.md#33-encode-dates-times-and-other-fixed-width-scalars) demonstrates their TOML setup and C++ round trip.
+
+Framework **0.9.1** adds [FIX TagValue and SBE labels](docs/labeled-payloads.md) for pre-encoded bounded bytes. [Lesson 32](docs/primer.md#32-carry-fix-tagvalue-and-sbe-bytes) sends and replays both formats through their exact schemas.
+
 Framework **0.8.7** is the Milestone 8 integration release. The [completion review](docs/milestones/milestone-8-completion.md) describes how to combine recorded orders and ephemeral telemetry and links the Mac Studio and Neo evidence. [Lesson 31](docs/primer.md#31-choose-a-queue-for-orders-and-telemetry) demonstrates both Queue profiles in one Session.
 
 Framework **0.8.5** adds [explicit reclamation of consumed recorded history](docs/producer-log.md#recorded-retention-and-reclamation) for an eligible disk-limited producer. Framework **0.8.4** adds [disk-limited recording with a bounded runtime working set](docs/producer-log.md#disk-limited-recording). Framework **0.8.3** adds [bounded, on-demand segments for recorded producer logs](docs/producer-log.md#on-demand-producer-segments). Framework **0.8.2** adds [fileless ephemeral Queues](docs/ephemeral-queue.md). Framework **0.8.1** starts Milestone 8 with per-Task recorded producer budgets and a capacity query. Separate producer Tasks can keep order and telemetry logs independently bounded. [Producer capacity lesson](docs/primer.md#26-give-orders-and-telemetry-separate-producer-budgets) · [Budget settings](docs/configuration.md#tasks)
@@ -50,13 +58,19 @@ Framework **0.5.5** adds [WeightedRandom selection](docs/milestones/milestone-5.
 
 Framework **0.5.7**, step **5.6**, supports configured `allow_loss` delivery alongside default `recover_from_log`. Consumers report exact `DeliveryGap` ranges and protect their resume message; skipping never certifies processing or removes accepted log records. [Lesson 20](examples/primer/20_allowed_loss.cpp) demonstrates gaps, reopening and retained replay. Use fresh format-5 Sessions.
 
-All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.8**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
+All registration and activation must finish before the first writer, Source, Publishing set or publication-ID issuer opens the runtime. That first admission seals the catalog. Use fresh development Sessions with native format **5.13**, required-feature mask **0xff** and synchronization revision **2**. The producer log declares the capabilities required by the sealed schemas and topology. Pinned source and measurements for earlier runtime profiles remain in Git history.
 
 The current profile supports multiple outgoing Queues and exact or bounded-byte schemas per producer Task, Process and Thread Tasks, optional acknowledgment, explicit retry of retained Partial publications, replacement, backlog recovery, owning Message copies and public log replay/export. Framework **0.7.6** qualifies [cancelable receive and bounded direct-writer waits](docs/endpoint-waits.md) together with Spin and Linux `eventfd`. [Supported profiles](docs/milestones/milestone-7-native-qualification.md) · [Mac Studio and Neo results](benchmarks/results/milestone-7-native-qualification/REPORT.md)
 
+Framework **0.9.4** adds [Symbol and UTF-8 string Fields](docs/text-pools.md). Fixed Binary payloads carry compact references to text interned for the life of the Session. [Primer lesson 35](docs/primer.md#35-share-text-with-symbols-and-utf-8-strings) runs the complete example.
+
+Framework **0.9.5** adds [optional Field constraints and units](docs/field-operations.md), along with checked bit-mask operations. Use [primer lesson 36](docs/primer.md#36-check-field-values-against-a-schema) for a working example.
+
+Framework **0.9.6** adds [JSON, XML, CSV and plain-text serialization](docs/serialization.md) for scalar and compound Fields. [Primer lesson 37](docs/primer.md#37-serialize-the-same-values-in-four-text-formats) shows how to round-trip an ordered message.
+
 ## Build and test
 
-Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. On macOS, use Xcode 26 or later for standard stop-token support. CMake fetches the pinned cpptoml TOML parser. Boost and Intel TBB may be used where warranted.
+Use CMake 3.20 or later, a C++20 toolchain with `<stop_token>` support, Boost headers, Python 3 and GoogleTest for tests. On macOS, use Xcode 26 or later for standard stop-token support. CMake fetches pinned versions of cpptoml for TOML and RE2 for regular expressions. Boost and Intel TBB may be used where warranted.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -68,7 +82,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its 28 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to bounded byte payloads, cancelable waits, producer capacity, ephemeral Queues, and growing a recorded log in segments.
+Start with the [programmer primer](docs/primer.md). Its 37 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to endpoint waits, producer capacity, ephemeral Queues, recorded logs, labeled bounded bytes, structured Fields, shared text, and text serialization.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive

@@ -7,7 +7,7 @@ Step **7.1** specified the recorded bounded-byte profile. Step **7.2**, framewor
 | Schema payload profile | Required message format | Definition | Accepted lengths |
 | --- | --- | --- | --- |
 | `FixedBinary` (default) | `PayloadFormat::Binary` | Ordered Fields with their compiled widths and value constraints. A Field list can be empty. | Exactly the compiled byte count. |
-| `BoundedBytes` | `PayloadFormat::OpaqueBytes` | Empty Field list and an explicit positive `max_payload_bytes`. | Zero through the registered maximum, inclusive. All byte values are valid. |
+| `BoundedBytes` | `PayloadFormat::OpaqueBytes` by default, or [FIX TagValue or SBE](labeled-payloads.md) | Empty Field list and an explicit positive `max_payload_bytes`. | Zero through the registered maximum, inclusive. All byte values are valid. |
 
 Add `_payloadProfile` (default `PayloadProfile::FixedBinary`) and an optional `_maxPayloadBytes` to the C++ `MessageDescriptor`. Use an absent maximum for `FixedBinary`. One `SchemaId` identifies one immutable definition, including its profile and maximum. Exact re-registration is idempotent. Changing either requires a new schema version. Registry snapshots, historical lookups, seal-time bindings and declaration checks on attach retain and compare these values. A Queue, Source or Publishing Queue Set can carry both profiles through the same registered catalog. Selection is by the full schema type and version in the message header.
 
@@ -15,7 +15,7 @@ TOML `config_version = 3` keeps version 2's Field syntax and admits `payload_pro
 
 ## Send, publish and retry
 
-The caller supplies a `MessageView` with the exact `SchemaId`, `OpaqueBytes`, and the actual byte span. `_payloadBytes` must equal the span length. Acceptance supplies the same authoritative publication and destination metadata as [direct recorded send](direct-publication.md) or [Publishing](publishing-contract.md). Use recorded `RecoverFromLog` or `AllowLoss` and either processing acknowledgment mode. Credits account for messages. The producer log accounts for encoded bytes and records. The existing publication owns one immutable payload for all accepted destinations.
+The caller supplies a `MessageView` with the exact `SchemaId`, the schema's format label, and the actual byte span. `_payloadBytes` must equal the span length. Acceptance supplies the same authoritative publication and destination metadata as [direct recorded send](direct-publication.md) or [Publishing](publishing-contract.md). Use recorded `RecoverFromLog` or `AllowLoss` and either processing acknowledgment mode. Credits account for messages. The producer log accounts for encoded bytes and records. The existing publication owns one immutable payload for all accepted destinations.
 
 | Condition | Result |
 | --- | --- |
@@ -30,7 +30,9 @@ Check ownership, output buffer requirements and request shape, including header 
 
 Explicit Partial retry uses the original accepted record and extends its destination outcomes. The retry supplies destinations, and uses the original publication ID, time, schema and complete byte span. Verify the original record against its exact sealed schema before using it. A retry record's own empty physical payload is distinct from an original publication carrying zero application bytes.
 
-## Native admission and record formats
+## Native admission and record formats in Step 7.2
+
+The layout below records the original generic opaque-byte profile. Use the [current native format](mapped-format.md#schema-definition-body) for the new label selector and [the label contract](labeled-payloads.md) for its record codes.
 
 Step 7.2 uses fresh development Sessions. Adopt native Session format **5.1** and require the bounded-byte schema capability `0x20`, making the public required mask **0x3f**. Set the capability at Session creation, before any declarations. Run the compatibility check before recovery or mutable access. Use a single current schema decoder.
 

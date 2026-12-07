@@ -32,6 +32,9 @@ namespace angaria::test_support
     bool _threadConsumer{};
     bool _loopback{};
     std::optional<DeliveryPolicy> _lastQueueDelivery{};
+    std::uint32_t _symbols{};
+    std::uint64_t _stringBytes{};
+    std::uint64_t _diskLimitedSegmentBytes{};
   };
 
   class PublicRuntimeFixture
@@ -46,9 +49,16 @@ namespace angaria::test_support
       options._producerLogBytes = configuration._producerBytes;
       options._producerLogPublications = configuration._publications;
       options._limits = CapacityLimits{}.tasks(8).queues(8).source_sets(8).publishing_sets(4)
-          .memberships_per_set(4).fields(4).message_schemas(4).symbols(0).string_pool_bytes(0);
+          .memberships_per_set(4).fields(4).message_schemas(4).symbols(configuration._symbols)
+          .string_pool_bytes(configuration._stringBytes);
       options._defaults._ringCapacity = configuration._ringCapacity;
-      _created.emplace(require_value(Session::create(options, TaskDescriptor{"Producer"})));
+      TaskDescriptor producer{"Producer"};
+      if (configuration._diskLimitedSegmentBytes != 0)
+      {
+        producer._producerLogDiskLimited = true;
+        producer._producerLogSegmentBytes = configuration._diskLimitedSegmentBytes;
+      }
+      _created.emplace(require_value(Session::create(options, producer)));
       auto registry = created()._creator.registry();
       _producer = created()._creator.claim()._task;
       if (configuration._threadProducer)

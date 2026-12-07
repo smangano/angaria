@@ -57,6 +57,7 @@ namespace
     std::uint64_t _warmup{256};
     std::uint64_t _payloadBytes{64};
     std::string _payloadSchedule;
+    PayloadFormat _boundedFormat{PayloadFormat::OpaqueBytes};
     std::uint64_t _ringSlots{64};
     std::uint64_t _consumerDelayMs{};
     std::uint64_t _budgetMs{60000};
@@ -120,6 +121,11 @@ namespace
       {
         options._payloadSchedule = argument;
       }
+      else if (name == "--bounded-format")
+      {
+        require(argument == "fix_tag_value" || argument == "sbe", "Use fix_tag_value or sbe for a labeled lane");
+        options._boundedFormat = argument == "fix_tag_value" ? PayloadFormat::FixTagValue : PayloadFormat::Sbe;
+      }
       else if (name == "--ring-slots")
       {
         options._ringSlots = parse_count(argument, name);
@@ -155,6 +161,9 @@ namespace
     require(options._payloadSchedule.empty() || (options._inputs == 1 &&
         (nanomsg_profile(options) || options._profile.starts_with("recover-"))),
         "Bounded payload cases use one recoverable or nanomsg input");
+    require(options._boundedFormat == PayloadFormat::OpaqueBytes ||
+        (!options._payloadSchedule.empty() && !nanomsg_profile(options)),
+        "A labeled bounded format requires an Angaria bounded-byte case");
     return options;
   }
 
@@ -382,6 +391,7 @@ namespace
     {
       message._payloadProfile = PayloadProfile::BoundedBytes;
       message._maxPayloadBytes = options._payloadBytes;
+      message._payloadFormat = options._boundedFormat;
     }
     (void)value(registry.register_message(message));
     value(registry.activate_source_set(source));
@@ -483,7 +493,7 @@ namespace
           header._schema = endpoints._schema;
           if constexpr (Bounded)
           {
-            header._format = PayloadFormat::OpaqueBytes;
+            header._format = options._boundedFormat;
           }
           header._payloadBytes = bytes.size();
           const MessageView message{header, bytes};
@@ -594,7 +604,7 @@ namespace
         if constexpr (Bounded)
         {
           require(bytes.size() >= packet_header_bytes && bytes.size() <= options._payloadBytes &&
-              message->_header._payloadBytes == bytes.size() && message->_header._format == PayloadFormat::OpaqueBytes &&
+              message->_header._payloadBytes == bytes.size() && message->_header._format == options._boundedFormat &&
               message->_header._schema == endpoints._schema, "Wrong bounded Message header or payload length");
         }
         else

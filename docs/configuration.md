@@ -1,6 +1,6 @@
 # Angaria configuration and lifecycle contract
 
-This document describes configuration and lifecycle for Step **8.5**, framework **0.8.5**. The TOML factories and programmatic setup use the same descriptor and policy validation. Public messaging uses native Session format **5.8** with required mask **0xff**, producer log format **3.3**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate earlier development Sessions before using this runtime.
+The TOML factories and programmatic setup use the same descriptor and policy validation. The current runtime uses native Session format **5.13** with required mask **0xff**, producer log format **3.3**, connection format **5.3**, Source progress **3.0**, and synchronization revision **2**. Recreate development Sessions from earlier formats before using this runtime.
 
 Configuration files use TOML through cpptoml revision `fededad7169e538ca47e11a9ee9251bc361a9a65`. The syntax contract targets TOML v0.5.0, which the upstream README documents. The [trading configuration](../examples/trading.toml) illustrates the three-process topology from the [milestone 1 plan](milestones/milestone-1.md). [cpptoml source](https://github.com/skystrife/cpptoml/tree/fededad7169e538ca47e11a9ee9251bc361a9a65)
 
@@ -10,7 +10,7 @@ The example registers three process Tasks, MarketData, StrategyHost, and Risk, p
 
 ## File structure and values
 
-The root key `config_version` is required and must be the integer `1`, `2`, or `3`. Version 1 retains its scalar Field syntax. Versions 2 and 3 add the [logical Field forms](logical-fields.md#toml-version-2) and int8. Version 3 adds [bounded byte schemas](#bounded-byte-message-declarations). Each version uses `session` and `limits` tables, optional `defaults` tables, and arrays of tables declaring Tasks, Source Queue Sets, Queues, Publishing Queue Sets, Fields, and Messages. Declaration arrays may be omitted or empty. Each declared category must fit its reserved capacity.
+The root key `config_version` is required and must be an integer from `1` through `7`. Version 1 provides the ordinary scalar Field syntax. Version 2 adds the [basic logical Field forms](logical-fields.md#toml-version-2) and int8. Version 3 adds [bounded byte schemas](#bounded-byte-message-declarations). Version 4 adds [extended scalar Field forms](scalar-formats.md#declare-fields-in-toml). Version 5 adds [compound Field forms](compound-fields.md#declare-and-use-compound-fields). Version 6 adds [Symbol and UTF-8 string Fields](text-pools.md#declare-pooled-fields). Version 7 adds [optional Field constraints and units](field-operations.md). Each later version accepts the earlier forms. Each version uses `session` and `limits` tables, optional `defaults` tables, and arrays of tables declaring Tasks, Source Queue Sets, Queues, Publishing Queue Sets, Fields, and Messages. Declaration arrays may be omitted or empty. Each declared category must fit its reserved capacity.
 
 Names and references are case-sensitive strings. During creation a reference names a declared entity of the required kind; declaration order does not constrain forward references. During file-based attachment a reference may also name an entity already registered in the Session. Entity names identify one entity in their Registry namespace. Source and Publishing Queue Sets share the Queue Set namespace. Duplicate declarations and conflicting identities are configuration errors, even when duplicate descriptors are identical. The optional `doc` key supplies documentation for each declared Task, Queue, Queue Set, Field, or Message.
 
@@ -49,11 +49,13 @@ The following TOML `limits` keys are required nonnegative integers. A zero limit
 | `fields` | 256 | Registered Field definitions. |
 | `message_schemas` | 128 | Registered message-schema versions. Each version consumes one entry. |
 | `symbols` | 1,024 | Symbol entries. |
-| `string_pool_bytes` | 1,048,576 | Bytes reserved for the string pool. |
+| `string_pool_bytes` | 1,048,576 | String record bytes, including length words and alignment padding. |
 
 The [C++ API](api.md#capacity-defaults-and-named-setters) provides named fluent setters for overrides and `CapacityLimits::empty()` for an explicit all-zero profile. Defaults apply at new-session construction; recorded effective limits remain authoritative when attaching to an existing session.
 
 Capacity limits bind at session creation and are recorded in the Registry. Configuration values must fit the build's supported ceilings and the [mapped layout's ranges and byte accounting](mapped-format.md). Source and Publishing Queue Set capacities together must fit 65,535 IDs. The initial declarations and activation resources must fit those limits and the session byte cap before creation can succeed. Registry names, documentation, and schema Field lists consume log arena bytes separately from the reserved application string pool.
+
+New distinct pool values consume their Session reservation until the Session is retired. Use [capacity reporting](text-pools.md#capacity-and-lifetime) to monitor both pools.
 
 Adding a queue consumes one queue entry and one membership in its Source Queue Set. Referencing that queue from a Publishing Queue Set consumes a membership in that publishing set. Multiple publishing references count independently. New registration can use remaining capacity before messaging seals the catalog. Retained historical identities and schema versions continue to consume their entries.
 
@@ -144,15 +146,25 @@ Optional `[[messages]]` declarations require `name`, `type`, and `version`, and 
 
 A message schema is identified by its type and version. Multiple immutable versions may share a message type and name. Conflicting names for a type, conflicting types for a name, and repeated type/version declarations are errors. Every referenced Field must resolve.
 
-Field IDs use the complete `0xEE000000`–`0xEEFFFFFF` range. Table capacity counts entries. Programmatic exact re-registration is idempotent. Conflicting Field IDs or names return `Conflict`, and conflicting schema definitions or type-name pairings return `SchemaConflict`. Message Field order and repetition are meaningful. All three TOML versions accept `char`, `byte`, `int16`, `uint16`, `int32`, `uint32`, `int64`, `uint64`, `float32`, and `float64`. These types use fixed scalar widths in the encoded data.
+Field IDs use the complete `0xEE000000`–`0xEEFFFFFF` range. Table capacity counts entries. Programmatic exact re-registration is idempotent. Conflicting Field IDs or names return `Conflict`, and conflicting schema definitions or type-name pairings return `SchemaConflict`. Message Field order and repetition are meaningful. All TOML versions accept `char`, `byte`, `int16`, `uint16`, `int32`, `uint32`, `int64`, `uint64`, `float32`, and `float64`. These types use fixed scalar widths in the encoded data.
 
 Applications may register definitions programmatically within the same reserved capacities. TOML declarations supply initial registrations.
 
 Step 3.3 adds version-2 `int8`, `bool`, `bits` with width 8/16/32/64, `enum` with an explicit integer base and closed value/label mapping, and `chars` with an exact positive ASCII byte size. The [logical Field contract](logical-fields.md#toml-version-2) specifies all keys, strict validation, and decimal-string enum values covering the full uint64 range. The [complete configuration](../examples/primer/logical-fields.toml) is demonstrated in [primer lesson 10](primer.md#10-encode-logical-fields-and-preserve-an-output-buffer).
 
-### Bounded byte message declarations
+Step 9.2 adds version-4 `bits` widths of 128 and 256 and the `date`, `time`, `date_time`, `timestamp`, `duration`, `sequence`, and `guid` types. The [scalar format contract](scalar-formats.md#declare-fields-in-toml) specifies each Field's keys, values, and representation. [Primer lesson 33](primer.md#33-encode-dates-times-and-other-fixed-width-scalars) runs with a complete example.
 
-In version 3, `payload_profile` accepts `fixed_binary` (the default) or `bounded_bytes`. For `bounded_bytes`, supply a positive integer `max_payload_bytes` and omit `fields` or set it to `[]`. The maximum must fit the native size and one-destination record bounds. A valid payload may contain any bytes, with lengths from zero through the declared maximum. A fixed Binary schema derives its width from its Fields and leaves `max_payload_bytes` absent.
+Step 9.3 adds version-5 `array`, `tuple`, and `repeating_group`. Declare child Fields before their parents. The loader calculates the Binary width from the child definitions and the repeat count or row limit. [Compound Field contract](compound-fields.md#declare-and-use-compound-fields) · [Primer lesson 34](primer.md#34-combine-arrays-tuples-and-repeating-groups)
+
+Step 9.4 adds version-6 `symbol` and `string`. Declare the per-Field limit with `max_characters` or `max_utf8_bytes`, and reserve the corresponding pool under `limits`. [Pooled Field contract](text-pools.md#declare-pooled-fields) · [Primer lesson 35](primer.md#35-share-text-with-symbols-and-utf-8-strings)
+
+Version 7 accepts `minimum`, `maximum`, `pattern`, and `units` on Field declarations. Bounds depend on the Field representation. See [Field operations and constraints](field-operations.md) and the [complete TOML example](../examples/primer/field-constraints.toml).
+
+## Bounded byte message declarations
+
+In versions 3 through 7, `payload_profile` accepts `fixed_binary` (the default) or `bounded_bytes`. For `bounded_bytes`, supply a positive integer `max_payload_bytes` and omit `fields` or set it to `[]`. The maximum must fit the native size and one-destination record bounds. A valid payload may contain any bytes, with lengths from zero through the declared maximum. A fixed Binary schema derives its width from its Fields and leaves `max_payload_bytes` absent.
+
+A bounded schema can set `payload_format` to `"opaque_bytes"` (the default), `"fix_tag_value"`, or `"sbe"`. A fixed schema uses `"binary"` or leaves the format unset. The message header must match the registered format. A different format requires a new schema version. [FIX TagValue and SBE payloads](labeled-payloads.md)
 
 ```toml
 config_version = 3
@@ -167,7 +179,7 @@ max_payload_bytes = 1024
 
 Use this declaration with the usual `session`, `limits`, and topology tables. The [runnable example's TOML](../examples/primer/bounded-bytes.toml) shows a complete file. Registering the schema records only its metadata. Each accepted publication consumes the actual encoded record size in the producer log. Archive limits independently bound reading and copying records. Changing the profile or maximum requires a new schema version. [Bounded byte contract](bounded-byte-payloads.md)
 
-The TOML schema version is independent of the native format. Files using versions 1, 2, or 3 all create a format-5.3 Session on this runtime.
+The TOML schema version is independent of the native format. All supported TOML versions create a format-5.13 Session on this runtime.
 
 ## Registration and activation
 
