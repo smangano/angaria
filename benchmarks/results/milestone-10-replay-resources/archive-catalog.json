@@ -1,0 +1,260 @@
+{
+  "archive_id": "2026-12-07-step-10-2-2cc7ce8",
+  "archive_index_sha256": "dd617276fda507cafd1746af3e90d99674149514a6dfedd6968813304f7128bf",
+  "checksums_sha256": "ab3e56974bc6152dcfcdcb9517033d8f1dd690ab5a2904d6d3477a6804a8a5a5",
+  "files": [
+    {
+      "archive_path": "mac/build-release-final.log",
+      "bytes": 354,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/build-release-final.log",
+      "sha256": "e5076599a3ed9d41500c6043066126ce23296ad425b6ebb3ac0a2185ea97627b"
+    },
+    {
+      "archive_path": "mac/build-release.log",
+      "bytes": 46285,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/build-release.log",
+      "sha256": "6223343268b54dddd14302f0078e544513587e3e4493c1ba0c9185723e817b57"
+    },
+    {
+      "archive_path": "mac/build-strict-final.log",
+      "bytes": 14215,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/build-strict-final.log",
+      "sha256": "9726fbd4ec9b6df800749be7ebf9deb07f164e5195751ca961b76bc783f55dcd"
+    },
+    {
+      "archive_path": "mac/build-strict.log",
+      "bytes": 76509,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/build-strict.log",
+      "sha256": "230662d0d13bcdbfc0279237618d00252800254c2d6dfc3e98372df92231ec58"
+    },
+    {
+      "archive_path": "mac/configure-release.log",
+      "bytes": 573,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/configure-release.log",
+      "sha256": "408c15fdb6788d7aa0f51345b0fd75604f4ffbc9aab99b6769ddcb487fb62052"
+    },
+    {
+      "archive_path": "mac/configure-strict.log",
+      "bytes": 886,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/configure-strict.log",
+      "sha256": "c13938c490296f2dcdbc9d1916024154d8410230abc331256bbbdeeb222daeec"
+    },
+    {
+      "archive_path": "mac/ctest-focused.log",
+      "bytes": 7600,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/ctest-focused.log",
+      "sha256": "f1a5ca84d679a090270105ca853668d170cfa35ab9faf6657306946fa87fc57a"
+    },
+    {
+      "archive_path": "mac/ctest-focused.xml",
+      "bytes": 30024,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/ctest-focused.xml",
+      "sha256": "648cba3eea4d2b19a4775a103285af17211fc3184303dcecb035d7a8a3272d56"
+    },
+    {
+      "archive_path": "mac/ctest-full.log",
+      "bytes": 429910,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/ctest-full.log",
+      "sha256": "b12c985486384b2e7c7e67bcc7ae72387ac36c7062c1eb4f1c4cc1031d436cd1"
+    },
+    {
+      "archive_path": "mac/ctest-full.xml",
+      "bytes": 1307202,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/ctest-full.xml",
+      "sha256": "44c6c16e4af2711db5bf03c08500d492f46f63ba0a8e02124d23fd0b69d11961"
+    },
+    {
+      "archive_path": "mac/functional-preflight.log",
+      "bytes": 1335,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/functional-preflight.log",
+      "sha256": "5f5515681465bd5087219383f768bddfbfafeb4d20b20a843ae95d25fbb3e303"
+    },
+    {
+      "archive_path": "mac/host.log",
+      "bytes": 282,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/host.log",
+      "sha256": "c84f613acfc9859162584aabe3aebf730ed6210273e195e97ec4bbb046042fb6"
+    },
+    {
+      "archive_path": "mac/measure.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/measure.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/producer-status-focused.log",
+      "bytes": 2141,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/producer-status-focused.log",
+      "sha256": "fc8ad57b482c2e5275b9eec69df83b0adf061d6ed4f95cf32159537714907346"
+    },
+    {
+      "archive_path": "mac/summary.json",
+      "bytes": 516,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/summary.json",
+      "sha256": "fc9565c36019910b65b0c467c5ddebff885db52418c374329e8b4c93705f614d"
+    },
+    {
+      "archive_path": "mac/timing-preflight.log",
+      "bytes": 3521,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/timing-preflight.log",
+      "sha256": "89e51a6aaa36c220d859c1f4c9e324442d859151b8a85c876a9ee7408f06f140"
+    },
+    {
+      "archive_path": "mac/timings/CMakeCache.txt",
+      "bytes": 18814,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/timings/CMakeCache.txt",
+      "sha256": "48bfb131ab45c955d616b8248bd00ca3f5428c249726f2322b975c30e37e5a3d"
+    },
+    {
+      "archive_path": "mac/timings/after.log",
+      "bytes": 5522,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/timings/after.log",
+      "sha256": "a0822b8ac0a7b92c8a8728b0b7e669762275c2be11be56f65f5462e445df7cf9"
+    },
+    {
+      "archive_path": "mac/timings/before.log",
+      "bytes": 5523,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/timings/before.log",
+      "sha256": "dff40f722df2417761ef4ee7b800d330f9158bc311433d6752b0c2dfee4624da"
+    },
+    {
+      "archive_path": "mac/timings/executable.sha256",
+      "bytes": 94,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/timings/executable.sha256",
+      "sha256": "40924e06213ac709df20c403f606e82bfaf601b29407e3ffa655955d2d5b4f63"
+    },
+    {
+      "archive_path": "mac/timings/flags.make",
+      "bytes": 431,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/timings/flags.make",
+      "sha256": "b380c09b95c2941f81a2ceab9f1a25a8d36275465f644e10e1c8312cd4b8004a"
+    },
+    {
+      "archive_path": "mac/timings/replay.stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/timings/replay.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "mac/timings/replay.stdout.csv",
+      "bytes": 6470,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/mac/timings/replay.stdout.csv",
+      "sha256": "d9f79a97d2be06030d4bf93368c275e73d2b035005f64c46c2a520b84199fc51"
+    },
+    {
+      "archive_path": "neo-build.sh",
+      "bytes": 1780,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo-build.sh",
+      "sha256": "7763c98203de22967afa79ab8e13b2d9f8f23ed313f5941a86b49bc634fd3d54"
+    },
+    {
+      "archive_path": "neo-qualification-transport.log",
+      "bytes": 65157,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo-qualification-transport.log",
+      "sha256": "03e36e5cf447cc43c4b0781ad538fbbf2282ca278ea35c1cd7556636dd79d171"
+    },
+    {
+      "archive_path": "neo-source.sha256",
+      "bytes": 65,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo-source.sha256",
+      "sha256": "d29193ed3be6e05f62f309566e4560bb57e3436d699d6e57ca924fed4013cd5f"
+    },
+    {
+      "archive_path": "neo/build.log",
+      "bytes": 56699,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/build.log",
+      "sha256": "d244c136f693958749f93d8bb442469dd7663ea4330139adad099b44d1134ae3"
+    },
+    {
+      "archive_path": "neo/compiler.log",
+      "bytes": 246,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/compiler.log",
+      "sha256": "9eaf9b7f4b11c2e84e2478c2ceb0e4f48f4ba88565bcfc832b3bce49847dda6d"
+    },
+    {
+      "archive_path": "neo/configure.log",
+      "bytes": 872,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/configure.log",
+      "sha256": "4dc6ecac661f555ad87d1277b7fa4195e12d0b49037be9e377636195e4a59e36"
+    },
+    {
+      "archive_path": "neo/functional.log",
+      "bytes": 7586,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/functional.log",
+      "sha256": "73402d81a7c46dbe76ca6829b94348d4253b38e643ba9a612eeb211fcfae886e"
+    },
+    {
+      "archive_path": "neo/functional.xml",
+      "bytes": 29551,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/functional.xml",
+      "sha256": "1ac83915bca7c4a50f9cacbb0020e3f8ff602fadfaf69f292510a2708e63f1c5"
+    },
+    {
+      "archive_path": "neo/measure.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/measure.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "neo/source.sha256",
+      "bytes": 65,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/source.sha256",
+      "sha256": "d29193ed3be6e05f62f309566e4560bb57e3436d699d6e57ca924fed4013cd5f"
+    },
+    {
+      "archive_path": "neo/summary.json",
+      "bytes": 522,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/summary.json",
+      "sha256": "9cc80eb8ae08df54127359696d4108ab90c6dccc4714ed2d67a4271e0bfbca3d"
+    },
+    {
+      "archive_path": "neo/timings/CMakeCache.txt",
+      "bytes": 20808,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/timings/CMakeCache.txt",
+      "sha256": "66447a59189cda120418b2cddf7776d0acca2d5139a1bada6594de803094fbca"
+    },
+    {
+      "archive_path": "neo/timings/after.log",
+      "bytes": 3674,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/timings/after.log",
+      "sha256": "882028e303c3b2abe05360f0ddc2233b1b1e14e56ba89f4a9e375220b46f076c"
+    },
+    {
+      "archive_path": "neo/timings/before.log",
+      "bytes": 3675,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/timings/before.log",
+      "sha256": "a867251b4c6b26057b796b650f6c892610f056792db72e3fdc0f5e711718706f"
+    },
+    {
+      "archive_path": "neo/timings/executable.sha256",
+      "bytes": 94,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/timings/executable.sha256",
+      "sha256": "18f915cf04225f679d5076dabdbfb7e5e963e86f2b8ad869dc2cd86aa44cf9a8"
+    },
+    {
+      "archive_path": "neo/timings/flags.make",
+      "bytes": 353,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/timings/flags.make",
+      "sha256": "d60fcf30043f8388f7b57603082927c013f398703dda60dcdce021256f2acd62"
+    },
+    {
+      "archive_path": "neo/timings/replay.stderr.log",
+      "bytes": 0,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/timings/replay.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "neo/timings/replay.stdout.csv",
+      "bytes": 6650,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/neo/timings/replay.stdout.csv",
+      "sha256": "03ca81ffcf2135570c934a03a329387e2c6f9f5cd414dac4c0a56fa08e6f8245"
+    },
+    {
+      "archive_path": "source-commit.txt",
+      "bytes": 41,
+      "path": "benchmarks/results/milestone-10-replay-resources/raw/source-commit.txt",
+      "sha256": "279295030b65b7920084c7edcbb6abbb8100118a9f9493d44e88f1bed303978e"
+    }
+  ],
+  "format": "angaria-m10-replay-resources-archive-v1"
+}
