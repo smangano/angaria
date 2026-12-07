@@ -519,12 +519,12 @@ def field_constraints_example(executable, fixture, workspace):
 def serialize_payloads_example(executable):
     output = command(executable)
     expected = [
-        'JSON ["R<&1",[20,21,22]]',
+        'JSON ["R<&1",[[[20,true]],[[21,false]]]]',
         "Round-tripped JSON.",
         "Round-tripped XML.",
         "Round-tripped CSV.",
         "Round-tripped text.",
-        "A short array returned InvalidArgument.",
+        "A sample without its ready flag returned InvalidArgument.",
     ]
     check(output.splitlines() == expected, f"Unexpected serialization lesson output: {output!r}")
 

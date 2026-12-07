@@ -23,20 +23,27 @@ int main()
   using namespace angaria;
   constexpr FieldId sensor{0xee000070};
   constexpr FieldId reading{0xee000071};
-  constexpr FieldId readings{0xee000072};
+  constexpr FieldId ready{0xee000072};
+  constexpr FieldId sample{0xee000073};
+  constexpr FieldId history{0xee000074};
   constexpr SchemaId schema{MessageType{1}, 1};
 
   // A local Registry snapshot supplies the two message Fields and the
-  // reusable definition for each element of the readings array.
-  FieldLogicalMetadata array{FieldLogicalKind::Array};
-  array._compoundFields = {reading};
-  array._compoundCount = 3;
+  // reusable Sample tuple inside each History row.
+  FieldLogicalMetadata tuple{FieldLogicalKind::Tuple};
+  tuple._compoundFields = {reading, ready};
+  FieldLogicalMetadata group{FieldLogicalKind::RepeatingGroup};
+  group._compoundFields = {sample};
+  group._compoundCount = 3;
   RegistrySnapshot snapshot;
   snapshot._fields = {
       {{sensor, "Sensor", EFieldBase::BASE_CHARS, 4, {}, {FieldLogicalKind::FixedAscii}}, {}},
       {{reading, "Reading", EFieldBase::BASE_UINT16, 2}, {}},
-      {{readings, "Readings", EFieldBase::BASE_BYTES, 6, {}, std::move(array)}, {}}};
-  snapshot._messages = {{{schema, "SensorReport", {sensor, readings}}, {}}};
+      {{ready, "Ready", EFieldBase::BASE_BYTE, 1, {}, {FieldLogicalKind::Boolean}}, {}},
+      {{sample, "Sample", EFieldBase::BASE_BYTES, 3, {}, std::move(tuple)}, {}},
+      // Binary reserves a four-byte row count plus three three-byte samples.
+      {{history, "History", EFieldBase::BASE_BYTES, 13, {}, std::move(group)}, {}}};
+  snapshot._messages = {{{schema, "SensorReport", {sensor, history}}, {}}};
 
   const auto codecResult = TextPayloadCodec::from_snapshot(snapshot, schema, {1024, 16});
   if (const auto* error = std::get_if<Error>(&codecResult))
@@ -44,8 +51,10 @@ int main()
     return report(*error);
   }
   const auto& codec = std::get<TextPayloadCodec>(codecResult);
-  const std::vector<PayloadValue> values{
-      FixedAsciiValue{"R<&1"}, ArrayValue{{std::uint16_t{20}, std::uint16_t{21}, std::uint16_t{22}}}};
+  const TupleValue firstSample{{std::uint16_t{20}, true}};
+  const TupleValue secondSample{{std::uint16_t{21}, false}};
+  const GroupValue readings{{TupleValue{{firstSample}}, TupleValue{{secondSample}}}};
+  const std::vector<PayloadValue> values{FixedAsciiValue{"R<&1"}, readings};
   const std::array formats{std::pair{PayloadFormat::Json, "JSON"}, std::pair{PayloadFormat::Xml, "XML"},
                            std::pair{PayloadFormat::Csv, "CSV"}, std::pair{PayloadFormat::Text, "text"}};
   for (const auto& [format, name] : formats)
@@ -73,16 +82,16 @@ int main()
     std::cout << "Round-tripped " << name << ".\n";
   }
 
-  const auto shortArray = codec.parse(R"(["R<&1",[20,21]])", PayloadFormat::Json);
-  if (const auto* error = std::get_if<Error>(&shortArray))
+  const auto shortTuple = codec.parse(R"(["R<&1",[[[20]]]])", PayloadFormat::Json);
+  if (const auto* error = std::get_if<Error>(&shortTuple))
   {
     if (error->_code != ErrorCode::InvalidArgument)
     {
       return report(*error);
     }
-    std::cout << "A short array returned InvalidArgument.\n";
+    std::cout << "A sample without its ready flag returned InvalidArgument.\n";
     return 0;
   }
-  std::cerr << "The codec accepted an array with only two readings.\n";
+  std::cerr << "The codec accepted a sample without its ready flag.\n";
   return 1;
 }

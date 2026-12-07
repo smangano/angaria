@@ -72,7 +72,7 @@ Step **9.5**, framework **0.9.5**, adds [numeric bounds, whole-text patterns, un
 
 Step **9.6**, framework **0.9.6**, adds [schema-driven JSON, XML, CSV and text](../serialization.md). It preserves exact values and Field order through compound round trips and enforces the Field rules on serialization and parsing. Applications can continue to send opaque, pre-encoded bytes using the Milestone 7 profile. [Mac Studio and Neo qualification](../../benchmarks/results/milestone-9-serialization/REPORT.md)
 
-Gate the milestone on schema-driven inspection, valid and invalid round trips, constraint enforcement, pool exhaustion and stable references through recorded reclamation, and compatibility with the qualified delivery profiles. Measure encode, decode, and pool costs and guard existing exact-size and bounded-byte messaging. Update the primer with a runnable nested-schema walkthrough.
+Step **9.7**, framework **0.9.7**, completes [native qualification](milestone-9-native-qualification.md). The archive readback scenario checks exact schema identity, nested constraints, and all four text formats. The [Mac Studio and Neo report](../../benchmarks/results/milestone-9-final-qualification/REPORT.md) includes fixed and mixed-length delivery controls, Binary codec, text pool, and serialization measurements. [Lesson 37](../primer.md#37-serialize-the-same-values-in-four-text-formats) exchanges two active rows containing sample tuples.
 
 ## 10 Tools and release qualification
 

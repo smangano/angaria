@@ -25,6 +25,7 @@ LANES = (
     ("nanomsg", "candidate", "nanomsg", None),
 )
 BASELINE = "506fe3f92ae038325bfb50965675838c4a4e0e49"
+CANDIDATE_VERSION = "0.9.1"
 
 
 def plan():
@@ -56,7 +57,7 @@ def collect(options):
                              getattr(options, side).resolve(strict=True))
               for side in ("baseline", "candidate")}
     loss.require(builds["baseline"]["commit"] == BASELINE and builds["baseline"]["version"] == "0.8.7" and
-                 builds["candidate"]["version"] == "0.9.1", "Unexpected baseline or candidate source")
+                 builds["candidate"]["version"] == CANDIDATE_VERSION, "Unexpected baseline or candidate source")
     cpu_pair = tuple(options.cpus) if options.cpus else None
     manifest = dict(format=1, host=options.host, builds=builds, attempts=plan(), cpus=options.cpus)
     loss.write_json(options.output / "manifest.json", manifest)
@@ -87,7 +88,8 @@ def verify(options):
     loss.require(manifest["format"] == 1 and manifest["attempts"] == plan(), "Benchmark plan differs")
     builds = manifest["builds"]
     loss.require(builds["baseline"]["commit"] == BASELINE and builds["baseline"]["version"] == "0.8.7" and
-                 builds["candidate"]["commit"] == options.commit and builds["candidate"]["version"] == "0.9.1",
+                 builds["candidate"]["commit"] == options.commit and
+                 builds["candidate"]["version"] == CANDIDATE_VERSION,
                  "Unexpected measured revisions")
     measures = {trial[0]: [] for trial in LANES}
     for trial in manifest["attempts"]:

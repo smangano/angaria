@@ -4,6 +4,7 @@
 #include "angaria/inspection.h"
 #include "angaria/log.h"
 #include "angaria/message_record.h"
+#include "angaria/serialization.h"
 #include "public_runtime_fixture.h"
 #include "result_assertions.h"
 
@@ -242,7 +243,28 @@ namespace
     auto reader = require_value(MessageCaptureReader::create(capture, 512, 1024));
     const auto exported = require_value(reader.read_next());
     ASSERT_TRUE(exported);
-    EXPECT_EQ(require_value(MessageRecordCodec::decode_binary(exported->view(), replayCodec, attached.identity())), values);
+    const auto capturedValues = require_value(
+        MessageRecordCodec::decode_binary(exported->view(), replayCodec, attached.identity()));
+    EXPECT_EQ(capturedValues, values);
+
+    // Use the archive's definitions to exchange the captured values as text.
+    // The resolved string can round-trip through text before Binary encoding
+    // refers to its original Session pool entry again.
+    const auto textCodec = require_value(TextPayloadCodec::from_snapshot(exact, schema));
+    for (const auto format : {PayloadFormat::Json, PayloadFormat::Xml, PayloadFormat::Csv, PayloadFormat::Text})
+    {
+      SCOPED_TRACE(static_cast<int>(format));
+      const auto serialized = require_value(textCodec.serialize(capturedValues, format));
+      const auto parsed = require_value(textCodec.parse(serialized, format));
+      EXPECT_EQ(parsed, capturedValues);
+      EXPECT_EQ(require_value(replayCodec.encode(parsed)), exported->_payload);
+    }
+    const auto invalidNote = textCodec.parse(R"([[-5,"xR2"]])", PayloadFormat::Json);
+    const auto* patternError = std::get_if<Error>(&invalidNote);
+    ASSERT_NE(patternError, nullptr);
+    EXPECT_EQ(patternError->_code, ErrorCode::InvalidArgument);
+    EXPECT_NE(patternError->_message.find("whole-Field pattern"), std::string::npos);
+
     const auto inspector = require_value(MessageInspector::from_snapshot(attached.identity(), exact, {}, readPools));
     const auto rendered = require_value(inspector.inspect(exported->view()));
     EXPECT_NE(rendered.find("minimum=-5"), std::string::npos);
