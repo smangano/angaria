@@ -43,8 +43,8 @@ jobs:
       - name: Record allocation vendor, model, and topology
         id: cpu
         run: |
-          mkdir -p evidence/logs
-          bash benchmarks/run_with_log.sh evidence/logs/runner.log bash -euo pipefail -c '
+          mkdir -p build/evidence/logs
+          bash benchmarks/run_with_log.sh build/evidence/logs/runner.log bash -euo pipefail -c '
             test "$(uname -m)" = x86_64
             printf "%s\n" "$ANGARIA_BENCH_RUNNER" "$RUNNER_OS" "$RUNNER_ARCH" "${ImageVersion:-unknown}" "$GITHUB_SHA" "$GITHUB_RUN_ID"
             uname -a
@@ -73,12 +73,12 @@ jobs:
             echo 'amd=false' >> "$GITHUB_OUTPUT"
             printf 'Allocation %s reports %s. The AMD study did not run.\n' "$ANGARIA_BENCH_RUNNER" "$vendor" >> "$GITHUB_STEP_SUMMARY"
           fi
-          printf 'vendor=%s\noutcome=%s\n' "$vendor" "$outcome" > evidence/allocation.txt
+          printf 'vendor=%s\noutcome=%s\n' "$vendor" "$outcome" > build/evidence/allocation.txt
 
       - name: Install GCC build dependencies and look for perf
         if: steps.cpu.outputs.amd == 'true'
         run: |
-          bash benchmarks/run_with_log.sh evidence/logs/dependencies.log bash -euo pipefail -c '
+          bash benchmarks/run_with_log.sh build/evidence/logs/dependencies.log bash -euo pipefail -c '
             sudo -n apt-get update
             sudo -n apt-get install --yes cmake gcc g++ binutils libboost-dev python3
             if perf --version; then exit 0; fi
@@ -91,8 +91,8 @@ jobs:
       - name: Probe real PMU events before building
         if: steps.cpu.outputs.amd == 'true'
         run: |
-          bash benchmarks/run_with_log.sh evidence/logs/perf-probe.log python3 -B benchmarks/fix_json_amd_perf_probe.py \
-            --output evidence/perf
+          bash benchmarks/run_with_log.sh build/evidence/logs/perf-probe.log python3 -B benchmarks/fix_json_amd_perf_probe.py \
+            --output build/evidence/perf
 
       - name: Check out baseline
         if: steps.cpu.outputs.amd == 'true'
@@ -113,7 +113,7 @@ jobs:
       - name: Confirm the three revision pins and identical workload inputs
         if: steps.cpu.outputs.amd == 'true'
         run: |
-          bash benchmarks/run_with_log.sh evidence/logs/source.log bash -euo pipefail -c '
+          bash benchmarks/run_with_log.sh build/evidence/logs/source.log bash -euo pipefail -c '
             test "$(git -C "$ANGARIA_BASELINE_ROOT" rev-parse HEAD)" = "$ANGARIA_BASELINE_COMMIT"
             test "$(git -C "$ANGARIA_WIDE_ROOT" rev-parse HEAD)" = "$ANGARIA_WIDE_COMMIT"
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -137,16 +137,16 @@ jobs:
             if [[ "$lane" = baseline ]]; then source="$ANGARIA_BASELINE_ROOT"; fi
             if [[ "$lane" = wide ]]; then source="$ANGARIA_WIDE_ROOT"; fi
             output="build/amd-$lane"
-            bash benchmarks/run_with_log.sh "evidence/logs/configure-$lane.log" cmake \
+            bash benchmarks/run_with_log.sh "build/evidence/logs/configure-$lane.log" cmake \
               -S "$source" -B "$output" -G 'Unix Makefiles' \
               -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
               '-DCMAKE_C_FLAGS_RELEASE=-O3 -DNDEBUG' '-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG' \
               '-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror' -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
               -DBUILD_TESTING=OFF -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=ON \
               -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_ENABLE_CACHEGRIND=OFF
-            bash benchmarks/run_with_log.sh "evidence/logs/build-$lane.log" cmake --build "$output" \
+            bash benchmarks/run_with_log.sh "build/evidence/logs/build-$lane.log" cmake --build "$output" \
               --target angaria_loss_comparison --parallel 3
-            dest="evidence/binaries/$lane"
+            dest="build/evidence/binaries/$lane"
             mkdir -p "$dest"
             cp "$output/angaria_loss_comparison" "$dest/"
             for unit in producer_log_format producer_log recorded_queue source_receive; do
@@ -159,14 +159,14 @@ jobs:
       - name: Disassemble the producer and receive hot paths
         if: steps.cpu.outputs.amd == 'true'
         run: |
-          bash benchmarks/run_with_log.sh evidence/logs/assembly.log python3 -B benchmarks/fix_json_amd_asm.py \
+          bash benchmarks/run_with_log.sh build/evidence/logs/assembly.log python3 -B benchmarks/fix_json_amd_asm.py \
             --baseline-build build/amd-baseline --wide-build build/amd-wide --compact-build build/amd-compact \
-            --output evidence/asm
+            --output build/evidence/asm
 
       - name: Snapshot host before uninstrumented timing
         if: steps.cpu.outputs.amd == 'true'
         run: |
-          bash benchmarks/run_with_log.sh evidence/logs/before.log bash -euo pipefail -c '
+          bash benchmarks/run_with_log.sh build/evidence/logs/before.log bash -euo pipefail -c '
             date -u
             uptime
             free -m
@@ -178,16 +178,16 @@ jobs:
         if: steps.cpu.outputs.amd == 'true'
         timeout-minutes: 22
         run: |
-          bash benchmarks/run_with_log.sh evidence/logs/collect.log python3 -B benchmarks/fix_json_amd.py collect \
+          bash benchmarks/run_with_log.sh build/evidence/logs/collect.log python3 -B benchmarks/fix_json_amd.py collect \
             --baseline-root "$ANGARIA_BASELINE_ROOT" --wide-root "$ANGARIA_WIDE_ROOT" --compact-root "$GITHUB_WORKSPACE" \
             --baseline-build build/amd-baseline --wide-build build/amd-wide --compact-build build/amd-compact \
             --baseline-commit "$ANGARIA_BASELINE_COMMIT" --wide-commit "$ANGARIA_WIDE_COMMIT" --compact-commit "$GITHUB_SHA" \
-            --runner "$ANGARIA_BENCH_RUNNER" --output evidence/timing
+            --runner "$ANGARIA_BENCH_RUNNER" --output build/evidence/timing
 
       - name: Snapshot host after uninstrumented timing
         if: always() && steps.cpu.outputs.amd == 'true'
         run: |
-          bash benchmarks/run_with_log.sh evidence/logs/after.log bash -euo pipefail -c '
+          bash benchmarks/run_with_log.sh build/evidence/logs/after.log bash -euo pipefail -c '
             date -u
             uptime
             free -m
@@ -199,29 +199,29 @@ jobs:
         if: steps.cpu.outputs.amd == 'true'
         timeout-minutes: 5
         run: |
-          bash benchmarks/run_with_log.sh evidence/logs/verify.log python3 -B benchmarks/fix_json_amd.py verify \
-            --evidence evidence/timing --summary evidence/summary.json
-          test -s evidence/summary.json
+          bash benchmarks/run_with_log.sh build/evidence/logs/verify.log python3 -B benchmarks/fix_json_amd.py verify \
+            --evidence build/evidence/timing --summary build/evidence/summary.json
+          test -s build/evidence/summary.json
 
       - name: Run independent process-scoped hardware-counter diagnostics
         if: steps.cpu.outputs.amd == 'true'
         timeout-minutes: 8
         run: |
-          config=evidence/perf/capabilities.json
+          config=build/evidence/perf/capabilities.json
           perf_executable=$(python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); print(data["executable"] if data["available"] else "")' "$config")
           if [[ -z "$perf_executable" ]]; then
-            printf '%s\n' "No hardware counters were qualified on $ANGARIA_BENCH_RUNNER." | tee evidence/perf/status.txt
+            printf '%s\n' "No hardware counters were qualified on $ANGARIA_BENCH_RUNNER." | tee build/evidence/perf/status.txt
             exit 0
           fi
-          if bash benchmarks/run_with_log.sh evidence/logs/profile.log python3 -B benchmarks/fix_json_amd.py profile \
+          if bash benchmarks/run_with_log.sh build/evidence/logs/profile.log python3 -B benchmarks/fix_json_amd.py profile \
             --baseline-root "$ANGARIA_BASELINE_ROOT" --wide-root "$ANGARIA_WIDE_ROOT" --compact-root "$GITHUB_WORKSPACE" \
             --baseline-build build/amd-baseline --wide-build build/amd-wide --compact-build build/amd-compact \
             --baseline-commit "$ANGARIA_BASELINE_COMMIT" --wide-commit "$ANGARIA_WIDE_COMMIT" --compact-commit "$GITHUB_SHA" \
-            --runner "$ANGARIA_BENCH_RUNNER" --output evidence/counter-runs \
+            --runner "$ANGARIA_BENCH_RUNNER" --output build/evidence/counter-runs \
             --perf-executable "$perf_executable" --perf-config "$config"; then
-            printf '%s\n' "Profile command completed; see counter-run evidence for event coverage." | tee evidence/perf/status.txt
+            printf '%s\n' "Profile command completed; see counter-run evidence for event coverage." | tee build/evidence/perf/status.txt
           else
-            printf '%s\n' "Profile command failed; logs and any partial counters were retained." | tee evidence/perf/status.txt
+            printf '%s\n' "Profile command failed; logs and any partial counters were retained." | tee build/evidence/perf/status.txt
           fi
 
       - name: Retain allocation and all completed or partial evidence
@@ -229,6 +229,6 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: fix-json-amd-runner-${{ matrix.repeat }}
-          path: evidence/
+          path: build/evidence/
           if-no-files-found: warn
           retention-days: 14

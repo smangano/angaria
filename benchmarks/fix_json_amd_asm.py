@@ -91,8 +91,10 @@ def collect(side, build, out):
 
     rows = []
     for index, row in enumerate(symbols(copied), 1):
+        start = int(row["address"], 16)
+        stop = start + row["text_bytes"]
         text = run(["objdump", "-d", "-C", "--no-show-raw-insn",
-                    f"--disassemble={row['symbol']}", str(copied)])
+                    f"--start-address=0x{start:x}", f"--stop-address=0x{stop:x}", str(copied)])
         filename = f"{index:03d}-{row['function'].replace('::', '-')}.asm"
         (out / filename).write_text(text)
         rows.append(dict(row, file=filename, **instruction_metrics(text)))
