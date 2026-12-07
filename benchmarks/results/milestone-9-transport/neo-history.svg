@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="883" viewBox="0 0 1120 883" role="img" aria-labelledby="title description">
+<title id="title">Neo recorded transport, Angaria 0.6.8 and 0.9.7</title>
+<desc id="description">Matched completed throughput, offer-to-delivery p99, and where the slowest recorded None deliveries spend time.</desc>
+<rect x="0" y="0" width="1120" height="883" rx="0" fill="#F4F7F9" stroke="none"/>
+<text x="24" y="49" fill="#172D3C" font-size="32" font-weight="750" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Neo recorded transport from 0.6.8 to 0.9.7</text>
+<text x="24" y="80" fill="#455D6B" font-size="16" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">64-byte messages · 64 Queue credits · 8,192 prior messages · six matched rounds per workload</text>
+<circle cx="29" cy="115" r="4" fill="white" stroke="#455D6B" stroke-width="1.6"/>
+<text x="43" y="120" fill="#455D6B" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.6.8</text>
+<rect x="107" y="111" width="8" height="8" rx="1" fill="#455D6B" stroke="none"/>
+<text x="122" y="120" fill="#455D6B" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.9.7</text>
+<text x="215" y="120" fill="#15735E" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Angaria None</text>
+<text x="364" y="120" fill="#176DB2" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Angaria Required</text>
+<text x="570" y="120" fill="#455D6B" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Markers are medians. Whiskers show the six-run minimum and maximum.</text>
+<rect x="24" y="151" width="527" height="346" rx="12" fill="white" stroke="#D9E3E9"/>
+<text x="44" y="187" fill="#172D3C" font-size="20" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Completed throughput (k msg/s)</text>
+<text x="529" y="224" fill="#455D6B" font-size="13" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.6.8 → 0.9.7</text>
+<line x1="135" y1="233" x2="135" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="135" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0</text>
+<line x1="201" y1="233" x2="201" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="201" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">200</text>
+<line x1="267" y1="233" x2="267" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="267" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">400</text>
+<line x1="333" y1="233" x2="333" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="333" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">600</text>
+<line x1="399" y1="233" x2="399" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="399" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">800</text>
+<text x="44" y="254" fill="#455D6B" font-size="13" font-weight="650" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Unpaced</text>
+<text x="44" y="284" fill="#15735E" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">None</text>
+<line x1="373.929" y1="274" x2="374.635" y2="284" stroke="#15735E" stroke-width="1" opacity="0.46" stroke-linecap="round"/>
+<line x1="369.847" y1="274" x2="377.485" y2="274" stroke="#15735E" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="369.847" y1="272" x2="369.847" y2="276" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="377.485" y1="272" x2="377.485" y2="276" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="369.393" y1="284" x2="375.302" y2="284" stroke="#15735E" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="369.393" y1="282" x2="369.393" y2="286" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="375.302" y1="282" x2="375.302" y2="286" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<circle cx="373.929" cy="274" r="4" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="370.635" y="280" width="8" height="8" rx="1" fill="#15735E" stroke="none"/>
+<text x="529" y="284" fill="#172D3C" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">724.0 → 726.2</text>
+<text x="44" y="318" fill="#176DB2" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Required</text>
+<line x1="276.212" y1="308" x2="265.459" y2="318" stroke="#176DB2" stroke-width="1" opacity="0.46" stroke-linecap="round"/>
+<line x1="275.139" y1="308" x2="276.553" y2="308" stroke="#176DB2" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="275.139" y1="306" x2="275.139" y2="310" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="276.553" y1="306" x2="276.553" y2="310" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="264.717" y1="318" x2="266.275" y2="318" stroke="#176DB2" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="264.717" y1="316" x2="264.717" y2="320" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="266.275" y1="316" x2="266.275" y2="320" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<circle cx="276.212" cy="308" r="4" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="261.459" y="314" width="8" height="8" rx="1" fill="#176DB2" stroke="none"/>
+<text x="529" y="318" fill="#172D3C" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">427.9 → 395.3</text>
+<text x="44" y="365" fill="#455D6B" font-size="13" font-weight="650" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Paced at 500k msg/s</text>
+<text x="44" y="395" fill="#15735E" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">None</text>
+<line x1="321.6" y1="385" x2="325.171" y2="395" stroke="#15735E" stroke-width="1" opacity="0.46" stroke-linecap="round"/>
+<line x1="315.509" y1="385" x2="330" y2="385" stroke="#15735E" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="315.509" y1="383" x2="315.509" y2="387" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="330" y1="383" x2="330" y2="387" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="315.408" y1="395" x2="326.867" y2="395" stroke="#15735E" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="315.408" y1="393" x2="315.408" y2="397" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="326.867" y1="393" x2="326.867" y2="397" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<circle cx="321.6" cy="385" r="4" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="321.171" y="391" width="8" height="8" rx="1" fill="#15735E" stroke="none"/>
+<text x="529" y="395" fill="#172D3C" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">565.5 → 576.3</text>
+<text x="44" y="429" fill="#176DB2" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Required</text>
+<line x1="276.359" y1="419" x2="265.712" y2="429" stroke="#176DB2" stroke-width="1" opacity="0.46" stroke-linecap="round"/>
+<line x1="274.375" y1="419" x2="276.862" y2="419" stroke="#176DB2" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="274.375" y1="417" x2="274.375" y2="421" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="276.862" y1="417" x2="276.862" y2="421" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="261.877" y1="429" x2="266.647" y2="429" stroke="#176DB2" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="261.877" y1="427" x2="261.877" y2="431" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="266.647" y1="427" x2="266.647" y2="431" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<circle cx="276.359" cy="419" r="4" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="261.712" y="425" width="8" height="8" rx="1" fill="#176DB2" stroke="none"/>
+<text x="529" y="429" fill="#172D3C" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">428.4 → 396.1</text>
+<rect x="569" y="151" width="527" height="346" rx="12" fill="white" stroke="#D9E3E9"/>
+<text x="589" y="187" fill="#172D3C" font-size="20" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Offer-to-delivery p99 (µs)</text>
+<text x="1074" y="224" fill="#455D6B" font-size="13" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.6.8 → 0.9.7</text>
+<line x1="680" y1="233" x2="680" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="680" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0</text>
+<line x1="746" y1="233" x2="746" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="746" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">60</text>
+<line x1="812" y1="233" x2="812" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="812" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">120</text>
+<line x1="878" y1="233" x2="878" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="878" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">180</text>
+<line x1="944" y1="233" x2="944" y2="445" stroke="#D9E3E9" stroke-width="1" opacity="1" stroke-linecap="round"/>
+<text x="944" y="471" fill="#455D6B" font-size="12" font-weight="400" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">240</text>
+<text x="589" y="254" fill="#455D6B" font-size="13" font-weight="650" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Unpaced</text>
+<text x="589" y="284" fill="#15735E" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">None</text>
+<line x1="703.869" y1="274" x2="790.44" y2="284" stroke="#15735E" stroke-width="1" opacity="0.46" stroke-linecap="round"/>
+<line x1="694.3" y1="274" x2="773.192" y2="274" stroke="#15735E" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="694.3" y1="272" x2="694.3" y2="276" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="773.192" y1="272" x2="773.192" y2="276" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="781.067" y1="284" x2="801.132" y2="284" stroke="#15735E" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="781.067" y1="282" x2="781.067" y2="286" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="801.132" y1="282" x2="801.132" y2="286" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<circle cx="703.869" cy="274" r="4" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="786.44" y="280" width="8" height="8" rx="1" fill="#15735E" stroke="none"/>
+<text x="1074" y="284" fill="#172D3C" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">21.7 → 100.4</text>
+<text x="589" y="318" fill="#176DB2" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Required</text>
+<line x1="897.074" y1="308" x2="909.217" y2="318" stroke="#176DB2" stroke-width="1" opacity="0.46" stroke-linecap="round"/>
+<line x1="893.092" y1="308" x2="901.276" y2="308" stroke="#176DB2" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="893.092" y1="306" x2="893.092" y2="310" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="901.276" y1="306" x2="901.276" y2="310" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="906.468" y1="318" x2="916.016" y2="318" stroke="#176DB2" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="906.468" y1="316" x2="906.468" y2="320" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="916.016" y1="316" x2="916.016" y2="320" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<circle cx="897.074" cy="308" r="4" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="905.217" y="314" width="8" height="8" rx="1" fill="#176DB2" stroke="none"/>
+<text x="1074" y="318" fill="#172D3C" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">197.3 → 208.4</text>
+<text x="589" y="365" fill="#455D6B" font-size="13" font-weight="650" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Paced at 500k msg/s</text>
+<text x="589" y="395" fill="#15735E" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">None</text>
+<line x1="695.246" y1="385" x2="779.792" y2="395" stroke="#15735E" stroke-width="1" opacity="0.46" stroke-linecap="round"/>
+<line x1="689.02" y1="385" x2="698.964" y2="385" stroke="#15735E" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="689.02" y1="383" x2="689.02" y2="387" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="698.964" y1="383" x2="698.964" y2="387" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="717.444" y1="395" x2="792.684" y2="395" stroke="#15735E" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="717.444" y1="393" x2="717.444" y2="397" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="792.684" y1="393" x2="792.684" y2="397" stroke="#15735E" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<circle cx="695.246" cy="385" r="4" fill="white" stroke="#15735E" stroke-width="1.6"/>
+<rect x="775.792" y="391" width="8" height="8" rx="1" fill="#15735E" stroke="none"/>
+<text x="1074" y="395" fill="#172D3C" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">13.9 → 90.7</text>
+<text x="589" y="429" fill="#176DB2" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Required</text>
+<line x1="895.159" y1="419" x2="909.239" y2="429" stroke="#176DB2" stroke-width="1" opacity="0.46" stroke-linecap="round"/>
+<line x1="891.464" y1="419" x2="904.443" y2="419" stroke="#176DB2" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="891.464" y1="417" x2="891.464" y2="421" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="904.443" y1="417" x2="904.443" y2="421" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="905.279" y1="429" x2="931.548" y2="429" stroke="#176DB2" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+<line x1="905.279" y1="427" x2="905.279" y2="431" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<line x1="931.548" y1="427" x2="931.548" y2="431" stroke="#176DB2" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
+<circle cx="895.159" cy="419" r="4" fill="white" stroke="#176DB2" stroke-width="1.6"/>
+<rect x="905.239" y="425" width="8" height="8" rx="1" fill="#176DB2" stroke="none"/>
+<text x="1074" y="429" fill="#172D3C" font-size="14" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">195.6 → 208.4</text>
+<text x="24" y="538" fill="#172D3C" font-size="22" font-weight="750" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Where the slowest Angaria None deliveries spent time</text>
+<text x="24" y="563" fill="#455D6B" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">For each round, take the median among messages at or above that round’s delivery p99, then take the median across rounds.</text>
+<rect x="24" y="580" width="527" height="218" rx="12" fill="white" stroke="#D9E3E9"/>
+<text x="44" y="612" fill="#172D3C" font-size="17" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Unpaced</text>
+<text x="431" y="612" fill="#455D6B" font-size="13" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.6.8</text>
+<text x="529" y="612" fill="#455D6B" font-size="13" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.9.7</text>
+<text x="44" y="647" fill="#172D3C" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Offer to send return (µs)</text>
+<text x="431" y="647" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">1.02</text>
+<text x="529" y="647" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">1.18</text>
+<rect x="34" y="661" width="507" height="36" rx="5" fill="#EBF6F1" stroke="none"/>
+<text x="44" y="686" fill="#15735E" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Send return to delivery (µs)</text>
+<text x="431" y="686" fill="#15735E" font-size="15" font-weight="700" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">23.48</text>
+<text x="529" y="686" fill="#15735E" font-size="15" font-weight="700" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">101.78</text>
+<text x="44" y="725" fill="#172D3C" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Delivery to verification (µs)</text>
+<text x="431" y="725" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.26</text>
+<text x="529" y="725" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.28</text>
+<text x="44" y="764" fill="#172D3C" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Later sends returned before delivery (messages)</text>
+<text x="431" y="764" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">16.5</text>
+<text x="529" y="764" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">62.0</text>
+<rect x="569" y="580" width="527" height="218" rx="12" fill="white" stroke="#D9E3E9"/>
+<text x="589" y="612" fill="#172D3C" font-size="17" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Paced at 500k msg/s</text>
+<text x="976" y="612" fill="#455D6B" font-size="13" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.6.8</text>
+<text x="1074" y="612" fill="#455D6B" font-size="13" font-weight="600" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.9.7</text>
+<text x="589" y="647" fill="#172D3C" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Offer to send return (µs)</text>
+<text x="976" y="647" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">1.04</text>
+<text x="1074" y="647" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">1.06</text>
+<rect x="579" y="661" width="507" height="36" rx="5" fill="#EBF6F1" stroke="none"/>
+<text x="589" y="686" fill="#15735E" font-size="14" font-weight="700" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Send return to delivery (µs)</text>
+<text x="976" y="686" fill="#15735E" font-size="15" font-weight="700" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">13.42</text>
+<text x="1074" y="686" fill="#15735E" font-size="15" font-weight="700" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">91.46</text>
+<text x="589" y="725" fill="#172D3C" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Delivery to verification (µs)</text>
+<text x="976" y="725" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.24</text>
+<text x="1074" y="725" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">0.26</text>
+<text x="589" y="764" fill="#172D3C" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Later sends returned before delivery (messages)</text>
+<text x="976" y="764" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">10.5</text>
+<text x="1074" y="764" fill="#172D3C" font-size="15" font-weight="400" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">61.5</text>
+<text x="24" y="827" fill="#455D6B" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">Send return to delivery includes any Queue waiting, scheduling, and receive API work.</text>
+<text x="24" y="852" fill="#455D6B" font-size="14" font-weight="400" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-variant-numeric="tabular-nums">In the paced case, throughput is measured over the completion window. The offered schedule targets 500k msg/s.</text>
+</svg>
