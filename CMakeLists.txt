@@ -169,6 +169,9 @@ if(ANGARIA_BUILD_BENCHMARKS)
 
   add_executable(angaria_operator_task_status_cost benchmarks/operator_task_status_cost.cpp)
   target_link_libraries(angaria_operator_task_status_cost PRIVATE angaria)
+
+  add_executable(angaria_operator_replay_cost benchmarks/operator_replay_cost.cpp)
+  target_link_libraries(angaria_operator_replay_cost PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)

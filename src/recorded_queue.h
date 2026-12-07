@@ -50,6 +50,8 @@ namespace angaria::detail::recorded
     std::vector<RecordedSchemaBinding> _schemaBindings;
   };
 
+  Result<QueuePressureStatus> queue_pressure(const RecordedQueueOptions& options, ResourceScanLimits limits);
+
   class RecordedQueueObserver;
   class SourceNotification;
   class CreditWaitNotification;

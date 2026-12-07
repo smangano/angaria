@@ -1547,6 +1547,19 @@ Find the `QUEUE` line for `Orders` and look for `replay=recorded`. The `Telemetr
 
 The tool opens no writers or Sources. It can recover interrupted Session administration while attaching, so run it with normal Session access. [Operator inspection contract](operator-inspection.md)
 
+## 39. Replay a specific Queue sequence
+
+Run the [receive example](#15-receive-release-copy-and-close) into a fresh Session, then choose the second record from its Queue. A **Queue sequence** counts acceptances into that Queue. The record also keeps its **publication identity**, which names the original producer, producer incarnation, and publication.
+
+```sh
+./build/angaria_primer_15_receive "$primer_workspace/39-range"
+./build/angaria_inspect --producer-status "$primer_workspace/39-range" Feed
+./build/angaria_inspect --queue-pressure "$primer_workspace/39-range" FeedToStrategy
+./build/angaria_inspect --replay "$primer_workspace/39-range" FeedToStrategy 2 2
+```
+
+Producer status reports three retained records. Queue pressure reports that all three credits have returned. Replay prints the middle record with `PriceTicks` equal to `12346`. The last two arguments are the first and last Queue sequences to include. Omit the last one to read through the captured cut. Ephemeral Queues and expired history return `HistoryUnavailable`. [Operator commands](operator-inspection.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1608,13 +1621,13 @@ Established messaging does not acquire the Session administrative gate. A receiv
 
 ## How this guide will grow
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Lesson 38 uses the operator inspection command on the mixed Queue Session. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
+The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Lesson 38 uses the operator inspection command on the mixed Queue Session. Lesson 39 samples live resource status and selects an accepted Queue sequence for replay. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
 
 The [roadmap](../ROADMAP.md) is the authority for upcoming features:
 
 | Milestone | What the primer will add when implemented |
 | --- | --- |
-| 10 | Inspect live resource usage and retained ranges, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
+| 10 | Convert configuration formats and follow the qualified 1.0.0 walkthrough. |
 
 The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.
 

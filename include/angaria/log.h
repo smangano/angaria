@@ -97,9 +97,15 @@ namespace angaria
     // order unless a Queue filter selects that Queue's acceptance order.
     // Destination outcomes include successful retries inside the frozen cut.
     // Receipt snapshots, standalone catalog bundles and execution traces remain
-    // later APIs. Backing files must remain in place: live Session deletion and
-    // log rotation/reclamation are not supported by the current runtime.
+    // later APIs. Segmented logs can grow during a cut. A captured archive and
+    // its cursors hold a retention guard where prefix reclamation is supported.
+    // Backing files must remain in place for the lifetime of those readers.
     static Result<LogArchive> capture_live(Session& session, ArchiveLimits limits = {});
+    // Freeze only the recorded producer of this Queue. The full sealed catalog
+    // remains available. Limits apply to the selected producer, including its
+    // other recorded destinations. Unknown Queues return NotFound and an
+    // ephemeral Queue returns HistoryUnavailable.
+    static Result<LogArchive> capture_queue_producer(Session& session, QueueId queue, ArchiveLimits limits = {});
 
     SessionId session() const noexcept;
     // Counts original publications once each, independent of retry records.
@@ -108,10 +114,22 @@ namespace angaria
     // Read-only namespace required to decode exported pooled payloads.
     Result<TextPools> text_pools() const;
     Result<LogCursor> publications(LogFilter filter = {}) const;
+    // Replay an inclusive, one-based sequence interval from a recorded Queue
+    // in this frozen cut. Omit lastSequence to read through the cut. A start
+    // immediately after the cut with no lastSequence returns an empty cursor.
+    // A zero/reversed range is InvalidArgument. Bounds beyond the cut and
+    // missing Queues are NotFound, and expired or ephemeral history is
+    // HistoryUnavailable. The returned publications retain original identity
+    // and cumulative destination outcomes. No message is sent or acknowledged.
+    Result<LogCursor> replay_queue(QueueId queue, std::uint64_t firstSequence,
+                                  std::optional<std::uint64_t> lastSequence = {}) const;
     // Uses MessageInspector's exact schema-aware rendering and its default
     // 16 MiB catalog budget. Capacity errors leave only complete output units;
     // an I/O failure can leave a partial final unit in the caller-owned stream.
     OperationResult inspect(std::ostream& output) const;
+    // Render the selected replay under the same whole-unit inspection budget.
+    OperationResult inspect_queue(std::ostream& output, QueueId queue, std::uint64_t firstSequence,
+                                 std::optional<std::uint64_t> lastSequence = {}) const;
     // The existing flat MessageCapture encoding exports publication headers
     // and payloads only. Keep the matching catalog() for schema decoding. This
     // is not a self-contained catalog/receipt bundle. I/O failure may leave a
@@ -119,6 +137,7 @@ namespace angaria
     OperationResult export_capture(std::ostream& output) const;
 
   private:
+    static Result<LogArchive> capture(Session& session, ArchiveLimits limits, std::optional<QueueId> queue);
     explicit LogArchive(std::shared_ptr<detail::LogArchiveState> state);
     std::shared_ptr<detail::LogArchiveState> _state;
   };

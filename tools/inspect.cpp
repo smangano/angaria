@@ -3,6 +3,7 @@
 #include "angaria/detail/error_support.h"
 #include "angaria/detail/text_escaping.h"
 #include "angaria/inspection.h"
+#include "angaria/log.h"
 #include "angaria/runtime.h"
 
 #include <algorithm>
@@ -46,6 +47,9 @@ namespace
   {
     output << "Usage: angaria_inspect <session-directory> <capture-file> [limits]\n"
            << "       angaria_inspect --session <session-directory>\n"
+           << "       angaria_inspect --producer-status <session-directory> <task-name>\n"
+           << "       angaria_inspect --queue-pressure <session-directory> <queue-name>\n"
+           << "       angaria_inspect --replay <session-directory> <queue-name> <first-sequence> [last-sequence]\n"
            << "  --max-record-bytes N   Header plus payload per record (default 1048576)\n"
            << "  --max-capture-bytes N  Total capture bytes (default 67108864)\n"
            << "  --max-text-bytes N     Rendered bytes per record (default 4194304)\n"
@@ -57,7 +61,12 @@ namespace
            << "foreign or physically read-only Session-file inspection are later work.\n"
            << "--session reports configured topology, replay profiles and sampled Task\n"
            << "ownership. It does not open endpoints, measure Queue occupancy or read\n"
-           << "retained messages. Topology and ownership are separate observations.\n";
+           << "retained messages. Topology and ownership are separate observations.\n"
+           << "--producer-status samples committed occupancy and retained ranges.\n"
+           << "--queue-pressure samples accepted sequences and returned credit.\n"
+           << "--replay prints accepted records in Queue sequence order from a frozen\n"
+           << "producer cut. The requested endpoints are inclusive. Omit the last\n"
+           << "sequence to read through that cut. Replay opens no messaging endpoint.\n";
   }
 
   struct Options
@@ -407,6 +416,82 @@ namespace
     flush_output("Cannot flush Session report output");
   }
 
+  void inspect_producer(const std::filesystem::path& directory, std::string_view taskName)
+  {
+    using angaria::detail::value_or_throw;
+    auto session = value_or_throw<ToolFailure>(Session::attach(directory));
+    const auto producer = value_or_throw<ToolFailure>(session.registry().find_task(taskName));
+    const auto status = value_or_throw<ToolFailure>(session.recorded_producer_status(producer));
+    const auto& capacity = status._capacity;
+    std::cout << "PRODUCER_STATUS\ttask_id=" << static_cast<std::uint64_t>(producer)
+              << "\tused_bytes=" << capacity._usedBytes << "\tused_records=" << capacity._usedRecords
+              << "\tdisk_limited=" << (capacity._diskLimited ? "yes" : "no")
+              << "\treserved_bytes=";
+    write_optional(std::cout, capacity._diskLimited ? std::nullopt : std::optional{capacity._reservedBytes});
+    std::cout << "\treserved_records=";
+    write_optional(std::cout, capacity._diskLimited ? std::nullopt : std::optional{capacity._reservedRecords});
+    std::cout << "\tremaining_bytes=";
+    write_optional(std::cout, capacity._diskLimited ? std::nullopt : std::optional{capacity._remainingBytes});
+    std::cout << "\tremaining_records=";
+    write_optional(std::cout, capacity._diskLimited ? std::nullopt : std::optional{capacity._remainingRecords});
+    std::cout << "\tallocated_bytes=";
+    write_optional(std::cout, capacity._allocatedBytes);
+    std::cout << "\tfilesystem_available_bytes=";
+    write_optional(std::cout, capacity._filesystemAvailableBytes);
+    const auto write_boundary = [](std::string_view name, const std::optional<PublicationId>& id)
+    {
+      std::cout << '\t' << name << "_incarnation=";
+      write_optional(std::cout, id ? std::optional{id->_producer._incarnation} : std::nullopt);
+      std::cout << '\t' << name << "_publication=";
+      write_optional(std::cout, id ? std::optional{id->_sequence} : std::nullopt);
+    };
+    write_boundary("first", status._firstPublication);
+    write_boundary("last", status._lastPublication);
+    std::cout << '\n';
+    for (const auto& range : status._queues)
+    {
+      std::cout << "RETAINED_RANGE\tqueue_id=" << static_cast<std::uint64_t>(range._queue)
+                << "\tfirst_sequence=" << range._firstSequence << "\tlast_sequence=" << range._lastSequence
+                << "\texpired_history=" << (range._hasExpiredHistory ? "yes" : "no") << '\n';
+    }
+    flush_output("Cannot flush producer status output");
+  }
+
+  void inspect_pressure(const std::filesystem::path& directory, std::string_view queueName)
+  {
+    using angaria::detail::value_or_throw;
+    auto session = value_or_throw<ToolFailure>(Session::attach(directory));
+    const auto queue = value_or_throw<ToolFailure>(session.registry().find_queue(queueName));
+    const auto status = value_or_throw<ToolFailure>(session.queue_pressure(queue));
+    std::cout << "QUEUE_PRESSURE\tqueue_id=" << static_cast<std::uint64_t>(status._queue)
+              << "\tdelivery=" << delivery_name(status._delivery) << "\tring_capacity=" << status._ringCapacity
+              << "\taccepted_sequence=" << status._acceptedSequence << "\treturned_sequence=" << status._returnedSequence
+              << "\tunreturned=" << status._unreturned << "\tavailable_credits=";
+    write_optional(std::cout, status._availableCredits);
+    std::cout << '\n';
+    flush_output("Cannot flush Queue pressure output");
+  }
+
+  void inspect_replay(int argc, char** argv)
+  {
+    using angaria::detail::value_or_throw;
+    if (argc < 5 || argc > 6)
+    {
+      fail(ErrorCode::InvalidArgument, "cli.replay", "--replay requires a Session, Queue name, first sequence and optional last sequence");
+    }
+    const auto first = unsigned_value(argv[4], "first-sequence");
+    const auto last = argc == 6 ? std::optional{unsigned_value(argv[5], "last-sequence")} : std::nullopt;
+    if (first == 0 || (last && *last < first))
+    {
+      fail(ErrorCode::InvalidArgument, "cli.replay", "Use a positive first sequence and a last sequence at or after it");
+    }
+    auto session = value_or_throw<ToolFailure>(Session::attach(argv[2]));
+    const auto queue = value_or_throw<ToolFailure>(session.registry().find_queue(argv[3]));
+    const auto archive = value_or_throw<ToolFailure>(LogArchive::capture_queue_producer(session, queue));
+    (void)value_or_throw<ToolFailure>(archive.inspect_queue(std::cout, queue, first, last));
+    flush_output("Cannot flush replay output");
+  }
+
   void inspect_capture(const Options& options)
   {
     const auto inspector = open_inspector(options);
@@ -469,6 +554,26 @@ int main(int argc, char** argv)
         fail(ErrorCode::InvalidArgument, "cli.session", "--session requires one Session directory");
       }
       inspect_session(argv[2]);
+    }
+    else if (argc > 1 && std::string_view{argv[1]} == "--producer-status")
+    {
+      if (argc != 4)
+      {
+        fail(ErrorCode::InvalidArgument, "cli.producer_status", "--producer-status requires a Session directory and Task name");
+      }
+      inspect_producer(argv[2], argv[3]);
+    }
+    else if (argc > 1 && std::string_view{argv[1]} == "--queue-pressure")
+    {
+      if (argc != 4)
+      {
+        fail(ErrorCode::InvalidArgument, "cli.queue_pressure", "--queue-pressure requires a Session directory and Queue name");
+      }
+      inspect_pressure(argv[2], argv[3]);
+    }
+    else if (argc > 1 && std::string_view{argv[1]} == "--replay")
+    {
+      inspect_replay(argc, argv);
     }
     else
     {

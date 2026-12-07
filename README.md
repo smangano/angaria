@@ -84,7 +84,7 @@ CI runs Linux x86_64, Linux ARM64 and macOS ARM64. macOS x86_64 is available on 
 
 ## Learn the public API
 
-Start with the [programmer primer](docs/primer.md). Its 38 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to endpoint waits, producer capacity, ephemeral Queues, recorded logs, labeled bounded bytes, structured Fields, shared text, and text serialization.
+Start with the [programmer primer](docs/primer.md). Its 39 runnable lessons use public Angaria calls with explicit configuration and error handling. They progress from Session creation through Queue messaging, replay, multi-input Sources and Publishing to endpoint waits, producer capacity, ephemeral Queues, recorded logs, labeled bounded bytes, structured Fields, shared text, and text serialization.
 
 ```sh
 build/angaria_primer_15_receive /tmp/angaria-receive

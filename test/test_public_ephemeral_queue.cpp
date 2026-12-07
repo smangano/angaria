@@ -146,6 +146,49 @@ namespace
     }
   }
 
+  TEST(PublicEphemeralQueue, OperatorPressureObservesOnlyReleasedLiveSlots)
+  {
+    EphemeralTopology topology{2};
+    auto& session = topology._created._session;
+    auto observer = require_value(Session::attach(topology.directory()));
+    auto producer = require_value(session.attach_task("Producer"));
+    auto consumer = require_value(session.attach_task("Consumer"));
+    auto writer = require_value(producer.open_ephemeral_writer(topology._queue));
+    auto source = require_value(consumer.open_ephemeral_source(topology._source));
+    const std::array bytes{std::byte{42}};
+    for (const auto sequence : {1u, 2u})
+    {
+      const auto publication = require_value(writer.next_publication_id());
+      EXPECT_EQ(require_value(writer.send(publication, topology.frame(bytes))), sequence);
+    }
+    // The observer imports only a control view. The first borrowed slot
+    // remains unavailable until the consumer advances to the next receive.
+    ASSERT_TRUE(std::holds_alternative<MessageView>(source.receive()));
+    const auto full = require_value(observer.queue_pressure(topology._queue));
+    EXPECT_EQ(full._delivery, DeliveryPolicy::Ephemeral);
+    EXPECT_EQ(full._acceptedSequence, 2u);
+    EXPECT_EQ(full._returnedSequence, 0u);
+    EXPECT_EQ(full._unreturned, 2u);
+    EXPECT_EQ(full._availableCredits, 0u);
+    const auto nextPublication = require_value(writer.next_publication_id());
+    expect_error(writer.send(nextPublication, topology.frame(bytes)), ErrorCode::QueueFull);
+
+    ASSERT_TRUE(std::holds_alternative<MessageView>(source.receive()));
+    const auto released = require_value(observer.queue_pressure(topology._queue));
+    EXPECT_EQ(released._acceptedSequence, 2u);
+    EXPECT_EQ(released._returnedSequence, 1u);
+    EXPECT_EQ(released._unreturned, 1u);
+    EXPECT_EQ(released._availableCredits, 1u);
+    EXPECT_EQ(require_value(writer.send(nextPublication, topology.frame(bytes))), 3u);
+
+    require_value(writer.close());
+    // The surviving reader's broker still has a descriptor, but that
+    // descriptor represents a retired generation rather than a live Queue.
+    expect_error(observer.queue_pressure(topology._queue), ErrorCode::NotActive);
+    require_value(source.close());
+    expect_error(observer.queue_pressure(topology._queue), ErrorCode::NotActive);
+  }
+
   TEST(PublicEphemeralQueue, FullAndBorrowedSlotsPreserveFifoAndTheLiveOutcome)
   {
     EphemeralTopology topology;
@@ -204,6 +247,8 @@ namespace
     LogFilter queueFilter;
     queueFilter._queue = topology._queue;
     expect_error(archive.publications(queueFilter), ErrorCode::HistoryUnavailable);
+    expect_error(archive.replay_queue(topology._queue, 1), ErrorCode::HistoryUnavailable);
+    expect_error(LogArchive::capture_queue_producer(session, topology._queue), ErrorCode::HistoryUnavailable);
     require_value(source.close());
     require_value(writer.close());
     EXPECT_TRUE(std::ranges::equal(saved._payload, firstBytes));

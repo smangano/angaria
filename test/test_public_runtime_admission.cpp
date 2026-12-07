@@ -742,6 +742,55 @@ namespace
     EXPECT_EQ(require_value(writer0.acknowledged_sequence()), 1u);
   }
 
+  TEST(PublicRuntimeAdmission, OperatorPressureObservesCreditWithoutClaimingOrConsuming)
+  {
+    PublicRuntimeFixture fixture({._ringCapacity = 1});
+    auto& established = fixture.created()._session;
+    auto observer = require_value(Session::attach(fixture.directory()));
+    const auto queue = fixture.queues()[0];
+    expect_error(observer.queue_pressure(QueueId::Invalid), ErrorCode::InvalidArgument);
+    expect_error(observer.queue_pressure(queue), ErrorCode::InvalidState);
+    EXPECT_FALSE(std::filesystem::exists(fixture.directory() / "producer-1.messages.ang"));
+
+    auto& producer = fixture.created()._creator;
+    auto writer = require_value(producer.open_writer(queue));
+    auto consumer = require_value(established.attach_task(fixture.consumer_ids()[0]));
+    auto source = require_value(consumer.open_source_set(fixture.sources()[0]));
+    expect_error(observer.queue_pressure(QueueId{60000}), ErrorCode::NotFound);
+    expect_error(observer.queue_pressure(queue, {._maxRecords = 1}), ErrorCode::CapacityExceeded);
+    const auto empty = require_value(observer.queue_pressure(queue));
+    EXPECT_EQ(empty._delivery, DeliveryPolicy::RecoverFromLog);
+    EXPECT_EQ(empty._ringCapacity, 1u);
+    EXPECT_EQ(empty._unreturned, 0u);
+    EXPECT_EQ(empty._availableCredits, 1u);
+
+    const auto bytes = fixture.payload(4);
+    const auto first = require_value(producer.next_publication_id());
+    expect_accepted(require_value(writer.send(first, fixture.message(bytes))), first, queue);
+    const auto full = require_value(observer.queue_pressure(queue));
+    EXPECT_EQ(full._queue, queue);
+    EXPECT_EQ(full._acceptedSequence, 1u);
+    EXPECT_EQ(full._returnedSequence, 0u);
+    EXPECT_EQ(full._unreturned, 1u);
+    EXPECT_EQ(full._availableCredits, 0u);
+
+    const auto pending = require_value(producer.next_publication_id());
+    EXPECT_EQ(require_value(writer.send(pending, fixture.message(bytes)))._destinations[0]._reason,
+              ErrorCode::QueueFull);
+    const auto delivery = std::get<Delivery>(source.receive());
+    EXPECT_EQ(delivery._message._header._publication, first);
+    // A recorded receipt returns transport credit while this processing
+    // delivery remains borrowed and unacknowledged.
+    const auto received = require_value(observer.queue_pressure(queue));
+    EXPECT_EQ(received._acceptedSequence, 1u);
+    EXPECT_EQ(received._returnedSequence, 1u);
+    EXPECT_EQ(received._unreturned, 0u);
+    EXPECT_EQ(received._availableCredits, 1u);
+    EXPECT_EQ(require_value(writer.acknowledged_sequence()), 0u);
+    require_value(source.acknowledge(delivery._token));
+    expect_accepted(require_value(writer.send(pending, fixture.message(bytes))), pending, queue);
+  }
+
   TEST(PublicRuntimeAdmission, UnacknowledgedAcceptanceHasAQueueSequenceButNoProcessingWatermark)
   {
     PublicRuntimeFixture fixture({._mode = AcknowledgmentMode::None, ._ringCapacity = 1});

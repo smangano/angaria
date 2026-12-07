@@ -102,6 +102,108 @@ TEST(LogArchive, FiltersAndIndependentCursorsKeepExactSchemaVersions)
   expect_error(archive.publications(absent), ErrorCode::NotFound);
 }
 
+TEST(LogArchive, ExactQueueReplaySelectsFrozenSequencesAndKeepsOriginalIdentity)
+{
+  support::PublicRuntimeFixture fixture;
+  auto& created = fixture.created();
+  const auto queue = fixture.queues().front();
+  auto writer = require_value(created._creator.open_writer(queue));
+  // Opening the writer seals the topology. An empty sealed Queue can be
+  // replayed from sequence one without creating any accepted messages.
+  {
+    const auto empty = require_value(LogArchive::capture_queue_producer(created._session, queue));
+    auto cursor = require_value(empty.replay_queue(queue, 1));
+    EXPECT_FALSE(require_value(cursor.read_next()));
+    expect_error(empty.replay_queue(queue, 1, 1), ErrorCode::NotFound);
+  }
+  std::vector<PublicationId> accepted;
+  const auto send = [&](std::int64_t value)
+  {
+    const auto bytes = fixture.payload(value);
+    const auto id = require_value(created._creator.next_publication_id());
+    EXPECT_EQ(require_value(writer.send(id, fixture.message(bytes)))._status, AcceptanceStatus::Accepted);
+    accepted.push_back(id);
+  };
+  send(11);
+  send(22);
+  send(33);
+  const auto archive = require_value(LogArchive::capture_queue_producer(created._session, queue));
+  send(44);
+
+  expect_error(archive.replay_queue(queue, 0), ErrorCode::InvalidArgument);
+  expect_error(archive.replay_queue(queue, 2, 1), ErrorCode::InvalidArgument);
+  expect_error(archive.replay_queue(QueueId::Invalid, 1), ErrorCode::InvalidArgument);
+  expect_error(archive.replay_queue(QueueId{65535}, 1), ErrorCode::NotFound);
+  expect_error(archive.replay_queue(queue, 2, 4), ErrorCode::NotFound);
+  expect_error(archive.replay_queue(queue, 5), ErrorCode::NotFound);
+
+  auto one = require_value(archive.replay_queue(queue, 2, 2));
+  auto suffix = require_value(archive.replay_queue(queue, 2));
+  const auto selected = require_value(one.read_next());
+  ASSERT_TRUE(selected);
+  EXPECT_EQ(selected->_message._header._publication, accepted[1]);
+  EXPECT_EQ(selected->_message._header._publication._producer._session, archive.session());
+  EXPECT_FALSE(selected->_message._header._consumer);
+  ASSERT_EQ(selected->_destinations.size(), 1u);
+  EXPECT_EQ(selected->_destinations[0]._queueSequence, 2u);
+  EXPECT_EQ(require_value(selected->_message.decode(fixture.codecs().front())),
+            (std::vector<PayloadValue>{std::int64_t{22}}));
+  EXPECT_FALSE(require_value(one.read_next()));
+  require_value(one.rewind());
+  EXPECT_EQ(require_value(one.read_next())->_message._header, selected->_message._header);
+  EXPECT_EQ(require_value(suffix.read_next())->_message._header._publication, accepted[1]);
+  EXPECT_EQ(require_value(suffix.read_next())->_message._header._publication, accepted[2]);
+  EXPECT_FALSE(require_value(suffix.read_next()));
+  auto pastEnd = require_value(archive.replay_queue(queue, 4));
+  EXPECT_FALSE(require_value(pastEnd.read_next()));
+  require_value(pastEnd.rewind());
+  EXPECT_FALSE(require_value(pastEnd.read_next()));
+
+  std::ostringstream inspected;
+  require_value(archive.inspect_queue(inspected, queue, 2, 2));
+  EXPECT_TRUE(inspected.str().starts_with("session="));
+  EXPECT_NE(inspected.str().find("first_sequence=2 last_sequence=2"), std::string::npos);
+  EXPECT_NE(inspected.str().find("publication=2 "), std::string::npos);
+  EXPECT_EQ(inspected.str().find("publication=1 "), std::string::npos);
+  EXPECT_EQ(inspected.str().find("publication=3 "), std::string::npos);
+}
+
+TEST(LogArchive, ExactQueueReplayDistinguishesExpiredPrefixFromFrozenTail)
+{
+  support::PublicRuntimeFixture fixture({._mode = AcknowledgmentMode::None, ._diskLimitedSegmentBytes = 8192});
+  auto& created = fixture.created();
+  const auto queue = fixture.queues().front();
+  auto writer = require_value(created._creator.open_writer(queue));
+  auto consumer = require_value(created._session.attach_task(fixture.consumer_ids().front()));
+  auto source = require_value(consumer.open_source_set(fixture.sources().front()));
+  std::vector<PublicationId> accepted;
+  for (std::int64_t sequence = 1; sequence <= 64; ++sequence)
+  {
+    const auto bytes = fixture.payload(sequence);
+    const auto id = require_value(created._creator.next_publication_id());
+    ASSERT_EQ(require_value(writer.send(id, fixture.message(bytes)))._status, AcceptanceStatus::Accepted);
+    ASSERT_TRUE(std::holds_alternative<MessageView>(source.receive()));
+    accepted.push_back(id);
+  }
+
+  // An open Source pins history. Close it so the ordinary writer reclamation
+  // can retire whole extents before the operator takes a new archive cut.
+  require_value(source.close());
+  const auto reclaimed = require_value(writer.reclaim_recorded_prefix(63));
+  const auto first = reclaimed._retained._firstQueueSequence;
+  ASSERT_GT(first, 1u);
+  ASSERT_LE(first, accepted.size());
+  const auto archive = require_value(LogArchive::capture_queue_producer(created._session, queue));
+  expect_error(archive.replay_queue(queue, first - 1, first), ErrorCode::HistoryUnavailable);
+  expect_error(archive.replay_queue(queue, first, 65), ErrorCode::NotFound);
+  auto cursor = require_value(archive.replay_queue(queue, first, first));
+  const auto retained = require_value(cursor.read_next());
+  ASSERT_TRUE(retained);
+  EXPECT_EQ(retained->_message._header._publication, accepted[first - 1]);
+  EXPECT_EQ(retained->_destinations.front()._queueSequence, first);
+  EXPECT_FALSE(require_value(cursor.read_next()));
+}
+
 TEST(LogArchive, CaptureDoesNotAdmitAnUnsealedSession)
 {
   support::PublicRuntimeFixture fixture;
@@ -289,4 +391,18 @@ TEST(LogArchive, MultipleProducerCutsHaveDeterministicTaskOrderNotAnInventedGlob
   EXPECT_EQ(require_value(cursor.read_next())->_message._header._publication, committedSecond);
   EXPECT_EQ(require_value(cursor.read_next())->_message._header._publication, committedFirst);
   EXPECT_FALSE(require_value(cursor.read_next()));
+
+  // A targeted cut charges only the selected producer. The same limits
+  // cannot reserve capacity for both producers in the complete archive.
+  ArchiveLimits oneProducer;
+  oneProducer._maxRecords = 256;
+  oneProducer._maxArchiveBytes = 1048576;
+  expect_error(LogArchive::capture_live(created._session, oneProducer), ErrorCode::CapacityExceeded);
+  const auto targeted = require_value(LogArchive::capture_queue_producer(created._session, queueId, oneProducer));
+  ASSERT_EQ(targeted.publication_count(), 1u);
+  EXPECT_EQ(require_value(targeted.catalog())._queues.size(), 2u);
+  auto replay = require_value(targeted.replay_queue(queueId, 1, 1));
+  EXPECT_EQ(require_value(replay.read_next())->_message._header._publication, committedFirst);
+  EXPECT_FALSE(require_value(replay.read_next()));
+  expect_error(targeted.replay_queue(fixture.queues().front(), 1), ErrorCode::NotFound);
 }
