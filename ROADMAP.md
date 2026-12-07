@@ -77,7 +77,7 @@ Tasks, queues, queue sets, memberships, message definitions, fields, and pools h
 
 Configuration files use TOML, implemented with [cpptoml](https://github.com/skystrife/cpptoml). Converters provide YAML, JSON, and XML configuration support by emitting TOML against Angaria's configuration schema. Converted configurations use the same loader and validation path.
 
-Milestone 1 specifies the schema and supported syntax for the selected cpptoml version. Milestone 2 integrates loading and validation, and milestone 10 supplies converter tooling.
+Milestone 1 specifies the schema and supported syntax for the selected cpptoml version. Milestone 2 integrated loading and validation. Step 10.3 supplies the [converter and standalone validator](docs/configuration-tools.md).
 
 ### Delivery and acceptance policies
 
