@@ -1,6 +1,6 @@
 # Cached direct-route filtering in shared-log receive
 
-**Retain the candidate for integration qualification.** On both hosts, the gain grew with the number of balanced inputs sharing one producer log. The eight-input result repeated with the build order reversed. Two shared inputs showed smaller changes, and the Mac Required tail varied between repetitions.
+**Mac Studio and Neo measurements for the 0.10.9 integration candidate.** On both hosts, the gain grew with the number of balanced inputs sharing one producer log. The eight-input result repeated with the build order reversed. Two shared inputs showed smaller changes, and the Mac Required tail varied between repetitions. [Two independent hosted Linux x86-64 comparisons](X86.md)
 
 A Source has a separate read cursor for each input Queue. Several of those cursors can share one producer-log reader and its validated index. Previously, a second cursor decoded an already indexed direct record into a publication view before discovering that it belonged to another Queue. The candidate compares the cached record's two-byte Queue ID early on that path. A foreign direct record consumes one cursor step and skips construction of the view. The reader fully validates a record when it first enters the index, and it still decodes a selected record before handing it to the Source. Publishing and retry records continue through the ordinary decode in this experiment. [Candidate patch](cached-direct-route.patch)
 

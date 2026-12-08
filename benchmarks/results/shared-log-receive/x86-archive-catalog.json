@@ -1,0 +1,26 @@
+{
+  "archive_id": "2026-12-07-shared-log-x86-4416ed0",
+  "archive_index_sha256": "76180ce1123325d4c5a7dbf41ff0fd27f488f72af7d6ce3d3302fd4e321588bb",
+  "checksums_sha256": "4b5645d525ce05ea328eafe6d55e0cbb80c30bd1de16a92af39a9ae5b0eb548f",
+  "files": [
+    {
+      "archive_path": "first-attempt.tar.gz",
+      "bytes": 26699,
+      "path": "benchmarks/results/shared-log-receive/raw/x86/first-attempt.tar.gz",
+      "sha256": "353f8911c841559b5a770fe14089eed7149458b58ddd2bc455410d6de63c844b"
+    },
+    {
+      "archive_path": "x86-vm-1.tar.gz",
+      "bytes": 287582824,
+      "path": "benchmarks/results/shared-log-receive/raw/x86/x86-vm-1.tar.gz",
+      "sha256": "ed8a867884c139780a6a40057c338d5385c309f67b5d1c68072e9263a252fd39"
+    },
+    {
+      "archive_path": "x86-vm-2.tar.gz",
+      "bytes": 287642397,
+      "path": "benchmarks/results/shared-log-receive/raw/x86/x86-vm-2.tar.gz",
+      "sha256": "6667728320e433ceb038e60dcb8d64ac1ae2f76f01933d82f73b3f2189f8e303"
+    }
+  ],
+  "format": "angaria-shared-log-receive-x86-v1"
+}

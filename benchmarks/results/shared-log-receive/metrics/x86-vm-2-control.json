@@ -1,0 +1,3197 @@
+{
+  "cohort": "control",
+  "hashes": {
+    "candidate": "af24b012e4586c1927871ed0ae6926c934cf9cad2c4fbb9f06635d9960e22b3d",
+    "stock": "af24b012e4586c1927871ed0ae6926c934cf9cad2c4fbb9f06635d9960e22b3d"
+  },
+  "placement": {
+    "allowed": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "consumer": 3,
+    "producer": 2,
+    "producers_share_core": true,
+    "second_producer": 0
+  },
+  "rows": [
+    {
+      "arm": "stock",
+      "attempt": 1,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 1500594.1378278863,
+        "consumer_cpu_ns_per_message": 666.1376953125,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 51468,
+        "worst_delivery_p99_ns": 51468
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "completed_per_second": 1500910.3116312672,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 60362,
+            "minimum_ns": 1162,
+            "p50_ns": 31143,
+            "p99_ns": 51468
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-none",
+      "round": 1,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 2,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 1519277.4085192664,
+        "consumer_cpu_ns_per_message": 658.0810546875,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 47742,
+        "worst_delivery_p99_ns": 47742
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "completed_per_second": 1519586.0018527375,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 54487,
+            "minimum_ns": 1212,
+            "p50_ns": 29172,
+            "p99_ns": 47742
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-none",
+      "round": 1,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 3,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 8192,
+        "completed_per_second": 920100.4203349381,
+        "consumer_cpu_ns_per_message": 1086.669921875,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 92647,
+        "worst_ack_p99_ns": 93030,
+        "worst_delivery_p99_ns": 92647
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 105123,
+            "minimum_ns": 16296,
+            "p50_ns": 68581,
+            "p99_ns": 93030
+          },
+          "completed_per_second": 920201.6041297641,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 104744,
+            "minimum_ns": 15879,
+            "p50_ns": 68191,
+            "p99_ns": 92647
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-required",
+      "round": 1,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 4,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 8192,
+        "completed_per_second": 896785.2896560655,
+        "consumer_cpu_ns_per_message": 1114.990234375,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 93917,
+        "worst_ack_p99_ns": 94298,
+        "worst_delivery_p99_ns": 93917
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 108113,
+            "minimum_ns": 15889,
+            "p50_ns": 70471,
+            "p99_ns": 94298
+          },
+          "completed_per_second": 896884.0614221065,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 107735,
+            "minimum_ns": 15492,
+            "p50_ns": 70083,
+            "p99_ns": 93917
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-required",
+      "round": 1,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 5,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 627116.9239103427,
+        "consumer_cpu_ns_per_message": 1594.5892333984375,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 856397,
+        "worst_delivery_p99_ns": 857264
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "completed_per_second": 78399.62328368516,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 881979,
+            "minimum_ns": 5466,
+            "p50_ns": 813082,
+            "p99_ns": 856397
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78398.4468226455,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 881331,
+            "minimum_ns": 4028,
+            "p50_ns": 813828,
+            "p99_ns": 857159
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78397.26289431134,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 882291,
+            "minimum_ns": 5105,
+            "p50_ns": 814060,
+            "p99_ns": 857264
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78396.06624770004,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 881362,
+            "minimum_ns": 6286,
+            "p50_ns": 813927,
+            "p99_ns": 857232
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78394.89664534343,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 881400,
+            "minimum_ns": 7293,
+            "p50_ns": 814011,
+            "p99_ns": 857228
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78393.71357442367,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 882383,
+            "minimum_ns": 8345,
+            "p50_ns": 814099,
+            "p99_ns": 857222
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78392.52678836373,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 881354,
+            "minimum_ns": 9327,
+            "p50_ns": 814000,
+            "p99_ns": 857256
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78390.37011048678,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 882039,
+            "minimum_ns": 10395,
+            "p50_ns": 814088,
+            "p99_ns": 857183
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-none",
+      "round": 1,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 6,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 621774.8678211336,
+        "consumer_cpu_ns_per_message": 1608.306884765625,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 850350,
+        "worst_delivery_p99_ns": 851378
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "completed_per_second": 77731.43317301446,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 894442,
+            "minimum_ns": 4542,
+            "p50_ns": 820685,
+            "p99_ns": 850350
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77730.30839461902,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 895560,
+            "minimum_ns": 3070,
+            "p50_ns": 821461,
+            "p99_ns": 851208
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77729.14677241247,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 896869,
+            "minimum_ns": 4212,
+            "p50_ns": 821713,
+            "p99_ns": 851378
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77728.0073100762,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 895241,
+            "minimum_ns": 5316,
+            "p50_ns": 821496,
+            "p99_ns": 851306
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77726.8855807585,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 895572,
+            "minimum_ns": 6443,
+            "p50_ns": 821575,
+            "p99_ns": 851312
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77725.74249740459,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 895412,
+            "minimum_ns": 7516,
+            "p50_ns": 821662,
+            "p99_ns": 851291
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77724.58617374301,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 895440,
+            "minimum_ns": 8686,
+            "p50_ns": 821576,
+            "p99_ns": 851268
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77722.66076470332,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 895416,
+            "minimum_ns": 9594,
+            "p50_ns": 821662,
+            "p99_ns": 851150
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-none",
+      "round": 1,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 7,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 65536,
+        "completed_per_second": 467094.8911510535,
+        "consumer_cpu_ns_per_message": 2140.869140625,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 1222210,
+        "worst_ack_p99_ns": 1223763,
+        "worst_delivery_p99_ns": 1223325
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1243815,
+            "minimum_ns": 24511,
+            "p50_ns": 1088490,
+            "p99_ns": 1222612
+          },
+          "completed_per_second": 58393.485026330134,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1243406,
+            "minimum_ns": 23413,
+            "p50_ns": 1088076,
+            "p99_ns": 1222210
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1244724,
+            "minimum_ns": 52458,
+            "p50_ns": 1089284,
+            "p99_ns": 1223228
+          },
+          "completed_per_second": 58392.66463819636,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1244327,
+            "minimum_ns": 52039,
+            "p50_ns": 1088870,
+            "p99_ns": 1222777
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1244856,
+            "minimum_ns": 74865,
+            "p50_ns": 1089482,
+            "p99_ns": 1223348
+          },
+          "completed_per_second": 58391.83428403133,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1244430,
+            "minimum_ns": 74475,
+            "p50_ns": 1089052,
+            "p99_ns": 1222911
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1244751,
+            "minimum_ns": 86107,
+            "p50_ns": 1089357,
+            "p99_ns": 1223064
+          },
+          "completed_per_second": 58391.00811548054,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1244346,
+            "minimum_ns": 85722,
+            "p50_ns": 1088926,
+            "p99_ns": 1222631
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1244805,
+            "minimum_ns": 97117,
+            "p50_ns": 1089400,
+            "p99_ns": 1223185
+          },
+          "completed_per_second": 58390.17323035793,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1244408,
+            "minimum_ns": 96726,
+            "p50_ns": 1088985,
+            "p99_ns": 1222776
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1245902,
+            "minimum_ns": 108299,
+            "p50_ns": 1089557,
+            "p99_ns": 1223116
+          },
+          "completed_per_second": 58389.3600102763,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245460,
+            "minimum_ns": 107826,
+            "p50_ns": 1089126,
+            "p99_ns": 1222682
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1244862,
+            "minimum_ns": 120333,
+            "p50_ns": 1089430,
+            "p99_ns": 1223564
+          },
+          "completed_per_second": 58388.53224708045,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1244458,
+            "minimum_ns": 119949,
+            "p50_ns": 1088971,
+            "p99_ns": 1223128
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1245121,
+            "minimum_ns": 130946,
+            "p50_ns": 1089592,
+            "p99_ns": 1223763
+          },
+          "completed_per_second": 58387.287941336566,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1244663,
+            "minimum_ns": 130558,
+            "p50_ns": 1089161,
+            "p99_ns": 1223325
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-required",
+      "round": 1,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 8,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 65536,
+        "completed_per_second": 470165.1865579245,
+        "consumer_cpu_ns_per_message": 2126.800537109375,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 1208223,
+        "worst_ack_p99_ns": 1209677,
+        "worst_delivery_p99_ns": 1209256
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1226354,
+            "minimum_ns": 16331,
+            "p50_ns": 1080800,
+            "p99_ns": 1208608
+          },
+          "completed_per_second": 58777.5954873501,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1225931,
+            "minimum_ns": 15295,
+            "p50_ns": 1080395,
+            "p99_ns": 1208223
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1227486,
+            "minimum_ns": 43482,
+            "p50_ns": 1081489,
+            "p99_ns": 1209479
+          },
+          "completed_per_second": 58776.761318801,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1227104,
+            "minimum_ns": 43054,
+            "p50_ns": 1081072,
+            "p99_ns": 1209075
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1227321,
+            "minimum_ns": 63243,
+            "p50_ns": 1081684,
+            "p99_ns": 1209573
+          },
+          "completed_per_second": 58775.937294856856,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1226920,
+            "minimum_ns": 62862,
+            "p50_ns": 1081281,
+            "p99_ns": 1209168
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1227474,
+            "minimum_ns": 73825,
+            "p50_ns": 1081608,
+            "p99_ns": 1209514
+          },
+          "completed_per_second": 58775.10232998582,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1227049,
+            "minimum_ns": 73437,
+            "p50_ns": 1081178,
+            "p99_ns": 1209087
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1227312,
+            "minimum_ns": 84177,
+            "p50_ns": 1081715,
+            "p99_ns": 1209596
+          },
+          "completed_per_second": 58774.24546140965,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1226887,
+            "minimum_ns": 83783,
+            "p50_ns": 1081261,
+            "p99_ns": 1209155
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1227469,
+            "minimum_ns": 97646,
+            "p50_ns": 1081864,
+            "p99_ns": 1209584
+          },
+          "completed_per_second": 58773.40379789976,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1227074,
+            "minimum_ns": 97264,
+            "p50_ns": 1081424,
+            "p99_ns": 1209166
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1227309,
+            "minimum_ns": 108785,
+            "p50_ns": 1081795,
+            "p99_ns": 1209581
+          },
+          "completed_per_second": 58772.56426678026,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1226875,
+            "minimum_ns": 108357,
+            "p50_ns": 1081352,
+            "p99_ns": 1209158
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1228650,
+            "minimum_ns": 119642,
+            "p50_ns": 1081975,
+            "p99_ns": 1209677
+          },
+          "completed_per_second": 58771.14247370379,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1228204,
+            "minimum_ns": 119264,
+            "p50_ns": 1081532,
+            "p99_ns": 1209256
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-required",
+      "round": 1,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 9,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 65536,
+        "completed_per_second": 473680.25198147254,
+        "consumer_cpu_ns_per_message": 2111.0076904296875,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 1200101,
+        "worst_ack_p99_ns": 1201726,
+        "worst_delivery_p99_ns": 1201321
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1214973,
+            "minimum_ns": 12402,
+            "p50_ns": 1074962,
+            "p99_ns": 1200507
+          },
+          "completed_per_second": 59216.88431823342,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1214563,
+            "minimum_ns": 11557,
+            "p50_ns": 1074561,
+            "p99_ns": 1200101
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1216034,
+            "minimum_ns": 38457,
+            "p50_ns": 1075757,
+            "p99_ns": 1201373
+          },
+          "completed_per_second": 59216.04576729531,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1215616,
+            "minimum_ns": 38068,
+            "p50_ns": 1075332,
+            "p99_ns": 1200946
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1217084,
+            "minimum_ns": 58480,
+            "p50_ns": 1075908,
+            "p99_ns": 1201524
+          },
+          "completed_per_second": 59215.21665681831,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1216648,
+            "minimum_ns": 58069,
+            "p50_ns": 1075480,
+            "p99_ns": 1201102
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1215761,
+            "minimum_ns": 69243,
+            "p50_ns": 1075776,
+            "p99_ns": 1201322
+          },
+          "completed_per_second": 59214.35932022089,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1215367,
+            "minimum_ns": 68858,
+            "p50_ns": 1075359,
+            "p99_ns": 1200925
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1215951,
+            "minimum_ns": 80376,
+            "p50_ns": 1075866,
+            "p99_ns": 1201452
+          },
+          "completed_per_second": 59213.51912876038,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1215551,
+            "minimum_ns": 79982,
+            "p50_ns": 1075445,
+            "p99_ns": 1201049
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1215854,
+            "minimum_ns": 91296,
+            "p50_ns": 1075970,
+            "p99_ns": 1201531
+          },
+          "completed_per_second": 59212.68880504681,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1215446,
+            "minimum_ns": 90909,
+            "p50_ns": 1075556,
+            "p99_ns": 1201118
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1215969,
+            "minimum_ns": 101942,
+            "p50_ns": 1075869,
+            "p99_ns": 1201419
+          },
+          "completed_per_second": 59211.834965513735,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1215544,
+            "minimum_ns": 101562,
+            "p50_ns": 1075439,
+            "p99_ns": 1201007
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1216031,
+            "minimum_ns": 112823,
+            "p50_ns": 1076006,
+            "p99_ns": 1201726
+          },
+          "completed_per_second": 59210.487703892744,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1215619,
+            "minimum_ns": 112387,
+            "p50_ns": 1075588,
+            "p99_ns": 1201321
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-required",
+      "round": 2,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 10,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 65536,
+        "completed_per_second": 470084.62190276006,
+        "consumer_cpu_ns_per_message": 2127.2735595703125,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 1211527,
+        "worst_ack_p99_ns": 1212995,
+        "worst_delivery_p99_ns": 1212566
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1228661,
+            "minimum_ns": 9171,
+            "p50_ns": 1082634,
+            "p99_ns": 1211965
+          },
+          "completed_per_second": 58767.53728013636,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1228235,
+            "minimum_ns": 8569,
+            "p50_ns": 1082212,
+            "p99_ns": 1211527
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1229878,
+            "minimum_ns": 33447,
+            "p50_ns": 1083417,
+            "p99_ns": 1212773
+          },
+          "completed_per_second": 58766.6797889774,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1229479,
+            "minimum_ns": 33052,
+            "p50_ns": 1083015,
+            "p99_ns": 1212344
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1230774,
+            "minimum_ns": 52666,
+            "p50_ns": 1083532,
+            "p99_ns": 1212765
+          },
+          "completed_per_second": 58765.82822468641,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1230364,
+            "minimum_ns": 52250,
+            "p50_ns": 1083125,
+            "p99_ns": 1212345
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1229082,
+            "minimum_ns": 65495,
+            "p50_ns": 1083475,
+            "p99_ns": 1212475
+          },
+          "completed_per_second": 58764.97542042997,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1228659,
+            "minimum_ns": 65108,
+            "p50_ns": 1083036,
+            "p99_ns": 1212029
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1229635,
+            "minimum_ns": 76531,
+            "p50_ns": 1083561,
+            "p99_ns": 1212845
+          },
+          "completed_per_second": 58764.13191471611,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1229200,
+            "minimum_ns": 76113,
+            "p50_ns": 1083119,
+            "p99_ns": 1212402
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1229776,
+            "minimum_ns": 87750,
+            "p50_ns": 1083621,
+            "p99_ns": 1212995
+          },
+          "completed_per_second": 58763.21045139277,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1229392,
+            "minimum_ns": 87358,
+            "p50_ns": 1083206,
+            "p99_ns": 1212566
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1229627,
+            "minimum_ns": 99309,
+            "p50_ns": 1083568,
+            "p99_ns": 1212732
+          },
+          "completed_per_second": 58762.343391755574,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1229188,
+            "minimum_ns": 98933,
+            "p50_ns": 1083127,
+            "p99_ns": 1212271
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1229819,
+            "minimum_ns": 110133,
+            "p50_ns": 1083687,
+            "p99_ns": 1212926
+          },
+          "completed_per_second": 58761.06329263013,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1229422,
+            "minimum_ns": 109702,
+            "p50_ns": 1083272,
+            "p99_ns": 1212500
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-required",
+      "round": 2,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 11,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 619238.9147815341,
+        "consumer_cpu_ns_per_message": 1614.3951416015625,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 862575,
+        "worst_delivery_p99_ns": 863572
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "completed_per_second": 77414.67054879063,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 877852,
+            "minimum_ns": 6269,
+            "p50_ns": 823761,
+            "p99_ns": 862575
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77413.5124889154,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 878966,
+            "minimum_ns": 3380,
+            "p50_ns": 824468,
+            "p99_ns": 863412
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77412.36909423805,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 880238,
+            "minimum_ns": 4189,
+            "p50_ns": 824768,
+            "p99_ns": 863545
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77411.22500182992,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 878999,
+            "minimum_ns": 5359,
+            "p50_ns": 824536,
+            "p99_ns": 863374
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77410.08313769223,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 878655,
+            "minimum_ns": 6236,
+            "p50_ns": 824697,
+            "p99_ns": 863456
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77408.94130724047,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 878676,
+            "minimum_ns": 7057,
+            "p50_ns": 824769,
+            "p99_ns": 863572
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77407.80536200428,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 878749,
+            "minimum_ns": 8266,
+            "p50_ns": 824655,
+            "p99_ns": 863545
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77405.59574046984,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 878788,
+            "minimum_ns": 8739,
+            "p50_ns": 824773,
+            "p99_ns": 863525
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-none",
+      "round": 2,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 12,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 619111.0832239053,
+        "consumer_cpu_ns_per_message": 1615.2191162109375,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 848707,
+        "worst_delivery_p99_ns": 849733
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "completed_per_second": 77398.37969250942,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 854528,
+            "minimum_ns": 7388,
+            "p50_ns": 825002,
+            "p99_ns": 848707
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77397.24405722476,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 855439,
+            "minimum_ns": 3630,
+            "p50_ns": 825711,
+            "p99_ns": 849642
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77396.10479916315,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 856561,
+            "minimum_ns": 4646,
+            "p50_ns": 825955,
+            "p99_ns": 849733
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77394.9611874473,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 855446,
+            "minimum_ns": 5614,
+            "p50_ns": 825766,
+            "p99_ns": 849569
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77393.84466309025,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 855559,
+            "minimum_ns": 6685,
+            "p50_ns": 825876,
+            "p99_ns": 849616
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77392.7062362574,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 855730,
+            "minimum_ns": 7854,
+            "p50_ns": 825918,
+            "p99_ns": 849703
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77391.58465901534,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 855437,
+            "minimum_ns": 8530,
+            "p50_ns": 825860,
+            "p99_ns": 849639
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77389.61941821937,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 856128,
+            "minimum_ns": 9145,
+            "p50_ns": 825955,
+            "p99_ns": 849693
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-none",
+      "round": 2,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 13,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 8192,
+        "completed_per_second": 867452.6615135545,
+        "consumer_cpu_ns_per_message": 1152.587890625,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 96941,
+        "worst_ack_p99_ns": 97403,
+        "worst_delivery_p99_ns": 96941
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 102434,
+            "minimum_ns": 13870,
+            "p50_ns": 73482,
+            "p99_ns": 97403
+          },
+          "completed_per_second": 867544.3422437013,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 101635,
+            "minimum_ns": 13429,
+            "p50_ns": 73086,
+            "p99_ns": 96941
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-required",
+      "round": 2,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 14,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 8192,
+        "completed_per_second": 892446.5705899418,
+        "consumer_cpu_ns_per_message": 1120.4833984375,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 93161,
+        "worst_ack_p99_ns": 93573,
+        "worst_delivery_p99_ns": 93161
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 106827,
+            "minimum_ns": 11456,
+            "p50_ns": 71199,
+            "p99_ns": 93573
+          },
+          "completed_per_second": 892566.1724175916,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 106433,
+            "minimum_ns": 11042,
+            "p50_ns": 70801,
+            "p99_ns": 93161
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-required",
+      "round": 2,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 15,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 1498951.0818997815,
+        "consumer_cpu_ns_per_message": 666.9921875,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 43306,
+        "worst_delivery_p99_ns": 43306
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "completed_per_second": 1499245.9846854366,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 49084,
+            "minimum_ns": 1207,
+            "p50_ns": 31048,
+            "p99_ns": 43306
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-none",
+      "round": 2,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 16,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 1465426.0871245181,
+        "consumer_cpu_ns_per_message": 682.373046875,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 50288,
+        "worst_delivery_p99_ns": 50288
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "completed_per_second": 1465740.4637408159,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 56805,
+            "minimum_ns": 1274,
+            "p50_ns": 36694,
+            "p99_ns": 50288
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-none",
+      "round": 2,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 17,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 1459167.7934308595,
+        "consumer_cpu_ns_per_message": 685.05859375,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 52416,
+        "worst_delivery_p99_ns": 52416
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "completed_per_second": 1459451.6687579178,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 58753,
+            "minimum_ns": 1197,
+            "p50_ns": 29937,
+            "p99_ns": 52416
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-none",
+      "round": 3,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 18,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 1505265.8580272638,
+        "consumer_cpu_ns_per_message": 664.4287109375,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 50221,
+        "worst_delivery_p99_ns": 50221
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "completed_per_second": 1505582.8969311619,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 56061,
+            "minimum_ns": 1235,
+            "p50_ns": 34585,
+            "p99_ns": 50221
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-none",
+      "round": 3,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 19,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 8192,
+        "completed_per_second": 904811.2498787805,
+        "consumer_cpu_ns_per_message": 1104.98046875,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 92765,
+        "worst_ack_p99_ns": 93104,
+        "worst_delivery_p99_ns": 92765
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 97135,
+            "minimum_ns": 14312,
+            "p50_ns": 69687,
+            "p99_ns": 93104
+          },
+          "completed_per_second": 904911.3977743952,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 96742,
+            "minimum_ns": 13893,
+            "p50_ns": 69292,
+            "p99_ns": 92765
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-required",
+      "round": 3,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 20,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 8192,
+        "completed_per_second": 867335.1951959456,
+        "consumer_cpu_ns_per_message": 1152.7099609375,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 103726,
+        "worst_ack_p99_ns": 104051,
+        "worst_delivery_p99_ns": 103726
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 111915,
+            "minimum_ns": 15454,
+            "p50_ns": 72928,
+            "p99_ns": 104051
+          },
+          "completed_per_second": 867426.3918503427,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 111510,
+            "minimum_ns": 15028,
+            "p50_ns": 72531,
+            "p99_ns": 103726
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-required",
+      "round": 3,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 21,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 621649.7316218703,
+        "consumer_cpu_ns_per_message": 1608.612060546875,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 871416,
+        "worst_delivery_p99_ns": 872552
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "completed_per_second": 77715.87576722608,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 891108,
+            "minimum_ns": 5350,
+            "p50_ns": 820839,
+            "p99_ns": 871416
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77714.6902470037,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 889807,
+            "minimum_ns": 3348,
+            "p50_ns": 821495,
+            "p99_ns": 872317
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77713.52614262814,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 890241,
+            "minimum_ns": 4508,
+            "p50_ns": 821766,
+            "p99_ns": 872552
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77712.36575916894,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 889903,
+            "minimum_ns": 5744,
+            "p50_ns": 821544,
+            "p99_ns": 872429
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77711.22236565407,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 890334,
+            "minimum_ns": 6736,
+            "p50_ns": 821684,
+            "p99_ns": 872451
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77710.08416594047,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 890354,
+            "minimum_ns": 7822,
+            "p50_ns": 821844,
+            "p99_ns": 872438
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77708.95558243559,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 890398,
+            "minimum_ns": 8810,
+            "p50_ns": 821682,
+            "p99_ns": 872212
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77707.03610746788,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 890447,
+            "minimum_ns": 9895,
+            "p50_ns": 821845,
+            "p99_ns": 872466
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-none",
+      "round": 3,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 22,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 626508.8298301412,
+        "consumer_cpu_ns_per_message": 1595.672607421875,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 869517,
+        "worst_delivery_p99_ns": 870511
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "completed_per_second": 78330.73231699973,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 902623,
+            "minimum_ns": 15178,
+            "p50_ns": 813227,
+            "p99_ns": 869517
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78329.59986463666,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 903568,
+            "minimum_ns": 14900,
+            "p50_ns": 813966,
+            "p99_ns": 870385
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78328.42999783813,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 903621,
+            "minimum_ns": 16169,
+            "p50_ns": 814218,
+            "p99_ns": 870511
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78327.24294080742,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 903453,
+            "minimum_ns": 17096,
+            "p50_ns": 814062,
+            "p99_ns": 870451
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78326.06640432662,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 903430,
+            "minimum_ns": 18412,
+            "p50_ns": 814138,
+            "p99_ns": 870412
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78324.88540993731,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 904541,
+            "minimum_ns": 19540,
+            "p50_ns": 814293,
+            "p99_ns": 870460
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78323.71119083774,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 903551,
+            "minimum_ns": 20912,
+            "p50_ns": 814135,
+            "p99_ns": 870414
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 78314.63389811071,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 903621,
+            "minimum_ns": 22262,
+            "p50_ns": 814247,
+            "p99_ns": 870388
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-none",
+      "round": 3,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 23,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 65536,
+        "completed_per_second": 473375.7318675501,
+        "consumer_cpu_ns_per_message": 2112.3809814453125,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 1186898,
+        "worst_ack_p99_ns": 1187680,
+        "worst_delivery_p99_ns": 1187255
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1244827,
+            "minimum_ns": 10100,
+            "p50_ns": 1076418,
+            "p99_ns": 1187339
+          },
+          "completed_per_second": 59178.73696422528,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1244395,
+            "minimum_ns": 9270,
+            "p50_ns": 1075998,
+            "p99_ns": 1186898
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1245749,
+            "minimum_ns": 35301,
+            "p50_ns": 1077123,
+            "p99_ns": 1187603
+          },
+          "completed_per_second": 59177.90633320696,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245335,
+            "minimum_ns": 34861,
+            "p50_ns": 1076717,
+            "p99_ns": 1187196
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1245981,
+            "minimum_ns": 55305,
+            "p50_ns": 1077341,
+            "p99_ns": 1187417
+          },
+          "completed_per_second": 59177.07572550575,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245564,
+            "minimum_ns": 54933,
+            "p50_ns": 1076930,
+            "p99_ns": 1187002
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246004,
+            "minimum_ns": 67040,
+            "p50_ns": 1077237,
+            "p99_ns": 1187393
+          },
+          "completed_per_second": 59176.2293247631,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245524,
+            "minimum_ns": 66663,
+            "p50_ns": 1076784,
+            "p99_ns": 1186944
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246199,
+            "minimum_ns": 78961,
+            "p50_ns": 1077262,
+            "p99_ns": 1187024
+          },
+          "completed_per_second": 59175.3957719382,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245751,
+            "minimum_ns": 78552,
+            "p50_ns": 1076835,
+            "p99_ns": 1186594
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246071,
+            "minimum_ns": 89630,
+            "p50_ns": 1077423,
+            "p99_ns": 1187256
+          },
+          "completed_per_second": 59174.566944490245,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245659,
+            "minimum_ns": 89198,
+            "p50_ns": 1077012,
+            "p99_ns": 1186831
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246251,
+            "minimum_ns": 100777,
+            "p50_ns": 1077264,
+            "p99_ns": 1187172
+          },
+          "completed_per_second": 59173.72403497332,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245805,
+            "minimum_ns": 100371,
+            "p50_ns": 1076815,
+            "p99_ns": 1186732
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246144,
+            "minimum_ns": 111859,
+            "p50_ns": 1077433,
+            "p99_ns": 1187680
+          },
+          "completed_per_second": 59172.38235379011,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245731,
+            "minimum_ns": 111460,
+            "p50_ns": 1077012,
+            "p99_ns": 1187255
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-required",
+      "round": 3,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 24,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 65536,
+        "completed_per_second": 469454.3734023725,
+        "consumer_cpu_ns_per_message": 2130.1116943359375,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 1202557,
+        "worst_ack_p99_ns": 1204237,
+        "worst_delivery_p99_ns": 1203809
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1227923,
+            "minimum_ns": 21463,
+            "p50_ns": 1083525,
+            "p99_ns": 1202905
+          },
+          "completed_per_second": 58688.58284044273,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1227549,
+            "minimum_ns": 20330,
+            "p50_ns": 1083116,
+            "p99_ns": 1202557
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1228933,
+            "minimum_ns": 53983,
+            "p50_ns": 1084086,
+            "p99_ns": 1203721
+          },
+          "completed_per_second": 58687.75035560643,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1228523,
+            "minimum_ns": 53316,
+            "p50_ns": 1083685,
+            "p99_ns": 1203324
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1229834,
+            "minimum_ns": 74021,
+            "p50_ns": 1084315,
+            "p99_ns": 1203797
+          },
+          "completed_per_second": 58686.88762351496,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1229401,
+            "minimum_ns": 73606,
+            "p50_ns": 1083909,
+            "p99_ns": 1203343
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1228780,
+            "minimum_ns": 85035,
+            "p50_ns": 1084202,
+            "p99_ns": 1203798
+          },
+          "completed_per_second": 58686.073685107964,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1228376,
+            "minimum_ns": 84667,
+            "p50_ns": 1083790,
+            "p99_ns": 1203384
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1228948,
+            "minimum_ns": 95475,
+            "p50_ns": 1084342,
+            "p99_ns": 1203826
+          },
+          "completed_per_second": 58685.232442950175,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1228525,
+            "minimum_ns": 95110,
+            "p50_ns": 1083937,
+            "p99_ns": 1203420
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1229529,
+            "minimum_ns": 106511,
+            "p50_ns": 1084538,
+            "p99_ns": 1203745
+          },
+          "completed_per_second": 58684.39290648103,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1229106,
+            "minimum_ns": 106124,
+            "p50_ns": 1084107,
+            "p99_ns": 1203292
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1228921,
+            "minimum_ns": 119206,
+            "p50_ns": 1084415,
+            "p99_ns": 1203693
+          },
+          "completed_per_second": 58683.51976358794,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1228538,
+            "minimum_ns": 118814,
+            "p50_ns": 1083981,
+            "p99_ns": 1203264
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1228901,
+            "minimum_ns": 131460,
+            "p50_ns": 1084667,
+            "p99_ns": 1204237
+          },
+          "completed_per_second": 58682.205684168184,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1228510,
+            "minimum_ns": 131077,
+            "p50_ns": 1084224,
+            "p99_ns": 1203809
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-required",
+      "round": 3,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 25,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 65536,
+        "completed_per_second": 467477.00436632626,
+        "consumer_cpu_ns_per_message": 2139.1143798828125,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 1213191,
+        "worst_ack_p99_ns": 1214739,
+        "worst_delivery_p99_ns": 1214320
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1234880,
+            "minimum_ns": 39992,
+            "p50_ns": 1088388,
+            "p99_ns": 1213616
+          },
+          "completed_per_second": 58441.36841890944,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1234437,
+            "minimum_ns": 35312,
+            "p50_ns": 1087968,
+            "p99_ns": 1213191
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1235673,
+            "minimum_ns": 72196,
+            "p50_ns": 1089144,
+            "p99_ns": 1214504
+          },
+          "completed_per_second": 58440.54084808682,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1235250,
+            "minimum_ns": 71592,
+            "p50_ns": 1088724,
+            "p99_ns": 1214044
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1236028,
+            "minimum_ns": 95775,
+            "p50_ns": 1089303,
+            "p99_ns": 1214629
+          },
+          "completed_per_second": 58439.70663038991,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1235554,
+            "minimum_ns": 95393,
+            "p50_ns": 1088872,
+            "p99_ns": 1214202
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1235829,
+            "minimum_ns": 107754,
+            "p50_ns": 1089134,
+            "p99_ns": 1214294
+          },
+          "completed_per_second": 58438.88327545718,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1235397,
+            "minimum_ns": 107365,
+            "p50_ns": 1088722,
+            "p99_ns": 1213880
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1235698,
+            "minimum_ns": 120126,
+            "p50_ns": 1089254,
+            "p99_ns": 1214574
+          },
+          "completed_per_second": 58438.06911488696,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1235276,
+            "minimum_ns": 119746,
+            "p50_ns": 1088826,
+            "p99_ns": 1214149
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1235894,
+            "minimum_ns": 131673,
+            "p50_ns": 1089277,
+            "p99_ns": 1214396
+          },
+          "completed_per_second": 58437.24038692415,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1235465,
+            "minimum_ns": 131274,
+            "p50_ns": 1088863,
+            "p99_ns": 1213986
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1235613,
+            "minimum_ns": 143724,
+            "p50_ns": 1089194,
+            "p99_ns": 1214209
+          },
+          "completed_per_second": 58436.40876453398,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1235183,
+            "minimum_ns": 143359,
+            "p50_ns": 1088779,
+            "p99_ns": 1213788
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1235905,
+            "minimum_ns": 155568,
+            "p50_ns": 1089342,
+            "p99_ns": 1214739
+          },
+          "completed_per_second": 58435.04695582723,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1235455,
+            "minimum_ns": 155183,
+            "p50_ns": 1088916,
+            "p99_ns": 1214320
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-required",
+      "round": 4,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 26,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 65536,
+        "completed_per_second": 466965.33085957234,
+        "consumer_cpu_ns_per_message": 2141.4794921875,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 1203047,
+        "worst_ack_p99_ns": 1204682,
+        "worst_delivery_p99_ns": 1204243
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1245430,
+            "minimum_ns": 15162,
+            "p50_ns": 1088635,
+            "p99_ns": 1203461
+          },
+          "completed_per_second": 58377.50763088874,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245008,
+            "minimum_ns": 14359,
+            "p50_ns": 1088212,
+            "p99_ns": 1203047
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246412,
+            "minimum_ns": 43290,
+            "p50_ns": 1089204,
+            "p99_ns": 1203649
+          },
+          "completed_per_second": 58376.67188379668,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245999,
+            "minimum_ns": 42811,
+            "p50_ns": 1088767,
+            "p99_ns": 1203241
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246651,
+            "minimum_ns": 62939,
+            "p50_ns": 1089438,
+            "p99_ns": 1203430
+          },
+          "completed_per_second": 58375.83408071551,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1246242,
+            "minimum_ns": 62545,
+            "p50_ns": 1089007,
+            "p99_ns": 1203010
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246074,
+            "minimum_ns": 73895,
+            "p50_ns": 1089306,
+            "p99_ns": 1203554
+          },
+          "completed_per_second": 58374.99879751208,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245655,
+            "minimum_ns": 73477,
+            "p50_ns": 1088881,
+            "p99_ns": 1203148
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246277,
+            "minimum_ns": 84994,
+            "p50_ns": 1089468,
+            "p99_ns": 1203030
+          },
+          "completed_per_second": 58374.14648386371,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245837,
+            "minimum_ns": 84533,
+            "p50_ns": 1089013,
+            "p99_ns": 1202599
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246297,
+            "minimum_ns": 97061,
+            "p50_ns": 1089604,
+            "p99_ns": 1203783
+          },
+          "completed_per_second": 58373.30043431602,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245863,
+            "minimum_ns": 96668,
+            "p50_ns": 1089184,
+            "p99_ns": 1203358
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246251,
+            "minimum_ns": 108023,
+            "p50_ns": 1089459,
+            "p99_ns": 1203641
+          },
+          "completed_per_second": 58372.44567464881,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1245813,
+            "minimum_ns": 107638,
+            "p50_ns": 1089038,
+            "p99_ns": 1203076
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 1246572,
+            "minimum_ns": 119445,
+            "p50_ns": 1089741,
+            "p99_ns": 1204682
+          },
+          "completed_per_second": 58371.14216236096,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 1246137,
+            "minimum_ns": 118994,
+            "p50_ns": 1089301,
+            "p99_ns": 1204243
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-required",
+      "round": 4,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 27,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 618071.2485743718,
+        "consumer_cpu_ns_per_message": 1617.919921875,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 866655,
+        "worst_delivery_p99_ns": 867736
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "completed_per_second": 77268.28905361409,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 876320,
+            "minimum_ns": 12144,
+            "p50_ns": 825427,
+            "p99_ns": 866655
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77267.16962198971,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 877233,
+            "minimum_ns": 11766,
+            "p50_ns": 826152,
+            "p99_ns": 867449
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77266.03856256307,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 877303,
+            "minimum_ns": 12983,
+            "p50_ns": 826373,
+            "p99_ns": 867577
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77264.91263745364,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 877315,
+            "minimum_ns": 14233,
+            "p50_ns": 826226,
+            "p99_ns": 867309
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77263.78383026889,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 877232,
+            "minimum_ns": 15375,
+            "p50_ns": 826299,
+            "p99_ns": 867515
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77262.66307177731,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 878400,
+            "minimum_ns": 16611,
+            "p50_ns": 826385,
+            "p99_ns": 867736
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77261.53141560253,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 877087,
+            "minimum_ns": 17899,
+            "p50_ns": 826324,
+            "p99_ns": 867408
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77259.65146767873,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 877768,
+            "minimum_ns": 19203,
+            "p50_ns": 826456,
+            "p99_ns": 867631
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-none",
+      "round": 4,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 28,
+      "inputs": 8,
+      "layout": "shared",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 617411.2671734113,
+        "consumer_cpu_ns_per_message": 1619.5526123046875,
+        "delivered": 65536,
+        "primary_delivery_p99_ns": 864562,
+        "worst_delivery_p99_ns": 865746
+      },
+      "name": "shared-8",
+      "per_input": [
+        {
+          "completed_per_second": 77186.06079666737,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 874758,
+            "minimum_ns": 5809,
+            "p50_ns": 826181,
+            "p99_ns": 864562
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77184.9262926824,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 875967,
+            "minimum_ns": 3836,
+            "p50_ns": 826828,
+            "p99_ns": 865551
+          },
+          "input": 1,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77183.74164430879,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 875991,
+            "minimum_ns": 4929,
+            "p50_ns": 827036,
+            "p99_ns": 865651
+          },
+          "input": 2,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77182.61011726462,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 875992,
+            "minimum_ns": 6046,
+            "p50_ns": 826872,
+            "p99_ns": 865613
+          },
+          "input": 3,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77181.4829864199,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 876064,
+            "minimum_ns": 7294,
+            "p50_ns": 827002,
+            "p99_ns": 865676
+          },
+          "input": 4,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77180.34934415123,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 876078,
+            "minimum_ns": 8263,
+            "p50_ns": 827078,
+            "p99_ns": 865746
+          },
+          "input": 5,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77179.19901124704,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 876100,
+            "minimum_ns": 9382,
+            "p50_ns": 827026,
+            "p99_ns": 865556
+          },
+          "input": 6,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        },
+        {
+          "completed_per_second": 77177.211822863,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 877105,
+            "minimum_ns": 10570,
+            "p50_ns": 827145,
+            "p99_ns": 865609
+          },
+          "input": 7,
+          "maximum_other_deliveries_between_turns": 7,
+          "service_share": 0.125
+        }
+      ],
+      "profile": "rr-none",
+      "round": 4,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 29,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 8192,
+        "completed_per_second": 912570.9771237883,
+        "consumer_cpu_ns_per_message": 1095.703125,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 95397,
+        "worst_ack_p99_ns": 95813,
+        "worst_delivery_p99_ns": 95397
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 108176,
+            "minimum_ns": 13128,
+            "p50_ns": 69379,
+            "p99_ns": 95813
+          },
+          "completed_per_second": 912680.8831123399,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 107836,
+            "minimum_ns": 12697,
+            "p50_ns": 68994,
+            "p99_ns": 95397
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-required",
+      "round": 4,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 30,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 8192,
+        "completed_per_second": 902174.3260261104,
+        "consumer_cpu_ns_per_message": 1108.2763671875,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 92855,
+        "worst_ack_p99_ns": 93223,
+        "worst_delivery_p99_ns": 92855
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "acknowledgment": {
+            "count": 8192,
+            "maximum_ns": 96460,
+            "minimum_ns": 11472,
+            "p50_ns": 70234,
+            "p99_ns": 93223
+          },
+          "completed_per_second": 902277.2698490812,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 96053,
+            "minimum_ns": 11044,
+            "p50_ns": 69842,
+            "p99_ns": 92855
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-required",
+      "round": 4,
+      "skew": 1
+    },
+    {
+      "arm": "candidate",
+      "attempt": 31,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 1475089.5866634038,
+        "consumer_cpu_ns_per_message": 677.978515625,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 45935,
+        "worst_delivery_p99_ns": 45935
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "completed_per_second": 1475389.7887249747,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 48661,
+            "minimum_ns": 1251,
+            "p50_ns": 33644,
+            "p99_ns": 45935
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-none",
+      "round": 4,
+      "skew": 1
+    },
+    {
+      "arm": "stock",
+      "attempt": 32,
+      "inputs": 1,
+      "layout": "distinct",
+      "metrics": {
+        "acknowledgments": 0,
+        "completed_per_second": 1453690.8433270142,
+        "consumer_cpu_ns_per_message": 687.744140625,
+        "delivered": 8192,
+        "primary_delivery_p99_ns": 51071,
+        "worst_delivery_p99_ns": 51071
+      },
+      "name": "distinct-1",
+      "per_input": [
+        {
+          "completed_per_second": 1454006.6562692411,
+          "delivered": 8192,
+          "delivery": {
+            "count": 8192,
+            "maximum_ns": 52898,
+            "minimum_ns": 1255,
+            "p50_ns": 35127,
+            "p99_ns": 51071
+          },
+          "input": 0,
+          "maximum_other_deliveries_between_turns": 0,
+          "service_share": 1.0
+        }
+      ],
+      "profile": "rr-none",
+      "round": 4,
+      "skew": 1
+    }
+  ]
+}
