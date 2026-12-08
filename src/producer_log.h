@@ -281,6 +281,10 @@ namespace angaria::detail::recorded
     // rescans a prefix. A supplied integer cannot establish new commitment.
     Result<std::optional<PublicationRecordView>> poll_next(ProducerReplayCursor& cursor,
                                                             std::uint64_t committedCut);
+    // A cached direct record for a different Queue advances one cursor step
+    // without constructing a view. A skipped record and an empty cut are distinct.
+    Result<std::optional<PublicationRecordView>> poll_queue(ProducerReplayCursor& cursor,
+                                                             std::uint64_t committedCut, QueueId queue, bool& skipped);
     // Uses the same cursor/cut validation and bounded indexing as poll_next.
     // A newly committed record is fully validated before returning its route.
     // Cached routing relies on accepted bytes remaining immutable in the held
@@ -309,9 +313,10 @@ namespace angaria::detail::recorded
     struct State;
     explicit ProducerLogReader(std::unique_ptr<State> state) noexcept;
     void check_cursor(const ProducerReplayCursor& cursor) const;
-    template <bool Decode>
+    template <bool Decode, bool Filter = false>
     Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> poll_at(
-        ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId queue = QueueId::Invalid);
+        ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId queue = QueueId::Invalid,
+        bool* skipped = nullptr);
     std::unique_ptr<State> _state;
   };
 } // namespace angaria::detail::recorded

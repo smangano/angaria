@@ -1,0 +1,181 @@
+diff --git a/src/producer_log.cpp b/src/producer_log.cpp
+index 1048fa2..e9a08c2 100644
+--- a/src/producer_log.cpp
++++ b/src/producer_log.cpp
+@@ -1858,9 +1858,9 @@ namespace angaria::detail::recorded
+     });
+   }
+ 
+-  template <bool Decode>
++  template <bool Decode, bool Filter>
+   Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> ProducerLogReader::poll_at(
+-      ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId requestedQueue)
++      ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId requestedQueue, bool* skipped)
+   {
+     using Record = std::conditional_t<Decode, PublicationRecordView, ProducerRoute>;
+     return protect<std::optional<Record>>([&]() -> std::optional<Record>
+@@ -1895,6 +1895,25 @@ namespace angaria::detail::recorded
+       const auto& reference = entry._reference;
+       require(reference._end <= committedCut, ErrorCode::IoError,
+               "Acquired Source cut splits an accepted record");
++      if constexpr (Filter)
++      {
++        if (!fresh && entry._queueSequence != 0)
++        {
++          ANGARIA_DIAGNOSTIC_COUNT(ProducerRouteProbes, 1);
++          const auto word = record_bytes(data, reference._offset + publication_fixed_bytes, sizeof(std::uint16_t));
++          if (QueueId{read_unsigned_le<std::uint16_t>(word, 0)} != requestedQueue)
++          {
++            if (extend)
++            {
++              ++cursor._limit;
++              cursor._end = reference._end;
++            }
++            ++cursor._index;
++            *skipped = true;
++            return std::nullopt;
++          }
++        }
++      }
+       auto record = [&]() -> Record
+       {
+         if constexpr (Decode)
+@@ -1937,6 +1956,13 @@ namespace angaria::detail::recorded
+     return poll_at<true>(cursor, committedCut);
+   }
+ 
++  Result<std::optional<PublicationRecordView>> ProducerLogReader::poll_queue(ProducerReplayCursor& cursor,
++      std::uint64_t committedCut, QueueId queue, bool& skipped)
++  {
++    skipped = false;
++    return poll_at<true, true>(cursor, committedCut, queue, &skipped);
++  }
++
+   Result<std::optional<ProducerRoute>> ProducerLogReader::poll_route(ProducerReplayCursor& cursor,
+                                                                     std::uint64_t committedCut)
+   {
+diff --git a/src/producer_log.h b/src/producer_log.h
+index 28e83e7..c048e82 100644
+--- a/src/producer_log.h
++++ b/src/producer_log.h
+@@ -281,6 +281,10 @@ namespace angaria::detail::recorded
+     // rescans a prefix. A supplied integer cannot establish new commitment.
+     Result<std::optional<PublicationRecordView>> poll_next(ProducerReplayCursor& cursor,
+                                                             std::uint64_t committedCut);
++    // A cached direct record for a different Queue advances one cursor step
++    // without constructing a view. A skipped record and an empty cut are distinct.
++    Result<std::optional<PublicationRecordView>> poll_queue(ProducerReplayCursor& cursor,
++                                                             std::uint64_t committedCut, QueueId queue, bool& skipped);
+     // Uses the same cursor/cut validation and bounded indexing as poll_next.
+     // A newly committed record is fully validated before returning its route.
+     // Cached routing relies on accepted bytes remaining immutable in the held
+@@ -309,9 +313,10 @@ namespace angaria::detail::recorded
+     struct State;
+     explicit ProducerLogReader(std::unique_ptr<State> state) noexcept;
+     void check_cursor(const ProducerReplayCursor& cursor) const;
+-    template <bool Decode>
++    template <bool Decode, bool Filter = false>
+     Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> poll_at(
+-        ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId queue = QueueId::Invalid);
++        ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId queue = QueueId::Invalid,
++        bool* skipped = nullptr);
+     std::unique_ptr<State> _state;
+   };
+ } // namespace angaria::detail::recorded
+diff --git a/src/recorded_queue.cpp b/src/recorded_queue.cpp
+index 69ad54c..7f84eea 100644
+--- a/src/recorded_queue.cpp
++++ b/src/recorded_queue.cpp
+@@ -1407,6 +1407,7 @@ namespace angaria::detail::recorded
+     {
+       ProducerLogReader _log;
+       TaskId _producer{};
++      bool _shared{};
+       std::uint64_t _cut{};
+     };
+     struct LossInput
+@@ -1891,7 +1892,14 @@ namespace angaria::detail::recorded
+         return true;
+       }
+       const auto before = input._cursor;
+-      const auto record = value(reader._log.poll_next(input._cursor, reader._cut));
++      bool skipped{};
++      const auto record = reader._shared
++          ? value(reader._log.poll_queue(input._cursor, reader._cut, input._connection->_queue, skipped))
++          : value(reader._log.poll_next(input._cursor, reader._cut));
++      if (skipped)
++      {
++        return true;
++      }
+       if (!record)
+       {
+         require(!input._hint, ErrorCode::IoError, "Recorded descriptor has no accepted record at its acquired cut");
+@@ -2232,6 +2240,7 @@ namespace angaria::detail::recorded
+         }
+         else
+         {
++          found->_shared = true;
+           selected._reader = static_cast<std::size_t>(found - state->_readers.begin());
+           selected._cursor = value(found->_log.capture());
+         }
+diff --git a/test/test_producer_log_routes.cpp b/test/test_producer_log_routes.cpp
+index 8457697..14c1c95 100644
+--- a/test/test_producer_log_routes.cpp
++++ b/test/test_producer_log_routes.cpp
+@@ -99,6 +99,56 @@ namespace
+     expect_work(work, 1, 1);
+   }
+ 
++  TEST_F(ProducerRouteTest, CachedForeignDirectRecordsAdvanceOneStepWithoutDecoding)
++  {
++    auto producer = writer();
++    auto replay = reader();
++    auto indexing = require_value(replay.capture());
++    auto cached = indexing;
++    auto filtered = indexing;
++    const auto foreign = append(producer, QueueId{5});
++    const auto selected = append(producer, QueueId{4});
++    const auto cut = require_value(replay.committed_end());
++
++    // The first reader cursor still validates a new foreign record in full.
++    bool skipped{};
++    diagnostics::Sample freshWork;
++    {
++      diagnostics::Capture capture(freshWork, diagnostics::Collection::Counts);
++      const auto record = require_value(replay.poll_queue(indexing, cut, QueueId{4}, skipped));
++      ASSERT_TRUE(record);
++      EXPECT_EQ(record->_reference, foreign._reference);
++      EXPECT_FALSE(skipped);
++    }
++    expect_work(freshWork, 0, 1);
++    ASSERT_TRUE(require_value(replay.poll_next(indexing, cut)));
++
++    // An independent cursor through the same cut would otherwise decode both.
++    diagnostics::Sample baselineWork;
++    {
++      diagnostics::Capture capture(baselineWork, diagnostics::Collection::Counts);
++      ASSERT_TRUE(require_value(replay.poll_next(cached, cut)));
++      ASSERT_TRUE(require_value(replay.poll_next(cached, cut)));
++    }
++    expect_work(baselineWork, 0, 2);
++
++    diagnostics::Sample filteredWork;
++    {
++      diagnostics::Capture capture(filteredWork, diagnostics::Collection::Counts);
++      EXPECT_FALSE(require_value(replay.poll_queue(filtered, cut, QueueId{4}, skipped)));
++      EXPECT_TRUE(skipped);
++      EXPECT_EQ(filtered.committed_end(), foreign._reference._end);
++      const auto record = require_value(replay.poll_queue(filtered, cut, QueueId{4}, skipped));
++      ASSERT_TRUE(record);
++      EXPECT_FALSE(skipped);
++      EXPECT_EQ(record->_reference, selected._reference);
++      EXPECT_FALSE(require_value(replay.poll_queue(filtered, cut, QueueId{4}, skipped)));
++      EXPECT_FALSE(skipped);
++    }
++    expect_work(filteredWork, 2, 1);
++    EXPECT_EQ(filtered.committed_end(), cut);
++  }
++
+   TEST_F(ProducerRouteTest, PrivatePublishingProjectsEitherQueueWithoutDecodingCachedRecordsAgain)
+   {
+     auto options = _options;

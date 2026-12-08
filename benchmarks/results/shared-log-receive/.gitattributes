@@ -1,0 +1,2 @@
+# A unified diff retains the context marker on empty source lines.
+*.patch -text whitespace=-blank-at-eol
