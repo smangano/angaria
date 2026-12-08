@@ -1,0 +1,48 @@
+name: Native-width progress encoder on Linux x86-64
+
+on:
+  push:
+    branches: [codex/native-width-x86-qualification]
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install strict build dependencies
+        run: |
+          mkdir -p build/x86-evidence
+          bash benchmarks/run_with_log.sh build/x86-evidence/apt-update.log sudo apt-get update
+          bash benchmarks/run_with_log.sh build/x86-evidence/apt-install.log sudo apt-get install --yes cmake g++ libboost-dev libgtest-dev python3
+      - name: Compare issue, acknowledgment and end-to-end delivery on this VM
+        run: |
+          bash benchmarks/run_with_log.sh "$PWD/build/x86-evidence/collector.log" \
+            bash benchmarks/results/native-width-x86/collect.sh "$PWD/build/x86-evidence" "$RUNNER_TEMP/native-width"
+      - name: Seal all collected evidence including failed attempts
+        if: always()
+        run: |
+          out="$PWD/build/x86-evidence"
+          mkdir -p "$out/builds" build/x86-transfer
+          for item in baseline candidate logs; do
+            src="$RUNNER_TEMP/native-width/pair/$item"
+            if test -d "$src"; then cp -a "$src" "$out/builds/"; fi
+          done
+          python3 -B benchmarks/results/benchmark-overhead/bundle.py pack "$out" build/x86-transfer/x86.tar.gz
+          cd build/x86-transfer
+          sha256sum x86.tar.gz > SHA256SUMS
+      - name: Retain original observations
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: native-width-x86-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/x86-transfer/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
