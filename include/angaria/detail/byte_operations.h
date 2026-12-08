@@ -1,9 +1,11 @@
 #pragma once
 
 #include <algorithm>
+#include <bit>
 #include <climits>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 #include <span>
 #include <type_traits>
@@ -48,6 +50,26 @@ namespace angaria::detail
   {
     static_assert(std::is_unsigned_v<T> && !std::is_same_v<T, bool> && sizeof(T) <= 8);
     write_unsigned_le(bytes, offset, static_cast<std::uint64_t>(value), sizeof(T));
+  }
+
+  // Fixed-width fields in a local buffer may start at an unaligned offset.
+  // Inline the store so callers with constant offsets generate a store instruction.
+  template <typename T>
+#if __has_cpp_attribute(gnu::always_inline)
+  [[gnu::always_inline]]
+#endif
+  inline void write_native_unsigned_le(std::span<std::byte> bytes, std::size_t offset, T value)
+  {
+    static_assert(std::is_unsigned_v<T> && !std::is_same_v<T, bool> && sizeof(T) <= 8);
+    static_assert(std::numeric_limits<T>::digits == sizeof(T) * CHAR_BIT);
+    if constexpr (std::endian::native == std::endian::little)
+    {
+      std::memcpy(bytes.data() + offset, &value, sizeof(value));
+    }
+    else
+    {
+      write_unsigned_le(bytes, offset, value);
+    }
   }
 
   // The prototype stores uint8_t buffers. Keep the same byte implementation
