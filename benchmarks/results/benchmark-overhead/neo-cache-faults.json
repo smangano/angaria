@@ -1,0 +1,186 @@
+{
+  "cache-recover-none-fixed-64-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "l1d_cache_refill:u": 9.263168334960938,
+        "l1d_tlb_refill:u": 1.372344970703125,
+        "ll_cache_miss_rd:u": 0.5348968505859375,
+        "major-faults:u": 0.0,
+        "major_faults_proc": 0.0,
+        "minor-faults:u": 0.0527801513671875,
+        "minor_faults_proc": 0.0527801513671875
+      },
+      "producer": {
+        "l1d_cache_refill:u": 11.320175170898438,
+        "l1d_tlb_refill:u": 3.3194580078125,
+        "ll_cache_miss_rd:u": 3.0587005615234375,
+        "major-faults:u": 0.0625,
+        "major_faults_proc": 0.0625,
+        "minor-faults:u": 0.046875,
+        "minor_faults_proc": 0.046875
+      }
+    }
+  },
+  "cache-recover-none-fixed-64-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "l1d_cache_refill:u": 9.5284423828125,
+        "l1d_tlb_refill:u": 1.4528045654296875,
+        "ll_cache_miss_rd:u": 0.368011474609375,
+        "major-faults:u": 0.0,
+        "major_faults_proc": 0.0,
+        "minor-faults:u": 0.05279541015625,
+        "minor_faults_proc": 0.05279541015625
+      },
+      "producer": {
+        "l1d_cache_refill:u": 11.7093505859375,
+        "l1d_tlb_refill:u": 3.8429412841796875,
+        "ll_cache_miss_rd:u": 3.290863037109375,
+        "major-faults:u": 0.0625,
+        "major_faults_proc": 0.0625,
+        "minor-faults:u": 0.046875,
+        "minor_faults_proc": 0.046875
+      }
+    }
+  },
+  "cache-recover-none-mixed-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "l1d_cache_refill:u": 14.39581298828125,
+        "l1d_tlb_refill:u": 1.99493408203125,
+        "ll_cache_miss_rd:u": 0.825042724609375,
+        "major-faults:u": 0.0,
+        "major_faults_proc": 0.0,
+        "minor-faults:u": 0.0613250732421875,
+        "minor_faults_proc": 0.0613250732421875
+      },
+      "producer": {
+        "l1d_cache_refill:u": 19.191055297851562,
+        "l1d_tlb_refill:u": 5.68084716796875,
+        "ll_cache_miss_rd:u": 7.6070098876953125,
+        "major-faults:u": 0.15234375,
+        "major_faults_proc": 0.15234375,
+        "minor-faults:u": 0.046875,
+        "minor_faults_proc": 0.046875
+      }
+    }
+  },
+  "cache-recover-none-mixed-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "l1d_cache_refill:u": 13.515609741210938,
+        "l1d_tlb_refill:u": 2.093994140625,
+        "ll_cache_miss_rd:u": 1.041473388671875,
+        "major-faults:u": 0.0,
+        "major_faults_proc": 0.0,
+        "minor-faults:u": 0.061859130859375,
+        "minor_faults_proc": 0.061859130859375
+      },
+      "producer": {
+        "l1d_cache_refill:u": 19.724456787109375,
+        "l1d_tlb_refill:u": 6.085784912109375,
+        "ll_cache_miss_rd:u": 7.4167022705078125,
+        "major-faults:u": 0.15234375,
+        "major_faults_proc": 0.15234375,
+        "minor-faults:u": 0.046875,
+        "minor_faults_proc": 0.046875
+      }
+    }
+  },
+  "cache-recover-required-fixed-64-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "l1d_cache_refill:u": 12.04730224609375,
+        "l1d_tlb_refill:u": 2.2491302490234375,
+        "ll_cache_miss_rd:u": 1.6415863037109375,
+        "major-faults:u": 0.015625,
+        "major_faults_proc": 0.015625,
+        "minor-faults:u": 0.0527496337890625,
+        "minor_faults_proc": 0.0527496337890625
+      },
+      "producer": {
+        "l1d_cache_refill:u": 14.997207641601562,
+        "l1d_tlb_refill:u": 7.697265625,
+        "ll_cache_miss_rd:u": 3.363189697265625,
+        "major-faults:u": 0.0625,
+        "major_faults_proc": 0.0625,
+        "minor-faults:u": 0.046875,
+        "minor_faults_proc": 0.046875
+      }
+    }
+  },
+  "cache-recover-required-fixed-64-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "l1d_cache_refill:u": 13.419815063476562,
+        "l1d_tlb_refill:u": 2.2493743896484375,
+        "ll_cache_miss_rd:u": 1.5546417236328125,
+        "major-faults:u": 0.015625,
+        "major_faults_proc": 0.015625,
+        "minor-faults:u": 0.052734375,
+        "minor_faults_proc": 0.052734375
+      },
+      "producer": {
+        "l1d_cache_refill:u": 11.975234985351562,
+        "l1d_tlb_refill:u": 7.4992523193359375,
+        "ll_cache_miss_rd:u": 3.132598876953125,
+        "major-faults:u": 0.0625,
+        "major_faults_proc": 0.0625,
+        "minor-faults:u": 0.046875,
+        "minor_faults_proc": 0.046875
+      }
+    }
+  },
+  "cache-recover-required-mixed-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "l1d_cache_refill:u": 20.830291748046875,
+        "l1d_tlb_refill:u": 2.8180999755859375,
+        "ll_cache_miss_rd:u": 2.7787322998046875,
+        "major-faults:u": 0.015625,
+        "major_faults_proc": 0.015625,
+        "minor-faults:u": 0.0611572265625,
+        "minor_faults_proc": 0.0611572265625
+      },
+      "producer": {
+        "l1d_cache_refill:u": 19.070556640625,
+        "l1d_tlb_refill:u": 16.986724853515625,
+        "ll_cache_miss_rd:u": 7.5694122314453125,
+        "major-faults:u": 0.15234375,
+        "major_faults_proc": 0.15234375,
+        "minor-faults:u": 0.046875,
+        "minor_faults_proc": 0.046875
+      }
+    }
+  },
+  "cache-recover-required-mixed-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "l1d_cache_refill:u": 17.57623291015625,
+        "l1d_tlb_refill:u": 2.9130859375,
+        "ll_cache_miss_rd:u": 2.7865142822265625,
+        "major-faults:u": 0.015625,
+        "major_faults_proc": 0.015625,
+        "minor-faults:u": 0.0611572265625,
+        "minor_faults_proc": 0.0611572265625
+      },
+      "producer": {
+        "l1d_cache_refill:u": 19.489227294921875,
+        "l1d_tlb_refill:u": 19.509628295898438,
+        "ll_cache_miss_rd:u": 7.9272003173828125,
+        "major-faults:u": 0.15234375,
+        "major_faults_proc": 0.15234375,
+        "minor-faults:u": 0.046875,
+        "minor_faults_proc": 0.046875
+      }
+    }
+  }
+}

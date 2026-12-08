@@ -9,13 +9,17 @@ on:
         description: Run the release transport, resource, and disk-exhaustion qualification on Linux x86-64
         type: boolean
         default: false
+      benchmark_overhead:
+        description: Compare the legacy and precomputed benchmark workers on Linux x86-64
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   qualification:
-    if: (github.event_name == 'workflow_dispatch' && !inputs.release_qualification) || github.event.label.name == 'qualify-end-to-end' || github.event.label.name == 'compare-nanomsg'
+    if: (github.event_name == 'workflow_dispatch' && !inputs.release_qualification && !inputs.benchmark_overhead) || github.event.label.name == 'qualify-end-to-end' || github.event.label.name == 'compare-nanomsg'
     name: Linux x86_64 end-to-end qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -68,7 +72,7 @@ jobs:
           retention-days: 14
 
   native-smoke:
-    if: (github.event_name == 'workflow_dispatch' && !inputs.release_qualification) || github.event.label.name == 'qualify-end-to-end' || github.event.label.name == 'compare-nanomsg'
+    if: (github.event_name == 'workflow_dispatch' && !inputs.release_qualification && !inputs.benchmark_overhead) || github.event.label.name == 'qualify-end-to-end' || github.event.label.name == 'compare-nanomsg'
     name: ${{ matrix.profile }} end-to-end correctness
     timeout-minutes: 25
     strategy:
@@ -124,7 +128,7 @@ jobs:
           retention-days: 14
 
   release-x86:
-    if: github.event_name == 'workflow_dispatch' && inputs.release_qualification
+    if: github.event_name == 'workflow_dispatch' && inputs.release_qualification && !inputs.benchmark_overhead
     name: Linux x86-64 release qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -175,5 +179,48 @@ jobs:
         with:
           name: release-qualification-linux-x86-64
           path: build/release-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  benchmark-overhead-x86:
+    if: github.event_name == 'workflow_dispatch' && inputs.benchmark_overhead
+    name: Linux x86-64 benchmark overhead
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          test "$(uname -m)" = x86_64
+          sudo apt-get update
+          sudo apt-get install --yes libboost-dev libgtest-dev python3
+      - name: Build and smoke-test the comparison worker
+        run: |
+          out="$PWD/build/benchmark-overhead-evidence"
+          mkdir -p "$out"
+          printf '%s\n' "$GITHUB_SHA" > "$out/source-commit.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" > "$out/run-id.txt"
+          c++ --version > "$out/compiler.log"
+          bash benchmarks/run_with_log.sh "$out/configure.log" cmake -S . -B build/benchmark-overhead-study \
+            -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror' -DBUILD_TESTING=ON \
+            -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_BUILD_IPC_COMPARISON=ON
+          bash benchmarks/run_with_log.sh "$out/build.log" cmake --build build/benchmark-overhead-study --parallel 3 \
+            --target angaria_loss_comparison
+          cp build/benchmark-overhead-study/angaria_loss_comparison "$out/"
+          bash benchmarks/run_with_log.sh "$out/legacy-smoke.log" ctest --test-dir build/benchmark-overhead-study \
+            --no-tests=error --output-on-failure -R '^(matched_input_study_schema|matched_input_smoke)$'
+      - name: Collect paired timings
+        run: |
+          bash benchmarks/results/benchmark-overhead/run-timing.sh \
+            "$PWD/build/benchmark-overhead-study/angaria_loss_comparison" \
+            "$PWD/build/benchmark-overhead-evidence/timings" 'GitHub Linux x86-64' confirm 2 3
+      - name: Retain every attempt
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: benchmark-overhead-linux-x86-64
+          path: build/benchmark-overhead-evidence/
           if-no-files-found: error
           retention-days: 14
