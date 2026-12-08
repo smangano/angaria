@@ -1,0 +1,219 @@
+{
+  "cases": {
+    "fixed-64": {
+      "matched_change_pct": {
+        "recover-none_vs_nanomsg": {
+          "completed_messages_per_second": {
+            "maximum": 82.3083175291249,
+            "median": 18.08815472424936,
+            "minimum": 4.692055393586014
+          },
+          "delivery_p99_ns": {
+            "maximum": 40.74074074074075,
+            "median": 13.620689655172413,
+            "minimum": -99.3048456348395
+          },
+          "total_cpu_ns_per_message": {
+            "maximum": -22.836783169324736,
+            "median": -32.28347404382076,
+            "minimum": -49.05541905541906
+          }
+        },
+        "recover-required_vs_nanomsg": {
+          "completed_messages_per_second": {
+            "maximum": 31.854996734160657,
+            "median": -9.421172027524499,
+            "minimum": -22.946422584322402
+          },
+          "delivery_p99_ns": {
+            "maximum": 751.851851851852,
+            "median": 711.5591397849462,
+            "minimum": -95.46105090983438
+          },
+          "total_cpu_ns_per_message": {
+            "maximum": 8.012385476756023,
+            "median": -10.96005293967402,
+            "minimum": -29.57411957411957
+          }
+        }
+      },
+      "medians": {
+        "candidate/nanomsg": {
+          "completed_messages_per_second": 1200257.094454558,
+          "consumer_cpu_ns_per_message": 923.858642578125,
+          "delivery_p99_ns": 29500.0,
+          "delivery_p99_ns_by_payload_bytes": {
+            "64": 29500.0
+          },
+          "native_committed_bytes_including_warmup": null,
+          "producer_cpu_ns_per_message": 836.7919921875,
+          "required_completion_p99_ns": null,
+          "total_cpu_ns_per_message": 1754.5166015625,
+          "verified_messages": 16384.0
+        },
+        "candidate/recover-none": {
+          "completed_messages_per_second": 1463714.8192718965,
+          "consumer_cpu_ns_per_message": 682.159423828125,
+          "delivery_p99_ns": 34000.0,
+          "delivery_p99_ns_by_payload_bytes": {
+            "64": 34000.0
+          },
+          "native_committed_bytes_including_warmup": 5242880.0,
+          "producer_cpu_ns_per_message": 469.970703125,
+          "required_completion_p99_ns": null,
+          "total_cpu_ns_per_message": 1155.364990234375,
+          "verified_messages": 16384.0
+        },
+        "candidate/recover-required": {
+          "completed_messages_per_second": 1086531.9224307002,
+          "consumer_cpu_ns_per_message": 869.537353515625,
+          "delivery_p99_ns": 229000.0,
+          "delivery_p99_ns_by_payload_bytes": {
+            "64": 229000.0
+          },
+          "native_committed_bytes_including_warmup": 5242880.0,
+          "producer_cpu_ns_per_message": 684.9365234375,
+          "required_completion_p99_ns": 229000.0,
+          "total_cpu_ns_per_message": 1555.084228515625,
+          "verified_messages": 16384.0
+        }
+      },
+      "revision_change_pct": {},
+      "sample_counts": {
+        "candidate/nanomsg": 6,
+        "candidate/recover-none": 6,
+        "candidate/recover-required": 6
+      },
+      "workload": {
+        "budget_ms": 60000,
+        "consumer_delay_ms": 0,
+        "inputs": 1,
+        "messages": 16384,
+        "nanomsg_topology": "separate",
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 4096
+      }
+    },
+    "mixed-64-to-1024": {
+      "matched_change_pct": {
+        "recover-none_vs_nanomsg": {
+          "completed_messages_per_second": {
+            "maximum": 49.56474002039057,
+            "median": -2.4041883887929325,
+            "minimum": -26.190612314904804
+          },
+          "delivery_p99_ns": {
+            "maximum": 377.77777777777777,
+            "median": 44.31818181818183,
+            "minimum": -99.37980649962789
+          },
+          "total_cpu_ns_per_message": {
+            "maximum": -5.362752147750072,
+            "median": -16.492938070950018,
+            "minimum": -31.774177776329083
+          }
+        },
+        "recover-required_vs_nanomsg": {
+          "completed_messages_per_second": {
+            "maximum": 56.602069305304646,
+            "median": 4.578045300190747,
+            "minimum": -5.985076996348626
+          },
+          "delivery_p99_ns": {
+            "maximum": 450.0,
+            "median": 153.66093366093367,
+            "minimum": -98.56115107913669
+          },
+          "total_cpu_ns_per_message": {
+            "maximum": -14.244438023692574,
+            "median": -21.36794667393262,
+            "minimum": -34.61325336549431
+          }
+        }
+      },
+      "medians": {
+        "candidate/nanomsg": {
+          "completed_messages_per_second": 645320.8445511645,
+          "consumer_cpu_ns_per_message": 1560.97412109375,
+          "delivery_p99_ns": 46000.0,
+          "delivery_p99_ns_by_payload_bytes": {
+            "1024": 45500.0,
+            "129": 46000.0,
+            "511": 46000.0,
+            "64": 44500.0
+          },
+          "native_committed_bytes_including_warmup": null,
+          "producer_cpu_ns_per_message": 1545.71533203125,
+          "required_completion_p99_ns": null,
+          "total_cpu_ns_per_message": 3161.56005859375,
+          "verified_messages": 8192.0
+        },
+        "candidate/recover-none": {
+          "completed_messages_per_second": 646489.772589464,
+          "consumer_cpu_ns_per_message": 1521.240234375,
+          "delivery_p99_ns": 53500.0,
+          "delivery_p99_ns_by_payload_bytes": {
+            "1024": 61500.0,
+            "129": 50000.0,
+            "511": 53500.0,
+            "64": 49500.0
+          },
+          "native_committed_bytes_including_warmup": 5431296.0,
+          "producer_cpu_ns_per_message": 1018.1884765625,
+          "required_completion_p99_ns": null,
+          "total_cpu_ns_per_message": 2546.142578125,
+          "verified_messages": 8192.0
+        },
+        "candidate/recover-required": {
+          "completed_messages_per_second": 671724.5597277761,
+          "consumer_cpu_ns_per_message": 1455.078125,
+          "delivery_p99_ns": 112500.0,
+          "delivery_p99_ns_by_payload_bytes": {
+            "1024": 113000.0,
+            "129": 112000.0,
+            "511": 112500.0,
+            "64": 112000.0
+          },
+          "native_committed_bytes_including_warmup": 5431296.0,
+          "producer_cpu_ns_per_message": 1028.38134765625,
+          "required_completion_p99_ns": 113000.0,
+          "total_cpu_ns_per_message": 2485.3515625,
+          "verified_messages": 8192.0
+        }
+      },
+      "revision_change_pct": {},
+      "sample_counts": {
+        "candidate/nanomsg": 6,
+        "candidate/recover-none": 6,
+        "candidate/recover-required": 6
+      },
+      "workload": {
+        "budget_ms": 60000,
+        "consumer_delay_ms": 0,
+        "inputs": 1,
+        "messages": 8192,
+        "nanomsg_topology": "separate",
+        "payload_bytes": 1024,
+        "payload_schedule": "mixed",
+        "ring_slots": 64,
+        "warmup": 512
+      }
+    }
+  },
+  "cpu_pair": null,
+  "format": "angaria-release-qualification-transport-v1",
+  "host": "Mac Studio",
+  "nanomsg": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "sources": {
+    "candidate": {
+      "commit": "8d756de96ba43f94ec6d10f936f71a76736bfd03",
+      "version": "0.10.5"
+    }
+  },
+  "verified_attempts": 36
+}
