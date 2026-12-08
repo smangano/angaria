@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        repeat: [1, 2]
+        repeat: [3, 4]
     env:
       ANGARIA_BENCH_RUNNER: linux-x86-64-${{ matrix.repeat }}
     defaults:
