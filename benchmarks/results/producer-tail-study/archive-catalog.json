@@ -1,0 +1,3278 @@
+{
+  "archive_id": "2026-12-08-producer-tail-study-ee6f286",
+  "archive_index_sha256": "fa4cc129ced2423300a8608ec124725b2df6ff14e0449682053140e602987819",
+  "checksums_sha256": "7b4d276886ead7612051e15a05ce47ec7ec74423703d3697664d24f53f8e07ea",
+  "files": [
+    {
+      "archive_path": "gha-watch.log",
+      "bytes": 45087,
+      "path": "benchmarks/results/producer-tail-study/raw/gha-watch.log",
+      "sha256": "8128ceb87db811f902718c300c0642bd4b1e7582e4418b4b835509b4cd69f96e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/base/provenance/CMakeCache.txt",
+      "bytes": 24340,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/base/provenance/CMakeCache.txt",
+      "sha256": "d392ed28367e24ef0e6f66a0a35d9846c7e3d106cc93a38b61c6fdb4159efb55"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria-flags.make",
+      "bytes": 536,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria-flags.make",
+      "sha256": "0eb7052a9182137c262e7058ca32be09f3d1f83549e1cedcc01baa6e9eb3f2aa"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 734,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "d68bbbbdba12228b43056c5b675fda45b2be3c1fbe28441cc0a0c903a2baae53"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 320,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria_loss_comparison-flags.make",
+      "bytes": 519,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria_loss_comparison-flags.make",
+      "sha256": "db718c4744f205a88bb2aea43b2bdd6a11b3c702da613f273fe7e1c83ae34e52"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria_loss_comparison-link.txt",
+      "bytes": 324,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/base/provenance/angaria_loss_comparison-link.txt",
+      "sha256": "1e7de3758c3c502a3051629c690ca7913221cd6b85337baf173670c6b0bb3f8c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/fix_json_receive_ab.py",
+      "bytes": 14426,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/fix_json_receive_ab.py",
+      "sha256": "18d4911cd19e9a3468b3dced85008c1f507461d10b0a552325252f1c411af88e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/head/provenance/CMakeCache.txt",
+      "bytes": 24286,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/head/provenance/CMakeCache.txt",
+      "sha256": "fd47a13b6d00b341ba38cd0326f1f9e8bf60a19f962c1b9cd1ebd2399682f0c8"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria-flags.make",
+      "bytes": 509,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria-flags.make",
+      "sha256": "95fe6a1a021f661c5eeff555744676ffcc641446d132967f4fd1369616b35d5a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 680,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "07f6ee724d73a18e5f04af0bb1cb067d5ab535725c0273c65ce09a29bfa72144"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 320,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria_loss_comparison-flags.make",
+      "bytes": 465,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria_loss_comparison-flags.make",
+      "sha256": "5280f2981d16f9eabf4b1172e9b90593833da6ea60c22d18a31a6fdc703d5e89"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria_loss_comparison-link.txt",
+      "bytes": 324,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/head/provenance/angaria_loss_comparison-link.txt",
+      "sha256": "1e7de3758c3c502a3051629c690ca7913221cd6b85337baf173670c6b0bb3f8c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/manifest.json",
+      "bytes": 312582,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/manifest.json",
+      "sha256": "4a87822c7903a4013b4f60bc3a60df3cefdf24c3584fa3dd096cddd883275907"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0001.tar.gz",
+      "bytes": 377545,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0001.tar.gz",
+      "sha256": "05f6a8e84522063e59626e70efc03b2a497a0fe22ab35aa288e4f0bcda22d857"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0002.tar.gz",
+      "bytes": 378399,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0002.tar.gz",
+      "sha256": "e4441a2c4cc0c74bfdb3992ec6df52f70d5b86e341f5a769c7bf4eb644b8c75f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0003.tar.gz",
+      "bytes": 378121,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0003.tar.gz",
+      "sha256": "635d82cb962e749180439507a4b183a21d4d051809ac624a3fc0c1cda3f5f9ec"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0004.tar.gz",
+      "bytes": 409532,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0004.tar.gz",
+      "sha256": "fa36231dd36a795cffaf3f3fa4afe70e7dd34a234dcdc05c16c5d2015c0964fd"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0005.tar.gz",
+      "bytes": 409376,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0005.tar.gz",
+      "sha256": "953740745e5954bd81293656eebc931e56d5c981d3206cd60a4f202e91f4db67"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0006.tar.gz",
+      "bytes": 377829,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0006.tar.gz",
+      "sha256": "efa1e4f7319f2b7ecbca98cb11adfdd3161dba396404733496cdb311fe0a19b1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0007.tar.gz",
+      "bytes": 378579,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0007.tar.gz",
+      "sha256": "ff5f165425dbc96f7bc787538d0f889b639f0f3dc1cf57d7a7794f6f83218d7d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0008.tar.gz",
+      "bytes": 378516,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0008.tar.gz",
+      "sha256": "f5bed697d8436ce27aadb8ddce64d1020327178c3e5834f973229e162bcb5576"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0009.tar.gz",
+      "bytes": 409547,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0009.tar.gz",
+      "sha256": "ff58af497d5eaa4311845c16ad92312ac184fc323b5955c9aacafa4c1a171c0b"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0010.tar.gz",
+      "bytes": 409276,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0010.tar.gz",
+      "sha256": "696fcfa81bd1d79561d2a1f65c4c65e23b7c9594573d62be7b956c01c461605c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0011.tar.gz",
+      "bytes": 377911,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0011.tar.gz",
+      "sha256": "08159ec3989d630a6244019ee9aaa7798061cf911f5c6233fefc22b4240c1498"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0012.tar.gz",
+      "bytes": 378966,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0012.tar.gz",
+      "sha256": "2d9a03e5ab473895cc9905b2146a112b47bfe183c828f184e12671cf7086e032"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0013.tar.gz",
+      "bytes": 378717,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0013.tar.gz",
+      "sha256": "f9bfe7f7daa7ed7e4ab1135969cea81de29943ee61bca90cb6c75ab9a7bbe7ee"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0014.tar.gz",
+      "bytes": 409473,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0014.tar.gz",
+      "sha256": "ea7a0af091553b6f24c77fb970a13914e88f4e0f18688578ac7e4e717b792c46"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0015.tar.gz",
+      "bytes": 409383,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0015.tar.gz",
+      "sha256": "295ba08dd482e50b3d15a39b8af38a451f3fb661ff6716a66263af27368c4a63"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0016.tar.gz",
+      "bytes": 378246,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0016.tar.gz",
+      "sha256": "8e3036210ddd1f84dd5fd80f6af8211792fa85100f924a71ee0296dcc1e48a99"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0017.tar.gz",
+      "bytes": 379651,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0017.tar.gz",
+      "sha256": "86f908be7edaed3b26f850757461f5015b5ce3822e3093f59ece2a317402ea8d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0018.tar.gz",
+      "bytes": 379466,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0018.tar.gz",
+      "sha256": "5eb12d86c7feb8b92985d77b352dae6839821116f59167bd925f274a900ef70c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0019.tar.gz",
+      "bytes": 409890,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0019.tar.gz",
+      "sha256": "bb4b481e6c7dc586447d591b11268b609214060c5de672875aa2aefad9d2bf7e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0020.tar.gz",
+      "bytes": 409914,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0020.tar.gz",
+      "sha256": "14ae021edf556bd9a4fb2f3b3c42434d13bcaed4952aca788e85fb0a33a1011d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0021.tar.gz",
+      "bytes": 377295,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0021.tar.gz",
+      "sha256": "ab94c9838c94f207383b51759e81d0e0ac255ff3dea7669e7904c70e57198ddc"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0022.tar.gz",
+      "bytes": 378143,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0022.tar.gz",
+      "sha256": "91201a2ab47cff14a94a969ce19fa05d96427883504833ae724ca789a635392f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0023.tar.gz",
+      "bytes": 378004,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0023.tar.gz",
+      "sha256": "f2d938a4f34283a814b290d9e662227f1c8b57a9b970fefd4bd7495aa4591328"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0024.tar.gz",
+      "bytes": 409712,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0024.tar.gz",
+      "sha256": "ec03c888ad0618efd1bb3aa92b2e8d23e0977f1133432417fd99e9692e194eac"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0025.tar.gz",
+      "bytes": 409467,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0025.tar.gz",
+      "sha256": "c370862f42d250345c2592a977ede01ef659fb8b197484cfc787b788a89d8cc7"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0026.tar.gz",
+      "bytes": 377700,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0026.tar.gz",
+      "sha256": "f866207bb26bdde9da31e6d31e276122d43360d1af45ffac07fefe051ed5ee8a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0027.tar.gz",
+      "bytes": 378609,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0027.tar.gz",
+      "sha256": "9e4a5bdaf146739333578332024ac098b4e5f3b30fb92a64ca44fecbd4419d2c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0028.tar.gz",
+      "bytes": 378260,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0028.tar.gz",
+      "sha256": "14cf47c8750603a1ce88a3d88aba83f25051538785008706263fb48406b5e9f8"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0029.tar.gz",
+      "bytes": 409319,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0029.tar.gz",
+      "sha256": "17d20b39b126332a132a463ac7cb1001c0ddd29053f1576f0f1dd4a6e66a1090"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0030.tar.gz",
+      "bytes": 409392,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0030.tar.gz",
+      "sha256": "ea9b3625f9d403897db7734db172d0635f23dff10fac68f1ff1b378e66a4bbe1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0031.tar.gz",
+      "bytes": 377833,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0031.tar.gz",
+      "sha256": "1f01df7816bde089f2cf6bdadaf5ec6e1aad2cfa8b80611d2a84a09779de5c91"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0032.tar.gz",
+      "bytes": 378938,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0032.tar.gz",
+      "sha256": "245ca5f092850ecabbb42af775ab823f59badbf22f9a0d6b9a43ac8879f6a54f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0033.tar.gz",
+      "bytes": 378508,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0033.tar.gz",
+      "sha256": "ce5ab8ee73c8c6a454422b2d07b120623049e126b95ee64a59361619a87548ea"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0034.tar.gz",
+      "bytes": 409484,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0034.tar.gz",
+      "sha256": "cb33aad92d762dc5f594b13e8ff2f95ae71e93cb9c0d2fa9e2a9555112ef99b9"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0035.tar.gz",
+      "bytes": 409302,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0035.tar.gz",
+      "sha256": "c0e328cc8386b81acaafd91e676b64455c8c3004f52178d882862979d80f4a25"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0036.tar.gz",
+      "bytes": 378165,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0036.tar.gz",
+      "sha256": "61cdfe4e56d815e5b9c44c33edca10ecb4d082c01ab826964fbbadfef223be1f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0037.tar.gz",
+      "bytes": 379480,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0037.tar.gz",
+      "sha256": "a059691753ea8d326cf1746a25155d140ced122f045d8a388442e1561ce4bc75"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0038.tar.gz",
+      "bytes": 379208,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0038.tar.gz",
+      "sha256": "3e4b137e57f80db29e4bec45fa2d1be2e693d1a28b548e31c7c402a409052f12"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0039.tar.gz",
+      "bytes": 410364,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0039.tar.gz",
+      "sha256": "0c4e96343d3233206ace93fc030018b129a8fad3a740f4b4cfa6a1fb141af15a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0040.tar.gz",
+      "bytes": 409273,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0040.tar.gz",
+      "sha256": "6fed0bf5ecf63937c11d2ab7b7a7b43f50ed440196a0f0fc7ee5e17736f102ee"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0041.tar.gz",
+      "bytes": 378010,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0041.tar.gz",
+      "sha256": "101f88a062974b4d54c4a8f3318db816c19bf409461133016ed3985026773413"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0042.tar.gz",
+      "bytes": 409461,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0042.tar.gz",
+      "sha256": "dc1f6f799f0d4d68ed99a348572c3f79bcbdf5c02e47adc6b3c5bbfbb2f48ab6"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0043.tar.gz",
+      "bytes": 409565,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0043.tar.gz",
+      "sha256": "65f133ef67a901013f147fec0b8c87e8722d528b52b901ffffc36ffe3b589034"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0044.tar.gz",
+      "bytes": 378752,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0044.tar.gz",
+      "sha256": "3cef433ed7358cb5e412dc7347592d14d9d814c408466b33cc305c76113c4d14"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0045.tar.gz",
+      "bytes": 379064,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0045.tar.gz",
+      "sha256": "84e4f67a285d0c07243b16077713828cd664fcb56832232dd22444d3b2a43d20"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0046.tar.gz",
+      "bytes": 377887,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0046.tar.gz",
+      "sha256": "5c2f944fd687c761b05e39ecf16bb9f439fb8db0088c3b10aabc2ddda7a605ec"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0047.tar.gz",
+      "bytes": 409235,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0047.tar.gz",
+      "sha256": "8f0813b356460f4c921620c7055c352da6af8acc5a31460632fbe2ea3cacec5c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0048.tar.gz",
+      "bytes": 409278,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0048.tar.gz",
+      "sha256": "e3aa8c926b6c3dd7fcf06cf9cd5b1498811c2757f00d3dfc14cae6a4eef7b5ab"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0049.tar.gz",
+      "bytes": 378393,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0049.tar.gz",
+      "sha256": "769a4621536799dad6adf89cc620c054b0aaee701d02ef2383439c932357d403"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0050.tar.gz",
+      "bytes": 378552,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0050.tar.gz",
+      "sha256": "62b4281f1d6726f09e7b336f3af188f21a4c6c05908ef08e743b79d9d3b2fce1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0051.tar.gz",
+      "bytes": 377556,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0051.tar.gz",
+      "sha256": "c528b71260b332b4b5a3bd9f53a9f73ec17ecab9edc89c7eb705378a020b5022"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0052.tar.gz",
+      "bytes": 409420,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0052.tar.gz",
+      "sha256": "aff647da4b7fd480599edd8edaa9f439cbbebf6a5166c035489fc7a6c1a69fc7"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0053.tar.gz",
+      "bytes": 409742,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0053.tar.gz",
+      "sha256": "2e3f5ce99ec08a758f1543543fba0c9bfad6cebd7e299e01bf4701cf4fa4ea36"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0054.tar.gz",
+      "bytes": 378150,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0054.tar.gz",
+      "sha256": "9ff839d49b6474f775cec0a9f0aa0ac99e57fba739491c6b5397e6de2fcb47e9"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0055.tar.gz",
+      "bytes": 378061,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0055.tar.gz",
+      "sha256": "67dda03783e57026c111f8058b374f927cfcb274592550f4a0df289975d647a5"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0056.tar.gz",
+      "bytes": 378071,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0056.tar.gz",
+      "sha256": "593c4a65de92268a4cd039a427b0acf2c94b13263a6b706f9d8830c8c1f33140"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0057.tar.gz",
+      "bytes": 409438,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0057.tar.gz",
+      "sha256": "61f22d99bc610d8d463f66476883b26c11f2cdd3969298cea0a28f004a279e6f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0058.tar.gz",
+      "bytes": 409366,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0058.tar.gz",
+      "sha256": "71eb7681bbc8eb5a1f3c5f952e9304d015ec272df9994099995eae9fb6adacb6"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0059.tar.gz",
+      "bytes": 379466,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0059.tar.gz",
+      "sha256": "db30ec0ee4c49f1585e14ac4346366883ecca21557bdbcecf6cdd78c3bcce1cb"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0060.tar.gz",
+      "bytes": 379600,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0060.tar.gz",
+      "sha256": "779e92af1c362e67f801291b007eae77935c85e4012f15682b6d3670efea6c17"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0061.tar.gz",
+      "bytes": 377839,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0061.tar.gz",
+      "sha256": "247d78f87d23ea907428caacc7d3b48a684df11ff895c65cfc5f5854f3da79b1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0062.tar.gz",
+      "bytes": 409275,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0062.tar.gz",
+      "sha256": "2e76513edf2a2124c6e3aea2ae463b5d1bae8dc57312242d04a529bbcd43a37b"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0063.tar.gz",
+      "bytes": 409348,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0063.tar.gz",
+      "sha256": "7dcc56fdcc1b16efe3a1c94c2b99e14aa502c326ec7b8fde4648b7a4bda0afa9"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0064.tar.gz",
+      "bytes": 378424,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0064.tar.gz",
+      "sha256": "11716d897d807e1246cc1006562e37ec86c8d1efc2d535d4b0b5a67deedd7fd2"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0065.tar.gz",
+      "bytes": 378752,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0065.tar.gz",
+      "sha256": "7cb5b5ec5574cac1f6a31011de596ef5bcc56ae600721433e5d166a5b13f8a72"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0066.tar.gz",
+      "bytes": 377755,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0066.tar.gz",
+      "sha256": "a7104a3a32a31084e5de961b2404eafe2a471250a9ef0086e9be989a7fa186b9"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0067.tar.gz",
+      "bytes": 409125,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0067.tar.gz",
+      "sha256": "9ae3feeb4436810bc58dc07282eda4418f9fd5a2b0449e295832339c0e7c51f8"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0068.tar.gz",
+      "bytes": 409296,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0068.tar.gz",
+      "sha256": "59f8986c22d736fc06f68fdcf16fdc410265777ad7840d722ee03f8d6fd728b3"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0069.tar.gz",
+      "bytes": 378393,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0069.tar.gz",
+      "sha256": "cc3f473fe80d9a247ffd374a5740a9db94912dc349bd1f68a3e5261735225157"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0070.tar.gz",
+      "bytes": 378446,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0070.tar.gz",
+      "sha256": "f2dc0a2372218187332a4f225c72324b7157e5967d62a56e1099fcba3366cf8c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0071.tar.gz",
+      "bytes": 377318,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0071.tar.gz",
+      "sha256": "e06a9dc17e3b5c549f84859087e5b98daf16e24e11a9db7ebcc009bf94a7c122"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0072.tar.gz",
+      "bytes": 409349,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0072.tar.gz",
+      "sha256": "71da768167e8d072a3296e603407931b42af51b9b4a5de93e7e1bcfa851994e5"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0073.tar.gz",
+      "bytes": 409700,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0073.tar.gz",
+      "sha256": "d65f3cd5dc87c14098b9b1d790729af6e2f09ebc0e2d55265fc79b44e1319fdd"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0074.tar.gz",
+      "bytes": 378062,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0074.tar.gz",
+      "sha256": "c5b6be5d6991bcf24c55d77e45dd782d7a6421e2e06faee3ccf57dc68c86666c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0075.tar.gz",
+      "bytes": 378045,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0075.tar.gz",
+      "sha256": "c8c6e440e63dc911a7336b7edb1f912724584637fad35fedb4d9635177e59a8b"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0076.tar.gz",
+      "bytes": 378143,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0076.tar.gz",
+      "sha256": "eb20e3deb0886ae74af4160d49bd2a5acafdaea369574aa5afcded9e65ba4de2"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0077.tar.gz",
+      "bytes": 409806,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0077.tar.gz",
+      "sha256": "9407fb5491829552239c44f6c796ec9569627bd0dbc2f6a47f789306d727db4f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0078.tar.gz",
+      "bytes": 409933,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0078.tar.gz",
+      "sha256": "5f24f072eb57014313fbaf342acd01f911c910e261d64f06465559971249aebe"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0079.tar.gz",
+      "bytes": 379464,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0079.tar.gz",
+      "sha256": "843f683da709488c70dcfba9f6f3ee5b16ea896d16646eecfd1e57cf027b6b48"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0080.tar.gz",
+      "bytes": 379702,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0080.tar.gz",
+      "sha256": "c9964ee4b186d6f257dc18dde8af72b5a1fdd93304db19f7e2098de6651934da"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0081.tar.gz",
+      "bytes": 378807,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0081.tar.gz",
+      "sha256": "e105ec91eea57a164e9474fee10ef2a647b786111baeaab81fb67928c0553128"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0082.tar.gz",
+      "bytes": 378770,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0082.tar.gz",
+      "sha256": "93587ab0e280930d6f5c8dc5f0bd38276fa0124508d46bcb1e88daaea82fe987"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0083.tar.gz",
+      "bytes": 377744,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0083.tar.gz",
+      "sha256": "feef4daa23fb77a408dc198b6b3973f73482e4364a70c5332116a646ac00e2d3"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0084.tar.gz",
+      "bytes": 409519,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0084.tar.gz",
+      "sha256": "d654828872fa1ed933be6673938676a2a3b293ea98e0795e43049af17a3e73ce"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0085.tar.gz",
+      "bytes": 409543,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0085.tar.gz",
+      "sha256": "2b5bb7151f365d3131507fa504862e4e802cce53a73352bf073a097073cbada8"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0086.tar.gz",
+      "bytes": 379233,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0086.tar.gz",
+      "sha256": "364689547bd8e02e701cfc637cf74bf974684d3c4d7a699b746c487ba2b1c73a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0087.tar.gz",
+      "bytes": 379349,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0087.tar.gz",
+      "sha256": "d29e86ea3838e0e53c8462290be1246a70b9380239e3678a5eff1726d731f569"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0088.tar.gz",
+      "bytes": 377930,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0088.tar.gz",
+      "sha256": "f65e50e980795abb7e887ddb95bcbfe29480b031218d075bf47921df6bdd014a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0089.tar.gz",
+      "bytes": 409280,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0089.tar.gz",
+      "sha256": "587dd85a8052a29f28a0a7cb24ed99d2927d5189b39563d779759af5d6e6974a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0090.tar.gz",
+      "bytes": 409269,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0090.tar.gz",
+      "sha256": "08dbba36ed2a8bc2c6005dfd2e7d174fb0c2abd7e95d0f9b3470e8a0844417c4"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0091.tar.gz",
+      "bytes": 378165,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0091.tar.gz",
+      "sha256": "e7cdeebc99c13d321e4cb292d746c9db7906b9db0cb366dff7277d0c7009b728"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0092.tar.gz",
+      "bytes": 377899,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0092.tar.gz",
+      "sha256": "d8eb280a7cea889b639f317566e4227e7fdcfcae75fcf090f03823bc66ea2777"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0093.tar.gz",
+      "bytes": 377617,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0093.tar.gz",
+      "sha256": "63e2d5dcef662164d5b2f455ab2e1b339d85d4bf9a66aeb433690ff0dd710afe"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0094.tar.gz",
+      "bytes": 409664,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0094.tar.gz",
+      "sha256": "c46162d236e4881cd111cb50919bfc3f739c556d78892a8a876fa60b4a08861f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0095.tar.gz",
+      "bytes": 409475,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0095.tar.gz",
+      "sha256": "a40c224a8d6cd9e66598858759fbd37c57cb989d176132c8e1c80455d18dbc2d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0096.tar.gz",
+      "bytes": 378532,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0096.tar.gz",
+      "sha256": "e6bdf622775c5c4eec177a6366fe1142190dca33f4dc91406af6681746879d68"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0097.tar.gz",
+      "bytes": 378584,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0097.tar.gz",
+      "sha256": "21e92d22e043a396cf8c6ab7d8266621207f74a81be0bfd0e317066f8286fcaf"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0098.tar.gz",
+      "bytes": 377906,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0098.tar.gz",
+      "sha256": "16743379988d2a77e32f331c5391e35c0f079be359861ebadaf63f03ba42eb61"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0099.tar.gz",
+      "bytes": 409344,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0099.tar.gz",
+      "sha256": "d97045d6032aec4ff6024687c9fdc5cd9fcbaa7e9ede2e792397472db14c9273"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0100.tar.gz",
+      "bytes": 409434,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0100.tar.gz",
+      "sha256": "fdbccafefd01efd5fe5e9bf4ebe918f69fdfc2e51cfc52865fa26f604eaec079"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0101.tar.gz",
+      "bytes": 379108,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0101.tar.gz",
+      "sha256": "8e03de4c1ab7fac4521bf3d810e1d684348c9c7f19ea53581f47d6ecc23e8e1c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0102.tar.gz",
+      "bytes": 378888,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0102.tar.gz",
+      "sha256": "8dd71a187ba0e648100d335238d6e6ee51b7b2e74074a83813cc11ee52019b11"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0103.tar.gz",
+      "bytes": 377931,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0103.tar.gz",
+      "sha256": "2241785f4d500dcb3f65dbc83f1b1fb7e4cab16227aadd94c3e09b4d104d9dbf"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0104.tar.gz",
+      "bytes": 409472,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0104.tar.gz",
+      "sha256": "8311a2ca7ead9d5a261bdd12ae9f52646627f10094c4573eaa3f6e3ee30c0fb1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0105.tar.gz",
+      "bytes": 409372,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0105.tar.gz",
+      "sha256": "b397acdd93d704f44061ee813752c70a3c755c463ee812ea75e4b793ef1fe91c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0106.tar.gz",
+      "bytes": 379472,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0106.tar.gz",
+      "sha256": "2c230bb630a897a6e0a1e82d4fa327fd8661660dd01d0fec61ed72ef5cefc235"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0107.tar.gz",
+      "bytes": 379265,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0107.tar.gz",
+      "sha256": "d9900eed05f228e6c354b52e006ec929e654d3cc7968ba7437eaa317ee040a35"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0108.tar.gz",
+      "bytes": 378139,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0108.tar.gz",
+      "sha256": "977efd53dc9c53dacd38f62721772d839e0152e83981809b806653f535045666"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0109.tar.gz",
+      "bytes": 409917,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0109.tar.gz",
+      "sha256": "c6b0a78e6c2fbc9ed8c4cc23329cb923c6038c46535c0bb1df186bec6acd37e2"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0110.tar.gz",
+      "bytes": 409706,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0110.tar.gz",
+      "sha256": "61cbad80925b96a0926067638e12678bba4d05a66a2914e382b8a767b5ffa601"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0111.tar.gz",
+      "bytes": 378153,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0111.tar.gz",
+      "sha256": "c8ed714e8a4e0fd1d42bb80ea9b8c12a302e4be67e952f92bf5336735fa987d5"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0112.tar.gz",
+      "bytes": 377837,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0112.tar.gz",
+      "sha256": "15ad4a5cfe5823424d869cd9c09ca9c4dc4688aa5b2161395752e08e247af125"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0113.tar.gz",
+      "bytes": 377326,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0113.tar.gz",
+      "sha256": "beb018f064f2475c445bbda32a2c55ef2b137d32eeca3684b2215b90f07d3fab"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0114.tar.gz",
+      "bytes": 409680,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0114.tar.gz",
+      "sha256": "3bbd808b67173524dff4d8bb9ac9d44395acd4fa6cf32938e0bda41814f14973"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0115.tar.gz",
+      "bytes": 409319,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0115.tar.gz",
+      "sha256": "b3c3923df4de1fa4c3e7a8e952764d8592b085cb233a96fec85926a97cbd42df"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0116.tar.gz",
+      "bytes": 378432,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0116.tar.gz",
+      "sha256": "326e3c0a9dccbdc94228b6996f6e86cc3d55fb76232eab395514297e3af65341"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0117.tar.gz",
+      "bytes": 378466,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0117.tar.gz",
+      "sha256": "b362c2c02c0547a395af6332122feb6692fed59dc03fd56c2f2fa1fa0cd8334e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0118.tar.gz",
+      "bytes": 377765,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0118.tar.gz",
+      "sha256": "22a6318589a236454df9ce573739b6393028d416d25db7656d5dd8dfe9202b91"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0119.tar.gz",
+      "bytes": 409499,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0119.tar.gz",
+      "sha256": "69f111844ca461119c435425db84ddc9862d25b02b5e6ed8b6de8f468593baad"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0120.tar.gz",
+      "bytes": 409210,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0120.tar.gz",
+      "sha256": "e7c4302a4a5c5ffb9160fc16868b2067f1e4da738f0e4fd9c578f8d16d7fc9d0"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0121.tar.gz",
+      "bytes": 378031,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0121.tar.gz",
+      "sha256": "cefdcd68d361feba9f9995fd4b0655ddeb756b96061dc8632c061d6d405cec1d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0122.tar.gz",
+      "bytes": 378285,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0122.tar.gz",
+      "sha256": "2624097df0a9dd5bf8b6f9bef8357ac3eb6f50997be54c54f88fe91909e271c0"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0123.tar.gz",
+      "bytes": 409327,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0123.tar.gz",
+      "sha256": "a412da113a8559e6dad2a7864da03a136566f53107523707c32c4169dbee928d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0124.tar.gz",
+      "bytes": 409651,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0124.tar.gz",
+      "sha256": "9311eef82be38e54dd10a525579f7a4bfc675ff8b0d184622d019dece4299a45"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0125.tar.gz",
+      "bytes": 377368,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0125.tar.gz",
+      "sha256": "00257196d83eef9805d88af9a296acbc70821837bfb64fc9335c137a1288ee7c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0126.tar.gz",
+      "bytes": 379367,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0126.tar.gz",
+      "sha256": "f5cc25377355411a564e42877eaa00bae15105e1c15e41ff0e4457e97e65c916"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0127.tar.gz",
+      "bytes": 379377,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0127.tar.gz",
+      "sha256": "673704de4b04498c7a9d20ac643b0172c2e5b47b3fd061dffe686ed339cc4e33"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0128.tar.gz",
+      "bytes": 409461,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0128.tar.gz",
+      "sha256": "6f32002484dd160ab45ac6b702d4ccf42039867e014b8997627e9fc7b820f410"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0129.tar.gz",
+      "bytes": 409376,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0129.tar.gz",
+      "sha256": "8d6161f3b99d5a7d9ce9f9fcb6ec5b9a7e6b884b1fdb6ec954deea95a2370414"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0130.tar.gz",
+      "bytes": 377959,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0130.tar.gz",
+      "sha256": "6285769249c6f5831da11f262895679e9d6d89aba3032627ba9991cb318e3b60"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0131.tar.gz",
+      "bytes": 378517,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0131.tar.gz",
+      "sha256": "931e7e4b1db5f18a1cbe171c789fe36fab1ab5174b993530dbfedc9db723d7e0"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0132.tar.gz",
+      "bytes": 378769,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0132.tar.gz",
+      "sha256": "d3cbd986cf3111ae5f8a3c7390cce0e95e0261bb41fb452865da0fabfbfc0ec7"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0133.tar.gz",
+      "bytes": 409237,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0133.tar.gz",
+      "sha256": "05371ba40f70f3c57118a537339c0947776a506c1c9005fbe5d27b6112935186"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0134.tar.gz",
+      "bytes": 409483,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0134.tar.gz",
+      "sha256": "b3e04c204a2697f0e37aff97bf9a4ac39e97109518ae9bbe8f37bb3288a50ee7"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0135.tar.gz",
+      "bytes": 377822,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0135.tar.gz",
+      "sha256": "555649efde7ed0fdab96d2c691e8a265ac57bf4c99cdb350d464d668b8d8d0b6"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0136.tar.gz",
+      "bytes": 378290,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0136.tar.gz",
+      "sha256": "2a8125a836b324f48861244a1c7b8c121eeff19f4ee7699a23d2a9481451e715"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0137.tar.gz",
+      "bytes": 378434,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0137.tar.gz",
+      "sha256": "ff790c28a6a8c6dde4f503c65b6a8b6d22712d119647a0de2d5ffc61c67e7c60"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0138.tar.gz",
+      "bytes": 409214,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0138.tar.gz",
+      "sha256": "929a1f4d7d801545ef2d04244631bf41fff9205052afe1064dc04f051bfc3553"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0139.tar.gz",
+      "bytes": 409147,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0139.tar.gz",
+      "sha256": "0ef5063ca34ee2ce610fec250af79cf6c95fdc194d2a66eae3f5fcf88690bb01"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0140.tar.gz",
+      "bytes": 377764,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0140.tar.gz",
+      "sha256": "76f4cb5956947945ad8e41f6255aafb21c2ef0052cb4eeeec617260d7009a736"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0141.tar.gz",
+      "bytes": 377836,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0141.tar.gz",
+      "sha256": "0f063c39da7de7c2e72672cff5d33aa47a0a578cf77d900fbc44a0427932c8c4"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0142.tar.gz",
+      "bytes": 378081,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0142.tar.gz",
+      "sha256": "e466553de63488e621b46daed54b4be7427fab7e45910557680b80cff9f8c4e1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0143.tar.gz",
+      "bytes": 409490,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0143.tar.gz",
+      "sha256": "89d30f2ad2d4c5adeff35e197de94c608c3f2e07195aa08bdbad69a7a6b615d2"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0144.tar.gz",
+      "bytes": 409697,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0144.tar.gz",
+      "sha256": "c4a06f0615f06db4c135e711b7964c1834cf0f83326caffea24085a2ab7d2aa6"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0145.tar.gz",
+      "bytes": 377261,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0145.tar.gz",
+      "sha256": "96e1e07335ae0d069f9d48f4e0f685f7621fe01fcf56111c20adffce6970c9f5"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0146.tar.gz",
+      "bytes": 379609,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0146.tar.gz",
+      "sha256": "9fcfb4b77b01943fd2791c1c190be85c9d5eb078b3bc50c0c85e7ef8a04c8a98"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0147.tar.gz",
+      "bytes": 379662,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0147.tar.gz",
+      "sha256": "a03a3b9a83d906a29391b7bed53164ea54f34bd631c86ba00b2e2e8d101d1b3d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0148.tar.gz",
+      "bytes": 409921,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0148.tar.gz",
+      "sha256": "468f27a2d4d42ac66d911b5b5284784cc043ed875128b5e883607bbb06abc31e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0149.tar.gz",
+      "bytes": 409863,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0149.tar.gz",
+      "sha256": "9d91f800ac3d00f844b46a3ec247dd3402a5dbe6f5537180ecd1bfd3030dc01e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0150.tar.gz",
+      "bytes": 378135,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0150.tar.gz",
+      "sha256": "4fa1e61c815a811d6c9ff8aa83b7e6eabced87574db0da0c760ea469d8633af6"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0151.tar.gz",
+      "bytes": 378718,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0151.tar.gz",
+      "sha256": "11b41794a822cd8c6190ea7f1746b0a65d9fd12afcb1bc9cc5c7d01bb2b35047"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0152.tar.gz",
+      "bytes": 378942,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0152.tar.gz",
+      "sha256": "d876791f56fda9e29d2d41fe33dcece33cec14bf9d0d7787810bddf05a39b9df"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0153.tar.gz",
+      "bytes": 409408,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0153.tar.gz",
+      "sha256": "4247cc49e8840b3b397a20dfef3a390531005047829803f64c36fd6016906ba3"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0154.tar.gz",
+      "bytes": 409455,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0154.tar.gz",
+      "sha256": "54856a6ae978a76eaceb01b55718153ba60121add880c197aaf55070cfd67292"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0155.tar.gz",
+      "bytes": 377987,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0155.tar.gz",
+      "sha256": "35d4d37665bc3281aa4209c9a03431aad42b60cf7c1018e530870a52632ab2ba"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0156.tar.gz",
+      "bytes": 378439,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0156.tar.gz",
+      "sha256": "2e0d05116253d6b18764805cf086289f4337c74a83661876f3830eebae2651b5"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0157.tar.gz",
+      "bytes": 378596,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0157.tar.gz",
+      "sha256": "0d765e326ba8ba447e962cbd171fb3ee7790b2178fcabfe59df247b6c127ffcc"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0158.tar.gz",
+      "bytes": 409116,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0158.tar.gz",
+      "sha256": "b03475336d7332c433ca9556d2918f56b084c1e539193025806f483f4229cc41"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0159.tar.gz",
+      "bytes": 409421,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0159.tar.gz",
+      "sha256": "006541cca0665e43f5bfb580f2cbad86139b178816692da7dc8c74ff04ab16d3"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0160.tar.gz",
+      "bytes": 377848,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0160.tar.gz",
+      "sha256": "37dd19374743ca73e5b99b4749e8325710697df48a102671275b133f73e4057c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0161.tar.gz",
+      "bytes": 409633,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0161.tar.gz",
+      "sha256": "d063374d9a13485b49f1ae57e0b5465c19e5b1fddb3a2eecf3d1c6e4b72e2cb1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0162.tar.gz",
+      "bytes": 409591,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0162.tar.gz",
+      "sha256": "e0581d1538bec04db8f577667205d33fcabe9c27cfaff66cad83c0d9c79628fa"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0163.tar.gz",
+      "bytes": 377286,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0163.tar.gz",
+      "sha256": "0a8770622fb5cef69f16a9fb4da0311bbab87720fb66db4c985a1da765142ab3"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0164.tar.gz",
+      "bytes": 378181,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0164.tar.gz",
+      "sha256": "98db327e059412bf42878b2b8c957eae7f7ce180c4ccdfd03d94e19f23735051"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0165.tar.gz",
+      "bytes": 377982,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0165.tar.gz",
+      "sha256": "925acb17110efb2462d35f81df31e3de38eea92c56935f10301eada24a37114c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0166.tar.gz",
+      "bytes": 409512,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0166.tar.gz",
+      "sha256": "c1fa980332843766055d3e6ef80198f3c06eb1e35f988dd7825efc17101fbfe5"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0167.tar.gz",
+      "bytes": 409278,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0167.tar.gz",
+      "sha256": "9e0a2195816a746f5808982f31c555cb9b16e726ea607854c7abd2ed94ad913c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0168.tar.gz",
+      "bytes": 377883,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0168.tar.gz",
+      "sha256": "388ec2591bd0dc36726087c76459abc0348c854d71d781ac0b9d2ebcac6307dc"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0169.tar.gz",
+      "bytes": 378404,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0169.tar.gz",
+      "sha256": "bcb813bf210d879b4be7a5898d0c4f5e4947c8b37997c5e6a6e6390af1649e52"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0170.tar.gz",
+      "bytes": 378349,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0170.tar.gz",
+      "sha256": "22366d00faadf984a3165079bc73a3424c8ed1ccf1577e3674a3b5537eab7c92"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0171.tar.gz",
+      "bytes": 409482,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0171.tar.gz",
+      "sha256": "245c91c7f1373cde8f830ab7fd38321f45b24c89943be23ca0a8ebc7b9f6c0cf"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0172.tar.gz",
+      "bytes": 409419,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0172.tar.gz",
+      "sha256": "f3aeca90d1c7a516acd331e65a9a8a21a5921a5e3f1f37c4a217f5c56f8e279a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0173.tar.gz",
+      "bytes": 377816,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0173.tar.gz",
+      "sha256": "6fec6d1f107e9f448e0867caf9658dc138065749fe0439e578cf92f65177e95a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0174.tar.gz",
+      "bytes": 378628,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0174.tar.gz",
+      "sha256": "5787d22073a165fa32e444ca78875f9678bb37b083138958469729c83d62efac"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0175.tar.gz",
+      "bytes": 378479,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0175.tar.gz",
+      "sha256": "c9f8d49835d30474730bce156b25623db1df218cdbb5b4c6d660fa809bec0bae"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0176.tar.gz",
+      "bytes": 409398,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0176.tar.gz",
+      "sha256": "2ba7001c5f93d0dbe291133fcd2a4f61eb5f0d92aeedd2c382ae3bf83239e608"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0177.tar.gz",
+      "bytes": 409229,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0177.tar.gz",
+      "sha256": "cd369d9da9f8afdc6eb44c6d2a5d58bde93b12f26ec35697cb8cfcbbd0d6d6f8"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0178.tar.gz",
+      "bytes": 377909,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0178.tar.gz",
+      "sha256": "b61d95404e7e6d0b0e1b8120dc93d6a9ba2854e3d563129f28aac85bf280385f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0179.tar.gz",
+      "bytes": 379591,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0179.tar.gz",
+      "sha256": "34baca95d79a3edaf658a01ffa86d4b7ad4594e036826b47d2d905c1490ca7b1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0180.tar.gz",
+      "bytes": 379353,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0180.tar.gz",
+      "sha256": "be3f83ddb3daddffacc7f00e3db768b3cdf42e0c5f15ab111cb704141669935b"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0181.tar.gz",
+      "bytes": 409528,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0181.tar.gz",
+      "sha256": "2275f9002e2f3e0c4d50de08e4fe4d96266cad86d65c59454e40e3b41512cc0c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0182.tar.gz",
+      "bytes": 409379,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0182.tar.gz",
+      "sha256": "add2ab573e893c591fafac0b92b6844fdb4dffe66e0f374fdc09a3b6385ecc5e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0183.tar.gz",
+      "bytes": 377356,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0183.tar.gz",
+      "sha256": "fc6d1350e89fcfbc7fe87c38cc5029a38ada08d33fbc0c5bdc1ffb677c6127eb"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0184.tar.gz",
+      "bytes": 378393,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0184.tar.gz",
+      "sha256": "fb940be4db6c4026f3037d186a69dc47fbfe536dd7ede95e05ce83a3379f970f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0185.tar.gz",
+      "bytes": 377828,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0185.tar.gz",
+      "sha256": "56ced6903bba03671bf3f655e9a664a8f9aa521045b99c7bfef1be2cfca67022"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0186.tar.gz",
+      "bytes": 409252,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0186.tar.gz",
+      "sha256": "3f0adfc7f9c397357032df6c15b948f253879c94658bb8214b4dc435c7f4c73a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0187.tar.gz",
+      "bytes": 409320,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0187.tar.gz",
+      "sha256": "5f80eb768484de46a91c859ab9834c2fba1beafa56c898f21ce8d0ddb5a3b94b"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0188.tar.gz",
+      "bytes": 377831,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0188.tar.gz",
+      "sha256": "041513045edc9879d45226bde07604fde4b0035411a4713a333ff9de9f791e15"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0189.tar.gz",
+      "bytes": 378684,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0189.tar.gz",
+      "sha256": "672eea840f0b1371170a0f67cb2070883063dff944ca2f1cbb55197f681b3df9"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0190.tar.gz",
+      "bytes": 378324,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0190.tar.gz",
+      "sha256": "a69a00e7ef13fb58f4b086636aa5e87af9ef6a74a5cc1d996d4951687948fc80"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0191.tar.gz",
+      "bytes": 409656,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0191.tar.gz",
+      "sha256": "68f787f0e7c079cade83cb14710530a496d35310cb824d12b0c5bfce9965de5a"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0192.tar.gz",
+      "bytes": 409566,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0192.tar.gz",
+      "sha256": "22ac77210a6ee88a4847da04d6afab1da797d45dd93a65a6bca07030233a5c1f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0193.tar.gz",
+      "bytes": 377846,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0193.tar.gz",
+      "sha256": "8fd1164fa7a6671bcf884923ccbc08fdc6bf1db606a1bfc5011ac3ae1b8c242d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0194.tar.gz",
+      "bytes": 379045,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0194.tar.gz",
+      "sha256": "93b816c24063b7ea0627d80be8bf4c904eafacfd1d790b8d3b883f59ffe2d24c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0195.tar.gz",
+      "bytes": 378734,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0195.tar.gz",
+      "sha256": "67dd3f63ea5a547b82ac22b788cf44d952ddf198762b6c215e7823242d3caff7"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0196.tar.gz",
+      "bytes": 409816,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0196.tar.gz",
+      "sha256": "70b25d22286e3c9d5855e5267b3df8162842566ae7a7d5d765af65c3e64c4830"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0197.tar.gz",
+      "bytes": 409749,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0197.tar.gz",
+      "sha256": "13c2bb22c0aa9a217682b41dfc16eba4beb756a0d5adb9d3245316eff08e2027"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0198.tar.gz",
+      "bytes": 378170,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0198.tar.gz",
+      "sha256": "268b3403bf02e8e294cea475b447103fb235c5c579bbca90555799eaf60c9c60"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0199.tar.gz",
+      "bytes": 379485,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0199.tar.gz",
+      "sha256": "26ed38d995eff20920bd547563a53e854ba06964de2ab80d985df10ef609022f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0200.tar.gz",
+      "bytes": 379489,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0200.tar.gz",
+      "sha256": "513b87e60356d95bbe2283aa2b755bc1ef93e0b9ae4dd03fa12c759a7e24992d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0201.tar.gz",
+      "bytes": 409373,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0201.tar.gz",
+      "sha256": "4e3ae897eb8a4dca43c02bc925e757d59f76787e559d2886b702e62df086a8f7"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0202.tar.gz",
+      "bytes": 409268,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0202.tar.gz",
+      "sha256": "c148c3b5ef4fe8de39861889a1e11f840222e25d6c34d0129692244175353679"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0203.tar.gz",
+      "bytes": 378540,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0203.tar.gz",
+      "sha256": "6fcdafebd849cc9785c7dd789a0c878a4a914e7d0af371fb7b5e49e4406eb791"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0204.tar.gz",
+      "bytes": 378665,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0204.tar.gz",
+      "sha256": "3b17975f933fb0100dee1047cc98c30a6d0cfff485674f3b9e657213b601a2ba"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0205.tar.gz",
+      "bytes": 377825,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0205.tar.gz",
+      "sha256": "f4394c9ec011ad25bd2903e2c18209d5abd8368c9e42e8354627cd20624c8031"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0206.tar.gz",
+      "bytes": 409405,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0206.tar.gz",
+      "sha256": "67bc2bc5e9618dea9a0b8080dd8bba0022419457c0f5cbefba447b58a6f54c87"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0207.tar.gz",
+      "bytes": 409378,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0207.tar.gz",
+      "sha256": "6b8b3ed2f6bbee25cd03b68c40ff396133fa8ef3f93f49dab978482f23048d60"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0208.tar.gz",
+      "bytes": 378229,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0208.tar.gz",
+      "sha256": "3ee8831814a316d71dd9176946f324c828fb0ab6ef9f8b0db0551b2e167818f0"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0209.tar.gz",
+      "bytes": 378314,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0209.tar.gz",
+      "sha256": "3e2a38873f4ca45e441ae353008b613970ff19331be4ef0a2535d0559e379ed4"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0210.tar.gz",
+      "bytes": 377849,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0210.tar.gz",
+      "sha256": "0ee973eaac140d14f151e03ec6f608123f8e4d036ec4ed09707b9455d1509eae"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0211.tar.gz",
+      "bytes": 409494,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0211.tar.gz",
+      "sha256": "c817b45d5713cd4b08698528380e7f751ddf516d59eaca5d6cde2e27272715b1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0212.tar.gz",
+      "bytes": 409533,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0212.tar.gz",
+      "sha256": "0f48d75b40b12790419ed19a57e88908a29e0aeb154b71e32eddb615649c90d1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0213.tar.gz",
+      "bytes": 377834,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0213.tar.gz",
+      "sha256": "5ecb42cd11dd7da648938ef8d1fce72e3bfaaee94cde58ddaff4224d582444e7"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0214.tar.gz",
+      "bytes": 378268,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0214.tar.gz",
+      "sha256": "7f10ac0b0b86bc362179b4bef8f8298261202460759df097aa559ca6454d9ce3"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0215.tar.gz",
+      "bytes": 377409,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0215.tar.gz",
+      "sha256": "07efd8c1f9a5abd5a8325148c75770f2caca8cbe1cfca0ce96f21bcd1777f2f3"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0216.tar.gz",
+      "bytes": 409754,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0216.tar.gz",
+      "sha256": "cd39055e183281910430659f2d80440cf80e1059ebc4e290951bd80acca5050f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0217.tar.gz",
+      "bytes": 409863,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0217.tar.gz",
+      "sha256": "3160545328e0248f27f4d937be474fda41e8d5ea480860dd40c093f6bf0e4cae"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0218.tar.gz",
+      "bytes": 379419,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0218.tar.gz",
+      "sha256": "9a7d86b1c2709fd32161679608bc85186840e73ab1c239a621aba95a7405d57d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0219.tar.gz",
+      "bytes": 379774,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0219.tar.gz",
+      "sha256": "168123ced7b096d6077da0be43c1201d7c75a9669db081e8ddcd61c7befa0b0c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0220.tar.gz",
+      "bytes": 378177,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0220.tar.gz",
+      "sha256": "80cec75723f58aa182b406e667b7de2b595e2798d4b1eb9e92bb090e7b10c574"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0221.tar.gz",
+      "bytes": 409421,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0221.tar.gz",
+      "sha256": "6b330e017196795a983d639989125333c7c2faee4043055d40595ac61305c61d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0222.tar.gz",
+      "bytes": 409481,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0222.tar.gz",
+      "sha256": "05ddff4e2312bf39388a0fee4fab302c2baea63cfec38d48c3e9cbf7b82a3b78"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0223.tar.gz",
+      "bytes": 378860,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0223.tar.gz",
+      "sha256": "84f853d3ed5592dedcc6efd27e51826894875ac88a85e19aee0813cd1da48783"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0224.tar.gz",
+      "bytes": 378688,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0224.tar.gz",
+      "sha256": "374b9c1e43d61fd3869a383fe797fcdf3d0172925c2f6a00408b30aea130c276"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0225.tar.gz",
+      "bytes": 377971,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0225.tar.gz",
+      "sha256": "6478b271d16ec90022064ccee17f943a557cfbb74106ce620c4509310b44406e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0226.tar.gz",
+      "bytes": 409317,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0226.tar.gz",
+      "sha256": "4539e9de1cacd15baf7f184d1a41af18836ae3f33c64dc5ea16f9f2124610358"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0227.tar.gz",
+      "bytes": 409428,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0227.tar.gz",
+      "sha256": "b1621fa64e9cab4a76c89c1d2408b3d726c1e8bfbeeba87ebd102a22eac7f302"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0228.tar.gz",
+      "bytes": 378689,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0228.tar.gz",
+      "sha256": "21ace8525b44cdd8e59ee6e8dbbee57e3159f3edda4d773026258a31af5952d6"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0229.tar.gz",
+      "bytes": 378014,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0229.tar.gz",
+      "sha256": "dd97a0281e8502e12068e3d49bcfd9d237936ff9dc79bc217754b4af006f5349"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0230.tar.gz",
+      "bytes": 377931,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0230.tar.gz",
+      "sha256": "cebb3ca8504f14c5719c7be089613cb272e8e9ccd1036e95bb9ed1408122abd9"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0231.tar.gz",
+      "bytes": 409462,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0231.tar.gz",
+      "sha256": "7f953c7acc831a142377729af5fa725fdbec315ce986c24eb7ddb8d7e1544a7e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0232.tar.gz",
+      "bytes": 409483,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0232.tar.gz",
+      "sha256": "86204ae420ec7be18f90572d79769ce4af74ad15e619d7a26d0c090a8da0deec"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0233.tar.gz",
+      "bytes": 378196,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0233.tar.gz",
+      "sha256": "ca6366597624ada44e3a6a65099adf19b1254cd4e21fbb4f66b45aa74ae8fbd2"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0234.tar.gz",
+      "bytes": 378164,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0234.tar.gz",
+      "sha256": "0eb61f53bff4b6ea4d06de12259e9ca71ad2a37c2b860864f765492e88a3a092"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0235.tar.gz",
+      "bytes": 377395,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0235.tar.gz",
+      "sha256": "9aa072f7aa7689c1e95833e9e82655c449bf2a705eaf8f7cc90b8765ad53f07e"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0236.tar.gz",
+      "bytes": 409483,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0236.tar.gz",
+      "sha256": "55fc5855da4bc0828152f9dfcb209af2a7e788c4ecc7c0223748ccd22ebf1642"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0237.tar.gz",
+      "bytes": 409438,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0237.tar.gz",
+      "sha256": "f67279270801cf28b6361ae0686a268c1ff753abaf6520302032e0daf6a7fe80"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0238.tar.gz",
+      "bytes": 378954,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0238.tar.gz",
+      "sha256": "289da41e3217ae85b6d51144d538502d90ae7b1ba8e2b1b54c145ffe4ea69ee9"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0239.tar.gz",
+      "bytes": 379316,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0239.tar.gz",
+      "sha256": "c5c5d31e349a67c46d201c6dff7ad3f745e1693055aaa5e231909b466173014d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/fix-json-receive-ab/raw/attempt-0240.tar.gz",
+      "bytes": 378061,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/fix-json-receive-ab/raw/attempt-0240.tar.gz",
+      "sha256": "324acc325ca66b56c15efbbeef27038414b06bd2747fc9ae400d76b3c921471c"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/after.log",
+      "bytes": 880,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/after.log",
+      "sha256": "b6ac5fe12ba4212de2bcbc19b02667ff8d254f19b6cd2645da153f4a467e6832"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/before.log",
+      "bytes": 880,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/before.log",
+      "sha256": "d968bed14a2c3c79a40555652af6a50e728ed38e13d99dddd82935291031e9b3"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/build-base.log",
+      "bytes": 71940,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/build-base.log",
+      "sha256": "f92910811aa29f5c580908a635cc44b96ee2bcfe7a3c5cdf52a4c77e9bd1540d"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/build-head.log",
+      "bytes": 71940,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/build-head.log",
+      "sha256": "a17327c643fc83516a34b6a054753bc5df06d5b5b8b0bcc5d9aace32485a372b"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/collect.log",
+      "bytes": 8796,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/collect.log",
+      "sha256": "c7d57f12f3e6e04a3721d65abeab4c6fc325e890dc108160c7fcd135c36521e1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/configure-base.log",
+      "bytes": 2762,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/configure-base.log",
+      "sha256": "9fc65d1a02fafb4144db06549aab381d43e74b387b0cb5612fc39829f65f2ce7"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/configure-head.log",
+      "bytes": 2728,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/configure-head.log",
+      "sha256": "7bd5f6562d53d3a5141c4b6cca7e0644f45de6c4c6857ddc6ba5335d44ce3e51"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/dependencies.log",
+      "bytes": 8098,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/dependencies.log",
+      "sha256": "49626d7f6ff7405adf0c36d4fb206929232cb25100eb12abeb23bdc6710ecca0"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/runner.log",
+      "bytes": 3910,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/runner.log",
+      "sha256": "cf8f804277c1dccd1941f776bbff4b80650a44e9fc0d165ebc60d4f1c0730c34"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/source.log",
+      "bytes": 140,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/source.log",
+      "sha256": "36237bb2509a7627a469c76de58f502724e542b085aa3faac74c96fa02e1f51f"
+    },
+    {
+      "archive_path": "linux-x86-64-1/logs/verify.log",
+      "bytes": 74,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/logs/verify.log",
+      "sha256": "e242cdf1da3add264affe8b5ec36c5eac56a931ac203a8ae66428dedc66d38b1"
+    },
+    {
+      "archive_path": "linux-x86-64-1/summary.json",
+      "bytes": 129100,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-1/summary.json",
+      "sha256": "5298649c15b6feb7b2cee8b010979195e9cb5cbea7b1ca7a6e2d177ef3aa359d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/base/provenance/CMakeCache.txt",
+      "bytes": 24340,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/base/provenance/CMakeCache.txt",
+      "sha256": "d392ed28367e24ef0e6f66a0a35d9846c7e3d106cc93a38b61c6fdb4159efb55"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria-flags.make",
+      "bytes": 536,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria-flags.make",
+      "sha256": "0eb7052a9182137c262e7058ca32be09f3d1f83549e1cedcc01baa6e9eb3f2aa"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 734,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "d68bbbbdba12228b43056c5b675fda45b2be3c1fbe28441cc0a0c903a2baae53"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 320,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria_loss_comparison-flags.make",
+      "bytes": 519,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria_loss_comparison-flags.make",
+      "sha256": "db718c4744f205a88bb2aea43b2bdd6a11b3c702da613f273fe7e1c83ae34e52"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria_loss_comparison-link.txt",
+      "bytes": 324,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/base/provenance/angaria_loss_comparison-link.txt",
+      "sha256": "1e7de3758c3c502a3051629c690ca7913221cd6b85337baf173670c6b0bb3f8c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/fix_json_receive_ab.py",
+      "bytes": 14426,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/fix_json_receive_ab.py",
+      "sha256": "18d4911cd19e9a3468b3dced85008c1f507461d10b0a552325252f1c411af88e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/head/provenance/CMakeCache.txt",
+      "bytes": 24286,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/head/provenance/CMakeCache.txt",
+      "sha256": "fd47a13b6d00b341ba38cd0326f1f9e8bf60a19f962c1b9cd1ebd2399682f0c8"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria-flags.make",
+      "bytes": 509,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria-flags.make",
+      "sha256": "95fe6a1a021f661c5eeff555744676ffcc641446d132967f4fd1369616b35d5a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 680,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "07f6ee724d73a18e5f04af0bb1cb067d5ab535725c0273c65ce09a29bfa72144"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 320,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria_loss_comparison-flags.make",
+      "bytes": 465,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria_loss_comparison-flags.make",
+      "sha256": "5280f2981d16f9eabf4b1172e9b90593833da6ea60c22d18a31a6fdc703d5e89"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria_loss_comparison-link.txt",
+      "bytes": 324,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/head/provenance/angaria_loss_comparison-link.txt",
+      "sha256": "1e7de3758c3c502a3051629c690ca7913221cd6b85337baf173670c6b0bb3f8c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/manifest.json",
+      "bytes": 312117,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/manifest.json",
+      "sha256": "72045ced55f5ccb563d80a46e0e3a30be1b1e1f3b3f498f726f790d64bf104cf"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0001.tar.gz",
+      "bytes": 378687,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0001.tar.gz",
+      "sha256": "241b2bd2a40ecd5abd9125df3f2223b042f3d1f81332d45b299369747c344924"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0002.tar.gz",
+      "bytes": 379046,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0002.tar.gz",
+      "sha256": "5945f9a1c9550da8e6c734f9d6da6c0a5a172af5fd50ff9b1d4946f2a173c254"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0003.tar.gz",
+      "bytes": 378762,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0003.tar.gz",
+      "sha256": "fa5eab5d261bb48bb66b1a4c5869c6d3c22dd6f0b567693869415dcb3d0c7fbf"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0004.tar.gz",
+      "bytes": 409693,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0004.tar.gz",
+      "sha256": "f2b0c3b0de520ee000e50d1b3393bd50d716afda5032777659721c63b3fc522f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0005.tar.gz",
+      "bytes": 409826,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0005.tar.gz",
+      "sha256": "99dc5a0aba42cbe46d3dffdfb190c5fcd2ea8ae8ffb0cd2a3fc22e1a5e1b24cd"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0006.tar.gz",
+      "bytes": 378906,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0006.tar.gz",
+      "sha256": "a2e527398c19560a060c4bacf7ee9150dede0c276032ef3d060516bf1312fe94"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0007.tar.gz",
+      "bytes": 379396,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0007.tar.gz",
+      "sha256": "43cbe4afc1882a50531af285dadd45b7c4fed83c43174af2f1950ab72f276209"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0008.tar.gz",
+      "bytes": 379042,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0008.tar.gz",
+      "sha256": "f2027d0d6b7b610da587a8c390df697c1b318d84796b4c41344c212c0c44c590"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0009.tar.gz",
+      "bytes": 409488,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0009.tar.gz",
+      "sha256": "74a4237750abf0c547e9940c9facf4f0d04a4d2226087c603a309c58f62c4085"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0010.tar.gz",
+      "bytes": 409693,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0010.tar.gz",
+      "sha256": "dcfad924bef01e49ae54b790385c24f815295b1ae36d4131307029febe22b716"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0011.tar.gz",
+      "bytes": 379007,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0011.tar.gz",
+      "sha256": "c9213437541064e2f45f099eb955dff9a254865802ad196a5890e41a54705751"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0012.tar.gz",
+      "bytes": 379904,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0012.tar.gz",
+      "sha256": "202042d57b02a44f8bbd992cf1f36176ff3ad03304dec99ade4164c919a1ff04"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0013.tar.gz",
+      "bytes": 379076,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0013.tar.gz",
+      "sha256": "edd4cf312aa7300600af35757a911e25d5ab8d79b918e06654ec4a654336325c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0014.tar.gz",
+      "bytes": 409369,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0014.tar.gz",
+      "sha256": "6123efe092aae4239b13a2ea9183a02bce088aafe192dfd9d35ef77a39711824"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0015.tar.gz",
+      "bytes": 409798,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0015.tar.gz",
+      "sha256": "9180c47edd4f508ff9b6a1a75c10e106d267cad16f480b9708e9c8c49df7aef7"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0016.tar.gz",
+      "bytes": 379067,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0016.tar.gz",
+      "sha256": "844f4030f36f0f11d525c8711e984a81eeebdb26ec228223c4b7528ae6b7385e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0017.tar.gz",
+      "bytes": 380236,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0017.tar.gz",
+      "sha256": "4b25425e877af121474d99e287ba883876973001830662f097b611a63916c4a0"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0018.tar.gz",
+      "bytes": 379427,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0018.tar.gz",
+      "sha256": "3ee776d936e5b93a2b3aea928d637b8c753224b054cf8242d73573ab0dac545c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0019.tar.gz",
+      "bytes": 409149,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0019.tar.gz",
+      "sha256": "69b98b1b0da45928936d06550ee493e317b7a52a0de054e6aa58a831dace2d6a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0020.tar.gz",
+      "bytes": 409396,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0020.tar.gz",
+      "sha256": "36d4f33d31b125121decdc80bc846212377c12ceebadd2e29ddc28f81e8b74c6"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0021.tar.gz",
+      "bytes": 378530,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0021.tar.gz",
+      "sha256": "53a02c195d1c8df79681556033029a6611c91246ffd0db9ae4b3ccf7e1588ab2"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0022.tar.gz",
+      "bytes": 378834,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0022.tar.gz",
+      "sha256": "3547165311fed1510765a9e97698fe57fb8032b82baa4b96d3ded675ac49e4ce"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0023.tar.gz",
+      "bytes": 378706,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0023.tar.gz",
+      "sha256": "68e271f30784bd33ee3f4ae4f0d5b6d9a6ffde822d27f7772244b01cd4020c3a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0024.tar.gz",
+      "bytes": 409876,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0024.tar.gz",
+      "sha256": "db2a2c3bb0c681a08b4227e388476fbf44d81d8f18585c3c0f90b640333e2bab"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0025.tar.gz",
+      "bytes": 409759,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0025.tar.gz",
+      "sha256": "715dd3027cae86f0c95106d229c2e532a671cdb909d0d9ea6d7b761af06673fc"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0026.tar.gz",
+      "bytes": 378966,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0026.tar.gz",
+      "sha256": "2219470ee7d42fad4ea761a791c60098f4b87b8d7da23e659db193a0e72501fb"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0027.tar.gz",
+      "bytes": 379188,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0027.tar.gz",
+      "sha256": "0a80f877d140413330e8df5dadbf028f76bce5c6436fe42f7b80a6ee74d36823"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0028.tar.gz",
+      "bytes": 378912,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0028.tar.gz",
+      "sha256": "307da12ee2cb782d4095764777af24af3d903aad9e459ccc766982fba869c799"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0029.tar.gz",
+      "bytes": 409470,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0029.tar.gz",
+      "sha256": "57a4f6f2d2193502b7ab530b3746d1d7e351f0529298a3b8bacf4a41b780db6d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0030.tar.gz",
+      "bytes": 409759,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0030.tar.gz",
+      "sha256": "61f0926142558a7d48820a5ae3c85ceb3b55ef34ced48766fbfd35b21bf3bfb3"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0031.tar.gz",
+      "bytes": 378852,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0031.tar.gz",
+      "sha256": "b3e1ed74d77eefdb9e0fbe5eb5e4c3dc09bec5876b790daaa76e3e762f43fb86"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0032.tar.gz",
+      "bytes": 379777,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0032.tar.gz",
+      "sha256": "e536e5f0f15d838c061c4e2c3a662b065905c6d5ef5c6eb687cc35be84fcde7e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0033.tar.gz",
+      "bytes": 379180,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0033.tar.gz",
+      "sha256": "9dcb137e564b3186fe5912275857eafbc43d02dcb4e6eea10804ac5d66781ac1"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0034.tar.gz",
+      "bytes": 409192,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0034.tar.gz",
+      "sha256": "33ecff6a2c91764f3da7950bf79900a6cae7a6d61b5d71ee1da54a0d78909a41"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0035.tar.gz",
+      "bytes": 409497,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0035.tar.gz",
+      "sha256": "ea6ee3f442bc9253e9ecc62cd54cb8e8f4ff4dbf036a01c8511e955cb3354ac9"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0036.tar.gz",
+      "bytes": 378832,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0036.tar.gz",
+      "sha256": "27015834a32edd7fca3950bfbb527ef50b56e9e4df7c67481dd082e18d1e6efb"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0037.tar.gz",
+      "bytes": 380086,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0037.tar.gz",
+      "sha256": "4c5216be3cd1c76f43cf771fdf12de24714127c99385d1d1e6c577f41178579e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0038.tar.gz",
+      "bytes": 379493,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0038.tar.gz",
+      "sha256": "bfb0313b27432e81585192076ddf42c80b88a32a9a501cda56e4df25db90ac59"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0039.tar.gz",
+      "bytes": 408685,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0039.tar.gz",
+      "sha256": "cb222ad388544f2f63d003206932f93a6cf694958ff25a541bfa5e32d12c6075"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0040.tar.gz",
+      "bytes": 408993,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0040.tar.gz",
+      "sha256": "243403629e330a047d36f6f012264edad0f4ac7c72b6adf05e1d71337e6ff119"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0041.tar.gz",
+      "bytes": 379100,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0041.tar.gz",
+      "sha256": "633181f95ef4b3b856161e14922891cc0c19ded9b4f9f9ac5d3e0a6938b3bf25"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0042.tar.gz",
+      "bytes": 409605,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0042.tar.gz",
+      "sha256": "a1f0b5ad622fd25908e2d5342d6eb60fea77be5c56d399d58be0e300f1bcc78e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0043.tar.gz",
+      "bytes": 409175,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0043.tar.gz",
+      "sha256": "487d7a8c332376d7fb20d0a0579ca2270008d0c1e1c5fafcfb9f322162756af7"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0044.tar.gz",
+      "bytes": 379128,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0044.tar.gz",
+      "sha256": "29569c51469f28844c02dff2128030130130d765928f84cbc258d4d5503d0b39"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0045.tar.gz",
+      "bytes": 379818,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0045.tar.gz",
+      "sha256": "d0b0fe0c3bea2d7fc2e0004751dda49a3696744d8c8ae538bec9e57e18fef52a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0046.tar.gz",
+      "bytes": 378889,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0046.tar.gz",
+      "sha256": "446abee3916091c0ed519fef7b5677b19a23921e6612fb831a4f4443c628a101"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0047.tar.gz",
+      "bytes": 409638,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0047.tar.gz",
+      "sha256": "302780917e8d4607346977cc3f1ad26bab29d80dc0b4dc688110b73b698f0897"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0048.tar.gz",
+      "bytes": 409598,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0048.tar.gz",
+      "sha256": "73796c0d57ea4ca3244d47acca802262e3fe55ba9781e4f2ec4387c8f882386b"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0049.tar.gz",
+      "bytes": 379017,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0049.tar.gz",
+      "sha256": "0bb08b402fb29b3e450aee85f33afceca1b3c5dfba1b16fc06cc494925feb7c4"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0050.tar.gz",
+      "bytes": 379270,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0050.tar.gz",
+      "sha256": "02c2bdb169354b927d26c0b80440e6bd934277a539072d9ced8ff07609750be5"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0051.tar.gz",
+      "bytes": 378680,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0051.tar.gz",
+      "sha256": "67e62c77b75e0b76dca00f6951cc9b9e3220b33824cbd878f763de2b24a8641a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0052.tar.gz",
+      "bytes": 409870,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0052.tar.gz",
+      "sha256": "fb754b9386fd348f9aa61032796a4d3aa3e5e85e89955240c0665ef29aee2891"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0053.tar.gz",
+      "bytes": 409865,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0053.tar.gz",
+      "sha256": "7c4fd37095b0fb279b9925e61ea84b0d30b17ab18c88afd0c8a0680a9841629f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0054.tar.gz",
+      "bytes": 378804,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0054.tar.gz",
+      "sha256": "d2918ddd9e6c33a3c3cb00ccf38d7068220a47580537d459183f25f9dd520b48"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0055.tar.gz",
+      "bytes": 378784,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0055.tar.gz",
+      "sha256": "34b65fcaafc1ee2e7b5e70c461e7bd6b4a4bd100fe74c53608bb94baa16163ce"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0056.tar.gz",
+      "bytes": 378825,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0056.tar.gz",
+      "sha256": "61a21c4e9d13de37dd339f23707bb7cccf37fd5cac7af6bd99c65f04cce2a36f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0057.tar.gz",
+      "bytes": 409062,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0057.tar.gz",
+      "sha256": "46dcead16687998166b94a49b91e51d388f09f2e8fa1ef3c713db83990f32736"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0058.tar.gz",
+      "bytes": 408673,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0058.tar.gz",
+      "sha256": "d3021738adb229a9ecc9798e77abbe2ee6631f4f72dc80921af845601f85260a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0059.tar.gz",
+      "bytes": 379122,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0059.tar.gz",
+      "sha256": "56815951c1305357c87581e76e91ba2b65741cc58aeb827c20e9f0a81a1c636a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0060.tar.gz",
+      "bytes": 380070,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0060.tar.gz",
+      "sha256": "e6f1510d21fd0306ab0ebd2b29517b983d885ed82466e67ffd551fa2abd442ec"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0061.tar.gz",
+      "bytes": 378897,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0061.tar.gz",
+      "sha256": "9c872036f2799956f1a3cc0fc04b4145dfa7b8fc7b998c9bea137db52e31304c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0062.tar.gz",
+      "bytes": 409520,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0062.tar.gz",
+      "sha256": "7ccf9d3bc323d4ce25422753861e22012c66b0d98b7805e2ddff99a522d2d86a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0063.tar.gz",
+      "bytes": 409080,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0063.tar.gz",
+      "sha256": "98d0348826e5650c2718ed22fc6137b95d5cda5369c931f4e2107280de789c08"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0064.tar.gz",
+      "bytes": 379034,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0064.tar.gz",
+      "sha256": "6b6032045c135dacee8b84ccb0102dcef0db51854ee29af1032d0ec3db85f933"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0065.tar.gz",
+      "bytes": 379732,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0065.tar.gz",
+      "sha256": "bb6c9bf94f5ed0e22cdf180667c9d9418b6a617b009adec93fce5df07e7fcbd1"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0066.tar.gz",
+      "bytes": 378881,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0066.tar.gz",
+      "sha256": "fdfc0cb4fcce3bfcdeba18cdda11e886eccb0f47a410f2448438cac83c158930"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0067.tar.gz",
+      "bytes": 409683,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0067.tar.gz",
+      "sha256": "6bb5366322a8aa7c419908c96b8ac90e58556a47fe1e0128aeac4810061b8837"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0068.tar.gz",
+      "bytes": 409408,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0068.tar.gz",
+      "sha256": "53c358ff70eaf59fb4306469ae648bc696e2747362e1462b87a86597278fb83e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0069.tar.gz",
+      "bytes": 378862,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0069.tar.gz",
+      "sha256": "de5d5c0228245676fbd067a70f4ceae0c42321a323b04a7798f8af668b2c68d4"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0070.tar.gz",
+      "bytes": 379229,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0070.tar.gz",
+      "sha256": "41214e9d1b97771e7910cc242456839efdde631943e5eb6c0b9d1ad4e2e289c8"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0071.tar.gz",
+      "bytes": 378504,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0071.tar.gz",
+      "sha256": "2ab00f3e33fa13ba05679851b5513c782ad659f33c73ea6569d5a2d0e727b552"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0072.tar.gz",
+      "bytes": 409415,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0072.tar.gz",
+      "sha256": "5a50a0964287845c780aedcdcd7837cd5de038719aef048b3403e27e2cb47090"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0073.tar.gz",
+      "bytes": 409691,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0073.tar.gz",
+      "sha256": "c277275205830dc2c7896f1b18646758c7f2b2320c72ce77c6890a8a890565b3"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0074.tar.gz",
+      "bytes": 378579,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0074.tar.gz",
+      "sha256": "5a2324c93c8a240cb068d9a253350e58f1206a47216240b0b225ada1fa449f9c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0075.tar.gz",
+      "bytes": 378816,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0075.tar.gz",
+      "sha256": "0c79fd495f4fe064fdd4fd7b76e343e22c880bf36276fef0aed08e25199917d0"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0076.tar.gz",
+      "bytes": 379063,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0076.tar.gz",
+      "sha256": "0645c844e8c185817fa4f0c8e2ab84404fc33283d0afe9e7031d87c622cc5686"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0077.tar.gz",
+      "bytes": 409332,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0077.tar.gz",
+      "sha256": "78a4eb862e1607659cd23ba319a67faaeab0b877b67e957b178e32e275800cd0"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0078.tar.gz",
+      "bytes": 408919,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0078.tar.gz",
+      "sha256": "390ac60c44b8fc30381bcae721304068fc87d279f9ae9a8c24dfa924fcdabedb"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0079.tar.gz",
+      "bytes": 379371,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0079.tar.gz",
+      "sha256": "ae713e66a9921f3a59ec91580b0d65f2817ef6fd5d218f17f3c52403865069e3"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0080.tar.gz",
+      "bytes": 380358,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0080.tar.gz",
+      "sha256": "674fa6671a52a41c9759a912dd6f16263c19703d793b47c01015229a50b83667"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0081.tar.gz",
+      "bytes": 379683,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0081.tar.gz",
+      "sha256": "96d5fba3df2d90dde436dc96fec77c34cea04bf827571bbd74e65bcfd475ebad"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0082.tar.gz",
+      "bytes": 379065,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0082.tar.gz",
+      "sha256": "2114302cfe33f27affd60ed7cc02634ca5039e872ff488b7b85a8929600dcbdb"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0083.tar.gz",
+      "bytes": 378905,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0083.tar.gz",
+      "sha256": "49bf81f7e68915cd34def6ed41c6ed5b1df5d5655b8b461c4072b4f53e7efeca"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0084.tar.gz",
+      "bytes": 409260,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0084.tar.gz",
+      "sha256": "6358e0e98162cd222c997a948a08e1ac97944730d41bb571ea8e673460346948"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0085.tar.gz",
+      "bytes": 409368,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0085.tar.gz",
+      "sha256": "4f2470669a99eae54927d49a285c40cb6b10ee07855665686b64a00ae3daa2aa"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0086.tar.gz",
+      "bytes": 379953,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0086.tar.gz",
+      "sha256": "f26fe68a20d758e8e9f89b697a291eee63add916735c600fbaed631d335d761b"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0087.tar.gz",
+      "bytes": 379139,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0087.tar.gz",
+      "sha256": "b8f3abba895eae7b5cf5ea61b79126cc70be7e056ca702e128d7c6926212c7a3"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0088.tar.gz",
+      "bytes": 378863,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0088.tar.gz",
+      "sha256": "2ae31ab329fa7303bcbf7d528c059c53b3a79477f046fa5e4ed28fa3f89db25c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0089.tar.gz",
+      "bytes": 408475,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0089.tar.gz",
+      "sha256": "4556ee70f425c62bfc379627c25dd4e5f9e0e457cfe717e04ba63ad02eea9b19"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0090.tar.gz",
+      "bytes": 408791,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0090.tar.gz",
+      "sha256": "18be4ae667efebaf303c4b69064a868a4c67975722d3d00d223cf348f8f13a34"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0091.tar.gz",
+      "bytes": 378884,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0091.tar.gz",
+      "sha256": "6d03984c8a4791d7f137e3b4c4d3c509e0792d251fa4827d45f997649891753e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0092.tar.gz",
+      "bytes": 378784,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0092.tar.gz",
+      "sha256": "81cda7253942554bbbc1dbd1fa9ea9fde3447cbe58b58b528bf91ec1ce044379"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0093.tar.gz",
+      "bytes": 378796,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0093.tar.gz",
+      "sha256": "6fe069bf7b77ced86bacbdab7717dbae0012d0fc9b85379c538052bb190a9a0b"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0094.tar.gz",
+      "bytes": 409695,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0094.tar.gz",
+      "sha256": "3af56e4b9a54e7416448cd0ecd5919ee1eca8cfdaf6d5fabef415ebed2a96475"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0095.tar.gz",
+      "bytes": 409877,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0095.tar.gz",
+      "sha256": "7a1ad30893ea79e68e84e897bb469f2856add08fe68230bf275d2efb03611f44"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0096.tar.gz",
+      "bytes": 379248,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0096.tar.gz",
+      "sha256": "e986fa557fc1979473b0d94645b935d66ef32d0617c8126b42f887ba4678ae43"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0097.tar.gz",
+      "bytes": 379106,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0097.tar.gz",
+      "sha256": "827f544e333610352e5c85d5601583aef2d05ce348e04206a81a7dcab58059a8"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0098.tar.gz",
+      "bytes": 378916,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0098.tar.gz",
+      "sha256": "363eb88ace8435524962dbb2580643613797f48ddcf4ca019f253ec12aef6a58"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0099.tar.gz",
+      "bytes": 409556,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0099.tar.gz",
+      "sha256": "d9ff5554b2ea52fdc92d64db0f4c82ca5a87a9005c188908a18e76b3c9920b0e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0100.tar.gz",
+      "bytes": 409037,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0100.tar.gz",
+      "sha256": "5a0d23b4e4c7c3846285d36e0b00f9f50628ba8e5a5bfaf39a3d4f2ac991ebda"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0101.tar.gz",
+      "bytes": 379931,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0101.tar.gz",
+      "sha256": "cc10e282e0e029f35d0f31534896c8270be646421d4eed8fc258921337ad4c13"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0102.tar.gz",
+      "bytes": 379286,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0102.tar.gz",
+      "sha256": "294faa9b43b1c2ea221441819c5d4fe68007c5715414110a2d35de3ea3c75c61"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0103.tar.gz",
+      "bytes": 379134,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0103.tar.gz",
+      "sha256": "bfc18a4c1cfcdbb2349ab6640a56f31632228a9b8ad45c90ae54eac72068ad5d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0104.tar.gz",
+      "bytes": 409427,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0104.tar.gz",
+      "sha256": "b6f74d9c239faafb84f04866b3f5743fbb63837148743db35a918430500508d6"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0105.tar.gz",
+      "bytes": 409676,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0105.tar.gz",
+      "sha256": "044e2e9d39abc9bc0809b8745e7d3c80686f0a8305294f9f736fbbfcc26f1db3"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0106.tar.gz",
+      "bytes": 380421,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0106.tar.gz",
+      "sha256": "94e7245eaa6dcbd794779c92416f6f0cdfb38c51c2436896809b54d5c31c933c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0107.tar.gz",
+      "bytes": 379568,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0107.tar.gz",
+      "sha256": "781c960b3387180b990f4abf6e08f3ac083658a9b378021f627b26c3b77470c8"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0108.tar.gz",
+      "bytes": 378977,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0108.tar.gz",
+      "sha256": "151d5122d629e309578d1ad753a9a8192b4d6e8fa0afceab9d3e38546e646ccf"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0109.tar.gz",
+      "bytes": 409131,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0109.tar.gz",
+      "sha256": "fe6c36d1fc9c4f7a481c93d8c4cd50d889661c461530b5f87f64d23e4e83614e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0110.tar.gz",
+      "bytes": 409423,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0110.tar.gz",
+      "sha256": "4da51a1d6a1f307d390a3536f63e619c8e50a287febf5749f8245f1bde8bf2e7"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0111.tar.gz",
+      "bytes": 378890,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0111.tar.gz",
+      "sha256": "780b81fc49f5c199705d1223a4d7ea16c2b2b5d636a12f13fda9bde2954ba5bc"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0112.tar.gz",
+      "bytes": 378766,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0112.tar.gz",
+      "sha256": "7417e4476a88404e17c7778f2a73d52f5ce6fd408964433f13881c924a388419"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0113.tar.gz",
+      "bytes": 378559,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0113.tar.gz",
+      "sha256": "5a4af7331cf77c9ba06945beba4ecac09a51fc13453e2fc45beebaa72f6327d8"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0114.tar.gz",
+      "bytes": 409778,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0114.tar.gz",
+      "sha256": "86f9bbcfdc1ad29efe876876021ab9637aa7978ec5c1fe7c617e832c6f54b30c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0115.tar.gz",
+      "bytes": 409834,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0115.tar.gz",
+      "sha256": "69bdeb12583b308687333d6cb5f8d224282c7a323b8f7a452d192507bb020d8f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0116.tar.gz",
+      "bytes": 379212,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0116.tar.gz",
+      "sha256": "4f8b8d6a2c0a61ed3579ff17fa2d1999b83d14281e2e64a5141d191e2df322e5"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0117.tar.gz",
+      "bytes": 378817,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0117.tar.gz",
+      "sha256": "350d0c25c11c79a9fb939804bbc69997b7fe7815d2cd791bb1be9582979fee6d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0118.tar.gz",
+      "bytes": 378880,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0118.tar.gz",
+      "sha256": "51df74f76edbd280c3e95ad2267e5cc74545323ee728b2cfc9fe9e65d75438dd"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0119.tar.gz",
+      "bytes": 409394,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0119.tar.gz",
+      "sha256": "40324cd00a9791f621794d2bb0884a1c1578f5ca53ee143bcd3625c9368d810d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0120.tar.gz",
+      "bytes": 409705,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0120.tar.gz",
+      "sha256": "0c5eab809cb6210a4a52aee3ad0fb5750d99cce1a09f3902be173d567c807681"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0121.tar.gz",
+      "bytes": 378999,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0121.tar.gz",
+      "sha256": "812ec3de68a1996cf2a20fc53e8c3ba23342d990638ee190fbdd7373902101e7"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0122.tar.gz",
+      "bytes": 378853,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0122.tar.gz",
+      "sha256": "c9ea9c748f2e7d8b13bc1296f30618d78c1cdad7796629b2f04ca15e11b26e07"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0123.tar.gz",
+      "bytes": 409808,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0123.tar.gz",
+      "sha256": "e388a22fa755111535b3d276c7ede9d6ac182c1bae606ca5a22478b8414ab355"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0124.tar.gz",
+      "bytes": 409765,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0124.tar.gz",
+      "sha256": "41064d5b92ddb551ec9a19dd5a29f189b83643b2f17da9e6d0a8dd6b02957a42"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0125.tar.gz",
+      "bytes": 378696,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0125.tar.gz",
+      "sha256": "85b6fb06865bd8be65ba3bf8ccb9222046b3ef529be8c77abe6c43fe02d32c31"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0126.tar.gz",
+      "bytes": 379374,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0126.tar.gz",
+      "sha256": "b2d0ebc55a24c1e071c1ef17a0ea4c60c9e9608a66a47c1cbcc59861ba9b82bb"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0127.tar.gz",
+      "bytes": 380034,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0127.tar.gz",
+      "sha256": "098295056cc79c60cf9647307485b64adc593a9b5992f06bf942254f7b62a730"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0128.tar.gz",
+      "bytes": 409057,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0128.tar.gz",
+      "sha256": "d8003bc90a6d69fa1b6355314361a0e9df4a07031b2515773b74489ddbef9b7c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0129.tar.gz",
+      "bytes": 408513,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0129.tar.gz",
+      "sha256": "5a03e1e8e86ebb0f2bbc913adb841bebe555d2d9db7034bb19c5ee79a6da3667"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0130.tar.gz",
+      "bytes": 378941,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0130.tar.gz",
+      "sha256": "3de6b6b732baafc4790bd7223c388dac78f36c08f1198b0b84e496b786c3abba"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0131.tar.gz",
+      "bytes": 378821,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0131.tar.gz",
+      "sha256": "c40f32ddf392c834601f81e7b2cf1940685652b83ed4ac6bde24ae103474afe6"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0132.tar.gz",
+      "bytes": 379662,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0132.tar.gz",
+      "sha256": "ca4a29bb3d8ed695af99d60ee643680a4f91a2591e81072a0aa357d66ddabe51"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0133.tar.gz",
+      "bytes": 409540,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0133.tar.gz",
+      "sha256": "dba840bb3ecd6a9562265b4016ee558fd78a11f0f54e0c76cbde149cb565a1fb"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0134.tar.gz",
+      "bytes": 409165,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0134.tar.gz",
+      "sha256": "0dc6f48bc45e17546eb4c129890db3873fe10180d674abc0137a6a0708bd4dc6"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0135.tar.gz",
+      "bytes": 378963,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0135.tar.gz",
+      "sha256": "ba81f2278bfb0a4b7946d6b31daf048f03c5eccecc4c2080f2a3466f34020677"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0136.tar.gz",
+      "bytes": 379020,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0136.tar.gz",
+      "sha256": "9a1b67c2f66f2797a2ec147b9955b001f4f5a76554213ef349d1d1709052ffb7"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0137.tar.gz",
+      "bytes": 379274,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0137.tar.gz",
+      "sha256": "0c27218d0cbab20865477c87d7af9a1fd492bdc5a4ac524a94c7c4af98ce3cb5"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0138.tar.gz",
+      "bytes": 409770,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0138.tar.gz",
+      "sha256": "6eea39a476d24b8bb977df089531c5e336df24064c4e1c91f2aa5e46cc9b8d7c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0139.tar.gz",
+      "bytes": 409663,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0139.tar.gz",
+      "sha256": "af8aace325cb9b7f48a14256b3e28840f76ae8472590605872bf824ceb82e870"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0140.tar.gz",
+      "bytes": 378924,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0140.tar.gz",
+      "sha256": "e644462c50ae712a2fa4f22a3bf6bb5bd92a4ea0fd24a42ad4f2d95d4c26ef9f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0141.tar.gz",
+      "bytes": 378634,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0141.tar.gz",
+      "sha256": "92bdd47b44658cd051555813ef93d9f7c79affa9c1a13563cc63f8234343cab4"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0142.tar.gz",
+      "bytes": 378638,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0142.tar.gz",
+      "sha256": "ed7fe6c02e0c9d8592b73ad68fd7c8994d1db0468c098f15f5bef661c7f5f269"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0143.tar.gz",
+      "bytes": 409859,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0143.tar.gz",
+      "sha256": "ccde4326bd035bd8527e2575de66bb9684a445a2ac51e9dd8b236524ef9b3573"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0144.tar.gz",
+      "bytes": 409741,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0144.tar.gz",
+      "sha256": "dc70962007599ed78f263c579507d08a751d6a2ee4d5d3fc989b5831190455c0"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0145.tar.gz",
+      "bytes": 378467,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0145.tar.gz",
+      "sha256": "3c03ccfb6f83759e451cd53fa5e0cf9e074d048b9ee651f7efb8ef458eb019f7"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0146.tar.gz",
+      "bytes": 379446,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0146.tar.gz",
+      "sha256": "04a4da75ec54ed8ab12cef1830e5a5577b0cf8cbf660402c6a3553b03c0c3d46"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0147.tar.gz",
+      "bytes": 380288,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0147.tar.gz",
+      "sha256": "f4313e5fdcab13354ec17ffe6685d7d932c4e629e15fde2148fb7f33e3fd2e9c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0148.tar.gz",
+      "bytes": 409331,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0148.tar.gz",
+      "sha256": "d7b389bab7907f9046b091a609e812ae4f846dc6c4e4808d9ca1e276b7efb768"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0149.tar.gz",
+      "bytes": 408990,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0149.tar.gz",
+      "sha256": "94e80b0ed2baac3c416b1cffe2811df5379fec9ce0428d43638f160044573234"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0150.tar.gz",
+      "bytes": 379085,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0150.tar.gz",
+      "sha256": "abb2dea3925eec914dcd76263d137a644f69c4e2725b74c36282e6c5b9ea87fa"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0151.tar.gz",
+      "bytes": 379396,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0151.tar.gz",
+      "sha256": "7cb1cfe60bc005e5042745442de5e5ecc2d5e39a8915b2d0440f0565aaf9a99e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0152.tar.gz",
+      "bytes": 379837,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0152.tar.gz",
+      "sha256": "e72b4b87e0763188e553dde7787a5bcfb6dd7099adea3b10e52579016ab64426"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0153.tar.gz",
+      "bytes": 409608,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0153.tar.gz",
+      "sha256": "e93ad641fbac69670696dbf488576ee2f2ca26f22a9d9a82a064d549e50808a0"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0154.tar.gz",
+      "bytes": 409309,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0154.tar.gz",
+      "sha256": "c77800f6d6682cf7f8db3c74e10d29501a5bad07ff515e8efa4ef677207d02d4"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0155.tar.gz",
+      "bytes": 378976,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0155.tar.gz",
+      "sha256": "0b58464ec4b9e1d14e06417a0e7cc9e30a874f99431db42e82b55ef1323645a1"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0156.tar.gz",
+      "bytes": 378987,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0156.tar.gz",
+      "sha256": "5589a03fc2c469b95b3191541f6e417e45b11310e93a40fc20b5e978ec1f8c9e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0157.tar.gz",
+      "bytes": 379334,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0157.tar.gz",
+      "sha256": "e07774ce915c007c070c16e6dee47910fcdd8698cc934c82a63e4e42ef243e00"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0158.tar.gz",
+      "bytes": 409749,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0158.tar.gz",
+      "sha256": "24309b65337575ddf9abd5251ee8d2394be79a9c409fce1d8acd27e3b286bc5e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0159.tar.gz",
+      "bytes": 409465,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0159.tar.gz",
+      "sha256": "38be83e78ec784cc73b163119132dbf7c96ab66696a1e98d738e4e05c4a6a2d6"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0160.tar.gz",
+      "bytes": 378997,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0160.tar.gz",
+      "sha256": "add01ccbf02b7ef53f4fa43d4faa1861894a1145e99a04a3590b91ba4615e422"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0161.tar.gz",
+      "bytes": 409782,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0161.tar.gz",
+      "sha256": "cd45ea52d885ac306cdf2ba91f66feead5651d9f87e3141dfde2d2422f5f7a1d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0162.tar.gz",
+      "bytes": 409816,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0162.tar.gz",
+      "sha256": "c4ec99fb842ce2d0134c816559aceec2e338e3199af52df6fa53af1c846d03ab"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0163.tar.gz",
+      "bytes": 378561,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0163.tar.gz",
+      "sha256": "2a3da429a2cdf41a430aed0d39a5cd31e5f9d19573b7495c95f69c150b9c5ec9"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0164.tar.gz",
+      "bytes": 378991,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0164.tar.gz",
+      "sha256": "9584fa144e0e6754ea2a8556e22547e84a8e399c124ad8a9ec1d44e19f79daae"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0165.tar.gz",
+      "bytes": 378673,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0165.tar.gz",
+      "sha256": "e9dc4d7a8fcfceda47cb388e534ef0c7a93d449447a962d604acd9239870ebde"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0166.tar.gz",
+      "bytes": 409524,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0166.tar.gz",
+      "sha256": "408101fd9d0a05b424f42bb86310d593b9237f3176828c9087cc560266303490"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0167.tar.gz",
+      "bytes": 409688,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0167.tar.gz",
+      "sha256": "4a5ab137c5a257124a082dbf85c7b30e4da7c1127aef67be77efc84d0a6f1f60"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0168.tar.gz",
+      "bytes": 378995,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0168.tar.gz",
+      "sha256": "d4cff7936f11fff842ac6ebc2cf14561935e970c018e036e3ecc691197209278"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0169.tar.gz",
+      "bytes": 379208,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0169.tar.gz",
+      "sha256": "8c704ed7782eb2c5f890f53eb703505f9bb0573ca8cc4d070b26fe863374ebff"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0170.tar.gz",
+      "bytes": 378905,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0170.tar.gz",
+      "sha256": "a23f7c91c288916aca1cb9cec4559820108c016390ca9e3b9bf1a1ad9a492669"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0171.tar.gz",
+      "bytes": 409350,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0171.tar.gz",
+      "sha256": "e0c10b1a47b5d149744d956fd2c31d7a201ffeaf7c76f735671219987e63017f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0172.tar.gz",
+      "bytes": 409474,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0172.tar.gz",
+      "sha256": "3e0552bd963669f5759b465d83a872ed759eb175a50fe82b88e2c7e6096f07d7"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0173.tar.gz",
+      "bytes": 378892,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0173.tar.gz",
+      "sha256": "ecf2e783826976069cb378d3b1411d9dad1a300b03afe627a9bc8b31cb70a2fe"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0174.tar.gz",
+      "bytes": 379774,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0174.tar.gz",
+      "sha256": "128289972c4b9bd8e37f1549b0b7fc483e4927cf434f627395fa8f0f48237ba6"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0175.tar.gz",
+      "bytes": 379092,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0175.tar.gz",
+      "sha256": "41d2f95a6529a2fa1ce32cd70569245022f41286c6a63fde176c88de56b28c5d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0176.tar.gz",
+      "bytes": 408923,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0176.tar.gz",
+      "sha256": "540fa6306aed785c1da73979a34c55009b557efb0006ef0895f7e71769d131be"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0177.tar.gz",
+      "bytes": 408907,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0177.tar.gz",
+      "sha256": "6b11df3d1dc30bfb9b61e33e359a598cd68fe1988e95fa9031300f82a3976adf"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0178.tar.gz",
+      "bytes": 378773,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0178.tar.gz",
+      "sha256": "60decd0f9ff92cc39e6571cd7bf4c8fa81e2181a9c49df8dd7778b89844839a9"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0179.tar.gz",
+      "bytes": 379972,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0179.tar.gz",
+      "sha256": "b4ff1c733ec685c45813bfe66e9710a4ec695946b35ae2caddaf9467e4f7722a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0180.tar.gz",
+      "bytes": 379134,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0180.tar.gz",
+      "sha256": "b3e64e7133c7292652c13f540e590c51c637d41e1da6904a077e8821f15f7887"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0181.tar.gz",
+      "bytes": 409750,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0181.tar.gz",
+      "sha256": "219edc01861cb378e49a02ce21e9c20fd43ce2f82d6edfe9763eb8ec0d1311ab"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0182.tar.gz",
+      "bytes": 409926,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0182.tar.gz",
+      "sha256": "94dc67805f9de28eb7b937fbc470bc2b0c1eb92a61b19e8743981e0e1398e05a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0183.tar.gz",
+      "bytes": 378782,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0183.tar.gz",
+      "sha256": "89ee4c8223b6436f41c6148c46b5cd51887b1ac9dfaa6d630c2fa1e9e3df092b"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0184.tar.gz",
+      "bytes": 378959,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0184.tar.gz",
+      "sha256": "637f97d0c88c0a310c0be1bd657ac3a7e604f549a5f6f71d85006a7371eb1c87"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0185.tar.gz",
+      "bytes": 378891,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0185.tar.gz",
+      "sha256": "fd1d05a73ad792130565cdc6fa2d555214bbeb4129c2fc3738844aa59b8f37d1"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0186.tar.gz",
+      "bytes": 409747,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0186.tar.gz",
+      "sha256": "8510fce57eadd09b0e977c7a6076e4a4bb62485e9380be3614140cd6e0c654d2"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0187.tar.gz",
+      "bytes": 409766,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0187.tar.gz",
+      "sha256": "fe2887a8b5383e09a11d246c406c228f4bed3b9f863ce3fbb10799f091ec814f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0188.tar.gz",
+      "bytes": 378960,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0188.tar.gz",
+      "sha256": "c90d17a9abab059639890cf81e652c66c5dd42251dda49e0c78303e9ed6d558d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0189.tar.gz",
+      "bytes": 379238,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0189.tar.gz",
+      "sha256": "3c5bd2d6fcbf387c59b31ef08ba509e683d1a24c558bc82324dc14c1a9b98a45"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0190.tar.gz",
+      "bytes": 379098,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0190.tar.gz",
+      "sha256": "8cba62fd141c9bece6b572914492b1b8cd4eedea69cc8c4327147e22b980dd4a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0191.tar.gz",
+      "bytes": 409510,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0191.tar.gz",
+      "sha256": "ebf9367061004da90e937b926bc78cc9eeff96d6a332718e6495e384b4857635"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0192.tar.gz",
+      "bytes": 409641,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0192.tar.gz",
+      "sha256": "b0bb937ec1fb74bf78898cabffeba2e2b2a1f80aa8302eec0975469717dc2aa7"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0193.tar.gz",
+      "bytes": 379055,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0193.tar.gz",
+      "sha256": "6b05955b2b852d13144ccc18ddcabdc436d30325ad6910f20a53b08e1b02bf35"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0194.tar.gz",
+      "bytes": 379869,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0194.tar.gz",
+      "sha256": "a6962101736c364129b476fa4c1316c5a1deda9eb6a3129a40b03ec350251480"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0195.tar.gz",
+      "bytes": 379164,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0195.tar.gz",
+      "sha256": "599cedd3f5247af4afe9ccad0042f487fddd2f31adfc2f568cdfd7bc2c1131ea"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0196.tar.gz",
+      "bytes": 408992,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0196.tar.gz",
+      "sha256": "7a15dde1421523da4c0a952069f3a15e12b3eaa3b3676066d355a9d0ff3231ec"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0197.tar.gz",
+      "bytes": 409343,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0197.tar.gz",
+      "sha256": "e708e2a574296253d5b0b3a7d7e5cd7936e9433f178eae1898a6525e66eb29a8"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0198.tar.gz",
+      "bytes": 379054,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0198.tar.gz",
+      "sha256": "0964bc18c174ff67a2b6edefce60b1ad4a0bdba30b13ab5762b1f04d4fbdf47c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0199.tar.gz",
+      "bytes": 380274,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0199.tar.gz",
+      "sha256": "0e8a24c8b861c0e1063ad14f3391b17d0491ba8a824023091d315367d61caae2"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0200.tar.gz",
+      "bytes": 379365,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0200.tar.gz",
+      "sha256": "713ef25bdc59ea1e7f522bbccfe950fc3d4496fde0245ebc570316366d7274d2"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0201.tar.gz",
+      "bytes": 409249,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0201.tar.gz",
+      "sha256": "0fc3d3d37cdb1fa2ab29e4d5e6ae529073cd6a242c0764f722c1a40dbf0a37d2"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0202.tar.gz",
+      "bytes": 409201,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0202.tar.gz",
+      "sha256": "00b34223b13cfb208e6c456cc3b5559a9e1a189e6a61e8b1ad40fd0f8838f561"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0203.tar.gz",
+      "bytes": 379142,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0203.tar.gz",
+      "sha256": "5a374195d629fb6c71357f548d964487807984250eb17982a444128ac6090021"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0204.tar.gz",
+      "bytes": 379914,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0204.tar.gz",
+      "sha256": "616cfd914b9c180da79a44944f3dad2886bb080b22a83adfe93537fa07b9d62d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0205.tar.gz",
+      "bytes": 378928,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0205.tar.gz",
+      "sha256": "a9977c0f7897d638b7bfff6656ccc1add4ad850c822adea947ad8d4bce939b31"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0206.tar.gz",
+      "bytes": 409973,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0206.tar.gz",
+      "sha256": "03e27a01bd6c08998d93ca18c716ded8bb703952e8ecc341a0cc022635b00280"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0207.tar.gz",
+      "bytes": 409462,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0207.tar.gz",
+      "sha256": "3157b06775edacd01659aba1ec059c19b80f4ab6f1bad5e75117d66e3be40342"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0208.tar.gz",
+      "bytes": 378972,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0208.tar.gz",
+      "sha256": "637fc9a69494f123f78529a2fe12752d6d4966b24d31129a73d67fdcb47cd205"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0209.tar.gz",
+      "bytes": 379312,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0209.tar.gz",
+      "sha256": "4493402f147c5076c4ba7282eadc4fa235cb43e7c93b40df5f8ed51159faf411"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0210.tar.gz",
+      "bytes": 378855,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0210.tar.gz",
+      "sha256": "b3032ac8ff9dfc33048faf8296534f86ae7d174b55f4b62b38e0214b656f2a3e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0211.tar.gz",
+      "bytes": 409806,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0211.tar.gz",
+      "sha256": "852aca1da62f7ecda401f496f2b3cba42026a603b9a706b8df3ea6e0cff0d633"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0212.tar.gz",
+      "bytes": 409521,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0212.tar.gz",
+      "sha256": "17da93c8a4f903377d4bf532c795c1fa265fd335a8efe6994797c0d157e1a42f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0213.tar.gz",
+      "bytes": 378621,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0213.tar.gz",
+      "sha256": "932e057f93d8d786191ab2439455e890691c8a8105b536e5d516e57b84710759"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0214.tar.gz",
+      "bytes": 378540,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0214.tar.gz",
+      "sha256": "6006854b9667cd4725799d0ae4de8d89a3aa98d06e1e63ac1ef997b285001bcb"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0215.tar.gz",
+      "bytes": 378477,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0215.tar.gz",
+      "sha256": "38e713d307d2940ab58981a3a92c89f51b983fca8c2c0a099e2fdeadfe9b89c8"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0216.tar.gz",
+      "bytes": 409379,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0216.tar.gz",
+      "sha256": "37636030fc396ed8c9e0b6e1d4c4fc2cbab2283a6fb2a1aabf9f25f4ad372f1c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0217.tar.gz",
+      "bytes": 409101,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0217.tar.gz",
+      "sha256": "303c45653ae0d060f862ab29f4c29a69fb5ddba1cf0a04b66fde876aa3b2f9c1"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0218.tar.gz",
+      "bytes": 379401,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0218.tar.gz",
+      "sha256": "84e20d6783037d49ec50c46c42bdd9bebfdf17772c75b1d08597cd87959d235e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0219.tar.gz",
+      "bytes": 380409,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0219.tar.gz",
+      "sha256": "8594bfd71de26aaeffc2e59e701437586c19f3632754ae67c5f6d8afde0594f1"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0220.tar.gz",
+      "bytes": 378988,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0220.tar.gz",
+      "sha256": "c549478f1e051aa9c7c62dd55a38bf1c934179e77c3341179adbf95a5609c798"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0221.tar.gz",
+      "bytes": 409733,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0221.tar.gz",
+      "sha256": "bdae4f202fb2a60ab062eef1897055fa9953f69af7262a27475cf1d0f6d0fb80"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0222.tar.gz",
+      "bytes": 409356,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0222.tar.gz",
+      "sha256": "d5fe5c7f48498211d6f32e3907115e0c6f33e575efd09ab2f57fb18a5fa0895d"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0223.tar.gz",
+      "bytes": 379225,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0223.tar.gz",
+      "sha256": "a87302c15c7814c36162c134105143a80b34a6599318e3e77c78be71d9474a45"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0224.tar.gz",
+      "bytes": 379925,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0224.tar.gz",
+      "sha256": "35564f59781ec8a69c38221fc065376d435bd2d96dae1381de1bf585a9f7827a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0225.tar.gz",
+      "bytes": 379058,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0225.tar.gz",
+      "sha256": "ad64e88315b61fded85129249470235026d6d977540e7334dacd7f55d3be3b37"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0226.tar.gz",
+      "bytes": 409720,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0226.tar.gz",
+      "sha256": "f780c142310d6308567654abaad12487159aaa373b9b916ddeeb992cbb8c0e2e"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0227.tar.gz",
+      "bytes": 409431,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0227.tar.gz",
+      "sha256": "11bc97304c86b1bd61747eb8c25b26da6fbe1003143ba02c37da65e538c31513"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0228.tar.gz",
+      "bytes": 378973,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0228.tar.gz",
+      "sha256": "b6a051accc09c6d2005d9bd2fee317480b0ee93db586e7ee0ca6cf3237f413e3"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0229.tar.gz",
+      "bytes": 379285,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0229.tar.gz",
+      "sha256": "90f68d20392f4cba00f27a6b7623846cca77e3feabaf3f03c086b9ce2fa23f2c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0230.tar.gz",
+      "bytes": 379089,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0230.tar.gz",
+      "sha256": "1e8aea2aa23f4ce1ca5b252999d296dc6a7dae022c53144ed5ff2a2708a38432"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0231.tar.gz",
+      "bytes": 409934,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0231.tar.gz",
+      "sha256": "d495f4aa726512556b32406ee21b7b3120088f208852b60f8fd9c01bc8e1666f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0232.tar.gz",
+      "bytes": 409839,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0232.tar.gz",
+      "sha256": "b554cb793f2faa2f1ba5f8d239d299cfccdcc77f541b15beef4578ae3fec15dd"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0233.tar.gz",
+      "bytes": 379338,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0233.tar.gz",
+      "sha256": "30c7732445ddc3c64686e6da2429d0f2806f9830433d4a70bf2dc6e7527fdb32"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0234.tar.gz",
+      "bytes": 378941,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0234.tar.gz",
+      "sha256": "0a42492333510220070cf1e25aa8ab6d265537dd10cd9bc342a235110768c4db"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0235.tar.gz",
+      "bytes": 378684,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0235.tar.gz",
+      "sha256": "dee35d6934334a6ce3cc7f4e489a23189ea0035930220bf84e6fe6190065b1d0"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0236.tar.gz",
+      "bytes": 408996,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0236.tar.gz",
+      "sha256": "c15e31ca2d89f7971f76ffa1f8774f269d6a70dd44b6dfd71d34a54f496ec6aa"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0237.tar.gz",
+      "bytes": 408773,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0237.tar.gz",
+      "sha256": "72de70b6e72514c15d44e3d37d55693cc9be08bb7854a6e8e36c02ca44d1e3c6"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0238.tar.gz",
+      "bytes": 379350,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0238.tar.gz",
+      "sha256": "c4feac4c89d124c21d6715ba520aad28967856b04f6585439100b14e80ffab23"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0239.tar.gz",
+      "bytes": 380082,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0239.tar.gz",
+      "sha256": "1763db8b36043444095990acee81039ae62d81b10d2bb63507d40a0999864030"
+    },
+    {
+      "archive_path": "linux-x86-64-2/fix-json-receive-ab/raw/attempt-0240.tar.gz",
+      "bytes": 378830,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/fix-json-receive-ab/raw/attempt-0240.tar.gz",
+      "sha256": "41e43c3cf821cf5c14294a68465183def495d50a06eaacc0ca768b42e65060b6"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/after.log",
+      "bytes": 863,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/after.log",
+      "sha256": "b762a7537812ac22e24e1fb2a7e0d312f17c9483e94efdd11ab1b905394787af"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/before.log",
+      "bytes": 863,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/before.log",
+      "sha256": "672a64da63cb1e651da1199dd4a25e31220c0bd83a8b1ad5bfcb866e5725fae8"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/build-base.log",
+      "bytes": 71940,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/build-base.log",
+      "sha256": "b4aaf927cd03f91186315b28050ef72724922185a60485e7ef1ddcfd7ad1cc9a"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/build-head.log",
+      "bytes": 71940,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/build-head.log",
+      "sha256": "fbb0448c6222bd65e7a0110cc68c87fbaaa59f462c107f0b3c0159291e3de16c"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/collect.log",
+      "bytes": 8796,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/collect.log",
+      "sha256": "c7d57f12f3e6e04a3721d65abeab4c6fc325e890dc108160c7fcd135c36521e1"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/configure-base.log",
+      "bytes": 2764,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/configure-base.log",
+      "sha256": "325a79ac6f802ce9d5423339be43439ec8f78439444cbf395be80ce29b8c9cdd"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/configure-head.log",
+      "bytes": 2730,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/configure-head.log",
+      "sha256": "5875fa7d1e0e8ba84b3eb2a1fc4a8324fa032a0b744433eef6688628d99aa210"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/dependencies.log",
+      "bytes": 6979,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/dependencies.log",
+      "sha256": "924a867eca80f0ffac86da51e4a82e436de0e89050a8fc939f8af29bec6abd87"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/runner.log",
+      "bytes": 3673,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/runner.log",
+      "sha256": "d59e86f00a8cca4648adf12d195e709e2c1eee19794fbb110327df0fed3e79dd"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/source.log",
+      "bytes": 140,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/source.log",
+      "sha256": "36237bb2509a7627a469c76de58f502724e542b085aa3faac74c96fa02e1f51f"
+    },
+    {
+      "archive_path": "linux-x86-64-2/logs/verify.log",
+      "bytes": 74,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/logs/verify.log",
+      "sha256": "e242cdf1da3add264affe8b5ec36c5eac56a931ac203a8ae66428dedc66d38b1"
+    },
+    {
+      "archive_path": "linux-x86-64-2/summary.json",
+      "bytes": 129107,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-2/summary.json",
+      "sha256": "17ef51b4e8db471b48297dc3d1096beff2098d139241573b58cab0fc3ccb5ecd"
+    },
+    {
+      "archive_path": "linux-x86-64-strict/build/fix-json-strict/Testing/Temporary/CTestCostData.txt",
+      "bytes": 15870,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-strict/build/fix-json-strict/Testing/Temporary/CTestCostData.txt",
+      "sha256": "263fb4a897757b45d41d739d787675bbd843c6f31d26c7a90f1e7c6fb5ec1472"
+    },
+    {
+      "archive_path": "linux-x86-64-strict/build/fix-json-strict/Testing/Temporary/LastTest.log",
+      "bytes": 300223,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-strict/build/fix-json-strict/Testing/Temporary/LastTest.log",
+      "sha256": "36a14c260620cc12ff9b0b18e1c9c05566081231185030fe6ba62fc46eb25751"
+    },
+    {
+      "archive_path": "linux-x86-64-strict/evidence/ctest.xml",
+      "bytes": 162506,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-strict/evidence/ctest.xml",
+      "sha256": "51d9b93ca51d1022591fed68eddb5039f1dd6c09a9acd1cf6b890f3dcd9336cf"
+    },
+    {
+      "archive_path": "linux-x86-64-strict/evidence/logs/build.log",
+      "bytes": 72874,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-strict/evidence/logs/build.log",
+      "sha256": "3b5eb9a0f019465e8a7213036eff55bd24c15d818b14fe9f9239d472b147e43a"
+    },
+    {
+      "archive_path": "linux-x86-64-strict/evidence/logs/configure.log",
+      "bytes": 777,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-strict/evidence/logs/configure.log",
+      "sha256": "44f555a6a7d4dbe8e3943124bf1c4e1b885c33b9b390fc1fff2f22c100111c11"
+    },
+    {
+      "archive_path": "linux-x86-64-strict/evidence/logs/ctest.log",
+      "bytes": 43374,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-strict/evidence/logs/ctest.log",
+      "sha256": "b9debec8f2b4c9fceb8c1820afc1f1b3885c3dc2669646cf30cf5d011aa12343"
+    },
+    {
+      "archive_path": "linux-x86-64-strict/evidence/logs/dependencies.log",
+      "bytes": 8757,
+      "path": "benchmarks/results/producer-tail-study/raw/linux-x86-64-strict/evidence/logs/dependencies.log",
+      "sha256": "43770438a17c03a847b2958c42461cc8487d995a90f093c3a37a9efe693e508b"
+    },
+    {
+      "archive_path": "run.json",
+      "bytes": 7545,
+      "path": "benchmarks/results/producer-tail-study/raw/run.json",
+      "sha256": "37ed297a363698a61dd7bec0a68e69ecfedd71ddf64283ea720a473f4475d2b0"
+    }
+  ],
+  "format": "angaria-producer-tail-study-archive-v1"
+}
