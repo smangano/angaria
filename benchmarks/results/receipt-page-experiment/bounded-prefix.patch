@@ -1,0 +1,18 @@
+--- a/src/recorded_progress.cpp
++++ b/src/recorded_progress.cpp
+@@ -1446,9 +1446,12 @@
+       }
+       auto mapping = value(file.map_read_write(0, layout._fileBytes));
+       auto bytes = value(mapping.writable_bytes());
+-      // A newly extended exclusive file supplies zero receipt pages without
+-      // faulting every reserved ledger page merely to write those same zeros.
+-      std::fill(bytes.begin(), bytes.begin() + static_cast<std::ptrdiff_t>(layout._receiptsOffset), std::byte{});
++      // Prepare at most the first MiB of receipts while this file is exclusively new.
++      // Receipt arrays follow binding order, and the gap ledger begins at _gapsOffset.
++      constexpr std::uint64_t receiptPreparationLimit = 1024 * 1024;
++      const auto receiptBytes = layout._gapsOffset - layout._receiptsOffset;
++      const auto preparedEnd = layout._receiptsOffset + std::min(receiptBytes, receiptPreparationLimit);
++      std::fill(bytes.begin(), bytes.begin() + static_cast<std::ptrdiff_t>(preparedEnd), std::byte{});
+       const auto header = header_bytes(options, layout, identity);
+       std::copy(header.begin(), header.end(), bytes.begin());
+       for (std::size_t index = 0; index != options._bindings.size(); ++index)

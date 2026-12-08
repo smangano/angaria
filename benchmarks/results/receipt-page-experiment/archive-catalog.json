@@ -1,0 +1,68 @@
+{
+  "archive_id": "2026-12-07-receipt-page-experiment-19c6277",
+  "archive_index_sha256": "313c6dc4d02b76528ec5aafe4489f0861ff47b51db47ca38a537e885a0c19acb",
+  "checksums_sha256": "2cd15d773644f68de9a246595002f3ad2bb7fdf6f66c51bdfd80318922b0a76b",
+  "files": [
+    {
+      "archive_path": "fault-trace.tar.gz",
+      "bytes": 86229396,
+      "path": "benchmarks/results/receipt-page-experiment/raw/fault-trace.tar.gz",
+      "sha256": "344fb7c572480f6a1b9005567d46cf79ece35381b1b88462f4b129f269980324"
+    },
+    {
+      "archive_path": "mac-host.tar.gz",
+      "bytes": 66288911,
+      "path": "benchmarks/results/receipt-page-experiment/raw/mac-host.tar.gz",
+      "sha256": "df6eccda836e29455e11263a2badd86f07cd2928ce261c60ccb81f9d5335dfe1"
+    },
+    {
+      "archive_path": "neo-host.tar.gz",
+      "bytes": 87223924,
+      "path": "benchmarks/results/receipt-page-experiment/raw/neo-host.tar.gz",
+      "sha256": "1cbd4be46164888472ca4320e2bdd1dfe56aa24bbee0c54e8a1b1e389bb68fd2"
+    },
+    {
+      "archive_path": "provenance.tar.gz",
+      "bytes": 5270146,
+      "path": "benchmarks/results/receipt-page-experiment/raw/provenance.tar.gz",
+      "sha256": "9d905cda4a06229a5d3d9fc530652664b603eed4581f4f522c40bed1ebb795c0"
+    },
+    {
+      "archive_path": "startup-mac.tar.gz",
+      "bytes": 26171,
+      "path": "benchmarks/results/receipt-page-experiment/raw/startup-mac.tar.gz",
+      "sha256": "19bbb43786bbfa93e634515cc7274d7036c5b21faf4d238e06044590d72a9b22"
+    },
+    {
+      "archive_path": "startup-neo-controller.tar.gz",
+      "bytes": 3865,
+      "path": "benchmarks/results/receipt-page-experiment/raw/startup-neo-controller.tar.gz",
+      "sha256": "f1098b049e229e841c3e8047db27eb378874596f526285b5b9bd84cee99a343b"
+    },
+    {
+      "archive_path": "startup-neo.tar.gz",
+      "bytes": 26271,
+      "path": "benchmarks/results/receipt-page-experiment/raw/startup-neo.tar.gz",
+      "sha256": "e11a81eb1a1e91121b2696f7a1a60ed308649c8b038cf076c3d8a88f0eb96d5e"
+    },
+    {
+      "archive_path": "startup-smoke-01.tar.gz",
+      "bytes": 2713,
+      "path": "benchmarks/results/receipt-page-experiment/raw/startup-smoke-01.tar.gz",
+      "sha256": "0672f3ec8fcf5bf78e5b410b29833f3cf14e8ee555c42dfe9c42dfe5764a61f5"
+    },
+    {
+      "archive_path": "startup-smoke-02.tar.gz",
+      "bytes": 2464,
+      "path": "benchmarks/results/receipt-page-experiment/raw/startup-smoke-02.tar.gz",
+      "sha256": "79496ea26fe53910c9b1c16f316e5748c9d83b4dc4f8be9dc39657bad2987b52"
+    },
+    {
+      "archive_path": "startup-smoke-03.tar.gz",
+      "bytes": 5614,
+      "path": "benchmarks/results/receipt-page-experiment/raw/startup-smoke-03.tar.gz",
+      "sha256": "ff4dfecdf857dddbc301b9692504a1415681e0f70703d548edcc9b2de11ae871"
+    }
+  ],
+  "format": "angaria-receipt-page-experiment-archive-v1"
+}

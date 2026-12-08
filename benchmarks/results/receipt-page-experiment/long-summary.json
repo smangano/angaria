@@ -1,0 +1,576 @@
+{
+  "beyond_cap_throughput": "Post-cap deliveries divided by elapsed time between the two completion cuts, at sequence 16,384 and the final sequence. Each cut uses the later producer send-return or consumer ACK-return timestamp. Work can be in flight at the first cut.",
+  "format": "angaria-receipt-page-long-v1",
+  "hosts": {
+    "mac": {
+      "beyond_cap_messages": 115200,
+      "binary_sha256": {
+        "baseline": "1bafbcdb8655e74585f3c10080ab9dea5e886f47aeec3d62bfdaebf28c003fdb",
+        "candidate": "b252da2669592f64d98b3684823fa78e8392d63f23ae3c9dc813a03065b20ab1"
+      },
+      "host_label": "Mac Studio",
+      "metrics": {
+        "actual_ack_p99_ns": {
+          "by_round": {
+            "baseline": [
+              147000,
+              162000,
+              162000,
+              168000
+            ],
+            "candidate": [
+              164000,
+              156000,
+              178000,
+              162000
+            ]
+          },
+          "delta_by_round": [
+            17000,
+            -6000,
+            16000,
+            -6000
+          ],
+          "median": {
+            "baseline": 162000.0,
+            "candidate": 163000.0
+          },
+          "median_delta": 5000.0,
+          "median_percent": 3.1525573192239857,
+          "percent_by_round": [
+            11.564625850340136,
+            -3.7037037037037037,
+            9.876543209876543,
+            -3.5714285714285716
+          ],
+          "percent_range": [
+            -3.7037037037037037,
+            11.564625850340136
+          ],
+          "signs": {
+            "negative": 2,
+            "positive": 2,
+            "zero": 0
+          }
+        },
+        "actual_delivery_p99_ns": {
+          "by_round": {
+            "baseline": [
+              147000,
+              162000,
+              162000,
+              168000
+            ],
+            "candidate": [
+              164000,
+              156000,
+              178000,
+              162000
+            ]
+          },
+          "delta_by_round": [
+            17000,
+            -6000,
+            16000,
+            -6000
+          ],
+          "median": {
+            "baseline": 162000.0,
+            "candidate": 163000.0
+          },
+          "median_delta": 5000.0,
+          "median_percent": 3.1525573192239857,
+          "percent_by_round": [
+            11.564625850340136,
+            -3.7037037037037037,
+            9.876543209876543,
+            -3.5714285714285716
+          ],
+          "percent_range": [
+            -3.7037037037037037,
+            11.564625850340136
+          ],
+          "signs": {
+            "negative": 2,
+            "positive": 2,
+            "zero": 0
+          }
+        },
+        "beyond_cap_actual_ack_p99_ns": {
+          "by_round": {
+            "baseline": [
+              131000,
+              162000,
+              156000,
+              164000
+            ],
+            "candidate": [
+              167000,
+              160000,
+              182000,
+              166000
+            ]
+          },
+          "delta_by_round": [
+            36000,
+            -2000,
+            26000,
+            2000
+          ],
+          "median": {
+            "baseline": 159000.0,
+            "candidate": 166500.0
+          },
+          "median_delta": 14000.0,
+          "median_percent": 8.94308943089431,
+          "percent_by_round": [
+            27.480916030534353,
+            -1.2345679012345678,
+            16.666666666666668,
+            1.2195121951219512
+          ],
+          "percent_range": [
+            -1.2345679012345678,
+            27.480916030534353
+          ],
+          "signs": {
+            "negative": 1,
+            "positive": 3,
+            "zero": 0
+          }
+        },
+        "beyond_cap_actual_delivery_p99_ns": {
+          "by_round": {
+            "baseline": [
+              131000,
+              162000,
+              156000,
+              164000
+            ],
+            "candidate": [
+              167000,
+              160000,
+              182000,
+              166000
+            ]
+          },
+          "delta_by_round": [
+            36000,
+            -2000,
+            26000,
+            2000
+          ],
+          "median": {
+            "baseline": 159000.0,
+            "candidate": 166500.0
+          },
+          "median_delta": 14000.0,
+          "median_percent": 8.94308943089431,
+          "percent_by_round": [
+            27.480916030534353,
+            -1.2345679012345678,
+            16.666666666666668,
+            1.2195121951219512
+          ],
+          "percent_range": [
+            -1.2345679012345678,
+            27.480916030534353
+          ],
+          "signs": {
+            "negative": 1,
+            "positive": 3,
+            "zero": 0
+          }
+        },
+        "beyond_cap_completion_throughput_per_second": {
+          "by_round": {
+            "baseline": [
+              1074556.6987230312,
+              1055689.4513530603,
+              1040330.8830169595,
+              1019857.1137689563
+            ],
+            "candidate": [
+              1045628.2392237663,
+              1075238.7085935094,
+              1044755.8155353013,
+              1044727.3914462945
+            ]
+          },
+          "delta_by_round": [
+            -28928.45949926495,
+            19549.25724044908,
+            4424.932518341811,
+            24870.27767733822
+          ],
+          "median": {
+            "baseline": 1048010.1671850099,
+            "candidate": 1045192.0273795337
+          },
+          "median_delta": 11987.094879395445,
+          "median_percent": 1.1385694771421817,
+          "percent_by_round": [
+            -2.6921296506403625,
+            1.851799998133268,
+            0.4253389561510956,
+            2.4386041281242132
+          ],
+          "percent_range": [
+            -2.6921296506403625,
+            2.4386041281242132
+          ],
+          "signs": {
+            "negative": 1,
+            "positive": 3,
+            "zero": 0
+          }
+        },
+        "pair_throughput_per_second": {
+          "by_round": {
+            "baseline": [
+              1057552.505668111,
+              1037544.8234372155,
+              1016188.0543323203,
+              1001711.9100024456
+            ],
+            "candidate": [
+              1027451.5952026339,
+              1060478.8142107008,
+              1026188.6680185082,
+              1005369.2510661798
+            ]
+          },
+          "delta_by_round": [
+            -30100.910465477034,
+            22933.990773485275,
+            10000.613686187891,
+            3657.3410637342604
+          ],
+          "median": {
+            "baseline": 1026866.4388847679,
+            "candidate": 1026820.131610571
+          },
+          "median_delta": 6828.977374961076,
+          "median_percent": 0.6746196438624418,
+          "percent_by_round": [
+            -2.8462804734655442,
+            2.210409637774369,
+            0.9841302152246543,
+            0.3651090725002293
+          ],
+          "percent_range": [
+            -2.8462804734655442,
+            2.210409637774369
+          ],
+          "signs": {
+            "negative": 1,
+            "positive": 3,
+            "zero": 0
+          }
+        }
+      },
+      "rounds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "settings": {
+        "cpu_pair": null,
+        "fixed_interval_ns": 1485,
+        "long_mixed": true,
+        "messages": 131072,
+        "mixed_interval_ns": 2127,
+        "rounds": 4,
+        "warmup": 512
+      }
+    },
+    "neo": {
+      "beyond_cap_messages": 115200,
+      "binary_sha256": {
+        "baseline": "f3c783b5f5ee72ef001fe529e447fa7c50bdda05865454974a67dcccf978c88a",
+        "candidate": "6016cb4dcf3728357e4e6b37eef7b08ea146557432e39933d29ae566f07526ec"
+      },
+      "host_label": "Neo",
+      "metrics": {
+        "actual_ack_p99_ns": {
+          "by_round": {
+            "baseline": [
+              178001,
+              179281,
+              178441,
+              182641
+            ],
+            "candidate": [
+              177961,
+              177880,
+              177360,
+              177720
+            ]
+          },
+          "delta_by_round": [
+            -40,
+            -1401,
+            -1081,
+            -4921
+          ],
+          "median": {
+            "baseline": 178861.0,
+            "candidate": 177800.0
+          },
+          "median_delta": -1241.0,
+          "median_percent": -0.6936286446461957,
+          "percent_by_round": [
+            -0.022471783866382773,
+            -0.7814548111623653,
+            -0.6058024781300262,
+            -2.6943566888048136
+          ],
+          "percent_range": [
+            -2.6943566888048136,
+            -0.022471783866382773
+          ],
+          "signs": {
+            "negative": 4,
+            "positive": 0,
+            "zero": 0
+          }
+        },
+        "actual_delivery_p99_ns": {
+          "by_round": {
+            "baseline": [
+              177441,
+              178720,
+              177881,
+              182041
+            ],
+            "candidate": [
+              177400,
+              177281,
+              176800,
+              177121
+            ]
+          },
+          "delta_by_round": [
+            -41,
+            -1439,
+            -1081,
+            -4920
+          ],
+          "median": {
+            "baseline": 178300.5,
+            "candidate": 177201.0
+          },
+          "median_delta": -1260.0,
+          "median_percent": -0.7064398735316781,
+          "percent_by_round": [
+            -0.02310627194391375,
+            -0.8051700984780662,
+            -0.6077096485852902,
+            -2.702687856032432
+          ],
+          "percent_range": [
+            -2.702687856032432,
+            -0.02310627194391375
+          ],
+          "signs": {
+            "negative": 4,
+            "positive": 0,
+            "zero": 0
+          }
+        },
+        "beyond_cap_actual_ack_p99_ns": {
+          "by_round": {
+            "baseline": [
+              176841,
+              178041,
+              177081,
+              182000
+            ],
+            "candidate": [
+              178960,
+              178921,
+              178841,
+              178400
+            ]
+          },
+          "delta_by_round": [
+            2119,
+            880,
+            1760,
+            -3600
+          ],
+          "median": {
+            "baseline": 177561.0,
+            "candidate": 178881.0
+          },
+          "median_delta": 1320.0,
+          "median_percent": 0.7440818115799628,
+          "percent_by_round": [
+            1.198251536691152,
+            0.49426817418459795,
+            0.9938954489753277,
+            -1.978021978021978
+          ],
+          "percent_range": [
+            -1.978021978021978,
+            1.198251536691152
+          ],
+          "signs": {
+            "negative": 1,
+            "positive": 3,
+            "zero": 0
+          }
+        },
+        "beyond_cap_actual_delivery_p99_ns": {
+          "by_round": {
+            "baseline": [
+              176241,
+              177480,
+              176521,
+              181441
+            ],
+            "candidate": [
+              178361,
+              178321,
+              178241,
+              177840
+            ]
+          },
+          "delta_by_round": [
+            2120,
+            841,
+            1720,
+            -3601
+          ],
+          "median": {
+            "baseline": 177000.5,
+            "candidate": 178281.0
+          },
+          "median_delta": 1280.5,
+          "median_percent": 0.7241222627773036,
+          "percent_by_round": [
+            1.2028983040268724,
+            0.4738562091503268,
+            0.9743883164042805,
+            -1.9846671920899908
+          ],
+          "percent_range": [
+            -1.9846671920899908,
+            1.2028983040268724
+          ],
+          "signs": {
+            "negative": 1,
+            "positive": 3,
+            "zero": 0
+          }
+        },
+        "beyond_cap_completion_throughput_per_second": {
+          "by_round": {
+            "baseline": [
+              488973.89960466843,
+              483925.7691644088,
+              490147.05288064654,
+              478540.8472061404
+            ],
+            "candidate": [
+              485286.1369648845,
+              484159.7350220668,
+              483804.5665405902,
+              484082.6054525947
+            ]
+          },
+          "delta_by_round": [
+            -3687.762639783905,
+            233.96585765801137,
+            -6342.486340056348,
+            5541.758246454294
+          ],
+          "median": {
+            "baseline": 486449.8343845386,
+            "candidate": 484121.1702373307
+          },
+          "median_delta": -1726.8983910629468,
+          "median_percent": -0.35291823772739844,
+          "percent_by_round": [
+            -0.7541839437167162,
+            0.048347468261919296,
+            -1.2939966287221107,
+            1.158053336263493
+          ],
+          "percent_range": [
+            -1.2939966287221107,
+            1.158053336263493
+          ],
+          "signs": {
+            "negative": 2,
+            "positive": 2,
+            "zero": 0
+          }
+        },
+        "pair_throughput_per_second": {
+          "by_round": {
+            "baseline": [
+              488730.6115765289,
+              483917.57147632586,
+              489842.74598566315,
+              478429.8343985678
+            ],
+            "candidate": [
+              486023.1144201132,
+              484804.49958584376,
+              484582.54665815056,
+              484940.12148276897
+            ]
+          },
+          "delta_by_round": [
+            -2707.4971564157167,
+            886.9281095179031,
+            -5260.199327512586,
+            6510.287084201176
+          ],
+          "median": {
+            "baseline": 486324.0915264274,
+            "candidate": 484872.31053430634
+          },
+          "median_delta": -910.2845234489068,
+          "median_percent": -0.18535238272961152,
+          "percent_by_round": [
+            -0.5539855888465782,
+            0.18328082338735519,
+            -1.0738546953324777,
+            1.3607611014445267
+          ],
+          "percent_range": [
+            -1.0738546953324777,
+            1.3607611014445267
+          ],
+          "signs": {
+            "negative": 2,
+            "positive": 2,
+            "zero": 0
+          }
+        }
+      },
+      "rounds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "settings": {
+        "cpu_pair": [
+          2,
+          3
+        ],
+        "fixed_interval_ns": 4009,
+        "long_mixed": true,
+        "messages": 131072,
+        "mixed_interval_ns": 5222,
+        "rounds": 4,
+        "warmup": 512
+      }
+    }
+  },
+  "pair_throughput": "All measured deliveries divided by time from first active actor to last actor end."
+}

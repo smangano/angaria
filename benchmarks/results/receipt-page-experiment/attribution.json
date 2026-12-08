@@ -1,0 +1,4298 @@
+{
+  "fault-baseline-01": {
+    "fixed-recover-none-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 0
+        },
+        "producer": {
+          "major_faults": 4096
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 400,
+          "n": 64509,
+          "p50_ns": 920,
+          "p95_ns": 1400,
+          "p99_ns": 2720
+        },
+        "p99_cutoff_ns": 2960,
+        "page_first": {
+          "at_or_above_p99": 284,
+          "n": 1023,
+          "p50_ns": 1920,
+          "p95_ns": 6840,
+          "p99_ns": 9560
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 488,
+              "n": 48888,
+              "p50_ns": 60000,
+              "p95_ns": 67360,
+              "p99_ns": 72000
+            },
+            "p99_cutoff_ns": 72040,
+            "page_first": {
+              "at_or_above_p99": 14,
+              "n": 776,
+              "p50_ns": 60760,
+              "p95_ns": 67920,
+              "p99_ns": 72960
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 310,
+              "n": 48888,
+              "p50_ns": 920,
+              "p95_ns": 1080,
+              "p99_ns": 2320
+            },
+            "p99_cutoff_ns": 2640,
+            "page_first": {
+              "at_or_above_p99": 209,
+              "n": 776,
+              "p50_ns": 1120,
+              "p95_ns": 6120,
+              "p99_ns": 9080
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 154,
+              "n": 15624,
+              "p50_ns": 69120,
+              "p95_ns": 94360,
+              "p99_ns": 103080
+            },
+            "p99_cutoff_ns": 103400,
+            "page_first": {
+              "at_or_above_p99": 5,
+              "n": 248,
+              "p50_ns": 70840,
+              "p95_ns": 95681,
+              "p99_ns": 106720
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 97,
+              "n": 15624,
+              "p50_ns": 1080,
+              "p95_ns": 1480,
+              "p99_ns": 3000
+            },
+            "p99_cutoff_ns": 3320,
+            "page_first": {
+              "at_or_above_p99": 66,
+              "n": 247,
+              "p50_ns": 2280,
+              "p95_ns": 8080,
+              "p99_ns": 11400
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 403,
+          "n": 64512,
+          "p50_ns": 920,
+          "p95_ns": 1400,
+          "p99_ns": 2720
+        },
+        "p99_cutoff_ns": 2960,
+        "page_first": {
+          "at_or_above_p99": 284,
+          "n": 1023,
+          "p50_ns": 1920,
+          "p95_ns": 6840,
+          "p99_ns": 9560
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 643,
+          "n": 64512,
+          "p50_ns": 60600,
+          "p95_ns": 87800,
+          "p99_ns": 95240
+        },
+        "p99_cutoff_ns": 95280,
+        "page_first": {
+          "at_or_above_p99": 16,
+          "n": 1024,
+          "p50_ns": 61520,
+          "p95_ns": 89360,
+          "p99_ns": 96400
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "fixed-recover-none-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {},
+          "major_faults": 0,
+          "mappings": {}
+        },
+        "producer": {
+          "instructions": {
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 4096
+          },
+          "major_faults": 4096,
+          "mappings": {
+            "producer-2.messages.ang": 4096
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 0,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 381,
+          "n": 64502,
+          "p50_ns": 920,
+          "p95_ns": 2160,
+          "p99_ns": 2920
+        },
+        "p99_cutoff_ns": 3320,
+        "page_first": {
+          "at_or_above_p99": 279,
+          "n": 1023,
+          "p50_ns": 1960,
+          "p95_ns": 7720,
+          "p99_ns": 12080
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 489,
+              "n": 48888,
+              "p50_ns": 57440,
+              "p95_ns": 65320,
+              "p99_ns": 68760
+            },
+            "p99_cutoff_ns": 68760,
+            "page_first": {
+              "at_or_above_p99": 10,
+              "n": 776,
+              "p50_ns": 56440,
+              "p95_ns": 66320,
+              "p99_ns": 70040
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 306,
+              "n": 48888,
+              "p50_ns": 920,
+              "p95_ns": 1000,
+              "p99_ns": 2320
+            },
+            "p99_cutoff_ns": 2600,
+            "page_first": {
+              "at_or_above_p99": 203,
+              "n": 776,
+              "p50_ns": 1000,
+              "p95_ns": 6000,
+              "p99_ns": 9840
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 157,
+              "n": 15624,
+              "p50_ns": 85480,
+              "p95_ns": 151120,
+              "p99_ns": 161280
+            },
+            "p99_cutoff_ns": 161280,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 86680,
+              "p95_ns": 155880,
+              "p99_ns": 166440
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 100,
+              "n": 15624,
+              "p50_ns": 1320,
+              "p95_ns": 2680,
+              "p99_ns": 4400
+            },
+            "p99_cutoff_ns": 4720,
+            "page_first": {
+              "at_or_above_p99": 69,
+              "n": 247,
+              "p50_ns": 2320,
+              "p95_ns": 9480,
+              "p99_ns": 12480
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 387,
+          "n": 64512,
+          "p50_ns": 920,
+          "p95_ns": 2160,
+          "p99_ns": 2920
+        },
+        "p99_cutoff_ns": 3320,
+        "page_first": {
+          "at_or_above_p99": 279,
+          "n": 1023,
+          "p50_ns": 1960,
+          "p95_ns": 7720,
+          "p99_ns": 12080
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": 0,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 645,
+          "n": 64512,
+          "p50_ns": 59520,
+          "p95_ns": 92560,
+          "p99_ns": 152400
+        },
+        "p99_cutoff_ns": 152440,
+        "page_first": {
+          "at_or_above_p99": 15,
+          "n": 1024,
+          "p50_ns": 60320,
+          "p95_ns": 94320,
+          "p99_ns": 156320
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 0
+    },
+    "fixed-recover-required-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 1024
+        },
+        "producer": {
+          "major_faults": 4096
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 169,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 1920,
+          "p99_ns": 3200
+        },
+        "p99_cutoff_ns": 4240,
+        "page_first": {
+          "at_or_above_p99": 490,
+          "n": 1023,
+          "p50_ns": 4160,
+          "p95_ns": 11000,
+          "p99_ns": 49200
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 39,
+              "n": 48888,
+              "p50_ns": 520,
+              "p95_ns": 560,
+              "p99_ns": 600
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 629,
+              "n": 776,
+              "p50_ns": 640,
+              "p95_ns": 720,
+              "p99_ns": 840
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 482,
+              "n": 48888,
+              "p50_ns": 128760,
+              "p95_ns": 139600,
+              "p99_ns": 173680
+            },
+            "p99_cutoff_ns": 173720,
+            "page_first": {
+              "at_or_above_p99": 20,
+              "n": 776,
+              "p50_ns": 131320,
+              "p95_ns": 167400,
+              "p99_ns": 175720
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 102,
+              "n": 48888,
+              "p50_ns": 1360,
+              "p95_ns": 1600,
+              "p99_ns": 2880
+            },
+            "p99_cutoff_ns": 4120,
+            "page_first": {
+              "at_or_above_p99": 400,
+              "n": 776,
+              "p50_ns": 4120,
+              "p95_ns": 10040,
+              "p99_ns": 48320
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 218,
+              "n": 15624,
+              "p50_ns": 600,
+              "p95_ns": 720,
+              "p99_ns": 840
+            },
+            "p99_cutoff_ns": 840,
+            "page_first": {
+              "at_or_above_p99": 37,
+              "n": 248,
+              "p50_ns": 760,
+              "p95_ns": 920,
+              "p99_ns": 1280
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 156,
+              "n": 15624,
+              "p50_ns": 147640,
+              "p95_ns": 190400,
+              "p99_ns": 226160
+            },
+            "p99_cutoff_ns": 226240,
+            "page_first": {
+              "at_or_above_p99": 4,
+              "n": 248,
+              "p50_ns": 149360,
+              "p95_ns": 204160,
+              "p99_ns": 231720
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 50,
+              "n": 15624,
+              "p50_ns": 1560,
+              "p95_ns": 2200,
+              "p99_ns": 3880
+            },
+            "p99_cutoff_ns": 4880,
+            "page_first": {
+              "at_or_above_p99": 109,
+              "n": 247,
+              "p50_ns": 4400,
+              "p95_ns": 12440,
+              "p99_ns": 56680
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 169,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 1920,
+          "p99_ns": 3200
+        },
+        "p99_cutoff_ns": 4240,
+        "page_first": {
+          "at_or_above_p99": 490,
+          "n": 1023,
+          "p50_ns": 4160,
+          "p95_ns": 11000,
+          "p99_ns": 49200
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 542,
+          "n": 64512,
+          "p50_ns": 520,
+          "p95_ns": 680,
+          "p99_ns": 720
+        },
+        "p99_cutoff_ns": 760,
+        "page_first": {
+          "at_or_above_p99": 155,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 800,
+          "p99_ns": 920
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 638,
+          "n": 64512,
+          "p50_ns": 129560,
+          "p95_ns": 166680,
+          "p99_ns": 196120
+        },
+        "p99_cutoff_ns": 196320,
+        "page_first": {
+          "at_or_above_p99": 18,
+          "n": 1024,
+          "p50_ns": 132160,
+          "p95_ns": 173760,
+          "p99_ns": 209160
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "fixed-recover-required-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {
+            "angaria::detail::recorded::ProgressStore::State::install (angaria_loss_comparison)": 1024
+          },
+          "major_faults": 1024,
+          "mappings": {
+            "source-1.progress.ang": 1024
+          }
+        },
+        "producer": {
+          "instructions": {
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 4096
+          },
+          "major_faults": 4096,
+          "mappings": {
+            "producer-2.messages.ang": 4096
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 776,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 150,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2560,
+          "p99_ns": 3400
+        },
+        "p99_cutoff_ns": 4520,
+        "page_first": {
+          "at_or_above_p99": 528,
+          "n": 1023,
+          "p50_ns": 4520,
+          "p95_ns": 12480,
+          "p99_ns": 49840
+        }
+      },
+      "completed": 65536,
+      "fault_to_receive_ns": {
+        "p50": 640,
+        "p99": 1560
+      },
+      "first_fault_after_first_mib": 16385,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 26,
+              "n": 48888,
+              "p50_ns": 520,
+              "p95_ns": 560,
+              "p99_ns": 600
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 672,
+              "n": 776,
+              "p50_ns": 640,
+              "p95_ns": 720,
+              "p99_ns": 800
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 482,
+              "n": 48888,
+              "p50_ns": 128440,
+              "p95_ns": 139240,
+              "p99_ns": 171120
+            },
+            "p99_cutoff_ns": 171160,
+            "page_first": {
+              "at_or_above_p99": 18,
+              "n": 776,
+              "p50_ns": 131840,
+              "p95_ns": 168880,
+              "p99_ns": 174200
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 96,
+              "n": 48888,
+              "p50_ns": 1320,
+              "p95_ns": 1600,
+              "p99_ns": 2880
+            },
+            "p99_cutoff_ns": 4120,
+            "page_first": {
+              "at_or_above_p99": 408,
+              "n": 776,
+              "p50_ns": 4480,
+              "p95_ns": 10160,
+              "p99_ns": 46960
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 151,
+              "n": 15624,
+              "p50_ns": 520,
+              "p95_ns": 1280,
+              "p99_ns": 1320
+            },
+            "p99_cutoff_ns": 1360,
+            "page_first": {
+              "at_or_above_p99": 20,
+              "n": 248,
+              "p50_ns": 640,
+              "p95_ns": 1560,
+              "p99_ns": 1760
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 154,
+              "n": 15624,
+              "p50_ns": 130360,
+              "p95_ns": 308200,
+              "p99_ns": 337480
+            },
+            "p99_cutoff_ns": 339840,
+            "page_first": {
+              "at_or_above_p99": 5,
+              "n": 248,
+              "p50_ns": 133320,
+              "p95_ns": 318801,
+              "p99_ns": 398880
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 59,
+              "n": 15624,
+              "p50_ns": 1360,
+              "p95_ns": 3240,
+              "p99_ns": 4160
+            },
+            "p99_cutoff_ns": 6000,
+            "page_first": {
+              "at_or_above_p99": 100,
+              "n": 247,
+              "p50_ns": 4960,
+              "p95_ns": 19440,
+              "p99_ns": 75080
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 150,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2560,
+          "p99_ns": 3400
+        },
+        "p99_cutoff_ns": 4520,
+        "page_first": {
+          "at_or_above_p99": 528,
+          "n": 1023,
+          "p50_ns": 4520,
+          "p95_ns": 12480,
+          "p99_ns": 49840
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": 513,
+      "receipt_fault_last_sequence": 65985,
+      "receipt_faults_before_receive": 1024,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 833,
+          "n": 64512,
+          "p50_ns": 520,
+          "p95_ns": 840,
+          "p99_ns": 1280
+        },
+        "p99_cutoff_ns": 1280,
+        "page_first": {
+          "at_or_above_p99": 20,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 1040,
+          "p99_ns": 1560
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 640,
+          "n": 64512,
+          "p50_ns": 128800,
+          "p95_ns": 210400,
+          "p99_ns": 311161
+        },
+        "p99_cutoff_ns": 311440,
+        "page_first": {
+          "at_or_above_p99": 17,
+          "n": 1024,
+          "p50_ns": 132160,
+          "p95_ns": 214960,
+          "p99_ns": 320960
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 248
+    },
+    "mixed-recover-none-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 0
+        },
+        "producer": {
+          "major_faults": 9984
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 604,
+          "n": 62454,
+          "p50_ns": 960,
+          "p95_ns": 1360,
+          "p99_ns": 3400
+        },
+        "p99_cutoff_ns": 3520,
+        "page_first": {
+          "at_or_above_p99": 33,
+          "n": 954,
+          "p50_ns": 1240,
+          "p95_ns": 2800,
+          "p99_ns": 6080
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 489,
+              "n": 48888,
+              "p50_ns": 6160,
+              "p95_ns": 11480,
+              "p99_ns": 14640
+            },
+            "p99_cutoff_ns": 14640,
+            "page_first": {
+              "at_or_above_p99": 14,
+              "n": 776,
+              "p50_ns": 6320,
+              "p95_ns": 12280,
+              "p99_ns": 16840
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 488,
+              "n": 48888,
+              "p50_ns": 920,
+              "p95_ns": 1960,
+              "p99_ns": 4600
+            },
+            "p99_cutoff_ns": 4640,
+            "page_first": {
+              "at_or_above_p99": 37,
+              "n": 776,
+              "p50_ns": 1160,
+              "p95_ns": 3040,
+              "p99_ns": 12200
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 156,
+              "n": 15624,
+              "p50_ns": 7680,
+              "p95_ns": 18040,
+              "p99_ns": 24400
+            },
+            "p99_cutoff_ns": 24440,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 8120,
+              "p95_ns": 19160,
+              "p99_ns": 24680
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 150,
+              "n": 15624,
+              "p50_ns": 1160,
+              "p95_ns": 2600,
+              "p99_ns": 6120
+            },
+            "p99_cutoff_ns": 6200,
+            "page_first": {
+              "at_or_above_p99": 12,
+              "n": 247,
+              "p50_ns": 2280,
+              "p95_ns": 5880,
+              "p99_ns": 8680
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 603,
+          "n": 64512,
+          "p50_ns": 960,
+          "p95_ns": 2000,
+          "p99_ns": 4720
+        },
+        "p99_cutoff_ns": 4880,
+        "page_first": {
+          "at_or_above_p99": 53,
+          "n": 1023,
+          "p50_ns": 1920,
+          "p95_ns": 5040,
+          "p99_ns": 10320
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 643,
+          "n": 64512,
+          "p50_ns": 6400,
+          "p95_ns": 13560,
+          "p99_ns": 20680
+        },
+        "p99_cutoff_ns": 20760,
+        "page_first": {
+          "at_or_above_p99": 14,
+          "n": 1024,
+          "p50_ns": 6560,
+          "p95_ns": 14120,
+          "p99_ns": 23280
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "mixed-recover-none-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {},
+          "major_faults": 0,
+          "mappings": {}
+        },
+        "producer": {
+          "instructions": {
+            "[unknown] (libc.so.6)": 6912,
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 3072
+          },
+          "major_faults": 9984,
+          "mappings": {
+            "producer-2.messages.ang": 9984
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 0,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 529,
+          "n": 56177,
+          "p50_ns": 960,
+          "p95_ns": 2000,
+          "p99_ns": 2560
+        },
+        "p99_cutoff_ns": 2800,
+        "page_first": {
+          "at_or_above_p99": 43,
+          "n": 675,
+          "p50_ns": 1000,
+          "p95_ns": 3360,
+          "p99_ns": 6360
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 489,
+              "n": 48888,
+              "p50_ns": 3360,
+              "p95_ns": 6920,
+              "p99_ns": 9960
+            },
+            "p99_cutoff_ns": 9960,
+            "page_first": {
+              "at_or_above_p99": 14,
+              "n": 776,
+              "p50_ns": 3480,
+              "p95_ns": 6960,
+              "p99_ns": 12680
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 457,
+              "n": 48888,
+              "p50_ns": 960,
+              "p95_ns": 2000,
+              "p99_ns": 4960
+            },
+            "p99_cutoff_ns": 5080,
+            "page_first": {
+              "at_or_above_p99": 49,
+              "n": 776,
+              "p50_ns": 1080,
+              "p95_ns": 6040,
+              "p99_ns": 12600
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 156,
+              "n": 15624,
+              "p50_ns": 4960,
+              "p95_ns": 12880,
+              "p99_ns": 19280
+            },
+            "p99_cutoff_ns": 19440,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 4960,
+              "p95_ns": 13240,
+              "p99_ns": 45600
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 158,
+              "n": 15624,
+              "p50_ns": 1040,
+              "p95_ns": 2440,
+              "p99_ns": 7200
+            },
+            "p99_cutoff_ns": 7200,
+            "page_first": {
+              "at_or_above_p99": 5,
+              "n": 247,
+              "p50_ns": 2080,
+              "p95_ns": 4880,
+              "p99_ns": 14160
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 606,
+          "n": 64512,
+          "p50_ns": 960,
+          "p95_ns": 2240,
+          "p99_ns": 5160
+        },
+        "p99_cutoff_ns": 5320,
+        "page_first": {
+          "at_or_above_p99": 58,
+          "n": 1023,
+          "p50_ns": 1960,
+          "p95_ns": 5920,
+          "p99_ns": 12600
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": 0,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 649,
+          "n": 64512,
+          "p50_ns": 3640,
+          "p95_ns": 9120,
+          "p99_ns": 15320
+        },
+        "p99_cutoff_ns": 15320,
+        "page_first": {
+          "at_or_above_p99": 13,
+          "n": 1024,
+          "p50_ns": 3680,
+          "p95_ns": 9640,
+          "p99_ns": 16240
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 0
+    },
+    "mixed-recover-required-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 1024
+        },
+        "producer": {
+          "major_faults": 9984
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 486,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2480,
+          "p99_ns": 4840
+        },
+        "p99_cutoff_ns": 5000,
+        "page_first": {
+          "at_or_above_p99": 207,
+          "n": 1023,
+          "p50_ns": 4120,
+          "p95_ns": 8880,
+          "p99_ns": 45080
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 3778,
+              "n": 48888,
+              "p50_ns": 560,
+              "p95_ns": 640,
+              "p99_ns": 640
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 322,
+              "n": 776,
+              "p50_ns": 600,
+              "p95_ns": 720,
+              "p99_ns": 840
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 476,
+              "n": 48888,
+              "p50_ns": 132320,
+              "p95_ns": 144320,
+              "p99_ns": 173080
+            },
+            "p99_cutoff_ns": 173240,
+            "page_first": {
+              "at_or_above_p99": 23,
+              "n": 776,
+              "p50_ns": 133680,
+              "p95_ns": 170361,
+              "p99_ns": 177320
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 414,
+              "n": 48888,
+              "p50_ns": 1360,
+              "p95_ns": 2480,
+              "p99_ns": 4800
+            },
+            "p99_cutoff_ns": 4920,
+            "page_first": {
+              "at_or_above_p99": 112,
+              "n": 776,
+              "p50_ns": 4080,
+              "p95_ns": 8440,
+              "p99_ns": 44240
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 196,
+              "n": 15624,
+              "p50_ns": 680,
+              "p95_ns": 800,
+              "p99_ns": 840
+            },
+            "p99_cutoff_ns": 840,
+            "page_first": {
+              "at_or_above_p99": 28,
+              "n": 248,
+              "p50_ns": 760,
+              "p95_ns": 920,
+              "p99_ns": 1040
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 153,
+              "n": 15624,
+              "p50_ns": 153160,
+              "p95_ns": 177240,
+              "p99_ns": 212880
+            },
+            "p99_cutoff_ns": 213040,
+            "page_first": {
+              "at_or_above_p99": 6,
+              "n": 248,
+              "p50_ns": 160800,
+              "p95_ns": 189960,
+              "p99_ns": 220480
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 115,
+              "n": 15624,
+              "p50_ns": 1640,
+              "p95_ns": 2640,
+              "p99_ns": 5080
+            },
+            "p99_cutoff_ns": 5720,
+            "page_first": {
+              "at_or_above_p99": 44,
+              "n": 247,
+              "p50_ns": 4360,
+              "p95_ns": 10320,
+              "p99_ns": 49520
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 486,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2480,
+          "p99_ns": 4840
+        },
+        "p99_cutoff_ns": 5000,
+        "page_first": {
+          "at_or_above_p99": 207,
+          "n": 1023,
+          "p50_ns": 4120,
+          "p95_ns": 8880,
+          "p99_ns": 45080
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 853,
+          "n": 64512,
+          "p50_ns": 560,
+          "p95_ns": 720,
+          "p99_ns": 800
+        },
+        "p99_cutoff_ns": 800,
+        "page_first": {
+          "at_or_above_p99": 97,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 800,
+          "p99_ns": 920
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 641,
+          "n": 64512,
+          "p50_ns": 133080,
+          "p95_ns": 170440,
+          "p99_ns": 181080
+        },
+        "p99_cutoff_ns": 181200,
+        "page_first": {
+          "at_or_above_p99": 16,
+          "n": 1024,
+          "p50_ns": 134440,
+          "p95_ns": 173680,
+          "p99_ns": 198440
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "mixed-recover-required-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {
+            "angaria::detail::recorded::ProgressStore::State::install (angaria_loss_comparison)": 1024
+          },
+          "major_faults": 1024,
+          "mappings": {
+            "source-1.progress.ang": 1024
+          }
+        },
+        "producer": {
+          "instructions": {
+            "[unknown] (libc.so.6)": 6912,
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 3072
+          },
+          "major_faults": 9984,
+          "mappings": {
+            "producer-2.messages.ang": 9984
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 776,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 448,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2600,
+          "p99_ns": 4840
+        },
+        "p99_cutoff_ns": 5040,
+        "page_first": {
+          "at_or_above_p99": 251,
+          "n": 1023,
+          "p50_ns": 4520,
+          "p95_ns": 10760,
+          "p99_ns": 47040
+        }
+      },
+      "completed": 65536,
+      "fault_to_receive_ns": {
+        "p50": 640,
+        "p99": 1480
+      },
+      "first_fault_after_first_mib": 16385,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 3322,
+              "n": 48888,
+              "p50_ns": 560,
+              "p95_ns": 640,
+              "p99_ns": 640
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 362,
+              "n": 776,
+              "p50_ns": 600,
+              "p95_ns": 760,
+              "p99_ns": 880
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 481,
+              "n": 48888,
+              "p50_ns": 131961,
+              "p95_ns": 142600,
+              "p99_ns": 173000
+            },
+            "p99_cutoff_ns": 173160,
+            "page_first": {
+              "at_or_above_p99": 17,
+              "n": 776,
+              "p50_ns": 133920,
+              "p95_ns": 168200,
+              "p99_ns": 176680
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 353,
+              "n": 48888,
+              "p50_ns": 1320,
+              "p95_ns": 2480,
+              "p99_ns": 4720
+            },
+            "p99_cutoff_ns": 4960,
+            "page_first": {
+              "at_or_above_p99": 154,
+              "n": 776,
+              "p50_ns": 4480,
+              "p95_ns": 9520,
+              "p99_ns": 44960
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 163,
+              "n": 15624,
+              "p50_ns": 600,
+              "p95_ns": 1160,
+              "p99_ns": 1480
+            },
+            "p99_cutoff_ns": 1480,
+            "page_first": {
+              "at_or_above_p99": 10,
+              "n": 248,
+              "p50_ns": 640,
+              "p95_ns": 1280,
+              "p99_ns": 2000
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 156,
+              "n": 15624,
+              "p50_ns": 134400,
+              "p95_ns": 256361,
+              "p99_ns": 361281
+            },
+            "p99_cutoff_ns": 361361,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 136201,
+              "p95_ns": 300840,
+              "p99_ns": 384841
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 87,
+              "n": 15624,
+              "p50_ns": 1360,
+              "p95_ns": 3160,
+              "p99_ns": 5160
+            },
+            "p99_cutoff_ns": 6640,
+            "page_first": {
+              "at_or_above_p99": 73,
+              "n": 247,
+              "p50_ns": 4800,
+              "p95_ns": 19040,
+              "p99_ns": 70320
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 448,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2600,
+          "p99_ns": 4840
+        },
+        "p99_cutoff_ns": 5040,
+        "page_first": {
+          "at_or_above_p99": 251,
+          "n": 1023,
+          "p50_ns": 4520,
+          "p95_ns": 10760,
+          "p99_ns": 47040
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": 513,
+      "receipt_fault_last_sequence": 65985,
+      "receipt_faults_before_receive": 1024,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 819,
+          "n": 64512,
+          "p50_ns": 560,
+          "p95_ns": 1040,
+          "p99_ns": 1160
+        },
+        "p99_cutoff_ns": 1160,
+        "page_first": {
+          "at_or_above_p99": 46,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 1120,
+          "p99_ns": 1400
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 643,
+          "n": 64512,
+          "p50_ns": 132400,
+          "p95_ns": 240960,
+          "p99_ns": 270480
+        },
+        "p99_cutoff_ns": 273001,
+        "page_first": {
+          "at_or_above_p99": 13,
+          "n": 1024,
+          "p50_ns": 134360,
+          "p95_ns": 244720,
+          "p99_ns": 311800
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 248
+    }
+  },
+  "fault-candidate-01": {
+    "fixed-recover-none-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 0
+        },
+        "producer": {
+          "major_faults": 4096
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 423,
+          "n": 64466,
+          "p50_ns": 920,
+          "p95_ns": 1320,
+          "p99_ns": 2720
+        },
+        "p99_cutoff_ns": 2880,
+        "page_first": {
+          "at_or_above_p99": 264,
+          "n": 996,
+          "p50_ns": 1280,
+          "p95_ns": 6680,
+          "p99_ns": 9640
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 484,
+              "n": 48888,
+              "p50_ns": 50840,
+              "p95_ns": 65160,
+              "p99_ns": 70520
+            },
+            "p99_cutoff_ns": 70560,
+            "page_first": {
+              "at_or_above_p99": 13,
+              "n": 776,
+              "p50_ns": 50200,
+              "p95_ns": 66560,
+              "p99_ns": 72760
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 306,
+              "n": 48888,
+              "p50_ns": 920,
+              "p95_ns": 1040,
+              "p99_ns": 2320
+            },
+            "p99_cutoff_ns": 2600,
+            "page_first": {
+              "at_or_above_p99": 210,
+              "n": 776,
+              "p50_ns": 1880,
+              "p95_ns": 6240,
+              "p99_ns": 9680
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 159,
+              "n": 15624,
+              "p50_ns": 29600,
+              "p95_ns": 71280,
+              "p99_ns": 79120
+            },
+            "p99_cutoff_ns": 79120,
+            "page_first": {
+              "at_or_above_p99": 4,
+              "n": 248,
+              "p50_ns": 29080,
+              "p95_ns": 72400,
+              "p99_ns": 80320
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 92,
+              "n": 15624,
+              "p50_ns": 1160,
+              "p95_ns": 2160,
+              "p99_ns": 2960
+            },
+            "p99_cutoff_ns": 3440,
+            "page_first": {
+              "at_or_above_p99": 67,
+              "n": 247,
+              "p50_ns": 2120,
+              "p95_ns": 8040,
+              "p99_ns": 12400
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 406,
+          "n": 64512,
+          "p50_ns": 920,
+          "p95_ns": 1360,
+          "p99_ns": 2720
+        },
+        "p99_cutoff_ns": 2920,
+        "page_first": {
+          "at_or_above_p99": 285,
+          "n": 1023,
+          "p50_ns": 1880,
+          "p95_ns": 7040,
+          "p99_ns": 9840
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 646,
+          "n": 64512,
+          "p50_ns": 47800,
+          "p95_ns": 66560,
+          "p99_ns": 74080
+        },
+        "p99_cutoff_ns": 74080,
+        "page_first": {
+          "at_or_above_p99": 11,
+          "n": 1024,
+          "p50_ns": 47520,
+          "p95_ns": 68320,
+          "p99_ns": 75600
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "fixed-recover-none-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {},
+          "major_faults": 0,
+          "mappings": {}
+        },
+        "producer": {
+          "instructions": {
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 4096
+          },
+          "major_faults": 4096,
+          "mappings": {
+            "producer-2.messages.ang": 4096
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 0,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 383,
+          "n": 64500,
+          "p50_ns": 920,
+          "p95_ns": 2160,
+          "p99_ns": 2840
+        },
+        "p99_cutoff_ns": 3400,
+        "page_first": {
+          "at_or_above_p99": 277,
+          "n": 1023,
+          "p50_ns": 2000,
+          "p95_ns": 6120,
+          "p99_ns": 9600
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 490,
+              "n": 48888,
+              "p50_ns": 55200,
+              "p95_ns": 65480,
+              "p99_ns": 68440
+            },
+            "p99_cutoff_ns": 68440,
+            "page_first": {
+              "at_or_above_p99": 9,
+              "n": 776,
+              "p50_ns": 54280,
+              "p95_ns": 66560,
+              "p99_ns": 70320
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 304,
+              "n": 48888,
+              "p50_ns": 920,
+              "p95_ns": 1000,
+              "p99_ns": 2320
+            },
+            "p99_cutoff_ns": 2680,
+            "page_first": {
+              "at_or_above_p99": 196,
+              "n": 776,
+              "p50_ns": 1040,
+              "p95_ns": 5960,
+              "p99_ns": 6480
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 157,
+              "n": 15624,
+              "p50_ns": 63560,
+              "p95_ns": 147520,
+              "p99_ns": 159681
+            },
+            "p99_cutoff_ns": 159681,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 65640,
+              "p95_ns": 153360,
+              "p99_ns": 160040
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 96,
+              "n": 15624,
+              "p50_ns": 1440,
+              "p95_ns": 2280,
+              "p99_ns": 3760
+            },
+            "p99_cutoff_ns": 4640,
+            "page_first": {
+              "at_or_above_p99": 65,
+              "n": 247,
+              "p50_ns": 2160,
+              "p95_ns": 9160,
+              "p99_ns": 12760
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 390,
+          "n": 64512,
+          "p50_ns": 920,
+          "p95_ns": 2160,
+          "p99_ns": 2880
+        },
+        "p99_cutoff_ns": 3400,
+        "page_first": {
+          "at_or_above_p99": 277,
+          "n": 1023,
+          "p50_ns": 2000,
+          "p95_ns": 6120,
+          "p99_ns": 9600
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": 0,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 640,
+          "n": 64512,
+          "p50_ns": 57960,
+          "p95_ns": 103360,
+          "p99_ns": 149400
+        },
+        "p99_cutoff_ns": 149480,
+        "page_first": {
+          "at_or_above_p99": 16,
+          "n": 1024,
+          "p50_ns": 57560,
+          "p95_ns": 106600,
+          "p99_ns": 154000
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 0
+    },
+    "fixed-recover-required-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 1024
+        },
+        "producer": {
+          "major_faults": 4096
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 162,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 1920,
+          "p99_ns": 3120
+        },
+        "p99_cutoff_ns": 4120,
+        "page_first": {
+          "at_or_above_p99": 505,
+          "n": 1023,
+          "p50_ns": 4040,
+          "p95_ns": 10440,
+          "p99_ns": 44880
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 25,
+              "n": 48888,
+              "p50_ns": 520,
+              "p95_ns": 560,
+              "p99_ns": 600
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 568,
+              "n": 776,
+              "p50_ns": 640,
+              "p95_ns": 720,
+              "p99_ns": 840
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 477,
+              "n": 48888,
+              "p50_ns": 127840,
+              "p95_ns": 139481,
+              "p99_ns": 170600
+            },
+            "p99_cutoff_ns": 170720,
+            "page_first": {
+              "at_or_above_p99": 20,
+              "n": 776,
+              "p50_ns": 130600,
+              "p95_ns": 166720,
+              "p99_ns": 173200
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 96,
+              "n": 48888,
+              "p50_ns": 1320,
+              "p95_ns": 1560,
+              "p99_ns": 2840
+            },
+            "p99_cutoff_ns": 4080,
+            "page_first": {
+              "at_or_above_p99": 407,
+              "n": 776,
+              "p50_ns": 4120,
+              "p95_ns": 11040,
+              "p99_ns": 46400
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 142,
+              "n": 15624,
+              "p50_ns": 560,
+              "p95_ns": 760,
+              "p99_ns": 760
+            },
+            "p99_cutoff_ns": 800,
+            "page_first": {
+              "at_or_above_p99": 97,
+              "n": 248,
+              "p50_ns": 640,
+              "p95_ns": 880,
+              "p99_ns": 1080
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 155,
+              "n": 15624,
+              "p50_ns": 133280,
+              "p95_ns": 179000,
+              "p99_ns": 190401
+            },
+            "p99_cutoff_ns": 190441,
+            "page_first": {
+              "at_or_above_p99": 4,
+              "n": 248,
+              "p50_ns": 133560,
+              "p95_ns": 180040,
+              "p99_ns": 195920
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 60,
+              "n": 15624,
+              "p50_ns": 1440,
+              "p95_ns": 2000,
+              "p99_ns": 3600
+            },
+            "p99_cutoff_ns": 4280,
+            "page_first": {
+              "at_or_above_p99": 99,
+              "n": 247,
+              "p50_ns": 3720,
+              "p95_ns": 10320,
+              "p99_ns": 11920
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 162,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 1920,
+          "p99_ns": 3120
+        },
+        "p99_cutoff_ns": 4120,
+        "page_first": {
+          "at_or_above_p99": 505,
+          "n": 1023,
+          "p50_ns": 4040,
+          "p95_ns": 10440,
+          "p99_ns": 44880
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 1401,
+          "n": 64512,
+          "p50_ns": 520,
+          "p95_ns": 720,
+          "p99_ns": 760
+        },
+        "p99_cutoff_ns": 760,
+        "page_first": {
+          "at_or_above_p99": 135,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 840,
+          "p99_ns": 880
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 644,
+          "n": 64512,
+          "p50_ns": 128240,
+          "p95_ns": 172160,
+          "p99_ns": 179681
+        },
+        "p99_cutoff_ns": 179720,
+        "page_first": {
+          "at_or_above_p99": 14,
+          "n": 1024,
+          "p50_ns": 130920,
+          "p95_ns": 174720,
+          "p99_ns": 180200
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "fixed-recover-required-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {
+            "angaria::detail::recorded::ProgressStore::State::install (angaria_loss_comparison)": 1024
+          },
+          "major_faults": 1024,
+          "mappings": {
+            "source-1.progress.ang": 1024
+          }
+        },
+        "producer": {
+          "instructions": {
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 4096
+          },
+          "major_faults": 4096,
+          "mappings": {
+            "producer-2.messages.ang": 4096
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 776,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 157,
+          "n": 64510,
+          "p50_ns": 1360,
+          "p95_ns": 2560,
+          "p99_ns": 3440
+        },
+        "p99_cutoff_ns": 4480,
+        "page_first": {
+          "at_or_above_p99": 516,
+          "n": 1023,
+          "p50_ns": 4480,
+          "p95_ns": 11840,
+          "p99_ns": 47880
+        }
+      },
+      "completed": 65536,
+      "fault_to_receive_ns": {
+        "p50": 640,
+        "p99": 1480
+      },
+      "first_fault_after_first_mib": 16385,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 35,
+              "n": 48888,
+              "p50_ns": 520,
+              "p95_ns": 560,
+              "p99_ns": 600
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 732,
+              "n": 776,
+              "p50_ns": 640,
+              "p95_ns": 720,
+              "p99_ns": 880
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 475,
+              "n": 48888,
+              "p50_ns": 129080,
+              "p95_ns": 140360,
+              "p99_ns": 173320
+            },
+            "p99_cutoff_ns": 173400,
+            "page_first": {
+              "at_or_above_p99": 22,
+              "n": 776,
+              "p50_ns": 132240,
+              "p95_ns": 169520,
+              "p99_ns": 177880
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 93,
+              "n": 48888,
+              "p50_ns": 1320,
+              "p95_ns": 1600,
+              "p99_ns": 2840
+            },
+            "p99_cutoff_ns": 4160,
+            "page_first": {
+              "at_or_above_p99": 410,
+              "n": 776,
+              "p50_ns": 4480,
+              "p95_ns": 10560,
+              "p99_ns": 48920
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 170,
+              "n": 15624,
+              "p50_ns": 560,
+              "p95_ns": 1280,
+              "p99_ns": 1400
+            },
+            "p99_cutoff_ns": 1400,
+            "page_first": {
+              "at_or_above_p99": 21,
+              "n": 248,
+              "p50_ns": 640,
+              "p95_ns": 1520,
+              "p99_ns": 1720
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 157,
+              "n": 15624,
+              "p50_ns": 133600,
+              "p95_ns": 307720,
+              "p99_ns": 323160
+            },
+            "p99_cutoff_ns": 323160,
+            "page_first": {
+              "at_or_above_p99": 2,
+              "n": 248,
+              "p50_ns": 136160,
+              "p95_ns": 311641,
+              "p99_ns": 322040
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 64,
+              "n": 15624,
+              "p50_ns": 1400,
+              "p95_ns": 3280,
+              "p99_ns": 4200
+            },
+            "p99_cutoff_ns": 5880,
+            "page_first": {
+              "at_or_above_p99": 96,
+              "n": 247,
+              "p50_ns": 4480,
+              "p95_ns": 12000,
+              "p99_ns": 17720
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 158,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2560,
+          "p99_ns": 3440
+        },
+        "p99_cutoff_ns": 4480,
+        "page_first": {
+          "at_or_above_p99": 516,
+          "n": 1023,
+          "p50_ns": 4480,
+          "p95_ns": 11840,
+          "p99_ns": 47880
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": 513,
+      "receipt_fault_last_sequence": 65985,
+      "receipt_faults_before_receive": 1024,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 1000,
+          "n": 64512,
+          "p50_ns": 560,
+          "p95_ns": 840,
+          "p99_ns": 1280
+        },
+        "p99_cutoff_ns": 1280,
+        "page_first": {
+          "at_or_above_p99": 22,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 1000,
+          "p99_ns": 1560
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 642,
+          "n": 64512,
+          "p50_ns": 129960,
+          "p95_ns": 202560,
+          "p99_ns": 310120
+        },
+        "p99_cutoff_ns": 310161,
+        "page_first": {
+          "at_or_above_p99": 14,
+          "n": 1024,
+          "p50_ns": 132880,
+          "p95_ns": 206121,
+          "p99_ns": 313960
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 248
+    },
+    "mixed-recover-none-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 0
+        },
+        "producer": {
+          "major_faults": 9984
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 628,
+          "n": 63033,
+          "p50_ns": 960,
+          "p95_ns": 1400,
+          "p99_ns": 3720
+        },
+        "p99_cutoff_ns": 3760,
+        "page_first": {
+          "at_or_above_p99": 13,
+          "n": 952,
+          "p50_ns": 1280,
+          "p95_ns": 2760,
+          "p99_ns": 5440
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 486,
+              "n": 48888,
+              "p50_ns": 7920,
+              "p95_ns": 14600,
+              "p99_ns": 18080
+            },
+            "p99_cutoff_ns": 18081,
+            "page_first": {
+              "at_or_above_p99": 11,
+              "n": 776,
+              "p50_ns": 7840,
+              "p95_ns": 14561,
+              "p99_ns": 22640
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 513,
+              "n": 48888,
+              "p50_ns": 920,
+              "p95_ns": 2000,
+              "p99_ns": 4520
+            },
+            "p99_cutoff_ns": 4520,
+            "page_first": {
+              "at_or_above_p99": 20,
+              "n": 776,
+              "p50_ns": 1160,
+              "p95_ns": 2480,
+              "p99_ns": 10160
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 156,
+              "n": 15624,
+              "p50_ns": 8200,
+              "p95_ns": 19040,
+              "p99_ns": 26440
+            },
+            "p99_cutoff_ns": 26480,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 8320,
+              "p95_ns": 18240,
+              "p99_ns": 29440
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 154,
+              "n": 15624,
+              "p50_ns": 1200,
+              "p95_ns": 2520,
+              "p99_ns": 6240
+            },
+            "p99_cutoff_ns": 6280,
+            "page_first": {
+              "at_or_above_p99": 7,
+              "n": 247,
+              "p50_ns": 2240,
+              "p95_ns": 3760,
+              "p99_ns": 12120
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 637,
+          "n": 64512,
+          "p50_ns": 960,
+          "p95_ns": 2000,
+          "p99_ns": 4640
+        },
+        "p99_cutoff_ns": 4680,
+        "page_first": {
+          "at_or_above_p99": 27,
+          "n": 1023,
+          "p50_ns": 1920,
+          "p95_ns": 3120,
+          "p99_ns": 10160
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 646,
+          "n": 64512,
+          "p50_ns": 7960,
+          "p95_ns": 15520,
+          "p99_ns": 23320
+        },
+        "p99_cutoff_ns": 23320,
+        "page_first": {
+          "at_or_above_p99": 13,
+          "n": 1024,
+          "p50_ns": 7920,
+          "p95_ns": 15280,
+          "p99_ns": 24640
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "mixed-recover-none-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {},
+          "major_faults": 0,
+          "mappings": {}
+        },
+        "producer": {
+          "instructions": {
+            "[unknown] (libc.so.6)": 6912,
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 3072
+          },
+          "major_faults": 9984,
+          "mappings": {
+            "producer-2.messages.ang": 9984
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 0,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 543,
+          "n": 55536,
+          "p50_ns": 960,
+          "p95_ns": 2240,
+          "p99_ns": 2760
+        },
+        "p99_cutoff_ns": 2840,
+        "page_first": {
+          "at_or_above_p99": 28,
+          "n": 679,
+          "p50_ns": 1000,
+          "p95_ns": 2520,
+          "p99_ns": 4840
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 489,
+              "n": 48888,
+              "p50_ns": 3280,
+              "p95_ns": 6720,
+              "p99_ns": 9440
+            },
+            "p99_cutoff_ns": 9440,
+            "page_first": {
+              "at_or_above_p99": 10,
+              "n": 776,
+              "p50_ns": 3480,
+              "p95_ns": 7160,
+              "p99_ns": 10440
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 474,
+              "n": 48888,
+              "p50_ns": 960,
+              "p95_ns": 2040,
+              "p99_ns": 4960
+            },
+            "p99_cutoff_ns": 5040,
+            "page_first": {
+              "at_or_above_p99": 30,
+              "n": 776,
+              "p50_ns": 1920,
+              "p95_ns": 3720,
+              "p99_ns": 10640
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 155,
+              "n": 15624,
+              "p50_ns": 4520,
+              "p95_ns": 16320,
+              "p99_ns": 22720
+            },
+            "p99_cutoff_ns": 22840,
+            "page_first": {
+              "at_or_above_p99": 4,
+              "n": 248,
+              "p50_ns": 4720,
+              "p95_ns": 16640,
+              "p99_ns": 41760
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 153,
+              "n": 15624,
+              "p50_ns": 960,
+              "p95_ns": 2480,
+              "p99_ns": 6520
+            },
+            "p99_cutoff_ns": 6880,
+            "page_first": {
+              "at_or_above_p99": 6,
+              "n": 247,
+              "p50_ns": 2160,
+              "p95_ns": 5720,
+              "p99_ns": 13160
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 615,
+          "n": 64512,
+          "p50_ns": 960,
+          "p95_ns": 2320,
+          "p99_ns": 5120
+        },
+        "p99_cutoff_ns": 5240,
+        "page_first": {
+          "at_or_above_p99": 47,
+          "n": 1023,
+          "p50_ns": 2000,
+          "p95_ns": 4840,
+          "p99_ns": 10640
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": 0,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 645,
+          "n": 64512,
+          "p50_ns": 3440,
+          "p95_ns": 10200,
+          "p99_ns": 18880
+        },
+        "p99_cutoff_ns": 18920,
+        "page_first": {
+          "at_or_above_p99": 14,
+          "n": 1024,
+          "p50_ns": 3640,
+          "p95_ns": 10360,
+          "p99_ns": 20800
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 0
+    },
+    "mixed-recover-required-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 1024
+        },
+        "producer": {
+          "major_faults": 9984
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 542,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2480,
+          "p99_ns": 4720
+        },
+        "p99_cutoff_ns": 4840,
+        "page_first": {
+          "at_or_above_p99": 159,
+          "n": 1023,
+          "p50_ns": 3840,
+          "p95_ns": 8320,
+          "p99_ns": 42520
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 975,
+              "n": 48888,
+              "p50_ns": 600,
+              "p95_ns": 640,
+              "p99_ns": 680
+            },
+            "p99_cutoff_ns": 680,
+            "page_first": {
+              "at_or_above_p99": 119,
+              "n": 776,
+              "p50_ns": 640,
+              "p95_ns": 720,
+              "p99_ns": 880
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 488,
+              "n": 48888,
+              "p50_ns": 133880,
+              "p95_ns": 147560,
+              "p99_ns": 175200
+            },
+            "p99_cutoff_ns": 175240,
+            "page_first": {
+              "at_or_above_p99": 14,
+              "n": 776,
+              "p50_ns": 135360,
+              "p95_ns": 170720,
+              "p99_ns": 178160
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 407,
+              "n": 48888,
+              "p50_ns": 1360,
+              "p95_ns": 2480,
+              "p99_ns": 4640
+            },
+            "p99_cutoff_ns": 4800,
+            "page_first": {
+              "at_or_above_p99": 119,
+              "n": 776,
+              "p50_ns": 4120,
+              "p95_ns": 8720,
+              "p99_ns": 43640
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 252,
+              "n": 15624,
+              "p50_ns": 600,
+              "p95_ns": 800,
+              "p99_ns": 880
+            },
+            "p99_cutoff_ns": 880,
+            "page_first": {
+              "at_or_above_p99": 7,
+              "n": 248,
+              "p50_ns": 640,
+              "p95_ns": 840,
+              "p99_ns": 1080
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 156,
+              "n": 15624,
+              "p50_ns": 135640,
+              "p95_ns": 180640,
+              "p99_ns": 219680
+            },
+            "p99_cutoff_ns": 220600,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 136360,
+              "p95_ns": 181360,
+              "p99_ns": 225120
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 137,
+              "n": 15624,
+              "p50_ns": 1400,
+              "p95_ns": 2600,
+              "p99_ns": 4960
+            },
+            "p99_cutoff_ns": 5080,
+            "page_first": {
+              "at_or_above_p99": 29,
+              "n": 247,
+              "p50_ns": 3600,
+              "p95_ns": 7560,
+              "p99_ns": 9640
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 542,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2480,
+          "p99_ns": 4720
+        },
+        "p99_cutoff_ns": 4840,
+        "page_first": {
+          "at_or_above_p99": 159,
+          "n": 1023,
+          "p50_ns": 3840,
+          "p95_ns": 8320,
+          "p99_ns": 42520
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 756,
+          "n": 64512,
+          "p50_ns": 600,
+          "p95_ns": 760,
+          "p99_ns": 840
+        },
+        "p99_cutoff_ns": 840,
+        "page_first": {
+          "at_or_above_p99": 33,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 800,
+          "p99_ns": 880
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 642,
+          "n": 64512,
+          "p50_ns": 134120,
+          "p95_ns": 174200,
+          "p99_ns": 181840
+        },
+        "p99_cutoff_ns": 181841,
+        "page_first": {
+          "at_or_above_p99": 14,
+          "n": 1024,
+          "p50_ns": 135480,
+          "p95_ns": 175720,
+          "p99_ns": 182400
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "mixed-recover-required-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {
+            "angaria::detail::recorded::ProgressStore::State::install (angaria_loss_comparison)": 1024
+          },
+          "major_faults": 1024,
+          "mappings": {
+            "source-1.progress.ang": 1024
+          }
+        },
+        "producer": {
+          "instructions": {
+            "[unknown] (libc.so.6)": 6912,
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 3072
+          },
+          "major_faults": 9984,
+          "mappings": {
+            "producer-2.messages.ang": 9984
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 776,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 463,
+          "n": 64510,
+          "p50_ns": 1360,
+          "p95_ns": 2640,
+          "p99_ns": 4760
+        },
+        "p99_cutoff_ns": 4960,
+        "page_first": {
+          "at_or_above_p99": 204,
+          "n": 1023,
+          "p50_ns": 4320,
+          "p95_ns": 8920,
+          "p99_ns": 42800
+        }
+      },
+      "completed": 65536,
+      "fault_to_receive_ns": {
+        "p50": 640,
+        "p99": 1440
+      },
+      "first_fault_after_first_mib": 16385,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 3467,
+              "n": 48888,
+              "p50_ns": 560,
+              "p95_ns": 640,
+              "p99_ns": 640
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 527,
+              "n": 776,
+              "p50_ns": 640,
+              "p95_ns": 760,
+              "p99_ns": 880
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 480,
+              "n": 48888,
+              "p50_ns": 132600,
+              "p95_ns": 144160,
+              "p99_ns": 173960
+            },
+            "p99_cutoff_ns": 174040,
+            "page_first": {
+              "at_or_above_p99": 18,
+              "n": 776,
+              "p50_ns": 134600,
+              "p95_ns": 169960,
+              "p99_ns": 177200
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 321,
+              "n": 48888,
+              "p50_ns": 1360,
+              "p95_ns": 2480,
+              "p99_ns": 4640
+            },
+            "p99_cutoff_ns": 4880,
+            "page_first": {
+              "at_or_above_p99": 176,
+              "n": 776,
+              "p50_ns": 4480,
+              "p95_ns": 9040,
+              "p99_ns": 44280
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 203,
+              "n": 15624,
+              "p50_ns": 600,
+              "p95_ns": 1280,
+              "p99_ns": 1480
+            },
+            "p99_cutoff_ns": 1480,
+            "page_first": {
+              "at_or_above_p99": 12,
+              "n": 248,
+              "p50_ns": 640,
+              "p95_ns": 1440,
+              "p99_ns": 1680
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 157,
+              "n": 15624,
+              "p50_ns": 136281,
+              "p95_ns": 243480,
+              "p99_ns": 326720
+            },
+            "p99_cutoff_ns": 326720,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 136560,
+              "p95_ns": 228520,
+              "p99_ns": 340160
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 113,
+              "n": 15624,
+              "p50_ns": 1400,
+              "p95_ns": 3320,
+              "p99_ns": 5120
+            },
+            "p99_cutoff_ns": 5840,
+            "page_first": {
+              "at_or_above_p99": 47,
+              "n": 247,
+              "p50_ns": 4200,
+              "p95_ns": 8880,
+              "p99_ns": 11240
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 464,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2640,
+          "p99_ns": 4760
+        },
+        "p99_cutoff_ns": 4960,
+        "page_first": {
+          "at_or_above_p99": 204,
+          "n": 1023,
+          "p50_ns": 4320,
+          "p95_ns": 8920,
+          "p99_ns": 42800
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": 513,
+      "receipt_fault_last_sequence": 65985,
+      "receipt_faults_before_receive": 1024,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 764,
+          "n": 64512,
+          "p50_ns": 560,
+          "p95_ns": 840,
+          "p99_ns": 1320
+        },
+        "p99_cutoff_ns": 1320,
+        "page_first": {
+          "at_or_above_p99": 16,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 960,
+          "p99_ns": 1480
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 646,
+          "n": 64512,
+          "p50_ns": 133320,
+          "p95_ns": 204320,
+          "p99_ns": 289080
+        },
+        "p99_cutoff_ns": 289080,
+        "page_first": {
+          "at_or_above_p99": 10,
+          "n": 1024,
+          "p50_ns": 135120,
+          "p95_ns": 206840,
+          "p99_ns": 283600
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 248
+    }
+  },
+  "fault-trace-01": {
+    "fixed-recover-none-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 0
+        },
+        "producer": {
+          "major_faults": 4096
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 389,
+          "n": 64480,
+          "p50_ns": 880,
+          "p95_ns": 1680,
+          "p99_ns": 2960
+        },
+        "p99_cutoff_ns": 3280,
+        "page_first": {
+          "at_or_above_p99": 266,
+          "n": 1016,
+          "p50_ns": 1800,
+          "p95_ns": 6480,
+          "p99_ns": 9080
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 488,
+              "n": 48888,
+              "p50_ns": 57600,
+              "p95_ns": 64760,
+              "p99_ns": 67880
+            },
+            "p99_cutoff_ns": 67920,
+            "page_first": {
+              "at_or_above_p99": 10,
+              "n": 776,
+              "p50_ns": 57320,
+              "p95_ns": 65360,
+              "p99_ns": 68360
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 317,
+              "n": 48888,
+              "p50_ns": 880,
+              "p95_ns": 960,
+              "p99_ns": 2240
+            },
+            "p99_cutoff_ns": 2520,
+            "page_first": {
+              "at_or_above_p99": 196,
+              "n": 776,
+              "p50_ns": 1000,
+              "p95_ns": 5840,
+              "p99_ns": 6480
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 156,
+              "n": 15624,
+              "p50_ns": 64960,
+              "p95_ns": 103840,
+              "p99_ns": 128240
+            },
+            "p99_cutoff_ns": 128400,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 64880,
+              "p95_ns": 105520,
+              "p99_ns": 137120
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 98,
+              "n": 15624,
+              "p50_ns": 1400,
+              "p95_ns": 2160,
+              "p99_ns": 3480
+            },
+            "p99_cutoff_ns": 3800,
+            "page_first": {
+              "at_or_above_p99": 65,
+              "n": 247,
+              "p50_ns": 2000,
+              "p95_ns": 9000,
+              "p99_ns": 10280
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 403,
+          "n": 64512,
+          "p50_ns": 880,
+          "p95_ns": 1680,
+          "p99_ns": 2960
+        },
+        "p99_cutoff_ns": 3280,
+        "page_first": {
+          "at_or_above_p99": 269,
+          "n": 1023,
+          "p50_ns": 1920,
+          "p95_ns": 6480,
+          "p99_ns": 9080
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 643,
+          "n": 64512,
+          "p50_ns": 58120,
+          "p95_ns": 95680,
+          "p99_ns": 104960
+        },
+        "p99_cutoff_ns": 105080,
+        "page_first": {
+          "at_or_above_p99": 13,
+          "n": 1024,
+          "p50_ns": 58640,
+          "p95_ns": 97520,
+          "p99_ns": 106760
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "fixed-recover-none-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {},
+          "major_faults": 0,
+          "mappings": {}
+        },
+        "producer": {
+          "instructions": {
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 4096
+          },
+          "major_faults": 4096,
+          "mappings": {
+            "producer-2.messages.ang": 4096
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 0,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 403,
+          "n": 64504,
+          "p50_ns": 880,
+          "p95_ns": 2080,
+          "p99_ns": 2840
+        },
+        "p99_cutoff_ns": 3240,
+        "page_first": {
+          "at_or_above_p99": 268,
+          "n": 1022,
+          "p50_ns": 1920,
+          "p95_ns": 5960,
+          "p99_ns": 10000
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 492,
+              "n": 48888,
+              "p50_ns": 52280,
+              "p95_ns": 63840,
+              "p99_ns": 67480
+            },
+            "p99_cutoff_ns": 67480,
+            "page_first": {
+              "at_or_above_p99": 10,
+              "n": 776,
+              "p50_ns": 51880,
+              "p95_ns": 64560,
+              "p99_ns": 68800
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 310,
+              "n": 48888,
+              "p50_ns": 880,
+              "p95_ns": 960,
+              "p99_ns": 2240
+            },
+            "p99_cutoff_ns": 2560,
+            "page_first": {
+              "at_or_above_p99": 196,
+              "n": 776,
+              "p50_ns": 1000,
+              "p95_ns": 5800,
+              "p99_ns": 6560
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 156,
+              "n": 15624,
+              "p50_ns": 59640,
+              "p95_ns": 145040,
+              "p99_ns": 153880
+            },
+            "p99_cutoff_ns": 153920,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 61200,
+              "p95_ns": 148161,
+              "p99_ns": 154600
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 93,
+              "n": 15624,
+              "p50_ns": 1360,
+              "p95_ns": 2240,
+              "p99_ns": 3720
+            },
+            "p99_cutoff_ns": 4480,
+            "page_first": {
+              "at_or_above_p99": 70,
+              "n": 247,
+              "p50_ns": 2120,
+              "p95_ns": 8600,
+              "p99_ns": 12760
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 387,
+          "n": 64512,
+          "p50_ns": 880,
+          "p95_ns": 2080,
+          "p99_ns": 2840
+        },
+        "p99_cutoff_ns": 3280,
+        "page_first": {
+          "at_or_above_p99": 269,
+          "n": 1023,
+          "p50_ns": 1920,
+          "p95_ns": 5960,
+          "p99_ns": 11480
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": 0,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 642,
+          "n": 64512,
+          "p50_ns": 54880,
+          "p95_ns": 93640,
+          "p99_ns": 146360
+        },
+        "p99_cutoff_ns": 146440,
+        "page_first": {
+          "at_or_above_p99": 16,
+          "n": 1024,
+          "p50_ns": 54080,
+          "p95_ns": 96120,
+          "p99_ns": 150921
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 0
+    },
+    "fixed-recover-required-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 1024
+        },
+        "producer": {
+          "major_faults": 4096
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 147,
+          "n": 64512,
+          "p50_ns": 1320,
+          "p95_ns": 1840,
+          "p99_ns": 2920
+        },
+        "p99_cutoff_ns": 4000,
+        "page_first": {
+          "at_or_above_p99": 537,
+          "n": 1023,
+          "p50_ns": 4040,
+          "p95_ns": 11280,
+          "p99_ns": 48560
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 253,
+              "n": 48888,
+              "p50_ns": 520,
+              "p95_ns": 560,
+              "p99_ns": 560
+            },
+            "p99_cutoff_ns": 600,
+            "page_first": {
+              "at_or_above_p99": 473,
+              "n": 776,
+              "p50_ns": 600,
+              "p95_ns": 720,
+              "p99_ns": 920
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 479,
+              "n": 48888,
+              "p50_ns": 125520,
+              "p95_ns": 135040,
+              "p99_ns": 170400
+            },
+            "p99_cutoff_ns": 170441,
+            "page_first": {
+              "at_or_above_p99": 18,
+              "n": 776,
+              "p50_ns": 128000,
+              "p95_ns": 164480,
+              "p99_ns": 174080
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 96,
+              "n": 48888,
+              "p50_ns": 1320,
+              "p95_ns": 1560,
+              "p99_ns": 2760
+            },
+            "p99_cutoff_ns": 3960,
+            "page_first": {
+              "at_or_above_p99": 405,
+              "n": 776,
+              "p50_ns": 4000,
+              "p95_ns": 10000,
+              "p99_ns": 47400
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 422,
+              "n": 15624,
+              "p50_ns": 560,
+              "p95_ns": 720,
+              "p99_ns": 760
+            },
+            "p99_cutoff_ns": 760,
+            "page_first": {
+              "at_or_above_p99": 76,
+              "n": 248,
+              "p50_ns": 680,
+              "p95_ns": 920,
+              "p99_ns": 1200
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 155,
+              "n": 15624,
+              "p50_ns": 139880,
+              "p95_ns": 176640,
+              "p99_ns": 211521
+            },
+            "p99_cutoff_ns": 211601,
+            "page_first": {
+              "at_or_above_p99": 4,
+              "n": 248,
+              "p50_ns": 142281,
+              "p95_ns": 186241,
+              "p99_ns": 231481
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 47,
+              "n": 15624,
+              "p50_ns": 1480,
+              "p95_ns": 1920,
+              "p99_ns": 3400
+            },
+            "p99_cutoff_ns": 4400,
+            "page_first": {
+              "at_or_above_p99": 114,
+              "n": 247,
+              "p50_ns": 4120,
+              "p95_ns": 17120,
+              "p99_ns": 59920
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 147,
+          "n": 64512,
+          "p50_ns": 1320,
+          "p95_ns": 1840,
+          "p99_ns": 2920
+        },
+        "p99_cutoff_ns": 4000,
+        "page_first": {
+          "at_or_above_p99": 537,
+          "n": 1023,
+          "p50_ns": 4040,
+          "p95_ns": 11280,
+          "p99_ns": 48560
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 2018,
+          "n": 64512,
+          "p50_ns": 520,
+          "p95_ns": 680,
+          "p99_ns": 720
+        },
+        "p99_cutoff_ns": 720,
+        "page_first": {
+          "at_or_above_p99": 133,
+          "n": 1024,
+          "p50_ns": 600,
+          "p95_ns": 840,
+          "p99_ns": 1000
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 634,
+          "n": 64512,
+          "p50_ns": 126200,
+          "p95_ns": 168680,
+          "p99_ns": 180720
+        },
+        "p99_cutoff_ns": 180880,
+        "page_first": {
+          "at_or_above_p99": 22,
+          "n": 1024,
+          "p50_ns": 128720,
+          "p95_ns": 172280,
+          "p99_ns": 190000
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "fixed-recover-required-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {
+            "angaria::detail::recorded::ProgressStore::State::install (angaria_loss_comparison)": 1024
+          },
+          "major_faults": 1024,
+          "mappings": {
+            "source-1.progress.ang": 1024
+          }
+        },
+        "producer": {
+          "instructions": {
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 4096
+          },
+          "major_faults": 4096,
+          "mappings": {
+            "producer-2.messages.ang": 4096
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 776,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 163,
+          "n": 64510,
+          "p50_ns": 1320,
+          "p95_ns": 2440,
+          "p99_ns": 3440
+        },
+        "p99_cutoff_ns": 4480,
+        "page_first": {
+          "at_or_above_p99": 511,
+          "n": 1023,
+          "p50_ns": 4441,
+          "p95_ns": 12000,
+          "p99_ns": 48440
+        }
+      },
+      "completed": 65536,
+      "fault_to_receive_ns": {
+        "p50": 640,
+        "p99": 1600
+      },
+      "first_fault_after_first_mib": 16385,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 222,
+              "n": 48888,
+              "p50_ns": 520,
+              "p95_ns": 560,
+              "p99_ns": 560
+            },
+            "p99_cutoff_ns": 600,
+            "page_first": {
+              "at_or_above_p99": 519,
+              "n": 776,
+              "p50_ns": 600,
+              "p95_ns": 720,
+              "p99_ns": 880
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 477,
+              "n": 48888,
+              "p50_ns": 126200,
+              "p95_ns": 137000,
+              "p99_ns": 168240
+            },
+            "p99_cutoff_ns": 168320,
+            "page_first": {
+              "at_or_above_p99": 20,
+              "n": 776,
+              "p50_ns": 129200,
+              "p95_ns": 164880,
+              "p99_ns": 173920
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 86,
+              "n": 48888,
+              "p50_ns": 1320,
+              "p95_ns": 1560,
+              "p99_ns": 2760
+            },
+            "p99_cutoff_ns": 4120,
+            "page_first": {
+              "at_or_above_p99": 413,
+              "n": 776,
+              "p50_ns": 4400,
+              "p95_ns": 9680,
+              "p99_ns": 45560
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 155,
+              "n": 15624,
+              "p50_ns": 560,
+              "p95_ns": 1240,
+              "p99_ns": 1320
+            },
+            "p99_cutoff_ns": 1360,
+            "page_first": {
+              "at_or_above_p99": 20,
+              "n": 248,
+              "p50_ns": 680,
+              "p95_ns": 1440,
+              "p99_ns": 1800
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 155,
+              "n": 15624,
+              "p50_ns": 132120,
+              "p95_ns": 303840,
+              "p99_ns": 352000
+            },
+            "p99_cutoff_ns": 352080,
+            "page_first": {
+              "at_or_above_p99": 4,
+              "n": 248,
+              "p50_ns": 137560,
+              "p95_ns": 309760,
+              "p99_ns": 383480
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 54,
+              "n": 15624,
+              "p50_ns": 1440,
+              "p95_ns": 3280,
+              "p99_ns": 4160
+            },
+            "p99_cutoff_ns": 5880,
+            "page_first": {
+              "at_or_above_p99": 106,
+              "n": 247,
+              "p50_ns": 5200,
+              "p95_ns": 19520,
+              "p99_ns": 62080
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 164,
+          "n": 64512,
+          "p50_ns": 1320,
+          "p95_ns": 2440,
+          "p99_ns": 3440
+        },
+        "p99_cutoff_ns": 4480,
+        "page_first": {
+          "at_or_above_p99": 511,
+          "n": 1023,
+          "p50_ns": 4441,
+          "p95_ns": 12000,
+          "p99_ns": 48440
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": 513,
+      "receipt_fault_last_sequence": 65985,
+      "receipt_faults_before_receive": 1024,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 1014,
+          "n": 64512,
+          "p50_ns": 520,
+          "p95_ns": 800,
+          "p99_ns": 1240
+        },
+        "p99_cutoff_ns": 1240,
+        "page_first": {
+          "at_or_above_p99": 21,
+          "n": 1024,
+          "p50_ns": 600,
+          "p95_ns": 960,
+          "p99_ns": 1480
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 642,
+          "n": 64512,
+          "p50_ns": 126721,
+          "p95_ns": 191041,
+          "p99_ns": 306120
+        },
+        "p99_cutoff_ns": 306161,
+        "page_first": {
+          "at_or_above_p99": 14,
+          "n": 1024,
+          "p50_ns": 129760,
+          "p95_ns": 195280,
+          "p99_ns": 315281
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 248
+    },
+    "mixed-recover-none-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 0
+        },
+        "producer": {
+          "major_faults": 9984
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 619,
+          "n": 63840,
+          "p50_ns": 920,
+          "p95_ns": 1960,
+          "p99_ns": 3960
+        },
+        "p99_cutoff_ns": 4240,
+        "page_first": {
+          "at_or_above_p99": 33,
+          "n": 996,
+          "p50_ns": 1280,
+          "p95_ns": 2840,
+          "p99_ns": 6280
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 492,
+              "n": 48888,
+              "p50_ns": 7400,
+              "p95_ns": 13040,
+              "p99_ns": 16440
+            },
+            "p99_cutoff_ns": 16440,
+            "page_first": {
+              "at_or_above_p99": 10,
+              "n": 776,
+              "p50_ns": 7200,
+              "p95_ns": 13120,
+              "p99_ns": 17840
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 499,
+              "n": 48888,
+              "p50_ns": 920,
+              "p95_ns": 1960,
+              "p99_ns": 4560
+            },
+            "p99_cutoff_ns": 4560,
+            "page_first": {
+              "at_or_above_p99": 36,
+              "n": 776,
+              "p50_ns": 1920,
+              "p95_ns": 2800,
+              "p99_ns": 9000
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 157,
+              "n": 15624,
+              "p50_ns": 10360,
+              "p95_ns": 22240,
+              "p99_ns": 32720
+            },
+            "p99_cutoff_ns": 32720,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 10240,
+              "p95_ns": 22960,
+              "p99_ns": 40440
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 154,
+              "n": 15624,
+              "p50_ns": 1160,
+              "p95_ns": 2600,
+              "p99_ns": 5920
+            },
+            "p99_cutoff_ns": 5960,
+            "page_first": {
+              "at_or_above_p99": 11,
+              "n": 247,
+              "p50_ns": 2120,
+              "p95_ns": 5480,
+              "p99_ns": 7840
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 615,
+          "n": 64512,
+          "p50_ns": 960,
+          "p95_ns": 2000,
+          "p99_ns": 4680
+        },
+        "p99_cutoff_ns": 4760,
+        "page_first": {
+          "at_or_above_p99": 49,
+          "n": 1023,
+          "p50_ns": 1960,
+          "p95_ns": 3120,
+          "p99_ns": 7840
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 643,
+          "n": 64512,
+          "p50_ns": 7880,
+          "p95_ns": 16440,
+          "p99_ns": 26681
+        },
+        "p99_cutoff_ns": 26760,
+        "page_first": {
+          "at_or_above_p99": 14,
+          "n": 1024,
+          "p50_ns": 7720,
+          "p95_ns": 16640,
+          "p99_ns": 27720
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "mixed-recover-none-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {},
+          "major_faults": 0,
+          "mappings": {}
+        },
+        "producer": {
+          "instructions": {
+            "[unknown] (libc.so.6)": 6912,
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 3072
+          },
+          "major_faults": 9984,
+          "mappings": {
+            "producer-2.messages.ang": 9984
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 0,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 586,
+          "n": 59462,
+          "p50_ns": 960,
+          "p95_ns": 2120,
+          "p99_ns": 3040
+        },
+        "p99_cutoff_ns": 3080,
+        "page_first": {
+          "at_or_above_p99": 38,
+          "n": 809,
+          "p50_ns": 1040,
+          "p95_ns": 3000,
+          "p99_ns": 6320
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 488,
+              "n": 48888,
+              "p50_ns": 4400,
+              "p95_ns": 8520,
+              "p99_ns": 13920
+            },
+            "p99_cutoff_ns": 13960,
+            "page_first": {
+              "at_or_above_p99": 11,
+              "n": 776,
+              "p50_ns": 4320,
+              "p95_ns": 8960,
+              "p99_ns": 17160
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 473,
+              "n": 48888,
+              "p50_ns": 960,
+              "p95_ns": 2000,
+              "p99_ns": 4760
+            },
+            "p99_cutoff_ns": 4840,
+            "page_first": {
+              "at_or_above_p99": 36,
+              "n": 776,
+              "p50_ns": 1920,
+              "p95_ns": 3280,
+              "p99_ns": 9440
+            }
+          }
+        },
+        "prepared_range": {
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 155,
+              "n": 15624,
+              "p50_ns": 5080,
+              "p95_ns": 17200,
+              "p99_ns": 27200
+            },
+            "p99_cutoff_ns": 27360,
+            "page_first": {
+              "at_or_above_p99": 4,
+              "n": 248,
+              "p50_ns": 5040,
+              "p95_ns": 17240,
+              "p99_ns": 39080
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 153,
+              "n": 15624,
+              "p50_ns": 1040,
+              "p95_ns": 2480,
+              "p99_ns": 7080
+            },
+            "p99_cutoff_ns": 7200,
+            "page_first": {
+              "at_or_above_p99": 6,
+              "n": 247,
+              "p50_ns": 2040,
+              "p95_ns": 5000,
+              "p99_ns": 12480
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 615,
+          "n": 64512,
+          "p50_ns": 960,
+          "p95_ns": 2240,
+          "p99_ns": 5000
+        },
+        "p99_cutoff_ns": 5080,
+        "page_first": {
+          "at_or_above_p99": 48,
+          "n": 1023,
+          "p50_ns": 2000,
+          "p95_ns": 4720,
+          "p99_ns": 10200
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 8192,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": 0,
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 643,
+          "n": 64512,
+          "p50_ns": 4520,
+          "p95_ns": 10160,
+          "p99_ns": 21761
+        },
+        "p99_cutoff_ns": 21880,
+        "page_first": {
+          "at_or_above_p99": 13,
+          "n": 1024,
+          "p50_ns": 4480,
+          "p95_ns": 10600,
+          "p99_ns": 22760
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 0
+    },
+    "mixed-recover-required-control": {
+      "actors": {
+        "consumer": {
+          "major_faults": 1024
+        },
+        "producer": {
+          "major_faults": 9984
+        }
+      },
+      "after_first_mib_receipt_faults": null,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 484,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2400,
+          "p99_ns": 4720
+        },
+        "p99_cutoff_ns": 4880,
+        "page_first": {
+          "at_or_above_p99": 198,
+          "n": 1023,
+          "p50_ns": 4040,
+          "p95_ns": 9520,
+          "p99_ns": 44640
+        }
+      },
+      "completed": 65536,
+      "first_fault_after_first_mib": null,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 1410,
+              "n": 48888,
+              "p50_ns": 560,
+              "p95_ns": 600,
+              "p99_ns": 640
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 313,
+              "n": 776,
+              "p50_ns": 600,
+              "p95_ns": 720,
+              "p99_ns": 880
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 479,
+              "n": 48888,
+              "p50_ns": 130440,
+              "p95_ns": 140760,
+              "p99_ns": 171000
+            },
+            "p99_cutoff_ns": 171200,
+            "page_first": {
+              "at_or_above_p99": 21,
+              "n": 776,
+              "p50_ns": 131880,
+              "p95_ns": 164320,
+              "p99_ns": 176080
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 411,
+              "n": 48888,
+              "p50_ns": 1320,
+              "p95_ns": 2360,
+              "p99_ns": 4640
+            },
+            "p99_cutoff_ns": 4800,
+            "page_first": {
+              "at_or_above_p99": 108,
+              "n": 776,
+              "p50_ns": 4000,
+              "p95_ns": 8080,
+              "p99_ns": 44280
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 176,
+              "n": 15624,
+              "p50_ns": 640,
+              "p95_ns": 760,
+              "p99_ns": 840
+            },
+            "p99_cutoff_ns": 840,
+            "page_first": {
+              "at_or_above_p99": 32,
+              "n": 248,
+              "p50_ns": 720,
+              "p95_ns": 880,
+              "p99_ns": 1040
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 157,
+              "n": 15624,
+              "p50_ns": 145880,
+              "p95_ns": 176040,
+              "p99_ns": 219200
+            },
+            "p99_cutoff_ns": 219200,
+            "page_first": {
+              "at_or_above_p99": 3,
+              "n": 248,
+              "p50_ns": 153400,
+              "p95_ns": 192440,
+              "p99_ns": 220840
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 111,
+              "n": 15624,
+              "p50_ns": 1600,
+              "p95_ns": 2640,
+              "p99_ns": 4920
+            },
+            "p99_cutoff_ns": 5520,
+            "page_first": {
+              "at_or_above_p99": 48,
+              "n": 247,
+              "p50_ns": 4120,
+              "p95_ns": 10520,
+              "p99_ns": 52840
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 484,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2400,
+          "p99_ns": 4720
+        },
+        "p99_cutoff_ns": 4880,
+        "page_first": {
+          "at_or_above_p99": 198,
+          "n": 1023,
+          "p50_ns": 4040,
+          "p95_ns": 9520,
+          "p99_ns": 44640
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": null,
+      "receipt_fault_last_sequence": null,
+      "receipt_faults_before_receive": null,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 1208,
+          "n": 64512,
+          "p50_ns": 560,
+          "p95_ns": 720,
+          "p99_ns": 760
+        },
+        "p99_cutoff_ns": 760,
+        "page_first": {
+          "at_or_above_p99": 135,
+          "n": 1024,
+          "p50_ns": 600,
+          "p95_ns": 800,
+          "p99_ns": 960
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 636,
+          "n": 64512,
+          "p50_ns": 131080,
+          "p95_ns": 167720,
+          "p99_ns": 181880
+        },
+        "p99_cutoff_ns": 182240,
+        "page_first": {
+          "at_or_above_p99": 20,
+          "n": 1024,
+          "p50_ns": 132400,
+          "p95_ns": 171920,
+          "p99_ns": 204760
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": null
+    },
+    "mixed-recover-required-trace": {
+      "actors": {
+        "consumer": {
+          "instructions": {
+            "angaria::detail::recorded::ProgressStore::State::install (angaria_loss_comparison)": 1024
+          },
+          "major_faults": 1024,
+          "mappings": {
+            "source-1.progress.ang": 1024
+          }
+        },
+        "producer": {
+          "instructions": {
+            "[unknown] (libc.so.6)": 6912,
+            "angaria::detail::recorded::encode_publication_record (angaria_loss_comparison)": 3072
+          },
+          "major_faults": 9984,
+          "mappings": {
+            "producer-2.messages.ang": 9984
+          }
+        }
+      },
+      "after_first_mib_receipt_faults": 776,
+      "already_accepted_to_next_receive": {
+        "other": {
+          "at_or_above_p99": 412,
+          "n": 64509,
+          "p50_ns": 1360,
+          "p95_ns": 2640,
+          "p99_ns": 4800
+        },
+        "p99_cutoff_ns": 5000,
+        "page_first": {
+          "at_or_above_p99": 262,
+          "n": 1023,
+          "p50_ns": 4480,
+          "p95_ns": 10200,
+          "p99_ns": 44440
+        }
+      },
+      "completed": 65536,
+      "fault_to_receive_ns": {
+        "p50": 640,
+        "p99": 1680
+      },
+      "first_fault_after_first_mib": 16385,
+      "page_bytes": 4096,
+      "phases": {
+        "later_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 2710,
+              "n": 48888,
+              "p50_ns": 560,
+              "p95_ns": 640,
+              "p99_ns": 640
+            },
+            "p99_cutoff_ns": 640,
+            "page_first": {
+              "at_or_above_p99": 443,
+              "n": 776,
+              "p50_ns": 640,
+              "p95_ns": 760,
+              "p99_ns": 920
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 481,
+              "n": 48888,
+              "p50_ns": 132320,
+              "p95_ns": 142920,
+              "p99_ns": 173640
+            },
+            "p99_cutoff_ns": 173720,
+            "page_first": {
+              "at_or_above_p99": 20,
+              "n": 776,
+              "p50_ns": 134000,
+              "p95_ns": 168520,
+              "p99_ns": 176360
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 361,
+              "n": 48888,
+              "p50_ns": 1360,
+              "p95_ns": 2440,
+              "p99_ns": 4720
+            },
+            "p99_cutoff_ns": 4880,
+            "page_first": {
+              "at_or_above_p99": 147,
+              "n": 776,
+              "p50_ns": 4400,
+              "p95_ns": 8200,
+              "p99_ns": 44320
+            }
+          }
+        },
+        "prepared_range": {
+          "ack": {
+            "other": {
+              "at_or_above_p99": 211,
+              "n": 15624,
+              "p50_ns": 640,
+              "p95_ns": 1360,
+              "p99_ns": 1560
+            },
+            "p99_cutoff_ns": 1560,
+            "page_first": {
+              "at_or_above_p99": 16,
+              "n": 248,
+              "p50_ns": 720,
+              "p95_ns": 1600,
+              "p99_ns": 1880
+            }
+          },
+          "delivery": {
+            "other": {
+              "at_or_above_p99": 155,
+              "n": 15624,
+              "p50_ns": 146280,
+              "p95_ns": 329561,
+              "p99_ns": 359561
+            },
+            "p99_cutoff_ns": 359840,
+            "page_first": {
+              "at_or_above_p99": 4,
+              "n": 248,
+              "p50_ns": 151280,
+              "p95_ns": 334840,
+              "p99_ns": 376641
+            }
+          },
+          "service": {
+            "other": {
+              "at_or_above_p99": 102,
+              "n": 15624,
+              "p50_ns": 1600,
+              "p95_ns": 3520,
+              "p99_ns": 5800
+            },
+            "p99_cutoff_ns": 6760,
+            "page_first": {
+              "at_or_above_p99": 57,
+              "n": 247,
+              "p50_ns": 5120,
+              "p95_ns": 16720,
+              "p99_ns": 54480
+            }
+          }
+        }
+      },
+      "previous_completion_to_receive": {
+        "other": {
+          "at_or_above_p99": 414,
+          "n": 64512,
+          "p50_ns": 1360,
+          "p95_ns": 2640,
+          "p99_ns": 4800
+        },
+        "p99_cutoff_ns": 5000,
+        "page_first": {
+          "at_or_above_p99": 262,
+          "n": 1023,
+          "p50_ns": 4480,
+          "p95_ns": 10200,
+          "p99_ns": 44440
+        }
+      },
+      "receipt_base": 8192,
+      "receipt_bytes": 64,
+      "receipt_end": 4236288,
+      "receipt_fault_first_sequence": 513,
+      "receipt_fault_last_sequence": 65985,
+      "receipt_faults_before_receive": 1024,
+      "receive_to_ack": {
+        "other": {
+          "at_or_above_p99": 720,
+          "n": 64512,
+          "p50_ns": 560,
+          "p95_ns": 840,
+          "p99_ns": 1400
+        },
+        "p99_cutoff_ns": 1400,
+        "page_first": {
+          "at_or_above_p99": 20,
+          "n": 1024,
+          "p50_ns": 640,
+          "p95_ns": 960,
+          "p99_ns": 1600
+        }
+      },
+      "send_start_to_receive": {
+        "other": {
+          "at_or_above_p99": 643,
+          "n": 64512,
+          "p50_ns": 133040,
+          "p95_ns": 197320,
+          "p99_ns": 333841
+        },
+        "p99_cutoff_ns": 333921,
+        "page_first": {
+          "at_or_above_p99": 13,
+          "n": 1024,
+          "p50_ns": 134681,
+          "p95_ns": 200121,
+          "p99_ns": 340800
+        }
+      },
+      "seq_period": 64,
+      "within_first_mib_receipt_faults": 248
+    }
+  }
+}

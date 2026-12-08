@@ -1,0 +1,777 @@
+{
+  "definitions": {
+    "launch_to_ready": "Parent monotonic time from before launching the standalone consumer to its READY record, including exec, admission and worker allocation.",
+    "residency": "The external read-only mincore mapping observes file-cache residency before reading the header. Only pages fully within each region count. Tail residency can include filesystem readahead; these observations do not identify its cause or measure consumer page-table faults.",
+    "paired_delta": "Median candidate minus baseline within the six matched pairs. The range gives the smallest and largest within-pair difference.",
+    "faults": "wait4 faults are whole-process counts through intentional EOF at READY. ready_*_faults are Linux /proc snapshots while the process waits.",
+    "rss": "READY RSS is a live process snapshot. wait4 peak RSS is a lifetime high-water mark and may reflect an earlier phase."
+  },
+  "mac": {
+    "host": "SalvatoacStudio",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "worker_sha256": {
+      "baseline": "1bafbcdb8655e74585f3c10080ab9dea5e886f47aeec3d62bfdaebf28c003fdb",
+      "candidate": "b252da2669592f64d98b3684823fa78e8392d63f23ae3c9dc813a03065b20ab1"
+    },
+    "sessions": 24,
+    "observations": 48,
+    "profiles": {
+      "recover-required": {
+        "first": {
+          "launch_to_ready_ns": {
+            "baseline": 7755625.0,
+            "candidate": 7716562.5,
+            "paired_delta": -85021.0,
+            "paired_delta_range": [
+              -555626,
+              206876
+            ]
+          },
+          "ready_rss_bytes": {
+            "baseline": 3932160.0,
+            "candidate": 3956736.0,
+            "paired_delta": 16384.0,
+            "paired_delta_range": [
+              16384,
+              32768
+            ]
+          },
+          "peak_rss_bytes": {
+            "baseline": 4128768.0,
+            "candidate": 4857856.0,
+            "paired_delta": 737280.0,
+            "paired_delta_range": [
+              671744,
+              753664
+            ]
+          },
+          "minor_faults": {
+            "baseline": 563.5,
+            "candidate": 563.5,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -3,
+              3
+            ]
+          },
+          "major_faults": {
+            "baseline": 10.0,
+            "candidate": 74.0,
+            "paired_delta": 64.0,
+            "paired_delta_range": [
+              64,
+              64
+            ]
+          },
+          "prefix_full_pages": {
+            "baseline": 63.0,
+            "candidate": 63.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 63.0,
+            "paired_delta": 63.0,
+            "paired_delta_range": [
+              63,
+              63
+            ]
+          },
+          "tail_full_pages": {
+            "baseline": 64.0,
+            "candidate": 64.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          }
+        },
+        "reopen": {
+          "launch_to_ready_ns": {
+            "baseline": 4529958.5,
+            "candidate": 4585645.5,
+            "paired_delta": -89313.0,
+            "paired_delta_range": [
+              -360333,
+              348750
+            ]
+          },
+          "ready_rss_bytes": {
+            "baseline": 3866624.0,
+            "candidate": 3899392.0,
+            "paired_delta": 24576.0,
+            "paired_delta_range": [
+              0,
+              49152
+            ]
+          },
+          "peak_rss_bytes": {
+            "baseline": 4071424.0,
+            "candidate": 4096000.0,
+            "paired_delta": 16384.0,
+            "paired_delta_range": [
+              0,
+              49152
+            ]
+          },
+          "minor_faults": {
+            "baseline": 557.0,
+            "candidate": 558.5,
+            "paired_delta": 2.0,
+            "paired_delta_range": [
+              0,
+              3
+            ]
+          },
+          "major_faults": {
+            "baseline": 2.0,
+            "candidate": 2.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_full_pages": {
+            "baseline": 63.0,
+            "candidate": 63.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 63.0,
+            "paired_delta": 63.0,
+            "paired_delta_range": [
+              63,
+              63
+            ]
+          },
+          "tail_full_pages": {
+            "baseline": 64.0,
+            "candidate": 64.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "recover-none": {
+        "first": {
+          "launch_to_ready_ns": {
+            "baseline": 7459854.5,
+            "candidate": 7184166.5,
+            "paired_delta": -301771.0,
+            "paired_delta_range": [
+              -747500,
+              907876
+            ]
+          },
+          "ready_rss_bytes": {
+            "baseline": 3932160.0,
+            "candidate": 3948544.0,
+            "paired_delta": 16384.0,
+            "paired_delta_range": [
+              0,
+              49152
+            ]
+          },
+          "peak_rss_bytes": {
+            "baseline": 4104192.0,
+            "candidate": 4136960.0,
+            "paired_delta": 32768.0,
+            "paired_delta_range": [
+              -16384,
+              49152
+            ]
+          },
+          "minor_faults": {
+            "baseline": 560.5,
+            "candidate": 562.5,
+            "paired_delta": 2.0,
+            "paired_delta_range": [
+              -1,
+              4
+            ]
+          },
+          "major_faults": {
+            "baseline": 10.0,
+            "candidate": 10.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_full_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_full_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          }
+        },
+        "reopen": {
+          "launch_to_ready_ns": {
+            "baseline": 4735833.5,
+            "candidate": 4642042.0,
+            "paired_delta": -10937.0,
+            "paired_delta_range": [
+              -659709,
+              936583
+            ]
+          },
+          "ready_rss_bytes": {
+            "baseline": 3874816.0,
+            "candidate": 3899392.0,
+            "paired_delta": 24576.0,
+            "paired_delta_range": [
+              0,
+              32768
+            ]
+          },
+          "peak_rss_bytes": {
+            "baseline": 4063232.0,
+            "candidate": 4096000.0,
+            "paired_delta": 32768.0,
+            "paired_delta_range": [
+              16384,
+              49152
+            ]
+          },
+          "minor_faults": {
+            "baseline": 555.0,
+            "candidate": 557.0,
+            "paired_delta": 2.0,
+            "paired_delta_range": [
+              2,
+              3
+            ]
+          },
+          "major_faults": {
+            "baseline": 2.0,
+            "candidate": 2.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_full_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_full_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "neo": {
+    "host": "neo",
+    "platform": "Linux-5.15.0-203-generic-aarch64-with-glibc2.35",
+    "worker_sha256": {
+      "baseline": "f3c783b5f5ee72ef001fe529e447fa7c50bdda05865454974a67dcccf978c88a",
+      "candidate": "6016cb4dcf3728357e4e6b37eef7b08ea146557432e39933d29ae566f07526ec"
+    },
+    "sessions": 24,
+    "observations": 48,
+    "profiles": {
+      "recover-required": {
+        "first": {
+          "launch_to_ready_ns": {
+            "baseline": 5146648.0,
+            "candidate": 6407949.5,
+            "paired_delta": 1342521.5,
+            "paired_delta_range": [
+              -464120,
+              4246046
+            ]
+          },
+          "ready_rss_bytes": {
+            "baseline": 4845568.0,
+            "candidate": 4786176.0,
+            "paired_delta": -65536.0,
+            "paired_delta_range": [
+              -69632,
+              -49152
+            ]
+          },
+          "peak_rss_bytes": {
+            "baseline": 19888128.0,
+            "candidate": 19890176.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -16384,
+              618496
+            ]
+          },
+          "minor_faults": {
+            "baseline": 199.0,
+            "candidate": 199.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -1,
+              1
+            ]
+          },
+          "major_faults": {
+            "baseline": 19.0,
+            "candidate": 275.0,
+            "paired_delta": 256.0,
+            "paired_delta_range": [
+              256,
+              256
+            ]
+          },
+          "ready_minor_faults": {
+            "baseline": 187.0,
+            "candidate": 187.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -1,
+              1
+            ]
+          },
+          "ready_major_faults": {
+            "baseline": 17.0,
+            "candidate": 273.0,
+            "paired_delta": 256.0,
+            "paired_delta_range": [
+              256,
+              256
+            ]
+          },
+          "prefix_full_pages": {
+            "baseline": 256.0,
+            "candidate": 256.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_resident_pages": {
+            "baseline": 30.0,
+            "candidate": 256.0,
+            "paired_delta": 226.0,
+            "paired_delta_range": [
+              226,
+              226
+            ]
+          },
+          "tail_full_pages": {
+            "baseline": 259.0,
+            "candidate": 259.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 62.0,
+            "paired_delta": 62.0,
+            "paired_delta_range": [
+              62,
+              62
+            ]
+          }
+        },
+        "reopen": {
+          "launch_to_ready_ns": {
+            "baseline": 4011725.5,
+            "candidate": 3654525.0,
+            "paired_delta": -602361.0,
+            "paired_delta_range": [
+              -1212962,
+              28601
+            ]
+          },
+          "ready_rss_bytes": {
+            "baseline": 4710400.0,
+            "candidate": 4642816.0,
+            "paired_delta": -65536.0,
+            "paired_delta_range": [
+              -73728,
+              -61440
+            ]
+          },
+          "peak_rss_bytes": {
+            "baseline": 19890176.0,
+            "candidate": 19890176.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -20480,
+              73728
+            ]
+          },
+          "minor_faults": {
+            "baseline": 199.0,
+            "candidate": 199.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -2,
+              1
+            ]
+          },
+          "major_faults": {
+            "baseline": 7.0,
+            "candidate": 7.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "ready_minor_faults": {
+            "baseline": 187.0,
+            "candidate": 187.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -2,
+              1
+            ]
+          },
+          "ready_major_faults": {
+            "baseline": 5.0,
+            "candidate": 5.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_full_pages": {
+            "baseline": 256.0,
+            "candidate": 256.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_resident_pages": {
+            "baseline": 30.0,
+            "candidate": 256.0,
+            "paired_delta": 226.0,
+            "paired_delta_range": [
+              226,
+              226
+            ]
+          },
+          "tail_full_pages": {
+            "baseline": 259.0,
+            "candidate": 259.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 62.0,
+            "paired_delta": 62.0,
+            "paired_delta_range": [
+              62,
+              62
+            ]
+          }
+        }
+      },
+      "recover-none": {
+        "first": {
+          "launch_to_ready_ns": {
+            "baseline": 4912047.0,
+            "candidate": 4684586.5,
+            "paired_delta": 16919.5,
+            "paired_delta_range": [
+              -1138882,
+              1301482
+            ]
+          },
+          "ready_rss_bytes": {
+            "baseline": 4851712.0,
+            "candidate": 4788224.0,
+            "paired_delta": -65536.0,
+            "paired_delta_range": [
+              -86016,
+              -49152
+            ]
+          },
+          "peak_rss_bytes": {
+            "baseline": 19896320.0,
+            "candidate": 19892224.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -8192,
+              4096
+            ]
+          },
+          "minor_faults": {
+            "baseline": 199.0,
+            "candidate": 199.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              1
+            ]
+          },
+          "major_faults": {
+            "baseline": 19.0,
+            "candidate": 19.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "ready_minor_faults": {
+            "baseline": 187.0,
+            "candidate": 187.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              1
+            ]
+          },
+          "ready_major_faults": {
+            "baseline": 17.0,
+            "candidate": 17.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_full_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_full_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          }
+        },
+        "reopen": {
+          "launch_to_ready_ns": {
+            "baseline": 4490526.5,
+            "candidate": 4981847.5,
+            "paired_delta": 104880.0,
+            "paired_delta_range": [
+              -691202,
+              1357842
+            ]
+          },
+          "ready_rss_bytes": {
+            "baseline": 4704256.0,
+            "candidate": 4644864.0,
+            "paired_delta": -63488.0,
+            "paired_delta_range": [
+              -69632,
+              -53248
+            ]
+          },
+          "peak_rss_bytes": {
+            "baseline": 19896320.0,
+            "candidate": 19900416.0,
+            "paired_delta": 2048.0,
+            "paired_delta_range": [
+              -4096,
+              8192
+            ]
+          },
+          "minor_faults": {
+            "baseline": 199.0,
+            "candidate": 198.5,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -1,
+              1
+            ]
+          },
+          "major_faults": {
+            "baseline": 7.0,
+            "candidate": 7.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "ready_minor_faults": {
+            "baseline": 187.0,
+            "candidate": 186.5,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              -1,
+              1
+            ]
+          },
+          "ready_major_faults": {
+            "baseline": 5.0,
+            "candidate": 5.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_full_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "prefix_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_full_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          },
+          "tail_resident_pages": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "paired_delta": 0.0,
+            "paired_delta_range": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}
