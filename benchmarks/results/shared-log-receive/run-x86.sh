@@ -31,12 +31,19 @@ rows = {
     for row in [tuple(map(int, line.split(",")[:3]))]
     if row[0] in allowed
 }
-eligible = [group for group in permutations(sorted(rows), 3) if len({rows[cpu] for cpu in group}) == 3]
+eligible = [
+    (producer, consumer, second)
+    for producer, consumer, second in permutations(sorted(rows), 3)
+    if rows[consumer] not in (rows[producer], rows[second])
+]
 if not eligible:
-    raise RuntimeError("Three distinct guest cores are required for the distinct-input comparison")
-producer, consumer, second = (2, 3, 1) if (2, 3, 1) in eligible else eligible[-1]
+    raise RuntimeError("Need two producer vCPUs isolated from the consumer's guest core")
+producer, consumer, second = max(eligible, key=lambda group: (
+    len({rows[cpu] for cpu in group}), group[:2] == (2, 3), group))
 (p / "placement.json").write_text(json.dumps(dict(allowed=allowed, producer=producer, consumer=consumer,
-                                                   second_producer=second), indent=2) + "\n")
+                                                   second_producer=second,
+                                                   producers_share_core=rows[producer] == rows[second]),
+                                             indent=2) + "\n")
 PY
 snapshot() {
   date -u
