@@ -1,0 +1,26 @@
+{
+  "archive_id": "2026-12-07-segment-tuning-0.10.8",
+  "archive_index_sha256": "e175e27bd1fdeb87e3f8746972a43a0a9c1bf6edda780a51c2ba199832a6045b",
+  "checksums_sha256": "b4684538774c20c27e37b2aa3854c7dd4912338829a6127ffc9083a82be68a79",
+  "files": [
+    {
+      "archive_path": "controllers.tar.gz",
+      "bytes": 864,
+      "path": "benchmarks/results/segment-tuning/raw/controllers.tar.gz",
+      "sha256": "7bfc7895acd01b7a0aab32db499ef867351ede8ad6691e2b2d5f7e0d830ac34b"
+    },
+    {
+      "archive_path": "mac.tar.gz",
+      "bytes": 41400202,
+      "path": "benchmarks/results/segment-tuning/raw/mac.tar.gz",
+      "sha256": "b9c5f90b8b8f4649b15fc640ccb95bec50cbd56b6f37c72276c46486a76d1a21"
+    },
+    {
+      "archive_path": "neo.tar.gz",
+      "bytes": 44495645,
+      "path": "benchmarks/results/segment-tuning/raw/neo.tar.gz",
+      "sha256": "703fe9f16abade645f7913a6fe1c4945074b4ad741b0d9744c38afb80f3e3e6e"
+    }
+  ],
+  "format": "angaria-segment-tuning-tool-validation-v1"
+}

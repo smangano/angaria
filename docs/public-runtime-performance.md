@@ -1,5 +1,31 @@
 # Public runtime performance qualification
 
+## Tune producer segment size
+
+Use the segment-size sweep on Linux or macOS to compare several values of [`producer_log_segment_bytes`](configuration.md#tasks). The sweep uses one recorded producer, one consumer, a fixed payload and a fresh Session for each trial. Point `--session-root` to an existing directory on the filesystem where your recorded Session will run. The worker creates and removes its own temporary Sessions there. It stores measurements separately under `--output`, which must be a new directory.
+
+```sh
+cmake -S . -B build/segment-tuning -DCMAKE_BUILD_TYPE=Release \
+  -DANGARIA_BUILD_IPC_COMPARISON=ON -DANGARIA_ENABLE_DIAGNOSTICS=OFF
+cmake --build build/segment-tuning --target angaria_source_selection_comparison
+python3 -B benchmarks/tune_segment_size.py run \
+  build/segment-tuning/angaria_source_selection_comparison \
+  --session-root /path/on/your/recording-volume \
+  --output build/segment-size-results
+```
+
+The default compares 256 KiB, 1 MiB and 4 MiB with 1,024-byte messages, 64 Queue credits, acknowledgment `none` and 100,000 offers per second. It runs three rounds with the same message count across sizes and at least 12 rotations at the largest size. Use `--segments-kib`, `--payload-bytes`, `--credits`, `--acknowledgment required` and `--offer-rate` to match your workload. Use `--offer-rate 0` in a separate run to measure saturated throughput. If nearby sizes produce similar results, increase `--rounds` and repeat with the machine under a comparable load.
+
+- **For paced latency**, start with scheduled-delivery p99 and p99.9. Scheduled latency starts when a message was due. Actual-offer latency starts when the producer began offering it. A stall can make later offers miss their scheduled times. At p99.9, roughly one message in a thousand is slower than the reported value.
+- **For throughput**, compare completed messages per second in the saturated run. Check the longest rotation send in each trial and the allocated log bytes before choosing. At a fixed offer rate, similar throughput can accompany very different delays.
+- **Apply the size** in the producer's `[[tasks]]` entry. The tool takes KiB and the TOML key takes bytes. For example, `--segments-kib 256 1024 4096` compares 262,144, 1,048,576 and 4,194,304 bytes. Confirm the result with the application's workload before adopting it. The sweep uses bounded segmented recording. Disk-limited recording also writes a disk index, so confirm with that profile if you use it.
+
+In the 1,024-byte benchmark at 100,000 offers per second, increasing the segment size from 256 KiB to 4 MiB moved None-mode scheduled p99 from 124 to 50 µs on Neo Linux ARM64 with ext4 and from 213 to 651 µs on Mac Studio with APFS. Scheduled p99.9 rose on both hosts. The 1 MiB setting produced the highest saturated throughput on that Mac. [Benchmark provenance and native tool validation](../benchmarks/results/segment-tuning/REPORT.md)
+
+The output directory contains the per-trial metrics in `results.json`, both workers' original timing samples and logs, and recorded extent headers. Recheck it with `python3 -B benchmarks/tune_segment_size.py verify build/segment-size-results`.
+
+## Public runtime benchmark history
+
 Framework **0.5.2** adds [multi-input Source qualification](../benchmarks/results/milestone-5-source-selection/REPORT.md): 723 retained attempts, matched 0.4.43 controls, ordinary-send and shared/distinct-producer matrices, plus native correctness smokes. None throughput remains near baseline in matched controls, while Required throughput and latency regress. Read the report for exact Linux/Mac costs and the follow-up priorities. Its ordinary-send and historical status-lookup workloads remain separate. The [919-attempt hot-path follow-up](../benchmarks/results/milestone-5-source-hot-path/REPORT.md) compares optimized receive/ACK against both the earlier PR head and milestone 4 on each host. Linux Required throughput improves 7.1%/6.9%/3.7% versus the earlier PR head; p50 improves and p99 remains mixed. The original milestone-4 gap and unfavorable Mac observations remain explicit. The later [727-attempt reader/progress qualification](../benchmarks/results/milestone-5-reader-progress/REPORT.md) measures acquired-cut/fresh-record reuse and operation-specific progress updates against that optimized head. Linux Required throughput improves another 9.2%/5.8%/3.9% in the three separate payload populations, with lower median delivery latency in every pair. None throughput changes are small and mixed; the original milestone-4 gap and Mac regressions remain documented. The [receipt-cache follow-up](../benchmarks/results/milestone-5-receipt-cache/REPORT.md) measures less than 1% Linux Required throughput improvement against that preceding optimized head, with lower median latency but small None throughput regressions and mixed Mac results. Its independent milestone-4 control and all original attempts remain separate. The methodology and earlier public-admission studies follow below.
 
 Framework **0.4.39**, milestone step **4.37**, measures public runtime admission through the same API used by applications: `Session`, `Task`, `QueueWriter` and `SourceQueueSet`. The public adapters do not construct a private catalog, schema reference, log owner or endpoint. Registration, activation, claims, reservation and live warmup finish before the measured suffix starts.

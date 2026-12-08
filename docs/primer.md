@@ -1345,6 +1345,8 @@ The archive replayed three frames after the writer closed.
 
 `producer_log_bytes` is the total budget for the control file and all segment files. Segment headers and unused space skipped when an append advances to the next segment count toward that budget. A single encoded record must fit inside one segment. `send()` can return `LogFull` while the Queue still has credit. Receiving or acknowledging a frame leaves its accepted bytes available for replay. [Task storage settings](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
 
+For a real application, compare several segment sizes on the disk that will hold your Session. A larger segment means fewer file allocations during a stream. Each allocation can still delay a send, and a delay can affect the messages that follow it. [Try the segment-size benchmark](public-runtime-performance.md#tune-producer-segment-size)
+
 ## 29. Keep the Queue small as the recording grows
 
 The [TOML setup](../examples/primer/disk-limited-recording.toml) sets `producer_log_disk_limited = true` and `producer_log_segment_bytes = 8192` on `Recorder`. Disk-limited recording grows in segments as the filesystem can allocate them. The recording Task uses a reliable direct Queue and its Source uses `acknowledgment = "none"`.
