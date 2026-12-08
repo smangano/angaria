@@ -1,0 +1,50 @@
+{
+  "archive_id": "2026-12-07-required-progress-publication-7f4e59c",
+  "archive_index_sha256": "2236fa04a5fd4f69bd12206beeeff0716da4fec20f325d3c258fa630f6f82da7",
+  "checksums_sha256": "5dcbadba63a7ae8d3b58c087b3e7109ec715cab5871e1b47485ce6c457f3e9f3",
+  "files": [
+    {
+      "archive_path": "codegen.tar.gz",
+      "bytes": 2631,
+      "path": "benchmarks/results/required-progress-publication/raw/codegen.tar.gz",
+      "sha256": "e7d1b4a9500548bbedf7d34f7cb4297f5a5981ac8fd1d8f93e2fbb83d3a9b315"
+    },
+    {
+      "archive_path": "mac-host.tar.gz",
+      "bytes": 243674402,
+      "path": "benchmarks/results/required-progress-publication/raw/mac-host.tar.gz",
+      "sha256": "5e87c7727b80ec2ffd0417ef46d434ab2b9c2bea0e1734bb127abd0ba51f04de"
+    },
+    {
+      "archive_path": "neo-host.tar.gz",
+      "bytes": 179614116,
+      "path": "benchmarks/results/required-progress-publication/raw/neo-host.tar.gz",
+      "sha256": "6be539b96cf8217ddb2d8e6c27ccd93e9ebf4cfcf698eb8c5dd292aba5210613"
+    },
+    {
+      "archive_path": "ops-preflight.tar.gz",
+      "bytes": 114344,
+      "path": "benchmarks/results/required-progress-publication/raw/ops-preflight.tar.gz",
+      "sha256": "11b32b5ba49afedee2baa84bd66d865c642ce8b839fb6710d49407b37625c718"
+    },
+    {
+      "archive_path": "role-profile.tar.gz",
+      "bytes": 4706,
+      "path": "benchmarks/results/required-progress-publication/raw/role-profile.tar.gz",
+      "sha256": "460d305d45e63dc032136d943bb82a5d8afac482f8fa512a42c0fdb3ebac4c7e"
+    },
+    {
+      "archive_path": "selection.tar.gz",
+      "bytes": 2312,
+      "path": "benchmarks/results/required-progress-publication/raw/selection.tar.gz",
+      "sha256": "21657945d8fa41e8d950c4606273e1414bd932e7a5ec0a70dd5f66b7b98aa587"
+    },
+    {
+      "archive_path": "source.tar.gz",
+      "bytes": 5262581,
+      "path": "benchmarks/results/required-progress-publication/raw/source.tar.gz",
+      "sha256": "66450b66ba4fddb09c60fb7d06a736e0f546f896f94de95ede220ec9f449accb"
+    }
+  ],
+  "format": "angaria-required-progress-publication-archive-v1"
+}

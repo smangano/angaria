@@ -1,0 +1,705 @@
+{
+  "build_id": "cf050f83126dda73c85830d528d369aa0f7ca3c1",
+  "cells": {
+    "record-recover-none-fixed-64-precomputed": {
+      "completed": 65536,
+      "counts": {
+        "other_anchored": 3115
+      },
+      "estimated_user_cycles_per_message": {
+        "other_anchored": 2376.556396484375
+      },
+      "exclusive": {
+        "acknowledge": {},
+        "issue": {}
+      },
+      "nested_inclusive": {
+        "acknowledge": {},
+        "issue": {}
+      },
+      "public_api_samples": {
+        "other": 349,
+        "receive": 2766
+      },
+      "sampled_byte_write_instructions": [],
+      "samples": 3115,
+      "top_publication_locations": {
+        "acknowledge": [],
+        "issue": []
+      },
+      "unknown_leaf": {
+        "other_anchored": 286
+      }
+    },
+    "record-recover-none-mixed-precomputed": {
+      "completed": 65536,
+      "counts": {
+        "other_anchored": 3758
+      },
+      "estimated_user_cycles_per_message": {
+        "other_anchored": 2867.12646484375
+      },
+      "exclusive": {
+        "acknowledge": {},
+        "issue": {}
+      },
+      "nested_inclusive": {
+        "acknowledge": {},
+        "issue": {}
+      },
+      "public_api_samples": {
+        "other": 455,
+        "receive": 3303
+      },
+      "sampled_byte_write_instructions": [],
+      "samples": 3758,
+      "top_publication_locations": {
+        "acknowledge": [],
+        "issue": []
+      },
+      "unknown_leaf": {
+        "other_anchored": 266
+      }
+    },
+    "record-recover-required-fixed-64-precomputed": {
+      "completed": 65536,
+      "counts": {
+        "acknowledge": 846,
+        "issue": 917,
+        "other_anchored": 4703
+      },
+      "estimated_user_cycles_per_message": {
+        "acknowledge": 645.44677734375,
+        "issue": 699.615478515625,
+        "other_anchored": 3588.104248046875
+      },
+      "exclusive": {
+        "acknowledge": {
+          "encode_image": 353,
+          "install": 47,
+          "outside_publication": 344,
+          "publish": 102
+        },
+        "issue": {
+          "encode_image": 344,
+          "install": 43,
+          "outside_publication": 330,
+          "publish": 200
+        }
+      },
+      "nested_inclusive": {
+        "acknowledge": {
+          "byte_write": 295,
+          "checkpoint": 8,
+          "encode_image": 353,
+          "install": 47,
+          "publication_path": 502,
+          "publish": 499,
+          "selector_or_applied_store": 73
+        },
+        "issue": {
+          "byte_write": 289,
+          "checkpoint": 1,
+          "encode_image": 344,
+          "install": 43,
+          "publication_path": 587,
+          "publish": 585,
+          "selector_or_applied_store": 171
+        }
+      },
+      "public_api_samples": {
+        "acknowledge": 1380,
+        "other": 680,
+        "receive": 4406
+      },
+      "sampled_byte_write_instructions": [
+        {
+          "assembly": "mov v1.b[4], v20.b[0]",
+          "offset": "0x14a9fc",
+          "samples": 18,
+          "word": "6e090681"
+        },
+        {
+          "assembly": "mov v0.b[8], v5.b[0]",
+          "offset": "0x14aa64",
+          "samples": 17,
+          "word": "6e1104a0"
+        },
+        {
+          "assembly": "str q0, [sp, #0xb0]",
+          "offset": "0x14a964",
+          "samples": 17,
+          "word": "3d802fe0"
+        },
+        {
+          "assembly": "stp q0, q3, [sp, #0x140]",
+          "offset": "0x14ae98",
+          "samples": 14,
+          "word": "ad0a0fe0"
+        },
+        {
+          "assembly": "mov v7.b[0], v30.b[0]",
+          "offset": "0x14af04",
+          "samples": 14,
+          "word": "6e0107c7"
+        },
+        {
+          "assembly": "b 0x14aabc",
+          "offset": "0x14afb4",
+          "samples": 13,
+          "word": "17fffec2"
+        },
+        {
+          "assembly": "ushr d19, d5, #0x20",
+          "offset": "0x14b10c",
+          "samples": 12,
+          "word": "7f6004b3"
+        },
+        {
+          "assembly": "ushr d3, d5, #0x8",
+          "offset": "0x14aea4",
+          "samples": 11,
+          "word": "7f7804a3"
+        },
+        {
+          "assembly": "mov v2.b[7], v19.b[0]",
+          "offset": "0x14a83c",
+          "samples": 11,
+          "word": "6e0f0662"
+        },
+        {
+          "assembly": "str d6, [sp, #0x1d0]",
+          "offset": "0x14b1a0",
+          "samples": 11,
+          "word": "fd00ebe6"
+        },
+        {
+          "assembly": "mov v0.b[1], v7.b[0]",
+          "offset": "0x14a9dc",
+          "samples": 8,
+          "word": "6e0304e0"
+        },
+        {
+          "assembly": "mov v0.b[9], v22.b[0]",
+          "offset": "0x14b170",
+          "samples": 8,
+          "word": "6e1306c0"
+        },
+        {
+          "assembly": "ushr d27, d2, #0x8",
+          "offset": "0x14af14",
+          "samples": 8,
+          "word": "7f78045b"
+        },
+        {
+          "assembly": "str q0, [sp, #0xf0]",
+          "offset": "0x14aab0",
+          "samples": 7,
+          "word": "3d803fe0"
+        },
+        {
+          "assembly": "str d18, [sp, #0xd0]",
+          "offset": "0x14a980",
+          "samples": 7,
+          "word": "fd006bf2"
+        },
+        {
+          "assembly": "ushr d23, d19, #0x8",
+          "offset": "0x14ad98",
+          "samples": 7,
+          "word": "7f780677"
+        }
+      ],
+      "samples": 6466,
+      "top_publication_locations": {
+        "acknowledge": [
+          [
+            "byte_operations.h:35 (recorded_progress.cpp:1226)",
+            289
+          ],
+          [
+            "[unknown] (libc.so.6)",
+            43
+          ],
+          [
+            "native_atomic.cpp:154",
+            28
+          ],
+          [
+            "recorded_progress.cpp:1194 (recorded_progress.cpp:1194)",
+            16
+          ],
+          [
+            "wire_codes.h:23 (recorded_progress.cpp:1226)",
+            12
+          ],
+          [
+            "recorded_progress.cpp:276 (recorded_progress.cpp:1226)",
+            10
+          ],
+          [
+            "recorded_progress.cpp:828 (recorded_progress.cpp:1231)",
+            7
+          ],
+          [
+            "byte_operations.h:33 (recorded_progress.cpp:1226)",
+            6
+          ],
+          [
+            "recorded_progress.cpp:437 (recorded_progress.cpp:1226)",
+            6
+          ],
+          [
+            ":0",
+            6
+          ],
+          [
+            "recorded_progress.cpp:363 (recorded_progress.cpp:1226)",
+            6
+          ],
+          [
+            "stl_algobase.h:432 (recorded_progress.cpp:1209)",
+            4
+          ],
+          [
+            "recorded_progress.cpp:858 (recorded_progress.cpp:1229)",
+            4
+          ],
+          [
+            "recorded_progress.cpp:1187 (recorded_progress.cpp:1187)",
+            4
+          ],
+          [
+            "recorded_progress.cpp:1271 (recorded_progress.cpp:1271)",
+            4
+          ],
+          [
+            "recorded_progress.cpp:848 (recorded_progress.cpp:1172)",
+            3
+          ]
+        ],
+        "issue": [
+          [
+            "byte_operations.h:35 (recorded_progress.cpp:1226)",
+            282
+          ],
+          [
+            "native_atomic.cpp:154",
+            125
+          ],
+          [
+            "[unknown] (libc.so.6)",
+            49
+          ],
+          [
+            "recorded_progress.cpp:276 (recorded_progress.cpp:1226)",
+            14
+          ],
+          [
+            "recorded_progress.cpp:1194 (recorded_progress.cpp:1194)",
+            11
+          ],
+          [
+            "wire_codes.h:23 (recorded_progress.cpp:1226)",
+            10
+          ],
+          [
+            "optional:433 (recorded_progress.cpp:1226)",
+            7
+          ],
+          [
+            "recorded_progress.cpp:1220 (recorded_progress.cpp:1220)",
+            7
+          ],
+          [
+            "byte_operations.h:33 (recorded_progress.cpp:1226)",
+            7
+          ],
+          [
+            "recorded_progress.cpp:858 (recorded_progress.cpp:1229)",
+            7
+          ],
+          [
+            "[unknown] ([unknown])",
+            6
+          ],
+          [
+            "recorded_progress.cpp:1271 (recorded_progress.cpp:1271)",
+            6
+          ],
+          [
+            "recorded_progress.cpp:437 (recorded_progress.cpp:1226)",
+            5
+          ],
+          [
+            "recorded_progress.cpp:1215 (recorded_progress.cpp:1215)",
+            5
+          ],
+          [
+            "recorded_progress.cpp:1218 (recorded_progress.cpp:1218)",
+            4
+          ],
+          [
+            ":0",
+            4
+          ]
+        ]
+      },
+      "unknown_leaf": {
+        "acknowledge": 122,
+        "issue": 114,
+        "other_anchored": 584
+      }
+    },
+    "record-recover-required-mixed-precomputed": {
+      "completed": 65536,
+      "counts": {
+        "acknowledge": 890,
+        "issue": 963,
+        "other_anchored": 4765
+      },
+      "estimated_user_cycles_per_message": {
+        "acknowledge": 679.01611328125,
+        "issue": 734.710693359375,
+        "other_anchored": 3635.406494140625
+      },
+      "exclusive": {
+        "acknowledge": {
+          "encode_image": 358,
+          "install": 39,
+          "outside_publication": 403,
+          "publish": 90
+        },
+        "issue": {
+          "encode_image": 345,
+          "install": 56,
+          "outside_publication": 323,
+          "publish": 239
+        }
+      },
+      "nested_inclusive": {
+        "acknowledge": {
+          "byte_write": 293,
+          "checkpoint": 3,
+          "encode_image": 358,
+          "install": 39,
+          "publication_path": 487,
+          "publish": 485,
+          "selector_or_applied_store": 93
+        },
+        "issue": {
+          "byte_write": 278,
+          "checkpoint": 4,
+          "encode_image": 345,
+          "install": 56,
+          "publication_path": 640,
+          "publish": 637,
+          "selector_or_applied_store": 181
+        }
+      },
+      "public_api_samples": {
+        "acknowledge": 1486,
+        "other": 741,
+        "receive": 4391
+      },
+      "sampled_byte_write_instructions": [
+        {
+          "assembly": "mov v1.b[4], v20.b[0]",
+          "offset": "0x14a9fc",
+          "samples": 32,
+          "word": "6e090681"
+        },
+        {
+          "assembly": "str q0, [sp, #0xb0]",
+          "offset": "0x14a964",
+          "samples": 23,
+          "word": "3d802fe0"
+        },
+        {
+          "assembly": "mov v7.b[0], v30.b[0]",
+          "offset": "0x14af04",
+          "samples": 20,
+          "word": "6e0107c7"
+        },
+        {
+          "assembly": "mov v0.b[8], v5.b[0]",
+          "offset": "0x14aa64",
+          "samples": 18,
+          "word": "6e1104a0"
+        },
+        {
+          "assembly": "mov v0.b[7], v5.b[0]",
+          "offset": "0x14a844",
+          "samples": 16,
+          "word": "6e0f04a0"
+        },
+        {
+          "assembly": "stp q0, q3, [sp, #0x140]",
+          "offset": "0x14ae98",
+          "samples": 16,
+          "word": "ad0a0fe0"
+        },
+        {
+          "assembly": "b 0x14aabc",
+          "offset": "0x14afb4",
+          "samples": 11,
+          "word": "17fffec2"
+        },
+        {
+          "assembly": "mov v2.b[7], v19.b[0]",
+          "offset": "0x14a83c",
+          "samples": 9,
+          "word": "6e0f0662"
+        },
+        {
+          "assembly": "ushr d27, d2, #0x8",
+          "offset": "0x14af14",
+          "samples": 8,
+          "word": "7f78045b"
+        },
+        {
+          "assembly": "ushr d19, d5, #0x20",
+          "offset": "0x14b10c",
+          "samples": 8,
+          "word": "7f6004b3"
+        },
+        {
+          "assembly": "ushr d3, d5, #0x8",
+          "offset": "0x14aea4",
+          "samples": 8,
+          "word": "7f7804a3"
+        },
+        {
+          "assembly": "mov v2.b[11], v19.b[0]",
+          "offset": "0x14a8dc",
+          "samples": 7,
+          "word": "6e170662"
+        },
+        {
+          "assembly": "ushr d0, d6, #0x8",
+          "offset": "0x14ace4",
+          "samples": 7,
+          "word": "7f7804c0"
+        },
+        {
+          "assembly": "mov v3.b[5], v26.b[0]",
+          "offset": "0x14a8fc",
+          "samples": 6,
+          "word": "6e0b0743"
+        },
+        {
+          "assembly": "ushr d23, d19, #0x8",
+          "offset": "0x14ad98",
+          "samples": 6,
+          "word": "7f780677"
+        },
+        {
+          "assembly": "mov v1.b[2], v0.b[0]",
+          "offset": "0x14aedc",
+          "samples": 5,
+          "word": "6e050401"
+        }
+      ],
+      "samples": 6618,
+      "top_publication_locations": {
+        "acknowledge": [
+          [
+            "byte_operations.h:35 (recorded_progress.cpp:1226)",
+            290
+          ],
+          [
+            "[unknown] (libc.so.6)",
+            39
+          ],
+          [
+            "native_atomic.cpp:154",
+            35
+          ],
+          [
+            "recorded_progress.cpp:1194 (recorded_progress.cpp:1194)",
+            17
+          ],
+          [
+            "wire_codes.h:23 (recorded_progress.cpp:1226)",
+            13
+          ],
+          [
+            "recorded_progress.cpp:276 (recorded_progress.cpp:1226)",
+            13
+          ],
+          [
+            "recorded_progress.cpp:437 (recorded_progress.cpp:1226)",
+            8
+          ],
+          [
+            "recorded_progress.cpp:363 (recorded_progress.cpp:1226)",
+            7
+          ],
+          [
+            "stl_algobase.h:431 (recorded_progress.cpp:1209)",
+            6
+          ],
+          [
+            "recorded_progress.cpp:725 (recorded_progress.cpp:1226)",
+            5
+          ],
+          [
+            "recorded_progress.cpp:436 (recorded_progress.cpp:1226)",
+            4
+          ],
+          [
+            "recorded_progress.cpp:1271 (recorded_progress.cpp:1271)",
+            3
+          ],
+          [
+            "recorded_progress.cpp:1187 (recorded_progress.cpp:1187)",
+            3
+          ],
+          [
+            "recorded_progress.cpp:1220 (recorded_progress.cpp:1220)",
+            3
+          ],
+          [
+            "recorded_progress.cpp:206 (recorded_progress.cpp:1226)",
+            3
+          ],
+          [
+            "byte_operations.h:33 (recorded_progress.cpp:1226)",
+            3
+          ]
+        ],
+        "issue": [
+          [
+            "byte_operations.h:35 (recorded_progress.cpp:1226)",
+            270
+          ],
+          [
+            "native_atomic.cpp:154",
+            136
+          ],
+          [
+            "[unknown] (libc.so.6)",
+            65
+          ],
+          [
+            "recorded_progress.cpp:1194 (recorded_progress.cpp:1194)",
+            19
+          ],
+          [
+            "recorded_progress.cpp:276 (recorded_progress.cpp:1226)",
+            15
+          ],
+          [
+            "recorded_progress.cpp:437 (recorded_progress.cpp:1226)",
+            14
+          ],
+          [
+            "recorded_progress.cpp:1271 (recorded_progress.cpp:1271)",
+            12
+          ],
+          [
+            ":0",
+            10
+          ],
+          [
+            "byte_operations.h:33 (recorded_progress.cpp:1226)",
+            8
+          ],
+          [
+            "recorded_progress.cpp:858 (recorded_progress.cpp:1229)",
+            7
+          ],
+          [
+            "wire_codes.h:23 (recorded_progress.cpp:1226)",
+            7
+          ],
+          [
+            "recorded_progress.cpp:1218 (recorded_progress.cpp:1218)",
+            7
+          ],
+          [
+            "recorded_progress.cpp:206 (recorded_progress.cpp:1226)",
+            5
+          ],
+          [
+            "stl_vector.h:919 (recorded_progress.cpp:1190)",
+            4
+          ],
+          [
+            "wire_codes.h:21 (recorded_progress.cpp:1226)",
+            4
+          ],
+          [
+            "recorded_progress.cpp:725 (recorded_progress.cpp:1226)",
+            4
+          ]
+        ]
+      },
+      "unknown_leaf": {
+        "acknowledge": 110,
+        "issue": 136,
+        "other_anchored": 546
+      }
+    }
+  },
+  "inputs": {
+    "angaria_loss_comparison": "776e0b05454f05fca0472e8b1f6a43422c35d2e5166455c3e4a2cec1418c1527",
+    "elf.txt": "ccd4499428ebf51829cf8357790750a845ee620b3cd922622fef6a19ab1773e7",
+    "flags.make": "dc317e1a8c615a8314c0bd9d62711f2058990d805cd152c1d3b2f69a9599e08b",
+    "loss_comparison.cpp": "342b6d1efeff2aea5ef405c056733195bc3cffb1479168ac61d8dba7775ecc2e",
+    "plan.json": "7323a3b718f3a9ddf3ba45680bcb13e217e2231e83a62499ee4ca55968b5debf",
+    "record-recover-none-fixed-64-precomputed/affinity.json": "2689d1bc6f441fad282bbecc097b7a51defd080f463eb3660ab54bbe82cbb651",
+    "record-recover-none-fixed-64-precomputed/consumer.bin": "fff68f736891ad1c2d640004df6d91b7c6c915ce5a6247306ffc3ca8acb4b1e2",
+    "record-recover-none-fixed-64-precomputed/consumer.buildids": "2958232ea19922dbe59c1a1c20b0092d34d918dfe1513c6469d239322347f356",
+    "record-recover-none-fixed-64-precomputed/consumer.data": "af63fa19b125f38832369312fb2c005c931557ceb747f232c35f65b6b071af6f",
+    "record-recover-none-fixed-64-precomputed/consumer.perf-command.json": "1ca4e63d8e1e1aaad43094e88dbabfeaf6c1e91320da6f0cb262f73ec438050c",
+    "record-recover-none-fixed-64-precomputed/consumer.perf-stderr": "e6155d896f35b7b48f8cfd88570482110f901453c1ca126e6c37cda6655085df",
+    "record-recover-none-fixed-64-precomputed/consumer.stacks": "bf5d89356186b53c39b40e7c1436ff49fed93d05bc64e75098f3d6af1dfc9a84",
+    "record-recover-none-fixed-64-precomputed/control.jsonl": "7bfbe51f45059bbfccb5ee057d6afb1739dadd9f29eb86ee25650400ec3829c3",
+    "record-recover-none-fixed-64-precomputed/done.json": "335fba53e8232dc943fc5ac2688be9ab3d9009511a540a2f7c9f61e1c12ccc75",
+    "record-recover-none-fixed-64-precomputed/producer.bin": "a5305df6b4ccd56c452dca2519df8c102285265bc5d106e23a6d0c4cd9a13f31",
+    "record-recover-none-fixed-64-precomputed/trial.json": "3b073027b875d6c705b80af07e9eaa3fa25c932ad251062ab0fb72b6bb18fa60",
+    "record-recover-none-mixed-precomputed/affinity.json": "2689d1bc6f441fad282bbecc097b7a51defd080f463eb3660ab54bbe82cbb651",
+    "record-recover-none-mixed-precomputed/consumer.bin": "92ab35b70284bf7c84e79a201b1d48d3b728de4b88ecec28e05d0a1b82e94adf",
+    "record-recover-none-mixed-precomputed/consumer.buildids": "2958232ea19922dbe59c1a1c20b0092d34d918dfe1513c6469d239322347f356",
+    "record-recover-none-mixed-precomputed/consumer.data": "1bfd59d44566618fcee7ef90a486f81976ec6e79d669a0d3450ddbf03e6d6717",
+    "record-recover-none-mixed-precomputed/consumer.perf-command.json": "9e133925c4e9ec120b95861bbface85a5c557d9ecfa9e8a06c7de99c8145afe4",
+    "record-recover-none-mixed-precomputed/consumer.perf-stderr": "76e5576cc1617e0096adb637a1f3a6bc8af75e9830b5e653124e313c7efdac88",
+    "record-recover-none-mixed-precomputed/consumer.stacks": "fd2b9881439e48407586dfe3e029b11adb9d1494e832d9dd2cb87127216c87af",
+    "record-recover-none-mixed-precomputed/control.jsonl": "83f29285b12f8f405c626154feb5e4ff032671aed6353d980f045b0b1237eb22",
+    "record-recover-none-mixed-precomputed/done.json": "1e311b2502a3b6bd8b056fa2ea4d2dc18be04eb569c69f16e6e7d1b335629512",
+    "record-recover-none-mixed-precomputed/producer.bin": "3ae0328b02ebdf421bccc1589b1a649c9af72e09515054885ff75bb18db6c79c",
+    "record-recover-none-mixed-precomputed/trial.json": "c4421879262e62aeadbf37da9f55870aa9a0d3fb63f71c57a641327f7338d1b3",
+    "record-recover-required-fixed-64-precomputed/affinity.json": "2689d1bc6f441fad282bbecc097b7a51defd080f463eb3660ab54bbe82cbb651",
+    "record-recover-required-fixed-64-precomputed/consumer.bin": "bf8ed9ae78a52006fec4df9d0377261814460a2c920151d90ad136b0fdef6c12",
+    "record-recover-required-fixed-64-precomputed/consumer.buildids": "2958232ea19922dbe59c1a1c20b0092d34d918dfe1513c6469d239322347f356",
+    "record-recover-required-fixed-64-precomputed/consumer.data": "6ef01870125a3057cd5c1db1469a8abdc6a121f2765c0bd3e3b038882d348be0",
+    "record-recover-required-fixed-64-precomputed/consumer.perf-command.json": "972a5c8a71c9801f3fd1880ff3dc4b0dcafc94fe2d51f03ec485dfceec4c043d",
+    "record-recover-required-fixed-64-precomputed/consumer.perf-stderr": "2346a937d2b37a8f1e22c7f128c62441da8eecba031cc732a5ceced716805943",
+    "record-recover-required-fixed-64-precomputed/consumer.stacks": "c5d01029d768129e145110687f2a7e11369ef1fc2ee1d3444c30d80839057668",
+    "record-recover-required-fixed-64-precomputed/control.jsonl": "fcc4504c9c7123a971a61567e8a5274eeeb8407cf07f24463871e3a561074a5f",
+    "record-recover-required-fixed-64-precomputed/done.json": "253031d8f9f9d71fd8af9fade1317ab5b822f5ff6027a6ee24f8d6aa1bb1a534",
+    "record-recover-required-fixed-64-precomputed/producer.bin": "9421372dbd805a63c74be290fe609c639828daf2c2d0b0c6051593c3e948f156",
+    "record-recover-required-fixed-64-precomputed/trial.json": "5ae899e98e5715ed29d381b74f2369c335a5aef4e60dbd0ee064bc675ed12644",
+    "record-recover-required-mixed-precomputed/affinity.json": "2689d1bc6f441fad282bbecc097b7a51defd080f463eb3660ab54bbe82cbb651",
+    "record-recover-required-mixed-precomputed/consumer.bin": "1ec52a9855ddd877cfa92bd1956855152eeae376962d136e4d995242a253828a",
+    "record-recover-required-mixed-precomputed/consumer.buildids": "2958232ea19922dbe59c1a1c20b0092d34d918dfe1513c6469d239322347f356",
+    "record-recover-required-mixed-precomputed/consumer.data": "99a76c555efac5d328d0cc68d2bf2af8e998c62e95bd0c619241ee3ec767f133",
+    "record-recover-required-mixed-precomputed/consumer.perf-command.json": "171ed901a41933da3c684758445980f681f9273296d42ec1b358fb72f28f30f2",
+    "record-recover-required-mixed-precomputed/consumer.perf-stderr": "2071b18856a27ac507cd762cb78678229ae8a8115d07e56aa7eda7b1870e83f0",
+    "record-recover-required-mixed-precomputed/consumer.stacks": "36b5e75f64d169f72e0be8a351bef487c0504f78cff21d14ae78a63ff4105f96",
+    "record-recover-required-mixed-precomputed/control.jsonl": "70ad185ee434a239c37a80476d2aa31901b95fa243153045e632b9946cecb7d2",
+    "record-recover-required-mixed-precomputed/done.json": "eeb140c1eb9fa9ccdb36ac95240768a34b0976936e3129cddf102f38764a2de6",
+    "record-recover-required-mixed-precomputed/producer.bin": "9043e16d2357e1a1dbb344fed9f25c899adb9ddd571acfd8af40fdeabb456ee6",
+    "record-recover-required-mixed-precomputed/trial.json": "6c88a45f1b484d3c2ab6eeb1ef1195fe49f4b33b92f7d357e84f6ac3ac9d1324"
+  },
+  "objdump_version": "Homebrew LLVM version 22.1.2",
+  "raw_archive_hash": "d1e74d491e7ac1bd1eb1e5c3262b7dc562f896bc65a3b7c59be3d15f2ce4a51e",
+  "sample_period_user_cycles": 50000,
+  "source_archive": "2026-12-07-benchmark-overhead-f198eaa",
+  "source_directory": "neo-profiles/profiles-02",
+  "symbolizer_version": [
+    "llvm-symbolizer",
+    "Homebrew LLVM version 22.1.2"
+  ]
+}

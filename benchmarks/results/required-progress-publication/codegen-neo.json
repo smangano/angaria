@@ -1,0 +1,83 @@
+{
+  "scope": "Full sized ELF symbol bodies, including alternate paths and exception handling. Counts are static. Byte-lane inserts include mov/ins aliases with a vN.b[index] destination; ushr counts all unsigned shift-right instructions. Direct calls are listed to identify outlined work.",
+  "tools": {
+    "nm": [
+      "llvm-nm, compatible with GNU nm",
+      "Homebrew LLVM version 22.1.2"
+    ],
+    "objdump": [
+      "Homebrew LLVM version 22.1.2",
+      "  Optimized build."
+    ]
+  },
+  "baseline": {
+    "binary_sha256": "f3c783b5f5ee72ef001fe529e447fa7c50bdda05865454974a67dcccf978c88a",
+    "symbols": {
+      "angaria::detail::recorded::ProgressStore::State::publish(angaria::detail::recorded::ProgressImage const&)": {
+        "start": "0x14a950",
+        "size_bytes": 3684,
+        "static_instructions": 921,
+        "byte_lane_inserts": 238,
+        "ushr": 217,
+        "example_inserts": [
+          "0x14a9d4 mov v0.b[1], v1.b[0]",
+          "0x14a9e8 mov v0.b[2], v3.b[0]",
+          "0x14aa08 mov v0.b[3], v2.b[0]",
+          "0x14aa24 mov v0.b[4], v21.b[0]"
+        ],
+        "example_ushr": [
+          "0x14a9ac ushr d1, d4, #0x8",
+          "0x14a9b0 ushr d3, d4, #0x10",
+          "0x14a9bc ushr d2, d4, #0x18",
+          "0x14a9c0 ushr d21, d4, #0x20"
+        ],
+        "direct_call_sites": {
+          "memset@plt": 1,
+          "angaria::detail::codec_fail(angaria::ErrorCode, std::basic_string_view<char, std::char_traits<char>>, std::basic_string_view<char, std::char_traits<char>>)": 1,
+          "memmove@plt": 2,
+          "std::monostate angaria::detail::recorded::(anonymous namespace)::value<std::monostate>(std::variant<std::monostate, angaria::Error>) (.isra.0)": 4,
+          "angaria::detail::mapped::AtomicWord::publish_control(unsigned long)": 1,
+          "angaria::detail::recorded::ProgressStore::State::install(angaria::detail::recorded::ProgressImage const&, std::span<std::byte const, 512ul>)": 1,
+          "__stack_chk_fail@plt": 1,
+          "__cxa_begin_catch@plt": 4,
+          "angaria::Error::Error(angaria::Error const&)": 2,
+          "angaria::Error::~Error()": 3,
+          "__cxa_end_catch@plt": 4,
+          "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string<std::allocator<char>>(char const*, std::allocator<char> const&) (.constprop.0)": 4,
+          "std::variant<std::monostate, angaria::Error>::variant<angaria::Error, void, void, angaria::Error, void>(angaria::Error&&)": 1,
+          "_Unwind_Resume@plt": 2
+        }
+      }
+    }
+  },
+  "candidate": {
+    "binary_sha256": "e9275e10fb9008fd990bd3079ef6d4cfa038cb5151cd692be63199f7e43f72f5",
+    "symbols": {
+      "angaria::detail::recorded::ProgressStore::State::publish(angaria::detail::recorded::ProgressImage const&)": {
+        "start": "0x14b990",
+        "size_bytes": 1752,
+        "static_instructions": 438,
+        "byte_lane_inserts": 0,
+        "ushr": 0,
+        "example_inserts": [],
+        "example_ushr": [],
+        "direct_call_sites": {
+          "memset@plt": 1,
+          "angaria::detail::codec_fail(angaria::ErrorCode, std::basic_string_view<char, std::char_traits<char>>, std::basic_string_view<char, std::char_traits<char>>)": 1,
+          "memmove@plt": 2,
+          "std::monostate angaria::detail::recorded::(anonymous namespace)::value<std::monostate>(std::variant<std::monostate, angaria::Error>) (.isra.0)": 4,
+          "angaria::detail::mapped::AtomicWord::publish_control(unsigned long)": 1,
+          "angaria::detail::recorded::ProgressStore::State::install(angaria::detail::recorded::ProgressImage const&, std::span<std::byte const, 512ul>)": 1,
+          "__stack_chk_fail@plt": 1,
+          "__cxa_begin_catch@plt": 4,
+          "angaria::Error::Error(angaria::Error const&)": 2,
+          "angaria::Error::~Error()": 3,
+          "__cxa_end_catch@plt": 4,
+          "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string<std::allocator<char>>(char const*, std::allocator<char> const&) (.constprop.0)": 4,
+          "std::variant<std::monostate, angaria::Error>::variant<angaria::Error, void, void, angaria::Error, void>(angaria::Error&&)": 1,
+          "_Unwind_Resume@plt": 2
+        }
+      }
+    }
+  }
+}

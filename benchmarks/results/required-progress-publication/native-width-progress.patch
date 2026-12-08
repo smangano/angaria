@@ -1,0 +1,166 @@
+--- a/src/recorded_progress.cpp
++++ b/src/recorded_progress.cpp
+@@ -19,6 +19,7 @@
+ #include <span>
+ #include <string_view>
+ #include <thread>
++#include <type_traits>
+ #include <utility>
+ 
+ namespace angaria::detail::recorded
+@@ -348,21 +349,37 @@
+       require(options._acknowledged || source._issuance == 0, code, "Acknowledgment-free Source contains issuance state");
+     }
+ 
++    template <typename T>
++    void write_image_word(std::span<std::byte> bytes, std::size_t offset, T word)
++    {
++      // Progress images have fixed-width little-endian words. memcpy permits
++      // unaligned destinations and writes only to the private encoded image.
++      static_assert(std::is_same_v<T, std::uint16_t> || std::is_same_v<T, std::uint64_t>);
++      if constexpr (std::endian::native == std::endian::little)
++      {
++        std::memcpy(bytes.data() + offset, &word, sizeof(word));
++      }
++      else
++      {
++        write_unsigned_le<T>(bytes, offset, word);
++      }
++    }
++
+     void encode_source(std::span<std::byte, progress_state_bytes> bytes, const ProgressState& source)
+     {
+-      write_unsigned_le<std::uint64_t>(bytes, 0, source._actorIncarnation);
+-      write_unsigned_le<std::uint64_t>(bytes, 8, source._issuance);
+-      write_unsigned_le<std::uint64_t>(bytes, 16, index_word(source._pinInput));
+-      write_unsigned_le<std::uint64_t>(bytes, 24, source._pinSequence);
+-      write_unsigned_le<std::uint64_t>(bytes, 32, source._pinIssuance);
+-      write_unsigned_le<std::uint64_t>(bytes, 40, source._dequeuedAt ? 1 : 0);
+-      write_unsigned_le<std::uint64_t>(bytes, 48, time_word(source._dequeuedAt));
+-      write_unsigned_le<std::uint64_t>(bytes, 56, index_word(source._roundRobinCursor));
+-      write_unsigned_le<std::uint64_t>(bytes, 64, source._fairRound);
+-      write_unsigned_le<std::uint64_t>(bytes, 72, source._randomState);
+-      write_unsigned_le<std::uint64_t>(bytes, 80, index_word(source._pendingGapInput));
+-      write_unsigned_le<std::uint64_t>(bytes, 88, source._pendingGapEntry);
+-      write_unsigned_le<std::uint64_t>(bytes, 96, source._reservedGenerations);
++      write_image_word<std::uint64_t>(bytes, 0, source._actorIncarnation);
++      write_image_word<std::uint64_t>(bytes, 8, source._issuance);
++      write_image_word<std::uint64_t>(bytes, 16, index_word(source._pinInput));
++      write_image_word<std::uint64_t>(bytes, 24, source._pinSequence);
++      write_image_word<std::uint64_t>(bytes, 32, source._pinIssuance);
++      write_image_word<std::uint64_t>(bytes, 40, source._dequeuedAt ? 1 : 0);
++      write_image_word<std::uint64_t>(bytes, 48, time_word(source._dequeuedAt));
++      write_image_word<std::uint64_t>(bytes, 56, index_word(source._roundRobinCursor));
++      write_image_word<std::uint64_t>(bytes, 64, source._fairRound);
++      write_image_word<std::uint64_t>(bytes, 72, source._randomState);
++      write_image_word<std::uint64_t>(bytes, 80, index_word(source._pendingGapInput));
++      write_image_word<std::uint64_t>(bytes, 88, source._pendingGapEntry);
++      write_image_word<std::uint64_t>(bytes, 96, source._reservedGenerations);
+     }
+ 
+     ProgressState decode_source(std::span<const std::byte> bytes, const ProgressOptions& options)
+@@ -433,19 +450,19 @@
+ 
+     void encode_input(std::span<std::byte, progress_input_bytes> bytes, const ProgressInputState& input)
+     {
+-      write_unsigned_le<std::uint64_t>(bytes, 0, input._acknowledged);
+-      write_unsigned_le<std::uint64_t>(bytes, 8, input._resolved);
+-      write_unsigned_le<std::uint64_t>(bytes, 16, input._credit);
+-      write_unsigned_le<std::uint64_t>(bytes, 24, input._protectedSequence);
+-      write_unsigned_le<std::uint64_t>(bytes, 32, input._protectedReference);
+-      write_unsigned_le<std::uint64_t>(bytes, 40, input._budgetRound);
+-      write_unsigned_le<std::uint64_t>(bytes, 48, input._remainingBudget);
+-      write_unsigned_le<std::uint64_t>(bytes, 56, input._lastAcknowledgedAt ? 1 : 0);
+-      write_unsigned_le<std::uint64_t>(bytes, 64, time_word(input._lastAcknowledgedAt));
+-      write_unsigned_le<std::uint64_t>(bytes, 72, input._firstLoss);
+-      write_unsigned_le<std::uint64_t>(bytes, 80, input._restartFloor);
+-      write_unsigned_le<std::uint64_t>(bytes, 88, input._gapCount);
+-      write_unsigned_le<std::uint64_t>(bytes, 96, input._anchorPending ? 1 : 0);
++      write_image_word<std::uint64_t>(bytes, 0, input._acknowledged);
++      write_image_word<std::uint64_t>(bytes, 8, input._resolved);
++      write_image_word<std::uint64_t>(bytes, 16, input._credit);
++      write_image_word<std::uint64_t>(bytes, 24, input._protectedSequence);
++      write_image_word<std::uint64_t>(bytes, 32, input._protectedReference);
++      write_image_word<std::uint64_t>(bytes, 40, input._budgetRound);
++      write_image_word<std::uint64_t>(bytes, 48, input._remainingBudget);
++      write_image_word<std::uint64_t>(bytes, 56, input._lastAcknowledgedAt ? 1 : 0);
++      write_image_word<std::uint64_t>(bytes, 64, time_word(input._lastAcknowledgedAt));
++      write_image_word<std::uint64_t>(bytes, 72, input._firstLoss);
++      write_image_word<std::uint64_t>(bytes, 80, input._restartFloor);
++      write_image_word<std::uint64_t>(bytes, 88, input._gapCount);
++      write_image_word<std::uint64_t>(bytes, 96, input._anchorPending ? 1 : 0);
+     }
+ 
+     ProgressInputState decode_input(std::span<const std::byte> bytes, const ProgressBinding& binding, bool acknowledged,
+@@ -481,7 +498,7 @@
+ 
+     void encode_group(std::span<std::byte, progress_group_bytes> bytes, const ProgressGroupState& group)
+     {
+-      write_unsigned_le<std::uint64_t>(bytes, 0, index_word(group._lastSelectedInput));
++      write_image_word<std::uint64_t>(bytes, 0, index_word(group._lastSelectedInput));
+     }
+ 
+     ProgressGroupState decode_group(std::span<const std::byte> bytes, const ProgressOptions& options,
+@@ -512,12 +529,12 @@
+ 
+     void encode_receipt(std::span<std::byte, progress_receipt_bytes> bytes, const ProgressReceipt& receipt)
+     {
+-      write_unsigned_le<std::uint64_t>(bytes, 0, static_cast<std::uint64_t>(receipt._state));
+-      write_unsigned_le<std::uint64_t>(bytes, 8, receipt._consumerIncarnation);
+-      write_unsigned_le<std::uint64_t>(bytes, 16, receipt._issuance);
+-      write_unsigned_le<std::uint64_t>(bytes, 24, (receipt._dequeuedAt ? 1u : 0u) | (receipt._acknowledgedAt ? 2u : 0u));
+-      write_unsigned_le<std::uint64_t>(bytes, 32, time_word(receipt._dequeuedAt));
+-      write_unsigned_le<std::uint64_t>(bytes, 40, time_word(receipt._acknowledgedAt));
++      write_image_word<std::uint64_t>(bytes, 0, static_cast<std::uint64_t>(receipt._state));
++      write_image_word<std::uint64_t>(bytes, 8, receipt._consumerIncarnation);
++      write_image_word<std::uint64_t>(bytes, 16, receipt._issuance);
++      write_image_word<std::uint64_t>(bytes, 24, (receipt._dequeuedAt ? 1u : 0u) | (receipt._acknowledgedAt ? 2u : 0u));
++      write_image_word<std::uint64_t>(bytes, 32, time_word(receipt._dequeuedAt));
++      write_image_word<std::uint64_t>(bytes, 40, time_word(receipt._acknowledgedAt));
+     }
+ 
+     ProgressReceipt decode_receipt(std::span<const std::byte> bytes)
+@@ -545,10 +562,10 @@
+ 
+     void encode_gap(std::span<std::byte, progress_gap_bytes> bytes, const ProgressGap& gap)
+     {
+-      write_unsigned_le<std::uint64_t>(bytes, 0, gap._first);
+-      write_unsigned_le<std::uint64_t>(bytes, 8, gap._last);
+-      write_unsigned_le<std::uint64_t>(bytes, 16, gap._anchorSequence);
+-      write_unsigned_le<std::uint64_t>(bytes, 24, gap._anchorReference);
++      write_image_word<std::uint64_t>(bytes, 0, gap._first);
++      write_image_word<std::uint64_t>(bytes, 8, gap._last);
++      write_image_word<std::uint64_t>(bytes, 16, gap._anchorSequence);
++      write_image_word<std::uint64_t>(bytes, 24, gap._anchorReference);
+     }
+ 
+     ProgressGap decode_gap(std::span<const std::byte> bytes, const ProgressBinding& binding)
+@@ -701,17 +718,17 @@
+       // One zeroed image supplies every canonical row, including absent rows
+       // and their reserved bytes. Encode directly into its final row slices.
+       ImageBytes bytes{};
+-      write_unsigned_le<std::uint64_t>(bytes, 0, image._generation);
+-      write_unsigned_le<std::uint64_t>(bytes, 8, options._session._high);
+-      write_unsigned_le<std::uint64_t>(bytes, 16, options._session._low);
+-      write_unsigned_le<std::uint16_t>(bytes, 24, static_cast<std::uint16_t>(options._source));
+-      write_unsigned_le<std::uint16_t>(bytes, 26, static_cast<std::uint16_t>(options._consumer));
+-      write_unsigned_le<std::uint16_t>(bytes, 28, selection_word(options._selection));
+-      write_unsigned_le<std::uint16_t>(bytes, 30, options._acknowledged ? 1 : 0);
+-      write_unsigned_le<std::uint64_t>(bytes, 32, index_word(image._inputIndex));
+-      write_unsigned_le<std::uint64_t>(bytes, 40, index_word(image._groupIndex));
+-      write_unsigned_le<std::uint64_t>(bytes, 48, image._receiptSequence);
+-      write_unsigned_le<std::uint64_t>(bytes, 56, image._gapEntry);
++      write_image_word<std::uint64_t>(bytes, 0, image._generation);
++      write_image_word<std::uint64_t>(bytes, 8, options._session._high);
++      write_image_word<std::uint64_t>(bytes, 16, options._session._low);
++      write_image_word<std::uint16_t>(bytes, 24, static_cast<std::uint16_t>(options._source));
++      write_image_word<std::uint16_t>(bytes, 26, static_cast<std::uint16_t>(options._consumer));
++      write_image_word<std::uint16_t>(bytes, 28, selection_word(options._selection));
++      write_image_word<std::uint16_t>(bytes, 30, options._acknowledged ? 1 : 0);
++      write_image_word<std::uint64_t>(bytes, 32, index_word(image._inputIndex));
++      write_image_word<std::uint64_t>(bytes, 40, index_word(image._groupIndex));
++      write_image_word<std::uint64_t>(bytes, 48, image._receiptSequence);
++      write_image_word<std::uint64_t>(bytes, 56, image._gapEntry);
+       auto payload = std::span{bytes};
+       encode_source(payload.subspan<image_source_offset, progress_state_bytes>(), image._source);
+       if (image._inputIndex != progress_no_index)
