@@ -1,0 +1,1205 @@
+{
+  "attempts": 144,
+  "cells": [
+    {
+      "format": "fix",
+      "payload_bytes": 72,
+      "profile": "nanomsg",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 501702.21707427624,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 8918,
+          "delivery_p99_ns": 37140,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 511747.26082156174,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 9008,
+          "delivery_p99_ns": 37080,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 516569.11842359655,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 8978,
+          "delivery_p99_ns": 37240,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 483691.81557076704,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 9229,
+          "delivery_p99_ns": 38813,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 544398.0464137879,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 8378,
+          "delivery_p99_ns": 35037,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 521789.45502492733,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 8618,
+          "delivery_p99_ns": 36029,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 72,
+      "profile": "recover-none",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 1478507.6746315735,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 38402,
+          "delivery_p99_ns": 54626,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 1471665.8513700129,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 38502,
+          "delivery_p99_ns": 66764,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 1569115.9969766934,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 36268,
+          "delivery_p99_ns": 49368,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 1505334.1788587647,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 36959,
+          "delivery_p99_ns": 49869,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 1597587.081854691,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 35228,
+          "delivery_p99_ns": 51381,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 1541440.9010203767,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 36539,
+          "delivery_p99_ns": 48947,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 72,
+      "profile": "recover-required",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 876067.9350473479,
+          "completion_p99_ns": 98661,
+          "delivery_p50_ns": 69438,
+          "delivery_p99_ns": 98381,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 841612.1310498577,
+          "completion_p99_ns": 108286,
+          "delivery_p50_ns": 72322,
+          "delivery_p99_ns": 107985,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 871247.2661851835,
+          "completion_p99_ns": 103147,
+          "delivery_p50_ns": 69869,
+          "delivery_p99_ns": 102867,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 857578.7052487752,
+          "completion_p99_ns": 98811,
+          "delivery_p50_ns": 71251,
+          "delivery_p99_ns": 98510,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 908395.9426459736,
+          "completion_p99_ns": 95687,
+          "delivery_p50_ns": 67054,
+          "delivery_p99_ns": 95407,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 847265.5002424305,
+          "completion_p99_ns": 101185,
+          "delivery_p50_ns": 71180,
+          "delivery_p99_ns": 100895,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 256,
+      "profile": "nanomsg",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 501054.0668042323,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 13124,
+          "delivery_p99_ns": 33024,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 505103.00784155156,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12964,
+          "delivery_p99_ns": 33475,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 521185.1057104888,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12374,
+          "delivery_p99_ns": 31932,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 499741.64967207506,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12624,
+          "delivery_p99_ns": 33895,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 511062.42404169403,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12223,
+          "delivery_p99_ns": 32222,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 505122.2865169284,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12113,
+          "delivery_p99_ns": 32563,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 256,
+      "profile": "recover-none",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 1329742.7681439603,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 43149,
+          "delivery_p99_ns": 56979,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 1294971.0797169148,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 44010,
+          "delivery_p99_ns": 62077,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 1333757.079071997,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 42908,
+          "delivery_p99_ns": 55177,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 1274356.7897222626,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 44821,
+          "delivery_p99_ns": 58162,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 1121731.1027608113,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 42558,
+          "delivery_p99_ns": 119121,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 1288860.5132597503,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 44381,
+          "delivery_p99_ns": 58011,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 256,
+      "profile": "recover-required",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 727274.3414292024,
+          "completion_p99_ns": 125901,
+          "delivery_p50_ns": 80844,
+          "delivery_p99_ns": 125490,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 775606.2737761384,
+          "completion_p99_ns": 109848,
+          "delivery_p50_ns": 78792,
+          "delivery_p99_ns": 109427,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 824439.9755968987,
+          "completion_p99_ns": 109637,
+          "delivery_p50_ns": 73624,
+          "delivery_p99_ns": 109257,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 784486.8491677516,
+          "completion_p99_ns": 106973,
+          "delivery_p50_ns": 77830,
+          "delivery_p99_ns": 106593,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 829350.2518624947,
+          "completion_p99_ns": 103819,
+          "delivery_p50_ns": 73895,
+          "delivery_p99_ns": 103418,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 778698.6379237644,
+          "completion_p99_ns": 103879,
+          "delivery_p50_ns": 78211,
+          "delivery_p99_ns": 103498,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 512,
+      "profile": "nanomsg",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 502401.6787281093,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10891,
+          "delivery_p99_ns": 33134,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 486293.31940305594,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10941,
+          "delivery_p99_ns": 33795,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 489817.1018636608,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 11562,
+          "delivery_p99_ns": 35097,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 474013.3959703769,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 11091,
+          "delivery_p99_ns": 33765,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 489376.66722303,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10971,
+          "delivery_p99_ns": 31902,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 484318.9902705801,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10952,
+          "delivery_p99_ns": 32584,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 512,
+      "profile": "recover-none",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 1080594.9445515762,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 53825,
+          "delivery_p99_ns": 68256,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 1076297.9921235272,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 53865,
+          "delivery_p99_ns": 71972,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 1065594.9667287744,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 54005,
+          "delivery_p99_ns": 90048,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 1040854.5578553517,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 55798,
+          "delivery_p99_ns": 69058,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 1075856.2723261188,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 53725,
+          "delivery_p99_ns": 76368,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 1042024.1522678144,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 55648,
+          "delivery_p99_ns": 71741,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 512,
+      "profile": "recover-required",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 731048.4914851858,
+          "completion_p99_ns": 112742,
+          "delivery_p50_ns": 84199,
+          "delivery_p99_ns": 112201,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 692717.2434250843,
+          "completion_p99_ns": 121164,
+          "delivery_p50_ns": 88766,
+          "delivery_p99_ns": 120583,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 693167.695136183,
+          "completion_p99_ns": 124389,
+          "delivery_p50_ns": 87114,
+          "delivery_p99_ns": 123789,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 675255.9576171377,
+          "completion_p99_ns": 127183,
+          "delivery_p50_ns": 90089,
+          "delivery_p99_ns": 126612,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 730376.6334398198,
+          "completion_p99_ns": 121414,
+          "delivery_p50_ns": 83228,
+          "delivery_p99_ns": 120904,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 658494.4864349894,
+          "completion_p99_ns": 129026,
+          "delivery_p50_ns": 93233,
+          "delivery_p99_ns": 128445,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 1024,
+      "profile": "nanomsg",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 436431.5730753045,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 16069,
+          "delivery_p99_ns": 61466,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 427291.82576445566,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10501,
+          "delivery_p99_ns": 38972,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 386259.5519907856,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 30851,
+          "delivery_p99_ns": 346048,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 417389.681008204,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 16710,
+          "delivery_p99_ns": 36709,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 426613.58438265155,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 17952,
+          "delivery_p99_ns": 40014,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 408879.9215701229,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 17201,
+          "delivery_p99_ns": 61276,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 1024,
+      "profile": "recover-none",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 809667.5411379209,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 72723,
+          "delivery_p99_ns": 109588,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 840205.8176047733,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 70629,
+          "delivery_p99_ns": 87925,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 785209.911856545,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 75157,
+          "delivery_p99_ns": 98971,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 769986.830706195,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 76549,
+          "delivery_p99_ns": 102647,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 785588.0647385172,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 74475,
+          "delivery_p99_ns": 95035,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 764054.0191414559,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 76058,
+          "delivery_p99_ns": 104169,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "fix",
+      "payload_bytes": 1024,
+      "profile": "recover-required",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 585013.7362539269,
+          "completion_p99_ns": 140432,
+          "delivery_p50_ns": 104640,
+          "delivery_p99_ns": 139611,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 595064.667882801,
+          "completion_p99_ns": 142314,
+          "delivery_p50_ns": 102096,
+          "delivery_p99_ns": 141152,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 555410.9926086675,
+          "completion_p99_ns": 164168,
+          "delivery_p50_ns": 109147,
+          "delivery_p99_ns": 163297,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 544250.9507118048,
+          "completion_p99_ns": 146663,
+          "delivery_p50_ns": 113263,
+          "delivery_p99_ns": 145741,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 580739.8946685852,
+          "completion_p99_ns": 134474,
+          "delivery_p50_ns": 105822,
+          "delivery_p99_ns": 133493,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 558874.479193387,
+          "completion_p99_ns": 141684,
+          "delivery_p50_ns": 109748,
+          "delivery_p99_ns": 140773,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 72,
+      "profile": "nanomsg",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 519545.75262468273,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 8578,
+          "delivery_p99_ns": 36018,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 541843.8804382321,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 8417,
+          "delivery_p99_ns": 34687,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 491875.61623302416,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 9139,
+          "delivery_p99_ns": 38342,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 493378.38864135987,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 9099,
+          "delivery_p99_ns": 38332,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 511839.53830474144,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 9048,
+          "delivery_p99_ns": 36589,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 499171.9972309116,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 9108,
+          "delivery_p99_ns": 37570,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 72,
+      "profile": "recover-none",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 1574128.0374070622,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 35177,
+          "delivery_p99_ns": 55096,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 1600940.5525746376,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 35086,
+          "delivery_p99_ns": 50940,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 1498066.5213220292,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 37441,
+          "delivery_p99_ns": 52643,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 1444923.8319478796,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 39113,
+          "delivery_p99_ns": 49678,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 1531453.1156994884,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 36790,
+          "delivery_p99_ns": 56479,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 1510419.998904798,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 37030,
+          "delivery_p99_ns": 47305,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 72,
+      "profile": "recover-required",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 917454.7216719895,
+          "completion_p99_ns": 94054,
+          "delivery_p50_ns": 66653,
+          "delivery_p99_ns": 93783,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 922652.1925603958,
+          "completion_p99_ns": 103809,
+          "delivery_p50_ns": 66033,
+          "delivery_p99_ns": 103548,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 864185.3407497989,
+          "completion_p99_ns": 100524,
+          "delivery_p50_ns": 70580,
+          "delivery_p99_ns": 100204,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 839063.3136363766,
+          "completion_p99_ns": 105891,
+          "delivery_p50_ns": 72543,
+          "delivery_p99_ns": 105581,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 888774.223898414,
+          "completion_p99_ns": 97930,
+          "delivery_p50_ns": 68747,
+          "delivery_p99_ns": 97650,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 859162.8427172997,
+          "completion_p99_ns": 107985,
+          "delivery_p50_ns": 70920,
+          "delivery_p99_ns": 107684,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 256,
+      "profile": "nanomsg",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 488216.3570835414,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12614,
+          "delivery_p99_ns": 33775,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 487292.3876863022,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12904,
+          "delivery_p99_ns": 33975,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 483341.0192736952,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 13264,
+          "delivery_p99_ns": 34346,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 461951.11866944545,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 13926,
+          "delivery_p99_ns": 35738,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 483016.8458610816,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12644,
+          "delivery_p99_ns": 33946,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 500244.4126295837,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12804,
+          "delivery_p99_ns": 32883,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 256,
+      "profile": "recover-none",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 1336185.3409115744,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 42207,
+          "delivery_p99_ns": 62688,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 1360364.8275282576,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 41697,
+          "delivery_p99_ns": 62258,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 1272120.8017839508,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 44701,
+          "delivery_p99_ns": 58701,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 1193134.0611082134,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 46865,
+          "delivery_p99_ns": 76288,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 1296452.1807442985,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 42808,
+          "delivery_p99_ns": 69347,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 1283774.0952503337,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 43819,
+          "delivery_p99_ns": 77340,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 256,
+      "profile": "recover-required",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 792259.7613955764,
+          "completion_p99_ns": 103288,
+          "delivery_p50_ns": 77209,
+          "delivery_p99_ns": 102897,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 787576.8216679766,
+          "completion_p99_ns": 103759,
+          "delivery_p50_ns": 77760,
+          "delivery_p99_ns": 103318,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 619078.4844456909,
+          "completion_p99_ns": 146071,
+          "delivery_p50_ns": 100414,
+          "delivery_p99_ns": 145521,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 753315.410826794,
+          "completion_p99_ns": 124700,
+          "delivery_p50_ns": 80644,
+          "delivery_p99_ns": 124028,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 794838.4402576355,
+          "completion_p99_ns": 105121,
+          "delivery_p50_ns": 76298,
+          "delivery_p99_ns": 104720,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 769386.6752220863,
+          "completion_p99_ns": 108776,
+          "delivery_p50_ns": 79733,
+          "delivery_p99_ns": 108376,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 512,
+      "profile": "nanomsg",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 473718.7849853351,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 11382,
+          "delivery_p99_ns": 33364,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 509136.3308859115,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10631,
+          "delivery_p99_ns": 31571,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 510985.1834257165,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10030,
+          "delivery_p99_ns": 30039,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 460440.9193934995,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 12623,
+          "delivery_p99_ns": 34125,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 510352.9951933245,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10300,
+          "delivery_p99_ns": 30740,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 413772.2309131901,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 116518,
+          "delivery_p99_ns": 191168,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 512,
+      "profile": "recover-none",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 1034386.7950020127,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 55467,
+          "delivery_p99_ns": 87154,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 1090544.0432958764,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 53323,
+          "delivery_p99_ns": 63899,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 1129778.6312411926,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 51141,
+          "delivery_p99_ns": 64160,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 942687.2178310575,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 59994,
+          "delivery_p99_ns": 91381,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 1068502.5989969224,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 53594,
+          "delivery_p99_ns": 79903,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 1044510.3978638538,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 56038,
+          "delivery_p99_ns": 73153,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 512,
+      "profile": "recover-required",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 661547.1595020727,
+          "completion_p99_ns": 131350,
+          "delivery_p50_ns": 91971,
+          "delivery_p99_ns": 130769,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 706069.2130551784,
+          "completion_p99_ns": 125200,
+          "delivery_p50_ns": 86183,
+          "delivery_p99_ns": 124539,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 739805.1473171316,
+          "completion_p99_ns": 124279,
+          "delivery_p50_ns": 81806,
+          "delivery_p99_ns": 123718,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 663656.8252592066,
+          "completion_p99_ns": 121766,
+          "delivery_p50_ns": 91861,
+          "delivery_p99_ns": 121205,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 708001.3748639979,
+          "completion_p99_ns": 126302,
+          "delivery_p50_ns": 85782,
+          "delivery_p99_ns": 125741,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 674318.6578753908,
+          "completion_p99_ns": 131700,
+          "delivery_p50_ns": 90679,
+          "delivery_p99_ns": 131059,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 1024,
+      "profile": "nanomsg",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 413470.87296561676,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 13855,
+          "delivery_p99_ns": 38442,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 432400.36304317595,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 9629,
+          "delivery_p99_ns": 33424,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 434343.99079097423,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 10390,
+          "delivery_p99_ns": 35378,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 399402.7875213737,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 27486,
+          "delivery_p99_ns": 211037,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 457213.42926034227,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 29629,
+          "delivery_p99_ns": 54376,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 433278.3361096397,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 11401,
+          "delivery_p99_ns": 37370,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 1024,
+      "profile": "recover-none",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 787321.7365480382,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 74956,
+          "delivery_p99_ns": 97850,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 791726.6880609414,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 74335,
+          "delivery_p99_ns": 117249,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 826814.9658353435,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 70309,
+          "delivery_p99_ns": 90989,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 794385.0013285003,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 74264,
+          "delivery_p99_ns": 97329,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 840373.5476832999,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 69327,
+          "delivery_p99_ns": 98330,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 772912.7299254978,
+          "completion_p99_ns": null,
+          "delivery_p50_ns": 76518,
+          "delivery_p99_ns": 93814,
+          "round": 6
+        }
+      ]
+    },
+    {
+      "format": "json",
+      "payload_bytes": 1024,
+      "profile": "recover-required",
+      "run_metrics": [
+        {
+          "completed_messages_per_second": 561221.2041866883,
+          "completion_p99_ns": 139451,
+          "delivery_p50_ns": 109017,
+          "delivery_p99_ns": 138510,
+          "round": 1
+        },
+        {
+          "completed_messages_per_second": 558012.5652277658,
+          "completion_p99_ns": 147564,
+          "delivery_p50_ns": 109838,
+          "delivery_p99_ns": 146662,
+          "round": 2
+        },
+        {
+          "completed_messages_per_second": 591410.2000066707,
+          "completion_p99_ns": 139522,
+          "delivery_p50_ns": 102777,
+          "delivery_p99_ns": 138621,
+          "round": 3
+        },
+        {
+          "completed_messages_per_second": 543887.8380053445,
+          "completion_p99_ns": 148735,
+          "delivery_p50_ns": 112471,
+          "delivery_p99_ns": 147833,
+          "round": 4
+        },
+        {
+          "completed_messages_per_second": 591504.9577169988,
+          "completion_p99_ns": 167794,
+          "delivery_p50_ns": 101986,
+          "delivery_p99_ns": 166712,
+          "round": 5
+        },
+        {
+          "completed_messages_per_second": 580907.4608458303,
+          "completion_p99_ns": 171279,
+          "delivery_p50_ns": 103909,
+          "delivery_p99_ns": 170428,
+          "round": 6
+        }
+      ]
+    }
+  ],
+  "commit": "d5c13c73c30f2dd50a8dfff7207370d665565444",
+  "host": {
+    "actions_job": "compare",
+    "actions_run_attempt": "1",
+    "actions_run_id": "48034112754",
+    "arch": "x86_64",
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "role_cpus": [
+      1,
+      3
+    ],
+    "runner_image": "20261129.29.1",
+    "vendor": "AuthenticAMD"
+  },
+  "rounds": 6,
+  "runner": "linux-x86-64-2",
+  "sizes": [
+    72,
+    256,
+    512,
+    1024
+  ],
+  "version": "0.10.10"
+}
