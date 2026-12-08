@@ -1,0 +1,56 @@
+{
+  "archive_id": "2026-12-07-benchmark-overhead-f198eaa",
+  "archive_index_sha256": "d2576b9cde526917f7de62a95440b099171614d934982ec69e408520b9074986",
+  "checksums_sha256": "4dfcd831c1363b593bccb58d4d19b1b41e4e74af8f3a7c8c547bb38d9dfad869",
+  "files": [
+    {
+      "archive_path": "ci-smoke.tar.gz",
+      "bytes": 72574,
+      "path": "benchmarks/results/benchmark-overhead/raw/ci-smoke.tar.gz",
+      "sha256": "b2ddf53766dd4f94ac43b2ee2608f8764fe1b011eb1288d02b80bb933fff736a"
+    },
+    {
+      "archive_path": "linux-x86.tar.gz",
+      "bytes": 75247576,
+      "path": "benchmarks/results/benchmark-overhead/raw/linux-x86.tar.gz",
+      "sha256": "9adf647994f72d110a47a8e4fdde885dc4e3e826e5b936f895a2bcf724826ccd"
+    },
+    {
+      "archive_path": "mac-start-wait.tar.gz",
+      "bytes": 10268319,
+      "path": "benchmarks/results/benchmark-overhead/raw/mac-start-wait.tar.gz",
+      "sha256": "a3c37b7662e655a6b6a9b29772319f2d7b42eb3b3e260e737939998a5695d666"
+    },
+    {
+      "archive_path": "mac.tar.gz",
+      "bytes": 66278033,
+      "path": "benchmarks/results/benchmark-overhead/raw/mac.tar.gz",
+      "sha256": "c958fe86d25621759f4a52c0408ed61aea9cb55dabcef29ed96d18ea315fe702"
+    },
+    {
+      "archive_path": "neo-profiles.tar.gz",
+      "bytes": 293780712,
+      "path": "benchmarks/results/benchmark-overhead/raw/neo-profiles.tar.gz",
+      "sha256": "1ba6681738ae4d4d73795731663ad71bdc01cc57d55f3428374cb9aa2a8afeb0"
+    },
+    {
+      "archive_path": "neo.tar.gz",
+      "bytes": 149349712,
+      "path": "benchmarks/results/benchmark-overhead/raw/neo.tar.gz",
+      "sha256": "990ae86a5ea289d5fb33d4e0f56584a2e902b5edd4a3f43b4e72a7dff01137bf"
+    },
+    {
+      "archive_path": "preparation.tar.gz",
+      "bytes": 79689872,
+      "path": "benchmarks/results/benchmark-overhead/raw/preparation.tar.gz",
+      "sha256": "681e6f2b7d63f5d8c5b40d4b830beedbc144ca85a54d4552af6da97ee59d8787"
+    },
+    {
+      "archive_path": "worker-audit.tar.gz",
+      "bytes": 1899175,
+      "path": "benchmarks/results/benchmark-overhead/raw/worker-audit.tar.gz",
+      "sha256": "34357875de2f5ea3fd2428379c8e77f47e893a048ce4b220785b8dbdb06ce002"
+    }
+  ],
+  "format": "angaria-benchmark-overhead-archive-v1"
+}
