@@ -5,6 +5,7 @@
 #include "bounded_payload_schedule.h"
 #include "build_version.h"
 #include "producer_log_format.h"
+#include "text_payload_fixture.h"
 
 #include <nanomsg/nn.h>
 #include <nanomsg/pipeline.h>
@@ -40,6 +41,8 @@ namespace
   constexpr std::size_t row_words = 12;
   // Kind0 delivered: input, first=last sequence, logical start, receive end,
   // ACK end, publication sequence/incarnation, payload hash, ordinal, empty.
+  // Text fixtures leave delivered logical start zero. The verifier joins the
+  // producer's timestamp by sequence because the encoded bytes are prepared.
   // Kind1 gap: input, first, last, 0, receive end, 0,0,0,0,ordinal,empty.
   // Kind2 accepted: input, first=last sequence, logical start, send end, 0,
   // publication sequence/incarnation, payload hash, backpressure count,0.
@@ -60,6 +63,7 @@ namespace
     std::uint64_t _warmup{256};
     std::uint64_t _payloadBytes{64};
     std::string _payloadSchedule;
+    TextPayloadFixture _textFixture{TextPayloadFixture::None};
     PayloadFormat _boundedFormat{PayloadFormat::OpaqueBytes};
     std::uint64_t _ringSlots{64};
     std::uint64_t _consumerDelayMs{};
@@ -127,6 +131,11 @@ namespace
       {
         options._payloadSchedule = argument;
       }
+      else if (name == "--payload-fixture")
+      {
+        require(argument == "fix" || argument == "json", "Use fix or json for a text fixture");
+        options._textFixture = argument == "fix" ? TextPayloadFixture::Fix : TextPayloadFixture::Json;
+      }
       else if (name == "--bounded-format")
       {
         require(argument == "fix_tag_value" || argument == "sbe", "Use fix_tag_value or sbe for a labeled lane");
@@ -188,6 +197,16 @@ namespace
     require(options._intervalNs == 0 || (options._intervalNs <= budgetNs &&
         options._messages * options._inputs - 1 <= (budgetNs - 1) / options._intervalNs),
         "Measured offer schedule exceeds the benchmark deadline");
+    if (options._textFixture != TextPayloadFixture::None)
+    {
+      constexpr std::uint64_t maxFixtureBytes = 64 * 1024 * 1024;
+      const auto expectedFormat = options._textFixture == TextPayloadFixture::Fix && !nanomsg_profile(options) ?
+          PayloadFormat::FixTagValue : PayloadFormat::OpaqueBytes;
+      require(options._payloadSchedule == "constant" && text_fixture_size(options._payloadBytes) &&
+          options._boundedFormat == expectedFormat && !options._precomputedPayload && options._intervalNs == 0 &&
+          (options._messages + options._warmup) * options._payloadBytes <= maxFixtureBytes,
+          "Text fixtures require a matching bounded format, a supported constant size, and at most 64 MiB of data");
+    }
     return options;
   }
 
@@ -519,32 +538,36 @@ namespace
     }
   };
 
-  template<bool Bounded, bool Mixed>
+  template<bool Bounded, bool Mixed, bool TextFixture>
   void produce_stage(const Options& options, Endpoints& endpoints, Rows& rows,
-      const PrecomputedPacketBody<Mixed>* prepared, std::uint64_t first, std::uint64_t last,
-      std::uint64_t deadline, std::uint64_t t0 = 0)
+      const PrecomputedPacketBody<Mixed>* prepared, const TextPayloads* fixtures,
+      std::uint64_t first, std::uint64_t last, std::uint64_t deadline, std::uint64_t t0 = 0)
   {
-    std::vector<std::byte> storage(static_cast<std::size_t>(options._payloadBytes));
+    std::vector<std::byte> storage(TextFixture ? 0 : static_cast<std::size_t>(options._payloadBytes));
     std::array<DestinationOutcome, 1> destinations;
     const auto interval = t0 == 0 ? 0 : options._intervalNs;
     for (std::uint64_t sequence = first; sequence <= last; ++sequence)
     {
-      const auto bytes = std::span<std::byte>{storage}.first(Mixed ? bounded_payload_length(sequence) : storage.size());
+      const auto packet = std::span<std::byte>{storage}.first(Mixed ? bounded_payload_length(sequence) : storage.size());
+      const auto bytes = TextFixture ? fixtures->payload(sequence) : std::span<const std::byte>{packet};
       for (std::size_t input = 0; input < options._inputs; ++input)
       {
-        const auto start = interval == 0 ? ipc::monotonic_ns() :
+        const auto start = TextFixture || interval == 0 ? ipc::monotonic_ns() :
             ipc::spin_until(t0 + ((sequence - first) * options._inputs + input) * interval, deadline);
-        fill_packet_header(bytes, input, sequence, start);
-        if (prepared)
+        if constexpr (!TextFixture)
         {
-          const auto body = prepared->body(input, sequence, bytes.size() - packet_header_bytes);
-          std::memcpy(bytes.data() + packet_header_bytes, body.data(), body.size());
-        }
-        else
-        {
-          for (std::size_t index = packet_header_bytes; index < bytes.size(); ++index)
+          fill_packet_header(packet, input, sequence, start);
+          if (prepared)
           {
-            bytes[index] = static_cast<std::byte>((input * 17 + sequence * 31 + index) & 255);
+            const auto body = prepared->body(input, sequence, packet.size() - packet_header_bytes);
+            std::memcpy(packet.data() + packet_header_bytes, body.data(), body.size());
+          }
+          else
+          {
+            for (std::size_t index = packet_header_bytes; index < packet.size(); ++index)
+            {
+              packet[index] = static_cast<std::byte>((input * 17 + sequence * 31 + index) & 255);
+            }
           }
         }
         std::uint64_t publication = sequence;
@@ -597,15 +620,16 @@ namespace
         }
         const auto accepted = ipc::monotonic_ns();
         rows.append({2, input, sequence, sequence, start, accepted, 0, publication, incarnation,
-            prepared ? prepared->digest(input, sequence) : ipc::payload_hash(bytes), pressure, 0});
+            TextFixture ? fixtures->hash(sequence) :
+                (prepared ? prepared->digest(input, sequence) : ipc::payload_hash(bytes)), pressure, 0});
       }
     }
   }
 
-  template<bool Bounded, bool Mixed>
+  template<bool Bounded, bool Mixed, bool TextFixture>
   void consume_stage(const Options& options, Endpoints& endpoints, Rows& rows,
-      const PrecomputedPacketBody<Mixed>* prepared, std::vector<std::uint64_t>& covered,
-      std::uint64_t last, std::uint64_t deadline)
+      const PrecomputedPacketBody<Mixed>* prepared, const TextPayloads* fixtures,
+      std::vector<std::uint64_t>& covered, std::uint64_t last, std::uint64_t deadline)
   {
     std::vector<std::byte> received(static_cast<std::size_t>(options._payloadBytes));
     std::uint64_t empty{};
@@ -694,38 +718,60 @@ namespace
         publication = message->_header._publication._sequence;
         incarnation = message->_header._publication._producer._incarnation;
         require(message->_header._queue && message->_header._queueSequence, "Missing delivery Queue header");
-        const auto input = detail::read_unsigned_le<std::uint64_t>(bytes, 8);
-        require(input < endpoints._queues.size() && message->_header._queue == endpoints._queues[input] &&
-            message->_header._queueSequence == detail::read_unsigned_le<std::uint64_t>(bytes, 16), "Wrong destination header");
+        if constexpr (TextFixture)
+        {
+          require(message->_header._queue == endpoints._queues.front() &&
+              message->_header._queueSequence == covered.front() + 1, "Wrong destination header");
+        }
+        else
+        {
+          const auto input = detail::read_unsigned_le<std::uint64_t>(bytes, 8);
+          require(input < endpoints._queues.size() && message->_header._queue == endpoints._queues[input] &&
+              message->_header._queueSequence == detail::read_unsigned_le<std::uint64_t>(bytes, 16), "Wrong destination header");
+        }
       }
-      require((Mixed ? bytes.size() >= packet_header_bytes : bytes.size() == options._payloadBytes) &&
-          detail::read_unsigned_le<std::uint64_t>(bytes, 0) == packet_magic &&
-          detail::read_unsigned_le<std::uint64_t>(bytes, 32) == bytes.size(), "Invalid loss packet envelope");
-      const auto input = detail::read_unsigned_le<std::uint64_t>(bytes, 8);
-      const auto sequence = detail::read_unsigned_le<std::uint64_t>(bytes, 16);
-      if constexpr (Mixed)
+      std::uint64_t input{};
+      std::uint64_t sequence{};
+      std::uint64_t start{};
+      std::uint64_t hash{};
+      if constexpr (TextFixture)
       {
-        require(sequence != 0 && bytes.size() == bounded_payload_length(sequence), "Wrong scheduled payload length");
-      }
-      const auto start = detail::read_unsigned_le<std::uint64_t>(bytes, 24);
-      require(input < covered.size() && sequence == covered[input] + 1 && sequence <= last && start <= observed,
-          "Missing, duplicate or reordered delivery");
-      require(anchors[input] == 0 || sequence == anchors[input], "Protected resume anchor was not delivered");
-      anchors[input] = 0;
-      std::uint64_t hash;
-      if (prepared)
-      {
-        const auto body = prepared->body(input, sequence, bytes.size() - packet_header_bytes);
-        require(std::memcmp(bytes.data() + packet_header_bytes, body.data(), body.size()) == 0, "Payload changed");
-        hash = prepared->digest(input, sequence);
+        sequence = covered.front() + 1;
+        const auto expected = fixtures->payload(sequence);
+        require(std::equal(bytes.begin(), bytes.end(), expected.begin(), expected.end()),
+            "Missing, duplicate, reordered or changed FIX or JSON payload");
+        hash = fixtures->hash(sequence);
       }
       else
       {
-        for (std::size_t index = packet_header_bytes; index < bytes.size(); ++index)
+        require((Mixed ? bytes.size() >= packet_header_bytes : bytes.size() == options._payloadBytes) &&
+            detail::read_unsigned_le<std::uint64_t>(bytes, 0) == packet_magic &&
+            detail::read_unsigned_le<std::uint64_t>(bytes, 32) == bytes.size(), "Invalid loss packet envelope");
+        input = detail::read_unsigned_le<std::uint64_t>(bytes, 8);
+        sequence = detail::read_unsigned_le<std::uint64_t>(bytes, 16);
+        if constexpr (Mixed)
         {
-          require(bytes[index] == static_cast<std::byte>((input * 17 + sequence * 31 + index) & 255), "Payload changed");
+          require(sequence != 0 && bytes.size() == bounded_payload_length(sequence), "Wrong scheduled payload length");
         }
-        hash = ipc::payload_hash(bytes);
+        start = detail::read_unsigned_le<std::uint64_t>(bytes, 24);
+        require(input < covered.size() && sequence == covered[input] + 1 && sequence <= last && start <= observed,
+            "Missing, duplicate or reordered delivery");
+        require(anchors[input] == 0 || sequence == anchors[input], "Protected resume anchor was not delivered");
+        anchors[input] = 0;
+        if (prepared)
+        {
+          const auto body = prepared->body(input, sequence, bytes.size() - packet_header_bytes);
+          require(std::memcmp(bytes.data() + packet_header_bytes, body.data(), body.size()) == 0, "Payload changed");
+          hash = prepared->digest(input, sequence);
+        }
+        else
+        {
+          for (std::size_t index = packet_header_bytes; index < bytes.size(); ++index)
+          {
+            require(bytes[index] == static_cast<std::byte>((input * 17 + sequence * 31 + index) & 255), "Payload changed");
+          }
+          hash = ipc::payload_hash(bytes);
+        }
       }
       std::uint64_t ack{};
       if (delivery)
@@ -743,7 +789,7 @@ namespace
     }
   }
 
-  template<bool Bounded, bool Mixed>
+  template<bool Bounded, bool Mixed, bool TextFixture = false>
   void peer(const Options& options)
   {
     const bool producer = options._role == "producer";
@@ -757,6 +803,14 @@ namespace
     const auto* body = prepared ? &*prepared : nullptr;
     std::vector<std::uint64_t> covered(static_cast<std::size_t>(options._inputs));
     std::string topology = "\"logical_inputs\":" + std::to_string(options._inputs);
+    std::optional<TextPayloads> payloads;
+    const TextPayloads* fixtures = nullptr;
+    if constexpr (TextFixture)
+    {
+      fixtures = &payloads.emplace(options._textFixture, options._payloadBytes, options._warmup + options._messages);
+      topology += ",\"payload_fixture\":" + ipc::json_string(options._textFixture == TextPayloadFixture::Fix ? "fix" : "json") +
+          ",\"payload_bytes\":" + std::to_string(options._payloadBytes);
+    }
     if (nanomsg_profile(options))
     {
       const auto connections = options._nanomsgTopology == "separate" ? options._inputs : 1;
@@ -781,11 +835,11 @@ namespace
     {
       if (producer)
       {
-        produce_stage<Bounded, Mixed>(options, endpoints, rows, body, 1, options._warmup, deadline);
+        produce_stage<Bounded, Mixed, TextFixture>(options, endpoints, rows, body, fixtures, 1, options._warmup, deadline);
       }
       else
       {
-        consume_stage<Bounded, Mixed>(options, endpoints, rows, body, covered, options._warmup, deadline);
+        consume_stage<Bounded, Mixed, TextFixture>(options, endpoints, rows, body, fixtures, covered, options._warmup, deadline);
       }
     }
     event(options, "WARM");
@@ -805,11 +859,12 @@ namespace
     const auto final = options._warmup + options._messages;
     if (producer)
     {
-      produce_stage<Bounded, Mixed>(options, endpoints, rows, body, options._warmup + 1, final, deadline, t0);
+      produce_stage<Bounded, Mixed, TextFixture>(options, endpoints, rows, body, fixtures,
+          options._warmup + 1, final, deadline, t0);
     }
     else
     {
-      consume_stage<Bounded, Mixed>(options, endpoints, rows, body, covered, final, deadline);
+      consume_stage<Bounded, Mixed, TextFixture>(options, endpoints, rows, body, fixtures, covered, final, deadline);
     }
     const auto end = ipc::monotonic_ns();
     const auto cpu = ipc::process_cpu_ns() - cpuStart;
@@ -830,6 +885,10 @@ int main(int argc, char** argv)
     if (options._role == "setup")
     {
       setup(options);
+    }
+    else if (options._textFixture != TextPayloadFixture::None)
+    {
+      peer<true, false, true>(options);
     }
     else if (options._payloadSchedule.empty())
     {

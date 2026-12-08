@@ -223,7 +223,8 @@ def authenticated_done(directory, version):
     return done
 
 
-def validate_attempt(directory, request, case, version):
+def validate_attempt(directory, request, case, version, *, payload_hash_for=expected_payload_hash,
+                     embedded_timestamp=True):
     done = authenticated_done(directory, version)
     require(done["consumer"]["active_start_ns"] >= done["consumer"]["t0_ns"] +
             case["consumer_delay_ms"] * 1_000_000, "Consumer started before its configured delay elapsed")
@@ -241,7 +242,7 @@ def validate_attempt(directory, request, case, version):
                 publication > 0 and incarnation > 0, "Invalid accepted population/row")
         next_accepted[input_id] += 1
         previous_send_end = end
-        require(payload_hash == expected_payload_hash(case, input_id, first, start), "Accepted payload hash differs from exact bytes")
+        require(payload_hash == payload_hash_for(case, input_id, first, start), "Accepted payload hash differs from exact bytes")
         if request["profile"] != "nanomsg":
             require(publication == ordinal and incarnation == accepted[0][8], "Native publication identity is not unique/ordered")
         publications[input_id, first] = row
@@ -281,11 +282,13 @@ def validate_attempt(directory, request, case, version):
             if first > warmup:
                 gaps[input_id].append(row)
         else:
-            require(kind == 0 and first == last and start <= observed, "Invalid delivered row")
+            require(kind == 0 and first == last, "Invalid delivered row")
             require(anchors[input_id] is None or first == anchors[input_id], "Protected anchor was not delivered")
             anchors[input_id] = None
             producer = publications[input_id, first]
-            require((start, publication, incarnation, payload_hash) == (producer[4], producer[7], producer[8], producer[9]),
+            wire_start = producer[4] if embedded_timestamp else 0
+            require(start == wire_start and producer[4] <= observed and
+                    (publication, incarnation, payload_hash) == (producer[7], producer[8], producer[9]),
                     "Delivered identity/payload differs from accepted publication")
             require((observed <= ack <= done["consumer"]["end_ns"]) if request["profile"].endswith("-required") else ack == 0,
                     "Processing acknowledgment timestamp/mode differs")
@@ -293,7 +296,9 @@ def validate_attempt(directory, request, case, version):
                 last_completed = ack
                 require(stage or ack <= done["consumer"]["t0_ns"], "Warmup acknowledgment crosses measured start barrier")
             if first > warmup:
-                delivered[input_id].append(row)
+                # Application fixtures carry no timing metadata. Correlate them
+                # with the authenticated producer sample for this FIFO sequence.
+                delivered[input_id].append(row if embedded_timestamp else (*row[:4], producer[4], *row[5:]))
         covered[input_id] = last
     require(covered == [final] * case["inputs"], "Accepted publications lack exact message/gap coverage")
     t0 = done["producer"]["t0_ns"]
