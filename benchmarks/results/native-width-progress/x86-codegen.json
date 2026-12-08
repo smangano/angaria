@@ -1,0 +1,137 @@
+{
+  "baseline": {
+    "sha256": "3dfbcef690322099b69522df6889d83f7907d28464a19e0d1388a33b823553f9",
+    "symbols": {
+      "angaria::detail::recorded::ProgressStore::State::publish(angaria::detail::recorded::ProgressImage const&)": {
+        "direct_and_indirect_call_sites": {
+          ".plt.sec+0x2a0": 2,
+          ".plt.sec+0x7b0": 2,
+          ".plt.sec+0x850": 1,
+          ".plt.sec+0xcb0": 2,
+          ".plt.sec+0xcc0": 4,
+          ".plt.sec+0xd80": 1,
+          "angaria::Error::Error(angaria::Error const&)": 2,
+          "angaria::detail::codec_fail(angaria::ErrorCode, std::basic_string_view<char, std::char_traits<char>>, std::basic_string_view<char, std::char_traits<char>>)": 1,
+          "angaria::detail::mapped::AtomicWord::publish_control(unsigned long)": 1,
+          "angaria::detail::recorded::ProgressStore::State::checkpoint(angaria::detail::recorded::ProgressCheckpoint) (.isra.0)": 3,
+          "angaria::detail::recorded::ProgressStore::State::install(angaria::detail::recorded::ProgressImage const&, std::span<std::byte const, 512ul>)": 1,
+          "decltype(auto) std::__do_visit<void, std::__detail::__variant::_Variant_storage<false, std::monostate, angaria::Error>::_M_reset()::'lambda'(auto&&), std::variant<std::monostate, angaria::Error>&>(std::__detail::__variant::_Variant_storage<false, std::monostate, angaria::Error>::_M_reset()::'lambda'(auto&&)&&, std::variant<std::monostate, angaria::Error>&) (.isra.0)": 1,
+          "qword ptr [rax + 0x10]": 1,
+          "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_dispose()": 8,
+          "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string<std::allocator<char>>(char const*, std::allocator<char> const&) (.isra.0)": 4,
+          "std::monostate angaria::detail::recorded::(anonymous namespace)::value<std::monostate>(std::variant<std::monostate, angaria::Error>) (.isra.0)": 1,
+          "std::variant<std::monostate, angaria::Error>::variant<angaria::Error, void, void, angaria::Error, void>(angaria::Error&&)": 1
+        },
+        "instructions": 661,
+        "mnemonics": {
+          "add": 7,
+          "and": 1,
+          "call": 36,
+          "cmove": 8,
+          "cmp": 17,
+          "endbr64": 14,
+          "jbe": 1,
+          "je": 18,
+          "jmp": 29,
+          "jne": 8,
+          "lea": 29,
+          "mov": 244,
+          "movaps": 2,
+          "movd": 1,
+          "movdqa": 3,
+          "movq": 1,
+          "movups": 1,
+          "movzx": 57,
+          "nop": 4,
+          "or": 45,
+          "pop": 6,
+          "push": 6,
+          "rep": 2,
+          "ret": 1,
+          "setne": 1,
+          "shl": 45,
+          "shr": 36,
+          "sub": 6,
+          "test": 14,
+          "xor": 18
+        },
+        "size_bytes": 2980
+      }
+    }
+  },
+  "candidate": {
+    "sha256": "1a8a25c9d91bf115a2a3bc5a254089fe81716b446bbd266c9464475e76929c5d",
+    "symbols": {
+      "angaria::detail::recorded::ProgressStore::State::publish(angaria::detail::recorded::ProgressImage const&)": {
+        "direct_and_indirect_call_sites": {
+          ".plt.sec+0x2a0": 2,
+          ".plt.sec+0x7b0": 2,
+          ".plt.sec+0x850": 1,
+          ".plt.sec+0xcb0": 2,
+          ".plt.sec+0xcc0": 4,
+          ".plt.sec+0xd80": 1,
+          "angaria::Error::Error(angaria::Error const&)": 2,
+          "angaria::detail::codec_fail(angaria::ErrorCode, std::basic_string_view<char, std::char_traits<char>>, std::basic_string_view<char, std::char_traits<char>>)": 1,
+          "angaria::detail::mapped::AtomicWord::publish_control(unsigned long)": 1,
+          "angaria::detail::recorded::ProgressStore::State::checkpoint(angaria::detail::recorded::ProgressCheckpoint) (.isra.0)": 3,
+          "angaria::detail::recorded::ProgressStore::State::install(angaria::detail::recorded::ProgressImage const&, std::span<std::byte const, 512ul>)": 1,
+          "decltype(auto) std::__do_visit<void, std::__detail::__variant::_Variant_storage<false, std::monostate, angaria::Error>::_M_reset()::'lambda'(auto&&), std::variant<std::monostate, angaria::Error>&>(std::__detail::__variant::_Variant_storage<false, std::monostate, angaria::Error>::_M_reset()::'lambda'(auto&&)&&, std::variant<std::monostate, angaria::Error>&) (.isra.0)": 1,
+          "qword ptr [rax + 0x10]": 1,
+          "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::_M_dispose()": 8,
+          "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string<std::allocator<char>>(char const*, std::allocator<char> const&) (.isra.0)": 4,
+          "std::monostate angaria::detail::recorded::(anonymous namespace)::value<std::monostate>(std::variant<std::monostate, angaria::Error>) (.isra.0)": 1,
+          "std::variant<std::monostate, angaria::Error>::variant<angaria::Error, void, void, angaria::Error, void>(angaria::Error&&)": 1,
+          "void angaria::detail::recorded::(anonymous namespace)::write_image_word<unsigned long>(std::span<std::byte, 18446744073709551615ul>, unsigned long, unsigned long) (.isra.0)": 45
+        },
+        "instructions": 483,
+        "mnemonics": {
+          "add": 7,
+          "and": 1,
+          "call": 81,
+          "cmove": 8,
+          "cmp": 17,
+          "endbr64": 14,
+          "jbe": 1,
+          "je": 17,
+          "jmp": 30,
+          "jne": 10,
+          "lea": 33,
+          "mov": 187,
+          "movd": 2,
+          "movzx": 9,
+          "nop": 4,
+          "or": 1,
+          "pop": 6,
+          "pshuflw": 1,
+          "push": 6,
+          "rep": 2,
+          "ret": 1,
+          "setne": 1,
+          "shl": 1,
+          "sub": 6,
+          "test": 15,
+          "xor": 22
+        },
+        "size_bytes": 2168
+      },
+      "void angaria::detail::recorded::(anonymous namespace)::write_image_word<unsigned long>(std::span<std::byte, 18446744073709551615ul>, unsigned long, unsigned long) (.isra.0)": {
+        "direct_and_indirect_call_sites": {},
+        "instructions": 2,
+        "mnemonics": {
+          "mov": 1,
+          "ret": 1
+        },
+        "size_bytes": 5
+      }
+    }
+  },
+  "nm": [
+    "llvm-nm, compatible with GNU nm",
+    "Homebrew LLVM version 22.1.2"
+  ],
+  "objdump": [
+    "Homebrew LLVM version 22.1.2",
+    "  Optimized build."
+  ],
+  "scope": "Static symbol bodies, including alternate paths and exception handling"
+}

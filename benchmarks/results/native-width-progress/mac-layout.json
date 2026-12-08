@@ -1,0 +1,175 @@
+{
+  "binaries": {
+    "baseline": "1bafbcdb8655e74585f3c10080ab9dea5e886f47aeec3d62bfdaebf28c003fdb",
+    "candidate": "7583c896c31fdc38ba30fe9e4f3556fac78762aa7195887fcf75e76061f6b698"
+  },
+  "scope": "Each span begins at the principal text symbol and ends at the next distinct text symbol, including any trailing alignment. Counts describe linked machine instructions.",
+  "symbols": {
+    "bound_message": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 344,
+      "candidate_unslid_address": "0x1000589ac",
+      "changed_b_or_bl_same_symbolic_target": 1,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {
+        "add/add": 10,
+        "bl/bl": 5,
+        "ldr/ldr": 2
+      },
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 344,
+      "stock_unslid_address": "0x1000589ac",
+      "words_changed": 17
+    },
+    "decode_reference": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 138,
+      "candidate_unslid_address": "0x100030930",
+      "changed_b_or_bl_same_symbolic_target": 0,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {
+        "bl/bl": 7
+      },
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 138,
+      "stock_unslid_address": "0x100030930",
+      "words_changed": 7
+    },
+    "fixed_consume_stage": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 1117,
+      "candidate_unslid_address": "0x100010294",
+      "changed_b_or_bl_same_symbolic_target": 5,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {
+        "add/add": 34,
+        "bl/bl": 49
+      },
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 1117,
+      "stock_unslid_address": "0x100010294",
+      "words_changed": 83
+    },
+    "fixed_produce_stage": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 1121,
+      "candidate_unslid_address": "0x10000f110",
+      "changed_b_or_bl_same_symbolic_target": 6,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {
+        "add/add": 23,
+        "adrp/adrp": 8,
+        "bl/bl": 52,
+        "ldr/ldr": 13
+      },
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 1121,
+      "stock_unslid_address": "0x10000f110",
+      "words_changed": 96
+    },
+    "producer_try_send": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 13,
+      "candidate_unslid_address": "0x10003b5d4",
+      "changed_b_or_bl_same_symbolic_target": 0,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {},
+      "identical_instruction_bytes": true,
+      "stock_instruction_words": 13,
+      "stock_unslid_address": "0x10003b5d4",
+      "words_changed": 0
+    },
+    "progress_publish": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 395,
+      "candidate_unslid_address": "0x100061f38",
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 427,
+      "stock_unslid_address": "0x100061f38"
+    },
+    "runtime_receive": {
+      "address_delta_bytes": -128,
+      "candidate_instruction_words": 733,
+      "candidate_unslid_address": "0x100136188",
+      "changed_b_or_bl_same_symbolic_target": 30,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {
+        "add/add": 6,
+        "bl/bl": 30
+      },
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 733,
+      "stock_unslid_address": "0x100136208",
+      "words_changed": 36
+    },
+    "source_choose": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 108,
+      "candidate_unslid_address": "0x1000587fc",
+      "changed_b_or_bl_same_symbolic_target": 0,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {},
+      "identical_instruction_bytes": true,
+      "stock_instruction_words": 108,
+      "stock_unslid_address": "0x1000587fc",
+      "words_changed": 0
+    },
+    "source_complete_none": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 240,
+      "candidate_unslid_address": "0x100058258",
+      "changed_b_or_bl_same_symbolic_target": 0,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {
+        "add/add": 4,
+        "bl/bl": 6
+      },
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 240,
+      "stock_unslid_address": "0x100058258",
+      "words_changed": 10
+    },
+    "source_probe": {
+      "address_delta_bytes": 0,
+      "candidate_instruction_words": 1386,
+      "candidate_unslid_address": "0x100043c44",
+      "changed_b_or_bl_same_symbolic_target": 2,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {
+        "add/add": 18,
+        "bl/bl": 30,
+        "ldr/ldr": 1
+      },
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 1386,
+      "stock_unslid_address": "0x100043c44",
+      "words_changed": 49
+    },
+    "source_receive": {
+      "address_delta_bytes": -128,
+      "candidate_instruction_words": 30,
+      "candidate_unslid_address": "0x1001373bc",
+      "changed_b_or_bl_same_symbolic_target": 0,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {},
+      "identical_instruction_bytes": true,
+      "stock_instruction_words": 30,
+      "stock_unslid_address": "0x10013743c",
+      "words_changed": 0
+    },
+    "writer_send": {
+      "address_delta_bytes": -128,
+      "candidate_instruction_words": 92,
+      "candidate_unslid_address": "0x10011d608",
+      "changed_b_or_bl_same_symbolic_target": 3,
+      "changed_opcode_or_register_layout": 0,
+      "changed_opcode_pairs": {
+        "bl/bl": 3
+      },
+      "identical_instruction_bytes": false,
+      "stock_instruction_words": 92,
+      "stock_unslid_address": "0x10011d688",
+      "words_changed": 3
+    }
+  }
+}
