@@ -66,6 +66,7 @@ namespace
     std::uint64_t _budgetMs{60000};
     std::uint64_t _intervalNs{};
     bool _precomputedPayload{};
+    bool _spinStart{};
   };
 
   bool nanomsg_profile(const Options& options)
@@ -151,6 +152,11 @@ namespace
       {
         require(argument == "legacy" || argument == "precomputed", "Invalid payload work mode");
         options._precomputedPayload = argument == "precomputed";
+      }
+      else if (name == "--start-wait")
+      {
+        require(argument == "sleep" || argument == "spin", "Invalid benchmark start wait");
+        options._spinStart = argument == "spin";
       }
       else
       {
@@ -764,6 +770,10 @@ namespace
       topology += ",\"payload_work\":" + ipc::json_string(options._precomputedPayload ? "precomputed" : "legacy") +
           ",\"interval_ns\":" + std::to_string(options._intervalNs);
     }
+    if (options._spinStart)
+    {
+      topology += ",\"start_wait\":\"spin\"";
+    }
     event(options, "READY", topology);
     expect_command("WARMUP");
     auto deadline = ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs);
@@ -782,7 +792,14 @@ namespace
     const auto t0 = start_command();
     deadline = ipc::deadline_ns(t0, options._budgetMs);
     const auto scheduled = t0 + (producer ? 0 : options._consumerDelayMs * ipc::nanoseconds_per_millisecond);
-    (void)ipc::wait_until(scheduled, deadline);
+    if (options._spinStart)
+    {
+      (void)ipc::spin_until(scheduled, deadline);
+    }
+    else
+    {
+      (void)ipc::wait_until(scheduled, deadline);
+    }
     const auto activeStart = ipc::monotonic_ns();
     const auto cpuStart = ipc::process_cpu_ns();
     const auto final = options._warmup + options._messages;

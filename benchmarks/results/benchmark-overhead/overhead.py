@@ -35,6 +35,8 @@ def plan(settings):
                 result.append(dict(attempt=len(result)+1, round=round_index+1, case=case, credit=credit,
                                    interval_ns=interval, profile=profile, arm=arm,
                                    payload_work="legacy" if arm == "A" or settings["aa"] else "precomputed"))
+                if settings.get("compare_start"):
+                    result[-1].update(payload_work="precomputed", start_wait="sleep" if arm == "A" else "spin")
     return result
 
 
@@ -44,6 +46,8 @@ def workload(settings, trial):
                 payload_bytes=64, interval_ns=trial["interval_ns"], payload_work=trial["payload_work"])
     if trial["case"] == "mixed-64-to-1024":
         case.update(payload_bytes=1024, payload_schedule="mixed")
+    if "start_wait" in trial:
+        case["start_wait"] = trial["start_wait"]
     return case
 
 
@@ -58,6 +62,7 @@ def analyze(directory, manifest, trial):
         ready = loss.load_json((directory / (role + ".stdout.txt")).read_text().splitlines()[0])
         require(ready.get("payload_work", "legacy") == trial["payload_work"] and
                 ready.get("interval_ns", 0) == trial["interval_ns"], "READY mode/schedule differs")
+        require(ready.get("start_wait", "sleep") == trial.get("start_wait", "sleep"), "READY start wait differs")
     done = read(directory / "done.json")
     t0 = done["producer"]["t0_ns"]
     warmup = case["warmup"]
@@ -103,6 +108,9 @@ def collect(opts):
     root.mkdir()
     keys = ("cases", "credits", "intervals_ns", "profiles", "rounds", "messages", "warmup", "aa", "cpu_pair")
     settings = {k: getattr(opts, k) for k in keys}
+    if opts.compare_start:
+        require(not opts.aa and min(opts.intervals_ns) > 0, "Start-wait comparison requires paced A/B runs")
+        settings["compare_start"] = True
     require(1 <= opts.rounds <= 100 and 0 < opts.messages <= 1048576 and 0 <= opts.warmup <= 8192,
             "Invalid study size")
     for key in ("cases", "profiles", "credits", "intervals_ns"):
@@ -110,7 +118,7 @@ def collect(opts):
     require(all(1 <= n <= 65536 for n in opts.credits) and min(opts.intervals_ns) >= 0, "Invalid credits or pace")
     binary = opts.binary.resolve(strict=True)
     manifest = dict(format=FORMAT, settings=settings, host_label=opts.host_label, source_commit=opts.source_commit,
-                    version=(loss.ROOT / "VERSION").read_text().strip(), binary=str(binary),
+                    version=(binary.parent / "VERSION").read_text().strip(), binary=str(binary),
                     binary_sha256=loss.sha256(binary), worker_source_sha256=loss.sha256(loss.ROOT / "benchmarks/loss_comparison.cpp"))
     loss.write_json(root / "manifest.json", manifest)
     reports = []
@@ -171,6 +179,8 @@ def main():
     c.add_argument("--cases", nargs="+", choices=CASES, default=list(CASES))
     c.add_argument("--profiles", nargs="+", choices=PROFILES, default=list(PROFILES))
     c.add_argument("--aa", action="store_true")
+    c.add_argument("--compare-start", action="store_true",
+                   help="Pair a sleeping and spinning start barrier with precomputed payload work in both arms")
     c.add_argument("--cpu-pair", type=int, nargs=2)
     for key, default in (("credits", [64]), ("intervals-ns", [0])):
         c.add_argument("--" + key, nargs="+", type=int, default=default)
