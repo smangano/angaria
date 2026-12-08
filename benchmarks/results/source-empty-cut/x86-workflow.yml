@@ -1,0 +1,49 @@
+name: Source empty-input cache x86 qualification
+
+on:
+  push:
+    branches: ["codex/source-empty-cut-x86"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paired:
+    name: Native x86-64 VM ${{ matrix.vm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        vm: [1, 2]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libboost-dev libgtest-dev ninja-build strace
+      - name: Compare frozen stock and candidate workers
+        run: |
+          mkdir -p evidence
+          bash benchmarks/run_with_log.sh evidence/controller.log \
+            bash benchmarks/results/source-empty-cut/run-x86.sh "$PWD/evidence" "$RUNNER_TEMP/angaria"
+      - name: Seal the native evidence and attempt logs
+        if: always()
+        run: |
+          mkdir -p evidence
+          (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          tar -cf - -C evidence . | gzip -1 > "x86-vm-${{ matrix.vm }}.tar.gz"
+          sha256sum "x86-vm-${{ matrix.vm }}.tar.gz" > "x86-vm-${{ matrix.vm }}.sha256"
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: source-empty-x86-vm-${{ matrix.vm }}
+          compression-level: 0
+          retention-days: 7
+          path: |
+            x86-vm-${{ matrix.vm }}.tar.gz
+            x86-vm-${{ matrix.vm }}.sha256

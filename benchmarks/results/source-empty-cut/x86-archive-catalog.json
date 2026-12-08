@@ -1,0 +1,50 @@
+{
+  "archive_id": "2026-12-08-source-empty-cut-x86-9f3e8f0",
+  "archive_index_sha256": "0cde94e98582c15809d277f401760d2bf1995fc594a166bbb3c5b4e35fc15f6d",
+  "checksums_sha256": "3133c9cc110253ee61e88f11c3d830a5ab9f784f73bc7da0238d496b361c7103",
+  "files": [
+    {
+      "archive_path": "hosted-watch.log",
+      "bytes": 22151,
+      "path": "benchmarks/results/source-empty-cut/raw/x86/hosted-watch.log",
+      "sha256": "34cb9bfb5097b40cb79e8f178fdb351f4517ea3e6bcd0873aeefbbaf39875821"
+    },
+    {
+      "archive_path": "preliminary-paced-verifier.log",
+      "bytes": 1149,
+      "path": "benchmarks/results/source-empty-cut/raw/x86/preliminary-paced-verifier.log",
+      "sha256": "183aa35ac8b355c49dd4d1b64afefe68ba420f9c7b909c27a54c898683c85fa7"
+    },
+    {
+      "archive_path": "run.json",
+      "bytes": 3468,
+      "path": "benchmarks/results/source-empty-cut/raw/x86/run.json",
+      "sha256": "32d4567f776684bfaeefc0aa6d70eeb3e5f06cd079ff27fa0156bf0221777f35"
+    },
+    {
+      "archive_path": "x86-vm-1.sha256",
+      "bytes": 82,
+      "path": "benchmarks/results/source-empty-cut/raw/x86/x86-vm-1.sha256",
+      "sha256": "9852f7b8ff27c295aa90444d7e302e5bba13ecdf094455da838467a848c9fa90"
+    },
+    {
+      "archive_path": "x86-vm-1.tar.gz",
+      "bytes": 216121531,
+      "path": "benchmarks/results/source-empty-cut/raw/x86/x86-vm-1.tar.gz",
+      "sha256": "81509644985feb03a577df732f97ff656d9b1ad6cf4fc4fae62e239e0e5b955d"
+    },
+    {
+      "archive_path": "x86-vm-2.sha256",
+      "bytes": 82,
+      "path": "benchmarks/results/source-empty-cut/raw/x86/x86-vm-2.sha256",
+      "sha256": "d036efbdbe21e468527752a73c0a9ee11cb0958084b8c379f29f6c50e5ca7fb7"
+    },
+    {
+      "archive_path": "x86-vm-2.tar.gz",
+      "bytes": 214051286,
+      "path": "benchmarks/results/source-empty-cut/raw/x86/x86-vm-2.tar.gz",
+      "sha256": "48ec957a299583f9f20b7584c9cf1f1f6d3516c79087be3f2334d90e09c762b9"
+    }
+  ],
+  "format": "angaria-source-empty-cut-x86-v1"
+}

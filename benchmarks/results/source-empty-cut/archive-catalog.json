@@ -1,0 +1,20 @@
+{
+  "archive_id": "2026-12-08-source-empty-cut-9f3e8f0",
+  "archive_index_sha256": "86d02f6d99b0e462c7f2404af2b14cd2d1c93d590d4da6a04e57adbc421babab",
+  "checksums_sha256": "aa925fe9ac64d058b1106f2c10959247039d2e65457a7b3d79afff76728dd649",
+  "files": [
+    {
+      "archive_path": "mac.tar.gz",
+      "bytes": 158357219,
+      "path": "benchmarks/results/source-empty-cut/raw/mac.tar.gz",
+      "sha256": "6ab3b8b018fac2eecd9cff0c9e409c5ffa6289b605987c13f95c091f186611ed"
+    },
+    {
+      "archive_path": "neo.tar.gz",
+      "bytes": 338113869,
+      "path": "benchmarks/results/source-empty-cut/raw/neo.tar.gz",
+      "sha256": "2d32b75382649ff616ff6b1682cb0b15724046d09b12e97c25757f206c8f0745"
+    }
+  ],
+  "format": "angaria-source-empty-cut-v1"
+}

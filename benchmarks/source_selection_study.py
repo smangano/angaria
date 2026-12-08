@@ -386,6 +386,9 @@ def validate_transcripts(directory, actors, request, case, actor_cpus=None, expe
 def validate_attempt(directory, request, case, version, dependency, actor_cpus=None, expected_binary=None):
     actors = load_json((directory / "actors.json").read_text())
     count, warmup = case["inputs"], case["warmup"]
+    # Worker protocol records do not echo pacing arguments. The transcript
+    # still verifies the exact command line, and samples verify the schedule.
+    dimensions = {key: value for key, value in case.items() if key not in ("burst_messages", "burst_gap_us")}
     counts = measured_counts(case)
     total = sum(counts)
     producers = ["producer-" + str(index) for index in range(count if case["layout"] == "distinct" else 1)]
@@ -401,7 +404,7 @@ def validate_attempt(directory, request, case, version, dependency, actor_cpus=N
             setup["version"] == version and setup["profile"] == request["profile"] and
             setup["clock"] == "CLOCK_MONOTONIC" and setup["instrumentation_enabled"] is False and
             setup["row_bytes"] == ROW.size, "Wrong setup/version/clock/format")
-    for field, expected in {**case, **dependency}.items():
+    for field, expected in {**dimensions, **dependency}.items():
         require(setup[field] == expected, "Setup dimensions/dependency differ")
     integer(setup["pid"], "setup PID", 1)
     validate_transcripts(directory, actors, request, case, actor_cpus, expected_binary)
@@ -415,7 +418,7 @@ def validate_attempt(directory, request, case, version, dependency, actor_cpus=N
             require((event["session_high"], event["session_low"]) == session, "Worker changed Session identity")
             for field in ("nanomsg_version", "nanomsg_commit", "nanomsg_archive_sha256"):
                 require(event[field] == dependency[field], "Dependency pin differs")
-            for field, value in case.items():
+            for field, value in dimensions.items():
                 require(event[field] == value, "Worker dimensions differ: " + field)
             role = "consumer" if name == "consumer" else "producer"
             actor = 0 if role == "consumer" else producers.index(name)
