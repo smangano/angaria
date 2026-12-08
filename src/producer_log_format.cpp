@@ -366,7 +366,7 @@ namespace angaria::detail::recorded
     return protect<std::monostate>([&]
     {
       check_header(header, ErrorCode::IoError);
-      require(tail >= producer_header_bytes && tail <= header._fileBytes && tail % publication_alignment == 0,
+      require(valid_committed_tail_geometry(header._fileBytes, tail),
               ErrorCode::IoError, "Invalid acquired producer committed tail");
       return std::monostate{};
     });

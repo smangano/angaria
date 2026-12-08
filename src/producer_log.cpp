@@ -719,7 +719,10 @@ namespace angaria::detail::recorded
       require(!data._failed, ErrorCode::IoError, "Producer log requires reopening after validation failure");
       ANGARIA_DIAGNOSTIC_COUNT(ProducerTailAcquisitions, 1);
       const auto end = data._tail->load_acquire();
-      value(validate_committed_tail(data._header, end));
+      // open_data validated the immutable header against the catalog. Only
+      // the acquired atomic tail can change here.
+      require(valid_committed_tail_geometry(data._header._fileBytes, end),
+              ErrorCode::IoError, "Invalid acquired producer committed tail");
       require(end >= data._end && end >= data._acquiredEnd,
               ErrorCode::IoError, "Producer committed tail moved backward");
       data._acquiredEnd = end;

@@ -1,0 +1,185 @@
+name: Producer tail validation A/B
+
+on:
+  push:
+    branches: [codex/producer-tail-check-study]
+    paths:
+      - .github/workflows/producer-tail-study.yml
+      - benchmarks/fix_json_receive_ab.py
+      - "src/**"
+      - "include/**"
+      - "test/**"
+      - CMakeLists.txt
+      - VERSION
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Linux x86-64 paired runner ${{ matrix.repeat }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        repeat: [1, 2]
+    env:
+      ANGARIA_BENCH_RUNNER: linux-x86-64-${{ matrix.repeat }}
+      ANGARIA_BASE_COMMIT: 60f58e839715a7bbbae3281494c2776b065c5079
+      ANGARIA_BASE_ROOT: ${{ github.workspace }}/build/fix-json-base-source
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Record runner identity and CPU topology
+        run: |
+          mkdir -p evidence/logs
+          bash benchmarks/run_with_log.sh evidence/logs/runner.log bash -euo pipefail -c '
+            test "$(uname -m)" = x86_64
+            printf "%s\n" "$ANGARIA_BENCH_RUNNER" "$RUNNER_OS" "$RUNNER_ARCH" "$GITHUB_SHA" "$ANGARIA_BASE_COMMIT"
+            uname -a
+            lscpu
+            lscpu -e
+            taskset -pc "$$"
+          '
+
+      - name: Install build dependencies
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/dependencies.log bash -euo pipefail -c '
+            sudo apt-get update
+            sudo apt-get install --yes cmake g++ libboost-dev python3
+          '
+
+      - name: Check out the frozen baseline
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.ANGARIA_BASE_COMMIT }}
+          path: build/fix-json-base-source
+          persist-credentials: false
+
+      - name: Confirm both revisions use the same workload
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/source.log bash -euo pipefail -c '
+            test "$(git -C "$ANGARIA_BASE_ROOT" rev-parse HEAD)" = "$ANGARIA_BASE_COMMIT"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            for file in CMakeLists.txt VERSION benchmarks/fix_json_ipc.py benchmarks/loss_comparison.cpp \
+              benchmarks/loss_study.py benchmarks/text_payload_fixture.h; do
+              cmp "$ANGARIA_BASE_ROOT/$file" "$file"
+              printf "%s\n" "$file"
+            done
+          '
+
+      - name: Build both revisions before timing
+        run: |
+          for lane in base head; do
+            source="$GITHUB_WORKSPACE"
+            if [[ "$lane" = base ]]; then source="$ANGARIA_BASE_ROOT"; fi
+            output="build/fix-json-$lane"
+            bash benchmarks/run_with_log.sh "evidence/logs/configure-$lane.log" cmake -S "$source" -B "$output" \
+              -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror" \
+              -DBUILD_TESTING=OFF -DANGARIA_BUILD_BENCHMARKS=ON -DANGARIA_BUILD_IPC_COMPARISON=ON \
+              -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_ENABLE_CACHEGRIND=OFF
+            bash benchmarks/run_with_log.sh "evidence/logs/build-$lane.log" cmake --build "$output" \
+              --target angaria_loss_comparison --parallel 3
+          done
+
+      - name: Snapshot host before timing
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/before.log bash -euo pipefail -c '
+            date -u
+            uptime
+            free -m
+            df -h . /dev/shm
+            vmstat 1 3
+          '
+
+      - name: Collect interleaved baseline and candidate attempts
+        timeout-minutes: 16
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/collect.log python3 -B benchmarks/fix_json_receive_ab.py collect \
+            --base-root "$ANGARIA_BASE_ROOT" --head-root "$GITHUB_WORKSPACE" \
+            --base-build build/fix-json-base --head-build build/fix-json-head \
+            --base-commit "$ANGARIA_BASE_COMMIT" --head-commit "$GITHUB_SHA" \
+            --runner "$ANGARIA_BENCH_RUNNER" --output evidence/fix-json-receive-ab
+
+      - name: Snapshot host after timing
+        if: always() && hashFiles('benchmarks/run_with_log.sh') != ''
+        run: |
+          mkdir -p evidence/logs
+          bash benchmarks/run_with_log.sh evidence/logs/after.log bash -euo pipefail -c '
+            date -u
+            uptime
+            free -m
+            df -h . /dev/shm
+            vmstat 1 3
+          '
+
+      - name: Reconstruct all measurements from saved evidence
+        timeout-minutes: 5
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/verify.log python3 -B benchmarks/fix_json_receive_ab.py verify \
+            --evidence evidence/fix-json-receive-ab --summary evidence/summary.json
+          test -s evidence/summary.json
+
+      - name: Retain completed and incomplete evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fix-json-receive-ab-linux-x86-64-${{ matrix.repeat }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  correctness:
+    name: Linux x86-64 strict receive correctness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install correctness dependencies
+        run: |
+          mkdir -p evidence/logs
+          bash benchmarks/run_with_log.sh evidence/logs/dependencies.log bash -euo pipefail -c '
+            sudo apt-get update
+            sudo apt-get install --yes cmake g++ libboost-dev libgtest-dev python3
+          '
+
+      - name: Build diagnostics-enabled public and recorded receive tests
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/configure.log cmake -S . -B build/fix-json-strict \
+            -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror" \
+            -DBUILD_TESTING=ON -DANGARIA_BUILD_IPC_COMPARISON=OFF \
+            -DANGARIA_ENABLE_DIAGNOSTICS=ON -DANGARIA_ENABLE_CACHEGRIND=OFF
+          bash benchmarks/run_with_log.sh evidence/logs/build.log cmake --build build/fix-json-strict \
+            --target angaria_tests angaria_public_runtime_tests angaria_recorded_admission_tests \
+              angaria_recorded_queue_performance angaria_recorded_acknowledged_performance --parallel 3
+
+      - name: Check native delivery, replay, and receive guards
+        run: |
+          bash benchmarks/run_with_log.sh evidence/logs/ctest.log ctest --test-dir build/fix-json-strict \
+            --output-on-failure --output-junit "$GITHUB_WORKSPACE/evidence/ctest.xml" --no-tests=error \
+            -R '^(Public(RuntimeAdmission|BoundedBytes|Publishing|MultiSource|AllowedLoss)\.|(RecordedAdmission|LogArchive|ProducerLogTest|ProducerLogFormat)\.|recorded_(queue|acknowledged)_performance$)'
+
+      - name: Retain focused correctness evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: fix-json-receive-ab-linux-x86-64-strict
+          path: |
+            evidence/
+            build/fix-json-strict/Testing/Temporary/
+          if-no-files-found: warn
+          retention-days: 14

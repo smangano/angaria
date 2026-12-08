@@ -79,6 +79,11 @@ namespace angaria::detail::recorded
     return (header._requiredFeatures & disk_limited_log_feature) != 0;
   }
 
+  constexpr bool valid_committed_tail_geometry(std::uint64_t fileBytes, std::uint64_t tail) noexcept
+  {
+    return tail >= producer_header_bytes && tail <= fileBytes && tail % publication_alignment == 0;
+  }
+
   struct LogReference
   {
     SessionId _session{};

@@ -1730,7 +1730,12 @@ TEST_F(ProducerLogTest, TailAcquisitionRejectsRollbackBeforeTheLocalIndexCatches
   corrupt_control(_paths._log, recorded::committed_tail_offset, first._reference._end);
   EXPECT_EQ(require_value(replay.poll_next(cursor, cut))->_reference, first._reference);
   expect_error(replay.committed_end(), ErrorCode::IoError);
-  corrupt_control(_paths._log, recorded::committed_tail_offset, _options._header._fileBytes + 8);
+  // The same open reader also rejects a forward but unaligned tail and
+  // an aligned tail that exceeds the admitted file reservation.
+  corrupt_control(_paths._log, recorded::committed_tail_offset, cut + 1);
+  expect_error(replay.committed_end(), ErrorCode::IoError);
+  corrupt_control(_paths._log, recorded::committed_tail_offset,
+                  _options._header._fileBytes + recorded::publication_alignment);
   expect_error(replay.committed_end(), ErrorCode::IoError);
   corrupt_control(_paths._log, recorded::committed_tail_offset, second._reference._end);
   EXPECT_EQ(require_value(replay.committed_end()), cut);
