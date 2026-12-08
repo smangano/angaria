@@ -46,10 +46,21 @@ snapshot > "$out/host/pre-build.log" 2>&1
 git archive --format=tar.gz --output="$out/workflow/source.tar.gz" "$base" -- . ':(exclude)benchmarks/results/**'
 printf 'CMAKE_COMMAND:INTERNAL=%s\n' "$(command -v cmake)" > "$work/toolchain-seed.txt"
 capture="$src/benchmarks/run_with_log.sh"
+# Freeze the distinct refined candidate and retain its exact two-file source delta.
+delta="$src/benchmarks/results/native-width-x86/inline-native.patch"
+expected=493c62c46b1ef432c4c6d6967398c21478a8fc410c58e43205bda2a94ed4942c
+printf '%s  %s\n' "$expected" "$delta" | sha256sum -c
+helpers="$work/build-helpers"
+mkdir "$helpers"
+cp "$study"/{ops.py,ops.cpp} "$helpers/"
+cp "$delta" "$helpers/native-width-progress.patch"
+cp "$delta" "$out/workflow/"
 pair="$work/pair"
 bash "$capture" "$out/prepare.log" bash "$study/build.sh" prepare "$pair" "$study" "$jobs" "$out/workflow/source.tar.gz" "$work/toolchain-seed.txt"
 for arm in baseline candidate; do
-  bash "$capture" "$out/build-$arm.log" bash "$study/build.sh" "$arm" "$pair" "$study" "$jobs"
+  bash "$capture" "$out/build-$arm.log" bash "$study/build.sh" "$arm" "$pair" "$helpers" "$jobs"
+  cp "$pair/source/include/angaria/detail/byte_operations.h" "$pair/$arm/byte_operations.h"
+  (cd "$pair/$arm" && sha256sum recorded_progress.cpp byte_operations.h angaria_loss_comparison angaria_progress_ops) > "$pair/$arm/build-SHA256SUMS"
 done
 snapshot > "$out/host/pre-ops.log" 2>&1
 label='GitHub Linux x86-64'
