@@ -208,6 +208,7 @@ jobs:
             -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_BUILD_IPC_COMPARISON=ON
           bash benchmarks/run_with_log.sh "$out/build.log" cmake --build build/benchmark-overhead-study --parallel 3 \
             --target angaria_loss_comparison
+          cp build/benchmark-overhead-study/angaria_loss_comparison "$out/"
           bash benchmarks/run_with_log.sh "$out/legacy-smoke.log" ctest --test-dir build/benchmark-overhead-study \
             --no-tests=error --output-on-failure -R '^(matched_input_study_schema|matched_input_smoke)$'
       - name: Collect paired timings

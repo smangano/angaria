@@ -5,6 +5,7 @@ from bisect import bisect_right
 import itertools
 import math
 from pathlib import Path
+import re
 import statistics
 import sys
 import traceback
@@ -104,6 +105,7 @@ def attempt_dir(root, trial):
 
 
 def collect(opts):
+    require(re.fullmatch(r"[0-9a-f]{40}", opts.source_commit), "Expected a full benchmark source commit")
     root = opts.directory.resolve()
     root.mkdir()
     keys = ("cases", "credits", "intervals_ns", "profiles", "rounds", "messages", "warmup", "aa", "cpu_pair")

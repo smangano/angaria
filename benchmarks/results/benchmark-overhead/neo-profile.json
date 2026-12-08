@@ -1,0 +1,2610 @@
+{
+  "record-recover-none-fixed-64-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "samples": 3598,
+        "top_inclusive": [
+          [
+            "[unknown]",
+            3598
+          ],
+          [
+            "__libc_start_main",
+            3598
+          ],
+          [
+            "_start",
+            3598
+          ],
+          [
+            "main",
+            3598
+          ],
+          [
+            "(anonymous namespace)::consume_stage<false, false>",
+            3563
+          ],
+          [
+            "angaria::SourceQueueSet::receive",
+            2806
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            2728
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe",
+            2440
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            2188
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            1627
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::poll_next",
+            1110
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            1040
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::refresh_one",
+            782
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            738
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            492
+          ],
+          [
+            "angaria::detail::recorded::decode_publication_record",
+            420
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            398
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::bound_message",
+            248
+          ],
+          [
+            "clock_gettime",
+            226
+          ],
+          [
+            "angaria::benchmarks::ipc::monotonic_ns",
+            132
+          ],
+          [
+            "angaria::detail::runtime_value<std::variant<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState> >",
+            124
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            124
+          ],
+          [
+            "angaria::detail::recorded::PublicationRecordView::destination_at",
+            119
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::read_destination",
+            118
+          ]
+        ],
+        "top_leaf": [
+          [
+            "(anonymous namespace)::consume_stage<false, false>",
+            599
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            290
+          ],
+          [
+            "[unknown]",
+            259
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            156
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::read_destination",
+            118
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            115
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            112
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::bound_message",
+            93
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            89
+          ],
+          [
+            "std::__detail::__variant::__gen_vtable_impl<std::__detail::__variant::_Multi_array<void (*)(std::__detail::__variant::_Variant_storage<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>::_M_reset()::{lambda(auto:1&&)#1}&&, std::variant<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&)>, std::integer_sequence<unsigned long, 0ul> >::__visit_invoke",
+            73
+          ],
+          [
+            "std::__detail::__variant::__gen_vtable_impl<std::__detail::__variant::_Multi_array<std::__detail::__variant::__variant_cookie (*)(std::__detail::__variant::__variant_construct<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap, std::__detail::__variant::_Move_ctor_base<false, angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>&, std::__detail::__variant::_Move_ctor_base<false, angaria::Delivery, angaria::MessageView, angaria::DeliveryGap> >(std::__detail::__variant::_Move_ctor_base<false, angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>&, std::__detail::__variant::_Move_ctor_base<false, angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>&&)::{lambda(auto:1&&)#1}&&, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>&&)>, std::integer_sequence<unsigned long, 1ul> >::__visit_invoke",
+            72
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::complete_none",
+            70
+          ]
+        ],
+        "worker_callchains": 3598
+      },
+      "producer": {
+        "samples": 2840,
+        "top_inclusive": [
+          [
+            "[unknown]",
+            2840
+          ],
+          [
+            "__libc_start_main",
+            2840
+          ],
+          [
+            "_start",
+            2840
+          ],
+          [
+            "main",
+            2840
+          ],
+          [
+            "(anonymous namespace)::produce_stage<false, false>",
+            2779
+          ],
+          [
+            "angaria::QueueWriter::send",
+            1632
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_send",
+            1532
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            1406
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append",
+            545
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            505
+          ],
+          [
+            "clock_gettime",
+            341
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            199
+          ],
+          [
+            "angaria::Task::next_publication_id",
+            146
+          ],
+          [
+            "angaria::detail::runtime_next_publication_id",
+            131
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            123
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::State::check",
+            121
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::lookup",
+            118
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            106
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            101
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            94
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            77
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            70
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            67
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::queue_sequence",
+            59
+          ]
+        ],
+        "top_leaf": [
+          [
+            "(anonymous namespace)::produce_stage<false, false>",
+            634
+          ],
+          [
+            "[unknown]",
+            544
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            171
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            168
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            110
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            101
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            94
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            77
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            67
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            45
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            44
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::install_index",
+            43
+          ]
+        ],
+        "worker_callchains": 2840
+      }
+    }
+  },
+  "record-recover-none-fixed-64-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "samples": 3115,
+        "top_inclusive": [
+          [
+            "[unknown]",
+            3115
+          ],
+          [
+            "__libc_start_main",
+            3115
+          ],
+          [
+            "_start",
+            3115
+          ],
+          [
+            "main",
+            3115
+          ],
+          [
+            "(anonymous namespace)::consume_stage<false, false>",
+            3038
+          ],
+          [
+            "angaria::SourceQueueSet::receive",
+            2766
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            2689
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe",
+            2418
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            2194
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            1649
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::poll_next",
+            1129
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            1069
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::refresh_one",
+            809
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            757
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            519
+          ],
+          [
+            "angaria::detail::recorded::decode_publication_record",
+            431
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            407
+          ],
+          [
+            "clock_gettime",
+            237
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::bound_message",
+            227
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            152
+          ],
+          [
+            "angaria::benchmarks::ipc::monotonic_ns",
+            128
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::read_destination",
+            127
+          ],
+          [
+            "angaria::detail::recorded::PublicationRecordView::destination_at",
+            122
+          ],
+          [
+            "angaria::detail::runtime_value<std::variant<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState> >",
+            109
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            286
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            279
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            176
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::read_destination",
+            127
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            125
+          ],
+          [
+            "(anonymous namespace)::consume_stage<false, false>",
+            110
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            105
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::bound_message",
+            81
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            72
+          ],
+          [
+            "std::__detail::__variant::__gen_vtable_impl<std::__detail::__variant::_Multi_array<std::__detail::__variant::__variant_cookie (*)(std::__detail::__variant::__variant_construct<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap, std::__detail::__variant::_Move_ctor_base<false, angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>&, std::__detail::__variant::_Move_ctor_base<false, angaria::Delivery, angaria::MessageView, angaria::DeliveryGap> >(std::__detail::__variant::_Move_ctor_base<false, angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>&, std::__detail::__variant::_Move_ctor_base<false, angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>&&)::{lambda(auto:1&&)#1}&&, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>&&)>, std::integer_sequence<unsigned long, 1ul> >::__visit_invoke",
+            70
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            70
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            66
+          ]
+        ],
+        "worker_callchains": 3115
+      },
+      "producer": {
+        "samples": 2400,
+        "top_inclusive": [
+          [
+            "[unknown]",
+            2400
+          ],
+          [
+            "__libc_start_main",
+            2400
+          ],
+          [
+            "_start",
+            2400
+          ],
+          [
+            "main",
+            2400
+          ],
+          [
+            "(anonymous namespace)::produce_stage<false, false>",
+            2309
+          ],
+          [
+            "angaria::QueueWriter::send",
+            1617
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_send",
+            1499
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            1399
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append",
+            531
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            509
+          ],
+          [
+            "clock_gettime",
+            302
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            240
+          ],
+          [
+            "angaria::Task::next_publication_id",
+            145
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::lookup",
+            136
+          ],
+          [
+            "angaria::detail::runtime_next_publication_id",
+            127
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::State::check",
+            125
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            119
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            114
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            92
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            90
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            87
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            74
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            70
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::queue_sequence",
+            65
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            487
+          ],
+          [
+            "(anonymous namespace)::produce_stage<false, false>",
+            211
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            166
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            153
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            139
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            92
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            90
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            87
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            70
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            54
+          ],
+          [
+            "angaria::QueueWriter::send",
+            52
+          ],
+          [
+            "angaria::detail::runtime_check_messaging_owner",
+            48
+          ]
+        ],
+        "worker_callchains": 2400
+      }
+    }
+  },
+  "record-recover-none-mixed-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "samples": 7374,
+        "top_inclusive": [
+          [
+            "(anonymous namespace)::peer<true, true>",
+            7374
+          ],
+          [
+            "[unknown]",
+            7374
+          ],
+          [
+            "__libc_start_main",
+            7374
+          ],
+          [
+            "_start",
+            7374
+          ],
+          [
+            "main",
+            7374
+          ],
+          [
+            "(anonymous namespace)::consume_stage<true, true>",
+            7332
+          ],
+          [
+            "angaria::SourceQueueSet::receive",
+            3051
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            2960
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe",
+            2605
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            2328
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            1810
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::poll_next",
+            1273
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            1206
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::refresh_one",
+            910
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            837
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            585
+          ],
+          [
+            "angaria::detail::recorded::decode_publication_record",
+            492
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            458
+          ],
+          [
+            "clock_gettime",
+            239
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::bound_message",
+            205
+          ],
+          [
+            "angaria::benchmarks::ipc::monotonic_ns",
+            144
+          ],
+          [
+            "angaria::detail::recorded::PublicationRecordView::destination_at",
+            136
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            135
+          ],
+          [
+            "angaria::detail::runtime_value<std::variant<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState> >",
+            132
+          ]
+        ],
+        "top_leaf": [
+          [
+            "(anonymous namespace)::consume_stage<true, true>",
+            4114
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            338
+          ],
+          [
+            "[unknown]",
+            289
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            193
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            140
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            113
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            102
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            96
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::bound_message",
+            94
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::read_destination",
+            93
+          ],
+          [
+            "std::__detail::__variant::__gen_vtable_impl<std::__detail::__variant::_Multi_array<std::__detail::__variant::__variant_cookie (*)(std::__detail::__variant::__variant_construct<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState, std::__detail::__variant::_Move_ctor_base<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&, std::__detail::__variant::_Move_ctor_base<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState> >(std::__detail::__variant::_Move_ctor_base<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&, std::__detail::__variant::_Move_ctor_base<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&&)::{lambda(auto:1&&)#1}&&, std::variant<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&&)>, std::integer_sequence<unsigned long, 0ul> >::__visit_invoke",
+            75
+          ],
+          [
+            "angaria::detail::recorded::PublicationRecordView::destination_at",
+            75
+          ]
+        ],
+        "worker_callchains": 7374
+      },
+      "producer": {
+        "samples": 6065,
+        "top_inclusive": [
+          [
+            "(anonymous namespace)::peer<true, true>",
+            6065
+          ],
+          [
+            "[unknown]",
+            6065
+          ],
+          [
+            "__libc_start_main",
+            6065
+          ],
+          [
+            "_start",
+            6065
+          ],
+          [
+            "main",
+            6065
+          ],
+          [
+            "(anonymous namespace)::produce_stage<true, true>",
+            6026
+          ],
+          [
+            "angaria::QueueWriter::send",
+            1601
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_send",
+            1496
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            1405
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append",
+            613
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            572
+          ],
+          [
+            "clock_gettime",
+            382
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            208
+          ],
+          [
+            "angaria::Task::next_publication_id",
+            171
+          ],
+          [
+            "angaria::detail::runtime_next_publication_id",
+            157
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            137
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::lookup",
+            119
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            106
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            105
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::State::check",
+            98
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            98
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            71
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            69
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            67
+          ]
+        ],
+        "top_leaf": [
+          [
+            "(anonymous namespace)::produce_stage<true, true>",
+            3845
+          ],
+          [
+            "[unknown]",
+            620
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            156
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            137
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            117
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            105
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            98
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            69
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            67
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            56
+          ],
+          [
+            "angaria::detail::runtime_check_messaging_owner",
+            51
+          ],
+          [
+            "angaria::QueueWriter::send",
+            49
+          ]
+        ],
+        "worker_callchains": 6065
+      }
+    }
+  },
+  "record-recover-none-mixed-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "samples": 3758,
+        "top_inclusive": [
+          [
+            "(anonymous namespace)::peer<true, true>",
+            3758
+          ],
+          [
+            "[unknown]",
+            3758
+          ],
+          [
+            "__libc_start_main",
+            3758
+          ],
+          [
+            "_start",
+            3758
+          ],
+          [
+            "main",
+            3758
+          ],
+          [
+            "(anonymous namespace)::consume_stage<true, true>",
+            3579
+          ],
+          [
+            "angaria::SourceQueueSet::receive",
+            3303
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            3198
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe",
+            2751
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            2408
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            1908
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::poll_next",
+            1267
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            1196
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::refresh_one",
+            869
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            819
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            569
+          ],
+          [
+            "angaria::detail::recorded::decode_publication_record",
+            484
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            454
+          ],
+          [
+            "clock_gettime",
+            194
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::bound_message",
+            194
+          ],
+          [
+            "angaria::detail::recorded::PublicationRecordView::destination_at",
+            153
+          ],
+          [
+            "angaria::detail::runtime_value<std::variant<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState> >",
+            140
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::read_destination",
+            133
+          ],
+          [
+            "angaria::benchmarks::ipc::monotonic_ns",
+            119
+          ]
+        ],
+        "top_leaf": [
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            335
+          ],
+          [
+            "[unknown]",
+            266
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            179
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            146
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::read_destination",
+            133
+          ],
+          [
+            "(anonymous namespace)::consume_stage<true, true>",
+            129
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            127
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            114
+          ],
+          [
+            "memcmp",
+            113
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            91
+          ],
+          [
+            "std::__detail::__variant::__gen_vtable_impl<std::__detail::__variant::_Multi_array<std::__detail::__variant::__variant_cookie (*)(std::__detail::__variant::__variant_construct<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState, std::__detail::__variant::_Move_ctor_base<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&, std::__detail::__variant::_Move_ctor_base<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState> >(std::__detail::__variant::_Move_ctor_base<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&, std::__detail::__variant::_Move_ctor_base<false, std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&&)::{lambda(auto:1&&)#1}&&, std::variant<std::variant<angaria::Delivery, angaria::MessageView, angaria::DeliveryGap>, angaria::detail::recorded::ReceiveProbeState>&&)>, std::integer_sequence<unsigned long, 0ul> >::__visit_invoke",
+            85
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::check_cursor",
+            83
+          ]
+        ],
+        "worker_callchains": 3758
+      },
+      "producer": {
+        "samples": 2494,
+        "top_inclusive": [
+          [
+            "(anonymous namespace)::peer<true, true>",
+            2494
+          ],
+          [
+            "[unknown]",
+            2494
+          ],
+          [
+            "__libc_start_main",
+            2494
+          ],
+          [
+            "_start",
+            2494
+          ],
+          [
+            "main",
+            2494
+          ],
+          [
+            "(anonymous namespace)::produce_stage<true, true>",
+            2389
+          ],
+          [
+            "angaria::QueueWriter::send",
+            1674
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_send",
+            1579
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            1493
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append",
+            670
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            631
+          ],
+          [
+            "clock_gettime",
+            345
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            228
+          ],
+          [
+            "angaria::Task::next_publication_id",
+            139
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            134
+          ],
+          [
+            "angaria::detail::runtime_next_publication_id",
+            134
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            131
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::lookup",
+            123
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            114
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::State::check",
+            91
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            88
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            83
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            77
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::queue_sequence",
+            68
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            657
+          ],
+          [
+            "(anonymous namespace)::produce_stage<true, true>",
+            213
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            146
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            143
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            131
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            131
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            88
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            83
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            65
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            53
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::check_fields",
+            46
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::install_index",
+            42
+          ]
+        ],
+        "worker_callchains": 2494
+      }
+    }
+  },
+  "record-recover-required-fixed-64-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "samples": 6897,
+        "top_inclusive": [
+          [
+            "[unknown]",
+            6897
+          ],
+          [
+            "__libc_start_main",
+            6897
+          ],
+          [
+            "_start",
+            6897
+          ],
+          [
+            "main",
+            6897
+          ],
+          [
+            "(anonymous namespace)::consume_stage<false, false>",
+            6816
+          ],
+          [
+            "angaria::SourceQueueSet::receive",
+            4436
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            4359
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe",
+            4041
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            3771
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            1873
+          ],
+          [
+            "angaria::SourceQueueSet::acknowledge",
+            1449
+          ],
+          [
+            "angaria::detail::runtime_acknowledge_source",
+            1380
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::poll_next",
+            1302
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::acknowledge",
+            1274
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            1245
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::State::publish",
+            1055
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::refresh_one",
+            971
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            924
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::issue",
+            908
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::acknowledge",
+            842
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            604
+          ],
+          [
+            "angaria::detail::recorded::decode_publication_record",
+            490
+          ],
+          [
+            "clock_gettime",
+            476
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            450
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            827
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::State::publish",
+            711
+          ],
+          [
+            "(anonymous namespace)::consume_stage<false, false>",
+            560
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            314
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            233
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::publish_control",
+            223
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            217
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            184
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            172
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            128
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::acknowledge",
+            127
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::issue",
+            120
+          ]
+        ],
+        "worker_callchains": 6897
+      },
+      "producer": {
+        "samples": 4405,
+        "top_inclusive": [
+          [
+            "[unknown]",
+            4405
+          ],
+          [
+            "__libc_start_main",
+            4405
+          ],
+          [
+            "_start",
+            4405
+          ],
+          [
+            "main",
+            4405
+          ],
+          [
+            "(anonymous namespace)::produce_stage<false, false>",
+            4016
+          ],
+          [
+            "angaria::QueueWriter::send",
+            2732
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_send",
+            2540
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            2325
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append",
+            530
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            501
+          ],
+          [
+            "clock_gettime",
+            336
+          ],
+          [
+            "__sched_yield",
+            336
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::lookup",
+            313
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            289
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::State::check",
+            259
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            231
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            222
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            214
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            171
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            165
+          ],
+          [
+            "angaria::Task::next_publication_id",
+            152
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::queue_sequence",
+            150
+          ],
+          [
+            "angaria::detail::runtime_next_publication_id",
+            135
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::claim",
+            134
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            936
+          ],
+          [
+            "(anonymous namespace)::produce_stage<false, false>",
+            700
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            336
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            231
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            171
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            165
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            155
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            149
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            131
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            122
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            118
+          ],
+          [
+            "angaria::QueueWriter::send",
+            92
+          ]
+        ],
+        "worker_callchains": 4405
+      }
+    }
+  },
+  "record-recover-required-fixed-64-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "samples": 6466,
+        "top_inclusive": [
+          [
+            "[unknown]",
+            6466
+          ],
+          [
+            "__libc_start_main",
+            6466
+          ],
+          [
+            "_start",
+            6466
+          ],
+          [
+            "main",
+            6466
+          ],
+          [
+            "(anonymous namespace)::consume_stage<false, false>",
+            6361
+          ],
+          [
+            "angaria::SourceQueueSet::receive",
+            4406
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            4332
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe",
+            4018
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            3743
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            1856
+          ],
+          [
+            "angaria::SourceQueueSet::acknowledge",
+            1380
+          ],
+          [
+            "angaria::detail::runtime_acknowledge_source",
+            1344
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::poll_next",
+            1292
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::acknowledge",
+            1242
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            1220
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::State::publish",
+            1085
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::refresh_one",
+            950
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::issue",
+            917
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            905
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::acknowledge",
+            846
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            587
+          ],
+          [
+            "angaria::detail::recorded::decode_publication_record",
+            488
+          ],
+          [
+            "clock_gettime",
+            483
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            443
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            820
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::State::publish",
+            740
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            311
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::publish_control",
+            244
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            214
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            192
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            168
+          ],
+          [
+            "(anonymous namespace)::consume_stage<false, false>",
+            155
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            152
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::issue",
+            133
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            131
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::acknowledge",
+            125
+          ]
+        ],
+        "worker_callchains": 6466
+      },
+      "producer": {
+        "samples": 3918,
+        "top_inclusive": [
+          [
+            "[unknown]",
+            3918
+          ],
+          [
+            "__libc_start_main",
+            3918
+          ],
+          [
+            "_start",
+            3918
+          ],
+          [
+            "main",
+            3918
+          ],
+          [
+            "(anonymous namespace)::produce_stage<false, false>",
+            3512
+          ],
+          [
+            "angaria::QueueWriter::send",
+            2743
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_send",
+            2539
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            2332
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append",
+            531
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            498
+          ],
+          [
+            "clock_gettime",
+            381
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::lookup",
+            340
+          ],
+          [
+            "__sched_yield",
+            334
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            302
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::State::check",
+            262
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            204
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            203
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            182
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            169
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            164
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            162
+          ],
+          [
+            "angaria::Task::next_publication_id",
+            154
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::queue_sequence",
+            141
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::claim",
+            136
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            983
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            324
+          ],
+          [
+            "(anonymous namespace)::produce_stage<false, false>",
+            225
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            203
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            182
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            162
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            159
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            141
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            114
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            112
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::find_publication",
+            86
+          ],
+          [
+            "angaria::QueueWriter::send",
+            85
+          ]
+        ],
+        "worker_callchains": 3918
+      }
+    }
+  },
+  "record-recover-required-mixed-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "samples": 10621,
+        "top_inclusive": [
+          [
+            "(anonymous namespace)::peer<true, true>",
+            10621
+          ],
+          [
+            "[unknown]",
+            10621
+          ],
+          [
+            "__libc_start_main",
+            10621
+          ],
+          [
+            "_start",
+            10621
+          ],
+          [
+            "main",
+            10621
+          ],
+          [
+            "(anonymous namespace)::consume_stage<true, true>",
+            10534
+          ],
+          [
+            "angaria::SourceQueueSet::receive",
+            4583
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            4495
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe",
+            4169
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            3834
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            1889
+          ],
+          [
+            "angaria::SourceQueueSet::acknowledge",
+            1372
+          ],
+          [
+            "angaria::detail::runtime_acknowledge_source",
+            1334
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::poll_next",
+            1262
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::acknowledge",
+            1230
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            1200
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::State::publish",
+            1085
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::issue",
+            987
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::refresh_one",
+            940
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            892
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::acknowledge",
+            795
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            590
+          ],
+          [
+            "clock_gettime",
+            504
+          ],
+          [
+            "angaria::detail::recorded::decode_publication_record",
+            486
+          ]
+        ],
+        "top_leaf": [
+          [
+            "(anonymous namespace)::consume_stage<true, true>",
+            4156
+          ],
+          [
+            "[unknown]",
+            810
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::State::publish",
+            715
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            347
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::publish_control",
+            265
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            262
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            206
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            174
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            161
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            134
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::acknowledge",
+            132
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            129
+          ]
+        ],
+        "worker_callchains": 10621
+      },
+      "producer": {
+        "samples": 7505,
+        "top_inclusive": [
+          [
+            "(anonymous namespace)::peer<true, true>",
+            7505
+          ],
+          [
+            "[unknown]",
+            7505
+          ],
+          [
+            "__libc_start_main",
+            7505
+          ],
+          [
+            "_start",
+            7505
+          ],
+          [
+            "main",
+            7505
+          ],
+          [
+            "(anonymous namespace)::produce_stage<true, true>",
+            7137
+          ],
+          [
+            "angaria::QueueWriter::send",
+            2814
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_send",
+            2583
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            2366
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append",
+            657
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            609
+          ],
+          [
+            "clock_gettime",
+            342
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::lookup",
+            336
+          ],
+          [
+            "__sched_yield",
+            330
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            307
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::State::check",
+            247
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            225
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            199
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            188
+          ],
+          [
+            "angaria::Task::next_publication_id",
+            158
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            155
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            153
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            141
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::queue_sequence",
+            138
+          ]
+        ],
+        "top_leaf": [
+          [
+            "(anonymous namespace)::produce_stage<true, true>",
+            3792
+          ],
+          [
+            "[unknown]",
+            984
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            331
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            199
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            177
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            163
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            155
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            141
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            128
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            125
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            105
+          ],
+          [
+            "angaria::QueueWriter::send",
+            105
+          ]
+        ],
+        "worker_callchains": 7505
+      }
+    }
+  },
+  "record-recover-required-mixed-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "samples": 6618,
+        "top_inclusive": [
+          [
+            "(anonymous namespace)::peer<true, true>",
+            6618
+          ],
+          [
+            "[unknown]",
+            6618
+          ],
+          [
+            "__libc_start_main",
+            6618
+          ],
+          [
+            "_start",
+            6618
+          ],
+          [
+            "main",
+            6618
+          ],
+          [
+            "(anonymous namespace)::consume_stage<true, true>",
+            6405
+          ],
+          [
+            "angaria::SourceQueueSet::receive",
+            4391
+          ],
+          [
+            "angaria::detail::runtime_receive_source",
+            4325
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe",
+            4013
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            3712
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::State::choose_single",
+            1781
+          ],
+          [
+            "angaria::SourceQueueSet::acknowledge",
+            1486
+          ],
+          [
+            "angaria::detail::runtime_acknowledge_source",
+            1445
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::acknowledge",
+            1320
+          ],
+          [
+            "angaria::detail::recorded::ProducerLogReader::poll_next",
+            1268
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            1201
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::State::publish",
+            1128
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::issue",
+            963
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::refresh_one",
+            938
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            890
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::acknowledge",
+            890
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::decode_reference",
+            584
+          ],
+          [
+            "angaria::detail::recorded::decode_publication_record",
+            486
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            462
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            792
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::State::publish",
+            747
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<angaria::detail::recorded::PublicationRecordView, angaria::detail::recorded::decode_publication_record(std::span<std::byte const, 18446744073709551615ul>, angaria::detail::recorded::ProducerLogHeader const&, angaria::detail::recorded::LogReference const&)::{lambda()#1}>",
+            329
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::publish_control",
+            274
+          ],
+          [
+            "angaria::detail::recorded::RecordedSource::probe(angaria::detail::recorded::ReceiveControl const*, std::optional<std::chrono::time_point<std::chrono::_V2::system_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > > >)::{lambda()#1}::operator()",
+            225
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            205
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::PublicationRecordView>, angaria::detail::recorded::ProducerLogReader::poll_at<true>(angaria::detail::recorded::ProducerReplayCursor&, unsigned long, angaria::QueueId)::{lambda()#1}>",
+            182
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::acknowledge",
+            166
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::index_next",
+            151
+          ],
+          [
+            "(anonymous namespace)::consume_stage<true, true>",
+            146
+          ],
+          [
+            "angaria::detail::recorded::ProgressStore::issue",
+            136
+          ],
+          [
+            "memcmp",
+            134
+          ]
+        ],
+        "worker_callchains": 6618
+      },
+      "producer": {
+        "samples": 3795,
+        "top_inclusive": [
+          [
+            "(anonymous namespace)::peer<true, true>",
+            3795
+          ],
+          [
+            "[unknown]",
+            3795
+          ],
+          [
+            "__libc_start_main",
+            3795
+          ],
+          [
+            "_start",
+            3795
+          ],
+          [
+            "main",
+            3795
+          ],
+          [
+            "(anonymous namespace)::produce_stage<true, true>",
+            3383
+          ],
+          [
+            "angaria::QueueWriter::send",
+            2581
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_send",
+            2406
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            2219
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append",
+            654
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            627
+          ],
+          [
+            "clock_gettime",
+            385
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::lookup",
+            303
+          ],
+          [
+            "__sched_yield",
+            284
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            274
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::State::check",
+            241
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            219
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            183
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            181
+          ],
+          [
+            "angaria::Task::next_publication_id",
+            178
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            170
+          ],
+          [
+            "angaria::detail::runtime_now_ns",
+            164
+          ],
+          [
+            "angaria::detail::runtime_next_publication_id",
+            152
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            140
+          ]
+        ],
+        "top_leaf": [
+          [
+            "[unknown]",
+            993
+          ],
+          [
+            "angaria::detail::recorded::RecordedProducer::try_direct<false>",
+            292
+          ],
+          [
+            "(anonymous namespace)::produce_stage<true, true>",
+            237
+          ],
+          [
+            "angaria::detail::mapped::NativeClaim::check_owner",
+            183
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::value<std::monostate>",
+            181
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::append_direct<false>(angaria::detail::recorded::ProducerAppendRequest const&, angaria::detail::recorded::SendWaitControl const*, angaria::detail::recorded::ProducerLogObserver*)::{lambda(bool&)#1}::operator()",
+            163
+          ],
+          [
+            "angaria::detail::recorded::(anonymous namespace)::protect<std::optional<angaria::detail::recorded::LogReference>, angaria::detail::recorded::ProducerLog::lookup(angaria::PublicationId) const::{lambda()#1}>",
+            157
+          ],
+          [
+            "angaria::detail::mapped::owns_coordination",
+            140
+          ],
+          [
+            "angaria::detail::recorded::encode_publication_record",
+            132
+          ],
+          [
+            "angaria::detail::mapped::AtomicWord::load_acquire",
+            100
+          ],
+          [
+            "angaria::detail::recorded::ProducerLog::check_new_publication",
+            85
+          ],
+          [
+            "angaria::QueueWriter::send",
+            82
+          ]
+        ],
+        "worker_callchains": 3795
+      }
+    }
+  },
+  "stat-recover-none-fixed-64-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "branch-misses:u": 1.2892303466796875,
+        "branches:u": null,
+        "cycles:u": 2680.683349609375,
+        "instructions:u": 6212.729965209961
+      },
+      "producer": {
+        "branch-misses:u": 3.4901275634765625,
+        "branches:u": null,
+        "cycles:u": 2209.7566528320312,
+        "instructions:u": 4363.188613891602
+      }
+    }
+  },
+  "stat-recover-none-fixed-64-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "branch-misses:u": 0.746124267578125,
+        "branches:u": null,
+        "cycles:u": 2322.1558685302734,
+        "instructions:u": 5645.123779296875
+      },
+      "producer": {
+        "branch-misses:u": 0.682861328125,
+        "branches:u": null,
+        "cycles:u": 1818.947250366211,
+        "instructions:u": 4019.5599670410156
+      }
+    }
+  },
+  "stat-recover-none-mixed-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "branch-misses:u": 3.7242279052734375,
+        "branches:u": null,
+        "cycles:u": 5590.563095092773,
+        "instructions:u": 12188.841979980469
+      },
+      "producer": {
+        "branch-misses:u": 2.5295562744140625,
+        "branches:u": null,
+        "cycles:u": 4599.019561767578,
+        "instructions:u": 6773.717666625977
+      }
+    }
+  },
+  "stat-recover-none-mixed-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "branch-misses:u": 3.0377960205078125,
+        "branches:u": null,
+        "cycles:u": 2994.613327026367,
+        "instructions:u": 7194.369171142578
+      },
+      "producer": {
+        "branch-misses:u": 5.09539794921875,
+        "branches:u": null,
+        "cycles:u": 2007.582290649414,
+        "instructions:u": 3931.092269897461
+      }
+    }
+  },
+  "stat-recover-required-fixed-64-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "branch-misses:u": 5.8812713623046875,
+        "branches:u": null,
+        "cycles:u": 5188.483291625977,
+        "instructions:u": 10824.109771728516
+      },
+      "producer": {
+        "branch-misses:u": 2.2825775146484375,
+        "branches:u": null,
+        "cycles:u": 3260.111312866211,
+        "instructions:u": 7290.573043823242
+      }
+    }
+  },
+  "stat-recover-required-fixed-64-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "branch-misses:u": 5.2853240966796875,
+        "branches:u": null,
+        "cycles:u": 4851.975891113281,
+        "instructions:u": 10252.21450805664
+      },
+      "producer": {
+        "branch-misses:u": 1.6807098388671875,
+        "branches:u": null,
+        "cycles:u": 2953.877456665039,
+        "instructions:u": 6847.2822265625
+      }
+    }
+  },
+  "stat-recover-required-mixed-legacy": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "branch-misses:u": 7.8544158935546875,
+        "branches:u": null,
+        "cycles:u": 7923.949432373047,
+        "instructions:u": 16308.743576049805
+      },
+      "producer": {
+        "branch-misses:u": 3.479888916015625,
+        "branches:u": null,
+        "cycles:u": 5609.192611694336,
+        "instructions:u": 9455.821014404297
+      }
+    }
+  },
+  "stat-recover-required-mixed-precomputed": {
+    "completed": 65536,
+    "roles": {
+      "consumer": {
+        "branch-misses:u": 8.787399291992188,
+        "branches:u": null,
+        "cycles:u": 4919.877395629883,
+        "instructions:u": 10311.162979125977
+      },
+      "producer": {
+        "branch-misses:u": 3.758819580078125,
+        "branches:u": null,
+        "cycles:u": 2774.309860229492,
+        "instructions:u": 6170.6676025390625
+      }
+    }
+  }
+}
