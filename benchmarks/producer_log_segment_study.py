@@ -116,18 +116,19 @@ def inspect_storage(directory, request, case, actors, sent):
         require(ordinal == 1 and tail == HEADER_BYTES + observed_count * record_bytes,
                 "Fixed committed tail does not end after the completed message population")
     else:
-        require(control_size == HEADER_BYTES and indexed and u64(control, 96) == SEGMENT_BYTES,
+        segment_bytes = case["segment_bytes"]
+        require(control_size == HEADER_BYTES and indexed and u64(control, 96) == segment_bytes,
                 "Segmented comparison did not allocate its expected extents")
         expected_ordinal = 1
         for index in range(len(indexed)):
             name = f"{control_name}.segment-{index}"
             require(name in indexed, "Segment roster has a gap or unexpected provisional file")
             size, prefix, _, _ = indexed[name]
-            start = HEADER_BYTES + index * SEGMENT_BYTES
+            start = HEADER_BYTES + index * segment_bytes
             require(prefix[:8] == b"ANGASEGM" and struct.unpack_from("<QQH", prefix, 16) == expected_owner and
                     struct.unpack_from("<QQQQQQQQ", prefix, 40) ==
-                    (u64(control, 40), device, inode, index, start, size, SEGMENT_BYTES, budget) and
-                    size == min(SEGMENT_BYTES, budget - start), "Segment header does not match its owner or extent geometry")
+                    (u64(control, 40), device, inode, index, start, size, segment_bytes, budget) and
+                    size == min(segment_bytes, budget - start), "Segment header does not match its owner or extent geometry")
             record_start = start + HEADER_BYTES
             ordinal, record_bytes = first_record(prefix, record_start, sender, request["payload"])
             require(ordinal == expected_ordinal and ordinal <= observed_count and record_start + record_bytes <= tail,

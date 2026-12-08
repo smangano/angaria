@@ -219,12 +219,12 @@ class Workers:
         self.control.close()
 
 
-def execute(binary, request, case, output, timeout, lead_ms, actor_cpus=None):
+def execute(binary, request, case, output, timeout, lead_ms, actor_cpus=None, *, session_root="/tmp"):
     # Live resources stay out of retained evidence. Raw samples, command lines,
     # original actor output and every control event are retained in output.
     workers = Workers(output, timeout)
     try:
-        with tempfile.TemporaryDirectory(prefix="asrc-", dir="/tmp") as temporary:
+        with tempfile.TemporaryDirectory(prefix="asrc-", dir=session_root) as temporary:
             session = Path(temporary) / "s"
             setup_args = command(binary, "setup", request["profile"], case, session)
             write_json(output / "setup.command.json", setup_args)

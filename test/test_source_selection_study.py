@@ -5,6 +5,7 @@ The synthetic actors below are intentionally independent of the C++ encoder.
 They demonstrate the retained clock/identity contract and make damaged archives
 fail verification instead of silently contributing an attractive plot.
 """
+import argparse
 import json
 from pathlib import Path
 import struct
@@ -17,6 +18,7 @@ import unittest
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 import source_selection_study as study
+import tune_segment_size
 
 DEPENDENCY = dict(nanomsg_version="1.3.0", nanomsg_commit="73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
                   nanomsg_archive_sha256="acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f")
@@ -131,6 +133,23 @@ def fixture(directory, profile="rr-required", layout="distinct", skew=None, rand
 
 
 class SourceStudyEvidence(unittest.TestCase):
+    def test_segment_tuning_replays_worker_options_in_the_original_order(self):
+        # Source replay compares the executed argv with the retained case.
+        # Saving the case in sorted JSON must not change that argv.
+        options = argparse.Namespace(segments_kib=[4096, 256, 1024], payload_bytes=1024, credits=64,
+                                     rounds=3, offer_rate=100000, cpus=None, messages=None,
+                                     acknowledgment="none")
+        attempts = tune_segment_size.planned_attempts(options, argparse.ArgumentParser())
+        self.assertEqual(len(attempts), 9)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            study.write_json(path, attempts)
+            restored = study.load_json(path.read_text())
+        for original, saved in zip(attempts, restored):
+            commands = [study.command("worker", "producer", case["request"]["profile"], case["case"],
+                                      Path("/session"), Path("/samples")) for case in (original, saved)]
+            self.assertEqual(commands[0], commands[1])
+
     def check_fixture(self, profile="rr-required", layout="distinct", mutate=None):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
