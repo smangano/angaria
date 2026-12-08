@@ -94,6 +94,7 @@ namespace angaria::detail::diagnostics
     ProgressReceiptComparisons,
     ProducerRouteProbes,
     ConsumerCreditRefreshes,
+    SourceInputPolls,
     Count
   };
 
@@ -115,7 +116,7 @@ namespace angaria::detail::diagnostics
       "recovery_checks", "recovery_replays", "native_gate_holds", "native_gate_hold_ns",
       "native_gate_blocking_attempts", "native_gate_nonblocking_attempts",
       "producer_tail_acquisitions", "producer_record_decodes", "progress_receipt_decodes",
-      "progress_receipt_comparisons", "producer_route_probes", "consumer_credit_refreshes"};
+      "progress_receipt_comparisons", "producer_route_probes", "consumer_credit_refreshes", "source_input_polls"};
 
 #if defined(ANGARIA_ENABLE_DIAGNOSTICS) && ANGARIA_ENABLE_DIAGNOSTICS
   inline constexpr bool instrumentation_enabled = true;

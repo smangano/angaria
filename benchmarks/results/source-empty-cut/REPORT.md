@@ -1,6 +1,6 @@
 # Reusing an empty Source input at an unchanged producer tail
 
-**Recommendation.** Qualify this patch on Linux x86-64 before integration. On Neo, one hot input and seven mostly idle inputs with separate producers gained **24.5% completed throughput in None** and **15.7% in Required**. The consumer used **19.7%** and **13.6%** less CPU per completed message, respectively. Primary-input p99 was effectively flat in None and rose 1.8% in Required. Mac Studio merits a quieter Required single-input check. Throughput fell 7.3% in the main run and 4.5% in the repeat, and the p99 increase did not recur.
+On Neo, one hot input and seven mostly idle inputs with separate producers gained **24.5% completed throughput in None** and **15.7% in Required**. The consumer used **19.7%** and **13.6%** less CPU per completed message, respectively. Primary-input p99 was effectively flat in None and rose 1.8% in Required. Mac Studio merits a quieter Required single-input check. Throughput fell 7.3% in the main run and 4.5% in the repeat, and the p99 increase did not recur. [Linux x86-64 follow-up](X86.md)
 
 ## What changed
 

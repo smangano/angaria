@@ -1664,6 +1664,10 @@ namespace angaria::detail::recorded
         return;
       }
       value(_progress.recover());
+      for (auto& input : _inputs)
+      {
+        input._empty = false;
+      }
       repair_all();
       const auto source = value(_progress.snapshot())._source;
       if (_pinned)
@@ -1733,6 +1737,7 @@ namespace angaria::detail::recorded
       const auto index = static_cast<std::size_t>(image._inputIndex);
       repair_input(index, image._input);
       _needsSettle = false;
+      _inputs[index]._empty = false;
       _inputs[index]._cursor = _pinStart;
       _inputs[index]._candidate.reset();
       _pinned.reset();
@@ -1830,8 +1835,11 @@ namespace angaria::detail::recorded
       _unresolvedInputs = 0;
       for (auto& input : _inputs)
       {
-        input._known = input._candidate.has_value();
-        input._empty = false;
+        // A successful empty poll proved this cursor reached the cut. Retain
+        // that proof only at the same acquired tail and without a fresh hint.
+        input._empty = input._empty && !input._loss && !input._hint &&
+            input._cursor.committed_end() == _readers[input._reader]._cut;
+        input._known = input._candidate.has_value() || input._empty;
         _unresolvedInputs += !input._known;
       }
       _decisionActive = true;
@@ -1842,6 +1850,7 @@ namespace angaria::detail::recorded
     // cursor. Both passes share the Source's 32-record probe allowance.
     bool scan_input(Input& input)
     {
+      ANGARIA_DIAGNOSTIC_COUNT(SourceInputPolls, 1);
       auto& reader = _readers[input._reader];
       if (input._loss)
       {
