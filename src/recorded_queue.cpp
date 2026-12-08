@@ -1407,6 +1407,7 @@ namespace angaria::detail::recorded
     {
       ProducerLogReader _log;
       TaskId _producer{};
+      bool _shared{};
       std::uint64_t _cut{};
     };
     struct LossInput
@@ -1891,7 +1892,14 @@ namespace angaria::detail::recorded
         return true;
       }
       const auto before = input._cursor;
-      const auto record = value(reader._log.poll_next(input._cursor, reader._cut));
+      bool skipped{};
+      const auto record = reader._shared
+          ? value(reader._log.poll_queue(input._cursor, reader._cut, input._connection->_queue, skipped))
+          : value(reader._log.poll_next(input._cursor, reader._cut));
+      if (skipped)
+      {
+        return true;
+      }
       if (!record)
       {
         require(!input._hint, ErrorCode::IoError, "Recorded descriptor has no accepted record at its acquired cut");
@@ -2232,6 +2240,7 @@ namespace angaria::detail::recorded
         }
         else
         {
+          found->_shared = true;
           selected._reader = static_cast<std::size_t>(found - state->_readers.begin());
           selected._cursor = value(found->_log.capture());
         }

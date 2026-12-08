@@ -1,0 +1,32 @@
+{
+  "archive_id": "2026-12-07-shared-log-receive-4416ed0",
+  "archive_index_sha256": "072dfe520a68637f288b4d3b063efd930b31a5adbbca9e0d1baf5e02ade920f3",
+  "checksums_sha256": "c2cba6f5caa52133d05524feaf2735f49c576a89a305c3883efe18baccf6f166",
+  "files": [
+    {
+      "archive_path": "controllers.tar.gz",
+      "bytes": 951,
+      "path": "benchmarks/results/shared-log-receive/raw/controllers.tar.gz",
+      "sha256": "8f8fbbb8c3d2f0cfee992772bab4fe3ec2e669c5d4bae811c92cd1ffcdce09df"
+    },
+    {
+      "archive_path": "mac-public-tests.tar.gz",
+      "bytes": 19545,
+      "path": "benchmarks/results/shared-log-receive/raw/mac-public-tests.tar.gz",
+      "sha256": "d8e91f037ef6b41de0d94b7dc51ae9baf55ffa80816983c2a4ea05163050f968"
+    },
+    {
+      "archive_path": "mac.tar.gz",
+      "bytes": 419560799,
+      "path": "benchmarks/results/shared-log-receive/raw/mac.tar.gz",
+      "sha256": "baef500c50cbc8a365dca7f0519ee3ce31e47dfe7578425e2270ee4f994217bc"
+    },
+    {
+      "archive_path": "neo.tar.gz",
+      "bytes": 501375641,
+      "path": "benchmarks/results/shared-log-receive/raw/neo.tar.gz",
+      "sha256": "2d0fd4ec023fee6efb5f264a8e03e29dcbfaf1cb4d5d31eacd084eed7de0396b"
+    }
+  ],
+  "format": "angaria-shared-log-receive-v1"
+}

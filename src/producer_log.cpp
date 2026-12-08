@@ -1858,9 +1858,9 @@ namespace angaria::detail::recorded
     });
   }
 
-  template <bool Decode>
+  template <bool Decode, bool Filter>
   Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> ProducerLogReader::poll_at(
-      ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId requestedQueue)
+      ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId requestedQueue, bool* skipped)
   {
     using Record = std::conditional_t<Decode, PublicationRecordView, ProducerRoute>;
     return protect<std::optional<Record>>([&]() -> std::optional<Record>
@@ -1895,6 +1895,25 @@ namespace angaria::detail::recorded
       const auto& reference = entry._reference;
       require(reference._end <= committedCut, ErrorCode::IoError,
               "Acquired Source cut splits an accepted record");
+      if constexpr (Filter)
+      {
+        if (!fresh && entry._queueSequence != 0)
+        {
+          ANGARIA_DIAGNOSTIC_COUNT(ProducerRouteProbes, 1);
+          const auto word = record_bytes(data, reference._offset + publication_fixed_bytes, sizeof(std::uint16_t));
+          if (QueueId{read_unsigned_le<std::uint16_t>(word, 0)} != requestedQueue)
+          {
+            if (extend)
+            {
+              ++cursor._limit;
+              cursor._end = reference._end;
+            }
+            ++cursor._index;
+            *skipped = true;
+            return std::nullopt;
+          }
+        }
+      }
       auto record = [&]() -> Record
       {
         if constexpr (Decode)
@@ -1935,6 +1954,13 @@ namespace angaria::detail::recorded
                                                                             std::uint64_t committedCut)
   {
     return poll_at<true>(cursor, committedCut);
+  }
+
+  Result<std::optional<PublicationRecordView>> ProducerLogReader::poll_queue(ProducerReplayCursor& cursor,
+      std::uint64_t committedCut, QueueId queue, bool& skipped)
+  {
+    skipped = false;
+    return poll_at<true, true>(cursor, committedCut, queue, &skipped);
   }
 
   Result<std::optional<ProducerRoute>> ProducerLogReader::poll_route(ProducerReplayCursor& cursor,
