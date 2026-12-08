@@ -350,19 +350,19 @@ namespace angaria::detail::recorded
 
     void encode_source(std::span<std::byte, progress_state_bytes> bytes, const ProgressState& source)
     {
-      write_unsigned_le<std::uint64_t>(bytes, 0, source._actorIncarnation);
-      write_unsigned_le<std::uint64_t>(bytes, 8, source._issuance);
-      write_unsigned_le<std::uint64_t>(bytes, 16, index_word(source._pinInput));
-      write_unsigned_le<std::uint64_t>(bytes, 24, source._pinSequence);
-      write_unsigned_le<std::uint64_t>(bytes, 32, source._pinIssuance);
-      write_unsigned_le<std::uint64_t>(bytes, 40, source._dequeuedAt ? 1 : 0);
-      write_unsigned_le<std::uint64_t>(bytes, 48, time_word(source._dequeuedAt));
-      write_unsigned_le<std::uint64_t>(bytes, 56, index_word(source._roundRobinCursor));
-      write_unsigned_le<std::uint64_t>(bytes, 64, source._fairRound);
-      write_unsigned_le<std::uint64_t>(bytes, 72, source._randomState);
-      write_unsigned_le<std::uint64_t>(bytes, 80, index_word(source._pendingGapInput));
-      write_unsigned_le<std::uint64_t>(bytes, 88, source._pendingGapEntry);
-      write_unsigned_le<std::uint64_t>(bytes, 96, source._reservedGenerations);
+      write_native_unsigned_le<std::uint64_t>(bytes, 0, source._actorIncarnation);
+      write_native_unsigned_le<std::uint64_t>(bytes, 8, source._issuance);
+      write_native_unsigned_le<std::uint64_t>(bytes, 16, index_word(source._pinInput));
+      write_native_unsigned_le<std::uint64_t>(bytes, 24, source._pinSequence);
+      write_native_unsigned_le<std::uint64_t>(bytes, 32, source._pinIssuance);
+      write_native_unsigned_le<std::uint64_t>(bytes, 40, source._dequeuedAt ? 1 : 0);
+      write_native_unsigned_le<std::uint64_t>(bytes, 48, time_word(source._dequeuedAt));
+      write_native_unsigned_le<std::uint64_t>(bytes, 56, index_word(source._roundRobinCursor));
+      write_native_unsigned_le<std::uint64_t>(bytes, 64, source._fairRound);
+      write_native_unsigned_le<std::uint64_t>(bytes, 72, source._randomState);
+      write_native_unsigned_le<std::uint64_t>(bytes, 80, index_word(source._pendingGapInput));
+      write_native_unsigned_le<std::uint64_t>(bytes, 88, source._pendingGapEntry);
+      write_native_unsigned_le<std::uint64_t>(bytes, 96, source._reservedGenerations);
     }
 
     ProgressState decode_source(std::span<const std::byte> bytes, const ProgressOptions& options)
@@ -433,19 +433,19 @@ namespace angaria::detail::recorded
 
     void encode_input(std::span<std::byte, progress_input_bytes> bytes, const ProgressInputState& input)
     {
-      write_unsigned_le<std::uint64_t>(bytes, 0, input._acknowledged);
-      write_unsigned_le<std::uint64_t>(bytes, 8, input._resolved);
-      write_unsigned_le<std::uint64_t>(bytes, 16, input._credit);
-      write_unsigned_le<std::uint64_t>(bytes, 24, input._protectedSequence);
-      write_unsigned_le<std::uint64_t>(bytes, 32, input._protectedReference);
-      write_unsigned_le<std::uint64_t>(bytes, 40, input._budgetRound);
-      write_unsigned_le<std::uint64_t>(bytes, 48, input._remainingBudget);
-      write_unsigned_le<std::uint64_t>(bytes, 56, input._lastAcknowledgedAt ? 1 : 0);
-      write_unsigned_le<std::uint64_t>(bytes, 64, time_word(input._lastAcknowledgedAt));
-      write_unsigned_le<std::uint64_t>(bytes, 72, input._firstLoss);
-      write_unsigned_le<std::uint64_t>(bytes, 80, input._restartFloor);
-      write_unsigned_le<std::uint64_t>(bytes, 88, input._gapCount);
-      write_unsigned_le<std::uint64_t>(bytes, 96, input._anchorPending ? 1 : 0);
+      write_native_unsigned_le<std::uint64_t>(bytes, 0, input._acknowledged);
+      write_native_unsigned_le<std::uint64_t>(bytes, 8, input._resolved);
+      write_native_unsigned_le<std::uint64_t>(bytes, 16, input._credit);
+      write_native_unsigned_le<std::uint64_t>(bytes, 24, input._protectedSequence);
+      write_native_unsigned_le<std::uint64_t>(bytes, 32, input._protectedReference);
+      write_native_unsigned_le<std::uint64_t>(bytes, 40, input._budgetRound);
+      write_native_unsigned_le<std::uint64_t>(bytes, 48, input._remainingBudget);
+      write_native_unsigned_le<std::uint64_t>(bytes, 56, input._lastAcknowledgedAt ? 1 : 0);
+      write_native_unsigned_le<std::uint64_t>(bytes, 64, time_word(input._lastAcknowledgedAt));
+      write_native_unsigned_le<std::uint64_t>(bytes, 72, input._firstLoss);
+      write_native_unsigned_le<std::uint64_t>(bytes, 80, input._restartFloor);
+      write_native_unsigned_le<std::uint64_t>(bytes, 88, input._gapCount);
+      write_native_unsigned_le<std::uint64_t>(bytes, 96, input._anchorPending ? 1 : 0);
     }
 
     ProgressInputState decode_input(std::span<const std::byte> bytes, const ProgressBinding& binding, bool acknowledged,
@@ -481,7 +481,7 @@ namespace angaria::detail::recorded
 
     void encode_group(std::span<std::byte, progress_group_bytes> bytes, const ProgressGroupState& group)
     {
-      write_unsigned_le<std::uint64_t>(bytes, 0, index_word(group._lastSelectedInput));
+      write_native_unsigned_le<std::uint64_t>(bytes, 0, index_word(group._lastSelectedInput));
     }
 
     ProgressGroupState decode_group(std::span<const std::byte> bytes, const ProgressOptions& options,
@@ -512,12 +512,12 @@ namespace angaria::detail::recorded
 
     void encode_receipt(std::span<std::byte, progress_receipt_bytes> bytes, const ProgressReceipt& receipt)
     {
-      write_unsigned_le<std::uint64_t>(bytes, 0, static_cast<std::uint64_t>(receipt._state));
-      write_unsigned_le<std::uint64_t>(bytes, 8, receipt._consumerIncarnation);
-      write_unsigned_le<std::uint64_t>(bytes, 16, receipt._issuance);
-      write_unsigned_le<std::uint64_t>(bytes, 24, (receipt._dequeuedAt ? 1u : 0u) | (receipt._acknowledgedAt ? 2u : 0u));
-      write_unsigned_le<std::uint64_t>(bytes, 32, time_word(receipt._dequeuedAt));
-      write_unsigned_le<std::uint64_t>(bytes, 40, time_word(receipt._acknowledgedAt));
+      write_native_unsigned_le<std::uint64_t>(bytes, 0, static_cast<std::uint64_t>(receipt._state));
+      write_native_unsigned_le<std::uint64_t>(bytes, 8, receipt._consumerIncarnation);
+      write_native_unsigned_le<std::uint64_t>(bytes, 16, receipt._issuance);
+      write_native_unsigned_le<std::uint64_t>(bytes, 24, (receipt._dequeuedAt ? 1u : 0u) | (receipt._acknowledgedAt ? 2u : 0u));
+      write_native_unsigned_le<std::uint64_t>(bytes, 32, time_word(receipt._dequeuedAt));
+      write_native_unsigned_le<std::uint64_t>(bytes, 40, time_word(receipt._acknowledgedAt));
     }
 
     ProgressReceipt decode_receipt(std::span<const std::byte> bytes)
@@ -545,10 +545,10 @@ namespace angaria::detail::recorded
 
     void encode_gap(std::span<std::byte, progress_gap_bytes> bytes, const ProgressGap& gap)
     {
-      write_unsigned_le<std::uint64_t>(bytes, 0, gap._first);
-      write_unsigned_le<std::uint64_t>(bytes, 8, gap._last);
-      write_unsigned_le<std::uint64_t>(bytes, 16, gap._anchorSequence);
-      write_unsigned_le<std::uint64_t>(bytes, 24, gap._anchorReference);
+      write_native_unsigned_le<std::uint64_t>(bytes, 0, gap._first);
+      write_native_unsigned_le<std::uint64_t>(bytes, 8, gap._last);
+      write_native_unsigned_le<std::uint64_t>(bytes, 16, gap._anchorSequence);
+      write_native_unsigned_le<std::uint64_t>(bytes, 24, gap._anchorReference);
     }
 
     ProgressGap decode_gap(std::span<const std::byte> bytes, const ProgressBinding& binding)
@@ -701,17 +701,17 @@ namespace angaria::detail::recorded
       // One zeroed image supplies every canonical row, including absent rows
       // and their reserved bytes. Encode directly into its final row slices.
       ImageBytes bytes{};
-      write_unsigned_le<std::uint64_t>(bytes, 0, image._generation);
-      write_unsigned_le<std::uint64_t>(bytes, 8, options._session._high);
-      write_unsigned_le<std::uint64_t>(bytes, 16, options._session._low);
-      write_unsigned_le<std::uint16_t>(bytes, 24, static_cast<std::uint16_t>(options._source));
-      write_unsigned_le<std::uint16_t>(bytes, 26, static_cast<std::uint16_t>(options._consumer));
-      write_unsigned_le<std::uint16_t>(bytes, 28, selection_word(options._selection));
-      write_unsigned_le<std::uint16_t>(bytes, 30, options._acknowledged ? 1 : 0);
-      write_unsigned_le<std::uint64_t>(bytes, 32, index_word(image._inputIndex));
-      write_unsigned_le<std::uint64_t>(bytes, 40, index_word(image._groupIndex));
-      write_unsigned_le<std::uint64_t>(bytes, 48, image._receiptSequence);
-      write_unsigned_le<std::uint64_t>(bytes, 56, image._gapEntry);
+      write_native_unsigned_le<std::uint64_t>(bytes, 0, image._generation);
+      write_native_unsigned_le<std::uint64_t>(bytes, 8, options._session._high);
+      write_native_unsigned_le<std::uint64_t>(bytes, 16, options._session._low);
+      write_native_unsigned_le<std::uint16_t>(bytes, 24, static_cast<std::uint16_t>(options._source));
+      write_native_unsigned_le<std::uint16_t>(bytes, 26, static_cast<std::uint16_t>(options._consumer));
+      write_native_unsigned_le<std::uint16_t>(bytes, 28, selection_word(options._selection));
+      write_native_unsigned_le<std::uint16_t>(bytes, 30, options._acknowledged ? 1 : 0);
+      write_native_unsigned_le<std::uint64_t>(bytes, 32, index_word(image._inputIndex));
+      write_native_unsigned_le<std::uint64_t>(bytes, 40, index_word(image._groupIndex));
+      write_native_unsigned_le<std::uint64_t>(bytes, 48, image._receiptSequence);
+      write_native_unsigned_le<std::uint64_t>(bytes, 56, image._gapEntry);
       auto payload = std::span{bytes};
       encode_source(payload.subspan<image_source_offset, progress_state_bytes>(), image._source);
       if (image._inputIndex != progress_no_index)

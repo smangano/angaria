@@ -1,0 +1,80 @@
+{
+  "archive_id": "2026-12-07-native-width-progress-a671857",
+  "archive_index_sha256": "68162744b918d0c61b38745b7a1d2fd3f76f47dbf687288011c8182edf4edef3",
+  "checksums_sha256": "ab79283a2515b9ba4f13c50a40091594a69b4e869cec8ca4ec325adec4706392",
+  "files": [
+    {
+      "archive_path": "mac-inline.tar.gz",
+      "bytes": 242023339,
+      "path": "benchmarks/results/native-width-progress/raw/mac-inline.tar.gz",
+      "sha256": "c76dcad061dc4156c7dc1db3ff44e73116e2880532d0502a8034b9f129098182"
+    },
+    {
+      "archive_path": "mac.tar.gz",
+      "bytes": 317188621,
+      "path": "benchmarks/results/native-width-progress/raw/mac.tar.gz",
+      "sha256": "a701db7788d8809093a866795818a9390ee537de01cbf1303451c60772f5f455"
+    },
+    {
+      "archive_path": "neo-inline.tar.gz",
+      "bytes": 6438151,
+      "path": "benchmarks/results/native-width-progress/raw/neo-inline.tar.gz",
+      "sha256": "2175c50bdec6875a8c4926035599951844d48036bdcc63742ecd68515c145ae1"
+    },
+    {
+      "archive_path": "neo-original.tar.gz",
+      "bytes": 179614116,
+      "path": "benchmarks/results/native-width-progress/raw/neo-original.tar.gz",
+      "sha256": "6be539b96cf8217ddb2d8e6c27ccd93e9ebf4cfcf698eb8c5dd292aba5210613"
+    },
+    {
+      "archive_path": "reference.tar.gz",
+      "bytes": 812105,
+      "path": "benchmarks/results/native-width-progress/raw/reference.tar.gz",
+      "sha256": "e93ecd1c6e62c717a4aa9845d4e697b84810cbc47e44eea803f0f11705c3b30d"
+    },
+    {
+      "archive_path": "validation-inline.tar.gz",
+      "bytes": 456301,
+      "path": "benchmarks/results/native-width-progress/raw/validation-inline.tar.gz",
+      "sha256": "4ea784ebb9b71890be6878bcb0ecad5679007af68c3f04161ba0c681c0804450"
+    },
+    {
+      "archive_path": "validation.tar.gz",
+      "bytes": 432462,
+      "path": "benchmarks/results/native-width-progress/raw/validation.tar.gz",
+      "sha256": "a3b37553a07211ccbd421170adb467807f4f661efb179f5ad3d45cc73472d5cf"
+    },
+    {
+      "archive_path": "variant.tar.gz",
+      "bytes": 26183,
+      "path": "benchmarks/results/native-width-progress/raw/variant.tar.gz",
+      "sha256": "da70ef2ad57559e42e668f608f42468ac3ca40efb1ea8294511f26a4cd84df45"
+    },
+    {
+      "archive_path": "x86-inline-repeat.tar.gz",
+      "bytes": 185257588,
+      "path": "benchmarks/results/native-width-progress/raw/x86-inline-repeat.tar.gz",
+      "sha256": "37de7d3af619f639a0cef29543a521c7d7234854808e467d48b7358683dc7016"
+    },
+    {
+      "archive_path": "x86-inline.tar.gz",
+      "bytes": 185352951,
+      "path": "benchmarks/results/native-width-progress/raw/x86-inline.tar.gz",
+      "sha256": "4dcc73897703905aac676ada8cc0bc9fea6f86b1becdd814ccf023a6040026cb"
+    },
+    {
+      "archive_path": "x86-repeat.tar.gz",
+      "bytes": 185409895,
+      "path": "benchmarks/results/native-width-progress/raw/x86-repeat.tar.gz",
+      "sha256": "afac0cda60106d9bcc9771f324f70f0adbc7e78cf84505c79a301a0ea6d677ed"
+    },
+    {
+      "archive_path": "x86.tar.gz",
+      "bytes": 185292196,
+      "path": "benchmarks/results/native-width-progress/raw/x86.tar.gz",
+      "sha256": "48ac7b0674ace88a85bed9058eb4f01b4a6d20866b18c9c7aad00da179e62ef2"
+    }
+  ],
+  "format": "angaria-native-width-progress-qualification-v1"
+}
