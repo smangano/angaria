@@ -16,7 +16,7 @@ namespace angaria::test_support
   {
     auto base = recorded_acknowledged_options(directory);
     base._log._header._session = session;
-    auto catalog = base._catalog;
+    auto catalog = *base._catalog;
     catalog._sources.front()._descriptor._selection = selection;
     catalog._sources.front()._descriptor._acknowledgment = acknowledged ? AcknowledgmentMode::Required : AcknowledgmentMode::None;
     if (selection == SelectionPolicy::WeightedRandom)
@@ -49,7 +49,7 @@ namespace angaria::test_support
       auto input = base;
       input._acknowledged = acknowledged;
       input._queue = catalog._queues[index]._id;
-      input._catalog = catalog;
+      input._catalog = std::make_shared<const RegistrySnapshot>(catalog);
       input._connectionPath = directory / ("multi-queue-" + std::to_string(index));
       input._progressPath = result._progressPath;
       input._producerPaths = producer_log_paths(directory,

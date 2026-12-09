@@ -474,8 +474,8 @@ namespace
 
     namespace fs = std::filesystem;
     const auto volume = fs::space(fs::temp_directory_path());
-    ASSERT_LE(volume.capacity, 96 * 1024 * 1024) << "Test requires an isolated volume no larger than 96 MiB";
-    ASSERT_GE(volume.available, 4 * 1024 * 1024);
+    ASSERT_LE(volume.capacity, 96u * 1024 * 1024) << "Test requires an isolated volume no larger than 96 MiB";
+    ASSERT_GE(volume.available, 4u * 1024 * 1024);
     support::ProducerLogDirectory directory;
     constexpr std::uint64_t extentBytes = 256 * 1024;
     constexpr std::size_t frameBytes = 60'000;

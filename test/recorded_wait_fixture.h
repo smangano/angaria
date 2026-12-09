@@ -13,7 +13,7 @@ namespace angaria::test_support
     for (auto& input : options._inputs)
     {
       input._wait = WaitPolicy::EventFd;
-      input._catalog._sources.front()._descriptor._wait = WaitPolicy::EventFd;
+      edit_recorded_catalog(input)._sources.front()._descriptor._wait = WaitPolicy::EventFd;
     }
     return options;
   }

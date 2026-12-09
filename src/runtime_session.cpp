@@ -5,6 +5,7 @@
 
 #include "build_version.h"
 #include "native_atomic.h"
+#include "native_identity.h"
 #include "text_pool_storage.h"
 
 #include <algorithm>
@@ -32,6 +33,29 @@
 #include <linux/fs.h>
 #include <sys/syscall.h>
 #endif
+
+namespace angaria::detail
+{
+  SessionId new_native_identity()
+  {
+    std::random_device source;
+    auto word = [&]()
+    {
+      std::uint64_t value{};
+      for (unsigned index = 0; index < 8; ++index)
+      {
+        value = (value << 8) | (static_cast<std::uint64_t>(source()) & 0xff);
+      }
+      return value;
+    };
+    SessionId result{word(), word()};
+    if (result == SessionId{})
+    {
+      result._low = 1;
+    }
+    return result;
+  }
+}
 
 namespace angaria
 {
@@ -126,26 +150,6 @@ namespace angaria
                      "session.directory", std::strerror(saved));
       }
       staging._published = true;
-    }
-
-    SessionId new_identity()
-    {
-      std::random_device source;
-      auto word = [&]()
-      {
-        std::uint64_t value{};
-        for (unsigned index = 0; index < 8; ++index)
-        {
-          value = (value << 8) | (static_cast<std::uint64_t>(source()) & 0xff);
-        }
-        return value;
-      };
-      SessionId result{word(), word()};
-      if (result == SessionId{})
-      {
-        result._low = 1;
-      }
-      return result;
     }
 
     std::string creator_user()
@@ -354,7 +358,7 @@ namespace angaria
       const auto profile = runtime_value(mapped::qualify_native_profile());
       mapped::SuperblockConfiguration configuration;
       configuration._requiredFeatures = mapped::recorded_delivery_features;
-      configuration._session = new_identity();
+      configuration._session = detail::new_native_identity();
       configuration._maxLogBytes = options._maxLogBytes;
       configuration._limits = options._limits;
       configuration._liveAbiProfile = profile._liveAbiProfile;
@@ -441,7 +445,7 @@ namespace angaria
     }
   }
 
-  Result<Session> Session::attach_from_file(const fs::path& configuration)
+  Result<Session> Session::attach_from_file(const fs::path& configuration, FileAttachmentPolicy policy)
   {
     try
     {
@@ -457,7 +461,7 @@ namespace angaria
       match_configuration_options(requested, recorded);
       auto registry = session.registry();
       const auto plan = runtime_value(load_configuration(configuration, {}, &registry,
-          (session._state->_controller->configuration()._requiredFeatures & mapped::allow_loss_feature) != 0));
+          (session._state->_controller->configuration()._requiredFeatures & mapped::allow_loss_feature) != 0, policy));
       // The second parse resolves references against the live Registry. Recheck
       // its settings and location if another process replaced the TOML file.
       match_configuration_options(plan._options, recorded);

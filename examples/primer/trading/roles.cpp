@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
-#include <latch>
+#include <atomic>
 #include <limits>
 #include <map>
 #include <optional>
@@ -421,12 +421,22 @@ namespace trading
         _shutdown = std::stop_source{};
         _receiver = std::thread([this, stop = _shutdown.get_token()]
         {
-          _receiveStarting.count_down();
           _waitResult = _source->receive(std::chrono::seconds{10}, stop);
+          _waitFinished.store(true, std::memory_order_release);
         });
-        _receiveStarting.wait();
-        std::cout << "WAITING" << std::endl;
-        return std::monostate{};
+        // An empty token cannot release a delivery. A busy result proves that
+        // the receive has acquired the operation slot before we report WAITING.
+        while (!_waitFinished.load(std::memory_order_acquire))
+        {
+          const auto probe = _source->release(DeliveryToken{});
+          if (const auto* error = std::get_if<Error>(&probe); error && error->_code == ErrorCode::OperationBusy)
+          {
+            std::cout << "WAITING" << std::endl;
+            return std::monostate{};
+          }
+          std::this_thread::yield();
+        }
+        return Error{ErrorCode::InvalidState, "Receive completed before entering the idle wait", "trading.shutdown"};
       }
 
       OperationResult shutdown()
@@ -436,15 +446,26 @@ namespace trading
           return Error{ErrorCode::InvalidState, "Settle the outstanding recorded delivery before shutdown",
                        "trading.shutdown"};
         }
-        const bool waiting = _receiver.joinable();
-        if (waiting)
+        std::string_view waitOutcome;
+        if (_receiver.joinable())
         {
           _shutdown.request_stop();
           _receiver.join();
-          const auto* result = std::get_if<Error>(&_waitResult);
-          if (!result || result->_code != ErrorCode::Cancelled)
+          if (std::holds_alternative<ReceiveTimeout>(_waitResult))
           {
-            return Error{ErrorCode::InvalidState, "Expected shutdown to cancel the recorded receive",
+            waitOutcome = " TIMED_OUT";
+          }
+          else if (const auto* result = std::get_if<Error>(&_waitResult))
+          {
+            if (result->_code != ErrorCode::Cancelled)
+            {
+              return *result;
+            }
+            waitOutcome = " CANCELLED";
+          }
+          else
+          {
+            return Error{ErrorCode::InvalidState, "Unexpected recorded delivery during idle shutdown",
                          "trading.shutdown"};
           }
         }
@@ -478,7 +499,7 @@ namespace trading
         _publisher.reset();
         _decisions.reset();
         _approvals.reset();
-        std::cout << "SHUTDOWN " << _role << (waiting ? " CANCELLED" : "") << std::endl;
+        std::cout << "SHUTDOWN " << _role << waitOutcome << std::endl;
         return std::monostate{};
       }
 
@@ -774,7 +795,7 @@ namespace trading
       std::optional<EphemeralQueueWriter> _telemetryWriter;
       std::optional<EphemeralSource> _telemetrySource;
       std::stop_source _shutdown{std::nostopstate};
-      std::latch _receiveStarting{1};
+      std::atomic<bool> _waitFinished{};
       ReceiveResult _waitResult{ReceiveTimeout{}};
       std::thread _receiver;
     };

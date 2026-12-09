@@ -171,8 +171,11 @@ def verify(output):
             {str(path.relative_to(output)) for path in (output / "raw").iterdir()}, "Raw attempt manifest differs")
     for revision, build in manifest["builds"].items():
         directory = output / revision / "provenance"
-        for path in directory.iterdir():
-            require(sha256(path) == build["sha256"][path.name], "Build provenance changed")
+        expected_files = set(build["sha256"]) - ipc.BINARY_BUILD_INPUTS
+        require({path.name for path in directory.iterdir()} == expected_files,
+                "Build provenance file list differs")
+        for name in expected_files:
+            require(sha256(directory / name) == build["sha256"][name], "Build provenance changed")
     reconstructed = []
     for request in attempts:
         name = f"raw/attempt-{request['attempt']:04d}.tar.gz"

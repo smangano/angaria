@@ -31,7 +31,7 @@ namespace angaria::detail
   // gate. Established endpoints retain this immutable catalog independently.
   struct RecordedSessionResources
   {
-    RegistrySnapshot _catalog;
+    std::shared_ptr<const RegistrySnapshot> _catalog;
     std::optional<TextPools> _textPools;
     std::shared_ptr<const std::vector<PayloadBinding>> _payloadBindings;
     std::map<TaskId, RecordedProducerResources> _producers;

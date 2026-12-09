@@ -19,7 +19,7 @@ build/config-env/bin/python ./build/angaria_convert.py yaml settings.yaml conver
 
 These tools validate standalone Session creation configurations. Validation checks the common TOML schema, references, native profile support and the byte budget for Session creation. The first declared Process Task is the default creator. Pass its replacement explicitly as `angaria_config validate FILE CREATOR` or `angaria_convert.py --creator CREATOR FORMAT INPUT OUTPUT`. The creator must be a configured Process Task. Validation is a preflight for a creation plan. Creating a Session separately checks destination availability and filesystem access.
 
-The converter writes the entire result beside the destination, validates it through `angaria_config`, and publishes the new file after validation succeeds. Use a fresh output name in an existing directory on a filesystem that supports hard links. An existing file or symbolic link is preserved. Relative `session.directory` values become absolute paths based on the input file's parent directory, so moving the resulting TOML to another directory preserves the intended path.
+The converter writes the entire result beside the destination, validates it through `angaria_config`, and publishes the new file after validation succeeds. Use a fresh output name in an existing directory on a filesystem that supports hard links. An existing file or symbolic link is preserved. Relative `session.directory` values become absolute paths based on the input file's parent directory. The converter preserves the directory's final component and trailing slash so the native validator can reject invalid directory names before publishing the TOML.
 
 ## Supported input
 

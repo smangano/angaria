@@ -36,10 +36,11 @@ def planned_attempts(args, parser):
     messages = max(16_384, 12 * largest_capacity) if args.messages is None else args.messages
     if not 1 <= messages <= 262_144:
         parser.error("Set --messages to 1–262144 or choose smaller comparison segments")
-    if (WARMUP + messages - 1) // largest_capacity == (WARMUP - 1) // largest_capacity:
-        parser.error(
-            "Increase --messages until the measured stream crosses a boundary in the largest segment"
-        )
+    missing = [str(size) for size, capacity in capacities.items()
+               if (WARMUP + messages - 1) // capacity == (WARMUP - 1) // capacity]
+    if missing:
+        parser.error("Increase --messages until the measured stream crosses a boundary for every size. "
+                     "Missing rotation at " + ", ".join(missing) + " KiB")
     if args.credits > WARMUP + messages:
         parser.error("--credits must fit within the producer's publication count")
     for size, capacity in capacities.items():

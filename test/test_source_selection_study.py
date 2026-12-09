@@ -14,11 +14,13 @@ import io
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
 import source_selection_study as study
 import tune_segment_size
+import tier2_transport_ab
 
 DEPENDENCY = dict(nanomsg_version="1.3.0", nanomsg_commit="73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
                   nanomsg_archive_sha256="acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f")
@@ -133,6 +135,33 @@ def fixture(directory, profile="rr-required", layout="distinct", skew=None, rand
 
 
 class SourceStudyEvidence(unittest.TestCase):
+    def test_segment_tuning_checks_smaller_segment_boundaries(self):
+        options = argparse.Namespace(segments_kib=[52, 53], payload_bytes=1024, credits=32, rounds=1,
+                                     offer_rate=0, cpus=None, messages=32, acknowledgment="none")
+        parser = argparse.ArgumentParser()
+        def reject(message):
+            raise ValueError(message)
+
+        with patch.object(parser, "error", side_effect=reject):
+            with self.assertRaisesRegex(ValueError, "52 KiB"):
+                tune_segment_size.planned_attempts(options, parser)
+        options.messages = 96
+        self.assertEqual(len(tune_segment_size.planned_attempts(options, parser)), 2)
+
+    def test_queuefull_verification_requires_present_build_provenance(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "raw").mkdir()
+            (root / "baseline" / "provenance").mkdir(parents=True)
+            tier2_transport_ab.write_json(root / "manifest.json", dict(
+                study=tier2_transport_ab.STUDY, format=tier2_transport_ab.FORMAT, attempts=[],
+                dependency=tier2_transport_ab.ipc.pinned_dependency(), failures=[], finished_utc="done",
+                raw_sha256={}, builds={"baseline": {"sha256": {"CMakeCache.txt": "missing", "executable": "raw"}}},
+            ))
+            with patch.object(tier2_transport_ab, "plan", return_value=[]):
+                with self.assertRaisesRegex((RuntimeError, ValueError), "Build provenance file list differs"):
+                    tier2_transport_ab.verify(root)
+
     def test_segment_tuning_replays_worker_options_in_the_original_order(self):
         # Source replay compares the executed argv with the retained case.
         # Saving the case in sorted JSON must not change that argv.

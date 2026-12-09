@@ -38,5 +38,6 @@ namespace angaria::detail
   Result<ConfigurationPlan> load_configuration(const std::filesystem::path& file,
                                                 std::string_view creator = {},
                                                 const Registry* existing = nullptr,
-                                                bool allowLoss = true);
+                                                bool allowLoss = true,
+                                                FileAttachmentPolicy policy = FileAttachmentPolicy::Compatible);
 } // namespace angaria::detail

@@ -114,7 +114,7 @@ namespace angaria::detail
     }
     if (const auto& cached = access._session->_recordedResources; cached && sealed != 0)
     {
-      if (cached->_catalog._revision != sealed)
+      if (cached->_catalog->_revision != sealed)
       {
         runtime_fail(ErrorCode::IoError, "registry.seal", "Cached catalog differs from its committed seal");
       }
@@ -126,7 +126,9 @@ namespace angaria::detail
     const auto schemas = runtime_schemas(access, fields, tasks);
     const auto topology = runtime_topology(access);
     auto resources = std::make_shared<RecordedSessionResources>();
-    auto& catalog = resources->_catalog;
+    const auto newCatalog = std::make_shared<RegistrySnapshot>();
+    auto& catalog = *newCatalog;
+    resources->_catalog = newCatalog;
     catalog._revision = access._snapshot._revision;
     catalog._currentRevision = access._snapshot._revision;
     for (const auto& task : tasks)
@@ -352,7 +354,7 @@ namespace angaria::detail
       options._queue = queue._id;
       options._source = source->_id;
       options._consumer = source->_descriptor._owner;
-      options._catalog = catalog;
+      options._catalog = resources->_catalog;
       options._capacity = capacity;
       options._priority = queue._descriptor._priority;
       options._delivery = *queue._descriptor._delivery;
@@ -487,7 +489,7 @@ namespace angaria
       const auto found = resources->_producers.find(producer);
       if (found == resources->_producers.end() || found->second._options._queues.empty())
       {
-        if (std::ranges::none_of(resources->_catalog._tasks, [producer](const auto& task)
+        if (std::ranges::none_of(resources->_catalog->_tasks, [producer](const auto& task)
             {
               return task._id == producer;
             }))

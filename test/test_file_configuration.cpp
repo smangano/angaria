@@ -1608,7 +1608,7 @@ fields = ["Price"]
     const auto valid = complete_configuration();
     // The count reservations fit, but this ring alone is larger than the
     // entire byte cap. A valid descriptor is not permission to publish it.
-    const auto huge_ring = replace_once(valid, "priority = 7", "priority = 7\nring_capacity = 1048576");
+    const auto huge_ring = replace_once(valid, "priority = 7", "priority = 7\nring_capacity = 65536");
     expect_creation_failure(huge_ring, ErrorCode::LogFull, "max_log_bytes");
     expect_creation_failure(replace_once(valid, "max_log_bytes = 1048576", "max_log_bytes = 4096"),
                             ErrorCode::LogFull, "max_log_bytes");
@@ -2411,6 +2411,42 @@ fields = ["Delta", "Ratio", "Serial", "Delay", "Code", "Venue"]
           "\"\nenumerators = [{ name = \"A\", value = \"" + number + "\" }]";
       expect_creation_failure(one_logical_field(declaration), ErrorCode::InvalidConfiguration, "enumerators[0].value");
     }
+  }
+
+  TEST_F(FileConfigurationTest, PreflightChecksEffectiveProducerRecordBudgetBeforePublishing)
+  {
+    const auto current = replace_once(complete_configuration(), "config_version = 1", "config_version = 7");
+    const auto inherited = replace_once(current, "storage = \"two_plane\"",
+        "storage = \"two_plane\"\nproducer_log_publications = 1");
+    const auto invalidFile = write_configuration(inherited);
+    expect_error(Session::validate_configuration(invalidFile), ErrorCode::InvalidConfiguration, "queues[0].ring_capacity");
+    expect_error(Session::create_from_file(invalidFile, "Setup"), ErrorCode::InvalidConfiguration, "queues[0].ring_capacity");
+    EXPECT_FALSE(fs::exists(_root / "session"));
+
+    const auto overridden = replace_once(inherited, "name = \"Feed\"", "name = \"Feed\"\nproducer_log_publications = 8");
+    const auto validFile = write_configuration(overridden, "override.toml");
+    require_value(Session::validate_configuration(validFile));
+    auto created = require_value(Session::create_from_file(validFile, "Setup"));
+    auto feed = require_value(created._session.attach_task("Feed"));
+    const auto queue = require_value(created._session.registry().find_queue("Quotes"));
+    (void)require_value(feed.open_writer(queue));
+  }
+
+  TEST_F(FileConfigurationTest, ExactWireLayoutChecksOrderedFieldsOnAttachment)
+  {
+    const auto valid = complete_configuration();
+    const auto matching = write_configuration(valid);
+    auto created = require_value(Session::create_from_file(matching, "Setup"));
+    (void)require_value(Session::attach_from_file(matching, FileAttachmentPolicy::ExactWireLayout));
+    const auto swapped = replace_once(valid, "[\"Quantity\", \"Price\", \"Price\"]",
+                                             "[\"Price\", \"Quantity\", \"Price\"]");
+    const auto alternate = write_configuration(swapped, "alternate.toml");
+    (void)require_value(Session::attach_from_file(alternate));
+    expect_error(Session::attach_from_file(alternate, FileAttachmentPolicy::ExactWireLayout),
+                 ErrorCode::ConfigurationMismatch, "messages[0].fields");
+    const auto kind = write_configuration(replace_once(valid, "type = \"int64\"", "type = \"float64\""), "kind.toml");
+    expect_error(Session::attach_from_file(kind, FileAttachmentPolicy::ExactWireLayout),
+                 ErrorCode::ConfigurationMismatch, "fields[0]");
   }
 
   TEST_F(FileConfigurationTest, AttachmentValidatesLogicalDeclarationsWithoutReplacingRegisteredMeaning)

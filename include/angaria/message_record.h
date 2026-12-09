@@ -4,9 +4,11 @@
 #include "angaria/payload.h"
 
 #include <array>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <ranges>
 #include <span>
 #include <vector>
 
@@ -49,6 +51,12 @@ namespace angaria
                                          std::span<std::byte> output, std::uint64_t maxRecordBytes);
     static Result<MessageRecordView> decode_view(std::span<const std::byte> record,
                                                   std::uint64_t maxRecordBytes);
+    // A temporary owning buffer would leave the decoded payload dangling.
+    template <std::ranges::contiguous_range Range>
+      requires (!std::ranges::borrowed_range<Range> &&
+                std::convertible_to<Range&&, std::span<const std::byte>>)
+    static Result<MessageRecordView> decode_view(Range&&, std::uint64_t) = delete;
+
     static Result<MessageRecord> decode(std::span<const std::byte> record,
                                           std::uint64_t maxRecordBytes);
     // Retain this context from the Session supplying the schema definitions,

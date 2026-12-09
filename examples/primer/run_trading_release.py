@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 
 from run_trading import DEADLINE_SECONDS, PRODUCER_RECORDS, ROLES, Simulation, check, configure
 
@@ -66,6 +67,10 @@ class ReleaseSimulation(Simulation):
 
     def capacity_alert(self):
         output = self.inspect("strategy-capacity", "--producer-status", "Strategy")
+        self.inspect("strategy-scan-too-small", "--producer-status", "Strategy", "--max-records", 1,
+                     error="CapacityExceeded")
+        bounded = self.inspect("strategy-scan-override", "--producer-status", "Strategy", "--max-records", 4)
+        check(bounded == output, "The explicit producer scan budget returned different status")
         capacity, = rows(output, "PRODUCER_STATUS")
         used = int(capacity["used_records"])
         reserved = int(capacity["reserved_records"])
@@ -86,7 +91,14 @@ class ReleaseSimulation(Simulation):
 
     def check_live_owners(self):
         output = self.inspect("session-live", "--session")
-        tasks = {task["name"]: task["id"] for task in rows(output, "TASK")}
+        definitions = {task["name"]: task for task in rows(output, "TASK")}
+        for name, expected in {"MarketTelemetry": "none", "Audit": "id_only", "Strategy": "bounded"}.items():
+            definition = definitions[name]
+            check(definition["producer_log"] == expected, f"{name} has the wrong recording profile: {definition!r}")
+            if expected != "bounded":
+                check(definition["producer_log_bytes"] == definition["producer_log_publications"] == "n/a",
+                      f"{name} advertised a recording budget: {definition!r}")
+        tasks = {name: definition["id"] for name, definition in definitions.items()}
         owners = {owner["task_id"]: owner for owner in rows(output, "OWNERSHIP")}
         expected = {role: self.peers[role].process.pid for role in ROLES}
         expected["MarketTelemetry"] = expected["MarketData"]
@@ -105,6 +117,13 @@ class ReleaseSimulation(Simulation):
         self.expect("Audit", "begin-wait", "WAITING")
         self.expect("Audit", "shutdown", "SHUTDOWN Audit CANCELLED")
         self.peers["Audit"].wait(0)
+        self.start("Audit", 3)
+        self.expect("Audit", "begin-wait", "WAITING")
+        # WAITING follows an observed in-flight receive. Leave it idle past
+        # its ten-second deadline before asking the replacement to close.
+        time.sleep(10.5)
+        self.expect("Audit", "shutdown", "SHUTDOWN Audit TIMED_OUT")
+        self.peers["Audit"].wait(0)
         for role in ROLES[:-1]:
             self.expect(role, "shutdown", f"SHUTDOWN {role}")
             self.peers[role].wait(0)
@@ -113,7 +132,7 @@ class ReleaseSimulation(Simulation):
         check(len(owners) == len(ROLES) + 2 and all(owner["attached"] == "no" for owner in owners),
               f"Task ownership remained after graceful shutdown: {owners!r}")
         self.inspect("telemetry-retired", "--queue-pressure", "TelemetryFeed", error="NotActive")
-        print("Verified graceful shutdown of five roles, including a cancelled Audit receive.")
+        print("Verified graceful shutdown of five roles, including cancelled and timed-out Audit receives.")
 
     def replay_orders(self, events, session_id, strategy_id):
         orders = [event for event in events if event.queue == "AuditOrders"]
@@ -135,6 +154,14 @@ class ReleaseSimulation(Simulation):
                              f'  [1] "BusinessId" uint64 = {event.order}',
                              f'  [2] "Value" uint64 = {event.value}'],
                   f"Replay did not preserve the accepted order's payload: {record!r}")
+        self.inspect("limited-recorded-pressure", "--queue-pressure", "AuditOrders", "--max-records", 1,
+                     error="CapacityExceeded")
+        self.inspect("limited-recorded-replay", "--replay", "AuditOrders", 1, 1, "--max-records", 1,
+                     error="CapacityExceeded")
+        bounded = self.inspect("recorded-replay-override", "--replay", "AuditOrders", 1, 1,
+                               "--max-records", 4, "--max-scan-bytes", 1048576)
+        check(len(re.findall(r"^producer=", bounded, re.MULTILINE)) == 1,
+              "The replay override did not produce the requested record")
         self.inspect("ephemeral-replay", "--replay", "TelemetryFeed", 1, 1, error="HistoryUnavailable")
         print("Verified replay of 3 accepted orders with original publication identities and no ephemeral history.")
 

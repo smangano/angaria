@@ -6,6 +6,7 @@
 #include "ephemeral_geometry.h"
 #include "message_retention.h"
 #include "native_atomic.h"
+#include "native_identity.h"
 #include "public_runtime.h"
 
 #include <algorithm>
@@ -41,11 +42,13 @@ namespace angaria::detail
 
     using Clock = std::chrono::steady_clock;
 
-    constexpr std::uint64_t region_magic = 0x31514853474e4141; // Shared Queue ABI v1.
+    constexpr std::uint64_t region_magic = 0x32514853474e4141; // Shared Queue ABI v2.
     constexpr std::size_t released_offset = 64;
     constexpr std::size_t published_offset = 128;
     constexpr std::size_t writer_claim_offset = 192;
     constexpr std::size_t source_claim_offset = 200;
+    constexpr std::size_t generation_high_offset = 208;
+    constexpr std::size_t generation_low_offset = 216;
     constexpr std::uint64_t retired = std::uint64_t{1} << 63;
     constexpr std::uint64_t sequence_limit = retired - 1;
 
@@ -232,6 +235,9 @@ namespace angaria::detail
       {
         write_unsigned_le<std::uint64_t>(region->_bytes, index * sizeof(std::uint64_t), words[index]);
       }
+      const auto generation = new_native_identity();
+      write_unsigned_le<std::uint64_t>(region->_bytes, generation_high_offset, generation._high);
+      write_unsigned_le<std::uint64_t>(region->_bytes, generation_low_offset, generation._low);
       return region;
     }
 
@@ -364,8 +370,15 @@ namespace angaria::detail
               runtime_fail(ErrorCode::IoError, "queue.pressure", "Ephemeral Queue pressure exceeds its bounds");
             }
             const auto unreturned = accepted - returned;
+            const EphemeralQueueGeneration generation{
+                read_unsigned_le<std::uint64_t>(header, generation_high_offset),
+                read_unsigned_le<std::uint64_t>(header, generation_low_offset)};
+            if (generation == EphemeralQueueGeneration{})
+            {
+              runtime_fail(ErrorCode::IoError, "queue.pressure", "Ephemeral Queue generation identity is missing");
+            }
             return QueuePressureStatus{options._queue, DeliveryPolicy::Ephemeral, options._capacity, accepted,
-                                       returned, unreturned, options._capacity - unreturned};
+                                       returned, unreturned, options._capacity - unreturned, generation};
           }
         }
       }
@@ -670,7 +683,9 @@ namespace angaria
       }
       if (tail - credit == _state->_options._capacity)
       {
-        return Error{ErrorCode::QueueFull, "The shared Queue has no free slot", "ephemeral.credit"};
+        // Backpressure is expected. Keep both diagnostics within the small
+        // string storage of the supported standard libraries.
+        return Error{ErrorCode::QueueFull, "Queue is full", "queue.credit"};
       }
       if (tail == sequence_limit)
       {
