@@ -968,8 +968,18 @@ namespace angaria::detail::recorded
         const auto& schema = *connection.schema(message._header._schema)._payload;
         request._schemaReference = schema._reference;
         value(MessageAccess::validate_outgoing(message, schema));
-        const auto credit = connection._delivery == DeliveryPolicy::RecoverFromLog ?
-            connection.read_credit(state._accepted) : state._accepted;
+        auto credit = state._accepted;
+        if (connection._delivery == DeliveryPolicy::RecoverFromLog)
+        {
+          const auto observed = connection._observedCredit;
+          // Valid returned credit is monotonic. A lower bound is enough
+          // when it proves admission; only a live read can establish Full.
+          // The descriptor path still validates live credit after commit.
+          const bool cachedAdmission = !Waiting && !state._observer && observed <= state._accepted &&
+              state._accepted != std::numeric_limits<std::uint64_t>::max() &&
+              state._accepted - observed < connection._capacity;
+          credit = cachedAdmission ? observed : connection.read_credit(state._accepted);
+        }
         require(state._accepted < std::numeric_limits<std::uint64_t>::max(), ErrorCode::CapacityExceeded,
                 "Recorded Queue sequence is exhausted");
         if (connection._delivery == DeliveryPolicy::RecoverFromLog && state._accepted + 1 - credit > connection._capacity)
