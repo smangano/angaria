@@ -41,7 +41,8 @@ def render(study, summaries, output):
         ("delivery_p99_ns", "Delivery p99 latency", "Lower is better"),
         ("producer_cpu_ns_per_publication", "Producer CPU per publication", "Lower is better"),
     ]
-    figure, axes = plt.subplots(1, len(metrics), figsize=(13.4, 3.1 + 0.48 * len(cells)), sharey=True)
+    height = 3.1 + 0.48 * len(cells)
+    figure, axes = plt.subplots(1, len(metrics), figsize=(13.4, height), sharey=True)
     figure.patch.set_facecolor("#ffffff")
     for metric, axis in zip(metrics, axes):
         field, title, direction = metric
@@ -65,15 +66,15 @@ def render(study, summaries, output):
         axis.spines[["top", "right", "left"]].set_visible(False)
         axis.tick_params(axis="y", length=0)
     axes[0].set_yticks(range(len(cells)), labels, fontsize=9)
-    figure.suptitle(TITLES[study], x=0.04, ha="left", fontweight="bold", fontsize=17)
-    figure.text(0.04, 0.922, "Candidate versus stock Milestone 10 on GitHub-hosted runners",
-                fontsize=10, color="#475569")
+    figure.text(0.04, 1 - 0.17 / height, TITLES[study], va="top", fontweight="bold", fontsize=17)
+    figure.text(0.04, 1 - 0.48 / height, "Candidate versus stock Milestone 10 on GitHub-hosted runners",
+                va="top", fontsize=10, color="#475569")
     markers = [Line2D([], [], marker=marker, linestyle="none", markersize=7, color="#334155", label=label)
                for code, (label, marker) in HOSTS.items() if code in hosts]
     markers.append(Line2D([], [], color="#cbd5e1", linewidth=3, label="Typical absolute same-binary change"))
     figure.legend(handles=markers, loc="lower center", bbox_to_anchor=(0.5, 0.012), ncol=len(markers),
                   frameon=False, fontsize=9)
-    figure.subplots_adjust(left=0.195, right=0.975, top=0.835, bottom=0.19, wspace=0.24)
+    figure.subplots_adjust(left=0.195, right=0.975, top=1 - 0.97 / height, bottom=max(0.19, 0.85 / height), wspace=0.24)
     figure.savefig(output, dpi=155, bbox_inches="tight", pad_inches=0.18)
     plt.close(figure)
 
