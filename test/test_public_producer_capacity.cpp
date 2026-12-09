@@ -3,6 +3,7 @@
 // An independent Session can observe the storage while the Task stays attached.
 #include "public_multi_source_fixture.h"
 #include "public_runtime_fixture.h"
+#include "queue_pressure_sampling.h"
 #include "result_assertions.h"
 
 #include <gtest/gtest.h>
@@ -101,6 +102,27 @@ namespace
     EXPECT_EQ(observed._queues[0]._lastSequence, 1u);
     EXPECT_FALSE(observed._queues[0]._hasExpiredHistory);
     EXPECT_EQ(require_value(producer.next_publication_id())._producer, id._producer);
+  }
+
+  TEST(QueuePressureSampling, ExhaustsRetriesOnChangingCreditAndStopsOnRetirement)
+  {
+    std::uint64_t reads{};
+    const auto changing = [&] { return ++reads; };
+    const auto busy = detail::sample_credit(changing, [] { return true; });
+    EXPECT_EQ(busy._state, detail::CreditSampleState::Busy);
+    EXPECT_EQ(reads, 8u);
+
+    reads = 0;
+    const auto retired = detail::sample_credit(changing, [] { return false; });
+    EXPECT_EQ(retired._state, detail::CreditSampleState::Retired);
+    EXPECT_EQ(reads, 1u);
+
+    const std::array snapshots{1u, 2u, 3u, 3u};
+    reads = 0;
+    const auto stable = detail::sample_credit([&] { return snapshots.at(reads++); }, [] { return true; });
+    EXPECT_EQ(stable._state, detail::CreditSampleState::Stable);
+    EXPECT_EQ(stable._returned, 3u);
+    EXPECT_EQ(reads, 4u);
   }
 
   TEST(PublicProducerCapacity, PressureSamplesKeepCoherentCreditWhileConsumerAdvances)

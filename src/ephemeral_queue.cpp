@@ -8,6 +8,7 @@
 #include "native_atomic.h"
 #include "native_identity.h"
 #include "public_runtime.h"
+#include "queue_pressure_sampling.h"
 
 #include <algorithm>
 #include <array>
@@ -349,37 +350,35 @@ namespace angaria::detail
           check_identity(header, options, session);
           const auto released = runtime_value(mapped::AtomicReadWord::bind(header, released_offset));
           const auto published = runtime_value(mapped::AtomicReadWord::bind(header, published_offset));
-          for (unsigned attempt = 0; attempt != 4; ++attempt)
+          std::uint64_t accepted{};
+          const auto sample = sample_credit([&] { return released.load_acquire(); }, [&]
           {
-            const auto returned = released.load_acquire();
-            const auto accepted = published.load_acquire();
-            if ((accepted & retired) != 0)
-            {
-              break;
-            }
-            if (returned != released.load_acquire())
-            {
-              if (attempt == 3)
-              {
-                runtime_fail(ErrorCode::OperationBusy, "queue.pressure", "Ephemeral slot release changed while sampling");
-              }
-              continue;
-            }
-            if (returned > accepted || accepted - returned > options._capacity)
-            {
-              runtime_fail(ErrorCode::IoError, "queue.pressure", "Ephemeral Queue pressure exceeds its bounds");
-            }
-            const auto unreturned = accepted - returned;
-            const EphemeralQueueGeneration generation{
-                read_unsigned_le<std::uint64_t>(header, generation_high_offset),
-                read_unsigned_le<std::uint64_t>(header, generation_low_offset)};
-            if (generation == EphemeralQueueGeneration{})
-            {
-              runtime_fail(ErrorCode::IoError, "queue.pressure", "Ephemeral Queue generation identity is missing");
-            }
-            return QueuePressureStatus{options._queue, DeliveryPolicy::Ephemeral, options._capacity, accepted,
-                                       returned, unreturned, options._capacity - unreturned, generation};
+            accepted = published.load_acquire();
+            return (accepted & retired) == 0;
+          });
+          if (sample._state == CreditSampleState::Retired)
+          {
+            continue;
           }
+          if (sample._state == CreditSampleState::Busy)
+          {
+            runtime_fail(ErrorCode::OperationBusy, "queue.pressure", "Ephemeral slot release changed while sampling");
+          }
+          const auto returned = sample._returned;
+          if (returned > accepted || accepted - returned > options._capacity)
+          {
+            runtime_fail(ErrorCode::IoError, "queue.pressure", "Ephemeral Queue pressure exceeds its bounds");
+          }
+          const auto unreturned = accepted - returned;
+          const EphemeralQueueGeneration generation{
+              read_unsigned_le<std::uint64_t>(header, generation_high_offset),
+              read_unsigned_le<std::uint64_t>(header, generation_low_offset)};
+          if (generation == EphemeralQueueGeneration{})
+          {
+            runtime_fail(ErrorCode::IoError, "queue.pressure", "Ephemeral Queue generation identity is missing");
+          }
+          return QueuePressureStatus{options._queue, DeliveryPolicy::Ephemeral, options._capacity, accepted,
+                                     returned, unreturned, options._capacity - unreturned, generation};
         }
       }
       runtime_fail(ErrorCode::NotActive, "queue.pressure", "No live ephemeral Queue generation is available");

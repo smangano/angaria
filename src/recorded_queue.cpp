@@ -1,4 +1,5 @@
 #include "recorded_queue.h"
+#include "queue_pressure_sampling.h"
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -714,28 +715,26 @@ namespace angaria::detail::recorded
       const auto mapping = value(file.map_read_only(0, connection_prefix_bytes));
       const auto credit = value(mapped::AtomicReadWord::bind(value(mapping.bytes()), credit_offset));
 
-      // A stable monotonic credit word on either side of the acquired commit
-      // boundary puts the accepted and returned sequences at the same cut.
-      for (unsigned attempt = 0; attempt != 4; ++attempt)
+      const auto sample = sample_credit([&] { return credit.load_acquire(); }, [&]
       {
-        const auto returned = credit.load_acquire();
         (void)value(reader.capture());
-        if (returned != credit.load_acquire())
-        {
-          continue;
-        }
-        const auto accepted = value(reader.queue_sequence(options._queue));
-        require(returned <= accepted, ErrorCode::IoError, "Returned Queue credit exceeds the accepted sequence");
-        const auto unreturned = accepted - returned;
-        QueuePressureStatus status{options._queue, options._delivery, options._capacity, accepted, returned, unreturned, {}};
-        if (options._delivery == DeliveryPolicy::RecoverFromLog)
-        {
-          require(unreturned <= options._capacity, ErrorCode::IoError, "Reliable Queue exceeds its credit capacity");
-          status._availableCredits = options._capacity - unreturned;
-        }
-        return status;
+        return true;
+      });
+      if (sample._state == CreditSampleState::Busy)
+      {
+        codec_fail(ErrorCode::OperationBusy, "queue.pressure", "Queue credit changed while sampling the producer cut");
       }
-      codec_fail(ErrorCode::OperationBusy, "queue.pressure", "Queue credit changed while sampling the producer cut");
+      const auto returned = sample._returned;
+      const auto accepted = value(reader.queue_sequence(options._queue));
+      require(returned <= accepted, ErrorCode::IoError, "Returned Queue credit exceeds the accepted sequence");
+      const auto unreturned = accepted - returned;
+      QueuePressureStatus status{options._queue, options._delivery, options._capacity, accepted, returned, unreturned, {}};
+      if (options._delivery == DeliveryPolicy::RecoverFromLog)
+      {
+        require(unreturned <= options._capacity, ErrorCode::IoError, "Reliable Queue exceeds its credit capacity");
+        status._availableCredits = options._capacity - unreturned;
+      }
+      return status;
     });
   }
 
