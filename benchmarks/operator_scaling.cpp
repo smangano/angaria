@@ -14,6 +14,8 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include <sys/resource.h>
 
@@ -67,9 +69,8 @@ namespace
     source._owner = consumer;
     source._acknowledgment = AcknowledgmentMode::None;
     const auto sourceId = value(registry.register_source_set(source));
-    (void)value(registry.activate_source_set(sourceId));
-
-    QueueId selected{};
+    std::vector<QueueId> routes;
+    routes.reserve(queues);
     for (std::uint32_t index = 0; index < queues; ++index)
     {
       QueueDescriptor route;
@@ -77,12 +78,12 @@ namespace
       route._producer = created._creator.claim()._task;
       route._sourceSet = sourceId;
       route._ringCapacity = index == 0 ? std::max<std::uint64_t>(1u, records) : 1u;
-      const auto queue = value(registry.register_queue(route));
+      routes.push_back(value(registry.register_queue(route)));
+    }
+    (void)value(registry.activate_source_set(sourceId));
+    for (const auto queue : routes)
+    {
       (void)value(registry.activate_queue(queue));
-      if (index == 0)
-      {
-        selected = queue;
-      }
     }
 
     constexpr FieldId payloadField{0xee000001};
@@ -96,7 +97,7 @@ namespace
     message._name = "Value";
     message._fields = {payloadField};
     const auto schema = value(registry.register_message(message));
-    auto writer = value(created._creator.open_writer(selected));
+    auto writer = value(created._creator.open_writer(routes.front()));
     const std::array<std::byte, 8> bytes{std::byte{42}};
     MessageHeader header;
     header._schema = schema;
@@ -144,8 +145,9 @@ namespace
     const auto ns = elapsed(start);
     const auto rendered = std::move(text).str();
     std::size_t lines{};
-    for (auto offset = rendered.find("int64 = 42"); offset != std::string::npos;
-         offset = rendered.find("int64 = 42", offset + 10))
+    constexpr std::string_view valueLine = "uint64 = 42";
+    for (auto offset = rendered.find(valueLine); offset != std::string::npos;
+         offset = rendered.find(valueLine, offset + valueLine.size()))
     {
       ++lines;
     }
