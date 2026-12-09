@@ -3,6 +3,7 @@
 #include "allocation_capture.h"
 #include "angaria/log.h"
 #include "angaria/runtime.h"
+#include "ephemeral_broker.h"
 #include "native_process.h"
 #include "producer_log_fixture.h"
 #include "result_assertions.h"
@@ -14,6 +15,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <latch>
 #include <thread>
@@ -22,6 +24,10 @@
 #include <stop_token>
 #include <string>
 #include <variant>
+
+#include <poll.h>
+#include <sys/socket.h>
+#include <sys/un.h>
 
 namespace
 {
@@ -203,6 +209,55 @@ namespace
     EXPECT_EQ(reopened._acceptedSequence, 0u);
   }
 
+  TEST(EphemeralBroker, DisconnectBeforeTransferIsDistinctFromMalformedReply)
+  {
+    // A private fake broker models a listener that closes an already
+    // connected client during retirement, and one that sends an invalid reply.
+    test_support::ProducerLogDirectory directory;
+    for (const bool malformed : {false, true})
+    {
+      const auto path = directory.path() / (malformed ? "bad" : "closed");
+      sockaddr_un address{};
+      address.sun_family = AF_UNIX;
+      ASSERT_LT(path.native().size(), sizeof(address.sun_path));
+      std::memcpy(address.sun_path, path.c_str(), path.native().size() + 1);
+      const auto length = static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + path.native().size() + 1);
+#if defined(__APPLE__)
+      address.sun_len = static_cast<decltype(address.sun_len)>(length);
+#endif
+      const auto listener = require_value(detail::mapped::open_fork_managed_descriptor([](void*) noexcept
+      {
+        return ::socket(AF_UNIX, SOCK_STREAM, 0);
+      }, nullptr, path));
+      ASSERT_EQ(::bind(listener->_fd, reinterpret_cast<const sockaddr*>(&address), length), 0);
+      ASSERT_EQ(::listen(listener->_fd, 1), 0);
+      std::jthread server([&]
+      {
+        pollfd listening{listener->_fd, POLLIN, 0};
+        ASSERT_EQ(::poll(&listening, 1, 1000), 1);
+        const auto client = ::accept(listener->_fd, nullptr, nullptr);
+        ASSERT_GE(client, 0);
+        if (malformed)
+        {
+          const char marker = '?';
+          EXPECT_EQ(::write(client, &marker, 1), 1);
+        }
+        ::close(client);
+      });
+      const auto imported = detail::import_ephemeral_descriptor(path);
+      if (malformed)
+      {
+        expect_error(imported, ErrorCode::IoError);
+      }
+      else
+      {
+        const auto* error = std::get_if<Error>(&imported);
+        ASSERT_EQ(error, nullptr) << (error ? error->_message : "");
+        EXPECT_EQ(std::get<std::unique_ptr<detail::mapped::CoordinationDescriptor>>(imported), nullptr);
+      }
+    }
+  }
+
   TEST(PublicEphemeralQueue, PressureSamplesTrackSlotReturnsAndConcurrentRetirement)
   {
     constexpr std::uint64_t count = 64;
@@ -242,7 +297,8 @@ namespace
       const auto result = observer.queue_pressure(topology._queue);
       if (const auto* error = std::get_if<Error>(&result))
       {
-        EXPECT_TRUE(error->_code == ErrorCode::OperationBusy || error->_code == ErrorCode::NotActive);
+        EXPECT_TRUE(error->_code == ErrorCode::OperationBusy || error->_code == ErrorCode::NotActive)
+            << error->_path << ": " << error->_message;
       }
       else
       {
