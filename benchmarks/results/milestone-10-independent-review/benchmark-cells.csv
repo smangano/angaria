@@ -1,0 +1,831 @@
+platform,case,profile,build,metric,unit,median,minimum,maximum
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-control,throughput,Completed throughput (kmsg/s),2344.926,2343.249,2398.126
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-control,p50_ns,Delivery p50 (µs),1,0,1
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-control,p99_ns,Delivery p99 (µs),1,1,1
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-control,cpu_ns,Worker CPU (ns per delivery),852.478,834.0454,853.5156
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-control,retries,"Producer retries per 16,384 messages",20292,18561,20432
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-static,throughput,Completed throughput (kmsg/s),2325.951,2314.124,2515.198
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-static,p50_ns,Delivery p50 (µs),1,0,1
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-static,p99_ns,Delivery p99 (µs),1,1,1
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-static,cpu_ns,Worker CPU (ns per delivery),859.8633,794.6777,864.2578
+macOS ARM64,ephemeral-1-0,ephemeral-none,base-static,retries,"Producer retries per 16,384 messages",20362,19022,20931
+macOS ARM64,ephemeral-1-0,ephemeral-none,head-static,throughput,Completed throughput (kmsg/s),2189.496,1959.106,2416.163
+macOS ARM64,ephemeral-1-0,ephemeral-none,head-static,p50_ns,Delivery p50 (µs),1,0,1
+macOS ARM64,ephemeral-1-0,ephemeral-none,head-static,p99_ns,Delivery p99 (µs),1,1,1
+macOS ARM64,ephemeral-1-0,ephemeral-none,head-static,cpu_ns,Worker CPU (ns per delivery),913.5132,827.7588,1020.935
+macOS ARM64,ephemeral-1-0,ephemeral-none,head-static,retries,"Producer retries per 16,384 messages",25429,21688,26911
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-control,throughput,Completed throughput (kmsg/s),4628.249,4455.806,4789.243
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-control,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-control,p99_ns,Delivery p99 (µs),1,1,2
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-control,cpu_ns,Worker CPU (ns per delivery),432.1899,417.6025,448.8525
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-control,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-static,throughput,Completed throughput (kmsg/s),4624.33,4600.955,4666.477
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-static,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-static,p99_ns,Delivery p99 (µs),1,1,2
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-static,cpu_ns,Worker CPU (ns per delivery),432.4951,428.5278,434.7534
+macOS ARM64,ephemeral-64-0,ephemeral-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,ephemeral-64-0,ephemeral-none,head-static,throughput,Completed throughput (kmsg/s),4460.659,4442.516,4678.469
+macOS ARM64,ephemeral-64-0,ephemeral-none,head-static,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,ephemeral-64-0,ephemeral-none,head-static,p99_ns,Delivery p99 (µs),7,3,10
+macOS ARM64,ephemeral-64-0,ephemeral-none,head-static,cpu_ns,Worker CPU (ns per delivery),448.1201,427.5513,450.2563
+macOS ARM64,ephemeral-64-0,ephemeral-none,head-static,retries,"Producer retries per 16,384 messages",0,0,18
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-control,throughput,Completed throughput (kmsg/s),100,100,100
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-control,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-control,p99_ns,Delivery p99 (µs),0,0,3
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-control,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,3
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-control,cpu_ns,Worker CPU (ns per delivery),19996.34,19917.79,19998.29
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-control,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-static,throughput,Completed throughput (kmsg/s),100,100,100
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-static,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-static,p99_ns,Delivery p99 (µs),0,0,0
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,0
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-static,cpu_ns,Worker CPU (ns per delivery),19997.8,19987.12,19998.78
+macOS ARM64,ephemeral-64-100000,ephemeral-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,ephemeral-64-100000,ephemeral-none,head-static,throughput,Completed throughput (kmsg/s),100,100,100
+macOS ARM64,ephemeral-64-100000,ephemeral-none,head-static,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,ephemeral-64-100000,ephemeral-none,head-static,p99_ns,Delivery p99 (µs),0,0,4
+macOS ARM64,ephemeral-64-100000,ephemeral-none,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,4
+macOS ARM64,ephemeral-64-100000,ephemeral-none,head-static,cpu_ns,Worker CPU (ns per delivery),19996.4,19899.9,19999.39
+macOS ARM64,ephemeral-64-100000,ephemeral-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-0,nanomsg,base-static,throughput,Completed throughput (kmsg/s),564.0125,541.4587,564.8681
+macOS ARM64,fixed-1024-0,nanomsg,base-static,p50_ns,Delivery p50 (µs),210,173,236
+macOS ARM64,fixed-1024-0,nanomsg,base-static,p99_ns,Delivery p99 (µs),242,238,256
+macOS ARM64,fixed-1024-0,nanomsg,base-static,cpu_ns,Worker CPU (ns per delivery),3532.41,3527.222,3679.871
+macOS ARM64,fixed-1024-0,nanomsg,base-static,retries,"Producer retries per 16,384 messages",14,10,92
+macOS ARM64,fixed-1024-0,strict-none,base-shared,throughput,Completed throughput (kmsg/s),372.8551,356.5615,375.9868
+macOS ARM64,fixed-1024-0,strict-none,base-shared,p50_ns,Delivery p50 (µs),15,14,15
+macOS ARM64,fixed-1024-0,strict-none,base-shared,p99_ns,Delivery p99 (µs),41,38,45
+macOS ARM64,fixed-1024-0,strict-none,base-shared,cpu_ns,Worker CPU (ns per delivery),4384.888,4359.924,4506.042
+macOS ARM64,fixed-1024-0,strict-none,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-0,strict-none,base-static,throughput,Completed throughput (kmsg/s),372.1775,366.4669,375.9264
+macOS ARM64,fixed-1024-0,strict-none,base-static,p50_ns,Delivery p50 (µs),15,14,15
+macOS ARM64,fixed-1024-0,strict-none,base-static,p99_ns,Delivery p99 (µs),39,38,44
+macOS ARM64,fixed-1024-0,strict-none,base-static,cpu_ns,Worker CPU (ns per delivery),4377.747,4374.268,4459.473
+macOS ARM64,fixed-1024-0,strict-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-0,strict-none,head-shared,throughput,Completed throughput (kmsg/s),373.9529,366.6801,377.4246
+macOS ARM64,fixed-1024-0,strict-none,head-shared,p50_ns,Delivery p50 (µs),15,14,15
+macOS ARM64,fixed-1024-0,strict-none,head-shared,p99_ns,Delivery p99 (µs),41,39,65
+macOS ARM64,fixed-1024-0,strict-none,head-shared,cpu_ns,Worker CPU (ns per delivery),4373.962,4348.877,4427.979
+macOS ARM64,fixed-1024-0,strict-none,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-0,strict-none,head-static,throughput,Completed throughput (kmsg/s),372.279,363.5153,379.6195
+macOS ARM64,fixed-1024-0,strict-none,head-static,p50_ns,Delivery p50 (µs),15,14,15
+macOS ARM64,fixed-1024-0,strict-none,head-static,p99_ns,Delivery p99 (µs),42,38,44
+macOS ARM64,fixed-1024-0,strict-none,head-static,cpu_ns,Worker CPU (ns per delivery),4385.62,4329.041,4450.928
+macOS ARM64,fixed-1024-0,strict-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-0,strict-required,base-shared,throughput,Completed throughput (kmsg/s),387.4568,317.4148,398.6084
+macOS ARM64,fixed-1024-0,strict-required,base-shared,p50_ns,Delivery p50 (µs),45,36,49
+macOS ARM64,fixed-1024-0,strict-required,base-shared,p99_ns,Delivery p99 (µs),187,144,200
+macOS ARM64,fixed-1024-0,strict-required,base-shared,ack_p99_ns,Processing acknowledgment p99 (µs),189,146,202
+macOS ARM64,fixed-1024-0,strict-required,base-shared,cpu_ns,Worker CPU (ns per delivery),4283.752,4224.609,4873.718
+macOS ARM64,fixed-1024-0,strict-required,base-shared,retries,"Producer retries per 16,384 messages",1322,594,2019
+macOS ARM64,fixed-1024-0,strict-required,base-static,throughput,Completed throughput (kmsg/s),390.933,372.8042,400.0293
+macOS ARM64,fixed-1024-0,strict-required,base-static,p50_ns,Delivery p50 (µs),45,43,47
+macOS ARM64,fixed-1024-0,strict-required,base-static,p99_ns,Delivery p99 (µs),190,143,205
+macOS ARM64,fixed-1024-0,strict-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),192,145,206
+macOS ARM64,fixed-1024-0,strict-required,base-static,cpu_ns,Worker CPU (ns per delivery),4280.64,4197.388,4360.229
+macOS ARM64,fixed-1024-0,strict-required,base-static,retries,"Producer retries per 16,384 messages",1366,870,2187
+macOS ARM64,fixed-1024-0,strict-required,head-shared,throughput,Completed throughput (kmsg/s),389.6777,382.0717,392.9771
+macOS ARM64,fixed-1024-0,strict-required,head-shared,p50_ns,Delivery p50 (µs),46,38,47
+macOS ARM64,fixed-1024-0,strict-required,head-shared,p99_ns,Delivery p99 (µs),193,136,206
+macOS ARM64,fixed-1024-0,strict-required,head-shared,ack_p99_ns,Processing acknowledgment p99 (µs),194,138,208
+macOS ARM64,fixed-1024-0,strict-required,head-shared,cpu_ns,Worker CPU (ns per delivery),4264.465,4248.962,4339.844
+macOS ARM64,fixed-1024-0,strict-required,head-shared,retries,"Producer retries per 16,384 messages",2039,576,2691
+macOS ARM64,fixed-1024-0,strict-required,head-static,throughput,Completed throughput (kmsg/s),384.7726,362.1654,394.0451
+macOS ARM64,fixed-1024-0,strict-required,head-static,p50_ns,Delivery p50 (µs),45,43,46
+macOS ARM64,fixed-1024-0,strict-required,head-static,p99_ns,Delivery p99 (µs),194,177,195
+macOS ARM64,fixed-1024-0,strict-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),196,179,197
+macOS ARM64,fixed-1024-0,strict-required,head-static,cpu_ns,Worker CPU (ns per delivery),4313.416,4234.253,4454.468
+macOS ARM64,fixed-1024-0,strict-required,head-static,retries,"Producer retries per 16,384 messages",1437,946,6222
+macOS ARM64,fixed-1024-100000,nanomsg,base-static,throughput,Completed throughput (kmsg/s),99.99329,99.99329,99.99573
+macOS ARM64,fixed-1024-100000,nanomsg,base-static,p50_ns,Delivery p50 (µs),9,9,10
+macOS ARM64,fixed-1024-100000,nanomsg,base-static,p99_ns,Delivery p99 (µs),13,13,17
+macOS ARM64,fixed-1024-100000,nanomsg,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),13,13,17
+macOS ARM64,fixed-1024-100000,nanomsg,base-static,cpu_ns,Worker CPU (ns per delivery),21578.06,20975.65,21630
+macOS ARM64,fixed-1024-100000,nanomsg,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-100000,strict-none,base-shared,throughput,Completed throughput (kmsg/s),99.99817,99.99817,99.99817
+macOS ARM64,fixed-1024-100000,strict-none,base-shared,p50_ns,Delivery p50 (µs),1,1,1
+macOS ARM64,fixed-1024-100000,strict-none,base-shared,p99_ns,Delivery p99 (µs),29,26,31
+macOS ARM64,fixed-1024-100000,strict-none,base-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),146,137,176
+macOS ARM64,fixed-1024-100000,strict-none,base-shared,cpu_ns,Worker CPU (ns per delivery),19176.88,19041.99,19225.46
+macOS ARM64,fixed-1024-100000,strict-none,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-100000,strict-none,base-static,throughput,Completed throughput (kmsg/s),99.99817,99.99085,99.99817
+macOS ARM64,fixed-1024-100000,strict-none,base-static,p50_ns,Delivery p50 (µs),1,1,1
+macOS ARM64,fixed-1024-100000,strict-none,base-static,p99_ns,Delivery p99 (µs),27,25,32
+macOS ARM64,fixed-1024-100000,strict-none,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),167,136,189
+macOS ARM64,fixed-1024-100000,strict-none,base-static,cpu_ns,Worker CPU (ns per delivery),19079.77,19009.09,19245.42
+macOS ARM64,fixed-1024-100000,strict-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-100000,strict-none,head-shared,throughput,Completed throughput (kmsg/s),99.99817,99.99634,99.99817
+macOS ARM64,fixed-1024-100000,strict-none,head-shared,p50_ns,Delivery p50 (µs),1,1,1
+macOS ARM64,fixed-1024-100000,strict-none,head-shared,p99_ns,Delivery p99 (µs),27,24,28
+macOS ARM64,fixed-1024-100000,strict-none,head-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),162,140,173
+macOS ARM64,fixed-1024-100000,strict-none,head-shared,cpu_ns,Worker CPU (ns per delivery),19126.59,19043.09,19210.02
+macOS ARM64,fixed-1024-100000,strict-none,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-100000,strict-none,head-static,throughput,Completed throughput (kmsg/s),99.99817,99.99451,99.99817
+macOS ARM64,fixed-1024-100000,strict-none,head-static,p50_ns,Delivery p50 (µs),1,1,1
+macOS ARM64,fixed-1024-100000,strict-none,head-static,p99_ns,Delivery p99 (µs),29,28,32
+macOS ARM64,fixed-1024-100000,strict-none,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),185,137,191
+macOS ARM64,fixed-1024-100000,strict-none,head-static,cpu_ns,Worker CPU (ns per delivery),19112.98,18968.81,19262.76
+macOS ARM64,fixed-1024-100000,strict-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-100000,strict-required,base-shared,throughput,Completed throughput (kmsg/s),99.99817,99.99817,99.99817
+macOS ARM64,fixed-1024-100000,strict-required,base-shared,p50_ns,Delivery p50 (µs),2,1,2
+macOS ARM64,fixed-1024-100000,strict-required,base-shared,p99_ns,Delivery p99 (µs),48,35,67
+macOS ARM64,fixed-1024-100000,strict-required,base-shared,ack_p99_ns,Processing acknowledgment p99 (µs),49,37,69
+macOS ARM64,fixed-1024-100000,strict-required,base-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),177,149,185
+macOS ARM64,fixed-1024-100000,strict-required,base-shared,cpu_ns,Worker CPU (ns per delivery),19045.72,18949.95,19149.11
+macOS ARM64,fixed-1024-100000,strict-required,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-100000,strict-required,base-static,throughput,Completed throughput (kmsg/s),99.99817,99.94876,99.99817
+macOS ARM64,fixed-1024-100000,strict-required,base-static,p50_ns,Delivery p50 (µs),2,1,2
+macOS ARM64,fixed-1024-100000,strict-required,base-static,p99_ns,Delivery p99 (µs),43,37,108
+macOS ARM64,fixed-1024-100000,strict-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),44,39,110
+macOS ARM64,fixed-1024-100000,strict-required,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),182,166,196
+macOS ARM64,fixed-1024-100000,strict-required,base-static,cpu_ns,Worker CPU (ns per delivery),19008.06,18938.72,19074.83
+macOS ARM64,fixed-1024-100000,strict-required,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-100000,strict-required,head-shared,throughput,Completed throughput (kmsg/s),99.99817,99.99817,99.99817
+macOS ARM64,fixed-1024-100000,strict-required,head-shared,p50_ns,Delivery p50 (µs),2,1,2
+macOS ARM64,fixed-1024-100000,strict-required,head-shared,p99_ns,Delivery p99 (µs),40,31,83
+macOS ARM64,fixed-1024-100000,strict-required,head-shared,ack_p99_ns,Processing acknowledgment p99 (µs),42,33,84
+macOS ARM64,fixed-1024-100000,strict-required,head-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),177,151,181
+macOS ARM64,fixed-1024-100000,strict-required,head-shared,cpu_ns,Worker CPU (ns per delivery),19046.88,19024.11,19155.15
+macOS ARM64,fixed-1024-100000,strict-required,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-1024-100000,strict-required,head-static,throughput,Completed throughput (kmsg/s),99.99817,99.99817,99.99817
+macOS ARM64,fixed-1024-100000,strict-required,head-static,p50_ns,Delivery p50 (µs),1,1,2
+macOS ARM64,fixed-1024-100000,strict-required,head-static,p99_ns,Delivery p99 (µs),38,34,85
+macOS ARM64,fixed-1024-100000,strict-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),40,36,86
+macOS ARM64,fixed-1024-100000,strict-required,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),176,143,178
+macOS ARM64,fixed-1024-100000,strict-required,head-static,cpu_ns,Worker CPU (ns per delivery),19081.48,19020.94,19166.87
+macOS ARM64,fixed-1024-100000,strict-required,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-64-0,nanomsg,base-static,throughput,Completed throughput (kmsg/s),1395.69,1344.053,1425.812
+macOS ARM64,fixed-64-0,nanomsg,base-static,p50_ns,Delivery p50 (µs),2,2,2
+macOS ARM64,fixed-64-0,nanomsg,base-static,p99_ns,Delivery p99 (µs),9,9,10
+macOS ARM64,fixed-64-0,nanomsg,base-static,cpu_ns,Worker CPU (ns per delivery),1433.228,1402.466,1487.976
+macOS ARM64,fixed-64-0,nanomsg,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-64-0,strict-none,base-shared,throughput,Completed throughput (kmsg/s),1520.698,1425.067,1526.934
+macOS ARM64,fixed-64-0,strict-none,base-shared,p50_ns,Delivery p50 (µs),18,17,19
+macOS ARM64,fixed-64-0,strict-none,base-shared,p99_ns,Delivery p99 (µs),30,29,31
+macOS ARM64,fixed-64-0,strict-none,base-shared,cpu_ns,Worker CPU (ns per delivery),1049.744,1043.213,1107.117
+macOS ARM64,fixed-64-0,strict-none,base-shared,retries,"Producer retries per 16,384 messages",2042,1904,2226
+macOS ARM64,fixed-64-0,strict-none,base-static,throughput,Completed throughput (kmsg/s),1480.17,1398.549,1560.084
+macOS ARM64,fixed-64-0,strict-none,base-static,p50_ns,Delivery p50 (µs),22,19,22
+macOS ARM64,fixed-64-0,strict-none,base-static,p99_ns,Delivery p99 (µs),30,30,31
+macOS ARM64,fixed-64-0,strict-none,base-static,cpu_ns,Worker CPU (ns per delivery),1063.599,1032.837,1112.732
+macOS ARM64,fixed-64-0,strict-none,base-static,retries,"Producer retries per 16,384 messages",2785,2228,2853
+macOS ARM64,fixed-64-0,strict-none,head-shared,throughput,Completed throughput (kmsg/s),1530.357,1514.093,1563.359
+macOS ARM64,fixed-64-0,strict-none,head-shared,p50_ns,Delivery p50 (µs),19,18,20
+macOS ARM64,fixed-64-0,strict-none,head-shared,p99_ns,Delivery p99 (µs),30,29,31
+macOS ARM64,fixed-64-0,strict-none,head-shared,cpu_ns,Worker CPU (ns per delivery),1046.387,1031.494,1048.218
+macOS ARM64,fixed-64-0,strict-none,head-shared,retries,"Producer retries per 16,384 messages",2424,2194,2498
+macOS ARM64,fixed-64-0,strict-none,head-static,throughput,Completed throughput (kmsg/s),1483.924,1469.681,1545.223
+macOS ARM64,fixed-64-0,strict-none,head-static,p50_ns,Delivery p50 (µs),18,18,19
+macOS ARM64,fixed-64-0,strict-none,head-static,p99_ns,Delivery p99 (µs),30,30,32
+macOS ARM64,fixed-64-0,strict-none,head-static,cpu_ns,Worker CPU (ns per delivery),1065.918,1040.894,1073.669
+macOS ARM64,fixed-64-0,strict-none,head-static,retries,"Producer retries per 16,384 messages",2079,2054,2275
+macOS ARM64,fixed-64-0,strict-required,base-shared,throughput,Completed throughput (kmsg/s),1105.086,1098.344,1144.614
+macOS ARM64,fixed-64-0,strict-required,base-shared,p50_ns,Delivery p50 (µs),42,41,43
+macOS ARM64,fixed-64-0,strict-required,base-shared,p99_ns,Delivery p99 (µs),174,79,201
+macOS ARM64,fixed-64-0,strict-required,base-shared,ack_p99_ns,Processing acknowledgment p99 (µs),174,79,202
+macOS ARM64,fixed-64-0,strict-required,base-shared,cpu_ns,Worker CPU (ns per delivery),1492.188,1468.14,1516.296
+macOS ARM64,fixed-64-0,strict-required,base-shared,retries,"Producer retries per 16,384 messages",25128,21008,25642
+macOS ARM64,fixed-64-0,strict-required,base-static,throughput,Completed throughput (kmsg/s),1122.653,1103.448,1198.8
+macOS ARM64,fixed-64-0,strict-required,base-static,p50_ns,Delivery p50 (µs),42,41,42
+macOS ARM64,fixed-64-0,strict-required,base-static,p99_ns,Delivery p99 (µs),150,80,209
+macOS ARM64,fixed-64-0,strict-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),150,80,209
+macOS ARM64,fixed-64-0,strict-required,base-static,cpu_ns,Worker CPU (ns per delivery),1467.346,1416.931,1497.864
+macOS ARM64,fixed-64-0,strict-required,base-static,retries,"Producer retries per 16,384 messages",24313,19657,25339
+macOS ARM64,fixed-64-0,strict-required,head-shared,throughput,Completed throughput (kmsg/s),1123.885,1073.657,1156.164
+macOS ARM64,fixed-64-0,strict-required,head-shared,p50_ns,Delivery p50 (µs),42,41,43
+macOS ARM64,fixed-64-0,strict-required,head-shared,p99_ns,Delivery p99 (µs),171,78,198
+macOS ARM64,fixed-64-0,strict-required,head-shared,ack_p99_ns,Processing acknowledgment p99 (µs),172,78,199
+macOS ARM64,fixed-64-0,strict-required,head-shared,cpu_ns,Worker CPU (ns per delivery),1471.619,1453.613,1531.677
+macOS ARM64,fixed-64-0,strict-required,head-shared,retries,"Producer retries per 16,384 messages",25165,21513,26726
+macOS ARM64,fixed-64-0,strict-required,head-static,throughput,Completed throughput (kmsg/s),1131.804,1093.433,1182.277
+macOS ARM64,fixed-64-0,strict-required,head-static,p50_ns,Delivery p50 (µs),41,40,43
+macOS ARM64,fixed-64-0,strict-required,head-static,p99_ns,Delivery p99 (µs),175,98,183
+macOS ARM64,fixed-64-0,strict-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),176,99,183
+macOS ARM64,fixed-64-0,strict-required,head-static,cpu_ns,Worker CPU (ns per delivery),1456.177,1429.993,1500.244
+macOS ARM64,fixed-64-0,strict-required,head-static,retries,"Producer retries per 16,384 messages",24157,20100,24772
+macOS ARM64,fixed-64-100000,nanomsg,base-static,throughput,Completed throughput (kmsg/s),99.99512,99.99451,99.99634
+macOS ARM64,fixed-64-100000,nanomsg,base-static,p50_ns,Delivery p50 (µs),7,7,8
+macOS ARM64,fixed-64-100000,nanomsg,base-static,p99_ns,Delivery p99 (µs),12,12,13
+macOS ARM64,fixed-64-100000,nanomsg,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),12,12,13
+macOS ARM64,fixed-64-100000,nanomsg,base-static,cpu_ns,Worker CPU (ns per delivery),20205.81,19744.45,20238.77
+macOS ARM64,fixed-64-100000,nanomsg,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-64-100000,strict-none,base-shared,throughput,Completed throughput (kmsg/s),100,99.97071,100
+macOS ARM64,fixed-64-100000,strict-none,base-shared,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,fixed-64-100000,strict-none,base-shared,p99_ns,Delivery p99 (µs),4,4,5
+macOS ARM64,fixed-64-100000,strict-none,base-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),108,75,156
+macOS ARM64,fixed-64-100000,strict-none,base-shared,cpu_ns,Worker CPU (ns per delivery),19798.1,19744.08,19826.29
+macOS ARM64,fixed-64-100000,strict-none,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-64-100000,strict-none,base-static,throughput,Completed throughput (kmsg/s),100,100,100
+macOS ARM64,fixed-64-100000,strict-none,base-static,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,fixed-64-100000,strict-none,base-static,p99_ns,Delivery p99 (µs),5,4,6
+macOS ARM64,fixed-64-100000,strict-none,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),141,83,148
+macOS ARM64,fixed-64-100000,strict-none,base-static,cpu_ns,Worker CPU (ns per delivery),19761.05,19753.05,19815.73
+macOS ARM64,fixed-64-100000,strict-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-64-100000,strict-none,head-shared,throughput,Completed throughput (kmsg/s),100,100,100
+macOS ARM64,fixed-64-100000,strict-none,head-shared,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,fixed-64-100000,strict-none,head-shared,p99_ns,Delivery p99 (µs),5,4,5
+macOS ARM64,fixed-64-100000,strict-none,head-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),110,65,142
+macOS ARM64,fixed-64-100000,strict-none,head-shared,cpu_ns,Worker CPU (ns per delivery),19796.75,19763.18,19839.48
+macOS ARM64,fixed-64-100000,strict-none,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-64-100000,strict-none,head-static,throughput,Completed throughput (kmsg/s),100,99.97742,100
+macOS ARM64,fixed-64-100000,strict-none,head-static,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,fixed-64-100000,strict-none,head-static,p99_ns,Delivery p99 (µs),4,4,6
+macOS ARM64,fixed-64-100000,strict-none,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),86,65,119
+macOS ARM64,fixed-64-100000,strict-none,head-static,cpu_ns,Worker CPU (ns per delivery),19819.21,19787.96,19833.8
+macOS ARM64,fixed-64-100000,strict-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+macOS ARM64,fixed-64-100000,strict-required,base-shared,throughput,Completed throughput (kmsg/s),99.99939,99.95973,99.99939
+macOS ARM64,fixed-64-100000,strict-required,base-shared,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,fixed-64-100000,strict-required,base-shared,p99_ns,Delivery p99 (µs),29,8,39
+macOS ARM64,fixed-64-100000,strict-required,base-shared,ack_p99_ns,Processing acknowledgment p99 (µs),30,8,39
+macOS ARM64,fixed-64-100000,strict-required,base-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),116,82,170
+macOS ARM64,fixed-64-100000,strict-required,base-shared,cpu_ns,Worker CPU (ns per delivery),19754.88,19672.97,19813.42
+macOS ARM64,fixed-64-100000,strict-required,base-shared,retries,"Producer retries per 16,384 messages",891,0,1382
+macOS ARM64,fixed-64-100000,strict-required,base-static,throughput,Completed throughput (kmsg/s),99.99939,99.96339,99.99939
+macOS ARM64,fixed-64-100000,strict-required,base-static,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,fixed-64-100000,strict-required,base-static,p99_ns,Delivery p99 (µs),39,30,109
+macOS ARM64,fixed-64-100000,strict-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),39,31,109
+macOS ARM64,fixed-64-100000,strict-required,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),159,122,173
+macOS ARM64,fixed-64-100000,strict-required,base-static,cpu_ns,Worker CPU (ns per delivery),19711.61,19642.52,19749.08
+macOS ARM64,fixed-64-100000,strict-required,base-static,retries,"Producer retries per 16,384 messages",1025,715,1245
+macOS ARM64,fixed-64-100000,strict-required,head-shared,throughput,Completed throughput (kmsg/s),99.97071,99.95181,99.99939
+macOS ARM64,fixed-64-100000,strict-required,head-shared,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,fixed-64-100000,strict-required,head-shared,p99_ns,Delivery p99 (µs),32,9,121
+macOS ARM64,fixed-64-100000,strict-required,head-shared,ack_p99_ns,Processing acknowledgment p99 (µs),32,10,122
+macOS ARM64,fixed-64-100000,strict-required,head-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),142,121,167
+macOS ARM64,fixed-64-100000,strict-required,head-shared,cpu_ns,Worker CPU (ns per delivery),19730.29,19653.87,19763.61
+macOS ARM64,fixed-64-100000,strict-required,head-shared,retries,"Producer retries per 16,384 messages",928,0,1204
+macOS ARM64,fixed-64-100000,strict-required,head-static,throughput,Completed throughput (kmsg/s),99.99939,99.96034,99.99939
+macOS ARM64,fixed-64-100000,strict-required,head-static,p50_ns,Delivery p50 (µs),0,0,0
+macOS ARM64,fixed-64-100000,strict-required,head-static,p99_ns,Delivery p99 (µs),33,9,47
+macOS ARM64,fixed-64-100000,strict-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),33,10,47
+macOS ARM64,fixed-64-100000,strict-required,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),132,124,172
+macOS ARM64,fixed-64-100000,strict-required,head-static,cpu_ns,Worker CPU (ns per delivery),19749.63,19677.61,19767.52
+macOS ARM64,fixed-64-100000,strict-required,head-static,retries,"Producer retries per 16,384 messages",910,0,1249
+macOS ARM64,fix-1024,nanomsg,base-static,throughput,Completed throughput (kmsg/s),399.6098,360.8493,552.8038
+macOS ARM64,fix-1024,nanomsg,base-static,p50_ns,Delivery p50 (µs),175,157,194
+macOS ARM64,fix-1024,nanomsg,base-static,p99_ns,Delivery p99 (µs),1056,212,7971
+macOS ARM64,fix-1024,recover-none,base-static,throughput,Completed throughput (kmsg/s),334.3537,324.68,367.5685
+macOS ARM64,fix-1024,recover-none,base-static,p50_ns,Delivery p50 (µs),41,18,42
+macOS ARM64,fix-1024,recover-none,base-static,p99_ns,Delivery p99 (µs),85,71,130
+macOS ARM64,fix-1024,recover-none,head-static,throughput,Completed throughput (kmsg/s),345.2607,328.8771,376.5917
+macOS ARM64,fix-1024,recover-none,head-static,p50_ns,Delivery p50 (µs),38,17,43
+macOS ARM64,fix-1024,recover-none,head-static,p99_ns,Delivery p99 (µs),117,72,142
+macOS ARM64,fix-1024,recover-required,base-static,throughput,Completed throughput (kmsg/s),323.5004,306.9544,346.4727
+macOS ARM64,fix-1024,recover-required,base-static,p50_ns,Delivery p50 (µs),68,61,75
+macOS ARM64,fix-1024,recover-required,base-static,p99_ns,Delivery p99 (µs),149,125,301
+macOS ARM64,fix-1024,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),150,125,301
+macOS ARM64,fix-1024,recover-required,head-static,throughput,Completed throughput (kmsg/s),465.3752,302.6787,481.7407
+macOS ARM64,fix-1024,recover-required,head-static,p50_ns,Delivery p50 (µs),69,62,83
+macOS ARM64,fix-1024,recover-required,head-static,p99_ns,Delivery p99 (µs),144,133,223
+macOS ARM64,fix-1024,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),145,134,224
+macOS ARM64,fix-256,nanomsg,base-static,throughput,Completed throughput (kmsg/s),396.2465,377.4072,422.6166
+macOS ARM64,fix-256,nanomsg,base-static,p50_ns,Delivery p50 (µs),4,4,5
+macOS ARM64,fix-256,nanomsg,base-static,p99_ns,Delivery p99 (µs),28,26,31
+macOS ARM64,fix-256,recover-none,base-static,throughput,Completed throughput (kmsg/s),434.5658,432.364,446.5035
+macOS ARM64,fix-256,recover-none,base-static,p50_ns,Delivery p50 (µs),32,30,37
+macOS ARM64,fix-256,recover-none,base-static,p99_ns,Delivery p99 (µs),58,55,63
+macOS ARM64,fix-256,recover-none,head-static,throughput,Completed throughput (kmsg/s),440.0516,434.1973,452.3468
+macOS ARM64,fix-256,recover-none,head-static,p50_ns,Delivery p50 (µs),33,30,38
+macOS ARM64,fix-256,recover-none,head-static,p99_ns,Delivery p99 (µs),61,53,68
+macOS ARM64,fix-256,recover-required,base-static,throughput,Completed throughput (kmsg/s),410.6266,379.3119,738.2175
+macOS ARM64,fix-256,recover-required,base-static,p50_ns,Delivery p50 (µs),66,62,68
+macOS ARM64,fix-256,recover-required,base-static,p99_ns,Delivery p99 (µs),124,110,241
+macOS ARM64,fix-256,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),125,111,242
+macOS ARM64,fix-256,recover-required,head-static,throughput,Completed throughput (kmsg/s),381.9648,376.2285,449.838
+macOS ARM64,fix-256,recover-required,head-static,p50_ns,Delivery p50 (µs),70,60,75
+macOS ARM64,fix-256,recover-required,head-static,p99_ns,Delivery p99 (µs),159,113,281
+macOS ARM64,fix-256,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),159,114,282
+macOS ARM64,fix-512,nanomsg,base-static,throughput,Completed throughput (kmsg/s),419.8012,401.4309,422.9876
+macOS ARM64,fix-512,nanomsg,base-static,p50_ns,Delivery p50 (µs),5,4,7
+macOS ARM64,fix-512,nanomsg,base-static,p99_ns,Delivery p99 (µs),28,26,32
+macOS ARM64,fix-512,recover-none,base-static,throughput,Completed throughput (kmsg/s),394.662,387.4202,419.0924
+macOS ARM64,fix-512,recover-none,base-static,p50_ns,Delivery p50 (µs),39,31,40
+macOS ARM64,fix-512,recover-none,base-static,p99_ns,Delivery p99 (µs),71,67,92
+macOS ARM64,fix-512,recover-none,head-static,throughput,Completed throughput (kmsg/s),397.1494,389.7241,411.4722
+macOS ARM64,fix-512,recover-none,head-static,p50_ns,Delivery p50 (µs),35,29,38
+macOS ARM64,fix-512,recover-none,head-static,p99_ns,Delivery p99 (µs),70,64,122
+macOS ARM64,fix-512,recover-required,base-static,throughput,Completed throughput (kmsg/s),359.4874,346.136,373.1608
+macOS ARM64,fix-512,recover-required,base-static,p50_ns,Delivery p50 (µs),75,67,76
+macOS ARM64,fix-512,recover-required,base-static,p99_ns,Delivery p99 (µs),184,135,301
+macOS ARM64,fix-512,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),185,136,302
+macOS ARM64,fix-512,recover-required,head-static,throughput,Completed throughput (kmsg/s),373.6374,338.7784,594.0106
+macOS ARM64,fix-512,recover-required,head-static,p50_ns,Delivery p50 (µs),68,64,77
+macOS ARM64,fix-512,recover-required,head-static,p99_ns,Delivery p99 (µs),141,120,328
+macOS ARM64,fix-512,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),142,120,328
+macOS ARM64,fix-72,nanomsg,base-static,throughput,Completed throughput (kmsg/s),397.3805,393.1845,418.2152
+macOS ARM64,fix-72,nanomsg,base-static,p50_ns,Delivery p50 (µs),4,3,4
+macOS ARM64,fix-72,nanomsg,base-static,p99_ns,Delivery p99 (µs),25,24,31
+macOS ARM64,fix-72,recover-none,base-static,throughput,Completed throughput (kmsg/s),461.7292,453.1725,482.7627
+macOS ARM64,fix-72,recover-none,base-static,p50_ns,Delivery p50 (µs),39,28,42
+macOS ARM64,fix-72,recover-none,base-static,p99_ns,Delivery p99 (µs),52,38,54
+macOS ARM64,fix-72,recover-none,head-static,throughput,Completed throughput (kmsg/s),464.2938,456.786,494.9849
+macOS ARM64,fix-72,recover-none,head-static,p50_ns,Delivery p50 (µs),38,34,40
+macOS ARM64,fix-72,recover-none,head-static,p99_ns,Delivery p99 (µs),51,44,55
+macOS ARM64,fix-72,recover-required,base-static,throughput,Completed throughput (kmsg/s),388.0441,380.6161,402.5948
+macOS ARM64,fix-72,recover-required,base-static,p50_ns,Delivery p50 (µs),67,67,70
+macOS ARM64,fix-72,recover-required,base-static,p99_ns,Delivery p99 (µs),180,157,399
+macOS ARM64,fix-72,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),180,157,400
+macOS ARM64,fix-72,recover-required,head-static,throughput,Completed throughput (kmsg/s),391.868,378.0516,411.6997
+macOS ARM64,fix-72,recover-required,head-static,p50_ns,Delivery p50 (µs),67,56,69
+macOS ARM64,fix-72,recover-required,head-static,p99_ns,Delivery p99 (µs),322,206,489
+macOS ARM64,fix-72,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),322,207,489
+macOS ARM64,json-1024,nanomsg,base-static,throughput,Completed throughput (kmsg/s),390.3555,385.8691,477.0279
+macOS ARM64,json-1024,nanomsg,base-static,p50_ns,Delivery p50 (µs),165,105,167
+macOS ARM64,json-1024,nanomsg,base-static,p99_ns,Delivery p99 (µs),7962,113,8518
+macOS ARM64,json-1024,recover-none,base-static,throughput,Completed throughput (kmsg/s),348.6254,336.856,373.8761
+macOS ARM64,json-1024,recover-none,base-static,p50_ns,Delivery p50 (µs),41,14,45
+macOS ARM64,json-1024,recover-none,base-static,p99_ns,Delivery p99 (µs),81,62,124
+macOS ARM64,json-1024,recover-none,head-static,throughput,Completed throughput (kmsg/s),366.5816,341.8889,371.7553
+macOS ARM64,json-1024,recover-none,head-static,p50_ns,Delivery p50 (µs),35,30,48
+macOS ARM64,json-1024,recover-none,head-static,p99_ns,Delivery p99 (µs),122,73,132
+macOS ARM64,json-1024,recover-required,base-static,throughput,Completed throughput (kmsg/s),337.6613,315.1982,468.3284
+macOS ARM64,json-1024,recover-required,base-static,p50_ns,Delivery p50 (µs),70,66,75
+macOS ARM64,json-1024,recover-required,base-static,p99_ns,Delivery p99 (µs),147,133,207
+macOS ARM64,json-1024,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),148,134,207
+macOS ARM64,json-1024,recover-required,head-static,throughput,Completed throughput (kmsg/s),448.8275,313.5214,507.1818
+macOS ARM64,json-1024,recover-required,head-static,p50_ns,Delivery p50 (µs),71,47,79
+macOS ARM64,json-1024,recover-required,head-static,p99_ns,Delivery p99 (µs),137,114,148
+macOS ARM64,json-1024,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),138,114,149
+macOS ARM64,json-256,nanomsg,base-static,throughput,Completed throughput (kmsg/s),400.4301,379.558,406.4298
+macOS ARM64,json-256,nanomsg,base-static,p50_ns,Delivery p50 (µs),4,4,5
+macOS ARM64,json-256,nanomsg,base-static,p99_ns,Delivery p99 (µs),30,29,32
+macOS ARM64,json-256,recover-none,base-static,throughput,Completed throughput (kmsg/s),442.0462,417.4693,483.0758
+macOS ARM64,json-256,recover-none,base-static,p50_ns,Delivery p50 (µs),32,29,36
+macOS ARM64,json-256,recover-none,base-static,p99_ns,Delivery p99 (µs),60,55,67
+macOS ARM64,json-256,recover-none,head-static,throughput,Completed throughput (kmsg/s),432.0675,417.4055,474.6234
+macOS ARM64,json-256,recover-none,head-static,p50_ns,Delivery p50 (µs),36,29,36
+macOS ARM64,json-256,recover-none,head-static,p99_ns,Delivery p99 (µs),63,58,69
+macOS ARM64,json-256,recover-required,base-static,throughput,Completed throughput (kmsg/s),388.8361,378.4883,421.8983
+macOS ARM64,json-256,recover-required,base-static,p50_ns,Delivery p50 (µs),68,61,75
+macOS ARM64,json-256,recover-required,base-static,p99_ns,Delivery p99 (µs),140,115,214
+macOS ARM64,json-256,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),140,115,215
+macOS ARM64,json-256,recover-required,head-static,throughput,Completed throughput (kmsg/s),388.1729,379.4173,415.6688
+macOS ARM64,json-256,recover-required,head-static,p50_ns,Delivery p50 (µs),69,61,76
+macOS ARM64,json-256,recover-required,head-static,p99_ns,Delivery p99 (µs),169,101,188
+macOS ARM64,json-256,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),170,102,189
+macOS ARM64,json-512,nanomsg,base-static,throughput,Completed throughput (kmsg/s),402.1995,399.0453,454.4799
+macOS ARM64,json-512,nanomsg,base-static,p50_ns,Delivery p50 (µs),5,4,6
+macOS ARM64,json-512,nanomsg,base-static,p99_ns,Delivery p99 (µs),30,24,34
+macOS ARM64,json-512,recover-none,base-static,throughput,Completed throughput (kmsg/s),393.1091,379.5052,398.463
+macOS ARM64,json-512,recover-none,base-static,p50_ns,Delivery p50 (µs),41,38,45
+macOS ARM64,json-512,recover-none,base-static,p99_ns,Delivery p99 (µs),72,65,77
+macOS ARM64,json-512,recover-none,head-static,throughput,Completed throughput (kmsg/s),387.0724,379.4349,395.4813
+macOS ARM64,json-512,recover-none,head-static,p50_ns,Delivery p50 (µs),39,36,43
+macOS ARM64,json-512,recover-none,head-static,p99_ns,Delivery p99 (µs),69,67,76
+macOS ARM64,json-512,recover-required,base-static,throughput,Completed throughput (kmsg/s),356.9032,347.31,360.6745
+macOS ARM64,json-512,recover-required,base-static,p50_ns,Delivery p50 (µs),75,72,76
+macOS ARM64,json-512,recover-required,base-static,p99_ns,Delivery p99 (µs),145,128,159
+macOS ARM64,json-512,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),146,128,159
+macOS ARM64,json-512,recover-required,head-static,throughput,Completed throughput (kmsg/s),365.3717,354.2486,404.6032
+macOS ARM64,json-512,recover-required,head-static,p50_ns,Delivery p50 (µs),76,41,77
+macOS ARM64,json-512,recover-required,head-static,p99_ns,Delivery p99 (µs),132,121,133
+macOS ARM64,json-512,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),133,122,133
+macOS ARM64,json-72,nanomsg,base-static,throughput,Completed throughput (kmsg/s),397.1686,365.4532,418.7283
+macOS ARM64,json-72,nanomsg,base-static,p50_ns,Delivery p50 (µs),4,3,7
+macOS ARM64,json-72,nanomsg,base-static,p99_ns,Delivery p99 (µs),26,21,41
+macOS ARM64,json-72,recover-none,base-static,throughput,Completed throughput (kmsg/s),472.1342,453.1475,485.7973
+macOS ARM64,json-72,recover-none,base-static,p50_ns,Delivery p50 (µs),38,33,39
+macOS ARM64,json-72,recover-none,base-static,p99_ns,Delivery p99 (µs),50,45,54
+macOS ARM64,json-72,recover-none,head-static,throughput,Completed throughput (kmsg/s),464.2938,448.3363,478.8963
+macOS ARM64,json-72,recover-none,head-static,p50_ns,Delivery p50 (µs),40,36,41
+macOS ARM64,json-72,recover-none,head-static,p99_ns,Delivery p99 (µs),53,49,62
+macOS ARM64,json-72,recover-required,base-static,throughput,Completed throughput (kmsg/s),394.662,381.3958,425.2271
+macOS ARM64,json-72,recover-required,base-static,p50_ns,Delivery p50 (µs),68,53,69
+macOS ARM64,json-72,recover-required,base-static,p99_ns,Delivery p99 (µs),292,155,619
+macOS ARM64,json-72,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),292,155,619
+macOS ARM64,json-72,recover-required,head-static,throughput,Completed throughput (kmsg/s),380.3333,372.3467,401.5096
+macOS ARM64,json-72,recover-required,head-static,p50_ns,Delivery p50 (µs),69,68,69
+macOS ARM64,json-72,recover-required,head-static,p99_ns,Delivery p99 (µs),346,149,416
+macOS ARM64,json-72,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),347,149,416
+macOS ARM64,mixed-1024,nanomsg,base-static,throughput,Completed throughput (kmsg/s),376.5917,347.5605,393.0713
+macOS ARM64,mixed-1024,nanomsg,base-static,p50_ns,Delivery p50 (µs),6,4,9
+macOS ARM64,mixed-1024,nanomsg,base-static,p99_ns,Delivery p99 (µs),44,23,61
+macOS ARM64,mixed-1024,recover-none,base-static,throughput,Completed throughput (kmsg/s),397.9983,386.6522,437.7939
+macOS ARM64,mixed-1024,recover-none,base-static,p50_ns,Delivery p50 (µs),10,6,11
+macOS ARM64,mixed-1024,recover-none,base-static,p99_ns,Delivery p99 (µs),36,25,41
+macOS ARM64,mixed-1024,recover-none,head-static,throughput,Completed throughput (kmsg/s),405.8861,396.8608,455.7694
+macOS ARM64,mixed-1024,recover-none,head-static,p50_ns,Delivery p50 (µs),11,7,12
+macOS ARM64,mixed-1024,recover-none,head-static,p99_ns,Delivery p99 (µs),37,22,38
+macOS ARM64,mixed-1024,recover-required,base-static,throughput,Completed throughput (kmsg/s),377.7727,373.433,440.1698
+macOS ARM64,mixed-1024,recover-required,base-static,p50_ns,Delivery p50 (µs),52,23,59
+macOS ARM64,mixed-1024,recover-required,base-static,p99_ns,Delivery p99 (µs),123,110,234
+macOS ARM64,mixed-1024,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),123,110,235
+macOS ARM64,mixed-1024,recover-required,head-static,throughput,Completed throughput (kmsg/s),380.3333,374.7827,399.6487
+macOS ARM64,mixed-1024,recover-required,head-static,p50_ns,Delivery p50 (µs),59,49,65
+macOS ARM64,mixed-1024,recover-required,head-static,p99_ns,Delivery p99 (µs),137,105,142
+macOS ARM64,mixed-1024,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),137,105,142
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-control,throughput,Completed throughput (kmsg/s),793.2016,789.0773,796.6015
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-control,p50_ns,Delivery p50 (µs),1.48,1.48,1.52
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-control,p99_ns,Delivery p99 (µs),2.24,2.24,2.24
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-control,cpu_ns,Worker CPU (ns per delivery),2520.569,2509.766,2533.569
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-control,retries,"Producer retries per 16,384 messages",17823,17644,18034
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-static,throughput,Completed throughput (kmsg/s),794.8933,793.137,798.3
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-static,p50_ns,Delivery p50 (µs),1.48,1.48,1.48
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-static,p99_ns,Delivery p99 (µs),2.24,2.24,2.24
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-static,cpu_ns,Worker CPU (ns per delivery),2515.076,2504.272,2520.874
+Linux ARM64,ephemeral-1-0,ephemeral-none,base-static,retries,"Producer retries per 16,384 messages",17820,17650,17935
+Linux ARM64,ephemeral-1-0,ephemeral-none,head-static,throughput,Completed throughput (kmsg/s),827.2386,824.2306,832.2085
+Linux ARM64,ephemeral-1-0,ephemeral-none,head-static,p50_ns,Delivery p50 (µs),1.4,1.4,1.44
+Linux ARM64,ephemeral-1-0,ephemeral-none,head-static,p99_ns,Delivery p99 (µs),2.16,2.16,2.16
+Linux ARM64,ephemeral-1-0,ephemeral-none,head-static,cpu_ns,Worker CPU (ns per delivery),2416.382,2402.161,2425.964
+Linux ARM64,ephemeral-1-0,ephemeral-none,head-static,retries,"Producer retries per 16,384 messages",19056,18833,19131
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-control,throughput,Completed throughput (kmsg/s),1557.407,1554.039,1566.143
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-control,p50_ns,Delivery p50 (µs),1,1,1
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-control,p99_ns,Delivery p99 (µs),3.72,2.96,4.4
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-control,cpu_ns,Worker CPU (ns per delivery),1283.325,1276.184,1286.438
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-control,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-static,throughput,Completed throughput (kmsg/s),1560.148,1557.49,1566.742
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-static,p50_ns,Delivery p50 (µs),1,0.72,1
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-static,p99_ns,Delivery p99 (µs),4.16,2.6,4.88
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-static,cpu_ns,Worker CPU (ns per delivery),1281.311,1276.001,1283.508
+Linux ARM64,ephemeral-64-0,ephemeral-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,ephemeral-64-0,ephemeral-none,head-static,throughput,Completed throughput (kmsg/s),1554.859,1531.975,1557.573
+Linux ARM64,ephemeral-64-0,ephemeral-none,head-static,p50_ns,Delivery p50 (µs),1,0.96,1
+Linux ARM64,ephemeral-64-0,ephemeral-none,head-static,p99_ns,Delivery p99 (µs),4.36,3.2,4.88
+Linux ARM64,ephemeral-64-0,ephemeral-none,head-static,cpu_ns,Worker CPU (ns per delivery),1285.706,1283.325,1304.688
+Linux ARM64,ephemeral-64-0,ephemeral-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-control,throughput,Completed throughput (kmsg/s),99.99847,99.99813,99.99852
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-control,p50_ns,Delivery p50 (µs),0.96,0.96,0.96
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-control,p99_ns,Delivery p99 (µs),1.44,1.44,1.44
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-control,scheduled_p99_ns,Scheduled delivery p99 (µs),1.535,1.498,1.538
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-control,cpu_ns,Worker CPU (ns per delivery),19994.81,19992.43,19995.24
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-control,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-static,throughput,Completed throughput (kmsg/s),99.99849,99.99818,99.99857
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-static,p50_ns,Delivery p50 (µs),0.96,0.96,0.96
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-static,p99_ns,Delivery p99 (µs),1.44,1.44,1.44
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),1.531,1.504,1.537
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-static,cpu_ns,Worker CPU (ns per delivery),19995,19992.68,19995.54
+Linux ARM64,ephemeral-64-100000,ephemeral-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,ephemeral-64-100000,ephemeral-none,head-static,throughput,Completed throughput (kmsg/s),99.99832,99.99827,99.99849
+Linux ARM64,ephemeral-64-100000,ephemeral-none,head-static,p50_ns,Delivery p50 (µs),0.96,0.96,1
+Linux ARM64,ephemeral-64-100000,ephemeral-none,head-static,p99_ns,Delivery p99 (µs),1.44,1.44,1.48
+Linux ARM64,ephemeral-64-100000,ephemeral-none,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),1.541,1.506,1.544
+Linux ARM64,ephemeral-64-100000,ephemeral-none,head-static,cpu_ns,Worker CPU (ns per delivery),19995.06,19992.07,19995.24
+Linux ARM64,ephemeral-64-100000,ephemeral-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-0,nanomsg,base-static,throughput,Completed throughput (kmsg/s),212.6975,212.158,213.215
+Linux ARM64,fixed-1024-0,nanomsg,base-static,p50_ns,Delivery p50 (µs),338.2,337.041,340.72
+Linux ARM64,fixed-1024-0,nanomsg,base-static,p99_ns,Delivery p99 (µs),540.48,539.32,550.281
+Linux ARM64,fixed-1024-0,nanomsg,base-static,cpu_ns,Worker CPU (ns per delivery),9108.765,9094.299,9127.93
+Linux ARM64,fixed-1024-0,nanomsg,base-static,retries,"Producer retries per 16,384 messages",11,11,12
+Linux ARM64,fixed-1024-0,strict-none,base-shared,throughput,Completed throughput (kmsg/s),222.3068,220.4278,224.1152
+Linux ARM64,fixed-1024-0,strict-none,base-shared,p50_ns,Delivery p50 (µs),13,12.2,13.24
+Linux ARM64,fixed-1024-0,strict-none,base-shared,p99_ns,Delivery p99 (µs),35.8,31.24,45.08
+Linux ARM64,fixed-1024-0,strict-none,base-shared,cpu_ns,Worker CPU (ns per delivery),8990.173,8917.175,9066.406
+Linux ARM64,fixed-1024-0,strict-none,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-0,strict-none,base-static,throughput,Completed throughput (kmsg/s),225.034,223.407,225.2498
+Linux ARM64,fixed-1024-0,strict-none,base-static,p50_ns,Delivery p50 (µs),13.44,12.48,14.4
+Linux ARM64,fixed-1024-0,strict-none,base-static,p99_ns,Delivery p99 (µs),32.96,31.4,39.52
+Linux ARM64,fixed-1024-0,strict-none,base-static,cpu_ns,Worker CPU (ns per delivery),8882.141,8873.047,8944.397
+Linux ARM64,fixed-1024-0,strict-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-0,strict-none,head-shared,throughput,Completed throughput (kmsg/s),223.9368,222.22,224.2585
+Linux ARM64,fixed-1024-0,strict-none,head-shared,p50_ns,Delivery p50 (µs),13.48,12.84,14.4
+Linux ARM64,fixed-1024-0,strict-none,head-shared,p99_ns,Delivery p99 (µs),36.92,32.44,49.92
+Linux ARM64,fixed-1024-0,strict-none,head-shared,cpu_ns,Worker CPU (ns per delivery),8924.561,8912.048,8993.652
+Linux ARM64,fixed-1024-0,strict-none,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-0,strict-none,head-static,throughput,Completed throughput (kmsg/s),225.0955,222.9138,225.4561
+Linux ARM64,fixed-1024-0,strict-none,head-static,p50_ns,Delivery p50 (µs),13.68,13.36,14.4
+Linux ARM64,fixed-1024-0,strict-none,head-static,p99_ns,Delivery p99 (µs),34.36,29.36,40.32
+Linux ARM64,fixed-1024-0,strict-none,head-static,cpu_ns,Worker CPU (ns per delivery),8879.395,8864.746,8965.149
+Linux ARM64,fixed-1024-0,strict-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-0,strict-required,base-shared,throughput,Completed throughput (kmsg/s),192.5967,192.3921,193.1558
+Linux ARM64,fixed-1024-0,strict-required,base-shared,p50_ns,Delivery p50 (µs),331.12,330.36,331.4
+Linux ARM64,fixed-1024-0,strict-required,base-shared,p99_ns,Delivery p99 (µs),375.16,373.4,381.8
+Linux ARM64,fixed-1024-0,strict-required,base-shared,ack_p99_ns,Processing acknowledgment p99 (µs),378.84,377,385.4
+Linux ARM64,fixed-1024-0,strict-required,base-shared,cpu_ns,Worker CPU (ns per delivery),10358.03,10326.6,10369.02
+Linux ARM64,fixed-1024-0,strict-required,base-shared,retries,"Producer retries per 16,384 messages",14894,14075,15239
+Linux ARM64,fixed-1024-0,strict-required,base-static,throughput,Completed throughput (kmsg/s),196.5416,194.843,197.8928
+Linux ARM64,fixed-1024-0,strict-required,base-static,p50_ns,Delivery p50 (µs),324.4,321.92,326.72
+Linux ARM64,fixed-1024-0,strict-required,base-static,p99_ns,Delivery p99 (µs),369.24,364.92,373.24
+Linux ARM64,fixed-1024-0,strict-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),372.76,368.48,376.92
+Linux ARM64,fixed-1024-0,strict-required,base-static,cpu_ns,Worker CPU (ns per delivery),10149.66,10080.38,10238.28
+Linux ARM64,fixed-1024-0,strict-required,base-static,retries,"Producer retries per 16,384 messages",13986,12814,14365
+Linux ARM64,fixed-1024-0,strict-required,head-shared,throughput,Completed throughput (kmsg/s),190.7636,190.1608,191.1458
+Linux ARM64,fixed-1024-0,strict-required,head-shared,p50_ns,Delivery p50 (µs),334.28,333.96,335.28
+Linux ARM64,fixed-1024-0,strict-required,head-shared,p99_ns,Delivery p99 (µs),382.76,380.16,394.96
+Linux ARM64,fixed-1024-0,strict-required,head-shared,ack_p99_ns,Processing acknowledgment p99 (µs),386.4,383.8,398.72
+Linux ARM64,fixed-1024-0,strict-required,head-shared,cpu_ns,Worker CPU (ns per delivery),10457.82,10437.19,10490.42
+Linux ARM64,fixed-1024-0,strict-required,head-shared,retries,"Producer retries per 16,384 messages",16942,16432,17216
+Linux ARM64,fixed-1024-0,strict-required,head-static,throughput,Completed throughput (kmsg/s),195.5183,194.5069,196.6051
+Linux ARM64,fixed-1024-0,strict-required,head-static,p50_ns,Delivery p50 (µs),325.88,324.08,328.36
+Linux ARM64,fixed-1024-0,strict-required,head-static,p99_ns,Delivery p99 (µs),370.48,367.88,372.68
+Linux ARM64,fixed-1024-0,strict-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),374.08,371.44,376.24
+Linux ARM64,fixed-1024-0,strict-required,head-static,cpu_ns,Worker CPU (ns per delivery),10202.45,10144.23,10256.35
+Linux ARM64,fixed-1024-0,strict-required,head-static,retries,"Producer retries per 16,384 messages",15045,13291,15665
+Linux ARM64,fixed-1024-100000,nanomsg,base-static,throughput,Completed throughput (kmsg/s),99.98126,99.97909,99.98456
+Linux ARM64,fixed-1024-100000,nanomsg,base-static,p50_ns,Delivery p50 (µs),21.36,21.32,21.44
+Linux ARM64,fixed-1024-100000,nanomsg,base-static,p99_ns,Delivery p99 (µs),27.36,27.32,27.4
+Linux ARM64,fixed-1024-100000,nanomsg,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),27.421,27.411,27.497
+Linux ARM64,fixed-1024-100000,nanomsg,base-static,cpu_ns,Worker CPU (ns per delivery),19996.89,19995.61,19997.07
+Linux ARM64,fixed-1024-100000,nanomsg,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-100000,strict-none,base-shared,throughput,Completed throughput (kmsg/s),99.99364,99.99356,99.99369
+Linux ARM64,fixed-1024-100000,strict-none,base-shared,p50_ns,Delivery p50 (µs),4.88,4.84,4.88
+Linux ARM64,fixed-1024-100000,strict-none,base-shared,p99_ns,Delivery p99 (µs),27.16,17.72,28.16
+Linux ARM64,fixed-1024-100000,strict-none,base-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),46.501,46.331,50.691
+Linux ARM64,fixed-1024-100000,strict-none,base-shared,cpu_ns,Worker CPU (ns per delivery),19989.01,19988.71,19990.05
+Linux ARM64,fixed-1024-100000,strict-none,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-100000,strict-none,base-static,throughput,Completed throughput (kmsg/s),99.99354,99.9848,99.99371
+Linux ARM64,fixed-1024-100000,strict-none,base-static,p50_ns,Delivery p50 (µs),4.76,4.76,4.76
+Linux ARM64,fixed-1024-100000,strict-none,base-static,p99_ns,Delivery p99 (µs),17.96,17.4,21.04
+Linux ARM64,fixed-1024-100000,strict-none,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),46.055,45.582,51.14
+Linux ARM64,fixed-1024-100000,strict-none,base-static,cpu_ns,Worker CPU (ns per delivery),19989.93,19986.57,19991.58
+Linux ARM64,fixed-1024-100000,strict-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-100000,strict-none,head-shared,throughput,Completed throughput (kmsg/s),99.99364,99.99349,99.99376
+Linux ARM64,fixed-1024-100000,strict-none,head-shared,p50_ns,Delivery p50 (µs),4.88,4.88,4.92
+Linux ARM64,fixed-1024-100000,strict-none,head-shared,p99_ns,Delivery p99 (µs),21.24,18.12,25.36
+Linux ARM64,fixed-1024-100000,strict-none,head-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),46.262,46.015,49.974
+Linux ARM64,fixed-1024-100000,strict-none,head-shared,cpu_ns,Worker CPU (ns per delivery),19988.95,19988.65,19989.87
+Linux ARM64,fixed-1024-100000,strict-none,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-100000,strict-none,head-static,throughput,Completed throughput (kmsg/s),99.99359,99.99349,99.99386
+Linux ARM64,fixed-1024-100000,strict-none,head-static,p50_ns,Delivery p50 (µs),4.76,4.76,4.76
+Linux ARM64,fixed-1024-100000,strict-none,head-static,p99_ns,Delivery p99 (µs),19.76,13.8,20.44
+Linux ARM64,fixed-1024-100000,strict-none,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),46.021,45.588,50.383
+Linux ARM64,fixed-1024-100000,strict-none,head-static,cpu_ns,Worker CPU (ns per delivery),19989.44,19989.07,19989.81
+Linux ARM64,fixed-1024-100000,strict-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-100000,strict-required,base-shared,throughput,Completed throughput (kmsg/s),99.99303,99.99246,99.99325
+Linux ARM64,fixed-1024-100000,strict-required,base-shared,p50_ns,Delivery p50 (µs),5.32,5.32,5.36
+Linux ARM64,fixed-1024-100000,strict-required,base-shared,p99_ns,Delivery p99 (µs),45.04,44.72,48.92
+Linux ARM64,fixed-1024-100000,strict-required,base-shared,ack_p99_ns,Processing acknowledgment p99 (µs),48.72,48.4,52.72
+Linux ARM64,fixed-1024-100000,strict-required,base-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),47.421,47.3,51.424
+Linux ARM64,fixed-1024-100000,strict-required,base-shared,cpu_ns,Worker CPU (ns per delivery),19988.83,19987.85,19990.23
+Linux ARM64,fixed-1024-100000,strict-required,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-100000,strict-required,base-static,throughput,Completed throughput (kmsg/s),99.9931,99.99288,99.99327
+Linux ARM64,fixed-1024-100000,strict-required,base-static,p50_ns,Delivery p50 (µs),5.28,5.24,5.28
+Linux ARM64,fixed-1024-100000,strict-required,base-static,p99_ns,Delivery p99 (µs),44.52,44.16,48.6
+Linux ARM64,fixed-1024-100000,strict-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),48.12,47.88,52.2
+Linux ARM64,fixed-1024-100000,strict-required,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),47.14,46.419,51.219
+Linux ARM64,fixed-1024-100000,strict-required,base-static,cpu_ns,Worker CPU (ns per delivery),19988.16,19985.96,19989.38
+Linux ARM64,fixed-1024-100000,strict-required,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-100000,strict-required,head-shared,throughput,Completed throughput (kmsg/s),99.99305,99.99022,99.9931
+Linux ARM64,fixed-1024-100000,strict-required,head-shared,p50_ns,Delivery p50 (µs),5.36,5.36,5.4
+Linux ARM64,fixed-1024-100000,strict-required,head-shared,p99_ns,Delivery p99 (µs),45.4,44.76,48.76
+Linux ARM64,fixed-1024-100000,strict-required,head-shared,ack_p99_ns,Processing acknowledgment p99 (µs),49.12,48.48,52.52
+Linux ARM64,fixed-1024-100000,strict-required,head-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),47.747,47.495,51.491
+Linux ARM64,fixed-1024-100000,strict-required,head-shared,cpu_ns,Worker CPU (ns per delivery),19989.56,19971.62,19990.36
+Linux ARM64,fixed-1024-100000,strict-required,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-1024-100000,strict-required,head-static,throughput,Completed throughput (kmsg/s),99.99295,99.99249,99.9932
+Linux ARM64,fixed-1024-100000,strict-required,head-static,p50_ns,Delivery p50 (µs),5.2,5.2,5.2
+Linux ARM64,fixed-1024-100000,strict-required,head-static,p99_ns,Delivery p99 (µs),44.92,44.24,47.4
+Linux ARM64,fixed-1024-100000,strict-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),48.52,47.88,51.12
+Linux ARM64,fixed-1024-100000,strict-required,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),47.144,46.818,51.101
+Linux ARM64,fixed-1024-100000,strict-required,head-static,cpu_ns,Worker CPU (ns per delivery),19988.83,19988.59,19989.32
+Linux ARM64,fixed-1024-100000,strict-required,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-0,nanomsg,base-static,throughput,Completed throughput (kmsg/s),616.9229,615.0821,624.3966
+Linux ARM64,fixed-64-0,nanomsg,base-static,p50_ns,Delivery p50 (µs),6.8,6.48,6.84
+Linux ARM64,fixed-64-0,nanomsg,base-static,p99_ns,Delivery p99 (µs),24.4,24.2,24.84
+Linux ARM64,fixed-64-0,nanomsg,base-static,cpu_ns,Worker CPU (ns per delivery),3239.319,3200.439,3248.535
+Linux ARM64,fixed-64-0,nanomsg,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-0,strict-none,base-shared,throughput,Completed throughput (kmsg/s),801.2013,787.0047,804.555
+Linux ARM64,fixed-64-0,strict-none,base-shared,p50_ns,Delivery p50 (µs),25.12,19.72,32.32
+Linux ARM64,fixed-64-0,strict-none,base-shared,p99_ns,Delivery p99 (µs),67.52,43.32,79.44
+Linux ARM64,fixed-64-0,strict-none,base-shared,cpu_ns,Worker CPU (ns per delivery),2494.324,2482.117,2538.696
+Linux ARM64,fixed-64-0,strict-none,base-shared,retries,"Producer retries per 16,384 messages",0,0,4
+Linux ARM64,fixed-64-0,strict-none,base-static,throughput,Completed throughput (kmsg/s),810.4499,803.9045,827.2519
+Linux ARM64,fixed-64-0,strict-none,base-static,p50_ns,Delivery p50 (µs),23.56,15.12,45.44
+Linux ARM64,fixed-64-0,strict-none,base-static,p99_ns,Delivery p99 (µs),54.72,39.56,79.24
+Linux ARM64,fixed-64-0,strict-none,base-static,cpu_ns,Worker CPU (ns per delivery),2448.608,2415.283,2485.718
+Linux ARM64,fixed-64-0,strict-none,base-static,retries,"Producer retries per 16,384 messages",0,0,36
+Linux ARM64,fixed-64-0,strict-none,head-shared,throughput,Completed throughput (kmsg/s),808.2557,793.3044,814.3427
+Linux ARM64,fixed-64-0,strict-none,head-shared,p50_ns,Delivery p50 (µs),42.16,38.2,65.68
+Linux ARM64,fixed-64-0,strict-none,head-shared,p99_ns,Delivery p99 (µs),81.04,76.64,85.2
+Linux ARM64,fixed-64-0,strict-none,head-shared,cpu_ns,Worker CPU (ns per delivery),2471.008,2451.66,2516.602
+Linux ARM64,fixed-64-0,strict-none,head-shared,retries,"Producer retries per 16,384 messages",78,12,774
+Linux ARM64,fixed-64-0,strict-none,head-static,throughput,Completed throughput (kmsg/s),826.3024,811.9005,832.3929
+Linux ARM64,fixed-64-0,strict-none,head-static,p50_ns,Delivery p50 (µs),26,16.08,52.96
+Linux ARM64,fixed-64-0,strict-none,head-static,p99_ns,Delivery p99 (µs),57.96,42.92,80.24
+Linux ARM64,fixed-64-0,strict-none,head-static,cpu_ns,Worker CPU (ns per delivery),2417.175,2400.635,2461.243
+Linux ARM64,fixed-64-0,strict-none,head-static,retries,"Producer retries per 16,384 messages",0,0,160
+Linux ARM64,fixed-64-0,strict-required,base-shared,throughput,Completed throughput (kmsg/s),449.9975,440.5725,452.432
+Linux ARM64,fixed-64-0,strict-required,base-shared,p50_ns,Delivery p50 (µs),140.88,140.56,143.16
+Linux ARM64,fixed-64-0,strict-required,base-shared,p99_ns,Delivery p99 (µs),188.52,182.92,193.28
+Linux ARM64,fixed-64-0,strict-required,base-shared,ack_p99_ns,Processing acknowledgment p99 (µs),189.28,183.68,194
+Linux ARM64,fixed-64-0,strict-required,base-shared,cpu_ns,Worker CPU (ns per delivery),4434.082,4410.889,4529.175
+Linux ARM64,fixed-64-0,strict-required,base-shared,retries,"Producer retries per 16,384 messages",21046,20326,21546
+Linux ARM64,fixed-64-0,strict-required,base-static,throughput,Completed throughput (kmsg/s),474.5572,467.9403,480.6821
+Linux ARM64,fixed-64-0,strict-required,base-static,p50_ns,Delivery p50 (µs),133.8,132.24,135.68
+Linux ARM64,fixed-64-0,strict-required,base-static,p99_ns,Delivery p99 (µs),176.92,172.56,178.96
+Linux ARM64,fixed-64-0,strict-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),177.64,173.24,179.68
+Linux ARM64,fixed-64-0,strict-required,base-static,cpu_ns,Worker CPU (ns per delivery),4205.627,4151.611,4264.771
+Linux ARM64,fixed-64-0,strict-required,base-static,retries,"Producer retries per 16,384 messages",19277,18851,20662
+Linux ARM64,fixed-64-0,strict-required,head-shared,throughput,Completed throughput (kmsg/s),442.8753,440.97,448.1237
+Linux ARM64,fixed-64-0,strict-required,head-shared,p50_ns,Delivery p50 (µs),143.6,142.04,144.28
+Linux ARM64,fixed-64-0,strict-required,head-shared,p99_ns,Delivery p99 (µs),187.04,184.641,192.16
+Linux ARM64,fixed-64-0,strict-required,head-shared,ack_p99_ns,Processing acknowledgment p99 (µs),187.8,185.361,192.88
+Linux ARM64,fixed-64-0,strict-required,head-shared,cpu_ns,Worker CPU (ns per delivery),4506.226,4453.125,4524.475
+Linux ARM64,fixed-64-0,strict-required,head-shared,retries,"Producer retries per 16,384 messages",22517,22272,23170
+Linux ARM64,fixed-64-0,strict-required,head-static,throughput,Completed throughput (kmsg/s),470.6973,464.792,474.9567
+Linux ARM64,fixed-64-0,strict-required,head-static,p50_ns,Delivery p50 (µs),134.72,133.68,136.56
+Linux ARM64,fixed-64-0,strict-required,head-static,p99_ns,Delivery p99 (µs),179.76,176.76,185.84
+Linux ARM64,fixed-64-0,strict-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),180.48,177.44,186.56
+Linux ARM64,fixed-64-0,strict-required,head-static,cpu_ns,Worker CPU (ns per delivery),4240.112,4202.087,4294.128
+Linux ARM64,fixed-64-0,strict-required,head-static,retries,"Producer retries per 16,384 messages",20144,19613,21139
+Linux ARM64,fixed-64-100000,nanomsg,base-static,throughput,Completed throughput (kmsg/s),99.99132,99.99051,99.99566
+Linux ARM64,fixed-64-100000,nanomsg,base-static,p50_ns,Delivery p50 (µs),12.56,12.52,12.56
+Linux ARM64,fixed-64-100000,nanomsg,base-static,p99_ns,Delivery p99 (µs),23.56,23.48,23.68
+Linux ARM64,fixed-64-100000,nanomsg,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),23.611,23.572,23.77
+Linux ARM64,fixed-64-100000,nanomsg,base-static,cpu_ns,Worker CPU (ns per delivery),19584.17,19544.19,19603.52
+Linux ARM64,fixed-64-100000,nanomsg,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-100000,strict-none,base-shared,throughput,Completed throughput (kmsg/s),99.99603,99.99564,99.9961
+Linux ARM64,fixed-64-100000,strict-none,base-shared,p50_ns,Delivery p50 (µs),2.16,2.16,2.2
+Linux ARM64,fixed-64-100000,strict-none,base-shared,p99_ns,Delivery p99 (µs),5.6,5.16,5.6
+Linux ARM64,fixed-64-100000,strict-none,base-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),13.224,11.027,13.342
+Linux ARM64,fixed-64-100000,strict-none,base-shared,cpu_ns,Worker CPU (ns per delivery),19992.68,19989.87,19993.04
+Linux ARM64,fixed-64-100000,strict-none,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-100000,strict-none,base-static,throughput,Completed throughput (kmsg/s),99.99596,99.99571,99.99625
+Linux ARM64,fixed-64-100000,strict-none,base-static,p50_ns,Delivery p50 (µs),2.08,2.04,2.08
+Linux ARM64,fixed-64-100000,strict-none,base-static,p99_ns,Delivery p99 (µs),6,4.96,7.24
+Linux ARM64,fixed-64-100000,strict-none,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),11.339,10.984,14.784
+Linux ARM64,fixed-64-100000,strict-none,base-static,cpu_ns,Worker CPU (ns per delivery),19992.55,19991.88,19992.68
+Linux ARM64,fixed-64-100000,strict-none,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-100000,strict-none,head-shared,throughput,Completed throughput (kmsg/s),99.99591,99.99469,99.99625
+Linux ARM64,fixed-64-100000,strict-none,head-shared,p50_ns,Delivery p50 (µs),2.16,2.16,2.2
+Linux ARM64,fixed-64-100000,strict-none,head-shared,p99_ns,Delivery p99 (µs),5.2,5.08,6.6
+Linux ARM64,fixed-64-100000,strict-none,head-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),16.502,10.546,25.702
+Linux ARM64,fixed-64-100000,strict-none,head-shared,cpu_ns,Worker CPU (ns per delivery),19992.07,19953.8,19992.92
+Linux ARM64,fixed-64-100000,strict-none,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-100000,strict-none,head-static,throughput,Completed throughput (kmsg/s),99.996,99.99564,99.99644
+Linux ARM64,fixed-64-100000,strict-none,head-static,p50_ns,Delivery p50 (µs),2.04,2,2.08
+Linux ARM64,fixed-64-100000,strict-none,head-static,p99_ns,Delivery p99 (µs),6.16,4.96,7.08
+Linux ARM64,fixed-64-100000,strict-none,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),11.734,9.857,13.617
+Linux ARM64,fixed-64-100000,strict-none,head-static,cpu_ns,Worker CPU (ns per delivery),19992.13,19990.3,19993.41
+Linux ARM64,fixed-64-100000,strict-none,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-100000,strict-required,base-shared,throughput,Completed throughput (kmsg/s),99.9961,99.99605,99.99637
+Linux ARM64,fixed-64-100000,strict-required,base-shared,p50_ns,Delivery p50 (µs),2.56,2.52,2.56
+Linux ARM64,fixed-64-100000,strict-required,base-shared,p99_ns,Delivery p99 (µs),10.12,10,10.4
+Linux ARM64,fixed-64-100000,strict-required,base-shared,ack_p99_ns,Processing acknowledgment p99 (µs),11,10.88,11.32
+Linux ARM64,fixed-64-100000,strict-required,base-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),23.774,21.508,24.98
+Linux ARM64,fixed-64-100000,strict-required,base-shared,cpu_ns,Worker CPU (ns per delivery),19991.76,19989.32,19992.43
+Linux ARM64,fixed-64-100000,strict-required,base-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-100000,strict-required,base-static,throughput,Completed throughput (kmsg/s),99.99618,99.99583,99.99652
+Linux ARM64,fixed-64-100000,strict-required,base-static,p50_ns,Delivery p50 (µs),2.48,2.44,2.52
+Linux ARM64,fixed-64-100000,strict-required,base-static,p99_ns,Delivery p99 (µs),9.52,9.52,10
+Linux ARM64,fixed-64-100000,strict-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),10.32,10.28,10.76
+Linux ARM64,fixed-64-100000,strict-required,base-static,scheduled_p99_ns,Scheduled delivery p99 (µs),19.263,19.096,24.855
+Linux ARM64,fixed-64-100000,strict-required,base-static,cpu_ns,Worker CPU (ns per delivery),19992.43,19991.27,19992.68
+Linux ARM64,fixed-64-100000,strict-required,base-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-100000,strict-required,head-shared,throughput,Completed throughput (kmsg/s),99.9961,99.99583,99.99657
+Linux ARM64,fixed-64-100000,strict-required,head-shared,p50_ns,Delivery p50 (µs),2.56,2.52,2.6
+Linux ARM64,fixed-64-100000,strict-required,head-shared,p99_ns,Delivery p99 (µs),10,9.72,10.36
+Linux ARM64,fixed-64-100000,strict-required,head-shared,ack_p99_ns,Processing acknowledgment p99 (µs),10.88,10.6,11.48
+Linux ARM64,fixed-64-100000,strict-required,head-shared,scheduled_p99_ns,Scheduled delivery p99 (µs),20.344,19.937,27.819
+Linux ARM64,fixed-64-100000,strict-required,head-shared,cpu_ns,Worker CPU (ns per delivery),19991.52,19989.26,19992.74
+Linux ARM64,fixed-64-100000,strict-required,head-shared,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fixed-64-100000,strict-required,head-static,throughput,Completed throughput (kmsg/s),99.99649,99.99617,99.99657
+Linux ARM64,fixed-64-100000,strict-required,head-static,p50_ns,Delivery p50 (µs),2.44,2.4,2.48
+Linux ARM64,fixed-64-100000,strict-required,head-static,p99_ns,Delivery p99 (µs),9.84,9.6,10.36
+Linux ARM64,fixed-64-100000,strict-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),10.8,10.32,11.2
+Linux ARM64,fixed-64-100000,strict-required,head-static,scheduled_p99_ns,Scheduled delivery p99 (µs),20.335,18.384,23.657
+Linux ARM64,fixed-64-100000,strict-required,head-static,cpu_ns,Worker CPU (ns per delivery),19991.76,19989.69,19992.19
+Linux ARM64,fixed-64-100000,strict-required,head-static,retries,"Producer retries per 16,384 messages",0,0,0
+Linux ARM64,fix-1024,nanomsg,base-static,throughput,Completed throughput (kmsg/s),324.7174,295.8403,342.7716
+Linux ARM64,fix-1024,nanomsg,base-static,p50_ns,Delivery p50 (µs),199.44,194.76,211.96
+Linux ARM64,fix-1024,nanomsg,base-static,p99_ns,Delivery p99 (µs),612.56,423.04,618.52
+Linux ARM64,fix-1024,recover-none,base-static,throughput,Completed throughput (kmsg/s),488.9995,450.944,512.1391
+Linux ARM64,fix-1024,recover-none,base-static,p50_ns,Delivery p50 (µs),100.56,65.92,113
+Linux ARM64,fix-1024,recover-none,base-static,p99_ns,Delivery p99 (µs),159.8,147.2,188.24
+Linux ARM64,fix-1024,recover-none,head-static,throughput,Completed throughput (kmsg/s),412.6542,387.5651,518.6828
+Linux ARM64,fix-1024,recover-none,head-static,p50_ns,Delivery p50 (µs),98,81.4,109.08
+Linux ARM64,fix-1024,recover-none,head-static,p99_ns,Delivery p99 (µs),166.76,121,297.48
+Linux ARM64,fix-1024,recover-required,base-static,throughput,Completed throughput (kmsg/s),327.2588,325.2382,335.2873
+Linux ARM64,fix-1024,recover-required,base-static,p50_ns,Delivery p50 (µs),174.64,174.24,175.96
+Linux ARM64,fix-1024,recover-required,base-static,p99_ns,Delivery p99 (µs),357.44,282.28,363.36
+Linux ARM64,fix-1024,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),360,284.36,365.8
+Linux ARM64,fix-1024,recover-required,head-static,throughput,Completed throughput (kmsg/s),334.9643,326.5195,346.9667
+Linux ARM64,fix-1024,recover-required,head-static,p50_ns,Delivery p50 (µs),173.72,173.001,174.6
+Linux ARM64,fix-1024,recover-required,head-static,p99_ns,Delivery p99 (µs),296.12,259.88,368.16
+Linux ARM64,fix-1024,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),298.081,261.641,370.48
+Linux ARM64,fix-256,nanomsg,base-static,throughput,Completed throughput (kmsg/s),443.4395,417.5065,471.7923
+Linux ARM64,fix-256,nanomsg,base-static,p50_ns,Delivery p50 (µs),18.44,8.96,69.32
+Linux ARM64,fix-256,nanomsg,base-static,p99_ns,Delivery p99 (µs),603.36,50.68,626.12
+Linux ARM64,fix-256,recover-none,base-static,throughput,Completed throughput (kmsg/s),664.3994,477.782,690.4193
+Linux ARM64,fix-256,recover-none,base-static,p50_ns,Delivery p50 (µs),76.04,44.84,125.88
+Linux ARM64,fix-256,recover-none,base-static,p99_ns,Delivery p99 (µs),147.92,139.84,203.52
+Linux ARM64,fix-256,recover-none,head-static,throughput,Completed throughput (kmsg/s),717.9055,507.4289,730.1604
+Linux ARM64,fix-256,recover-none,head-static,p50_ns,Delivery p50 (µs),69.88,26.56,74.48
+Linux ARM64,fix-256,recover-none,head-static,p99_ns,Delivery p99 (µs),129.32,103.32,152.04
+Linux ARM64,fix-256,recover-required,base-static,throughput,Completed throughput (kmsg/s),435.2554,424.8845,457.8088
+Linux ARM64,fix-256,recover-required,base-static,p50_ns,Delivery p50 (µs),131.76,127.56,132.64
+Linux ARM64,fix-256,recover-required,base-static,p99_ns,Delivery p99 (µs),290.56,269.44,325.32
+Linux ARM64,fix-256,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),291.56,270.04,327.48
+Linux ARM64,fix-256,recover-required,head-static,throughput,Completed throughput (kmsg/s),431.8094,320.5367,444.2629
+Linux ARM64,fix-256,recover-required,head-static,p50_ns,Delivery p50 (µs),130.2,123.24,145.4
+Linux ARM64,fix-256,recover-required,head-static,p99_ns,Delivery p99 (µs),305.36,202.08,392.92
+Linux ARM64,fix-256,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),306.681,202.84,394.48
+Linux ARM64,fix-512,nanomsg,base-static,throughput,Completed throughput (kmsg/s),414.8425,406.4336,417.6265
+Linux ARM64,fix-512,nanomsg,base-static,p50_ns,Delivery p50 (µs),263.44,248.44,265.96
+Linux ARM64,fix-512,nanomsg,base-static,p99_ns,Delivery p99 (µs),745.76,655.04,761.64
+Linux ARM64,fix-512,recover-none,base-static,throughput,Completed throughput (kmsg/s),675.5591,608.6483,682.9301
+Linux ARM64,fix-512,recover-none,base-static,p50_ns,Delivery p50 (µs),73.36,58.6,82.2
+Linux ARM64,fix-512,recover-none,base-static,p99_ns,Delivery p99 (µs),119.36,106.72,140.76
+Linux ARM64,fix-512,recover-none,head-static,throughput,Completed throughput (kmsg/s),558.9713,468.6463,685.0682
+Linux ARM64,fix-512,recover-none,head-static,p50_ns,Delivery p50 (µs),74.56,62.68,122.6
+Linux ARM64,fix-512,recover-none,head-static,p99_ns,Delivery p99 (µs),151.8,97.56,236.8
+Linux ARM64,fix-512,recover-required,base-static,throughput,Completed throughput (kmsg/s),420.3748,389.7342,431.321
+Linux ARM64,fix-512,recover-required,base-static,p50_ns,Delivery p50 (µs),144.68,139.88,145.8
+Linux ARM64,fix-512,recover-required,base-static,p99_ns,Delivery p99 (µs),254.96,195.92,281.72
+Linux ARM64,fix-512,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),255.76,197.76,284.48
+Linux ARM64,fix-512,recover-required,head-static,throughput,Completed throughput (kmsg/s),394.1005,380.6505,406.0428
+Linux ARM64,fix-512,recover-required,head-static,p50_ns,Delivery p50 (µs),146.24,124.48,148.4
+Linux ARM64,fix-512,recover-required,head-static,p99_ns,Delivery p99 (µs),264,225.04,332.16
+Linux ARM64,fix-512,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),265.28,226.76,333.32
+Linux ARM64,fix-72,nanomsg,base-static,throughput,Completed throughput (kmsg/s),502.8292,440.3067,508.1818
+Linux ARM64,fix-72,nanomsg,base-static,p50_ns,Delivery p50 (µs),9.4,8.72,26.24
+Linux ARM64,fix-72,nanomsg,base-static,p99_ns,Delivery p99 (µs),104.2,78.6,803.84
+Linux ARM64,fix-72,recover-none,base-static,throughput,Completed throughput (kmsg/s),646.7049,576.1624,755.6238
+Linux ARM64,fix-72,recover-none,base-static,p50_ns,Delivery p50 (µs),85.72,77.56,112.6
+Linux ARM64,fix-72,recover-none,base-static,p99_ns,Delivery p99 (µs),137.88,129.36,171.36
+Linux ARM64,fix-72,recover-none,head-static,throughput,Completed throughput (kmsg/s),725.7154,536.1041,767.7073
+Linux ARM64,fix-72,recover-none,head-static,p50_ns,Delivery p50 (µs),59.32,39,128.68
+Linux ARM64,fix-72,recover-none,head-static,p99_ns,Delivery p99 (µs),142.4,136.72,183.32
+Linux ARM64,fix-72,recover-required,base-static,throughput,Completed throughput (kmsg/s),449.8999,353.439,459.38
+Linux ARM64,fix-72,recover-required,base-static,p50_ns,Delivery p50 (µs),127.76,123,131.28
+Linux ARM64,fix-72,recover-required,base-static,p99_ns,Delivery p99 (µs),280.56,274.32,384.36
+Linux ARM64,fix-72,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),281.6,274.88,385.56
+Linux ARM64,fix-72,recover-required,head-static,throughput,Completed throughput (kmsg/s),438.1917,399.1235,524.9904
+Linux ARM64,fix-72,recover-required,head-static,p50_ns,Delivery p50 (µs),118.76,116.48,134.68
+Linux ARM64,fix-72,recover-required,head-static,p99_ns,Delivery p99 (µs),303.44,195.2,367.8
+Linux ARM64,fix-72,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),304.56,195.72,368.92
+Linux ARM64,json-1024,nanomsg,base-static,throughput,Completed throughput (kmsg/s),318.336,315.4704,329.9685
+Linux ARM64,json-1024,nanomsg,base-static,p50_ns,Delivery p50 (µs),200.041,194.4,202.8
+Linux ARM64,json-1024,nanomsg,base-static,p99_ns,Delivery p99 (µs),613.44,597,633.4
+Linux ARM64,json-1024,recover-none,base-static,throughput,Completed throughput (kmsg/s),469.7729,455.2474,495.5606
+Linux ARM64,json-1024,recover-none,base-static,p50_ns,Delivery p50 (µs),104.76,99.64,106.84
+Linux ARM64,json-1024,recover-none,base-static,p99_ns,Delivery p99 (µs),186.4,169.72,217.24
+Linux ARM64,json-1024,recover-none,head-static,throughput,Completed throughput (kmsg/s),459.1709,378.0213,467.915
+Linux ARM64,json-1024,recover-none,head-static,p50_ns,Delivery p50 (µs),98.16,81.68,125.32
+Linux ARM64,json-1024,recover-none,head-static,p99_ns,Delivery p99 (µs),192.04,123.92,222.12
+Linux ARM64,json-1024,recover-required,base-static,throughput,Completed throughput (kmsg/s),319.7635,288.0323,354.4428
+Linux ARM64,json-1024,recover-required,base-static,p50_ns,Delivery p50 (µs),173.8,172.84,178.28
+Linux ARM64,json-1024,recover-required,base-static,p99_ns,Delivery p99 (µs),337.76,265.96,492.88
+Linux ARM64,json-1024,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),340.16,267.2,496.44
+Linux ARM64,json-1024,recover-required,head-static,throughput,Completed throughput (kmsg/s),331.6463,312.6835,354.072
+Linux ARM64,json-1024,recover-required,head-static,p50_ns,Delivery p50 (µs),172.64,170.76,175.96
+Linux ARM64,json-1024,recover-required,head-static,p99_ns,Delivery p99 (µs),302.321,251.08,365.84
+Linux ARM64,json-1024,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),304.88,252.84,368.36
+Linux ARM64,json-256,nanomsg,base-static,throughput,Completed throughput (kmsg/s),450.9361,424.2868,494.639
+Linux ARM64,json-256,nanomsg,base-static,p50_ns,Delivery p50 (µs),16.44,8.56,93.76
+Linux ARM64,json-256,nanomsg,base-static,p99_ns,Delivery p99 (µs),511.561,29.56,616.4
+Linux ARM64,json-256,recover-none,base-static,throughput,Completed throughput (kmsg/s),643.4519,534.6291,756.4165
+Linux ARM64,json-256,recover-none,base-static,p50_ns,Delivery p50 (µs),75.76,41.24,93.68
+Linux ARM64,json-256,recover-none,base-static,p99_ns,Delivery p99 (µs),128.92,86.6,162.96
+Linux ARM64,json-256,recover-none,head-static,throughput,Completed throughput (kmsg/s),687.5914,464.1146,772.6252
+Linux ARM64,json-256,recover-none,head-static,p50_ns,Delivery p50 (µs),72.6,55.16,112.64
+Linux ARM64,json-256,recover-none,head-static,p99_ns,Delivery p99 (µs),129.44,126.12,200.28
+Linux ARM64,json-256,recover-required,base-static,throughput,Completed throughput (kmsg/s),355.5769,322.6496,424.6413
+Linux ARM64,json-256,recover-required,base-static,p50_ns,Delivery p50 (µs),131.52,128.36,146.24
+Linux ARM64,json-256,recover-required,base-static,p99_ns,Delivery p99 (µs),400.28,254.64,439.401
+Linux ARM64,json-256,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),402.16,256,441.481
+Linux ARM64,json-256,recover-required,head-static,throughput,Completed throughput (kmsg/s),351.0628,322.9778,454.6511
+Linux ARM64,json-256,recover-required,head-static,p50_ns,Delivery p50 (µs),133.76,132.96,143.16
+Linux ARM64,json-256,recover-required,head-static,p99_ns,Delivery p99 (µs),390.88,226.04,432
+Linux ARM64,json-256,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),392.44,228,433.52
+Linux ARM64,json-512,nanomsg,base-static,throughput,Completed throughput (kmsg/s),415.3313,397.4535,423.6303
+Linux ARM64,json-512,nanomsg,base-static,p50_ns,Delivery p50 (µs),248,239.92,253.72
+Linux ARM64,json-512,nanomsg,base-static,p99_ns,Delivery p99 (µs),754.96,748.44,775.32
+Linux ARM64,json-512,recover-none,base-static,throughput,Completed throughput (kmsg/s),474.8321,405.8071,587.2362
+Linux ARM64,json-512,recover-none,base-static,p50_ns,Delivery p50 (µs),87.12,82,112.36
+Linux ARM64,json-512,recover-none,base-static,p99_ns,Delivery p99 (µs),208.52,157.04,254.2
+Linux ARM64,json-512,recover-none,head-static,throughput,Completed throughput (kmsg/s),649.9703,429.7823,662.3217
+Linux ARM64,json-512,recover-none,head-static,p50_ns,Delivery p50 (µs),76.16,31.16,90.64
+Linux ARM64,json-512,recover-none,head-static,p99_ns,Delivery p99 (µs),129.72,102.64,240.92
+Linux ARM64,json-512,recover-required,base-static,throughput,Completed throughput (kmsg/s),385.1272,368.9569,413.6109
+Linux ARM64,json-512,recover-required,base-static,p50_ns,Delivery p50 (µs),147.88,144.64,149.28
+Linux ARM64,json-512,recover-required,base-static,p99_ns,Delivery p99 (µs),295.64,212,315.52
+Linux ARM64,json-512,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),297.32,214.52,317.28
+Linux ARM64,json-512,recover-required,head-static,throughput,Completed throughput (kmsg/s),382.3333,326.1633,385.0005
+Linux ARM64,json-512,recover-required,head-static,p50_ns,Delivery p50 (µs),147.64,146.64,147.96
+Linux ARM64,json-512,recover-required,head-static,p99_ns,Delivery p99 (µs),305.76,257.12,395.08
+Linux ARM64,json-512,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),307.56,258.92,397.08
+Linux ARM64,json-72,nanomsg,base-static,throughput,Completed throughput (kmsg/s),511.8652,490.8042,554.9935
+Linux ARM64,json-72,nanomsg,base-static,p50_ns,Delivery p50 (µs),9.6,8.96,22.2
+Linux ARM64,json-72,nanomsg,base-static,p99_ns,Delivery p99 (µs),113.16,31.72,851.64
+Linux ARM64,json-72,recover-none,base-static,throughput,Completed throughput (kmsg/s),513.4308,506.3199,540.9784
+Linux ARM64,json-72,recover-none,base-static,p50_ns,Delivery p50 (µs),93.32,2.52,104.44
+Linux ARM64,json-72,recover-none,base-static,p99_ns,Delivery p99 (µs),173.32,155.52,217.8
+Linux ARM64,json-72,recover-none,head-static,throughput,Completed throughput (kmsg/s),552.3918,519.6884,603.1755
+Linux ARM64,json-72,recover-none,head-static,p50_ns,Delivery p50 (µs),77.88,6.4,96.4
+Linux ARM64,json-72,recover-none,head-static,p99_ns,Delivery p99 (µs),190.48,123.08,235.6
+Linux ARM64,json-72,recover-required,base-static,throughput,Completed throughput (kmsg/s),375.473,365.9709,445.8335
+Linux ARM64,json-72,recover-required,base-static,p50_ns,Delivery p50 (µs),129.96,125.56,136.4
+Linux ARM64,json-72,recover-required,base-static,p99_ns,Delivery p99 (µs),346.52,286.8,369.04
+Linux ARM64,json-72,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),347.64,287.92,370.2
+Linux ARM64,json-72,recover-required,head-static,throughput,Completed throughput (kmsg/s),347.6936,341.6668,458.6115
+Linux ARM64,json-72,recover-required,head-static,p50_ns,Delivery p50 (µs),138.36,126.96,141.64
+Linux ARM64,json-72,recover-required,head-static,p99_ns,Delivery p99 (µs),369.96,261.84,376.36
+Linux ARM64,json-72,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),371.28,263.28,377.56
+Linux ARM64,mixed-1024,nanomsg,base-static,throughput,Completed throughput (kmsg/s),512.0111,508.2008,535.8811
+Linux ARM64,mixed-1024,nanomsg,base-static,p50_ns,Delivery p50 (µs),10.32,10.24,10.88
+Linux ARM64,mixed-1024,nanomsg,base-static,p99_ns,Delivery p99 (µs),101.8,85.04,124.76
+Linux ARM64,mixed-1024,recover-none,base-static,throughput,Completed throughput (kmsg/s),459.21,410.2972,647.1217
+Linux ARM64,mixed-1024,recover-none,base-static,p50_ns,Delivery p50 (µs),6.04,5.32,16.8
+Linux ARM64,mixed-1024,recover-none,base-static,p99_ns,Delivery p99 (µs),126.44,44.8,158.96
+Linux ARM64,mixed-1024,recover-none,head-static,throughput,Completed throughput (kmsg/s),444.0962,437.1936,471.2723
+Linux ARM64,mixed-1024,recover-none,head-static,p50_ns,Delivery p50 (µs),8.12,4.92,11.92
+Linux ARM64,mixed-1024,recover-none,head-static,p99_ns,Delivery p99 (µs),167.64,18.52,205
+Linux ARM64,mixed-1024,recover-required,base-static,throughput,Completed throughput (kmsg/s),359.6432,328.2228,420.3144
+Linux ARM64,mixed-1024,recover-required,base-static,p50_ns,Delivery p50 (µs),134.12,131.88,139.56
+Linux ARM64,mixed-1024,recover-required,base-static,p99_ns,Delivery p99 (µs),383.2,257.8,389.48
+Linux ARM64,mixed-1024,recover-required,base-static,ack_p99_ns,Processing acknowledgment p99 (µs),384.44,258.76,391.68
+Linux ARM64,mixed-1024,recover-required,head-static,throughput,Completed throughput (kmsg/s),347.3109,340.491,390.9581
+Linux ARM64,mixed-1024,recover-required,head-static,p50_ns,Delivery p50 (µs),132.36,129.96,145.12
+Linux ARM64,mixed-1024,recover-required,head-static,p99_ns,Delivery p99 (µs),368.32,277.24,519.72
+Linux ARM64,mixed-1024,recover-required,head-static,ack_p99_ns,Processing acknowledgment p99 (µs),369.64,278.08,521
