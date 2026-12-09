@@ -10,6 +10,8 @@ This is the candidate worth retaining for qualification. Under sustained one-slo
 
 The 64-slot Linux cells had median zero QueueFull retries, and their throughput changes were +0.3% on x86-64 and +1.2% on ARM64 when unpaced. At a fixed offer rate of 100k/s, both Linux builds kept up. Hosted macOS had variable 64-slot results. At the same fixed offer rate the median paired throughput loss was **6.1%**, with two slower pairs and two ties. The same-binary control varied by 3.8% in absolute paired median, and scheduled delivery tails were tens of milliseconds, so treat that cell as unresolved.
 
+[Mac Studio follow-up](local-followup/REPORT.md) repeated the paced and unpaced cases. The hosted paced throughput loss did not reproduce.
+
 ![Paired throughput, delivery p99 and producer CPU](results.png)
 
 ## Change and correctness
