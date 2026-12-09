@@ -6,6 +6,7 @@
 #include "angaria/detail/wire_codes.h"
 
 #include <algorithm>
+#include <array>
 #include <bitset>
 #include <chrono>
 #include <limits>
@@ -194,23 +195,35 @@ namespace angaria::detail::recorded
       }
     }
 
-    template <typename Read>
+    template <typename Read, typename Remember>
     void check_multiple_destinations(std::size_t count, Read&& read, AcceptancePolicy acceptance,
-                                     std::uint64_t capacity, ErrorCode code)
+                                     std::uint64_t capacity, ErrorCode code, Remember&& remember)
     {
-      std::bitset<65536> seen;
       std::size_t accepted{};
       for (std::size_t index = 0; index != count; ++index)
       {
         const auto destination = read(index);
         check_destination(destination, capacity, code);
         const auto queue = static_cast<std::uint16_t>(destination._queue);
-        require(!seen.test(queue), code, "Duplicate Queue in publication destinations");
-        seen.set(queue);
+        require(remember(index, queue), code, "Duplicate Queue in publication destinations");
         accepted += destination._status == DestinationStatus::Accepted;
       }
       require(accepted != 0 && (acceptance != AcceptancePolicy::AllDestinations || accepted == count),
               code, "Publication has no acceptance or violates all-destination acceptance");
+    }
+
+    template <typename Read>
+    void check_large_fanout(std::size_t count, Read&& read, AcceptancePolicy acceptance,
+                            std::uint64_t capacity, ErrorCode code)
+    {
+      std::bitset<65536> seen;
+      check_multiple_destinations(count, std::forward<Read>(read), acceptance, capacity, code,
+          [&](std::size_t, std::uint16_t queue)
+          {
+            const bool duplicate = seen.test(queue);
+            seen.set(queue);
+            return !duplicate;
+          });
     }
 
     template <typename Read>
@@ -225,7 +238,23 @@ namespace angaria::detail::recorded
         require(destination._status == DestinationStatus::Accepted, code, "Publication has no accepted destination");
         return;
       }
-      check_multiple_destinations(count, std::forward<Read>(read), acceptance, capacity, code);
+      constexpr std::size_t smallFanout = 4;
+      if (count <= smallFanout)
+      {
+        // Only the initialized prefix is searched. Large fan-outs keep the
+        // bounded bitset check so validation remains linear in their size.
+        std::array<std::uint16_t, smallFanout> seen;
+        check_multiple_destinations(count, std::forward<Read>(read), acceptance, capacity, code,
+            [&](std::size_t index, std::uint16_t queue)
+            {
+              const auto end = seen.begin() + index;
+              const bool duplicate = std::find(seen.begin(), end, queue) != end;
+              *end = queue;
+              return !duplicate;
+            });
+        return;
+      }
+      check_large_fanout(count, std::forward<Read>(read), acceptance, capacity, code);
     }
 
     DestinationRecord read_destination(std::span<const std::byte> bytes, ErrorCode code)

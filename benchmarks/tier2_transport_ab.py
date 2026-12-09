@@ -27,7 +27,7 @@ FORMAT = "angaria-tier2-transport-v1"
 
 def plan(study):
     if study == "fanout-validation":
-        cases, _ = publishing.plan(payloads=(64,), history=2048, warmup=2048, messages=8192, pressure=False)
+        cases, _ = publishing.plan(payloads=(64,), history=2048, warmup=2048, messages=16384, pressure=False)
         cells = [(name, profile, case) for name, case in cases.items()
                  for profile in ("native-none", "native-required")]
     else:
