@@ -6,18 +6,23 @@ The initial growth attempts used a verifier expecting producer log format 3.2. T
 
 ## Restore and replay
 
-Set `ANGARIA_BENCHMARK_ARCHIVE` to the matching archive directory and run these commands from the repository root.
+Set `ANGARIA_BENCHMARK_ARCHIVE` to the matching archive directory and run these commands from the repository root. The disk-growth manifest records the verifier's source hashes. Use commit `55258a6674133d24e2bac29a8fce9d60a2ed041b`, which contains the recorded verifier and the expected summaries. Restore into a temporary source snapshot so the active checkout stays clean.
 
 ```sh
-study=benchmarks/results/milestone-10-release-qualification
-python3 -B "$study/archive.py" verify "$ANGARIA_BENCHMARK_ARCHIVE" "$study/archive-catalog.json"
-python3 -B "$study/archive.py" restore "$ANGARIA_BENCHMARK_ARCHIVE" "$study/archive-catalog.json"
-bash "$study/replay.sh"
-python3 -B "$study/render-transport.py" \
-  "$study/mac-transport.json" "$study/neo-transport.json" "$study/linux-x86-transport.json" transport.png
+(
+  set -e
+  archive=$(cd "${ANGARIA_BENCHMARK_ARCHIVE:?Set the archive directory}" && pwd -P)
+  replay_dir=$(mktemp -d "${TMPDIR:-/tmp}/angaria-qualification.XXXXXX")
+  git archive 55258a6674133d24e2bac29a8fce9d60a2ed041b | tar -xf - -C "$replay_dir"
+  cd "$replay_dir"
+  study=benchmarks/results/milestone-10-release-qualification
+  python3 -B "$study/archive.py" verify "$archive" "$study/archive-catalog.json"
+  python3 -B "$study/archive.py" restore "$archive" "$study/archive-catalog.json"
+  bash "$study/replay.sh"
+)
 ```
 
-Replay checks all measured attempt hashes, reconstructs delivery and storage results from the original observations, and checks the isolated exhaustion test records. The final command uses Matplotlib to render the reproduced summaries.
+Replay checks all measured attempt hashes, reconstructs delivery and storage results from the original observations, and checks the isolated exhaustion test records. To regenerate the published plot, run the current `render-transport.py` with the three saved `*-transport.json` summaries in macOS ARM64, Linux ARM64, and hosted Linux x86-64 order, followed by an output PNG or SVG path. The renderer requires Matplotlib.
 
 ## Collect new data
 
