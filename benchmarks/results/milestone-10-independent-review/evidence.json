@@ -1,0 +1,81 @@
+{
+  "archive_id": "2026-12-09-independent-review-781f08b",
+  "files": [
+    {
+      "archive_path": "angaria-pr133-evidence-replay-initial.log",
+      "bytes": 3275,
+      "sha256": "5aa3e0cb06930a4e7e9469094332b0e19482af4703380849b5da43bdc0136285"
+    },
+    {
+      "archive_path": "angaria-pr133-evidence-replay-summary-initial.log",
+      "bytes": 421,
+      "sha256": "27292d930ac244b4067dd22061845d7d2d9a70a945551bb5b1dfff487c34869e"
+    },
+    {
+      "archive_path": "angaria-pr133-evidence-replay.log",
+      "bytes": 277,
+      "sha256": "fbed24c439a082c96c6a59fd04bb28ec0a66f07612cb75e74fc5f22061410c98"
+    },
+    {
+      "archive_path": "angaria-pr133-linkage.py",
+      "bytes": 3107,
+      "sha256": "b235ba1c49879574cddafd69f82f2d90bc04342138b8bb42eb43ea75418183ca"
+    },
+    {
+      "archive_path": "angaria-pr133-operator.py",
+      "bytes": 2610,
+      "sha256": "a018d6acb9fed8b2b6fd089f6f05f094d97f4a9a4c096f2b654a6cdc75df2818"
+    },
+    {
+      "archive_path": "angaria-pr133-replay.py",
+      "bytes": 4312,
+      "sha256": "5a6aad7470ee4e8969bdbbd140b00c1e36c2cddf1d3e16d8b403fb137e5944f8"
+    },
+    {
+      "archive_path": "linux-arm64-operator-pinned.tar.gz",
+      "bytes": 1375430,
+      "sha256": "e177e7d74fd0287851ad91240aeba9aab862921e592126ff5e598bb2c37eae48"
+    },
+    {
+      "archive_path": "linux-arm64.tar.gz",
+      "bytes": 73160293,
+      "sha256": "db1ed32e2b2590cffea98deca11b969c5ec2cc5446f4604df4d7c6c1847c06ce"
+    },
+    {
+      "archive_path": "macos-arm64-custom-output.tar.gz",
+      "bytes": 6369,
+      "sha256": "fcbeec7ea49a52e0d7eccd915e12b17374684397b3fd9944c781d174e42f7d92"
+    },
+    {
+      "archive_path": "macos-arm64-large-scan.tar.gz",
+      "bytes": 27380,
+      "sha256": "1110dfc999dfcfa55f1124e778e838b4d39ac7b5e858c1e3785eb4b02dda461a"
+    },
+    {
+      "archive_path": "macos-arm64-operator.json",
+      "bytes": 2285,
+      "sha256": "932cd10bfb502f1b3b5db837e849d834096a906135eb6b544bb5d97776d4b4a2"
+    },
+    {
+      "archive_path": "macos-arm64-operator.tar.gz",
+      "bytes": 2477896,
+      "sha256": "caa452d5c618fda692df947bc23fdb44c0aed0525302d0c26a56aff2c73d0a21"
+    },
+    {
+      "archive_path": "macos-arm64-restored-replay.log",
+      "bytes": 60,
+      "sha256": "0298377239b7eaf26607384a4f2db05d1d70b65b37e5b00c496e98df8be3cdfb"
+    },
+    {
+      "archive_path": "macos-arm64-tests.tar.gz",
+      "bytes": 159659,
+      "sha256": "485fd6fefe1b34a5d57b5bd39c74bbd2950e406b8b8ceb5ca8e0a213bad4dde5"
+    },
+    {
+      "archive_path": "prior-queuefull-replay.tar.gz",
+      "bytes": 1735,
+      "sha256": "bc44ab05a84e7bf9eafb05cf873e14c35faf767710122568f12878a1b2c0f0b7"
+    }
+  ],
+  "sha256sums_sha256": "26ef5538434cd2147b7c5356ad462b0870c1d0711b11b351dfecc2a4634c3cc1"
+}
