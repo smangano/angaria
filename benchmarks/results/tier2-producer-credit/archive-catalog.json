@@ -1,0 +1,1826 @@
+{
+  "archive_id": "2026-12-08-tier2-producer-credit-2b9f378",
+  "archive_index_sha256": "ca17258602f071ed7cd0020df8810ce95ff4925e944965606b44ae8f9846a1c1",
+  "checksums_sha256": "af785b83b45b4af60db8a47d31b026ec3aa41feefb6c27397f0f06d1ef81cc34",
+  "files": [
+    {
+      "archive_path": "48203056208-1/artifacts/strict-correctness/build/strict/Testing/Temporary/LastTest.log",
+      "bytes": 2678565,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/strict-correctness/build/strict/Testing/Temporary/LastTest.log",
+      "sha256": "c818c24a662866f2b7e7ad6015ef81735a5747ab92a8feea9c6f38d741ecaa25"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/strict-correctness/evidence/logs/build.log",
+      "bytes": 85068,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/strict-correctness/evidence/logs/build.log",
+      "sha256": "7ad5618df98b9558eba359255b7b0442b44d606162a6e0796fb5fc93a49d836b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/strict-correctness/evidence/logs/configure.log",
+      "bytes": 815,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/strict-correctness/evidence/logs/configure.log",
+      "sha256": "6b50a128001851b9b82cf6a8400412e1e9337f9d3d8746a7d1a3ebcffb6e88ea"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/strict-correctness/evidence/logs/ctest.log",
+      "bytes": 435910,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/strict-correctness/evidence/logs/ctest.log",
+      "sha256": "4ebe30297831e44acac30e461c4a9c21b9b9b01f5425749c88593e62fe140b51"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/strict-correctness/evidence/logs/setup.log",
+      "bytes": 7833,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/strict-correctness/evidence/logs/setup.log",
+      "sha256": "db318c5e4c4d90c265fb3b3261da2687519e130c53d10730d10fd9cf9f948d2c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/CMakeCache.txt",
+      "bytes": 24333,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/CMakeCache.txt",
+      "sha256": "23d0ebc07e2353b919e0075ba2260f0576f59e0ccb0cf73022fc757391e68e01"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria-flags.make",
+      "bytes": 530,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria-flags.make",
+      "sha256": "2ba107b7f7e8ec4be2a8549e5022a9c87080bd21ebe0be0be8f8cc939c4918f3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 718,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "52ac2a246c5972a117d0bd1f46173cf0da2329d30250cb27c3dd51c3da96960c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 320,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria_source_selection_comparison-flags.make",
+      "bytes": 711,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria_source_selection_comparison-flags.make",
+      "sha256": "03ec2d3d815ca252cfe9af3272729dcde1709a3f6a5f6e5dbc955809919a6924"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria_source_selection_comparison-link.txt",
+      "bytes": 372,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/baseline/provenance/angaria_source_selection_comparison-link.txt",
+      "sha256": "ac45e2b2f66d8a74d917cc16c5b799e504c698d9622b56cab63b5f8df77c6a65"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/CMakeCache.txt",
+      "bytes": 24306,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/CMakeCache.txt",
+      "sha256": "dff49e8d96a632b7da7e307baea5497955ef7c43f3f3fb336e4bf3765861bd10"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria-flags.make",
+      "bytes": 515,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria-flags.make",
+      "sha256": "0fd60b02f7da5dbf8521595af0d691de45514959ea96c854ac3376b0b270be90"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 684,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "c7dc1e7c4af5f372f1344f739e4841a9d5b7e97da3f6d5933aed9c72aeaac208"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 320,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria_source_selection_comparison-flags.make",
+      "bytes": 677,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria_source_selection_comparison-flags.make",
+      "sha256": "f7ca5e1167981c608841964bdbb781c41b9ac15f1ef66413129c263ddf81ca92"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria_source_selection_comparison-link.txt",
+      "bytes": 372,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/candidate/provenance/angaria_source_selection_comparison-link.txt",
+      "sha256": "ac45e2b2f66d8a74d917cc16c5b799e504c698d9622b56cab63b5f8df77c6a65"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/manifest.json",
+      "bytes": 44326,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/manifest.json",
+      "sha256": "e5c1fd49bc16d233a40e85fa743bcd65bfed6caf0f08893abcef0fc5982e261d"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0001.tar.gz",
+      "bytes": 930885,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0001.tar.gz",
+      "sha256": "48ebb9baa5afd0878cd94ca68c3e19184cae67167da953afc2708b8a165c8a13"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0002.tar.gz",
+      "bytes": 930652,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0002.tar.gz",
+      "sha256": "05dbf8a96090f7a96bb311899264db99bd4bd1500318a5509a06bb7a98db8184"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0003.tar.gz",
+      "bytes": 930182,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0003.tar.gz",
+      "sha256": "1be7584743d1baea9a91db6a2ae32a33759b8e96704174b74bc4af8ee3680875"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0004.tar.gz",
+      "bytes": 928042,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0004.tar.gz",
+      "sha256": "88d4196a51c88cc4a12f6a6d86556506144e8dbd467b4f6230f6b763f8e4689f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0005.tar.gz",
+      "bytes": 931462,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0005.tar.gz",
+      "sha256": "b6dee89ed229b3069f697233a83040dc1e9b659c72fed9101fb9ec8b24814d8e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0006.tar.gz",
+      "bytes": 927930,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0006.tar.gz",
+      "sha256": "f45b1d576b935fea063c79f65ec3386466b115a631a4107926731c2522f4a51c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0007.tar.gz",
+      "bytes": 956124,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0007.tar.gz",
+      "sha256": "6ba2391517eb10d2fc3fd9765dde0eb488b92e96595ac0f6f5cd8d2f5cb2a833"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0008.tar.gz",
+      "bytes": 955401,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0008.tar.gz",
+      "sha256": "20f120862019e5f0ecee1a54564bdb0b2a413fd44c8de81ffb6c8cf8183d2a02"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0009.tar.gz",
+      "bytes": 953962,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0009.tar.gz",
+      "sha256": "80335d7255235fa908459b227f190b86fd1dba853d35337b56a184743256993b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0010.tar.gz",
+      "bytes": 962152,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0010.tar.gz",
+      "sha256": "3d40afc26029d92efe7a96f182b77f511e0cebfd424aac590caff4723b85af80"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0011.tar.gz",
+      "bytes": 961048,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0011.tar.gz",
+      "sha256": "5b98c15da8d72a439465961823e037a3f9d78cb0377bf3409020760e024cab8c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0012.tar.gz",
+      "bytes": 958954,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0012.tar.gz",
+      "sha256": "f80b9bcb87052db0a01e0145ed319e337da3448ff8db6e7a9716fb00ce2a4956"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0013.tar.gz",
+      "bytes": 969024,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0013.tar.gz",
+      "sha256": "09609b5cc3534c6a0aebaf71abc7fbcfa7067be250db58cac18692b5dfe0f436"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0014.tar.gz",
+      "bytes": 971312,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0014.tar.gz",
+      "sha256": "20bb4ab762790ec4ac08b5c68e40e817df455f06b67563390dca45fb832b07ff"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0015.tar.gz",
+      "bytes": 970997,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0015.tar.gz",
+      "sha256": "9d29eebc2bfe23e735005afe1c5c3b51ed018d83d1503cf7d811750c45a58a9a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0016.tar.gz",
+      "bytes": 979561,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0016.tar.gz",
+      "sha256": "d854b22ab2593018c5dbc9047722aa02862d6daf605e0c863ea2cbf6d82bfa5f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0017.tar.gz",
+      "bytes": 981192,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0017.tar.gz",
+      "sha256": "65efc80067337c6a7a7c2d7b2374ade57a3599c53b55ac4f3b19d70b9fa1890e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0018.tar.gz",
+      "bytes": 983131,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0018.tar.gz",
+      "sha256": "a63ac4eb1509708dac4f579d8031d99117fcd7f50b021c5ace0b4d05070bc696"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0019.tar.gz",
+      "bytes": 983019,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0019.tar.gz",
+      "sha256": "0234c9aa85c121c291d294beecdcc431e8eaf9f412aeab9400ce5137d817e6b1"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0020.tar.gz",
+      "bytes": 982487,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0020.tar.gz",
+      "sha256": "21a24f65a1736da9fed93901bc969cc4bcb7f75f3c733dc6beea1c25e00d0d53"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0021.tar.gz",
+      "bytes": 983212,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0021.tar.gz",
+      "sha256": "75ef4dce93438ee3bd0ad540fecb93937cf992907f06fdce0a3c347378638c27"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0022.tar.gz",
+      "bytes": 970292,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0022.tar.gz",
+      "sha256": "3c0b01a8d8e7b93f32a6dd1231bdf756bf9d58c08ba328300b49b8223e5f040a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0023.tar.gz",
+      "bytes": 970857,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0023.tar.gz",
+      "sha256": "bbf83030415fd80dbee90319ededfc2aa7dacdb54aa0147b9d4641510293b4c9"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0024.tar.gz",
+      "bytes": 970542,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0024.tar.gz",
+      "sha256": "a18796429354825361776fa57e7934e7bad8275c2ae0abad239757b03ca687a3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0025.tar.gz",
+      "bytes": 963725,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0025.tar.gz",
+      "sha256": "7a1c622f11363147bef8a6834ac0c22da44bf6597bd8465f9613f39f6e32233d"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0026.tar.gz",
+      "bytes": 959324,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0026.tar.gz",
+      "sha256": "dd0daa8678e4f005bc5ee5a1911340dc8e360f60ae30ff1cd1353f1bb71dcf16"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0027.tar.gz",
+      "bytes": 960202,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0027.tar.gz",
+      "sha256": "072f2461e2d98cc95f916051ca3a1b557876a394e7b938e95fa5c85c144c3861"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0028.tar.gz",
+      "bytes": 953989,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0028.tar.gz",
+      "sha256": "ba6df608303cd468d236ea35c557c77289aa32b17460e090e0930769c89dbf08"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0029.tar.gz",
+      "bytes": 955310,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0029.tar.gz",
+      "sha256": "3cb16644aa6bab35194d8e840fc64c4b81e0a28a8b78e580b1b1f5889da84577"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0030.tar.gz",
+      "bytes": 952745,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0030.tar.gz",
+      "sha256": "6f014545a0787f9bc6d6f3f49fbbc454505b536747a0f8b64fb0889d4810bb39"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0031.tar.gz",
+      "bytes": 927789,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0031.tar.gz",
+      "sha256": "6116bcde3bdf95ec38c095ee5568a4168aafcb97aa1d39cbc965ce8981d6afd6"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0032.tar.gz",
+      "bytes": 929254,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0032.tar.gz",
+      "sha256": "1432d4dbbec7b79337701628abf267262f4b03d0447fe703a1d7a4b45a761652"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0033.tar.gz",
+      "bytes": 930175,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0033.tar.gz",
+      "sha256": "f0520b36cbdaedb330fdf6b8dd2cf854f3f569e3e1b0e2a7346039caa770793d"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0034.tar.gz",
+      "bytes": 930054,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0034.tar.gz",
+      "sha256": "a605671994841e5cadfb6eb0c496b5ebe337c82c4c2cfefcee6b9c82ea6a95bd"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0035.tar.gz",
+      "bytes": 931277,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0035.tar.gz",
+      "sha256": "5e014c150b0655f45e65554f8f476ffa1ec9a5150a0fc5eb113c20e3ab882986"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0036.tar.gz",
+      "bytes": 929317,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0036.tar.gz",
+      "sha256": "a3097bb95785fbaefcbd81bff5d1f106c33390a79ee1f58ad0f691c755e6ea48"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0037.tar.gz",
+      "bytes": 929660,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0037.tar.gz",
+      "sha256": "4b3cd35336bdd55b1b0b04c5cbb840b24561147997e43f968fceb08dc293cb43"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0038.tar.gz",
+      "bytes": 931378,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0038.tar.gz",
+      "sha256": "998cb7a65dc755860d9ab8e2724f2743bc36a9f08f6f4c4de2f6c2e8d5be225e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0039.tar.gz",
+      "bytes": 930072,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0039.tar.gz",
+      "sha256": "22e7c78096848984ea515b60d994e23b508855f2f1ab4c8dc31d01476b35739e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0040.tar.gz",
+      "bytes": 930694,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0040.tar.gz",
+      "sha256": "37ced0c06f97c6dd7f0309cc57992320f2919aa73ebef7d96b2e8870a69fb185"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0041.tar.gz",
+      "bytes": 928975,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0041.tar.gz",
+      "sha256": "5de551903032cfca4495c1e66e9549f9d52b57648f71a0c7e6ec419bb5736ef4"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0042.tar.gz",
+      "bytes": 930429,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0042.tar.gz",
+      "sha256": "cf6848b359cd0154436bbe9f5493c87c0f114da8858c9a5556c32129d24a9d5a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0043.tar.gz",
+      "bytes": 953133,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0043.tar.gz",
+      "sha256": "63dde3c2f7cad988ea6fa4535771368a488701a4222c07ba87005afcc38e1c10"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0044.tar.gz",
+      "bytes": 953491,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0044.tar.gz",
+      "sha256": "853b12776152fcd6a5d089f9e0ce53a91a8a570a5ea90b50b0d7e978c92ae5bb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0045.tar.gz",
+      "bytes": 955282,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0045.tar.gz",
+      "sha256": "98642339c468b35804a9b595d56b6fdfc2ccfd0e7563a5f28dcb6bd8a611c904"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0046.tar.gz",
+      "bytes": 958437,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0046.tar.gz",
+      "sha256": "3b011ba73bfe65a94c49a8074949a27522a2c773e779577e5c21d84b450814f4"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0047.tar.gz",
+      "bytes": 957408,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0047.tar.gz",
+      "sha256": "2a120429e12b02f1bb13a03db48551da16b74b7d313bd99dc286bbd4add1f022"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0048.tar.gz",
+      "bytes": 961017,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0048.tar.gz",
+      "sha256": "9f303730f5a691a214ec2431e30f3eca4e2edb02841603d103691f0bd330cbd4"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0049.tar.gz",
+      "bytes": 969720,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0049.tar.gz",
+      "sha256": "0b9919a3ab2371929d57c521069024515ee76673365c6a496f00589079b9da5e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0050.tar.gz",
+      "bytes": 970726,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0050.tar.gz",
+      "sha256": "b2500f58c8a5ea440a7f75df690486e1b0a4c14c6d76359b95ee9dcd2589af3f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0051.tar.gz",
+      "bytes": 971182,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0051.tar.gz",
+      "sha256": "baf1b9e88a8d6b6b61b9969a33f986acda01f57654a81f68de5def457294cc6b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0052.tar.gz",
+      "bytes": 978410,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0052.tar.gz",
+      "sha256": "ecd32395601a86b37444844ecfbad2134d2337d3d6f7716be4401089225077b4"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0053.tar.gz",
+      "bytes": 979584,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0053.tar.gz",
+      "sha256": "ba6f1f5a1cb6cfa6550b87d8a45146378f9d5e972bd192f0a9cd2cd04c6fb285"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0054.tar.gz",
+      "bytes": 977930,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0054.tar.gz",
+      "sha256": "1f3573e863570f69536a1892e568baf08ad84345d658f1a8689d4ccdb5c59604"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0055.tar.gz",
+      "bytes": 981048,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0055.tar.gz",
+      "sha256": "a4fbc1da22c5b0079b8487fea44621918ea6a55731311089e4d4e7d1dc16e0f6"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0056.tar.gz",
+      "bytes": 981965,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0056.tar.gz",
+      "sha256": "8bc0bfa0bc86349e3a5d6081c691683cef554707c2ad53654244740ee2ee22ab"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0057.tar.gz",
+      "bytes": 977647,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0057.tar.gz",
+      "sha256": "84f6ce9db2da62b6f267e9dbdb22ca4579dd440d658589520a2f3b5b299c33fa"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0058.tar.gz",
+      "bytes": 971015,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0058.tar.gz",
+      "sha256": "6cae04f9c687e3ca0c7af526aba6626fbf3425261dc73a86eb97af31d24082c3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0059.tar.gz",
+      "bytes": 970593,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0059.tar.gz",
+      "sha256": "53a31d500fb37de5e47ee3d005f2ea3af4df023b7bf125ca835dcbb8e7407eb3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0060.tar.gz",
+      "bytes": 966009,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0060.tar.gz",
+      "sha256": "1c8d05787925bb8a5dfbef3e8c94010a65df06c8343b5903604e7b09cf4fabf1"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0061.tar.gz",
+      "bytes": 961876,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0061.tar.gz",
+      "sha256": "3186f2281092f2e31312f1296e91fc52ffd07a9f21fa4d25415f08d107ba72fc"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0062.tar.gz",
+      "bytes": 957592,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0062.tar.gz",
+      "sha256": "cd967bda32faea60bf228a28f84c7e6fe2f01e6d824d0a11669a49e2224ff65e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0063.tar.gz",
+      "bytes": 959803,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0063.tar.gz",
+      "sha256": "d34082ebe6dab2a25a75369e851f90931c9d6777fd385036092c9795672e8f10"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0064.tar.gz",
+      "bytes": 951670,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0064.tar.gz",
+      "sha256": "3e9cb0a3b8776a35eb09cf19589d1252987ec70238012b680ab874634514f74f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0065.tar.gz",
+      "bytes": 954875,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0065.tar.gz",
+      "sha256": "ebfeadeebdb9a7f782994c63da03596f6abb5b15216402b02182d0f03c141c26"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0066.tar.gz",
+      "bytes": 953614,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0066.tar.gz",
+      "sha256": "4dafdd7b8e99996b49ba7c329b2d13842bed25cf76477aefe7334d7fe6da6362"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0067.tar.gz",
+      "bytes": 928877,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0067.tar.gz",
+      "sha256": "5b3136b423bcf57165c65c791714e9bc8b3fecda135f8d3e3f4ca771c290b235"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0068.tar.gz",
+      "bytes": 922714,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0068.tar.gz",
+      "sha256": "934ee3c5fff99f4ddc5756090a8d27661471d7ff054f2bd9ecfed4571ae6b198"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0069.tar.gz",
+      "bytes": 925402,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0069.tar.gz",
+      "sha256": "ff59fd9a29433a257d12ee19c517cd22bc86d1b2ee97478faa6fd69728f99e0c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0070.tar.gz",
+      "bytes": 930614,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0070.tar.gz",
+      "sha256": "dcd3a2105cba0a4cb4dc5cfe7bc26ef9dd1f28926f66951016401cc2a52aa4e2"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0071.tar.gz",
+      "bytes": 931681,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0071.tar.gz",
+      "sha256": "e74427af9d3a16967742b63712b2951b60d2e7ac192b97be383f3e40e3c3eeed"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0072.tar.gz",
+      "bytes": 931459,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/raw/attempt-0072.tar.gz",
+      "sha256": "ada2685a0edb91e11c42a1582593a2100b0b97004e6f9ec826d44a21d381f1b3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/reports.jsonl",
+      "bytes": 38519,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/reports.jsonl",
+      "sha256": "63c95bd311cb752bebe44228963be9be1019704b60b1915938eb344adcacdf50"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/cohort/summary.json",
+      "bytes": 25920,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/cohort/summary.json",
+      "sha256": "6021174ba740b78b66b13b61b0f9ff0de31b09c83fdce1dddebf325913f34a17"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/logs/before.log",
+      "bytes": 61,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/logs/before.log",
+      "sha256": "164aec23deb590886b739f11ac31f1462682f794d2bff4badab6fe3c102d7961"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/logs/build-baseline.log",
+      "bytes": 72237,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/logs/build-baseline.log",
+      "sha256": "2ad236dfc3a7149548b56462d17c61791d0626ee33339763db9ad22c3a16f927"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/logs/build-candidate.log",
+      "bytes": 72486,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/logs/build-candidate.log",
+      "sha256": "3964302a438fe154349b3198f29cb6a0c6217dc85fe16294a0086fe86b09afdc"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/logs/collect.log",
+      "bytes": 3327,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/logs/collect.log",
+      "sha256": "a485175d0c55cd6504b7c7b4ff81f146e9f93e33a01894897a9aa9a9372be11f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/logs/configure-baseline.log",
+      "bytes": 2766,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/logs/configure-baseline.log",
+      "sha256": "1cb77096a8f38ddd63c5ccb2eccad70d8195ed79f91fc688d679eba02e0d2348"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/logs/configure-candidate.log",
+      "bytes": 2734,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/logs/configure-candidate.log",
+      "sha256": "34f69aeff49f1c50674bc637656951edd25334d89cf1aad59e95ce4e7c72d4b5"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/logs/setup.log",
+      "bytes": 7808,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/logs/setup.log",
+      "sha256": "e3aa11033a3caeb6dfbdaeb2950fec6af1bae98f2d612b46702a03748d6792c0"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-arm64/logs/verify.log",
+      "bytes": 25,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-arm64/logs/verify.log",
+      "sha256": "ec703c05dd3ad0a36ac350f7a86486b81294092e9e0cd9e7f09cdd413db03900"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/CMakeCache.txt",
+      "bytes": 24331,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/CMakeCache.txt",
+      "sha256": "1f7b52412bf60a2de41244e8b48e3a9ae43c4438d74f3bf5a3d64c43a6ddc3f3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria-flags.make",
+      "bytes": 530,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria-flags.make",
+      "sha256": "2ba107b7f7e8ec4be2a8549e5022a9c87080bd21ebe0be0be8f8cc939c4918f3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 718,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "52ac2a246c5972a117d0bd1f46173cf0da2329d30250cb27c3dd51c3da96960c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 320,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria_source_selection_comparison-flags.make",
+      "bytes": 711,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria_source_selection_comparison-flags.make",
+      "sha256": "03ec2d3d815ca252cfe9af3272729dcde1709a3f6a5f6e5dbc955809919a6924"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria_source_selection_comparison-link.txt",
+      "bytes": 372,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/baseline/provenance/angaria_source_selection_comparison-link.txt",
+      "sha256": "ac45e2b2f66d8a74d917cc16c5b799e504c698d9622b56cab63b5f8df77c6a65"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/CMakeCache.txt",
+      "bytes": 24304,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/CMakeCache.txt",
+      "sha256": "6dc7e784937658bc282a806e4c2d04ab9791cfaeec31761ece2e2736ce7c2848"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria-flags.make",
+      "bytes": 515,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria-flags.make",
+      "sha256": "0fd60b02f7da5dbf8521595af0d691de45514959ea96c854ac3376b0b270be90"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 684,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "c7dc1e7c4af5f372f1344f739e4841a9d5b7e97da3f6d5933aed9c72aeaac208"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 320,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria_source_selection_comparison-flags.make",
+      "bytes": 677,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria_source_selection_comparison-flags.make",
+      "sha256": "f7ca5e1167981c608841964bdbb781c41b9ac15f1ef66413129c263ddf81ca92"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria_source_selection_comparison-link.txt",
+      "bytes": 372,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/candidate/provenance/angaria_source_selection_comparison-link.txt",
+      "sha256": "ac45e2b2f66d8a74d917cc16c5b799e504c698d9622b56cab63b5f8df77c6a65"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/manifest.json",
+      "bytes": 46293,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/manifest.json",
+      "sha256": "f50008aff8b7707cf810bfd4bc5042a817a3e565eaeee382ab4fd915a63b8e33"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0001.tar.gz",
+      "bytes": 935466,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0001.tar.gz",
+      "sha256": "a56850d40cfc458e235f16757b9e178b624b021ff38cb5a5aa613902f14010f3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0002.tar.gz",
+      "bytes": 936221,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0002.tar.gz",
+      "sha256": "c7ae35e157fa4769b3f3bfe489a0b2732ddfe793f74fbd888f7cf10c74edb737"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0003.tar.gz",
+      "bytes": 935412,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0003.tar.gz",
+      "sha256": "843d7df132f992783cecaadadaf6e6777540fb6b33befe9300da7d2f901c86fd"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0004.tar.gz",
+      "bytes": 932567,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0004.tar.gz",
+      "sha256": "44e18f09100004855e2e9f23be48072b95c0c96a5c226e943ec1c2bdc2202c5a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0005.tar.gz",
+      "bytes": 934125,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0005.tar.gz",
+      "sha256": "dd39b7039e5b6b407501a859aa2838249bb3a878273ca01c9edeee66c28b3cae"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0006.tar.gz",
+      "bytes": 932843,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0006.tar.gz",
+      "sha256": "04de765d7288c6669bef1907411f6f8b18db1fb968e2e4fd42e9d33c3abcd4c5"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0007.tar.gz",
+      "bytes": 955751,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0007.tar.gz",
+      "sha256": "3c9c5220e7ba03dcd7f829ec371d7ed13586a4a59725d94b78fd555669298679"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0008.tar.gz",
+      "bytes": 955956,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0008.tar.gz",
+      "sha256": "5fc9910b251064d96a37dd2773256ceb59d9bb7c5011d5cc5ee4f9a58dc7b561"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0009.tar.gz",
+      "bytes": 952816,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0009.tar.gz",
+      "sha256": "ca0b401b004c62ea60f46a80c0cfcdb2d553c65b93e0ffce38f7c80d052370dd"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0010.tar.gz",
+      "bytes": 969124,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0010.tar.gz",
+      "sha256": "0462cb3b3593996f77265bd02237bf8765fb5beb871e27d9662163f38da7c84a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0011.tar.gz",
+      "bytes": 969807,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0011.tar.gz",
+      "sha256": "1e0de9cbaaa03aace897a489d8f61040f59681b46694fca77ea969b2b7211d74"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0012.tar.gz",
+      "bytes": 970466,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0012.tar.gz",
+      "sha256": "8bf943c856acbbd432786951ac4bd0b1d814dc409197bdb1571ef85a442df470"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0013.tar.gz",
+      "bytes": 973836,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0013.tar.gz",
+      "sha256": "100810aec2d08fa1bcbf4defe571aae003de804319a3740e1df962aac6746aa0"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0014.tar.gz",
+      "bytes": 973483,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0014.tar.gz",
+      "sha256": "9378491ea9724c0329452a20112a124c19995b225280a1a67db9318096d2221a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0015.tar.gz",
+      "bytes": 973751,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0015.tar.gz",
+      "sha256": "9a8d77672b4f5c83feadc2c17326155a9e3c01bdc879f13104fc14c9cfa86b37"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0016.tar.gz",
+      "bytes": 979191,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0016.tar.gz",
+      "sha256": "8a8a4dba1d9084acfc1373b34a263d02a4af25c8839c1c605c2edf7c30f776e0"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0017.tar.gz",
+      "bytes": 978933,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0017.tar.gz",
+      "sha256": "43ea0bb0cd391b437572eb32953f0d19ee90e140308621a5e7f8eda2453acda7"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0018.tar.gz",
+      "bytes": 979214,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0018.tar.gz",
+      "sha256": "13bf7e7280c9470ae202dae3be90cd71e88c92798de642f70a0212c64cb7e5a2"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0019.tar.gz",
+      "bytes": 979501,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0019.tar.gz",
+      "sha256": "dbee300f32183212231674f4caeed3fbb779f90f58b6f12d92da78e9cf8ace53"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0020.tar.gz",
+      "bytes": 978870,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0020.tar.gz",
+      "sha256": "929dc5603dd87e58315d0c7c32db9d31a8ce712badb737ab1ccba35ea4145047"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0021.tar.gz",
+      "bytes": 980438,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0021.tar.gz",
+      "sha256": "d8324863a0dc36719655cfb2ef2925091b8b3bbfab56d0468ed9ae9b7b6ab695"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0022.tar.gz",
+      "bytes": 973900,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0022.tar.gz",
+      "sha256": "f2f247260a45b41f1350220788650a1ec2dbfb0ae0f345d8044b94ec664bb31c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0023.tar.gz",
+      "bytes": 973936,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0023.tar.gz",
+      "sha256": "d958e5b4766c83779251e303fcd69a58f9d0b02a0bfc71c873fd4c087a5667eb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0024.tar.gz",
+      "bytes": 973305,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0024.tar.gz",
+      "sha256": "d087fd5ae832f4a6e841678e7c49e227d6b614c1c53dabf23cb901ae03d4adad"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0025.tar.gz",
+      "bytes": 969418,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0025.tar.gz",
+      "sha256": "5a5785afcad2a3b5b4e0e89f7b83c453286715284344d9516f6cf4ef51cd260e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0026.tar.gz",
+      "bytes": 969656,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0026.tar.gz",
+      "sha256": "c51457ecd55f644dd83fac79febabbfe83fd37f782fc719ddfe48c1014de6bec"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0027.tar.gz",
+      "bytes": 968933,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0027.tar.gz",
+      "sha256": "66cf9b5ca5a73bb601e92037711ba182597b41b23fc1130ad30a4a0b0d101c85"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0028.tar.gz",
+      "bytes": 952006,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0028.tar.gz",
+      "sha256": "51eacfdf94ed35dba2b548b472caf76ee0f16d97e4a3600479a568db363d5c5e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0029.tar.gz",
+      "bytes": 953910,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0029.tar.gz",
+      "sha256": "e852c24b0eba225f399919ef93bd2b9cbf7e4e7693d2e78dfc0e12646d4c62ab"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0030.tar.gz",
+      "bytes": 951765,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0030.tar.gz",
+      "sha256": "9f4cbe9b6b0f55f5f96324fff1fa675f84816045490b9707237dfe6ed160e529"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0031.tar.gz",
+      "bytes": 932684,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0031.tar.gz",
+      "sha256": "c360916c5ffe057fce2740c5909ab48d0f0e54e25c018e808a6f4334bbdea17b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0032.tar.gz",
+      "bytes": 933913,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0032.tar.gz",
+      "sha256": "f8966286acd025d4ff29bd5e46be10ac4f1d33cbff5a65ebf27470b41498d0f3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0033.tar.gz",
+      "bytes": 932799,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0033.tar.gz",
+      "sha256": "db56b220d4a8e45fd623637e788fa791e60d013193edab03d925d7d8a272ba11"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0034.tar.gz",
+      "bytes": 935455,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0034.tar.gz",
+      "sha256": "b2bd6b68495347e10f532ecdcd650d6a941fadebce771beb452dc5ba9fc1dc11"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0035.tar.gz",
+      "bytes": 936878,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0035.tar.gz",
+      "sha256": "e4b5da9a4fe0acbe474ea2fd83836a519e19f450e65dc0ad70905ec0165a4766"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0036.tar.gz",
+      "bytes": 935543,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0036.tar.gz",
+      "sha256": "7ce9bbf041073f8535c66ccfc8c0f82db68bca3b7c3bbce5a0e40112133ab9b5"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0037.tar.gz",
+      "bytes": 935677,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0037.tar.gz",
+      "sha256": "95b7f3f4bafab45ed8346a73e32e1af96e8346386a943661ecda9e78ca4f8b44"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0038.tar.gz",
+      "bytes": 935561,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0038.tar.gz",
+      "sha256": "57a4d03b1482ca1e8297de8e9e30b18db6a01299107ad331d7c659ca9c7d461b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0039.tar.gz",
+      "bytes": 936637,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0039.tar.gz",
+      "sha256": "5f020627d79ba6db2b761bff662f55a25e7a6bc1338e14e46c50c9781dc9f22e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0040.tar.gz",
+      "bytes": 932925,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0040.tar.gz",
+      "sha256": "98c8871da88f8a49079b564167ce5d28675bb0b3e394557b5a620a323f9f7949"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0041.tar.gz",
+      "bytes": 932080,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0041.tar.gz",
+      "sha256": "b730d9de88dba2312820463d0351f7b8f504e369bc14d8303556bdd676807f90"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0042.tar.gz",
+      "bytes": 934598,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0042.tar.gz",
+      "sha256": "bb9ec739a662e2ee9a16d711bcb185420b0c82be284f628fc02a829dd0ecd536"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0043.tar.gz",
+      "bytes": 951565,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0043.tar.gz",
+      "sha256": "48c5b55421879e15bb9380ff610912dc880b5060c15fce4c941212a97f135143"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0044.tar.gz",
+      "bytes": 952040,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0044.tar.gz",
+      "sha256": "01cefa6306d36874b69b6173503b5744ddfadd7db8db35d0896558593c9c9c46"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0045.tar.gz",
+      "bytes": 954392,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0045.tar.gz",
+      "sha256": "64f0f8116ceec0be065d1aef21f4c8728270b488eb89f03280c746b407656ede"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0046.tar.gz",
+      "bytes": 969060,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0046.tar.gz",
+      "sha256": "380805bf4a5767716bab2137a09b3f09038ad35483b3f248346b258e28dc55b0"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0047.tar.gz",
+      "bytes": 969779,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0047.tar.gz",
+      "sha256": "317d07dcbe87777fad4060c89c3622d101b15d14983afca826a4f0448d0527aa"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0048.tar.gz",
+      "bytes": 970548,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0048.tar.gz",
+      "sha256": "0de19831c08eddbe01c7246d9fad0b7a63e4df5f99ec7b7210da0ff4e8f62e82"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0049.tar.gz",
+      "bytes": 974187,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0049.tar.gz",
+      "sha256": "394622ff99ccb1fb26720081c45d978b3e73c41bcad6f7c7124fe7b91f745b29"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0050.tar.gz",
+      "bytes": 973831,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0050.tar.gz",
+      "sha256": "e442a92a308f04073193af30b14bcff2fddccdddd34787c58266105ee1e042c1"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0051.tar.gz",
+      "bytes": 974459,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0051.tar.gz",
+      "sha256": "95fc8bdbd1ca27fca50e309dda8bdcef29b0f6a4ab7be29c9cb9bb2fb53849b8"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0052.tar.gz",
+      "bytes": 980647,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0052.tar.gz",
+      "sha256": "20db2d1e39cf68989b631f40635a0854e90dc5765cc6ad17e188a49d6a76c0c2"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0053.tar.gz",
+      "bytes": 980296,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0053.tar.gz",
+      "sha256": "93b5f196f15eb02a3174f201c4a1a2efc6f2216b6a4ad32a37ede57dbddc6960"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0054.tar.gz",
+      "bytes": 979325,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0054.tar.gz",
+      "sha256": "d9bd3046badfc1f31593afd7e49466a841889ded9d39c6fa9174b2cfbd820a00"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0055.tar.gz",
+      "bytes": 979326,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0055.tar.gz",
+      "sha256": "d205188b4e0f22dd464978eaf49d97e45ed56b8d25f164dab356f58ac3cc33e7"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0056.tar.gz",
+      "bytes": 979814,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0056.tar.gz",
+      "sha256": "47ffbd0f59203f1f982cb6df0b766d78300afbaef8ff18da0d562944f2b76fb0"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0057.tar.gz",
+      "bytes": 979970,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0057.tar.gz",
+      "sha256": "7745350eb57f2f73e6253ee7d01c1d225de4a154d122534071c190594dfb8848"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0058.tar.gz",
+      "bytes": 973989,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0058.tar.gz",
+      "sha256": "a513843ba06b6df073ae847bbcae990e45bed71f68ca7758042d5074e39aaee4"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0059.tar.gz",
+      "bytes": 973650,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0059.tar.gz",
+      "sha256": "efc4a3ddd4dc0700369aac7c084912f7bf39a0144443f69623f800bc6685945f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0060.tar.gz",
+      "bytes": 973793,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0060.tar.gz",
+      "sha256": "623b1d8b80ef34037fdae078fe442b6bb75fd79171eb610d372355a6b9e79827"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0061.tar.gz",
+      "bytes": 969992,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0061.tar.gz",
+      "sha256": "b34e0c6d895214f2dbf499eb16a6a553aeec11b29b4009e3491169e05e9437ad"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0062.tar.gz",
+      "bytes": 969389,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0062.tar.gz",
+      "sha256": "1b3dbdf6bf832cb72a5e093333a486d0ad98f25adaec2f274d5e2a18e63c8133"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0063.tar.gz",
+      "bytes": 969197,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0063.tar.gz",
+      "sha256": "c7dd6860531c52ea28ea671b828af47eaf82776006aa8a00dbcca29002a77fb9"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0064.tar.gz",
+      "bytes": 955343,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0064.tar.gz",
+      "sha256": "7b9d0818d1f5bd3ab1539a9254b0774bd4a262a93f2ad7e77fb6a37b897f1ac0"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0065.tar.gz",
+      "bytes": 952787,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0065.tar.gz",
+      "sha256": "a7bc26e71b007cbb86735b02a8a00f54d91daae187164c2c0f65994ccffdf5e5"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0066.tar.gz",
+      "bytes": 953397,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0066.tar.gz",
+      "sha256": "e5f33e2b01d11581506b12f8c9cdd4dc8099ec5c3588762cde2b14e45fbb4a4a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0067.tar.gz",
+      "bytes": 934334,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0067.tar.gz",
+      "sha256": "fabbd02f72d0feaaf3c1db6ff6237875ba11a3a8b091de9e3bcc19e544a191ce"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0068.tar.gz",
+      "bytes": 933787,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0068.tar.gz",
+      "sha256": "366e62b0aec7bec247d3367901d454239fa29e71578addffc29f8ce4a41bd2cf"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0069.tar.gz",
+      "bytes": 933214,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0069.tar.gz",
+      "sha256": "ae9f37ca54123cad41f9dd0eb583d2736d2a1fbbc397961b9f34aeb0ba42b3cb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0070.tar.gz",
+      "bytes": 936333,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0070.tar.gz",
+      "sha256": "4bbed28272fc60b8494ecf8ee0e4a29553931950755830820c8cdce09d8c3a08"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0071.tar.gz",
+      "bytes": 935815,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0071.tar.gz",
+      "sha256": "b02cc79b299603572d1e95b4ac95f515fed9e330adfff1107fb04f4eca0054af"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0072.tar.gz",
+      "bytes": 935855,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/raw/attempt-0072.tar.gz",
+      "sha256": "561bede1cfdee8f07452e9c63a772779060b5a51d5194952cc0f72f79f646bd9"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/reports.jsonl",
+      "bytes": 38512,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/reports.jsonl",
+      "sha256": "87b61279835c38e0e7d06847471c2be44960ed3726cd71e784001f679ec710fb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/cohort/summary.json",
+      "bytes": 25813,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/cohort/summary.json",
+      "sha256": "975693c5424b389f1dd725d13a5fee3d661997a8fe96e590e8fbce069f044dba"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/logs/before.log",
+      "bytes": 61,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/logs/before.log",
+      "sha256": "f45ed1f4cdc470146d05db6218cc8e8c5ee3c0cdd9af90188f3bbf6bab4c854d"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/logs/build-baseline.log",
+      "bytes": 72237,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/logs/build-baseline.log",
+      "sha256": "1874bd9f4d11af0c2670587e2515a8127301369a7c8b1273ed69a40fef10129b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/logs/build-candidate.log",
+      "bytes": 72486,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/logs/build-candidate.log",
+      "sha256": "10768a948e007317b35535752171ffbc3df6b1d0d4ab76c464034aef1011d818"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/logs/collect.log",
+      "bytes": 3327,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/logs/collect.log",
+      "sha256": "a485175d0c55cd6504b7c7b4ff81f146e9f93e33a01894897a9aa9a9372be11f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/logs/configure-baseline.log",
+      "bytes": 2766,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/logs/configure-baseline.log",
+      "sha256": "cbd3771bed169d3dba7f59df8717aa5a53a4fb74b3040acbba94e90a683de9a6"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/logs/configure-candidate.log",
+      "bytes": 2734,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/logs/configure-candidate.log",
+      "sha256": "40551c33282669dc7d7f941c6bf149ca1750ca439f5dbd6dc4cec8d4a7587ced"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/logs/setup.log",
+      "bytes": 9034,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/logs/setup.log",
+      "sha256": "508cc82ce9e56246741a40018b44385668f1d715e364bdf3a3ef330067db2e77"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-linux-x86-64/logs/verify.log",
+      "bytes": 25,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-linux-x86-64/logs/verify.log",
+      "sha256": "ec703c05dd3ad0a36ac350f7a86486b81294092e9e0cd9e7f09cdd413db03900"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/CMakeCache.txt",
+      "bytes": 25085,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/CMakeCache.txt",
+      "sha256": "382c481730e6a8ba88b95349ecc7a597dedd1cd155561123166c0b4c517451d7"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria-flags.make",
+      "bytes": 654,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria-flags.make",
+      "sha256": "0ea591e796c18eeac79cd9f1af54f62f77ae588cf5daa5fd5e99de27c449584c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 842,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "15da2f11e954b4d8a39df87bc57b2039d2fa1790e0a70a17c608478dd90c12f2"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 311,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "1719f6563b77b73a9ebe4faca1c49943a738ca946caacdc3dbc16411b52f94d6"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria_source_selection_comparison-flags.make",
+      "bytes": 835,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria_source_selection_comparison-flags.make",
+      "sha256": "7d2d5cd5551fad29b8db87b300567212d512ff28cc27cd202c110f46ff0fe8b7"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria_source_selection_comparison-link.txt",
+      "bytes": 350,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/baseline/provenance/angaria_source_selection_comparison-link.txt",
+      "sha256": "1a7210ab8410f59c9bd6faa1988f27e155705f6e5ea22927897431ac0796f5bb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/CMakeCache.txt",
+      "bytes": 25058,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/CMakeCache.txt",
+      "sha256": "3796572b4e0b3990e89f4dede496c05c98cb596c89b748354ec2d8ef906dd13a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria-flags.make",
+      "bytes": 639,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria-flags.make",
+      "sha256": "8afce975e632b10c3b759ebae599637175c28a5d03a9d69d9018aa3cd95c16ee"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria-link.txt",
+      "bytes": 2767,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria-link.txt",
+      "sha256": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria_ipc_comparison-flags.make",
+      "bytes": 808,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria_ipc_comparison-flags.make",
+      "sha256": "2918d4dc0b36866a8f51dc42dbe76acf97397fee2d81a2e36c1f338f6ba02f7d"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria_ipc_comparison-link.txt",
+      "bytes": 311,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria_ipc_comparison-link.txt",
+      "sha256": "1719f6563b77b73a9ebe4faca1c49943a738ca946caacdc3dbc16411b52f94d6"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria_source_selection_comparison-flags.make",
+      "bytes": 801,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria_source_selection_comparison-flags.make",
+      "sha256": "8284690166b32e306d1f6e5bce1b9827eeae79651deea710e61987134fad6e52"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria_source_selection_comparison-link.txt",
+      "bytes": 350,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/candidate/provenance/angaria_source_selection_comparison-link.txt",
+      "sha256": "1a7210ab8410f59c9bd6faa1988f27e155705f6e5ea22927897431ac0796f5bb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/manifest.json",
+      "bytes": 39448,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/manifest.json",
+      "sha256": "a00d0b8c06e992c1533358ca4070adb685e4c92104705c774bb12ac835517b0e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0001.tar.gz",
+      "bytes": 845304,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0001.tar.gz",
+      "sha256": "13af224c6fab6102ab65bc15cbeab6a85fa31bb9139b30e4d36ca3893376d0ca"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0002.tar.gz",
+      "bytes": 840903,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0002.tar.gz",
+      "sha256": "1fc7b16bca0d7f626dda84d75cc8c15ca03c4169b5a548a67f8b13e159fce13b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0003.tar.gz",
+      "bytes": 854268,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0003.tar.gz",
+      "sha256": "3720f9a29e1a1a2077f7f2fb78a662a1eb5b917604ab2cfbee90c610aad63775"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0004.tar.gz",
+      "bytes": 763673,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0004.tar.gz",
+      "sha256": "e94496eca071386c61adc8a676f7ee8882e9f612ac0c4c7a9e8289e2b130bdc3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0005.tar.gz",
+      "bytes": 768573,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0005.tar.gz",
+      "sha256": "ff910ad572b84f323b7f339e1e1db0088294e989fde4fefd665e31fd22a86ef6"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0006.tar.gz",
+      "bytes": 782342,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0006.tar.gz",
+      "sha256": "68e62fb61aee0ec38481fd15d8591b2900b53e1a2248c3bad01cb4b4e97cfa3b"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0007.tar.gz",
+      "bytes": 818701,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0007.tar.gz",
+      "sha256": "0412d6ec20ae4988bccd26ea354dc3ab79557fe158bcdf10263ae7e994231b3f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0008.tar.gz",
+      "bytes": 807425,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0008.tar.gz",
+      "sha256": "492cd592c106c85efef1a37a4124f6e40b03aee2894dc4d2d2a4835e7b1dc674"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0009.tar.gz",
+      "bytes": 777476,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0009.tar.gz",
+      "sha256": "5bbcc7f1c20852d68dfd225aeb77ca02d72d653a056b920ab73d66be9e0f553a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0010.tar.gz",
+      "bytes": 873134,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0010.tar.gz",
+      "sha256": "4acc80a618515b1fed8a4bea9d8ef543f367923e5905f06115f5870fe901651f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0011.tar.gz",
+      "bytes": 874670,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0011.tar.gz",
+      "sha256": "a1a11f7d73fe7b9496022f84d5b76dfb2830455a36d2f52cb100a33064fdb730"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0012.tar.gz",
+      "bytes": 877573,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0012.tar.gz",
+      "sha256": "2384d9e8a2c884f3142cd8e90c8e3b0af30ca3b6f01c09895c4d9257dbd78ef0"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0013.tar.gz",
+      "bytes": 820431,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0013.tar.gz",
+      "sha256": "7a967da9ec434a8d8a7f02b1dc5f296eefff106ab8ae052f87fce97382dec157"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0014.tar.gz",
+      "bytes": 850893,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0014.tar.gz",
+      "sha256": "2d05c6f6d3ac4f003ef982bf616ef818eb128761225dc253ebb03faeaa80e773"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0015.tar.gz",
+      "bytes": 849148,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0015.tar.gz",
+      "sha256": "64db0c565e6e437bd04e7236121a37aa4a640b0844c9e6b0897b6f0a3ab840f9"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0016.tar.gz",
+      "bytes": 846993,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0016.tar.gz",
+      "sha256": "e5d0feae3f30426263b27daca0c390a56cef63ba40d7d40af4d068001e0ca393"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0017.tar.gz",
+      "bytes": 841820,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0017.tar.gz",
+      "sha256": "0b580678e16563305395b3855c53cfbe607ba309d89d37a353c8306d670cb60e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0018.tar.gz",
+      "bytes": 840870,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0018.tar.gz",
+      "sha256": "456d2e5ea9010dfffd6826cec5f3e9ec19752b4ac02b58f0d81a746722a1b27f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0019.tar.gz",
+      "bytes": 838408,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0019.tar.gz",
+      "sha256": "7e2d919699a21f06583456931cc182ba6466fa5967ec52d4d44764d90bdfdfcd"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0020.tar.gz",
+      "bytes": 863239,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0020.tar.gz",
+      "sha256": "da8e8367e6b83c22f5ae6c9f00c118dd4b1c2e88fbdc89f045198ab137ad942e"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0021.tar.gz",
+      "bytes": 866225,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0021.tar.gz",
+      "sha256": "2879f4759d00fb54c41573556e3773cbe1ca11ddcbab443e7a1db46deca7bbbe"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0022.tar.gz",
+      "bytes": 823776,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0022.tar.gz",
+      "sha256": "04a637a29613667fbcaf455dea7ab240d9fc80bc309fac25b4c7a703a805b024"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0023.tar.gz",
+      "bytes": 849570,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0023.tar.gz",
+      "sha256": "cbcdde2acdf7f3c78d0cf3c3a32301b3a9e992f2f4a973e468e7a0f520e19a6c"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0024.tar.gz",
+      "bytes": 853683,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0024.tar.gz",
+      "sha256": "26666804f244ae1431f88b249659580b6339c1461ffb7a6dafe11ba621c8e037"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0025.tar.gz",
+      "bytes": 853060,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0025.tar.gz",
+      "sha256": "be95f4b948efab2445f8958487d5b0a8839d00b8d417b70ed1fd4332cda1a7da"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0026.tar.gz",
+      "bytes": 870665,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0026.tar.gz",
+      "sha256": "9b4f2f5b75767b5290acb5f4c06739201ca7ec4400cd38155a116b832b559b41"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0027.tar.gz",
+      "bytes": 852287,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0027.tar.gz",
+      "sha256": "ce28b2b7508d0cda666ec9e2790fa7b25e2035d8b0cfd61e5fce50e0db4ad7cf"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0028.tar.gz",
+      "bytes": 814683,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0028.tar.gz",
+      "sha256": "382a4c9a6b3b2e138e124246a6e6bd8f5701028f5b2dd4fe1b19bb1aa584761a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0029.tar.gz",
+      "bytes": 811546,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0029.tar.gz",
+      "sha256": "43bfc75d48fb9d3894d4faaaf69e549e13b67167e7159039a363334aeed12d00"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0030.tar.gz",
+      "bytes": 809623,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0030.tar.gz",
+      "sha256": "bec170e6c1014222b5cbb7edbfe08c7b1b29852966074d05dfd9cdfa7dbb21ee"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0031.tar.gz",
+      "bytes": 801113,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0031.tar.gz",
+      "sha256": "98b3bfffcb504c88478b1e7ab28c8f8a85cae430f9fc1bc13363faa6dd19ae47"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0032.tar.gz",
+      "bytes": 802335,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0032.tar.gz",
+      "sha256": "8bebe391051a0d83c4db75123a5151db4fdce15d78c70a007edd410217ceb181"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0033.tar.gz",
+      "bytes": 819264,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0033.tar.gz",
+      "sha256": "324bb757e66f089dda783a01cf02a6109a5c796384f4d1e85d99b0114e1e79f6"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0034.tar.gz",
+      "bytes": 849500,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0034.tar.gz",
+      "sha256": "54285a7e60f73bd1dbb1de0a5c1178e90a12877d1e26caf1b5136a661740f322"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0035.tar.gz",
+      "bytes": 835796,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0035.tar.gz",
+      "sha256": "554d1df12ece681877f2bd2a3ca0cb080b1653ece3822df89d33f7ef0ee38ed6"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0036.tar.gz",
+      "bytes": 839294,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0036.tar.gz",
+      "sha256": "761c16aa072bc4e6267aae2a05417ddc54a1ff655aa8fda42ae04a7934772662"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0037.tar.gz",
+      "bytes": 805616,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0037.tar.gz",
+      "sha256": "58d4cbb30bf359783916ff53317c407aef200d23996a3d1997f085a36614ce07"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0038.tar.gz",
+      "bytes": 824386,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0038.tar.gz",
+      "sha256": "4a44e4ed0cb0f05c0bb1afa73db0dc2f59125c733bf53313c558713bf750dff1"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0039.tar.gz",
+      "bytes": 789901,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0039.tar.gz",
+      "sha256": "25e94f292f9c4e9ffb6f3e4747b48674dee16dbbcf994ea0579fce27ba7693bb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0040.tar.gz",
+      "bytes": 757408,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0040.tar.gz",
+      "sha256": "f7145a3cd3bbe8bbb59fef39d38fb90acea2d6aff2ec19f5f798ca309f16d471"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0041.tar.gz",
+      "bytes": 832403,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0041.tar.gz",
+      "sha256": "d699b94cc5eaa006edaed6cb7828ac2b12c6532f81b18519a78c5aee6817cff3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0042.tar.gz",
+      "bytes": 798314,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0042.tar.gz",
+      "sha256": "391327f4e417bb506b6a25e84b564533d9f14a45508ff825f78b9a50226f44c3"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0043.tar.gz",
+      "bytes": 808713,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0043.tar.gz",
+      "sha256": "d3ee8ef4f0a38d0da993dd04c9534a901db74a5febe1ffb6801e59a0593a0a4a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0044.tar.gz",
+      "bytes": 823459,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0044.tar.gz",
+      "sha256": "da9f2bb275a4535a05c54da583573800c420beb03af4b2e5d542cf0c8230039a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0045.tar.gz",
+      "bytes": 822236,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0045.tar.gz",
+      "sha256": "137f99cb2a81c72aa3aab5e661f8c86adf1fb157a2962b4064c28cda51c649f7"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0046.tar.gz",
+      "bytes": 870720,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0046.tar.gz",
+      "sha256": "9ee09626b364597171f0385bab0c3bff700f29ece43b864839081a0bad089b37"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0047.tar.gz",
+      "bytes": 875181,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0047.tar.gz",
+      "sha256": "a46ebaf45ee0694aa5a360fc9700a40384bbf2ecaa206890516d918ca9a63826"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0048.tar.gz",
+      "bytes": 871392,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0048.tar.gz",
+      "sha256": "6de0160a18fda5da108058e02871e2e1fa89210a4bda80da002e99def0fbaf4a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0049.tar.gz",
+      "bytes": 864615,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0049.tar.gz",
+      "sha256": "c8ba6f44acdb37c3c7437089ce9f5d3ca497fe491e2749e5b258da2b0e0c0b61"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0050.tar.gz",
+      "bytes": 828510,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0050.tar.gz",
+      "sha256": "b729ef45f05855724db0dc20d5caf61516f859f7444f992f15214ef4bc111ad8"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0051.tar.gz",
+      "bytes": 833132,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0051.tar.gz",
+      "sha256": "8bad59e375ce380e90f695bc1b2dca6f90268273fd9c0acc71649c615cbfe2e1"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0052.tar.gz",
+      "bytes": 834082,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0052.tar.gz",
+      "sha256": "1eed44435f61aecdf3b24cdc28bf65f13b1f42b424a6d6e606a041c67ad32c7a"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0053.tar.gz",
+      "bytes": 843221,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0053.tar.gz",
+      "sha256": "18ba54075a87b005deb0ecdff86cd97f3196ba8d18bb47025d44707c7a25f17d"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0054.tar.gz",
+      "bytes": 829289,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0054.tar.gz",
+      "sha256": "55e283f88d18e3b36dd4f8979ee39082dae4b149b8a2eec2d37361e4d6e8f805"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0055.tar.gz",
+      "bytes": 849907,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0055.tar.gz",
+      "sha256": "9f6a6be01ef36d6eeff48fe601065504a47ded90f20bdf7f203f6d288be0d739"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0056.tar.gz",
+      "bytes": 868714,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0056.tar.gz",
+      "sha256": "03781cd10870c222519d4631ac2044a0a8d0bfef08ede700f6e11f693decba51"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0057.tar.gz",
+      "bytes": 852535,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0057.tar.gz",
+      "sha256": "3ccff11cb63d8f35c78ca777962d56b1e98db4115ef0f67791f001e04cc2d862"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0058.tar.gz",
+      "bytes": 864209,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0058.tar.gz",
+      "sha256": "3b1a9323e8bcbd0b84508b1df20708574932c6981872234709858428a58c99aa"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0059.tar.gz",
+      "bytes": 810449,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0059.tar.gz",
+      "sha256": "5f4ec3f774754a07194b0af0551d1d2f2d953d84188dcaabb3e8d5edd4adf32f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0060.tar.gz",
+      "bytes": 819392,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0060.tar.gz",
+      "sha256": "9b8b9d06086f6ecd907113610a42fcbfbb1d0bcd9f492e00fdb71df0922643ce"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0061.tar.gz",
+      "bytes": 852481,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0061.tar.gz",
+      "sha256": "e71778f6f4f19d9cd3e49d3f3426364dbfeb7425c7084fe027ffc4fa0e890a08"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0062.tar.gz",
+      "bytes": 873638,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0062.tar.gz",
+      "sha256": "8845d76922a47667d3725f1e0737bc6ad5495fff466c90032d6fbeceee0ed114"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0063.tar.gz",
+      "bytes": 874210,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0063.tar.gz",
+      "sha256": "f654f6f3dd964945a3e042830a12ac3c3d797c77de1736183b9a3cca215dc699"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0064.tar.gz",
+      "bytes": 828259,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0064.tar.gz",
+      "sha256": "429385702302cde09b36ecae6838e8dca764d453c771648135b3f030959a9d19"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0065.tar.gz",
+      "bytes": 840405,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0065.tar.gz",
+      "sha256": "504fe511d6da377fd0a188182abcf10f8a59dc91f11faec36f4771acc497e497"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0066.tar.gz",
+      "bytes": 827366,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0066.tar.gz",
+      "sha256": "6c88a1af03329363b521985ca2eb1897b04edd8da09e655a01f883f77aa33506"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0067.tar.gz",
+      "bytes": 785387,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0067.tar.gz",
+      "sha256": "2d294e3fd5a548e30072190f99d6824c6b725a7a3a625ac35a8e9d2c2ecc9a7d"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0068.tar.gz",
+      "bytes": 830764,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0068.tar.gz",
+      "sha256": "961c4efe552880aa264faa3945c8c29005d8f95d91bb2ab5002a4d8459ef0912"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0069.tar.gz",
+      "bytes": 798790,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0069.tar.gz",
+      "sha256": "b63c3051e8f4a84e0312645a4457492e1590fb6cda5a333c826f5e55c4fec6d4"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0070.tar.gz",
+      "bytes": 837633,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0070.tar.gz",
+      "sha256": "de900f4cd75149a15e0eea44667187d1c6998f0ed9f6d88b9fe387db6cf958f5"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0071.tar.gz",
+      "bytes": 855484,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0071.tar.gz",
+      "sha256": "ae71f1ec466082ff61422c2216538c8e1d5a2cb515b1987463dc9e9f6fe08b81"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0072.tar.gz",
+      "bytes": 839398,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/raw/attempt-0072.tar.gz",
+      "sha256": "84ebdc90545885ce17b71ab31f30aa7f8c5d76ce9d579f40f1e1c18037ccef29"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/reports.jsonl",
+      "bytes": 39011,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/reports.jsonl",
+      "sha256": "cfba88427b93aacb7d1579fd24ee771cd055f2d00c87b95f8b278743514c88fb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/cohort/summary.json",
+      "bytes": 25578,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/cohort/summary.json",
+      "sha256": "74acdcee7a3a3ef0313ea196c2d9e0687b4656d67804bf76efa359b0435fedcb"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/logs/before.log",
+      "bytes": 59,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/logs/before.log",
+      "sha256": "5a7d086f29d3bddc7dc853c886389869aea408b3de622c96a9fef0c9a0967db2"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/logs/build-baseline.log",
+      "bytes": 56173,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/logs/build-baseline.log",
+      "sha256": "ac617f0476e5274588a01cab5189de1077f2ba3de75266b9f069b64b1cb375f0"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/logs/build-candidate.log",
+      "bytes": 56338,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/logs/build-candidate.log",
+      "sha256": "c69f1a0809fb1b620c5f2c69275ec1ad7e137080685fad1debc10729fb95ec63"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/logs/collect.log",
+      "bytes": 3327,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/logs/collect.log",
+      "sha256": "a485175d0c55cd6504b7c7b4ff81f146e9f93e33a01894897a9aa9a9372be11f"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/logs/configure-baseline.log",
+      "bytes": 2908,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/logs/configure-baseline.log",
+      "sha256": "496cb52fc6acf91e34b530c6c77ae76664723bea66567a07f45413f0c288aac4"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/logs/configure-candidate.log",
+      "bytes": 2874,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/logs/configure-candidate.log",
+      "sha256": "8032109a05899edbd5b120ac4797891d5938b72e8358c2915c704fa5518f8087"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/logs/setup.log",
+      "bytes": 690,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/logs/setup.log",
+      "sha256": "fbc0363baf31e8efb7edc7d2de35bba9272e33e0fe3daad69ffa460b596e4306"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts/timing-macos-arm64/logs/verify.log",
+      "bytes": 25,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts/timing-macos-arm64/logs/verify.log",
+      "sha256": "ec703c05dd3ad0a36ac350f7a86486b81294092e9e0cd9e7f09cdd413db03900"
+    },
+    {
+      "archive_path": "48203056208-1/artifacts.json",
+      "bytes": 2846,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/artifacts.json",
+      "sha256": "aeb058625a3115967b32d829fa3e6b6844d2310bb58d3ca5ef64e1626e5da55e"
+    },
+    {
+      "archive_path": "48203056208-1/download.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/download.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "48203056208-1/download.stdout.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/download.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "48203056208-1/jobs.json",
+      "bytes": 10808,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/jobs.json",
+      "sha256": "42700dc91a7148832ff68db8e4e2e8dfd607bfb4481c6b3eda9347d73c92b1eb"
+    },
+    {
+      "archive_path": "48203056208-1/run.json",
+      "bytes": 11834,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/run.json",
+      "sha256": "93960da9b2da62fb60b864bffd1b70857b54e095ec8ace36239d8f976543a278"
+    },
+    {
+      "archive_path": "48203056208-1/workflow-log.stderr.txt",
+      "bytes": 0,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/workflow-log.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "48203056208-1/workflow.log",
+      "bytes": 2080956,
+      "path": "benchmarks/results/tier2-producer-credit/raw/48203056208-1/workflow.log",
+      "sha256": "4bcaed08d17bf636d137b5cfef19fbb2feff6e6e6f7f883cdd49fe9837bb23ed"
+    }
+  ],
+  "format": "angaria-tier2-transport-archive-v1"
+}

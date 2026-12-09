@@ -1,0 +1,1378 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 2,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 4,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 5,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 6,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 7,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 8,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 9,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 10,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 11,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 12,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 13,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 14,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 15,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 16,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 17,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 18,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 19,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 20,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 21,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 22,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 23,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 24,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 25,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 26,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 27,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 28,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 29,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 30,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 31,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 32,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 33,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 34,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 35,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 36,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 37,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 38,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 39,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 40,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 41,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 42,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 43,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 44,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 45,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 46,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 47,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 48,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 49,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 50,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 51,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 52,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 53,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 54,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 55,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 56,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 57,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 58,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 59,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 60,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 61,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 62,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 63,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-required",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 64,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 65,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 66,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 67,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 68,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 69,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 70,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 71,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 72,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "strict-none",
+      "revision": "baseline",
+      "round": 4
+    }
+  ],
+  "builds": {
+    "baseline": {
+      "compiler": {
+        "argv": [
+          "/usr/bin/c++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "coordinator_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "executable": "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_source_selection_comparison",
+      "executable_architecture": {
+        "argv": [
+          "file",
+          "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_source_selection_comparison"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_source_selection_comparison: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=6c0896cebf9c5112930fc7b8e2a91ccb235c7bc0, for GNU/Linux 3.2.0, not stripped"
+      },
+      "hardware_optional": {
+        "argv": [
+          "lscpu"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V74 80-Core Processor\nCPU family:                              25\nModel:                                   17\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.29\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm\nVirtualization:                          AMD-V\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               64 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                2 MiB (2 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: No microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+      },
+      "host": {
+        "machine": "x86_64",
+        "node": "runnervmdxvd2",
+        "processor": "x86_64",
+        "release": "7.0.0-1020-azure",
+        "system": "Linux",
+        "version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026"
+      },
+      "logical_cpus": 4,
+      "sha256": {
+        "CMakeCache.txt": "1f7b52412bf60a2de41244e8b48e3a9ae43c4438d74f3bf5a3d64c43a6ddc3f3",
+        "angaria-flags.make": "2ba107b7f7e8ec4be2a8549e5022a9c87080bd21ebe0be0be8f8cc939c4918f3",
+        "angaria-link.txt": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50",
+        "angaria.a": "60be5d1047a3c604ed00018d61bfdf872e8d126e50bc6405e233bc4187fa45a5",
+        "angaria_ipc_comparison-flags.make": "52ac2a246c5972a117d0bd1f46173cf0da2329d30250cb27c3dd51c3da96960c",
+        "angaria_ipc_comparison-link.txt": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b",
+        "angaria_source_selection_comparison-flags.make": "03ec2d3d815ca252cfe9af3272729dcde1709a3f6a5f6e5dbc955809919a6924",
+        "angaria_source_selection_comparison-link.txt": "ac45e2b2f66d8a74d917cc16c5b799e504c698d9622b56cab63b5f8df77c6a65",
+        "executable": "7e5ca684a4c5c772bdfd26c48423239a8bc710fad6a3b6808e241426ab040517",
+        "nanomsg.a": "9d169fa13ca8e50011f9fd51fbb3a77c925a082fa90487d05099c4676e28f1d2"
+      }
+    },
+    "candidate": {
+      "compiler": {
+        "argv": [
+          "/usr/bin/c++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "coordinator_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "executable": "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_source_selection_comparison",
+      "executable_architecture": {
+        "argv": [
+          "file",
+          "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_source_selection_comparison"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_source_selection_comparison: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=c711448bb6c905b3ce8270244b03348c103571cc, for GNU/Linux 3.2.0, not stripped"
+      },
+      "hardware_optional": {
+        "argv": [
+          "lscpu"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V74 80-Core Processor\nCPU family:                              25\nModel:                                   17\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.29\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid extd_apicid aperfmperf tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx512_bf16 clzero xsaveerptr rdpru arat npt nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm\nVirtualization:                          AMD-V\nHypervisor vendor:                       Microsoft\nVirtualization type:                     full\nL1d cache:                               64 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                2 MiB (2 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable: Safe RET, no microcode\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: No microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+      },
+      "host": {
+        "machine": "x86_64",
+        "node": "runnervmdxvd2",
+        "processor": "x86_64",
+        "release": "7.0.0-1020-azure",
+        "system": "Linux",
+        "version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026"
+      },
+      "logical_cpus": 4,
+      "sha256": {
+        "CMakeCache.txt": "6dc7e784937658bc282a806e4c2d04ab9791cfaeec31761ece2e2736ce7c2848",
+        "angaria-flags.make": "0fd60b02f7da5dbf8521595af0d691de45514959ea96c854ac3376b0b270be90",
+        "angaria-link.txt": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50",
+        "angaria.a": "bbbac3b03c5d0cffa0ec0493b93aba77b840a3346301a960b892f977e9928a36",
+        "angaria_ipc_comparison-flags.make": "c7dc1e7c4af5f372f1344f739e4841a9d5b7e97da3f6d5933aed9c72aeaac208",
+        "angaria_ipc_comparison-link.txt": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b",
+        "angaria_source_selection_comparison-flags.make": "f7ca5e1167981c608841964bdbb781c41b9ac15f1ef66413129c263ddf81ca92",
+        "angaria_source_selection_comparison-link.txt": "ac45e2b2f66d8a74d917cc16c5b799e504c698d9622b56cab63b5f8df77c6a65",
+        "executable": "3deaaf202672df26f8cc39174f0b32b5c7689a04172b4440aafc681d0f069879",
+        "nanomsg.a": "38a5d8d82435b710a7ced64b8293b95cdb5d6ce45fcb70e7a840f8291675dd68"
+      }
+    }
+  },
+  "commits": {
+    "baseline": "2b9f378313de52d2aeade4b7aa99de9258dbe1a5",
+    "candidate": "d0ddf25cfebdf84a93973a8ebcbc2f4815617db7"
+  },
+  "cpus": {
+    "consumer": 3,
+    "producer-0": 0
+  },
+  "dependency": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "failures": [],
+  "finished_utc": "2026-12-09T01:19:12.998471+00:00",
+  "format": "angaria-tier2-transport-v1",
+  "host": "linux-x86-64",
+  "raw_sha256": {
+    "raw/attempt-0001.tar.gz": "a56850d40cfc458e235f16757b9e178b624b021ff38cb5a5aa613902f14010f3",
+    "raw/attempt-0002.tar.gz": "c7ae35e157fa4769b3f3bfe489a0b2732ddfe793f74fbd888f7cf10c74edb737",
+    "raw/attempt-0003.tar.gz": "843d7df132f992783cecaadadaf6e6777540fb6b33befe9300da7d2f901c86fd",
+    "raw/attempt-0004.tar.gz": "44e18f09100004855e2e9f23be48072b95c0c96a5c226e943ec1c2bdc2202c5a",
+    "raw/attempt-0005.tar.gz": "dd39b7039e5b6b407501a859aa2838249bb3a878273ca01c9edeee66c28b3cae",
+    "raw/attempt-0006.tar.gz": "04de765d7288c6669bef1907411f6f8b18db1fb968e2e4fd42e9d33c3abcd4c5",
+    "raw/attempt-0007.tar.gz": "3c9c5220e7ba03dcd7f829ec371d7ed13586a4a59725d94b78fd555669298679",
+    "raw/attempt-0008.tar.gz": "5fc9910b251064d96a37dd2773256ceb59d9bb7c5011d5cc5ee4f9a58dc7b561",
+    "raw/attempt-0009.tar.gz": "ca0b401b004c62ea60f46a80c0cfcdb2d553c65b93e0ffce38f7c80d052370dd",
+    "raw/attempt-0010.tar.gz": "0462cb3b3593996f77265bd02237bf8765fb5beb871e27d9662163f38da7c84a",
+    "raw/attempt-0011.tar.gz": "1e0de9cbaaa03aace897a489d8f61040f59681b46694fca77ea969b2b7211d74",
+    "raw/attempt-0012.tar.gz": "8bf943c856acbbd432786951ac4bd0b1d814dc409197bdb1571ef85a442df470",
+    "raw/attempt-0013.tar.gz": "100810aec2d08fa1bcbf4defe571aae003de804319a3740e1df962aac6746aa0",
+    "raw/attempt-0014.tar.gz": "9378491ea9724c0329452a20112a124c19995b225280a1a67db9318096d2221a",
+    "raw/attempt-0015.tar.gz": "9a8d77672b4f5c83feadc2c17326155a9e3c01bdc879f13104fc14c9cfa86b37",
+    "raw/attempt-0016.tar.gz": "8a8a4dba1d9084acfc1373b34a263d02a4af25c8839c1c605c2edf7c30f776e0",
+    "raw/attempt-0017.tar.gz": "43ea0bb0cd391b437572eb32953f0d19ee90e140308621a5e7f8eda2453acda7",
+    "raw/attempt-0018.tar.gz": "13bf7e7280c9470ae202dae3be90cd71e88c92798de642f70a0212c64cb7e5a2",
+    "raw/attempt-0019.tar.gz": "dbee300f32183212231674f4caeed3fbb779f90f58b6f12d92da78e9cf8ace53",
+    "raw/attempt-0020.tar.gz": "929dc5603dd87e58315d0c7c32db9d31a8ce712badb737ab1ccba35ea4145047",
+    "raw/attempt-0021.tar.gz": "d8324863a0dc36719655cfb2ef2925091b8b3bbfab56d0468ed9ae9b7b6ab695",
+    "raw/attempt-0022.tar.gz": "f2f247260a45b41f1350220788650a1ec2dbfb0ae0f345d8044b94ec664bb31c",
+    "raw/attempt-0023.tar.gz": "d958e5b4766c83779251e303fcd69a58f9d0b02a0bfc71c873fd4c087a5667eb",
+    "raw/attempt-0024.tar.gz": "d087fd5ae832f4a6e841678e7c49e227d6b614c1c53dabf23cb901ae03d4adad",
+    "raw/attempt-0025.tar.gz": "5a5785afcad2a3b5b4e0e89f7b83c453286715284344d9516f6cf4ef51cd260e",
+    "raw/attempt-0026.tar.gz": "c51457ecd55f644dd83fac79febabbfe83fd37f782fc719ddfe48c1014de6bec",
+    "raw/attempt-0027.tar.gz": "66cf9b5ca5a73bb601e92037711ba182597b41b23fc1130ad30a4a0b0d101c85",
+    "raw/attempt-0028.tar.gz": "51eacfdf94ed35dba2b548b472caf76ee0f16d97e4a3600479a568db363d5c5e",
+    "raw/attempt-0029.tar.gz": "e852c24b0eba225f399919ef93bd2b9cbf7e4e7693d2e78dfc0e12646d4c62ab",
+    "raw/attempt-0030.tar.gz": "9f4cbe9b6b0f55f5f96324fff1fa675f84816045490b9707237dfe6ed160e529",
+    "raw/attempt-0031.tar.gz": "c360916c5ffe057fce2740c5909ab48d0f0e54e25c018e808a6f4334bbdea17b",
+    "raw/attempt-0032.tar.gz": "f8966286acd025d4ff29bd5e46be10ac4f1d33cbff5a65ebf27470b41498d0f3",
+    "raw/attempt-0033.tar.gz": "db56b220d4a8e45fd623637e788fa791e60d013193edab03d925d7d8a272ba11",
+    "raw/attempt-0034.tar.gz": "b2bd6b68495347e10f532ecdcd650d6a941fadebce771beb452dc5ba9fc1dc11",
+    "raw/attempt-0035.tar.gz": "e4b5da9a4fe0acbe474ea2fd83836a519e19f450e65dc0ad70905ec0165a4766",
+    "raw/attempt-0036.tar.gz": "7ce9bbf041073f8535c66ccfc8c0f82db68bca3b7c3bbce5a0e40112133ab9b5",
+    "raw/attempt-0037.tar.gz": "95b7f3f4bafab45ed8346a73e32e1af96e8346386a943661ecda9e78ca4f8b44",
+    "raw/attempt-0038.tar.gz": "57a4d03b1482ca1e8297de8e9e30b18db6a01299107ad331d7c659ca9c7d461b",
+    "raw/attempt-0039.tar.gz": "5f020627d79ba6db2b761bff662f55a25e7a6bc1338e14e46c50c9781dc9f22e",
+    "raw/attempt-0040.tar.gz": "98c8871da88f8a49079b564167ce5d28675bb0b3e394557b5a620a323f9f7949",
+    "raw/attempt-0041.tar.gz": "b730d9de88dba2312820463d0351f7b8f504e369bc14d8303556bdd676807f90",
+    "raw/attempt-0042.tar.gz": "bb9ec739a662e2ee9a16d711bcb185420b0c82be284f628fc02a829dd0ecd536",
+    "raw/attempt-0043.tar.gz": "48c5b55421879e15bb9380ff610912dc880b5060c15fce4c941212a97f135143",
+    "raw/attempt-0044.tar.gz": "01cefa6306d36874b69b6173503b5744ddfadd7db8db35d0896558593c9c9c46",
+    "raw/attempt-0045.tar.gz": "64f0f8116ceec0be065d1aef21f4c8728270b488eb89f03280c746b407656ede",
+    "raw/attempt-0046.tar.gz": "380805bf4a5767716bab2137a09b3f09038ad35483b3f248346b258e28dc55b0",
+    "raw/attempt-0047.tar.gz": "317d07dcbe87777fad4060c89c3622d101b15d14983afca826a4f0448d0527aa",
+    "raw/attempt-0048.tar.gz": "0de19831c08eddbe01c7246d9fad0b7a63e4df5f99ec7b7210da0ff4e8f62e82",
+    "raw/attempt-0049.tar.gz": "394622ff99ccb1fb26720081c45d978b3e73c41bcad6f7c7124fe7b91f745b29",
+    "raw/attempt-0050.tar.gz": "e442a92a308f04073193af30b14bcff2fddccdddd34787c58266105ee1e042c1",
+    "raw/attempt-0051.tar.gz": "95fc8bdbd1ca27fca50e309dda8bdcef29b0f6a4ab7be29c9cb9bb2fb53849b8",
+    "raw/attempt-0052.tar.gz": "20db2d1e39cf68989b631f40635a0854e90dc5765cc6ad17e188a49d6a76c0c2",
+    "raw/attempt-0053.tar.gz": "93b5f196f15eb02a3174f201c4a1a2efc6f2216b6a4ad32a37ede57dbddc6960",
+    "raw/attempt-0054.tar.gz": "d9bd3046badfc1f31593afd7e49466a841889ded9d39c6fa9174b2cfbd820a00",
+    "raw/attempt-0055.tar.gz": "d205188b4e0f22dd464978eaf49d97e45ed56b8d25f164dab356f58ac3cc33e7",
+    "raw/attempt-0056.tar.gz": "47ffbd0f59203f1f982cb6df0b766d78300afbaef8ff18da0d562944f2b76fb0",
+    "raw/attempt-0057.tar.gz": "7745350eb57f2f73e6253ee7d01c1d225de4a154d122534071c190594dfb8848",
+    "raw/attempt-0058.tar.gz": "a513843ba06b6df073ae847bbcae990e45bed71f68ca7758042d5074e39aaee4",
+    "raw/attempt-0059.tar.gz": "efc4a3ddd4dc0700369aac7c084912f7bf39a0144443f69623f800bc6685945f",
+    "raw/attempt-0060.tar.gz": "623b1d8b80ef34037fdae078fe442b6bb75fd79171eb610d372355a6b9e79827",
+    "raw/attempt-0061.tar.gz": "b34e0c6d895214f2dbf499eb16a6a553aeec11b29b4009e3491169e05e9437ad",
+    "raw/attempt-0062.tar.gz": "1b3dbdf6bf832cb72a5e093333a486d0ad98f25adaec2f274d5e2a18e63c8133",
+    "raw/attempt-0063.tar.gz": "c7dd6860531c52ea28ea671b828af47eaf82776006aa8a00dbcca29002a77fb9",
+    "raw/attempt-0064.tar.gz": "7b9d0818d1f5bd3ab1539a9254b0774bd4a262a93f2ad7e77fb6a37b897f1ac0",
+    "raw/attempt-0065.tar.gz": "a7bc26e71b007cbb86735b02a8a00f54d91daae187164c2c0f65994ccffdf5e5",
+    "raw/attempt-0066.tar.gz": "e5f33e2b01d11581506b12f8c9cdd4dc8099ec5c3588762cde2b14e45fbb4a4a",
+    "raw/attempt-0067.tar.gz": "fabbd02f72d0feaaf3c1db6ff6237875ba11a3a8b091de9e3bcc19e544a191ce",
+    "raw/attempt-0068.tar.gz": "366e62b0aec7bec247d3367901d454239fa29e71578addffc29f8ce4a41bd2cf",
+    "raw/attempt-0069.tar.gz": "ae9f37ca54123cad41f9dd0eb583d2736d2a1fbbc397961b9f34aeb0ba42b3cb",
+    "raw/attempt-0070.tar.gz": "4bbed28272fc60b8494ecf8ee0e4a29553931950755830820c8cdce09d8c3a08",
+    "raw/attempt-0071.tar.gz": "b02cc79b299603572d1e95b4ac95f515fed9e330adfff1107fb04f4eca0054af",
+    "raw/attempt-0072.tar.gz": "561bede1cfdee8f07452e9c63a772779060b5a51d5194952cc0f72f79f646bd9"
+  },
+  "started_utc": "2026-12-09T01:17:22.161689+00:00",
+  "study": "producer-credit",
+  "version": "0.10.10"
+}
