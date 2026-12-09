@@ -4,6 +4,8 @@ Framework **0.10.15** addresses PR #133. The reviewed baseline was `2a6306e` (0.
 
 The benchmark follow-up compares the exact Milestone 10 base and remediated runtime on dedicated macOS ARM64 and Linux ARM64. It includes nanomsg for recorded fixed-size, mixed-size, FIX, and JSON IPC, plus matched linkage, QueueFull, and operator plots. [Matched benchmark report and figures](BENCHMARKS.md)
 
+Reciprocal builds reproduced the one-credit macOS loss by changing only the QueueFull diagnostic strings. On Linux, exact-base relinks reproduced the scale of the saturated p99 increase. The report also includes the reciprocal catalog and pressure-sampling controls. [Regression isolation report and figures](REGRESSION-ISOLATION.md)
+
 ## Findings and checks
 
 | Finding | Change and qualification |
