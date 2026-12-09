@@ -20,7 +20,7 @@ Framework **0.10.15** addresses PR #133. The reviewed baseline was `2a6306e` (0.
 | Borrowed decoder lifetimes | Compile-time checks reject temporary owning vectors and arrays and admit lvalue buffers and borrowed spans. |
 | Converter deployment | CMake copies both scripts next to the built validator. A shared build using a custom runtime binary directory passed conversion with default validator discovery. |
 | Missing retained provenance | The verifier compares the expected file set before hashing. A regression test omits the CMake cache. All 108 hosted QueueFull trials still replay from the original archive. |
-| Concurrent pressure sampling | Live tests return credit while sampling both Queue profiles and retire an ephemeral endpoint during sampling. Successful samples conserve credit. A deterministic test forces retry exhaustion and retirement. |
+| Concurrent pressure sampling | Live tests return credit while sampling both Queue profiles and retire an ephemeral endpoint during sampling. Successful samples conserve credit. Deterministic tests force retry exhaustion, retirement, and a broker disconnect before descriptor transfer. |
 | Independent-process linkage | Static and shared builds run the same Linux ARM64 transport worker, with matched separate producer and consumer processes and verified completions. |
 
 ## Operator measurements
@@ -67,7 +67,9 @@ Shared linkage completed the offered rate in every paced workload. It delivered 
 
 ## Native checks and retained evidence
 
-Strict Release ran 1,357 macOS ARM64 and 1,372 Linux ARM64 CTest entries. The default suites skipped the one opt-in real exhaustion test, which passed separately on both platforms. The delayed Audit shutdown and the five-process outcomes passed. The live two-size sweep rejected 32 measured messages before collecting and verified the 96-message control.
+Strict Release at `37b19c1` ran 1,358 macOS ARM64 and 1,373 Linux ARM64 CTest entries with no failures. The default suites skipped the one opt-in real exhaustion test, which passed separately on both platforms at `781f08b`. The delayed Audit shutdown and the five-process outcomes passed. The live two-size sweep rejected 32 measured messages before collecting and verified the 96-message control.
+
+The first hosted Linux ARM64 shared run failed while an observer sampled a retiring ephemeral Source. A broker that closed an already connected client before sending its descriptor was reported as a protocol error. A controlled socket test reproduced that error on both native platforms. At `37b19c1`, broker discovery treats that disconnect as unavailable and can try the other broker. Malformed replies still report an I/O error. The socket regression and both ephemeral pressure tests passed 100 repetitions each on both native platforms. The fix runs during broker discovery, outside steady-state sending and receiving. The archive preserves the initial hosted log and native attempts in `angaria-pr133-broker-qualification.tar.gz`. [Initial hosted failure](https://github.com/smangano/angaria/actions/runs/48296592062/job/148277525155)
 
 The archive ID is `2026-12-09-independent-review-781f08b`. It retains configure and test output, every benchmark cohort and setup failure, worker provenance, raw process transcripts and samples, both driver scripts, and the replay verifier. The checked-in benchmark entry point is `angaria_operator_scaling`. Prepare a Session with `prepare` and run each `pressure` or `render` observation in a separate process. [Operator worker](../../operator_scaling.cpp) · [Archive checksums](evidence.json)
 
