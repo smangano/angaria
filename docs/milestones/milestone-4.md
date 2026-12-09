@@ -170,7 +170,7 @@ The step-4.11 measurements exposed substantial preparation cost. Step **4.12**, 
 
 Completion requires real mapped publication and delivery across independent processes, retained-log recovery after ring overwrite, optional gap reporting, full-log progress, and repeatable producer/consumer recovery. Benchmarks report the cost of the existing blocking session gate; no lock-free, starvation-free, hard-real-time, or power-loss claim is introduced.
 
-Automatic CI runs Linux x86_64, Linux ARM64, and macOS ARM64. Intel macOS ARM64 qualification remains [request-only](../native-storage.md#request-macos-x86_64-qualification). The integration PR records results for its exact commit, with all supported runtime/format boundaries and primer examples reviewed together.
+Automatic CI runs Linux x86_64, Linux ARM64, and macOS ARM64. macOS x86-64 qualification remains [request-only](../native-storage.md#request-macos-x86_64-qualification). The integration PR records results for its exact commit, with all supported runtime/format boundaries and primer examples reviewed together.
 
 Publishing fan-out follows milestone 6, eventfd waiting milestone 7, segmented storage/reclamation milestone 8, advanced Fields/serializers milestone 9, and generalized native export/replay/migration tools milestone 10.
 

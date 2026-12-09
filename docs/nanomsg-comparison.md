@@ -65,6 +65,6 @@ These short fresh cohorts measure bounded completed work, **not sustained capaci
 
 ## Request hosted qualification
 
-Apply the `compare-nanomsg` PR label to request the optional workflow against that immutable PR head. It runs correctness qualification on Linux x86_64, Linux ARM64, and macOS ARM64, then records the full matrix on Linux x86_64. The artifact `ipc-comparison-linux-x86_64` retains all measured attempts for 14 days. Manual dispatch is also available on branches containing the workflow. Ordinary CI and request-only Intel macOS ARM64 qualification keep their existing behavior. Relabel to run again after a source change; the label alone does not schedule every push.
+Apply the `compare-nanomsg` PR label to request the optional workflow against that immutable PR head. It runs correctness qualification on Linux x86_64, Linux ARM64, and macOS ARM64, then records the full matrix on Linux x86_64. The artifact `ipc-comparison-linux-x86_64` retains all measured attempts for 14 days. Manual dispatch is also available on branches containing the workflow. Ordinary CI and request-only macOS x86-64 qualification keep their existing behavior. Relabel to run again after a source change; the label alone does not schedule every push.
 
 Fan-out, multiple-producer Source selection, native Publishing acceptance, long-running capacity sweeps, and recorded/unacknowledged delivery are later [qualified phases](nanomsg-comparison-plan.md#topology-and-implementation-phases). They are not results produced by this executable.

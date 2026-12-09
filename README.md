@@ -6,7 +6,7 @@
 
 Angaria is a C++20 library for bounded inter-process messaging on one Linux or macOS host. Applications declare the Tasks, message schemas, and Queues in a Session before opening messaging endpoints. Use recorded Queues for messages you need to recover or replay, and ephemeral Queues for live-only traffic.
 
-> **Development status.** Angaria is in the 0.x series. APIs, configuration, and native Session formats may change between development versions. Check the compatibility notes before reusing a Session. [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+> **Development status.** Angaria is in the 0.x series. APIs, configuration, and native Session formats may change between development versions. Check the [compatibility notes](docs/milestones/milestone-10-native-qualification.md#reusing-a-session) before reusing a Session. [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## What Angaria provides
 
