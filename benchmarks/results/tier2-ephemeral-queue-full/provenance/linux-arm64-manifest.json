@@ -1,0 +1,754 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 2,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 4,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 5,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 6,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 7,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 8,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 9,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 10,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 11,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 12,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 13,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 14,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 15,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 16,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 17,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 18,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 19,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 20,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 21,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 22,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 23,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 24,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 25,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 26,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 27,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 28,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 29,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 30,
+      "case": "paced100k",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "offer_rate": 100000,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 31,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 32,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 33,
+      "case": "depth64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 64,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 34,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 35,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 36,
+      "case": "depth1",
+      "dimensions": {
+        "budget_ms": 30000,
+        "inputs": 1,
+        "layout": "distinct",
+        "messages": 16384,
+        "payload_bytes": 64,
+        "ring_slots": 1,
+        "warmup": 2048
+      },
+      "profile": "ephemeral-none",
+      "revision": "baseline",
+      "round": 4
+    }
+  ],
+  "builds": {
+    "baseline": {
+      "compiler": {
+        "argv": [
+          "/usr/bin/c++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "coordinator_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "executable": "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_source_selection_comparison",
+      "executable_architecture": {
+        "argv": [
+          "file",
+          "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_source_selection_comparison"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_source_selection_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=e5af389ed78d1adb99e0938e7aeff331a0dd25e7, for GNU/Linux 3.7.0, not stripped"
+      },
+      "hardware_optional": {
+        "argv": [
+          "lscpu"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "Architecture:                            aarch64\nCPU op-mode(s):                          32-bit, 64-bit\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               ARM\nModel name:                              Neoverse-N2\nModel:                                   0\nThread(s) per core:                      1\nCore(s) per socket:                      4\nSocket(s):                               1\nStepping:                                r0p0\nBogoMIPS:                                2000.00\nFlags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16\nL1d cache:                               256 KiB (4 instances)\nL1i cache:                               256 KiB (4 instances)\nL2 cache:                                4 MiB (4 instances)\nL3 cache:                                128 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; CSV2, BHB\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+      },
+      "host": {
+        "machine": "aarch64",
+        "node": "runnervm8zzg9",
+        "processor": "aarch64",
+        "release": "7.0.0-1020-azure",
+        "system": "Linux",
+        "version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026"
+      },
+      "logical_cpus": 4,
+      "sha256": {
+        "CMakeCache.txt": "23d0ebc07e2353b919e0075ba2260f0576f59e0ccb0cf73022fc757391e68e01",
+        "angaria-flags.make": "2ba107b7f7e8ec4be2a8549e5022a9c87080bd21ebe0be0be8f8cc939c4918f3",
+        "angaria-link.txt": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50",
+        "angaria.a": "495c6e9da3a3419e4dcea4d0b0f2ae287cb7940b806d14ebc8e036c5d8d787d0",
+        "angaria_ipc_comparison-flags.make": "52ac2a246c5972a117d0bd1f46173cf0da2329d30250cb27c3dd51c3da96960c",
+        "angaria_ipc_comparison-link.txt": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b",
+        "angaria_source_selection_comparison-flags.make": "03ec2d3d815ca252cfe9af3272729dcde1709a3f6a5f6e5dbc955809919a6924",
+        "angaria_source_selection_comparison-link.txt": "ac45e2b2f66d8a74d917cc16c5b799e504c698d9622b56cab63b5f8df77c6a65",
+        "executable": "44ce93a5d85d3eab9315d32d18106d93f97d8b124a3bb35152b96b5c4868af12",
+        "nanomsg.a": "a8e9dd5ef6fc14a61b67fd5917e4d9a6feee529690fdc23ccfb16b3661e98e93"
+      }
+    },
+    "candidate": {
+      "compiler": {
+        "argv": [
+          "/usr/bin/c++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "coordinator_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "executable": "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_source_selection_comparison",
+      "executable_architecture": {
+        "argv": [
+          "file",
+          "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_source_selection_comparison"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_source_selection_comparison: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=e36463d3c38dcb64e3e912e6dd692b7ce87e2e56, for GNU/Linux 3.7.0, not stripped"
+      },
+      "hardware_optional": {
+        "argv": [
+          "lscpu"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "Architecture:                            aarch64\nCPU op-mode(s):                          32-bit, 64-bit\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               ARM\nModel name:                              Neoverse-N2\nModel:                                   0\nThread(s) per core:                      1\nCore(s) per socket:                      4\nSocket(s):                               1\nStepping:                                r0p0\nBogoMIPS:                                2000.00\nFlags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm uscat ilrcpc flagm sb paca pacg dcpodp sve2 sveaes svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16\nL1d cache:                               256 KiB (4 instances)\nL1i cache:                               256 KiB (4 instances)\nL2 cache:                                4 MiB (4 instances)\nL3 cache:                                128 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; CSV2, BHB\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+      },
+      "host": {
+        "machine": "aarch64",
+        "node": "runnervm8zzg9",
+        "processor": "aarch64",
+        "release": "7.0.0-1020-azure",
+        "system": "Linux",
+        "version": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026"
+      },
+      "logical_cpus": 4,
+      "sha256": {
+        "CMakeCache.txt": "dff49e8d96a632b7da7e307baea5497955ef7c43f3f3fb336e4bf3765861bd10",
+        "angaria-flags.make": "0fd60b02f7da5dbf8521595af0d691de45514959ea96c854ac3376b0b270be90",
+        "angaria-link.txt": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50",
+        "angaria.a": "efc628a1ac14d6a5f5c1711bf188d928527d231503cac1179308c74500c49a47",
+        "angaria_ipc_comparison-flags.make": "c7dc1e7c4af5f372f1344f739e4841a9d5b7e97da3f6d5933aed9c72aeaac208",
+        "angaria_ipc_comparison-link.txt": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b",
+        "angaria_source_selection_comparison-flags.make": "f7ca5e1167981c608841964bdbb781c41b9ac15f1ef66413129c263ddf81ca92",
+        "angaria_source_selection_comparison-link.txt": "ac45e2b2f66d8a74d917cc16c5b799e504c698d9622b56cab63b5f8df77c6a65",
+        "executable": "dc92fa0e4097001788c0088b7649a67fb76ab99b0313e5c4f15908c7b8381b69",
+        "nanomsg.a": "286ec770a2125508d475f552f37ace645dfe93d4fdaa9a83c7b090052c843ec2"
+      }
+    }
+  },
+  "commits": {
+    "baseline": "2b9f378313de52d2aeade4b7aa99de9258dbe1a5",
+    "candidate": "bd867357e1d07eb6752ed191f2706c2cfc778790"
+  },
+  "cpus": {
+    "consumer": 3,
+    "producer-0": 0
+  },
+  "dependency": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "failures": [],
+  "finished_utc": "2026-12-09T01:18:33.883845+00:00",
+  "format": "angaria-tier2-transport-v1",
+  "host": "linux-arm64",
+  "raw_sha256": {
+    "raw/attempt-0001.tar.gz": "b8e22c50c9c67f1b788cb70e64a6de4609275aa9f019d0eb5483ecdc72c0d04f",
+    "raw/attempt-0002.tar.gz": "eb76ca7178a459391db17db43cd1093fdfda325424ca078992abae461696e75a",
+    "raw/attempt-0003.tar.gz": "10df38c93980e5afc11b2c727cda70419af3d63ee9458b401c3510b60003ca8f",
+    "raw/attempt-0004.tar.gz": "98cc84210082386d44d2fb49377bd6c73c2e0019386fd704e4d16f9717e6f68f",
+    "raw/attempt-0005.tar.gz": "c66ff2ccc6b09b9c1dfb4a115b426d5ee12cb48e197a4d1212a114a79da3b90a",
+    "raw/attempt-0006.tar.gz": "3e46a9700817d821ed296d3cd2524de558a444b3b29a3a4f5e0e7d754451215e",
+    "raw/attempt-0007.tar.gz": "41e40b039ad2d7c86039d068b440e7652118add36c36927976687c2c9825235e",
+    "raw/attempt-0008.tar.gz": "5b917d200cc840763e68e6fe658301cddbdf24b8241a4b01206bdbd87ea457a5",
+    "raw/attempt-0009.tar.gz": "ac20e663f6ddfe0463d8f81707f4871e07a02ab8ff6ef7d6f66a6a1a2498398c",
+    "raw/attempt-0010.tar.gz": "34fafd5cee8e3ed875508d42ee0b9628017be3b6a289d7e8c95b6394a19ede3a",
+    "raw/attempt-0011.tar.gz": "e30bc7353a66342a3822d538a036137d6588eb9ea35596f4a1e19ef7567e133f",
+    "raw/attempt-0012.tar.gz": "8bf063ff263b15ed2a5a96557e576f0b2d0c2f3a9752336a74800daf0a90a929",
+    "raw/attempt-0013.tar.gz": "4250987f094617505a71c15cf0a57aa5f3910b7bea9245026d9547b852bf204b",
+    "raw/attempt-0014.tar.gz": "49dab7fd077d54c2eee23c234b3de4ff124fa52f9da4a0a28e6443b30ea0c463",
+    "raw/attempt-0015.tar.gz": "a902abe35bb867c88f3e7fa1873049ce05fd2ede707e29c37c3fb3ed0e703ba1",
+    "raw/attempt-0016.tar.gz": "d7bf44b70517fbf89da450ceda58d631aeced1a5398e2b97e4d0366e9886829b",
+    "raw/attempt-0017.tar.gz": "7067686f62fbbaedd2135115987b64c00e02460cb606f97a6cc478e7b3d29478",
+    "raw/attempt-0018.tar.gz": "759c4942754e5cdfd19d5a2bf2a0266cea20f84594481af991a53da501569237",
+    "raw/attempt-0019.tar.gz": "206b48e2d51e109eae4db16619e5cd37671ed7386980e6e4972394a53a6d8687",
+    "raw/attempt-0020.tar.gz": "3559360e56f2fda4ecbc5af0085a10669ad378b1116acacd14eee583c5253833",
+    "raw/attempt-0021.tar.gz": "8de09e681982d70044919cc451f9a8c2c4f9e7604eb990bf061068a564b81413",
+    "raw/attempt-0022.tar.gz": "8e987a43649483018b47cba96b7784b2bd0c134c9fa7fb987faea847bbba17fa",
+    "raw/attempt-0023.tar.gz": "19df081697bf22bd8ff0a5266a7cc081c82d73bfd58d5a1f92c968b2124980d1",
+    "raw/attempt-0024.tar.gz": "1fc33d7325e7c14ae7d510fb12418b51c979549b342ff790388e9624a5384ab0",
+    "raw/attempt-0025.tar.gz": "f318e9f0ce374141165eded1ceedafd8e59f3253da661b5d9fa9318333e682d1",
+    "raw/attempt-0026.tar.gz": "cb713dc63adc30ab7922fc1f0b295fc53ace839f4e170b0ba17351a3bc086329",
+    "raw/attempt-0027.tar.gz": "9ae5a539f348ebafdd198c5fc7bd0c14b64518ead1dadb3457a8e47ab1f156cd",
+    "raw/attempt-0028.tar.gz": "e813cd3b0e855bcf29b4dcb300d1b8cf70c9a5dea92a058fff1b269b4ca01cd1",
+    "raw/attempt-0029.tar.gz": "53ccc273a68c0f2bcb76a39564054b3b5f0a32cbeb943620d29835482dc57a04",
+    "raw/attempt-0030.tar.gz": "2727e3d75bc1066fd002530e83fde85b9941c39fb5a235874078da3e15c4696f",
+    "raw/attempt-0031.tar.gz": "609a12f23824ef3e2851f2bd6caeed6a29c503132d406861179db369d5925238",
+    "raw/attempt-0032.tar.gz": "ad35b083996856065268507f98a2935ba54e6c44e5b68acd3815250666925a0b",
+    "raw/attempt-0033.tar.gz": "a1047173d6115a9543829a23b439699d8bc2b414063a82939401fb26097c7fd6",
+    "raw/attempt-0034.tar.gz": "8361d8a156af7db0d924b53bfc940e0b912a9bdfa203e69e95cc62f8df08985b",
+    "raw/attempt-0035.tar.gz": "d6f3fe00fec943d9c19524326d1005814e8bb6757717bce2e1010ce43189c362",
+    "raw/attempt-0036.tar.gz": "ede52542870d86fe2d56f2098f354f54f76bf046627435d03c87c30d6b71f08b"
+  },
+  "started_utc": "2026-12-09T01:17:40.854087+00:00",
+  "study": "ephemeral-queue-full",
+  "version": "0.10.10"
+}

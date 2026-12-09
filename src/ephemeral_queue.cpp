@@ -629,7 +629,7 @@ namespace angaria
 
   Result<std::uint64_t> EphemeralQueueWriter::send(PublicationId publication, MessageView message)
   {
-    return protect<Result<std::uint64_t>>([&]
+    return protect<Result<std::uint64_t>>([&]() -> Result<std::uint64_t>
     {
       const auto lock = lock_endpoint(_state);
       auto& region = active_region(*_state);
@@ -670,7 +670,7 @@ namespace angaria
       }
       if (tail - credit == _state->_options._capacity)
       {
-        runtime_fail(ErrorCode::QueueFull, "ephemeral.credit", "The shared Queue has no free slot");
+        return Error{ErrorCode::QueueFull, "The shared Queue has no free slot", "ephemeral.credit"};
       }
       if (tail == sequence_limit)
       {
