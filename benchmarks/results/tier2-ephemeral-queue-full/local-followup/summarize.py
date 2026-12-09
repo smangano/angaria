@@ -1,4 +1,4 @@
-"""Pool verified Mac cohorts and keep the hosted paced comparison beside them."""
+"""Pool verified local cohorts and keep the corresponding hosted control."""
 import argparse
 import json
 from pathlib import Path
@@ -8,9 +8,12 @@ sys.path.insert(0, str(Path.cwd() / "benchmarks"))
 import tier2_transport_ab as matched
 
 
-def summary(archive, hosted_summary):
+def summary(archive, hosted_summary, platform):
+    cohorts = ("one", "two", "three")
+    if platform == "mac":
+        cohorts += ("extended-paced", "extended-unpaced")
     records = []
-    for index, cohort in enumerate(("one", "two", "three", "extended-paced", "extended-unpaced")):
+    for index, cohort in enumerate(cohorts):
         block = archive / cohort
         manifest = json.loads((block / "manifest.json").read_text())
         if manifest["failures"] or not (block / "summary.json").is_file():
@@ -25,10 +28,12 @@ def summary(archive, hosted_summary):
             records.append(row)
 
     hosted = json.loads(hosted_summary.read_text())
-    return dict(mac=matched.summarize(records),
-                hosted_paced=next(row for row in hosted if row["case"] == "paced100k"),
-                measured_attempts=len(records),
-                measured_publications=sum(row["metrics"]["verified"] for row in records))
+    reference_case = "paced100k" if platform == "mac" else "depth1"
+    reference_key = "hosted_paced" if platform == "mac" else "hosted_pressure"
+    return {platform: matched.summarize(records),
+            reference_key: next(row for row in hosted if row["case"] == reference_case),
+            "measured_attempts": len(records),
+            "measured_publications": sum(row["metrics"]["verified"] for row in records)}
 
 
 if __name__ == "__main__":
@@ -36,6 +41,7 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("hosted_summary", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--platform", choices=("mac", "neo"), default="mac")
     options = parser.parse_args()
-    options.output.write_text(json.dumps(summary(options.archive, options.hosted_summary),
+    options.output.write_text(json.dumps(summary(options.archive, options.hosted_summary, options.platform),
                                         indent=2, sort_keys=True) + "\n")
