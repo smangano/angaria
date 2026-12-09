@@ -1,0 +1,1951 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 2,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 3,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 4,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 5,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 6,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 7,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 8,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 9,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 10,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 11,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 12,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 13,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 14,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 15,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 16,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 17,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 18,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 19,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 20,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 21,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 22,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 1
+    },
+    {
+      "attempt": 23,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 1
+    },
+    {
+      "attempt": 24,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 1
+    },
+    {
+      "attempt": 25,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 26,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 27,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 28,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 29,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 30,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 31,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 32,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 33,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 34,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 35,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 36,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 37,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 38,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 39,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 40,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 41,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 42,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 43,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 44,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 45,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 46,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 2
+    },
+    {
+      "attempt": 47,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 2
+    },
+    {
+      "attempt": 48,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 2
+    },
+    {
+      "attempt": 49,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 50,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 51,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 52,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 53,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 54,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 55,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 56,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 57,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 58,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 59,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 60,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 61,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 62,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 63,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 64,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 65,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 66,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 67,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 68,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 69,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 70,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 3
+    },
+    {
+      "attempt": 71,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 3
+    },
+    {
+      "attempt": 72,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 3
+    },
+    {
+      "attempt": 73,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 74,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 75,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 76,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 77,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 78,
+      "case": "main-d8-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 8,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 79,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 80,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 81,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 82,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 83,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 84,
+      "case": "main-d4-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 4,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 85,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 86,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 87,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 88,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 89,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 90,
+      "case": "main-d2-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 2,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 91,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 92,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 93,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-required",
+      "revision": "baseline",
+      "round": 4
+    },
+    {
+      "attempt": 94,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "candidate",
+      "round": 4
+    },
+    {
+      "attempt": 95,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "control",
+      "round": 4
+    },
+    {
+      "attempt": 96,
+      "case": "main-d1-p64",
+      "dimensions": {
+        "budget_ms": 30000,
+        "credits": 8,
+        "destinations": 1,
+        "history": 2048,
+        "messages": 16384,
+        "pause_at": 0,
+        "pause_ms": 0,
+        "payload_bytes": 64,
+        "warmup": 2048
+      },
+      "profile": "native-none",
+      "revision": "baseline",
+      "round": 4
+    }
+  ],
+  "builds": {
+    "baseline": {
+      "compiler": {
+        "argv": [
+          "/usr/bin/c++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "coordinator_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "executable": "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_publishing_comparison",
+      "executable_architecture": {
+        "argv": [
+          "file",
+          "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_publishing_comparison"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/home/runner/work/angaria/angaria/build/tier2-baseline/angaria_publishing_comparison: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=1ceda74f4a838379b399d8f1e075b6013281b074, for GNU/Linux 3.2.0, not stripped"
+      },
+      "hardware_optional": {
+        "argv": [
+          "lscpu"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) 6975P-C\nCPU family:                              6\nModel:                                   173\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5400.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq monitor vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd ida arat vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities\nVirtualization:                          VT-x\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               128 KiB (2 instances)\nL2 cache:                                4 MiB (2 instances)\nL3 cache:                                480 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS Not affected; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+      },
+      "host": {
+        "machine": "x86_64",
+        "node": "ip-10-0-128-45",
+        "processor": "x86_64",
+        "release": "7.0.0-1018-aws",
+        "system": "Linux",
+        "version": "#19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026"
+      },
+      "logical_cpus": 4,
+      "sha256": {
+        "CMakeCache.txt": "1f7b52412bf60a2de41244e8b48e3a9ae43c4438d74f3bf5a3d64c43a6ddc3f3",
+        "angaria-flags.make": "2ba107b7f7e8ec4be2a8549e5022a9c87080bd21ebe0be0be8f8cc939c4918f3",
+        "angaria-link.txt": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50",
+        "angaria.a": "60be5d1047a3c604ed00018d61bfdf872e8d126e50bc6405e233bc4187fa45a5",
+        "angaria_ipc_comparison-flags.make": "52ac2a246c5972a117d0bd1f46173cf0da2329d30250cb27c3dd51c3da96960c",
+        "angaria_ipc_comparison-link.txt": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b",
+        "angaria_publishing_comparison-flags.make": "5623e9fe12ec6c898649a2302937edece3fa031db84a374da1ec452824948d0f",
+        "angaria_publishing_comparison-link.txt": "d0f447029d235fefca5e219b097c12da7508e2ac7d466372fa19b13838653425",
+        "executable": "68d4af7d5549d585f63008c4000ecd2620b2c77777856df83632ede7e3a3f439",
+        "nanomsg.a": "9d169fa13ca8e50011f9fd51fbb3a77c925a082fa90487d05099c4676e28f1d2"
+      }
+    },
+    "candidate": {
+      "compiler": {
+        "argv": [
+          "/usr/bin/c++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      },
+      "coordinator_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "executable": "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_publishing_comparison",
+      "executable_architecture": {
+        "argv": [
+          "file",
+          "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_publishing_comparison"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "/home/runner/work/angaria/angaria/build/tier2-candidate/angaria_publishing_comparison: ELF 64-bit LSB pie executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=6cb80ede5114f9e3b6bee6c10367c994ebadac8f, for GNU/Linux 3.2.0, not stripped"
+      },
+      "hardware_optional": {
+        "argv": [
+          "lscpu"
+        ],
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) 6975P-C\nCPU family:                              6\nModel:                                   173\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5400.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq monitor vmx ssse3 fma cx16 pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd ida arat vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq rdpid bus_lock_detect cldemote movdiri movdir64b md_clear serialize amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities\nVirtualization:                          VT-x\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (2 instances)\nL1i cache:                               128 KiB (2 instances)\nL2 cache:                                4 MiB (2 instances)\nL3 cache:                                480 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS Not affected; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+      },
+      "host": {
+        "machine": "x86_64",
+        "node": "ip-10-0-128-45",
+        "processor": "x86_64",
+        "release": "7.0.0-1018-aws",
+        "system": "Linux",
+        "version": "#19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026"
+      },
+      "logical_cpus": 4,
+      "sha256": {
+        "CMakeCache.txt": "6dc7e784937658bc282a806e4c2d04ab9791cfaeec31761ece2e2736ce7c2848",
+        "angaria-flags.make": "0fd60b02f7da5dbf8521595af0d691de45514959ea96c854ac3376b0b270be90",
+        "angaria-link.txt": "0f62dad9479454f0d8b74115d39c71fe388a51e27a494df51758448f1163eb50",
+        "angaria.a": "7bee0bd1709353a267149d76a66bee86ef3d2d4ee119a479fbd50df657ee2312",
+        "angaria_ipc_comparison-flags.make": "c7dc1e7c4af5f372f1344f739e4841a9d5b7e97da3f6d5933aed9c72aeaac208",
+        "angaria_ipc_comparison-link.txt": "ae6788aaf5bec1b9e1f6c9fa93dc328a81bbe8645df4c7eee31105a3eeb2e53b",
+        "angaria_publishing_comparison-flags.make": "553546b03d1144f4e0b112b6617bf528412d5f46346a54a9b6693833224fad83",
+        "angaria_publishing_comparison-link.txt": "d0f447029d235fefca5e219b097c12da7508e2ac7d466372fa19b13838653425",
+        "executable": "1b94c0a022bc00c86ed0230247b28a5d532bfc64b6e0dca5dbc3c02d32d15eee",
+        "nanomsg.a": "38a5d8d82435b710a7ced64b8293b95cdb5d6ce45fcb70e7a840f8291675dd68"
+      }
+    }
+  },
+  "commits": {
+    "baseline": "2b9f378313de52d2aeade4b7aa99de9258dbe1a5",
+    "candidate": "1f6da695d79c72f5ba1336676f656b7725f69280"
+  },
+  "cpus": null,
+  "dependency": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "failures": [],
+  "finished_utc": "2026-12-09T01:25:12.056075+00:00",
+  "format": "angaria-tier2-transport-v1",
+  "host": "linux-x86-64",
+  "raw_sha256": {
+    "raw/attempt-0001.tar.gz": "56ba36c5368a2bb90c07bfaeb1ad111e1050e6b249f1790cfe5434cb2dbcba1a",
+    "raw/attempt-0002.tar.gz": "b511cb8c1b4587ae5a773c85f146068351139d741730774772aeefaecc39fb7e",
+    "raw/attempt-0003.tar.gz": "f4df8cc51e95c7c96d3eaa975316b401b0790fd36088c3d47bcace40530b11fa",
+    "raw/attempt-0004.tar.gz": "f01d882cd1d75b140ffcdf57119192175528cd433180836a77f131a8d6c0cc87",
+    "raw/attempt-0005.tar.gz": "c615bc974e9980eb0c0b5db399edab5fda6bb092edfc167d907227d6b6352903",
+    "raw/attempt-0006.tar.gz": "2e06c3097be9fbeb8201848ec06d25c6684b20d9b197210355e26189b6cc1c4f",
+    "raw/attempt-0007.tar.gz": "4b8650d674bac06ec914c76467a6f934d94eed0c1f10bb1b673a4466718ee80c",
+    "raw/attempt-0008.tar.gz": "927d9ddd113d86e7e071dd29af34d39ca1919ab88a0b8e3878a641354136670a",
+    "raw/attempt-0009.tar.gz": "1495a39c5dadb71ea111df4e435076bd313d3d7de7f2ab6f9aafdfcf28dc34bf",
+    "raw/attempt-0010.tar.gz": "b8d8d8c8ddd2fc47dad66c16a8735603c6831eb3d481c2554a3e1545edf0fe5c",
+    "raw/attempt-0011.tar.gz": "b6dbb2b4ce38e8e73c0b378c7bdb6e31b09b129217bdca2afde40bc2b4ca415d",
+    "raw/attempt-0012.tar.gz": "44963091d0b90413d551295799d58d7032cb19158839e8fa373251c69e90c92a",
+    "raw/attempt-0013.tar.gz": "c02a266cf770cf1b24cb6e140c92089484266142289c151cd0414b979a67b935",
+    "raw/attempt-0014.tar.gz": "fd59aa11cea1f2a218fa43c030499877f4c088220a90849aaa45a9af358c405d",
+    "raw/attempt-0015.tar.gz": "3562aefb1ce2e6ebf9ec9faa1f2659ecd2900e8c4412824e635f6d14ed7209b0",
+    "raw/attempt-0016.tar.gz": "59aebb1881d2cad82ff0b52177e52faff146fd020a762ce0633be3e35e4444e2",
+    "raw/attempt-0017.tar.gz": "cb8530e98076ee3457895d3ff9640c4c3cd1a6f9d34afea1991d694a77e29e39",
+    "raw/attempt-0018.tar.gz": "f589ea17881b11ed923a93a21e2b749824fe26fb8c18843ecb0530c41320b329",
+    "raw/attempt-0019.tar.gz": "d8118e9d113b0bf5bf3fb6974af45c629127615ab8e43924fa5bed72bb5e96fe",
+    "raw/attempt-0020.tar.gz": "163a77699524ff8e9e89bea2270f2c8a42b1dedbca7ca13d58bccb908a780c37",
+    "raw/attempt-0021.tar.gz": "d9bb00d327340fcaf91f0b00723cd9b2d3634882182fd80d442a2d81ef275746",
+    "raw/attempt-0022.tar.gz": "1c403e58a2763cfa9810e280a90bda336fd025e402ff4ceb02948ec82965f74a",
+    "raw/attempt-0023.tar.gz": "f24a1d7a7ccf5b2deb0b126cca7fc4e043b792bf995df6e26db2e8830e03c29f",
+    "raw/attempt-0024.tar.gz": "2bd8116a47fbc4781b64c13f1f4a14225234c559255e5fd06d37f44958b8ed01",
+    "raw/attempt-0025.tar.gz": "e9e5a48f9bb26feec776a3b4835cc34a300a0c54035bfadc13d083bf4624ca4d",
+    "raw/attempt-0026.tar.gz": "4487ebc094c22a468a5110f6e6b507916655a27592a01d23a1265ff1f18d1991",
+    "raw/attempt-0027.tar.gz": "6085172fa804d3515a18b4be1338e7d30a931a80491d7f2de47fc36645613cf3",
+    "raw/attempt-0028.tar.gz": "771819a23d55b640e5426c889eb560ba4e1f6d1ba39488707c8d6e293dcc6e0c",
+    "raw/attempt-0029.tar.gz": "21ee9ed2626f6d746e6c34d6c533647a8e74e45388736bc79b4e7efb23874bd9",
+    "raw/attempt-0030.tar.gz": "b9382632ff14fc923ae8e55079852a941116d82d61fa239fa54378ce7b3dc6af",
+    "raw/attempt-0031.tar.gz": "66f43534fb84e87237aadf0f85346d0ecdabf380588e7ff3359774f33f097cf4",
+    "raw/attempt-0032.tar.gz": "a722b770b11139e4e587f1740cf299b983fb6d4355128a4417e715a40564ad95",
+    "raw/attempt-0033.tar.gz": "033e045d234601f36c48202bc21b680ad007158e53747c90c48778550996c53a",
+    "raw/attempt-0034.tar.gz": "5663e585e293405d0bd17f49c6e1b3e732d664997fbf7fcf3847a0483d67a5d9",
+    "raw/attempt-0035.tar.gz": "6423ccd0559cd90aaa078679baf4a6bd09ae4291b6fcfabb257e540841b19be1",
+    "raw/attempt-0036.tar.gz": "f86416ff9e4d9497cceaf17566464bf40a89baa0df4ad5657dc956add6487b50",
+    "raw/attempt-0037.tar.gz": "be8dd2a8b073941c76155f0d87129d8aa10fd2fe4437b984e002df14f0534e0a",
+    "raw/attempt-0038.tar.gz": "37a87202ed296ba4390bb8ea6ccb98a4a2af5cd56e9f7bf0e6da37f6fd518add",
+    "raw/attempt-0039.tar.gz": "22b6bafa4cecd98ec3f09ece9ed77d464c6822c144c6e267b92cce74fed9c5c4",
+    "raw/attempt-0040.tar.gz": "068900d62a161e0816544d4eb51291110bae1d241709d98c46d13317f002d92b",
+    "raw/attempt-0041.tar.gz": "79a1e6207a1ae443095fb61dd70dd2d95a41271fe21268c6356d9e9474464252",
+    "raw/attempt-0042.tar.gz": "fefb575c77679bea5655c9020728961f8330bca35f4cf1682da8af10234be6b2",
+    "raw/attempt-0043.tar.gz": "b51bd897a2d8cdc5216adb3267eee2b2ee0f4dbabb422e99c36783ea71964367",
+    "raw/attempt-0044.tar.gz": "095275d31a3f026538a30202f8eea57106bb1bf155ed7d77f098be7684bb56ff",
+    "raw/attempt-0045.tar.gz": "c7f57c2971fa353d68b99a4313acb84ea45c1d1725ecc44be9db18774b7c5f0f",
+    "raw/attempt-0046.tar.gz": "3acf9992ed9aed66462c05b8829fe8dc80be09ae0b0f78bfd2b8ca997a5f88a6",
+    "raw/attempt-0047.tar.gz": "2ef8353d5be4d72da3e1bf09f88ee33d38c451da0d67c4cb8bdc4539c918c2d1",
+    "raw/attempt-0048.tar.gz": "772515995d926ebcd79f6518c250dd71a148304fa734613d3c5193f7b9f01260",
+    "raw/attempt-0049.tar.gz": "378c61352c10921cfb49e8733aeb6f91a790c689937daabfbf28e409074cc60a",
+    "raw/attempt-0050.tar.gz": "7089f92f723d1affdde87b17710ea5a83a73a775cbe3d96e3280467ffb73fd21",
+    "raw/attempt-0051.tar.gz": "775114af27ac66a83cb83a501bf91e3f86a1a1ffab678dbea0aac0fef2184f6a",
+    "raw/attempt-0052.tar.gz": "31cbc16457c3b3a5170e466f107f387792b773ca3032b25247c2bcd03af09985",
+    "raw/attempt-0053.tar.gz": "eb483ff96e68666b1c07e1c20083ef61c463ba85b68d2c846e23505e95de59c9",
+    "raw/attempt-0054.tar.gz": "fab0e9b14aa27be6048c38642ade851647fc671a8468187575f0103992838ff9",
+    "raw/attempt-0055.tar.gz": "7121046b4ebbc156a9905ab341fdf1addb35a6ad1229d85896c34ec5f535b96a",
+    "raw/attempt-0056.tar.gz": "01a2771a2fbfc1b4b7a0669d1727af7134c17d4a8990652c9e8176b423aeb059",
+    "raw/attempt-0057.tar.gz": "12dcedf5cee32b3ac6d88aa24ae499b44039a06ed9e072fe1c648cd3edf9653f",
+    "raw/attempt-0058.tar.gz": "0a40b4e8112f12b26f42f36a000efb24226b297f3833e12f5cf852179bc27d9b",
+    "raw/attempt-0059.tar.gz": "d896bfb26d949989025dd9500f2cdc8911032478f5f39b59e69691c7edc27be2",
+    "raw/attempt-0060.tar.gz": "c7cdeba39fecf43c198632305d0c69b04598382e0fbc025da13181f0207ca087",
+    "raw/attempt-0061.tar.gz": "42cc15086e6cacf99f78ecc88fcce86cf4294b0c0a50777ef49f7e97bb37b5e0",
+    "raw/attempt-0062.tar.gz": "701cf8d77212157add3cfb77e40eaf3d5659a73ac6a70e657cc7acceb6ec1c59",
+    "raw/attempt-0063.tar.gz": "ffb3e64863bdddfe1670b0a42b03eb7e45c6f5c490e40a46da304cb996d4c43d",
+    "raw/attempt-0064.tar.gz": "38cf4bf29d4d6b40885a43f4dcaad978af93e9dc63d69dac79e64f11149ba106",
+    "raw/attempt-0065.tar.gz": "acca3bfb7b815320a9eff77629d08042a3d30ae403c63c7055c3730920915f3a",
+    "raw/attempt-0066.tar.gz": "5f3c78a9cd820f12e4550580821a672b88e6a7306238f42f079a09c3321f457e",
+    "raw/attempt-0067.tar.gz": "9f4bb67783d5c1db41e3cfc557321c942b2f45c31d6359f8e44dba2d8870e140",
+    "raw/attempt-0068.tar.gz": "027dff27ee28917c566797588a0cddd7605a01b727d071d063885e98cdd9d60a",
+    "raw/attempt-0069.tar.gz": "aea2ee70c06ba15f5e6a388c13becc18003120bc4ef6be80cde8e138bf045a91",
+    "raw/attempt-0070.tar.gz": "2b9de2b4c2aac295dbfee4803b6af49408f47c546c85c967a53d8bb78d05fce9",
+    "raw/attempt-0071.tar.gz": "a85fcc2c46279f38e3598e9118f6a9dafbea79f51645e4cb5025f4cde2338882",
+    "raw/attempt-0072.tar.gz": "283b2352290f2e82999b402694ad8d1001c9b3377c84fff849396d480b306d3d",
+    "raw/attempt-0073.tar.gz": "38d8c4e6cbfb742c5112d005b3f0123474c260ba2ab8a7d986f20991095060d5",
+    "raw/attempt-0074.tar.gz": "8eb2655c234c6653da2c8d158b7bab303be58990c10cc73f4232dd52810213d7",
+    "raw/attempt-0075.tar.gz": "dcf703a8fd4f86c47e24de4f5c2122b31a14195a2f2fc44fa5ba516aa2bd8b47",
+    "raw/attempt-0076.tar.gz": "2a1de014ab3335f24b369c7f73b661e371bd6fe7d566647e44b4de5f7804cf41",
+    "raw/attempt-0077.tar.gz": "e36d2f0f96b8dcacbcf6f61065893c63e4b2f0807edc08d68da3f0fad4de6e45",
+    "raw/attempt-0078.tar.gz": "260225e8c7304c405dd729ce2febe6f658c8ac3be4f01cad1fc477630f1bc9e9",
+    "raw/attempt-0079.tar.gz": "d48dde29c26ed29c4714b56fcb129540a3bc856c3c0f92374c33e5615e7e60a0",
+    "raw/attempt-0080.tar.gz": "df81630bd024b574a528097d65fe244797fb9017b5c89bd83737e599ce4be9a1",
+    "raw/attempt-0081.tar.gz": "d630318fec09b96217a16895d0ce11b61ae7e47c686b45f3c14dcbfc31443a4c",
+    "raw/attempt-0082.tar.gz": "e38eb6d0629bbcf9bbe5a2da3da90f6c0c8059eba8bff376ce95cf8b7499d18c",
+    "raw/attempt-0083.tar.gz": "4685c9f3d58208614b2bff03a8d710adc4590e9830052d00764d66b6b1dac0f0",
+    "raw/attempt-0084.tar.gz": "88c96488d008993bd3db8664dbdb49e3cf3b27ada15ae65ab4ab3cd8be071e58",
+    "raw/attempt-0085.tar.gz": "26fc1caeaa282a69ce167c7588d21129bacbb73bff11ec37110720add9794c35",
+    "raw/attempt-0086.tar.gz": "e2df2bee74068775ff82b5e49dd8a3196a63943ce24831655407000f986e824d",
+    "raw/attempt-0087.tar.gz": "092ca38480beb2d8f54eb9ed88a8a861827ebcb881bd92a712c372667b177954",
+    "raw/attempt-0088.tar.gz": "d976c57795d687df3ea3e444946b7957a3c68fbc0abe3b89919a3510f65f51fd",
+    "raw/attempt-0089.tar.gz": "9882ad873cb10c452af4738147670e8a773eba8930b8c0cf7676fc0e8b2f4aa6",
+    "raw/attempt-0090.tar.gz": "73a88a427c14f6c1f65f9ad5b96e2412e1dcf7961a3d36047715f27426d47cc7",
+    "raw/attempt-0091.tar.gz": "becdbcb4f7bae773bdd11e3bcebfd15302bda688bdf07c55e483579eec2fe4f1",
+    "raw/attempt-0092.tar.gz": "4f2c4e9d8de13acc60a2afdb6e3189cc31d4cab19fd1cc2964fceb98834f5382",
+    "raw/attempt-0093.tar.gz": "66add2c624672fc73b368fc716b69c20fbf3f80e642493f4e3fc9eb8aaf2e7aa",
+    "raw/attempt-0094.tar.gz": "1f42b0750fe1a353791840e97fc68b31c48900aec32e1f1eb92f430e2389ad26",
+    "raw/attempt-0095.tar.gz": "d989f7ecbc410dfb26b7480f03363096307e9a04047ad18e790958542302fce1",
+    "raw/attempt-0096.tar.gz": "1ee6b9d9ed880f8de0fe26f30a3560000d0361be14582e456675591f0c54ce1c"
+  },
+  "started_utc": "2026-12-09T01:17:37.266653+00:00",
+  "study": "fanout-validation",
+  "version": "0.10.10"
+}

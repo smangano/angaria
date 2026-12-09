@@ -1,0 +1,1274 @@
+[
+  {
+    "case": "main-d1-p64",
+    "metrics": {
+      "deliveries": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "delivery_p99_ns": {
+        "baseline": 7791.0,
+        "candidate": 10291.0,
+        "control": 7935.5,
+        "control_abs_change_pct": 2.7293631973390853,
+        "control_abs_changes_pct": [
+          1.3945959407296815,
+          3.9748130657221603,
+          17.162960170875728,
+          1.4839133289560102
+        ],
+        "pair_changes_pct": [
+          32.872618602913704,
+          20.05772005772006,
+          34.37617791179797,
+          30.151017728168085
+        ],
+        "paired_change_pct": 31.511818165540895
+      },
+      "producer_cpu_ns_per_publication": {
+        "baseline": 899.322509765625,
+        "candidate": 887.847900390625,
+        "control": 909.97314453125,
+        "control_abs_change_pct": 0.9261500979507897,
+        "control_abs_changes_pct": [
+          0.7592913280937807,
+          0.33688182185689364,
+          1.0930088678077987,
+          2.727832091337934
+        ],
+        "pair_changes_pct": [
+          -1.9448514719595078,
+          -2.337959843686832,
+          -1.8216814463463238,
+          -0.1982634853353371
+        ],
+        "paired_change_pct": -1.8832664591529158
+      },
+      "producer_send_p50_ns": {
+        "baseline": 448.0,
+        "candidate": 424.0,
+        "control": 463.5,
+        "control_abs_change_pct": 3.57473035439137,
+        "control_abs_changes_pct": [
+          1.6949152542372836,
+          1.5350877192982448,
+          5.454545454545457,
+          7.407407407407418
+        ],
+        "pair_changes_pct": [
+          -5.0847457627118615,
+          -5.263157894736848,
+          -7.272727272727275,
+          -3.703703703703709
+        ],
+        "paired_change_pct": -5.173951828724355
+      },
+      "producer_send_p99_ns": {
+        "baseline": 1712.0,
+        "candidate": 1664.0,
+        "control": 1724.0,
+        "control_abs_change_pct": 0.9670758194023965,
+        "control_abs_changes_pct": [
+          1.4084507042253502,
+          0.462962962962965,
+          0.5257009345794428,
+          4.672897196261672
+        ],
+        "pair_changes_pct": [
+          -3.7558685446009377,
+          -3.240740740740744,
+          -3.2710280373831724,
+          -1.869158878504673
+        ],
+        "paired_change_pct": -3.255884389061958
+      },
+      "queue_full_retries": {
+        "baseline": 234.0,
+        "candidate": 748.0,
+        "control": 257.5,
+        "control_abs_change_pct": 27.586953752070325,
+        "control_abs_changes_pct": [
+          1.183431952662728,
+          21.5568862275449,
+          67.22408026755853,
+          33.61702127659575
+        ],
+        "pair_changes_pct": [
+          330.17751479289944,
+          146.10778443113773,
+          157.190635451505,
+          71.48936170212765
+        ],
+        "paired_change_pct": 151.64920994132137
+      },
+      "verified": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "verified_per_second": {
+        "baseline": 1091748.314060913,
+        "candidate": 1076124.8629636448,
+        "control": 1056684.77189897,
+        "control_abs_change_pct": 5.8333413922470765,
+        "control_abs_changes_pct": [
+          6.20732600332391,
+          0.25611160674169353,
+          5.459356781170244,
+          12.539461081254133
+        ],
+        "pair_changes_pct": [
+          -1.0309039969506495,
+          -1.825842150889423,
+          6.177920922299962,
+          -3.956997621959424
+        ],
+        "paired_change_pct": -1.4283730739200362
+      }
+    },
+    "profile": "native-none",
+    "rounds": 4
+  },
+  {
+    "case": "main-d1-p64",
+    "metrics": {
+      "deliveries": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "delivery_p99_ns": {
+        "baseline": 20247.0,
+        "candidate": 21494.0,
+        "control": 21694.5,
+        "control_abs_change_pct": 5.725696880010411,
+        "control_abs_changes_pct": [
+          7.6229024369677045,
+          16.35785328419246,
+          3.828491323053118,
+          2.459142374097034
+        ],
+        "pair_changes_pct": [
+          -4.6546926385024,
+          0.928964507497354,
+          -1.5130275051964959,
+          17.5008965623239
+        ],
+        "paired_change_pct": -0.2920314988495709
+      },
+      "producer_cpu_ns_per_publication": {
+        "baseline": 1384.979248046875,
+        "candidate": 1388.916015625,
+        "control": 1405.731201171875,
+        "control_abs_change_pct": 1.8751727389957118,
+        "control_abs_changes_pct": [
+          0.8511385074364997,
+          3.0684711242127793,
+          2.8242585214696803,
+          0.9260869565217433
+        ],
+        "pair_changes_pct": [
+          1.1845742113806956,
+          1.5007369690472894,
+          0.8720672864099166,
+          -1.773913043478259
+        ],
+        "paired_change_pct": 1.0283207488953061
+      },
+      "producer_send_p50_ns": {
+        "baseline": 412.0,
+        "candidate": 436.0,
+        "control": 436.0,
+        "control_abs_change_pct": 4.886792452830191,
+        "control_abs_changes_pct": [
+          3.7735849056603765,
+          6.000000000000005,
+          10.000000000000009,
+          1.8867924528301883
+        ],
+        "pair_changes_pct": [
+          3.7735849056603765,
+          10.000000000000009,
+          8.000000000000007,
+          -1.8867924528301883
+        ],
+        "paired_change_pct": 5.886792452830192
+      },
+      "producer_send_p99_ns": {
+        "baseline": 1716.0,
+        "candidate": 1716.0,
+        "control": 1732.0,
+        "control_abs_change_pct": 1.8594685386967624,
+        "control_abs_changes_pct": [
+          0.9302325581395321,
+          2.336448598130847,
+          5.213270142180093,
+          1.382488479262678
+        ],
+        "pair_changes_pct": [
+          -2.3255813953488413,
+          1.869158878504673,
+          4.2654028436019065,
+          -2.7649769585253448
+        ],
+        "paired_change_pct": -0.22821125842208412
+      },
+      "queue_full_retries": {
+        "baseline": 13668.0,
+        "candidate": 13679.0,
+        "control": 13834.0,
+        "control_abs_change_pct": 4.037567617335814,
+        "control_abs_changes_pct": [
+          2.3097423748889456,
+          5.765392859782681,
+          0.29695082204679313,
+          7.156835336874479
+        ],
+        "pair_changes_pct": [
+          2.331951436185964,
+          -0.0295661172296513,
+          -1.9700152096762458,
+          -1.5795359239586193
+        ],
+        "paired_change_pct": -0.8045510205941353
+      },
+      "verified": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "verified_per_second": {
+        "baseline": 719907.0374187023,
+        "candidate": 712013.0247357888,
+        "control": 698733.271791038,
+        "control_abs_change_pct": 3.2607211042255777,
+        "control_abs_changes_pct": [
+          3.5860834563747557,
+          4.28093394429202,
+          2.9353587520764,
+          0.4998719455507006
+        ],
+        "pair_changes_pct": [
+          -1.2907435965464953,
+          -2.5454790516592274,
+          -1.0064425675345046,
+          1.79727609250111
+        ],
+        "paired_change_pct": -1.1485930820405
+      }
+    },
+    "profile": "native-required",
+    "rounds": 4
+  },
+  {
+    "case": "main-d2-p64",
+    "metrics": {
+      "deliveries": {
+        "baseline": 32768.0,
+        "candidate": 32768.0,
+        "control": 32768.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "delivery_p99_ns": {
+        "baseline": 8319.5,
+        "candidate": 9335.5,
+        "control": 8271.5,
+        "control_abs_change_pct": 5.161842277391959,
+        "control_abs_changes_pct": [
+          9.016990291262129,
+          4.608718487394947,
+          5.714966067388971,
+          0.09337068160597539
+        ],
+        "pair_changes_pct": [
+          19.308252427184456,
+          70.0498949579832,
+          -1.6073342064531482,
+          3.1746031746031855
+        ],
+        "paired_change_pct": 11.24142780089382
+      },
+      "producer_cpu_ns_per_publication": {
+        "baseline": 1092.803955078125,
+        "candidate": 1095.977783203125,
+        "control": 1115.081787109375,
+        "control_abs_change_pct": 1.7852725951502668,
+        "control_abs_changes_pct": [
+          1.8889809444904815,
+          0.34619465073426614,
+          1.6815642458100521,
+          3.9922876261766937
+        ],
+        "pair_changes_pct": [
+          0.6517536592101525,
+          -2.78630855994193,
+          0.3240223463687242,
+          1.820347056822058
+        ],
+        "paired_change_pct": 0.48788800278943834
+      },
+      "producer_send_p50_ns": {
+        "baseline": 631.5,
+        "candidate": 608.0,
+        "control": 640.0,
+        "control_abs_change_pct": 2.5166191832858456,
+        "control_abs_changes_pct": [
+          2.4691358024691357,
+          1.2658227848101333,
+          2.694136291600624,
+          2.564102564102555
+        ],
+        "pair_changes_pct": [
+          -6.172839506172845,
+          -5.063291139240511,
+          0.15847860538826808,
+          -2.564102564102566
+        ],
+        "paired_change_pct": -3.813696851671539
+      },
+      "producer_send_p99_ns": {
+        "baseline": 1880.0,
+        "candidate": 1856.0,
+        "control": 1908.0,
+        "control_abs_change_pct": 1.9051210227680804,
+        "control_abs_changes_pct": [
+          2.1008403361344574,
+          2.5751072961373467,
+          1.6949152542372836,
+          1.7094017094017033
+        ],
+        "pair_changes_pct": [
+          -3.7815126050420145,
+          -1.2875536480686733,
+          1.6949152542372836,
+          0.0
+        ],
+        "paired_change_pct": -0.6437768240343367
+      },
+      "queue_full_retries": {
+        "baseline": 210.0,
+        "candidate": 805.0,
+        "control": 485.0,
+        "control_abs_change_pct": 134.35825233899538,
+        "control_abs_changes_pct": [
+          493.2960893854749,
+          16.91729323308271,
+          44.95412844036697,
+          223.76237623762378
+        ],
+        "pair_changes_pct": [
+          672.6256983240223,
+          95.11278195488721,
+          72.4770642201835,
+          440.0990099009901
+        ],
+        "paired_change_pct": 267.60589592793866
+      },
+      "verified": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "verified_per_second": {
+        "baseline": 893581.122225958,
+        "candidate": 908707.1272750458,
+        "control": 892794.4885536565,
+        "control_abs_change_pct": 1.3542291229195258,
+        "control_abs_changes_pct": [
+          1.0317707428121103,
+          0.31910428144514835,
+          1.8732427696670495,
+          1.6766875030269413
+        ],
+        "pair_changes_pct": [
+          2.890725961186713,
+          2.8571623082152886,
+          -0.32010642949175105,
+          3.6928259065790447
+        ],
+        "paired_change_pct": 2.873944134701001
+      }
+    },
+    "profile": "native-none",
+    "rounds": 4
+  },
+  {
+    "case": "main-d2-p64",
+    "metrics": {
+      "deliveries": {
+        "baseline": 32768.0,
+        "candidate": 32768.0,
+        "control": 32768.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "delivery_p99_ns": {
+        "baseline": 27510.5,
+        "candidate": 30246.5,
+        "control": 27810.5,
+        "control_abs_change_pct": 10.868087684133465,
+        "control_abs_changes_pct": [
+          6.5927759245310025,
+          17.793815106292655,
+          12.713258855113875,
+          9.022916513153056
+        ],
+        "pair_changes_pct": [
+          12.019799849348978,
+          -21.05933448715018,
+          48.63167922404088,
+          7.814457298651534
+        ],
+        "paired_change_pct": 9.917128574000255
+      },
+      "producer_cpu_ns_per_publication": {
+        "baseline": 1508.575439453125,
+        "candidate": 1472.0458984375,
+        "control": 1515.838623046875,
+        "control_abs_change_pct": 0.5944154427584281,
+        "control_abs_changes_pct": [
+          0.2222761073391477,
+          0.004047599773338018,
+          2.6426157416832963,
+          0.9665547781777084
+        ],
+        "pair_changes_pct": [
+          -3.1159068865179385,
+          -1.793086699587143,
+          -0.6189177083757436,
+          -3.6195252153516377
+        ],
+        "paired_change_pct": -2.4544967930525408
+      },
+      "producer_send_p50_ns": {
+        "baseline": 664.0,
+        "candidate": 628.0,
+        "control": 668.0,
+        "control_abs_change_pct": 0.6024096385542188,
+        "control_abs_changes_pct": [
+          0.0,
+          5.000000000000004,
+          1.2048192771084376,
+          0.0
+        ],
+        "pair_changes_pct": [
+          -4.81927710843374,
+          -2.500000000000002,
+          -4.81927710843374,
+          -9.411764705882353
+        ],
+        "paired_change_pct": -4.81927710843374
+      },
+      "producer_send_p99_ns": {
+        "baseline": 1980.0,
+        "candidate": 1943.5,
+        "control": 1964.0,
+        "control_abs_change_pct": 1.2121261590701315,
+        "control_abs_changes_pct": [
+          1.2145748987854255,
+          1.2096774193548376,
+          0.05083884087442314,
+          1.611328125
+        ],
+        "pair_changes_pct": [
+          -4.453441295546556,
+          -1.2600806451612878,
+          11.387900355871894,
+          -5.859375
+        ],
+        "paired_change_pct": -2.856760970353922
+      },
+      "queue_full_retries": {
+        "baseline": 9389.0,
+        "candidate": 9448.5,
+        "control": 9463.5,
+        "control_abs_change_pct": 3.3852392620535743,
+        "control_abs_changes_pct": [
+          0.7316053511705722,
+          4.987908101571947,
+          12.22584147665582,
+          1.7825704225352013
+        ],
+        "pair_changes_pct": [
+          -1.6199832775919742,
+          0.19145505844417876,
+          -11.780673181324651,
+          4.357394366197176
+        ],
+        "paired_change_pct": -0.7142641095738977
+      },
+      "verified": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "verified_per_second": {
+        "baseline": 647311.5414603384,
+        "candidate": 668970.0589704479,
+        "control": 657854.9705757675,
+        "control_abs_change_pct": 1.6773765927501183,
+        "control_abs_changes_pct": [
+          2.3943984691237485,
+          2.5974408680403016,
+          0.11610989733576993,
+          0.9603547163764881
+        ],
+        "pair_changes_pct": [
+          5.376171089974102,
+          3.761268368957049,
+          3.156685653003999,
+          1.089473267779395
+        ],
+        "paired_change_pct": 3.458977010980524
+      }
+    },
+    "profile": "native-required",
+    "rounds": 4
+  },
+  {
+    "case": "main-d4-p64",
+    "metrics": {
+      "deliveries": {
+        "baseline": 65536.0,
+        "candidate": 65536.0,
+        "control": 65536.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "delivery_p99_ns": {
+        "baseline": 39257.0,
+        "candidate": 53256.0,
+        "control": 46441.5,
+        "control_abs_change_pct": 26.914436793420194,
+        "control_abs_changes_pct": [
+          45.22346736980882,
+          23.4955320411014,
+          30.33334154573899,
+          4.784040801147538
+        ],
+        "pair_changes_pct": [
+          37.373764007910346,
+          4.117793383211188,
+          37.189879031264624,
+          34.06470806991446
+        ],
+        "paired_change_pct": 35.62729355058954
+      },
+      "producer_cpu_ns_per_publication": {
+        "baseline": 2796.142578125,
+        "candidate": 2057.6171875,
+        "control": 2566.497802734375,
+        "control_abs_change_pct": 22.52723222238831,
+        "control_abs_changes_pct": [
+          21.854062089320724,
+          27.43312922977763,
+          23.200402355455896,
+          5.6119627491317825
+        ],
+        "pair_changes_pct": [
+          -25.999095159101195,
+          -9.238371468471374,
+          -29.529118380519293,
+          -26.09330413431549
+        ],
+        "paired_change_pct": -26.04619964670834
+      },
+      "producer_send_p50_ns": {
+        "baseline": 1088.0,
+        "candidate": 1023.5,
+        "control": 1076.0,
+        "control_abs_change_pct": 10.96905323891949,
+        "control_abs_changes_pct": [
+          20.32520325203253,
+          25.31645569620253,
+          0.6756756756756799,
+          1.6129032258064502
+        ],
+        "pair_changes_pct": [
+          7.317073170731714,
+          -17.721518987341767,
+          -14.94932432432432,
+          0.0
+        ],
+        "paired_change_pct": -7.47466216216216
+      },
+      "producer_send_p99_ns": {
+        "baseline": 2928.0,
+        "candidate": 3571.5,
+        "control": 2987.5,
+        "control_abs_change_pct": 23.192260902114917,
+        "control_abs_changes_pct": [
+          43.94904458598725,
+          35.192307692307686,
+          11.19221411192215,
+          8.41121495327103
+        ],
+        "pair_changes_pct": [
+          40.0875796178344,
+          0.439560439560438,
+          10.21897810218979,
+          32.359813084112155
+        ],
+        "paired_change_pct": 21.28939559315097
+      },
+      "queue_full_retries": {
+        "baseline": 27642.0,
+        "candidate": 2060.0,
+        "control": 17902.0,
+        "control_abs_change_pct": 92.62678534005619,
+        "control_abs_changes_pct": [
+          93.13663668646909,
+          1559.6876525134214,
+          92.11693399364329,
+          19.29072486360093
+        ],
+        "pair_changes_pct": [
+          -92.86781056055226,
+          0.3904343582235237,
+          -92.37933328405647,
+          -92.70884999645716
+        ],
+        "paired_change_pct": -92.54409164025682
+      },
+      "verified": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "verified_per_second": {
+        "baseline": 338754.1584468491,
+        "candidate": 267138.1005290039,
+        "control": 292157.11465288803,
+        "control_abs_change_pct": 27.697410971410314,
+        "control_abs_changes_pct": [
+          26.176398502304664,
+          43.01292573259416,
+          29.218423440515963,
+          3.7696714587124314
+        ],
+        "pair_changes_pct": [
+          -22.45590813105722,
+          11.348353240565778,
+          -21.949733362241542,
+          -22.17250981329827
+        ],
+        "paired_change_pct": -22.061121587769904
+      }
+    },
+    "profile": "native-none",
+    "rounds": 4
+  },
+  {
+    "case": "main-d4-p64",
+    "metrics": {
+      "deliveries": {
+        "baseline": 65536.0,
+        "candidate": 65536.0,
+        "control": 65536.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "delivery_p99_ns": {
+        "baseline": 65551.5,
+        "candidate": 61749.5,
+        "control": 64496.5,
+        "control_abs_change_pct": 1.7602133237890505,
+        "control_abs_changes_pct": [
+          3.2650477094921526,
+          0.08646779074794608,
+          1.0995933795315382,
+          2.4208332680465627
+        ],
+        "pair_changes_pct": [
+          -7.185818296929403,
+          2.0891235871780545,
+          -11.335261439780087,
+          -3.8733332288745093
+        ],
+        "paired_change_pct": -5.529575762901956
+      },
+      "producer_cpu_ns_per_publication": {
+        "baseline": 4272.5830078125,
+        "candidate": 4059.539794921875,
+        "control": 3272.857666015625,
+        "control_abs_change_pct": 46.233325280640315,
+        "control_abs_changes_pct": [
+          45.10602874167543,
+          80.02934589543594,
+          6.344122199044477,
+          47.36062181960521
+        ],
+        "pair_changes_pct": [
+          -47.6472134595163,
+          76.06507581022987,
+          -9.516183298566716,
+          -8.028574623944529
+        ],
+        "paired_change_pct": -8.772378961255622
+      },
+      "producer_send_p50_ns": {
+        "baseline": 1011.5,
+        "candidate": 924.0,
+        "control": 1108.0,
+        "control_abs_change_pct": 23.784893267651885,
+        "control_abs_changes_pct": [
+          21.379310344827584,
+          30.722891566265066,
+          2.3809523809523836,
+          26.190476190476186
+        ],
+        "pair_changes_pct": [
+          15.86206896551725,
+          -32.53012048192772,
+          -7.14285714285714,
+          -9.523809523809524
+        ],
+        "paired_change_pct": -8.333333333333332
+      },
+      "producer_send_p99_ns": {
+        "baseline": 2503.5,
+        "candidate": 2428.0,
+        "control": 3068.0,
+        "control_abs_change_pct": 41.29328160997425,
+        "control_abs_changes_pct": [
+          55.47094188376753,
+          35.77127659574468,
+          1.6077170418006381,
+          46.81528662420382
+        ],
+        "pair_changes_pct": [
+          47.49498997995991,
+          -34.680851063829785,
+          -3.5369774919614128,
+          -8.320063694267521
+        ],
+        "paired_change_pct": -5.928520593114467
+      },
+      "queue_full_retries": {
+        "baseline": 63725.0,
+        "candidate": 61384.5,
+        "control": 33153.5,
+        "control_abs_change_pct": 96.69608576522778,
+        "control_abs_changes_pct": [
+          96.5024107215821,
+          3123.97859922179,
+          9.399356150457471,
+          96.88976080887346
+        ],
+        "pair_changes_pct": [
+          -96.62335539756477,
+          3032.8793774319065,
+          -12.540946571783573,
+          -8.206443824039845
+        ],
+        "paired_change_pct": -10.373695197911708
+      },
+      "verified": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "verified_per_second": {
+        "baseline": 224010.37713165535,
+        "candidate": 240687.55859880854,
+        "control": 216745.7907868413,
+        "control_abs_change_pct": 10.206970535213083,
+        "control_abs_changes_pct": [
+          11.85247445337707,
+          12.497632534676594,
+          5.587533889399698,
+          8.561466617049096
+        ],
+        "pair_changes_pct": [
+          -8.344770860971717,
+          19.409167244465596,
+          10.507689538526922,
+          8.392816777118428
+        ],
+        "paired_change_pct": 9.450253157822676
+      }
+    },
+    "profile": "native-required",
+    "rounds": 4
+  },
+  {
+    "case": "main-d8-p64",
+    "metrics": {
+      "deliveries": {
+        "baseline": 131072.0,
+        "candidate": 131072.0,
+        "control": 131072.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "delivery_p99_ns": {
+        "baseline": 120996.0,
+        "candidate": 103365.5,
+        "control": 106670.0,
+        "control_abs_change_pct": 5.665235826953263,
+        "control_abs_changes_pct": [
+          50.682644457623184,
+          2.6885600866113357,
+          0.902746280012301,
+          8.64191156729519
+        ],
+        "pair_changes_pct": [
+          -45.165407523915114,
+          6.563277555129243,
+          -30.85139069747026,
+          34.45818962846698
+        ],
+        "paired_change_pct": -12.144056571170509
+      },
+      "producer_cpu_ns_per_publication": {
+        "baseline": 3835.052490234375,
+        "candidate": 3226.9287109375,
+        "control": 3823.05908203125,
+        "control_abs_change_pct": 21.910930721770328,
+        "control_abs_changes_pct": [
+          7.730253612674831,
+          1.0990347960094127,
+          45.231294527069174,
+          36.091607830865826
+        ],
+        "pair_changes_pct": [
+          10.659083434894479,
+          -23.268986400627245,
+          -46.398984427153444,
+          -4.253779507539457
+        ],
+        "paired_change_pct": -13.761382954083352
+      },
+      "producer_send_p50_ns": {
+        "baseline": 1796.0,
+        "candidate": 1736.0,
+        "control": 1812.0,
+        "control_abs_change_pct": 6.021550184545776,
+        "control_abs_changes_pct": [
+          3.8461538461538547,
+          5.286343612334798,
+          18.89763779527559,
+          6.756756756756754
+        ],
+        "pair_changes_pct": [
+          3.8461538461538547,
+          3.96475770925111,
+          -14.566929133858263,
+          -2.2522522522522515
+        ],
+        "paired_change_pct": 0.7969507969508016
+      },
+      "producer_send_p99_ns": {
+        "baseline": 5159.0,
+        "candidate": 4736.0,
+        "control": 4848.0,
+        "control_abs_change_pct": 9.52485289312046,
+        "control_abs_changes_pct": [
+          9.907877420567779,
+          0.9852216748768461,
+          9.141828365673144,
+          13.478955780500801
+        ],
+        "pair_changes_pct": [
+          -13.066365858244033,
+          10.652709359605916,
+          -6.061212242448488,
+          -15.18380394246137
+        ],
+        "paired_change_pct": -9.56378905034626
+      },
+      "queue_full_retries": {
+        "baseline": 8338.0,
+        "candidate": 3043.0,
+        "control": 8452.5,
+        "control_abs_change_pct": 93.88662470431731,
+        "control_abs_changes_pct": [
+          100.71250445315285,
+          12.113346311918672,
+          87.0607449554818,
+          445.0193423597679
+        ],
+        "pair_changes_pct": [
+          138.1902386889918,
+          -71.42548128920613,
+          -88.81513092039408,
+          -0.6769825918762074
+        ],
+        "paired_change_pct": -36.05123194054117
+      },
+      "verified": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "verified_per_second": {
+        "baseline": 113519.5095823234,
+        "candidate": 129223.29549877555,
+        "control": 127955.73924234048,
+        "control_abs_change_pct": 2.088647083081707,
+        "control_abs_changes_pct": [
+          72.33558650335854,
+          0.5683343621633807,
+          3.6022165783055504,
+          0.575077587857864
+        ],
+        "pair_changes_pct": [
+          66.63627274583432,
+          -5.446483682816162,
+          39.92428980475604,
+          -20.041798639140286
+        ],
+        "paired_change_pct": 17.23890306096994
+      }
+    },
+    "profile": "native-none",
+    "rounds": 4
+  },
+  {
+    "case": "main-d8-p64",
+    "metrics": {
+      "deliveries": {
+        "baseline": 131072.0,
+        "candidate": 131072.0,
+        "control": 131072.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "delivery_p99_ns": {
+        "baseline": 160978.5,
+        "candidate": 157614.0,
+        "control": 158902.0,
+        "control_abs_change_pct": 7.858889648471029,
+        "control_abs_changes_pct": [
+          5.962107293173324,
+          10.53655891302383,
+          9.755672003768733,
+          4.939355864403305
+        ],
+        "pair_changes_pct": [
+          -2.1265783198467614,
+          -28.625915102581867,
+          -4.03336028056136,
+          17.906687522437046
+        ],
+        "paired_change_pct": -3.079969300204061
+      },
+      "producer_cpu_ns_per_publication": {
+        "baseline": 4248.138427734375,
+        "candidate": 2982.818603515625,
+        "control": 3453.948974609375,
+        "control_abs_change_pct": 30.778674293601032,
+        "control_abs_changes_pct": [
+          46.001477056028925,
+          5.401272832465498,
+          28.48273586073182,
+          33.07461272647024
+        ],
+        "pair_changes_pct": [
+          -5.351572403302429,
+          1.512521696007929,
+          -2.050245451920296,
+          -47.66774676240405
+        ],
+        "paired_change_pct": -3.7009089276113625
+      },
+      "producer_send_p50_ns": {
+        "baseline": 1852.0,
+        "candidate": 1644.0,
+        "control": 1872.0,
+        "control_abs_change_pct": 15.031468396463183,
+        "control_abs_changes_pct": [
+          22.846441947565545,
+          7.216494845360821,
+          30.8457711442786,
+          0.7633587786259555
+        ],
+        "pair_changes_pct": [
+          -2.9962546816479363,
+          5.154639175257736,
+          2.9850746268656803,
+          -26.335877862595424
+        ],
+        "paired_change_pct": -0.005590027391128016
+      },
+      "producer_send_p99_ns": {
+        "baseline": 4943.5,
+        "candidate": 5039.0,
+        "control": 5368.0,
+        "control_abs_change_pct": 10.77262315717482,
+        "control_abs_changes_pct": [
+          3.4462616822429903,
+          7.462686567164178,
+          21.328671328671334,
+          14.082559747185464
+        ],
+        "pair_changes_pct": [
+          2.7842679127725756,
+          17.06053067993367,
+          0.8522727272727293,
+          -5.214299822239776
+        ],
+        "paired_change_pct": 1.8182703200226524
+      },
+      "queue_full_retries": {
+        "baseline": 9765.5,
+        "candidate": 2226.5,
+        "control": 3452.0,
+        "control_abs_change_pct": 81.38358481820464,
+        "control_abs_changes_pct": [
+          87.41140931799698,
+          11.194029850746269,
+          98.96417781614156,
+          75.35576031841231
+        ],
+        "pair_changes_pct": [
+          -11.455791797374227,
+          -1.539179104477617,
+          -6.9486404833836835,
+          -87.47614633880377
+        ],
+        "paired_change_pct": -9.202216140378955
+      },
+      "verified": {
+        "baseline": 16384.0,
+        "candidate": 16384.0,
+        "control": 16384.0,
+        "control_abs_change_pct": 0.0,
+        "control_abs_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pair_changes_pct": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "paired_change_pct": 0.0
+      },
+      "verified_per_second": {
+        "baseline": 88661.29792039076,
+        "candidate": 92921.17057050705,
+        "control": 87787.24605867227,
+        "control_abs_change_pct": 2.8637726121843787,
+        "control_abs_changes_pct": [
+          3.3958782294152057,
+          0.4152555904168853,
+          2.331666994953552,
+          4.076825091680614
+        ],
+        "pair_changes_pct": [
+          4.78175663853555,
+          34.64480323864385,
+          1.3922775158707434,
+          -7.928454882641722
+        ],
+        "paired_change_pct": 3.087017077203147
+      }
+    },
+    "profile": "native-required",
+    "rounds": 4
+  }
+]
