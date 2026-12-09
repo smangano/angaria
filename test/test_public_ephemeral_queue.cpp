@@ -212,7 +212,12 @@ namespace
     expect_error(writer.publication_status(first), ErrorCode::HistoryUnavailable);
 
     const auto third = require_value(writer.next_publication_id());
-    expect_error(writer.send(third, topology.frame(thirdBytes)), ErrorCode::QueueFull);
+    const auto rejected = writer.send(third, topology.frame(thirdBytes));
+    const auto* full = std::get_if<Error>(&rejected);
+    ASSERT_NE(full, nullptr);
+    EXPECT_EQ(full->_code, ErrorCode::QueueFull);
+    EXPECT_EQ(full->_path, "ephemeral.credit");
+    EXPECT_EQ(full->_message, "The shared Queue has no free slot");
     expect_error(writer.publication_status(third), ErrorCode::NotFound);
     const auto received = source.receive();
     const auto* borrowed = std::get_if<MessageView>(&received);
