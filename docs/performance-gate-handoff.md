@@ -35,7 +35,7 @@ The [retained evidence](../benchmarks/results/milestone-4-gate-handoff/README.md
 
 ### Loaded progress
 
-The normal Mac study requests sixteen messages after H=128 history, with three additional threads polling distinct empty Sources. Each accepted/acknowledged pair is retained separately:
+The normal macOS ARM64 study requests sixteen messages after H=128 history, with three additional threads polling distinct empty Sources. Each accepted/acknowledged pair is retained separately:
 
 | Run | Before outcome | Before accepted / acknowledged | After outcome | After accepted / acknowledged | After work interval |
 | --- | --- | ---: | --- | ---: | ---: |

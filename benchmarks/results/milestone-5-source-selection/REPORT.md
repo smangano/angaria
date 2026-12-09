@@ -8,7 +8,7 @@ Measurement source: **8d482759192d169f4c9c1cd288d6512207d943cf**. Paired baselin
 
 ## Matched one-input control
 
-Historical public ID/send/status/receive workload, H=8,192, K=8, 16,384 measured after 4,096 warmup. Each percentage below is the median of six adjacent same-round HEAD/BASE ratios. Full ranges and all individual pairs remain in the [Linux tables](linux-x86_64/TABLES.md) and [Mac tables](macos-m4/TABLES.md). Positive latency changes and negative throughput changes are regressions.
+Historical public ID/send/status/receive workload, H=8,192, K=8, 16,384 measured after 4,096 warmup. Each percentage below is the median of six adjacent same-round HEAD/BASE ratios. Full ranges and all individual pairs remain in the [Linux tables](linux-x86_64/TABLES.md) and [macOS ARM64 tables](macos-m4/TABLES.md). Positive latency changes and negative throughput changes are regressions.
 
 | Host | Bytes | Mode | Completed throughput change | Delivery p50 change | Delivery p99 change |
 | --- | ---: | --- | ---: | ---: | ---: |
@@ -18,16 +18,16 @@ Historical public ID/send/status/receive workload, H=8,192, K=8, 16,384 measured
 | Linux x86_64 | 256 | Required | -16.00% | +21.49% | +26.01% |
 | Linux x86_64 | 1024 | None | +1.73% | +27.02% | +3.13% |
 | Linux x86_64 | 1024 | Required | -10.12% | +13.41% | +12.81% |
-| Mac ARM64 | 64 | None | +1.48% | +0.00% | -8.33% |
-| Mac ARM64 | 64 | Required | -20.01% | +30.95% | +37.22% |
-| Mac ARM64 | 256 | None | +2.70% | +0.00% | -7.14% |
-| Mac ARM64 | 256 | Required | -14.78% | +20.00% | +29.67% |
-| Mac ARM64 | 1024 | None | -3.17% | +33.33% | +2.89% |
-| Mac ARM64 | 1024 | Required | -4.38% | +33.33% | +215.83% |
+| macOS ARM64 | 64 | None | +1.48% | +0.00% | -8.33% |
+| macOS ARM64 | 64 | Required | -20.01% | +30.95% | +37.22% |
+| macOS ARM64 | 256 | None | +2.70% | +0.00% | -7.14% |
+| macOS ARM64 | 256 | Required | -14.78% | +20.00% | +29.67% |
+| macOS ARM64 | 1024 | None | -3.17% | +33.33% | +2.89% |
+| macOS ARM64 | 1024 | Required | -4.38% | +33.33% | +215.83% |
 
 Linux required-mode throughput decreases in **all six pairs at every payload size**. At 64 bytes, median throughput is 804.55K → 647.91K completed messages/s; delivery p50 is 9.62 → 12.16 µs and p99 is 18.22 → 22.93 µs. None throughput is approximately flat, but p50 increases by about 0.21, 0.31 and 0.94 µs at 64/256/1,024 bytes. The Linux hosted machine reports four logical CPUs; these are workload-specific measurements, not hardware-independent limits.
 
-Mac required-mode 64/256-byte throughput decreases in all six pairs too. Its 1-KiB acknowledged delivery p99 median rises from 31 to 98 µs; retain that unfavorable result rather than describing Mac performance as unchanged. Mac timestamps in these runs have microsecond quantization, so short latency percentages need their absolute values.
+macOS ARM64 required-mode 64/256-byte throughput decreases in all six pairs too. Its 1-KiB acknowledged delivery p99 median rises from 31 to 98 µs; retain that unfavorable result rather than describing macOS ARM64 performance as unchanged. macOS ARM64 timestamps in these runs have microsecond quantization, so short latency percentages need their absolute values.
 
 ## Multi-input workload
 
@@ -45,14 +45,14 @@ Cells below are medians of three independent aggregate completed-throughput obse
 | Linux | shared | 2 | 1.010 | 0.980 | 0.608 | 0.593 | 0.970 |
 | Linux | shared | 4 | 0.777 | 0.741 | 0.510 | 0.492 | 0.996 |
 | Linux | shared | 8 | 0.518 | 0.457 | 0.383 | 0.343 | 1.059 |
-| Mac | distinct | 1 | 1.496 | 1.398 | 0.919 | 0.831 | 1.600 |
-| Mac | distinct | 2 | 2.111 | 2.081 | 1.033 | 1.059 | 3.719 |
-| Mac | distinct | 4 | 2.167 | 2.087 | 1.031 | 0.985 | 3.813 |
-| Mac | distinct | 8 | 1.791 | 1.725 | 0.873 | 0.837 | 3.448 |
-| Mac | shared | 1 | 1.476 | 1.465 | 0.893 | 0.902 | 1.462 |
-| Mac | shared | 2 | 1.410 | 1.418 | 0.818 | 0.807 | 1.587 |
-| Mac | shared | 4 | 1.163 | 1.066 | 0.674 | 0.638 | 1.626 |
-| Mac | shared | 8 | 0.911 | 0.779 | 0.589 | 0.498 | 1.710 |
+| macOS ARM64 | distinct | 1 | 1.496 | 1.398 | 0.919 | 0.831 | 1.600 |
+| macOS ARM64 | distinct | 2 | 2.111 | 2.081 | 1.033 | 1.059 | 3.719 |
+| macOS ARM64 | distinct | 4 | 2.167 | 2.087 | 1.031 | 0.985 | 3.813 |
+| macOS ARM64 | distinct | 8 | 1.791 | 1.725 | 0.873 | 0.837 | 3.448 |
+| macOS ARM64 | shared | 1 | 1.476 | 1.465 | 0.893 | 0.902 | 1.462 |
+| macOS ARM64 | shared | 2 | 1.410 | 1.418 | 0.818 | 0.807 | 1.587 |
+| macOS ARM64 | shared | 4 | 1.163 | 1.066 | 0.674 | 0.638 | 1.626 |
+| macOS ARM64 | shared | 8 | 0.911 | 0.779 | 0.589 | 0.498 | 1.710 |
 
 On Linux, one-input RoundRobin/None reaches **1.202M/s**, versus **0.935M/s** for nanomsg in this specific new workload. At eight distinct producer processes, it reaches **0.765M/s** versus **1.221M/s**; its per-input p99 medians are about 107 µs versus about 2.4 ms. The transports have different buffering and backpressure, so the latter is not an equal-buffering latency win. With one producer/log shared across eight inputs, RoundRobin/None reaches **0.518M/s** versus **1.059M/s**, with per-input p99 medians of 137–138 µs versus 124–133 µs for nanomsg. Shared-stream scanning is a concrete performance target.
 
@@ -66,7 +66,7 @@ Distinct means N producer processes plus one consumer. Shared means one producer
 
 [Distinct-log throughput](linux-x86_64/multi/distinct-aggregate_completed_per_second.png) · [distinct-log p99](linux-x86_64/multi/distinct-delivery_p99_us.png) · [shared-log p50](linux-x86_64/multi/shared-delivery_p50_us.png) · [distinct-log p50](linux-x86_64/multi/distinct-delivery_p50_us.png)
 
-[Mac throughput](macos-m4/multi/shared-aggregate_completed_per_second.png) · [Mac per-input p99](macos-m4/multi/shared-delivery_p99_us.png) · [full Mac tables](macos-m4/TABLES.md)
+[macOS ARM64 throughput](macos-m4/multi/shared-aggregate_completed_per_second.png) · [macOS ARM64 per-input p99](macos-m4/multi/shared-delivery_p99_us.png) · [full macOS ARM64 tables](macos-m4/TABLES.md)
 
 ## Current ordinary one-input matrix
 

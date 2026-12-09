@@ -31,7 +31,7 @@ The [comparison figure](prefix-reuse.svg) uses ordinary-build serial runs at H=0
 
 Of 54 runs, 43 complete and 11 stop at the cooperative budget. Five of six two-thread streams and all six three-idle-poller streams stop early; all six independent-process cases complete. The same progress problem remains visible. H=128 first-send native counts match macOS: 2 scans/638 record visits, no independent index pass, 958 mappings, 3,007 reads, and 5,215 stats.
 
-The additional [syscalls.txt](linux-x86_64-after/syscalls.txt) trace covers setup, 32 historical messages, eight serial measured messages, controls, and teardown. It records 438,501 `getpid`, 304,722 `fstat`, 177,562 `pread64`, 59,843 `mmap`, and 59,822 `munmap` calls. These totals decrease from the same-workload [step-4.12 trace](../milestone-4-diagnostics/linux-x86_64/syscalls.txt), while process-ownership checks remain frequent. Do not divide whole-program counts by eight for per-send counts, or treat traced timings as ordinary-operation latency. The paired normal Mac measurements are the speed evidence.
+The additional [syscalls.txt](linux-x86_64-after/syscalls.txt) trace covers setup, 32 historical messages, eight serial measured messages, controls, and teardown. It records 438,501 `getpid`, 304,722 `fstat`, 177,562 `pread64`, 59,843 `mmap`, and 59,822 `munmap` calls. These totals decrease from the same-workload [step-4.12 trace](../milestone-4-diagnostics/linux-x86_64/syscalls.txt), while process-ownership checks remain frequent. Do not divide whole-program counts by eight for per-send counts, or treat traced timings as ordinary-operation latency. The paired normal macOS ARM64 measurements are the speed evidence.
 
 ## Reproduce
 

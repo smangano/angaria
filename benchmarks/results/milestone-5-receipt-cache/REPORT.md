@@ -20,7 +20,7 @@ The same-host direct baseline is **`1126c47c6b4182c29691ab61b6f4916e37efe9e8`** 
 - **256 bytes:** completed throughput -3.04% (6/6 pairs worse); delivery p50 +2.63% (6/6 pairs worse).
 - **1,024 bytes:** completed throughput -1.46% (6/6 pairs worse); delivery p50 +1.34% (6/6 pairs worse).
 
-**Mac regressions in this candidate.** The following populations have a negative median paired throughput change or a positive median delivery-p99 change against the prior PR head. Their cause has not been isolated.
+**macOS ARM64 regressions in this candidate.** The following populations have a negative median paired throughput change or a positive median delivery-p99 change against the prior PR head. Their cause has not been isolated.
 
 - **256 bytes, None:** delivery p99 +34.29% (4/6 pairs worse); HEAD p99 8.00 [6.00, 13.00] µs (median [minimum, maximum]).
 - **1,024 bytes, None:** delivery p99 +7.79% (4/6 pairs worse); HEAD p99 41.50 [34.00, 47.00] µs (median [minimum, maximum]).
@@ -32,7 +32,7 @@ For this frozen source, the ordinary strict build passed **802/802 tests** and t
 
 ![Linux optimization: all six paired throughput and latency changes](optimization-linux-x86_64.png)
 
-![Mac optimization: all six paired throughput and latency changes](optimization-macos-m4.png)
+![macOS ARM64 optimization: all six paired throughput and latency changes](optimization-macos-m4.png)
 
 Plots show throughput percentage changes and absolute latency changes in microseconds. All six pairs, medians and full ranges are visible; axes are scaled per host using all six pairs across all three payload sizes. The milestone-4 control remains separate.
 
@@ -89,12 +89,12 @@ Cells show median **[minimum, maximum]** of all six same-round HEAD/BASE percent
 | milestone4 | Linux x86_64 | 256 | Required | -3.04% [-5.22, -1.21]; 6/6 worse | +2.63% [+1.41, +5.40]; 6/6 worse | +9.71% [+6.57, +19.24]; 6/6 worse |
 | milestone4 | Linux x86_64 | 1024 | None | -1.57% [-3.83, +0.91]; 5/6 worse | -3.61% [-18.56, +4.91]; 2/6 worse | +8.33% [-26.61, +64.66]; 3/6 worse |
 | milestone4 | Linux x86_64 | 1024 | Required | -1.46% [-2.02, -0.80]; 6/6 worse | +1.34% [+0.25, +2.34]; 6/6 worse | +5.19% [+3.80, +6.59]; 6/6 worse |
-| before | Mac ARM64 | 64 | None | +7.13% [-12.73, +28.40]; 2/6 worse | +0.00% [+0.00, +0.00]; 0/6 worse | -6.25% [-53.85, +50.00]; 1/6 worse |
-| before | Mac ARM64 | 64 | Required | +7.50% [-20.88, +62.82]; 2/6 worse | +0.00% [-16.67, +20.00]; 1/6 worse | -10.29% [-93.27, +288.46]; 2/6 worse |
-| before | Mac ARM64 | 256 | None | +0.35% [-5.75, +7.75]; 3/6 worse | +0.00% [+0.00, +0.00]; 0/6 worse | +34.29% [-62.50, +85.71]; 4/6 worse |
-| before | Mac ARM64 | 256 | Required | +0.17% [-3.86, +11.95]; 3/6 worse | +0.00% [-11.11, +0.00]; 0/6 worse | -14.32% [-39.29, +85.71]; 2/6 worse |
-| before | Mac ARM64 | 1024 | None | +0.54% [-7.84, +8.03]; 3/6 worse | +0.00% [+0.00, +0.00]; 0/6 worse | +7.79% [-44.05, +10.00]; 4/6 worse |
-| before | Mac ARM64 | 1024 | Required | -5.34% [-11.67, +7.12]; 4/6 worse | -7.69% [-46.15, +33.33]; 2/6 worse | -2.70% [-11.30, +10.48]; 3/6 worse |
+| before | macOS ARM64 | 64 | None | +7.13% [-12.73, +28.40]; 2/6 worse | +0.00% [+0.00, +0.00]; 0/6 worse | -6.25% [-53.85, +50.00]; 1/6 worse |
+| before | macOS ARM64 | 64 | Required | +7.50% [-20.88, +62.82]; 2/6 worse | +0.00% [-16.67, +20.00]; 1/6 worse | -10.29% [-93.27, +288.46]; 2/6 worse |
+| before | macOS ARM64 | 256 | None | +0.35% [-5.75, +7.75]; 3/6 worse | +0.00% [+0.00, +0.00]; 0/6 worse | +34.29% [-62.50, +85.71]; 4/6 worse |
+| before | macOS ARM64 | 256 | Required | +0.17% [-3.86, +11.95]; 3/6 worse | +0.00% [-11.11, +0.00]; 0/6 worse | -14.32% [-39.29, +85.71]; 2/6 worse |
+| before | macOS ARM64 | 1024 | None | +0.54% [-7.84, +8.03]; 3/6 worse | +0.00% [+0.00, +0.00]; 0/6 worse | +7.79% [-44.05, +10.00]; 4/6 worse |
+| before | macOS ARM64 | 1024 | Required | -5.34% [-11.67, +7.12]; 4/6 worse | -7.69% [-46.15, +33.33]; 2/6 worse | -2.70% [-11.30, +10.48]; 3/6 worse |
 
 ## Final absolute one-input observations
 
@@ -108,12 +108,12 @@ HEAD observations from each host’s direct before/after cohort only. Cells reta
 | Linux x86_64 | 256 | Required | 625.57 [606.09, 636.99] | 12.49 [12.24, 12.99] | 24.42 [22.76, 25.87] |
 | Linux x86_64 | 1024 | None | 370.58 [364.25, 378.26] | 3.34 [3.03, 3.56] | 13.63 [11.89, 21.78] |
 | Linux x86_64 | 1024 | Required | 367.58 [363.00, 372.79] | 22.13 [21.84, 22.30] | 32.46 [31.60, 34.01] |
-| Mac ARM64 | 64 | None | 1,028.25 [813.87, 1,078.96] | 1.00 [1.00, 1.00] | 7.00 [6.00, 9.00] |
-| Mac ARM64 | 64 | Required | 793.77 [698.41, 1,023.87] | 5.00 [5.00, 6.00] | 91.50 [7.00, 114.00] |
-| Mac ARM64 | 256 | None | 677.35 [640.13, 726.95] | 1.00 [1.00, 1.00] | 8.00 [6.00, 13.00] |
-| Mac ARM64 | 256 | Required | 631.49 [598.52, 666.50] | 8.00 [8.00, 8.00] | 25.50 [17.00, 29.00] |
-| Mac ARM64 | 1024 | None | 307.74 [282.21, 325.18] | 3.00 [3.00, 3.00] | 41.50 [34.00, 47.00] |
-| Mac ARM64 | 1024 | Required | 275.33 [249.77, 312.22] | 10.00 [7.00, 13.00] | 108.50 [91.00, 118.00] |
+| macOS ARM64 | 64 | None | 1,028.25 [813.87, 1,078.96] | 1.00 [1.00, 1.00] | 7.00 [6.00, 9.00] |
+| macOS ARM64 | 64 | Required | 793.77 [698.41, 1,023.87] | 5.00 [5.00, 6.00] | 91.50 [7.00, 114.00] |
+| macOS ARM64 | 256 | None | 677.35 [640.13, 726.95] | 1.00 [1.00, 1.00] | 8.00 [6.00, 13.00] |
+| macOS ARM64 | 256 | Required | 631.49 [598.52, 666.50] | 8.00 [8.00, 8.00] | 25.50 [17.00, 29.00] |
+| macOS ARM64 | 1024 | None | 307.74 [282.21, 325.18] | 3.00 [3.00, 3.00] | 41.50 [34.00, 47.00] |
+| macOS ARM64 | 1024 | Required | 275.33 [249.77, 312.22] | 10.00 [7.00, 13.00] | 108.50 [91.00, 118.00] |
 
 ## Processing acknowledgment latency
 
@@ -125,15 +125,15 @@ HEAD observations from each host’s direct before/after cohort only. Cells reta
 | milestone4 | Linux x86_64 | 64 | 10.37 [10.23, 10.44] | +2.89% [+0.92, +4.59]; 6/6 worse | 20.47 [19.90, 21.28] | +7.50% [+6.08, +14.09]; 6/6 worse |
 | milestone4 | Linux x86_64 | 256 | 13.16 [12.99, 13.46] | +2.67% [+1.54, +5.47]; 6/6 worse | 24.85 [22.92, 25.59] | +9.80% [+6.55, +18.90]; 6/6 worse |
 | milestone4 | Linux x86_64 | 1024 | 23.89 [23.65, 24.19] | +1.32% [+0.31, +2.29]; 6/6 worse | 35.77 [34.43, 36.75] | +5.12% [+3.93, +6.21]; 6/6 worse |
-| before | Mac ARM64 | 64 | 6.00 [5.00, 6.00] | +0.00% [+0.00, +20.00]; 1/6 worse | 91.50 [7.00, 114.00] | -10.29% [-93.27, +288.46]; 2/6 worse |
-| before | Mac ARM64 | 256 | 9.00 [9.00, 9.00] | +0.00% [-10.00, +12.50]; 1/6 worse | 26.00 [18.00, 30.00] | -13.75% [-37.93, +85.71]; 2/6 worse |
-| before | Mac ARM64 | 1024 | 11.00 [9.00, 15.00] | -5.52% [-40.00, +40.00]; 3/6 worse | 110.00 [93.00, 120.00] | -2.65% [-10.34, +10.38]; 3/6 worse |
+| before | macOS ARM64 | 64 | 6.00 [5.00, 6.00] | +0.00% [+0.00, +20.00]; 1/6 worse | 91.50 [7.00, 114.00] | -10.29% [-93.27, +288.46]; 2/6 worse |
+| before | macOS ARM64 | 256 | 9.00 [9.00, 9.00] | +0.00% [-10.00, +12.50]; 1/6 worse | 26.00 [18.00, 30.00] | -13.75% [-37.93, +85.71]; 2/6 worse |
+| before | macOS ARM64 | 1024 | 11.00 [9.00, 15.00] | -5.52% [-40.00, +40.00]; 3/6 worse | 110.00 [93.00, 120.00] | -2.65% [-10.34, +10.38]; 3/6 worse |
 
 ## Current Source coverage
 
 Linux completes all **120 Source attempts**. Source uses 1/2/4/8 inputs, distinct/shared producers, Strict/RoundRobin, both acknowledgment modes and nanomsg, with three fixed cyclic rotations. Per-input delivery and acknowledgment quantiles remain separate in the [Linux tables](linux-x86_64/TABLES.md). The earlier 207-attempt ordinary-send matrix remains historical context and is not a current measurement. Angaria records replay and optionally processing acknowledgments; nanomsg provides neither.
 
-Mac retains the **108-attempt direct matched control**. The prior milestone-4/Mac Source populations are not repeated or silently reused as new matched measurements. The two hosted ARM Source smokes provide correctness coverage, with no latency-tail or throughput headline.
+macOS ARM64 retains the **108-attempt direct matched control**. The prior milestone-4/Mac Source populations are not repeated or silently reused as new matched measurements. The two hosted ARM Source smokes provide correctness coverage, with no latency-tail or throughput headline.
 
 ## Implementation scope and risk boundaries
 
@@ -201,4 +201,4 @@ The contiguous archive prefix places the preserved in-flight files at planned at
 
 [probe run 46283104845](https://github.com/smangano/angaria/actions/runs/46283104845): success.
 
-Bulky raw data and process logs are retained in the maintainer archive. The restoration catalog records their byte counts and SHA256 hashes. NAS publication is a separate step requiring an independent reread; this report generator does not claim to have performed that copy. CI artifacts are temporary transfer storage.
+Bulky raw data and process logs are retained in the maintainer archive. The restoration catalog records their byte counts and SHA256 hashes. archive publication is a separate step requiring an independent reread; this report generator does not claim to have performed that copy. CI artifacts are temporary transfer storage.

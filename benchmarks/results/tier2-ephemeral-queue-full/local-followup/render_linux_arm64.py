@@ -1,4 +1,4 @@
-"""Plot one-slot QueueFull medians on Neo and the hosted ARM64 runner."""
+"""Plot one-slot QueueFull medians on dedicated Linux ARM64 and the hosted ARM64 runner."""
 import argparse
 import json
 from pathlib import Path
@@ -24,7 +24,7 @@ def render(source, output):
             axis.plot([stock, head], [y, y], color="#94a3b8", lw=1.4)
             axis.scatter(stock, y, s=62, **BASELINE, zorder=3)
             axis.scatter(head, y, s=62, **CANDIDATE, zorder=3)
-        axis.set_yticks([0, 1], ["Neo", "Hosted ARM64"], fontsize=9)
+        axis.set_yticks([0, 1], ["Dedicated ARM64", "Hosted ARM64"], fontsize=9)
         axis.set_ylim(1.45, -0.45)
         axis.set_title(title, loc="left", fontsize=11, fontweight="bold")
         axis.set_xlabel(xlabel, fontsize=9)

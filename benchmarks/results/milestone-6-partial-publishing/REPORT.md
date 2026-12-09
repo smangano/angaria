@@ -2,7 +2,7 @@
 
 Framework **0.6.4** accepts eligible destinations of a partial Publishing set even when a peer is full. One producer-log record retains the payload and the complete ordered outcome when any destination accepts. A wholly rejected attempt consumes no record. Both publication status overloads and an identical repeat return the original outcomes, including rejected destinations. Queue-filtered replay selects records accepted by that Queue and returns the complete snapshot. The measured revision is `31b77ae2804b8c825a8ee56c2b2701953f622c45`. The 0.6.3 controls use `ff95254`, whose compiled and test input objects match the merged staging baseline `5b7aa45`.
 
-Mac Studio and Neo each passed **1,169/1,169** strict Release tests with diagnostics enabled. Tests cover mixed and all-rejected credit, independent Queue sequences and byte/count quotas, inherited and explicit TOML policy, an AllowLoss destination, producer replacement, and replay filtered by a rejected Queue. The primer runs the same application with both policies.
+macOS ARM64 and Linux ARM64 each passed **1,169/1,169** strict Release tests with diagnostics enabled. Tests cover mixed and all-rejected credit, independent Queue sequences and byte/count quotas, inherited and explicit TOML policy, an AllowLoss destination, producer replacement, and replay filtered by a rejected Queue. The primer runs the same application with both policies.
 
 ## Workloads and expected costs
 
@@ -10,28 +10,28 @@ The **Partial** cohort compares the same policy across four cases with four conf
 
 The **all-destination IPC control** compares 0.6.3 with 0.6.4 on the same host. One producer and 1, 2, 4 or 8 independently placed consumers exchange 256-byte payloads. Each attempt preloads 8,192 publications, warms up 4,096, and measures 16,384 with eight native credits per Queue. Native Required, native None and classic nanomsg 1.3.0 use all six profile orders. Revision order alternates within each paired cell. The [Step 6.3 full matrix](../milestone-6-public-publishing/REPORT.md) retains the three-payload baseline.
 
-The **direct control** compares the two revisions in process across 12 pairs. It tests established direct cycles and reopening at 64, 192 and 4,160 retained records. Ordinary Release timings use diagnostics off. Neo pins the producer and each IPC consumer to distinct cores beginning at CPU 2 and runs the direct control on CPU 2. Mac Studio uses ordinary scheduling.
+The **direct control** compares the two revisions in process across 12 pairs. It tests established direct cycles and reopening at 64, 192 and 4,160 retained records. Ordinary Release timings use diagnostics off. Linux ARM64 pins the producer and each IPC consumer to distinct cores beginning at CPU 2 and runs the direct control on CPU 2. macOS ARM64 uses ordinary scheduling.
 
 A complete or mixed commit writes one payload, all outcome rows and one committed tail. A mixed commit can verify fewer deliveries and acknowledgments because fewer destinations accept. Compare those workloads within the same policy and acknowledgment mode. The unchanged all-destination IPC and direct workloads check for changes in existing costs.
 
 ## Direct controls
 
-Each host reconstructed 48 direct benchmark invocations. Across 132 public direct-cycle cells, the median of the cell-level paired timing changes was **−0.16% on Neo** and **−1.64% on Mac Studio**. Observed revision ranges overlap in every public cell. The following table tracks the 192-record reopen case that regressed in Step 6.2 and improved in Step 6.3.
+Each host reconstructed 48 direct benchmark invocations. Across 132 public direct-cycle cells, the median of the cell-level paired timing changes was **−0.16% on Linux ARM64** and **−1.64% on macOS ARM64**. Observed revision ranges overlap in every public cell. The following table tracks the 192-record reopen case that regressed in Step 6.2 and improved in Step 6.3.
 
 | Host | Endpoint | 0.6.3 reopen median (µs) | 0.6.4 reopen median (µs) | Median paired latency change (%) |
 | --- | --- | ---: | ---: | ---: |
-| Neo | Consumer | 120.94 | 122.00 | +0.79 |
-| Neo | Producer | 96.06 | 97.00 | +0.69 |
-| Mac Studio | Consumer | 157.60 | 158.06 | +1.00 |
-| Mac Studio | Producer | 132.44 | 132.27 | −0.85 |
+| Linux ARM64 | Consumer | 120.94 | 122.00 | +0.79 |
+| Linux ARM64 | Producer | 96.06 | 97.00 | +0.69 |
+| macOS ARM64 | Consumer | 157.60 | 158.06 | +1.00 |
+| macOS ARM64 | Producer | 132.44 | 132.27 | −0.85 |
 
-Across all three reopen histories the paired medians range from −0.48% to +1.70% on Neo and from −4.00% to +1.00% on Mac Studio. [Neo direct controls](neo-direct-summary.json) · [Mac Studio direct controls](mac-direct-summary.json)
+Across all three reopen histories the paired medians range from −0.48% to +1.70% on Linux ARM64 and from −4.00% to +1.00% on macOS ARM64. [Linux ARM64 direct controls](neo-direct-summary.json) · [macOS ARM64 direct controls](mac-direct-summary.json)
 
 ## Partial Publishing results
 
 Throughput counts publications whose entire accepted subset verified delivery. Delivery p99 starts at the logical attempt and ends when the last accepted destination receives the message. Acknowledgment p99 ends when the last accepted route has been acknowledged. Timing entries are medians of six runs. Counts are per run and match across hosts.
 
-![Verified Partial throughput and last accepted delivery p99, with observed ranges](partial-publishing.png)
+[Archived figure · Verified Partial throughput and last accepted delivery p99, with observed ranges](../HISTORICAL-FIGURES.md#milestone-6-partial-publishing)
 
 | Credit case | Ack mode | Fully accepted IDs | Partially accepted IDs | Fully rejected IDs | Accepted routes | Rejected routes | Verified deliveries | Acknowledged routes | Skipped routes |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -46,34 +46,34 @@ Throughput counts publications whose entire accepted subset verified delivery. D
 
 | Host | Credit case | Ack mode | Logical attempts (k attempts/s) | Verified throughput (k pub/s) | Last accepted delivery p99 (µs) | Last acknowledgment p99 (µs) | Publish call p99 (µs) |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Neo | All eligible | Required | 360.9 | 247.0 | 14,556.0 | 14,557.3 | 7.5 |
-| Neo | All eligible | None | 328.5 | 328.5 | 3,715.8 | — | 8.4 |
-| Neo | One full | Required | 367.2 | 247.7 | 14,775.9 | 14,777.3 | 6.5 |
-| Neo | One full | None | 364.4 | 349.0 | 3,680.1 | — | 6.6 |
-| Neo | One full + AllowLoss | Required | 382.0 | 222.0 | 22,275.1 | 22,276.5 | 5.6 |
-| Neo | One full + AllowLoss | None | 375.1 | 296.8 | 9,871.6 | — | 5.7 |
-| Neo | All full | Required | 559.0 | — | — | — | 1.0 |
-| Neo | All full | None | 566.3 | — | — | — | 0.9 |
-| Mac Studio | All eligible | Required | 510.5 | 448.0 | 4,912.5 | 4,913.5 | 5.5 |
-| Mac Studio | All eligible | None | 458.2 | 458.1 | 69.0 | — | 3.0 |
-| Mac Studio | One full | Required | 502.7 | 452.9 | 2,655.0 | 2,655.0 | 4.5 |
-| Mac Studio | One full | None | 429.7 | 429.6 | 63.0 | — | 3.0 |
-| Mac Studio | One full + AllowLoss | Required | 450.5 | 381.9 | 4,772.5 | 4,773.5 | 3.0 |
-| Mac Studio | One full + AllowLoss | None | 438.9 | 437.3 | 308.5 | — | 2.0 |
-| Mac Studio | All full | Required | 669.5 | — | — | — | 1.0 |
-| Mac Studio | All full | None | 920.7 | — | — | — | 1.0 |
+| Linux ARM64 | All eligible | Required | 360.9 | 247.0 | 14,556.0 | 14,557.3 | 7.5 |
+| Linux ARM64 | All eligible | None | 328.5 | 328.5 | 3,715.8 | — | 8.4 |
+| Linux ARM64 | One full | Required | 367.2 | 247.7 | 14,775.9 | 14,777.3 | 6.5 |
+| Linux ARM64 | One full | None | 364.4 | 349.0 | 3,680.1 | — | 6.6 |
+| Linux ARM64 | One full + AllowLoss | Required | 382.0 | 222.0 | 22,275.1 | 22,276.5 | 5.6 |
+| Linux ARM64 | One full + AllowLoss | None | 375.1 | 296.8 | 9,871.6 | — | 5.7 |
+| Linux ARM64 | All full | Required | 559.0 | — | — | — | 1.0 |
+| Linux ARM64 | All full | None | 566.3 | — | — | — | 0.9 |
+| macOS ARM64 | All eligible | Required | 510.5 | 448.0 | 4,912.5 | 4,913.5 | 5.5 |
+| macOS ARM64 | All eligible | None | 458.2 | 458.1 | 69.0 | — | 3.0 |
+| macOS ARM64 | One full | Required | 502.7 | 452.9 | 2,655.0 | 2,655.0 | 4.5 |
+| macOS ARM64 | One full | None | 429.7 | 429.6 | 63.0 | — | 3.0 |
+| macOS ARM64 | One full + AllowLoss | Required | 450.5 | 381.9 | 4,772.5 | 4,773.5 | 3.0 |
+| macOS ARM64 | One full + AllowLoss | None | 438.9 | 437.3 | 308.5 | — | 2.0 |
+| macOS ARM64 | All full | Required | 669.5 | — | — | — | 1.0 |
+| macOS ARM64 | All full | None | 920.7 | — | — | — | 1.0 |
 
-On Neo, with one full Queue versus all eligible, Required throughput was +0.3% and its last accepted delivery p99 was +1.5%. None throughput was +6.2% and its last accepted delivery p99 was -1.0%.
+On Linux ARM64, with one full Queue versus all eligible, Required throughput was +0.3% and its last accepted delivery p99 was +1.5%. None throughput was +6.2% and its last accepted delivery p99 was -1.0%.
 
-On Mac Studio, with one full Queue versus all eligible, Required throughput was +1.1% and its last accepted delivery p99 was -46.0%. None throughput was -6.2% and its last accepted delivery p99 was -8.7%.
+On macOS ARM64, with one full Queue versus all eligible, Required throughput was +1.1% and its last accepted delivery p99 was -46.0%. None throughput was -6.2% and its last accepted delivery p99 was -8.7%.
 
-On Neo, adding an AllowLoss destination to the mixed case increased delivery p99 to **22.28 ms** in Required and **9.87 ms** in None. The AllowLoss destination had the highest per-destination p99 in both modes. No route was skipped in this burst-sized configuration. Every committing run added **6,291,456 bytes**, including its rejected rows. All-full cases appended zero bytes.
+On Linux ARM64, adding an AllowLoss destination to the mixed case increased delivery p99 to **22.28 ms** in Required and **9.87 ms** in None. The AllowLoss destination had the highest per-destination p99 in both modes. No route was skipped in this burst-sized configuration. Every committing run added **6,291,456 bytes**, including its rejected rows. All-full cases appended zero bytes.
 
 ## Same-host revision controls
 
 Both revisions use the same all-destination workload and nanomsg comparator. Per-revision values are medians of six runs. Paired changes are medians of the six within-pair percentage changes. Positive rate changes mean greater throughput. Positive p99 changes mean longer latency.
 
-### Neo
+### Linux ARM64
 
 | Destinations | Profile | Baseline throughput (k pub/s) | Candidate throughput (k pub/s) | Paired throughput change (%) | Baseline delivery p99 (µs) | Candidate delivery p99 (µs) | Paired p99 change (%) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -90,7 +90,7 @@ Both revisions use the same all-destination workload and nanomsg comparator. Per
 | 8 | None | 261.7 | 269.0 | +2.3 | 40.6 | 47.1 | +16.9 |
 | 8 | nanomsg | 32.4 | 32.2 | -0.9 | 53.9 | 54.5 | +2.0 |
 
-### Mac Studio
+### macOS ARM64
 
 | Destinations | Profile | Baseline throughput (k pub/s) | Candidate throughput (k pub/s) | Paired throughput change (%) | Baseline delivery p99 (µs) | Candidate delivery p99 (µs) | Paired p99 change (%) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -109,21 +109,21 @@ Both revisions use the same all-destination workload and nanomsg comparator. Per
 
 ### Focused confirmations
 
-The two initial Mac Studio delivery p99 increases did not repeat. Two-destination None changed from **+22.2%** in the main cohort to **0.0%** in the follow-up. Eight-destination Required changed from **+18.5%** to **−17.7%**.
+The two initial macOS ARM64 delivery p99 increases did not repeat. Two-destination None changed from **+22.2%** in the main cohort to **0.0%** in the follow-up. Eight-destination Required changed from **+18.5%** to **−17.7%**.
 
-Neo's one-destination Required throughput drop was smaller in the follow-up, with pairs in both directions. At two destinations, the lower throughput repeated.
+Linux ARM64's one-destination Required throughput drop was smaller in the follow-up, with pairs in both directions. At two destinations, the lower throughput repeated.
 
-| Neo Required destinations | Initial paired throughput change (%) | Follow-up 0.6.3 throughput (k pub/s) | Follow-up 0.6.4 throughput (k pub/s) | Follow-up paired throughput change (%) |
+| Linux ARM64 Required destinations | Initial paired throughput change (%) | Follow-up 0.6.3 throughput (k pub/s) | Follow-up 0.6.4 throughput (k pub/s) | Follow-up paired throughput change (%) |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 | −7.34 | 336.43 | 326.97 | −2.49 |
 | 2 | −3.42 | 305.84 | 290.10 | −5.40 |
 
-For two-destination Required on Neo, median producer retries increased from **20,954 to 24,358** in the main cohort and from **21,392 to 23,858** in the follow-up. Successful publish API p50 moved from **940 to 920 ns** and **960 to 920 ns**, respectively. The measurements associate lower verified throughput with more credit retries and later deliveries.
+For two-destination Required on Linux ARM64, median producer retries increased from **20,954 to 24,358** in the main cohort and from **21,392 to 23,858** in the follow-up. Successful publish API p50 moved from **940 to 920 ns** and **960 to 920 ns**, respectively. The measurements associate lower verified throughput with more credit retries and later deliveries.
 
-A third Neo cohort held the **0.6.3 benchmark worker source** constant across revisions. The diagnostic recompiled only the worker and linked the byte-identical **0.6.4 runtime library**. Two-destination Required verified throughput was **299.91k pub/s** on 0.6.3 and **302.26k pub/s** in the diagnostic, with a median paired change of **+0.04%** and changes in both directions. Median paired delivery p99 changed **−1.57%**. The repeatable rate difference in the main and follow-up cohorts was sensitive to the benchmark worker and run conditions. This control leaves the specific source of that sensitivity unresolved. [Fixed-worker diagnostic](neo-common-worker-summary.json)
+A third Linux ARM64 cohort held the **0.6.3 benchmark worker source** constant across revisions. The diagnostic recompiled only the worker and linked the byte-identical **0.6.4 runtime library**. Two-destination Required verified throughput was **299.91k pub/s** on 0.6.3 and **302.26k pub/s** in the diagnostic, with a median paired change of **+0.04%** and changes in both directions. Median paired delivery p99 changed **−1.57%**. The repeatable rate difference in the main and follow-up cohorts was sensitive to the benchmark worker and run conditions. This control leaves the specific source of that sensitivity unresolved. [Fixed-worker diagnostic](neo-common-worker-summary.json)
 
 ## Evidence
 
-Each host completed **144 paired all-destination IPC attempts, 48 Partial attempts, 48 direct invocations and 72 focused IPC confirmation attempts**. Neo also completed **36 fixed-worker diagnostic attempts**. Raw reconstruction checks all retained populations, counters, ordered delivery, payloads, producer-log growth and source/build identities. The report and figure use the verified summaries. [NAS archive and restoration](ARCHIVE.md) · [Build provenance](provenance.json)
+Each host completed **144 paired all-destination IPC attempts, 48 Partial attempts, 48 direct invocations and 72 focused IPC confirmation attempts**. Linux ARM64 also completed **36 fixed-worker diagnostic attempts**. Raw reconstruction checks all retained populations, counters, ordered delivery, payloads, producer-log growth and source/build identities. The report and figure use the verified summaries. [benchmark archive and restoration](ARCHIVE.md) · [Build provenance](provenance.json)
 
-[Neo Partial](neo-partial-summary.json) · [Mac Studio Partial](mac-partial-summary.json) · [Neo paired IPC](neo-all-destination-summary.json) · [Mac Studio paired IPC](mac-all-destination-summary.json) · [Neo confirmation](neo-confirmation-summary.json) · [Mac Studio confirmation](mac-confirmation-summary.json)
+[Linux ARM64 Partial](neo-partial-summary.json) · [macOS ARM64 Partial](mac-partial-summary.json) · [Linux ARM64 paired IPC](neo-all-destination-summary.json) · [macOS ARM64 paired IPC](mac-all-destination-summary.json) · [Linux ARM64 confirmation](neo-confirmation-summary.json) · [macOS ARM64 confirmation](mac-confirmation-summary.json)

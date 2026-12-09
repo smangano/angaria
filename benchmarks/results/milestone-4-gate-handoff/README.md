@@ -30,7 +30,7 @@ The [figure](gate-handoff.svg) combines three loaded normal runs (left) with fiv
 
 ## Linux evidence
 
-[Linux CI run 45925548422](https://github.com/smangano/angaria/actions/runs/45925548422) produced the unchanged downloaded artifact. Its synthetic merge is `fbe3db2816c7d471c6ba1362704160e0b7e7e29b`; all 127 inputs match the measured after source. The 18-case CI suite uses eight-message windows and completes all 54 workloads, including all six loaded streams. Hosted scheduling/compiler/hardware differ from the Mac, so absolute timings are not a controlled platform comparison or fairness guarantee.
+[Linux CI run 45925548422](https://github.com/smangano/angaria/actions/runs/45925548422) produced the unchanged downloaded artifact. Its synthetic merge is `fbe3db2816c7d471c6ba1362704160e0b7e7e29b`; all 127 inputs match the measured after source. The 18-case CI suite uses eight-message windows and completes all 54 workloads, including all six loaded streams. Hosted scheduling/compiler/hardware differ from the macOS ARM64, so absolute timings are not a controlled platform comparison or fairness guarantee.
 
 The separate [syscalls.txt](linux-x86_64-after/syscalls.txt) covers setup, H=32 preload, eight serial messages, controls, and teardown. Counts match the preceding .16 trace: 123,425 `getpid`, 68,754 `fstat`, 40,914 `pread64`, 20,289 `mmap`, and 20,268 `munmap`. This step changes local admission rather than native work in the serial control. Do not divide whole-program counts by eight or use traced percentages/seconds as ordinary latency evidence.
 

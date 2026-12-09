@@ -260,7 +260,7 @@ With GitHub CLI:
 gh workflow run macos-x86_64.yml --repo smangano/angaria --ref main
 ```
 
-Replace `main` with the branch to qualify. Use the normal Actions run page or `gh run watch --repo smangano/angaria` to follow it. Request this run when Intel Mac qualification is needed; ordinary PRs run the other three profiles automatically.
+Replace `main` with the branch to qualify. Use the normal Actions run page or `gh run watch --repo smangano/angaria` to follow it. Request this run when Intel macOS ARM64 qualification is needed; ordinary PRs run the other three profiles automatically.
 
 ## Failures and validation scope
 

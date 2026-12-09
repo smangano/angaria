@@ -10,7 +10,7 @@ All **656 timed attempts** and **five functional preflight profiles** are retain
 
 ## Linux latency and completed-message throughput
 
-These are medians of three final runs on `neo`, using separate producer and consumer processes pinned to CPUs 2 and 3. Each input offers 4,096 messages of 64 bytes, with a 64-message Angaria window. A two-input case shares one producer log. The consumer starts without a deliberate pause. Throughput uses actual producer/consumer activity through consumer completion; all messages counted as delivered have verified payloads. Required mode includes successful processing acknowledgment.
+These are medians of three final runs on Linux ARM64, using separate producer and consumer processes pinned to CPUs 2 and 3. Each input offers 4,096 messages of 64 bytes, with a 64-message Angaria window. A two-input case shares one producer log. The consumer starts without a deliberate pause. Throughput uses actual producer/consumer activity through consumer completion; all messages counted as delivered have verified payloads. Required mode includes successful processing acknowledgment.
 
 | Inputs | Profile | Delivered / accepted | Delivered M/s | Input delivery p50 (µs) |
 | ---: | --- | ---: | ---: | ---: |
@@ -29,7 +29,7 @@ Delivered counts and rates are medians of their respective run values, rather th
 
 The CSV records how many runs support each p99 value. A loss input can deliver fewer than 1,000 messages in some rotations; its p99 column then summarizes only the qualifying runs, which can be one of three. The plots and headline tables use each run's p50 instead.
 
-![Linux per-input latency and delivered throughput](neo-latency-throughput.png)
+[Archived figure · Linux per-input latency and delivered throughput](../HISTORICAL-FIGURES.md#milestone-5-allowed-loss)
 
 Live loss-mode delivery remains expensive in these unpaced bursts. Consumers still discover accepted tails under finite cuts, scan shared-log routes and commit explicit gaps/anchors. A fast producer can force repeated discovery and gap work. This feature is a bounded freshness/replay policy, not a demonstrated transport speedup. It also does not reclaim a full producer log.
 
@@ -41,8 +41,8 @@ The final source-alternating broad comparison against staging produced these liv
 | --- | ---: | ---: | ---: |
 | Linux ARM64 | 1 | −7.19% | +1.14% |
 | Linux ARM64 | 2 | +1.58% | +0.63% |
-| Mac ARM64 | 1 | −15.49% | −2.71% |
-| Mac ARM64 | 2 | −4.41% | −5.21% |
+| macOS ARM64 | 1 | −15.49% | −2.71% |
+| macOS ARM64 | 2 | −4.41% | −5.21% |
 
 Linux one-input None p50 increased from **7.20 to 108.24 µs**. The baseline's individual p50 values were **2.40 / 7.20 / 29.56 µs**, compared with **93.16 / 123.40 / 108.24 µs** in the candidate. Candidate throughput ranged **0.405–0.472 M/s**, versus staging's median **0.442 M/s**. The colocated nanomsg one-input rate also fell **10.24%**, but its median latency stayed near 9 µs. That control movement does not explain away Angaria's latency increase.
 
@@ -50,11 +50,11 @@ A separate five-pair alternating confirmation did **not** reproduce the throughp
 
 Earlier routing-revision Linux two-input Required measurements suggested a throughput deficit. Five additional alternating source pairs did not reproduce it: all five improved, with median completed-pair rate **0.354 to 0.363 M/s**. The final broad population also has a small positive change for this case. Keep that confirmation separate from the final three-run comparison.
 
-Mac one-input None delivery p50 increased from **7 to 22 µs** in the final broad comparison. Its delivered throughput was **0.995 M/s**, with a **0.861–1.232 M/s** range, compared with staging's median **1.177 M/s**. Five earlier alternating routing-only pairs all had higher median latency; the final narrow handoff/credit refinement reduced the separate pilot median from roughly 24 to 14 µs, still above that pilot's 7 µs baseline. The final full campaign did not retain that entire pilot benefit. The remaining Mac latency regression is a tradeoff of this feature PR and remains in the performance backlog.
+macOS ARM64 one-input None delivery p50 increased from **7 to 22 µs** in the final broad comparison. Its delivered throughput was **0.995 M/s**, with a **0.861–1.232 M/s** range, compared with staging's median **1.177 M/s**. Five earlier alternating routing-only pairs all had higher median latency; the final narrow handoff/credit refinement reduced the separate pilot median from roughly 24 to 14 µs, still above that pilot's 7 µs baseline. The final full campaign did not retain that entire pilot benefit. The remaining macOS ARM64 latency regression is a tradeoff of this feature PR and remains in the performance backlog.
 
-Mac wakeup asymmetry materially affects short-burst throughput. For example, the final one-input nanomsg rate ranged **0.316–0.979 M/s** while per-message p50 remained 2 µs. Its median rate fell much more than Angaria's. Original planned-start, actual activity, CPU and actor-skew measurements remain retained. These noisy controls limit attribution; they do not justify discarding low results or claiming the latency regression is fixed.
+macOS ARM64 wakeup asymmetry materially affects short-burst throughput. For example, the final one-input nanomsg rate ranged **0.316–0.979 M/s** while per-message p50 remained 2 µs. Its median rate fell much more than Angaria's. Original planned-start, actual activity, CPU and actor-skew measurements remain retained. These noisy controls limit attribution; they do not justify discarding low results or claiming the latency regression is fixed.
 
-![Mac per-input latency and delivered throughput](mac-latency-throughput.png)
+![macOS ARM64 per-input latency and delivered throughput](mac-latency-throughput.png)
 
 ## Delayed-consumer refinement
 
@@ -64,10 +64,10 @@ After a deliberate 50 ms consumer pause, every loss run delivers the newest **64
 | --- | ---: | ---: | ---: |
 | Linux ARM64 | 1 | 6.868 → 4.274 | 7.054 → 4.348 |
 | Linux ARM64 | 2 | 15.663 → 10.831 | 16.510 → 11.024 |
-| Mac ARM64 | 1 | 2.098 → 1.385 | 2.161 → 1.513 |
-| Mac ARM64 | 2 | 6.352 → 3.332 | 6.822 → 3.659 |
+| macOS ARM64 | 1 | 2.098 → 1.385 | 2.161 → 1.513 |
+| macOS ARM64 | 2 | 6.352 → 3.332 | 6.822 → 3.659 |
 
-![Initial and final warm-Source catch-up time](catch-up-tuning.png)
+[Archived figure · Initial and final warm-Source catch-up time](../HISTORICAL-FIGURES.md#milestone-5-allowed-loss)
 
 The first implementation repeatedly decoded records already validated by the retained producer reader. The refinement reuses their record boundaries, cached Queue sequences and immutable destination identity while discovering tails or locating anchors. A selected message still gets full record and schema validation, and newly encountered records are always fully validated. Both discovery and positioning share the existing 32-record probe budget. No persistent index or per-Queue copy was added. The plotted initial-to-final comparison also includes the completion/credit/layout refinements below; it does not isolate the contribution of routing reuse alone.
 

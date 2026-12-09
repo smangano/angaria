@@ -1,6 +1,6 @@
 # Restore the Milestone 7 integration evidence
 
-Archive **`2026-12-05-m7-integration-7cf8144`** contains the fresh Mac Studio runs, background-load samples, strict test output, build provenance, the exact benchmark runner and the Step 7.6 revalidation logs. Independent SHA-256 readback verified **546 payloads** totaling **389,054,101 bytes**, plus the index and checksum file. [Archive catalog](archive-catalog.json) · [Integration report](REPORT.md)
+Archive **`2026-12-05-m7-integration-7cf8144`** contains the fresh macOS ARM64 runs, background-load samples, strict test output, build provenance, the exact benchmark runner and the Step 7.6 revalidation logs. Independent SHA-256 readback verified **546 payloads** totaling **389,054,101 bytes**, plus the index and checksum file. [Archive catalog](archive-catalog.json) · [Integration report](REPORT.md)
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to that archive directory. Restore `milestone-7-integration` using `benchmarks/results/milestone-7-integration/archive-catalog.json` and the [common restoration procedure](../README.md#restore-archived-evidence).
 
@@ -16,4 +16,4 @@ for cohort in qualification confirmation; do
 done
 ```
 
-The Step 7.6 input collections retain their original paths and checksums. Use the [Step 7.6 archive guide](../milestone-7-native-qualification/ARCHIVE.md) to restore and verify the Mac and Neo qualification cohorts and the Mac confirmation.
+The Step 7.6 input collections retain their original paths and checksums. Use the [Step 7.6 archive guide](../milestone-7-native-qualification/ARCHIVE.md) to restore and verify the macOS ARM64 and Linux ARM64 qualification cohorts and the macOS ARM64 confirmation.

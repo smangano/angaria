@@ -4,7 +4,7 @@ This host cohort measured implementation `52cdfec7ec1be36ac7066b16c164d19c354e61
 
 ## macos-m4/before
 
-Local native Mac ARM64; matched pre-cache runtime versus explicit64-byte receipt comparison
+Local native macOS ARM64; matched pre-cache runtime versus explicit64-byte receipt comparison
 
 Planned attempts: **108**; complete-population metrics: **True**.
 

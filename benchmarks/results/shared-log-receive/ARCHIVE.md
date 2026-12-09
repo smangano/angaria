@@ -1,12 +1,12 @@
 # Shared-log receive evidence and reproduction
 
-NAS collection `2026-12-07-shared-log-receive-4416ed0` contains the Mac and Neo timing cohorts, the two frozen native workers for each host, original actor samples and transcripts with stderr, strict correctness logs, source and compiler provenance, and the controller output. The four payloads total 920,956,936 bytes. The host bundles have independent per-file SHA-256 ledgers. The Mac tar also contains AppleDouble filesystem metadata. Replay verifies its file markers and associations and authenticates the metadata with the bundle checksum. The Neo archive retains the first candidate build failure, when CMake was absent from the shell path, and the associated setup traceback. The successful retry used the executable from the frozen build's cache. [Checksum catalog](archive-catalog.json) · [Report](REPORT.md)
+benchmark archive `2026-12-07-shared-log-receive-4416ed0` contains the macOS ARM64 and Linux ARM64 timing cohorts, the two frozen native workers for each host, original actor samples and transcripts with stderr, strict correctness logs, source and compiler provenance, and the controller output. The four payloads total 920,956,936 bytes. The host bundles have independent per-file SHA-256 ledgers. The macOS ARM64 tar also contains AppleDouble filesystem metadata. Replay verifies its file markers and associations and authenticates the metadata with the bundle checksum. The Linux ARM64 archive retains the first candidate build failure, when CMake was absent from the shell path, and the associated setup traceback. The successful retry used the executable from the frozen build's cache. [Checksum catalog](archive-catalog.json) · [Report](REPORT.md)
 
 Use Python 3.12 or newer, NumPy 1.26.4 and Matplotlib 3.10.6. The original figures use the Agg backend and DejaVu Sans. Run from the experiment checkout and use a fresh scratch directory for each replay.
 
 ```sh
 study=benchmarks/results/shared-log-receive
-archive=/Volumes/Angaria/benchmarks/2026-12-07-shared-log-receive-4416ed0
+archive="${ANGARIA_BENCHMARK_ARCHIVE:?Set the directory for archive 2026-12-07-shared-log-receive-4416ed0}"
 python3 -B "$study/archive.py" verify "$archive" "$study/archive-catalog.json"
 python3 -B "$study/archive.py" restore "$archive" "$study/archive-catalog.json"
 python3 -B "$study/replay.py" /path/to/fresh-replay-directory
@@ -22,4 +22,4 @@ python3 -B "$study/collect.py" shared-confirm "$stock" "$candidate" --cohort con
 python3 -B "$study/collect.py" shared-control "$stock" "$stock" --cohort control
 ```
 
-On Neo the runs add `--pin`, which assigns the consumer to CPU 3, the first producer to CPU 2, and any other producers to CPUs 4 through 10. The original Mac workers were unpinned. Use `benchmarks/run_with_log.sh` to retain the controller's stdout and stderr.
+On Linux ARM64 the runs add `--pin`, which assigns the consumer to CPU 3, the first producer to CPU 2, and any other producers to CPUs 4 through 10. The original macOS ARM64 workers were unpinned. Use `benchmarks/run_with_log.sh` to retain the controller's stdout and stderr.

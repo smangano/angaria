@@ -20,4 +20,4 @@ Recorded direct sends and Publishing preserve the label, exact bytes, and length
 
 Use fresh [native Session files](mapped-format.md). The bounded Schema body stores the label in the word at offset 80. A zero word represents the default `OpaqueBytes`. Words 7 and 8 represent the new labels. Fixed Binary schemas use this word for their Field count. The producer and portable records use their existing format field and actual byte count. Readers that lack a new code reject it. [Native format](mapped-format.md) · [Portable records](message-record.md)
 
-The Step 9.1 matched workload measures delivery under all three bounded labels with the same byte sequence. [Mac Studio and Neo results](../benchmarks/results/milestone-9-payload-labels/REPORT.md)
+The Step 9.1 matched workload measures delivery under all three bounded labels with the same byte sequence. [macOS ARM64 and Linux ARM64 results](../benchmarks/results/milestone-9-payload-labels/REPORT.md)

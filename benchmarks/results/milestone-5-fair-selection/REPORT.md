@@ -1,6 +1,6 @@
 # Fair Source selection results
 
-The Linux ARM64 VM completed and independently reconstructed the 96-attempt **0.5.3** control, the 168-attempt initial **0.5.4** cohort, and the 60-attempt **0.5.4** confirmation after two correctness fixes. The 12 preflight attempts verified the process protocol and uneven workloads. The [qualification plan](README.md) defines the workload and expected direction. Timing is from the MacStudio Ubuntu 24.04 ARM64 Docker VM with GCC 13.3 and diagnostics off. Each reported value is a median of three attempts. Figures show each attempt and its full range.
+The Linux ARM64 VM completed and independently reconstructed the 96-attempt **0.5.3** control, the 168-attempt initial **0.5.4** cohort, and the 60-attempt **0.5.4** confirmation after two correctness fixes. The 12 preflight attempts verified the process protocol and uneven workloads. The [qualification plan](README.md) defines the workload and expected direction. Timing is from an Ubuntu 24.04 ARM64 Docker VM on an ARM64 macOS host with GCC 13.3 and diagnostics off. Each reported value is a median of three attempts. Figures show each attempt and its full range.
 
 ## Fair compared with Strict and nanomsg
 

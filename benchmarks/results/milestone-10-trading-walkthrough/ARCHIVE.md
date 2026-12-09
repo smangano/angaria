@@ -1,6 +1,6 @@
 # Five-process release walkthrough evidence
 
-The maintainer archive `2026-12-07-step-10-4-cda6a16` preserves 2,016 SHA-256-verified payloads. It includes the Mac Studio and Neo originals for all 84 timing attempts, including warmups, per-process stdout, stderr and traces, independent verification output, build and test records, and host activity snapshots. [Checksum catalog](archive-catalog.json) · [Timing report](REPORT.md)
+The maintainer archive `2026-12-07-step-10-4-cda6a16` preserves 2,016 SHA-256-verified payloads. It includes the macOS ARM64 and Linux ARM64 originals for all 84 timing attempts, including warmups, per-process stdout, stderr and traces, independent verification output, build and test records, and host activity snapshots. [Checksum catalog](archive-catalog.json) · [Timing report](REPORT.md)
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to the matching directory and run these commands from the repository root.
 

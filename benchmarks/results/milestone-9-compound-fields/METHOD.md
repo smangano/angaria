@@ -13,7 +13,7 @@ Both releases run `words` and `logical` with identical fixtures and the same dri
 
 The runner rotates lane and operation order across nine rounds and retains all 54 attempts per host. For each operation, each attempt warms up for 50,000 calls and times 1,000,000 calls. An independent fingerprint for every fixture checks exact payload bytes. The driver also verifies the complete value round trip and agreement between caller-buffer and owning encoders. Each attempt preserves its arguments, exit status, stdout, and stderr. Paired percentages compare costs from the same round, with positive values indicating longer time per call.
 
-Use Release libraries built with diagnostics and Cachegrind instrumentation disabled. The runner compiles one driver against each revision's public headers and static library using the compiler and Release flags checked against both CMake caches. It captures activity before and after timing. Neo uses CPU 2 by default and Mac Studio uses the normal scheduler.
+Use Release libraries built with diagnostics and Cachegrind instrumentation disabled. The runner compiles one driver against each revision's public headers and static library using the compiler and Release flags checked against both CMake caches. It captures activity before and after timing. Linux ARM64 uses CPU 2 by default and macOS ARM64 uses the normal scheduler.
 
 ```sh
 runner="$candidate/benchmarks/results/milestone-9-compound-fields/run-codec.sh"

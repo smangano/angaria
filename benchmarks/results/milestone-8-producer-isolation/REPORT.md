@@ -4,17 +4,17 @@ Framework **0.8.1** gives each producer Task its own optional byte and record li
 
 ## Correctness and capacity
 
-Mac Studio passed **1,244 of 1,244** strict Release tests with `-Wall -Wextra -Werror`. Neo passed **1,259 of 1,259** with the same flags on GCC 11 after a test fixture was changed to use its default initialization (`36a1790`). All five capacity tests also passed on Mac Studio with that change. The new tests exercise pre-seal lookup, byte and record exhaustion, exact retry, Partial append accounting, Task replacement, and independent progress. The diagnostic guard checks one committed-tail acquisition for a warm query before and after a retained prefix, with no allocation, file access, administrative gate acquisition, or prefix scan. The capacity API adds no work to an ordinary append or acknowledgment.
+macOS ARM64 passed **1,244 of 1,244** strict Release tests with `-Wall -Wextra -Werror`. Linux ARM64 passed **1,259 of 1,259** with the same flags on GCC 11 after a test fixture was changed to use its default initialization (`36a1790`). All five capacity tests also passed on macOS ARM64 with that change. The new tests exercise pre-seal lookup, byte and record exhaustion, exact retry, Partial append accounting, Task replacement, and independent progress. The diagnostic guard checks one committed-tail acquisition for a warm query before and after a retained prefix, with no allocation, file access, administrative gate acquisition, or prefix scan. The capacity API adds no work to an ordinary append or acknowledgment.
 
 The benchmark uses one Session with separate order and telemetry producer Tasks, Queues, and Required Sources. Independent executables send and receive. Both revisions of the separate native comparison use identical default-budget workloads, including 64-byte direct and Publishing controls. The isolation control and pressure lanes run the 0.8.1 build with the same Queue geometry and order volume. Four rotations alternate condition order within each scenario. Every phase verifies 4,096 orders in the formal run, checking the accepted sequence and payload, delivery and processing acknowledgment. Each host verified **229,376 orders** across **24 attempts**, including **114,688** orders under pressure.
 
 - **Record exhaustion.** Telemetry accepted and drained 4,096 publications. It had **zero record slots** and **1,048,576 bytes** remaining when the next send returned `LogFull`. Orders continued during the live burst and while telemetry repeatedly exercised the full-log rejection.
 - **Byte exhaustion.** Telemetry accepted and drained 4,096 publications of 1,024 bytes. Its encoded records left **64 append bytes** and **4,096 record slots**. The next send returned `LogFull` despite the remaining record slots. Orders continued in both phases.
-- **Stalled and replaced consumer.** The telemetry consumer held an unacknowledged delivery, and a second send filled its only Queue credit. The next telemetry send returned `QueueFull`. Orders completed during the stall, while the old telemetry consumer was absent, and as an independent process attached, reissued the same Required delivery and drained both telemetry frames. The measured attach-and-drain intervals included **304–599** order acknowledgments on Mac Studio and **273–454** on Neo.
+- **Stalled and replaced consumer.** The telemetry consumer held an unacknowledged delivery, and a second send filled its only Queue credit. The next telemetry send returned `QueueFull`. Orders completed during the stall, while the old telemetry consumer was absent, and as an independent process attached, reissued the same Required delivery and drained both telemetry frames. The measured attach-and-drain intervals included **304–599** order acknowledgments on macOS ARM64 and **273–454** on Linux ARM64.
 
-![Order-path throughput and latency under telemetry pressure on Mac Studio and Neo](order-path-pressure.png)
+[Archived figure · Order-path throughput and latency under telemetry pressure on macOS ARM64 and Linux ARM64](../HISTORICAL-FIGURES.md#milestone-8-producer-isolation)
 
-## Mac Studio timing
+## macOS ARM64 timing
 
 The table gives median completed-order throughput in matched control and pressure attempts, plus the median of each attempt's 99th-percentile (p99) delivery and acknowledgment latency under pressure. Both latencies start when the producer offers the order. They end when the consumer receives it or records its processing acknowledgment, respectively. The maximum ACK gap is the largest interval between successive acknowledged orders within a phase. The table reports the median of those maxima.
 
@@ -30,19 +30,19 @@ The table gives median completed-order throughput in matched control and pressur
 
 In the byte-limit exhausted phase, median paired order throughput declined **13.7%** (range **−20.5% to +14.5%**). The byte-limit burst recorded one **861 µs** acknowledgment p99 under pressure and a pressure acknowledgment-gap median of **1.02 ms**. The paired ranges remain wide. These checks establish independent capacity and continued progress within the tested envelope. Both paths still share CPU, memory and filesystem resources.
 
-The preflight and postflight logs record Mac Studio's CPU and active processes. Four background Codex processes were using about one core each before the measured cases. The paired timing observations describe that loaded host.
+The preflight and postflight logs record macOS ARM64's CPU and active processes. Four background Codex processes were using about one core each before the measured cases. The paired timing observations describe that loaded host.
 
 ### Matched native controls
 
 The separate same-host 0.7.8 and 0.8.1 comparison covers sparse, burst, sustained, high-credit and immediate lanes. Both release builds use the same adapter and the same default-budget workloads. The expectation is stable ordinary send performance, since status sampling adds no append step.
 
-In four initial rounds, immediate direct Required throughput fell **6.8%** by paired median (range **−8.5% to −3.2%**). Immediate Publishing None throughput fell **8.4%** (range **−41.3% to −4.0%**). An independent six-round comparison under measured background load returned mixed directions. Its paired throughput changes were **+1.0%** (range **−6.7% to +9.5%**) for immediate direct Required and **+11.1%** (range **−15.7% to +21.1%**) for immediate Publishing None. Direct Required acknowledgment p99 medians were **95.5 → 102.0 µs**, with a matched range of **−51.3% to +106.3%**. The ranges describe observed Mac variability under the recorded load.
+In four initial rounds, immediate direct Required throughput fell **6.8%** by paired median (range **−8.5% to −3.2%**). Immediate Publishing None throughput fell **8.4%** (range **−41.3% to −4.0%**). An independent six-round comparison under measured background load returned mixed directions. Its paired throughput changes were **+1.0%** (range **−6.7% to +9.5%**) for immediate direct Required and **+11.1%** (range **−15.7% to +21.1%**) for immediate Publishing None. Direct Required acknowledgment p99 medians were **95.5 → 102.0 µs**, with a matched range of **−51.3% to +106.3%**. The ranges describe observed macOS ARM64 variability under the recorded load.
 
 Strict replay verified **6 isolation smoke**, **24 formal isolation**, **30 native smoke**, **120 initial native**, and **180 repeat native** attempts. [Isolation summary](mac-isolation-comparison-summary.json) · [Four-round native summary](mac-native-comparison-summary.json) · [Six-round native summary](mac-native-confirmation-summary.json) · [Provenance](mac-provenance.json) · [Archive and restoration](ARCHIVE.md)
 
-## Neo timing
+## Linux ARM64 timing
 
-The Linux ARM64 isolation processes ran within CPUs 2–5. Neo had 128 logical CPUs and reported 99.8% aggregate idle before the native comparison. The table uses the same metrics and units as the Mac Studio results.
+The Linux ARM64 isolation processes ran within CPUs 2–5. Linux ARM64 had 128 logical CPUs and reported 99.8% aggregate idle before the native comparison. The table uses the same metrics and units as the macOS ARM64 results.
 
 | Telemetry scenario | Phase | Control throughput (k orders/s) | Pressure throughput (k orders/s) | Pressure delivery p99 (µs) | Pressure acknowledgment p99 (µs) | Pressure maximum ACK gap (µs) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |

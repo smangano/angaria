@@ -1,6 +1,6 @@
 # Restore the Queue backlog study
 
-Archive **`2026-12-03-m7-backlog-a332519`** in the maintainer benchmark archive contains the original Neo pilot and four-round sweep. A SHA-256 readback verified **209 payloads**, totaling **314,852,051 bytes**, along with the index and checksum file. The build logs, exact source overlays, original role transcripts, sample files and runner accompany the retained attempts. [Archive catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
+Archive **`2026-12-03-m7-backlog-a332519`** in the maintainer benchmark archive contains the original Linux ARM64 pilot and four-round sweep. A SHA-256 readback verified **209 payloads**, totaling **314,852,051 bytes**, along with the index and checksum file. The build logs, exact source overlays, original role transcripts, sample files and runner accompany the retained attempts. [Archive catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to that archive directory. Restore collection `milestone-7-backlog-sweep` with catalog `benchmarks/results/milestone-7-backlog-sweep/archive-catalog.json` using the [common restoration procedure](../README.md#restore-archived-evidence).
 

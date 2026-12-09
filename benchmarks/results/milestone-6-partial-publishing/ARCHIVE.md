@@ -2,7 +2,7 @@
 
 Archive **`2026-12-01-step-6-4-31b77ae`** is in the maintainer's Angaria benchmark archive. The [catalog](archive-catalog.json) records each payload's path, size and SHA-256 hash. It also records the hashes of the archive index and checksum file.
 
-A separate NAS reread verified the size and SHA-256 of all **1,897 files**, totaling **2,281,449,022 bytes**.
+An independent archive readback verified the size and SHA-256 of all **1,897 files**, totaling **2,281,449,022 bytes**.
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to the directory for this archive ID. Follow the [common restoration procedure](../README.md#restore-archived-evidence) with collection `milestone-6-partial-publishing` and catalog `benchmarks/results/milestone-6-partial-publishing/archive-catalog.json`. The raw inputs restore under `benchmarks/results/milestone-6-partial-publishing/raw/`.
 
@@ -10,7 +10,7 @@ Reconstruct the three measured cohorts on each host from the retained output, XM
 
 ```sh
 evidence=benchmarks/results/milestone-6-partial-publishing/raw
-for host in mac neo; do
+for host in mac Linux ARM64; do
   for cohort in all-destination partial confirmation; do
     python3 -B benchmarks/publishing_study.py verify "$evidence/$host/$cohort"
   done

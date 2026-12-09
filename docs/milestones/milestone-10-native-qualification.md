@@ -7,8 +7,8 @@ Step **10.5**, framework **0.10.5**, checks the release policies under concurren
 | Native platform | Spin | EventFd | Functional qualification |
 | --- | --- | --- | --- |
 | Linux x86-64 | Supported | Supported | Automatic hosted Linux CI |
-| Linux ARM64 | Supported | Supported | Automatic hosted native CI and local Neo |
-| macOS ARM64 | Supported | `UnsupportedPolicy` | Automatic hosted native CI and local Mac Studio |
+| Linux ARM64 | Supported | Supported | Automatic hosted native CI and local Linux ARM64 |
+| macOS ARM64 | Supported | `UnsupportedPolicy` | Automatic hosted native CI and local macOS ARM64 |
 | macOS x86-64 | Supported | `UnsupportedPolicy` | [Request-only hosted qualification](../native-storage.md#request-macos-x86_64-qualification) |
 
 Native delivery and restart operate on one coherent host with matching native profiles. A native Session uses format **5.13**, connection format **5.3**, producer log format **3.3**, Source progress format **3.0**, and synchronization revision **2**. Use a fresh Session for an older native format. TOML versions **1–7** use the same current native format. Portable message-record encoding **1** is a separate export format. Process termination tests exercise recovery on a running host. They establish no power-loss durability or network-filesystem guarantees. [Native layout](../mapped-format.md) · [Configuration](../configuration.md) · [Portable records](../message-record.md)

@@ -10,7 +10,7 @@ Step **7.6** (framework **0.7.6**) qualifies bounded byte payloads, cancelable r
 | macOS ARM64 | Default. Receive and reliable direct-writer waits use the same deadlines and stop tokens. | Configuration returns `UnsupportedPolicy`. |
 | macOS x86_64 | Spin is the portable backend. Hosted qualification for this target is request-only. | Configuration returns `UnsupportedPolicy`. |
 
-The wait backend belongs to the Source and applies to all of its reliable direct inputs. TOML and the C++ Registry use the same admission rules. Regular hosted qualification covers Linux x86_64, Linux ARM64 and macOS ARM64. Local performance evidence uses Mac Studio and Neo, the Linux ARM64 host. [Configuration](../configuration.md) · [Endpoint wait contract](../endpoint-waits.md)
+The wait backend belongs to the Source and applies to all of its reliable direct inputs. TOML and the C++ Registry use the same admission rules. Regular hosted qualification covers Linux x86_64, Linux ARM64 and macOS ARM64. Local performance evidence uses macOS ARM64 and Linux ARM64, the Linux ARM64 host. [Configuration](../configuration.md) · [Endpoint wait contract](../endpoint-waits.md)
 
 | Recorded operation | Delivery and acknowledgment | Wait behavior |
 | --- | --- | --- |

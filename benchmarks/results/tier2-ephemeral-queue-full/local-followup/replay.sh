@@ -7,8 +7,8 @@ mkdir -p "$log_dir"
 cohorts=(one two three)
 case "${3:-mac}" in
   mac) cohorts+=(extended-paced extended-unpaced) ;;
-  neo) ;;
-  *) printf "Expected mac or neo\n" >&2; exit 2 ;;
+  linux-arm64|neo) ;;
+  *) printf "Expected mac or linux-arm64\n" >&2; exit 2 ;;
 esac
 pids=()
 for cohort in "${cohorts[@]}"; do

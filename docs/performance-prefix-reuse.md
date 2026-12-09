@@ -41,7 +41,7 @@ Each latency cell below is the median of three per-run nearest-rank send p50 val
 | 32 | 3.371 | 2.188 | 35.1% | 76.77 | 120.44 |
 | 128 | 7.795 | 4.798 | 38.5% | 32.91 | 54.11 |
 
-At H=128, ID issuance falls **6.117→3.241 ms**, receive **8.837→5.904 ms**, and acknowledgment **7.523→4.498 ms**. Complete-cycle throughput rises **64.4%**. Unrelated-Queue history, sixteen-times capacity, 256-byte payload/32-Field controls, and backlog also improve: send p50 reductions are about **35.6–37.7%** across those controls. On the local Mac, the matched two-claim thread and independent-process cases both finish their requested sixteen messages before and after. Their median cycle rates rise **30.61→51.74** and **32.27→52.76 messages/s**, respectively; neither is a comparison with the nine-claim serial cohort.
+At H=128, ID issuance falls **6.117→3.241 ms**, receive **8.837→5.904 ms**, and acknowledgment **7.523→4.498 ms**. Complete-cycle throughput rises **64.4%**. Unrelated-Queue history, sixteen-times capacity, 256-byte payload/32-Field controls, and backlog also improve: send p50 reductions are about **35.6–37.7%** across those controls. On the local macOS ARM64, the matched two-claim thread and independent-process cases both finish their requested sixteen messages before and after. Their median cycle rates rise **30.61→51.74** and **32.27→52.76 messages/s**, respectively; neither is a comparison with the nine-claim serial cohort.
 
 The first fresh H=128 send's work counters explain the gain:
 
@@ -59,7 +59,7 @@ Before counter values come from the same-shape retained step-4.12 enabled cases;
 
 **Polling progress remains unresolved.** All three before and after normal three-idle-poller streams reach their five-second cooperative budget. Before accepted/acknowledged pairs are **1/0, 0/0, 0/0**; after they are **1/1, 2/1, 1/0**. All six enabled after idle-load cases stop early too. These are censored progress observations, not complete-workload throughput. Less file work does not establish a fair handoff of the gate.
 
-The hosted Linux matrix independently confirms the same per-send scan/read/map/stat reductions. Of 54 runs, 43 complete and 11 stop at the budget: five of six ordinary two-thread streams and all six three-idle-poller streams still stop early, while all six independent-process cases finish. Its eight-message windows and hosted hardware differ from the Mac studies, so their absolute timings are not a controlled speed comparison. The retained trace also shows process-ID/metadata/mapping calls remain frequent.
+The hosted Linux matrix independently confirms the same per-send scan/read/map/stat reductions. Of 54 runs, 43 complete and 11 stop at the budget: five of six ordinary two-thread streams and all six three-idle-poller streams still stop early, while all six independent-process cases finish. Its eight-message windows and hosted hardware differ from the macOS ARM64 studies, so their absolute timings are not a controlled speed comparison. The retained trace also shows process-ID/metadata/mapping calls remain frequent.
 
 Both local strict Release configurations, diagnostics ON and OFF, pass **798/798** tests, including the two new tests. Hosted qualification verifies the same code on Linux x86_64, Linux ARM64, and macOS ARM64. The unchanged benchmark smoke and all seventeen primer walkthrough targets remain included. Timing is recorded rather than used as a speed gate.
 

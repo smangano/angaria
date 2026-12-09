@@ -11,4 +11,4 @@ python3 -B "$study/archive.py" restore "$ANGARIA_BENCHMARK_ARCHIVE" "$study/arch
 bash "$study/replay.sh"
 ```
 
-Replay verifies the sample order and SHA-256 hashes and reproduces the Mac Studio and Neo summaries. To collect fresh data, build the `angaria_operator_replay_cost` target and run `bash "$study/run.sh" BUILD_DIRECTORY NEW_OUTPUT_DIRECTORY`.
+Replay verifies the sample order and SHA-256 hashes and reproduces the macOS ARM64 and Linux ARM64 summaries. To collect fresh data, build the `angaria_operator_replay_cost` target and run `bash "$study/run.sh" BUILD_DIRECTORY NEW_OUTPUT_DIRECTORY`.
