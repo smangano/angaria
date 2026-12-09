@@ -1,6 +1,6 @@
 # Restore the Step 9.6 serialization evidence
 
-Both archives hold exact source and dependency snapshots, compiler settings, strict test and primer results, host activity samples, and original codec timing files from Mac Studio and Neo. The initial archive includes the development attempts. The final archive also retains the hosted macOS compiler log that identified the deployment-target issue. [Final checksum catalog](archive-catalog.json) · [Initial checksum catalog](initial-archive-catalog.json) · [Benchmark report](REPORT.md)
+Both archives hold exact source and dependency snapshots, compiler settings, strict test and primer results, host activity samples, and original codec timing files from macOS ARM64 and Linux ARM64. The initial archive includes the development attempts. The final archive also retains the hosted macOS compiler log that identified the deployment-target issue. [Final checksum catalog](archive-catalog.json) · [Initial checksum catalog](initial-archive-catalog.json) · [Benchmark report](REPORT.md)
 
 | Archive | SHA-256 verified payloads | Bytes |
 | --- | ---: | ---: |

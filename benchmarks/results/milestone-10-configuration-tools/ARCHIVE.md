@@ -1,6 +1,6 @@
 # Configuration tool evidence
 
-The maintainer archive `2026-12-07-step-10-3-4852d95` preserves 62 SHA-256-verified payloads. It includes both hosts’ timing samples, output and error files, build and package provenance, CPU snapshots and test logs. It retains the initial failed primer and Neo fixture attempts. [Checksum catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
+The maintainer archive `2026-12-07-step-10-3-4852d95` preserves 62 SHA-256-verified payloads. It includes both hosts’ timing samples, output and error files, build and package provenance, CPU snapshots and test logs. It retains the initial failed primer and Linux ARM64 fixture attempts. [Checksum catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to the matching archive directory, then run these commands from the repository root.
 

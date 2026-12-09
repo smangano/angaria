@@ -25,7 +25,7 @@ METRICS = (
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cohorts", nargs=2, type=Path, help="restored Mac Studio and Neo comparisons")
+    parser.add_argument("cohorts", nargs=2, type=Path, help="restored macOS ARM64 and Linux ARM64 comparisons")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     cohorts = [study.verify(cohort) for cohort in args.cohorts]

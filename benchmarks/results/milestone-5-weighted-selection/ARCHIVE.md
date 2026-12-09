@@ -2,7 +2,7 @@
 
 Archive ID `2026-11-29-step-5-5-linux-arm64` contains the original Linux attempts, exact source patches, cohort files and qualification logs. The [archive catalog](archive-catalog.json) identifies restoration payloads by path, byte size and SHA-256. The [qualification report](REPORT.md) distinguishes the timing cohorts and the correctness-only preflight.
 
-The permanent NAS copy sits beside Steps 5.3 and 5.4 in the maintainer benchmark archive. All **557 payloads** were reread from the NAS and SHA-256 verified with `ARCHIVE-SHA256SUMS`, including the [macOS CTest and guard logs](MACOS-GUARDS.md). The original `SHA256SUMS` separately verified the 384 Linux restoration payloads, which comprise 382 original attempts and two source patches. The private NAS mount path stays local.
+The permanent archived copy sits beside Steps 5.3 and 5.4 in the maintainer benchmark archive. All **557 payloads** were reread from the archive and SHA-256 verified with `ARCHIVE-SHA256SUMS`, including the [macOS CTest and guard logs](MACOS-GUARDS.md). The original `SHA256SUMS` separately verified the 384 Linux restoration payloads, which comprise 382 original attempts and two source patches. The archive directory stays local.
 
 | Checksum manifest | SHA-256 |
 | --- | --- |

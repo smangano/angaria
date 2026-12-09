@@ -2,7 +2,7 @@
 
 Raw samples and profiler payloads described below are retained in the maintainer archive, not this checkout. Reports, plots, summaries and provenance remain here. [Archive catalog and restore instructions](../README.md#restore-archived-evidence) identify snapshot `2026-11-28-332118be2291`; restore its payloads before running the verification or figure commands below.
 
-Both retained full matrices are complete: 207 Mac attempts and 207 Linux attempts, all successful, source `462193232d0c96ae5f958a63464f9782a34ac09f`. Each manifest has 207 raw-archive hashes and no failures. Every report has zero pending messages, accepted counts equal delivered counts, and acknowledged counts equal accepted counts for the acknowledged profile. The figures below summarize medians of per-run measurements; samples are not pooled. Core cases have six runs per profile. The longer finite stream has three.
+Both retained full matrices are complete: 207 macOS ARM64 attempts and 207 Linux attempts, all successful, source `462193232d0c96ae5f958a63464f9782a34ac09f`. Each manifest has 207 raw-archive hashes and no failures. Every report has zero pending messages, accepted counts equal delivered counts, and acknowledged counts equal accepted counts for the acknowledged profile. The figures below summarize medians of per-run measurements; samples are not pooled. Core cases have six runs per profile. The longer finite stream has three.
 
 The public profiles exercise Session, Task, QueueWriter, and SourceQueueSet, including publication ID issuance, send retries, ordinary publication-status lookup, header/identity validation, and complete-payload verification. The unacknowledged profile still records messages for replay. The acknowledged consumer additionally commits an application acknowledgment after verifying each delivery. Producer send/status reports acceptance; it does not wait for that acknowledgment. Nanomsg has neither Angaria's replay log nor its application acknowledgment semantics, so delivery comparisons do not imply equivalent guarantees.
 
@@ -10,7 +10,7 @@ The public profiles exercise Session, Task, QueueWriter, and SourceQueueSet, inc
 
 Framework **0.4.39**, PR [#70](https://github.com/smangano/angaria/pull/70). The full measurement source is [`4621932`](https://github.com/smangano/angaria/tree/462193232d0c96ae5f958a63464f9782a34ac09f). Both modes use the public application API, with required/none acknowledgment, the same one-Queue schema/payload and the pinned classic nanomsg 1.3.0 dependency. All accepted Angaria messages remain recorded. No power-loss durability is claimed.
 
-- [Mac full matrix](macos-arm64/manifest.json): 207 attempts, independent raw reconstruction and six plot families. Its native ARM64 executable was built with Apple Clang 21 in strict Release mode.
+- [macOS ARM64 full matrix](macos-arm64/manifest.json): 207 attempts, independent raw reconstruction and six plot families. Its native ARM64 executable was built with Apple Clang 21 in strict Release mode.
 - [Linux full matrix](linux-x86_64/manifest.json): 207 attempts from [hosted qualification 46136395156](https://github.com/smangano/angaria/actions/runs/46136395156), reconstructed locally from the downloaded raw archives. The runtime instrumentation is OFF in both full comparisons.
 - [Linux ARM64 smoke](linux-arm64-smoke/manifest.json) and [macOS ARM64 smoke](macos-arm64-smoke/manifest.json): 12 attempts each, independently verified; these are correctness checks, not full performance samples.
 - [Focused checks](focused/): strict Release **745/745 CTest entries**, public contracts and deterministic performance guards. Instrumented checks cover zero hot allocations, Session-gate attempts/acquisitions, prefix/topology work and explicit native read/map/unmap/stat/growth. Informational same-process cycle times are not IPC latency or a measured speedup.
@@ -58,7 +58,7 @@ For the 131,072-message measured stream:
 
 Nanomsg retains its throughput advantage in this longer finite test; both Angaria modes have lower median p99 and p99.9. Nanomsg's p99.9 run range is 34.882–123.070 us, versus 28.929–29.703 us unacknowledged and 32.161–33.024 us acknowledged. Median per-run maxima are 98.058 / 104.335 / 69.577 us, so even the p99.9 advantage does not establish an advantage at every tail boundary.
 
-At offered loads of 50k/s and 100k/s, all profiles maintain the requested rate. Scheduled-to-delivery p99 is respectively 5.290/7.642 us unacknowledged, 10.772/10.181 us acknowledged, and 31.544/19.925 us nanomsg. One nanomsg 100k/s run has scheduled p99 of 1159.866 us; it remains in the results. This Linux result differs from Mac, where nanomsg has the better scheduled p99.
+At offered loads of 50k/s and 100k/s, all profiles maintain the requested rate. Scheduled-to-delivery p99 is respectively 5.290/7.642 us unacknowledged, 10.772/10.181 us acknowledged, and 31.544/19.925 us nanomsg. One nanomsg 100k/s run has scheduled p99 of 1159.866 us; it remains in the results. This Linux result differs from macOS ARM64, where nanomsg has the better scheduled p99.
 
 Across retained-history sizes 0 -> 8192 -> 65536, unacknowledged rates are 721.311 -> 715.309 -> 709.569k/s, with overlapping run ranges. Acknowledged rates are 480.601 -> 482.745 -> 483.028k/s. Unacknowledged p99 is 4.624 -> 3.716 -> 4.037 us; acknowledged p99 is 26.654 -> 26.642 -> 26.504 us. There is no material history-related latency growth over this tested span. These short tests do not prove independence from arbitrarily large histories.
 
@@ -66,11 +66,11 @@ At 64 B, inclusive CPU per publication is 2.801 us unacknowledged, 4.146 us ackn
 
 With 50 us of consumer work, measured rates converge to approximately 19–19.5k/s, but inclusive CPU is 102.574 / 105.080 / 52.348 us per publication. Angaria's polling and retrying therefore cost nearly twice the CPU of nanomsg in this case. At 50k/s offered load, Angaria uses approximately 40 us CPU per publication, consistent with two polling roles occupying nearly two cores; nanomsg uses 33.285 us. These CPU scopes include library threads and the coordinated completion tail and are not isolated API costs.
 
-All Linux measured major-fault counts are zero in the reported core and longer-stream cases. The 64 B runs have 832 / 840 / 0 median minor faults and the longer streams 6656 / 6720 / 0. This differs from the Mac's deterministic producer major-fault counts; fault classifications across operating systems should not be treated as equivalent or taken as proof of storage I/O.
+All Linux measured major-fault counts are zero in the reported core and longer-stream cases. The 64 B runs have 832 / 840 / 0 median minor faults and the longer streams 6656 / 6720 / 0. This differs from the macOS ARM64's deterministic producer major-fault counts; fault classifications across operating systems should not be treated as equivalent or taken as proof of storage I/O.
 
-## Mac ARM64 comparison
+## macOS ARM64 comparison
 
-![Mac public delivery latency and completed throughput](macos-arm64/latency-throughput.png)
+![macOS ARM64 public delivery latency and completed throughput](macos-arm64/latency-throughput.png)
 
 The local Apple M4 benchmark executable is native ARM64. Its coordinator Python reports x86_64, which does not change the executable's architecture. The public unacknowledged / public acknowledged / nanomsg median rates are:
 
@@ -81,19 +81,19 @@ The local Apple M4 benchmark executable is native ARM64. Its coordinator Python 
 | 1024 B | 305.441 | 306.673 | 358.551 |
 | Longer 64 B stream | 1092.877 | 995.428 | 1150.269 |
 
-Public modes lead the Mac core median rates at 64 B and 256 B, whereas nanomsg leads all Linux core rates. At 256 B the Mac nanomsg run range is wide, 519–926k/s, so the median lead does not describe every run. Nanomsg leads 1024 B and the longer finite-stream throughput on both hosts.
+Public modes lead the macOS ARM64 core median rates at 64 B and 256 B, whereas nanomsg leads all Linux core rates. At 256 B the macOS ARM64 nanomsg run range is wide, 519–926k/s, so the median lead does not describe every run. Nanomsg leads 1024 B and the longer finite-stream throughput on both hosts.
 
-Mac longer-stream delivery p99.9 is 107 / 141 / 19 us, so nanomsg has the better far tail there, whereas Angaria has the better median p99.9 on Linux. Mac scheduled-to-delivery p99 at 100k/s is 68 / 84.5 / 12 us, again reversing the Linux ordering. The contrast argues for reporting both hosts and both logical-start and scheduled-start latency, rather than attributing the difference to one mechanism without further evidence.
+macOS ARM64 longer-stream delivery p99.9 is 107 / 141 / 19 us, so nanomsg has the better far tail there, whereas Angaria has the better median p99.9 on Linux. macOS ARM64 scheduled-to-delivery p99 at 100k/s is 68 / 84.5 / 12 us, again reversing the Linux ordering. The contrast argues for reporting both hosts and both logical-start and scheduled-start latency, rather than attributing the difference to one mechanism without further evidence.
 
-At a slow or paused consumer, low p99 should not be mistaken for the absence of stalls. Mac paused-consumer maxima are roughly 20–30 ms across all profiles despite Angaria's low p99. The small bounded Angaria queues limit how many messages carry the pause, whereas buffering can spread the wait across more nanomsg messages. This is a queueing-policy difference, not a guarantee of a shorter worst stall.
+At a slow or paused consumer, low p99 should not be mistaken for the absence of stalls. macOS ARM64 paused-consumer maxima are roughly 20–30 ms across all profiles despite Angaria's low p99. The small bounded Angaria queues limit how many messages carry the pause, whereas buffering can spread the wait across more nanomsg messages. This is a queueing-policy difference, not a guarantee of a shorter worst stall.
 
 ## Assessment and follow-up
 
-The new public interface exposes a usable recorded messaging path with low delivery latency, and the fully retained matrices validate both supported acknowledgment modes. The data does not support a blanket performance win. Linux throughput and CPU efficiency, Mac longer-stream far tails, and polling cost when the receiver cannot keep up remain concrete weaknesses.
+The new public interface exposes a usable recorded messaging path with low delivery latency, and the fully retained matrices validate both supported acknowledgment modes. The data does not support a blanket performance win. Linux throughput and CPU efficiency, macOS ARM64 longer-stream far tails, and polling cost when the receiver cannot keep up remain concrete weaknesses.
 
 The next useful diagnostic is a same-binary, same-host comparison of public and internal recorded profiles to isolate public admission/identity/status overhead from the connection core, followed by focused attribution of acknowledged credit retrying and producer-path work. Comparing different historical commits or different hosted virtual machines can suggest a regression but cannot by itself establish its cause. Any wait-policy optimization should retain scheduled latency, CPU, backpressure, and tail measurements so lower CPU does not conceal a latency regression.
 
-These are finite single-producer/single-consumer test cohorts, not an endurance test, multicore scaling result, fanout qualification, or prediction of an application's complete throughput. Six core runs and three longer runs provide useful ranges but limited evidence for very rare events. Mac sub-microsecond values that round to zero should not be interpreted as zero work.
+These are finite single-producer/single-consumer test cohorts, not an endurance test, multicore scaling result, fanout qualification, or prediction of an application's complete throughput. Six core runs and three longer runs provide useful ranges but limited evidence for very rare events. macOS ARM64 sub-microsecond values that round to zero should not be interpreted as zero work.
 
 ## Additional plots
 

@@ -4,7 +4,7 @@ Measured implementation `4a80d4f7f5915200c951ea2570fae0e5660cf77c`. Each paired 
 
 ## macos-m4/before
 
-Local native Mac ARM64; matched pre-optimization Source runtime versus optimized runtime
+Local native macOS ARM64; matched pre-optimization Source runtime versus optimized runtime
 
 Complete attempts: **108**.
 
@@ -72,7 +72,7 @@ A throughput decrease or latency increase is a regression direction. Mixed-sign 
 
 ## macos-m4/milestone4
 
-Local native Mac ARM64; matched 0.4.43 versus optimized multi-input runtime
+Local native macOS ARM64; matched 0.4.43 versus optimized multi-input runtime
 
 Complete attempts: **108**.
 
@@ -140,7 +140,7 @@ A throughput decrease or latency increase is a regression direction. Mixed-sign 
 
 ## macos-m4/multi
 
-Local native Mac ARM64; optimized Source input scaling, distinct and shared producers
+Local native macOS ARM64; optimized Source input scaling, distinct and shared producers
 
 Complete attempts: **120**.
 

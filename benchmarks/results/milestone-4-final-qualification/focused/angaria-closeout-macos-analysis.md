@@ -18,10 +18,10 @@ Headline change below is median of six same-round HEAD/BASE throughput ratios. R
 | 1024 | ACK | -3.74% | 299.5→296.1 | 291.0–311.1; 272.9–308.5 | 2/6 | 33.5→33.5 |
 | 1024 | NN | +1.77% | 379.2→388.2 | 365.4–428.7; 370.9–439.1 | 4/6 | 497.0→470.0 |
 
-- Throughput is mixed, roughly −4% to +5% for Angaria with overlapping ranges; it supports reasonable Mac throughput rather than a Mac improvement claim. NN64 control moves +7.35% paired, so host/workload variation is material.
+- Throughput is mixed, roughly −4% to +5% for Angaria with overlapping ranges; it supports reasonable macOS ARM64 throughput rather than a macOS ARM64 improvement claim. NN64 control moves +7.35% paired, so host/workload variation is material.
 - U64 BASE has a retained 185.7k/s run. Its paired throughput median is **−1.85%**, while ratio of revision medians is **+5.36%**; do not replace the paired result with the more favorable statistic. NN64 likewise has +7.35% paired versus +21.06% ratio-of-medians.
 - **Material tail caveat:** U256 delivery p99 rises in five of six pairs: BASE `[6,15,6,5,6,4]` µs versus HEAD `[7,7,20,6,73,26]` µs. Median paired p99 ratio is 2.267 (+126.7%), with separate revision medians 6→13.5 µs. p50 stays 1 µs in all pairs; paired CPU ratio is +0.86%. Retain this unfavorable result.
-- The separate current full status matrix has U256 p99 6 µs (5–6), so the paired tail increase does not recur uniformly across the current populations. This is evidence of variability, not a controlled proof that code could not regress. Describe this as a Mac tail tradeoff/uncertainty requiring review; do not claim every Mac latency case is unchanged.
+- The separate current full status matrix has U256 p99 6 µs (5–6), so the paired tail increase does not recur uniformly across the current populations. This is evidence of variability, not a controlled proof that code could not regress. Describe this as a macOS ARM64 tail tradeoff/uncertainty requiring review; do not claim every macOS ARM64 latency case is unchanged.
 
 ## Current candidate full matrices
 
@@ -58,7 +58,7 @@ Historical status lookup and ordinary send are separate workload populations, co
 
 ## Assessment
 
-For the agreed Linux-dominant policy, this M4 evidence shows maintained useful throughput and correct completion, with modest mixed paired throughput changes rather than a broad Mac collapse. It also retains a specific U256 paired tail regression and several millisecond/far-tail outliers, so acceptable Mac performance is an explicit qualified tradeoff, not an assertion of no regressions. Nothing here justifies claiming the harness workload change sped up the underlying transport. Linux evidence must decide the primary performance conclusion separately.
+For the agreed Linux-dominant policy, this M4 evidence shows maintained useful throughput and correct completion, with modest mixed paired throughput changes rather than a broad macOS ARM64 collapse. It also retains a specific U256 paired tail regression and several millisecond/far-tail outliers, so acceptable macOS ARM64 performance is an explicit qualified tradeoff, not an assertion of no regressions. Nothing here justifies claiming the harness workload change sped up the underlying transport. Linux evidence must decide the primary performance conclusion separately.
 
 ## U256 tail co-variation investigation
 
@@ -72,7 +72,7 @@ Full18-row table: `/private/tmp/angaria-mac-256-tail-facts.md`. Comparing all12 
 - Later fullHEADsamecase runs start~250–300seconds afterthepaired256block. Theyhave deliveryp995–6µs,producerp992–3µs,CPU2.594–2.716µs/msg andempty polls2.239–2.607/msg. Samecandidate,workloaddimensionsandfaultcounts; differenttemporalpopulation. This limitsanyclaimofapersistentcodeeffectwithoutdiscardingtheinitialregression.
 - A freshfrozenpairedconfirmationwouldtestrepeatability. Preservebothcohortsanddonotpoolorselectthefavorableone.
 
-## Supplemental unchanged-source Mac confirmation
+## Supplemental unchanged-source macOS ARM64 confirmation
 
 A further108 paired attempts completed, independently reconstructed and rendered under the same frozen candidate `ba8d97d` and BASE `ee200f0`. No implementation/harness rebuild or source change occurred. This confirmation is separate evidence: original522 local attempts remain retained, and neither population is pooled or substituted.
 

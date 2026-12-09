@@ -1,6 +1,6 @@
 # Restore the Step 8.4 benchmark evidence
 
-The maintainer archive **`2026-12-05-m8-4-disk-limited-recording-f4bca53`** holds the exact source snapshot, original attempts and sidecars, Mac Studio and Neo build and test logs, filesystem exhaustion evidence, and the collector's stdout and stderr. Independent NAS readback verified **241 payloads** totaling **278,224,501 bytes**, plus the archive index and checksum file. [Archive catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
+The maintainer archive **`2026-12-05-m8-4-disk-limited-recording-f4bca53`** holds the exact source snapshot, original attempts and sidecars, macOS ARM64 and Linux ARM64 build and test logs, filesystem exhaustion evidence, and the collector's stdout and stderr. Independent archive readback verified **241 payloads** totaling **278,224,501 bytes**, plus the archive index and checksum file. [Archive catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to the corresponding archive directory. Use collection `milestone-8-disk-limited-recording` and catalog `benchmarks/results/milestone-8-disk-limited-recording/archive-catalog.json` with the [common restoration procedure](../README.md#restore-archived-evidence).
 
@@ -15,14 +15,14 @@ replay="$raw/reproduction/replay"
 capture="$PWD/benchmarks/run_with_log.sh"
 mkdir -p "$PWD/build"
 logs="$(mktemp -d "$PWD/build/disk-recording-replay.XXXXXX")"
-for host in mac neo; do
+for host in mac Linux ARM64; do
   for cohort in smoke comparison long; do
     bash "$capture" "$logs/$host-$cohort.verify.log" \
       python3 -B "$replay/producer_log_disk_limited_study.py" verify "$raw/$host/$cohort" || exit
   done
   case "$host" in
     mac) page_bytes=16384 ;;
-    neo) page_bytes=4096 ;;
+    Linux ARM64) page_bytes=4096 ;;
   esac
   PYTHONPATH="$replay" bash "$capture" "$logs/$host-rotation.log" \
     python3 -B "$raw/reproduction/analyze-rotation-cost.py" "$raw/$host/comparison" --page-bytes "$page_bytes" || exit

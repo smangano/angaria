@@ -18,9 +18,23 @@ jobs:
           - profile: Linux ARM64
             runner: ubuntu-24.04-arm
             architecture: aarch64
+            shared: "OFF"
           - profile: macOS ARM64
             runner: macos-15
             architecture: arm64
+            shared: "OFF"
+          - profile: Linux x86-64 shared
+            runner: ubuntu-24.04
+            architecture: x86_64
+            shared: "ON"
+          - profile: Linux ARM64 shared
+            runner: ubuntu-24.04-arm
+            architecture: aarch64
+            shared: "ON"
+          - profile: macOS ARM64 shared
+            runner: macos-15
+            architecture: arm64
+            shared: "ON"
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v6
@@ -53,21 +67,33 @@ jobs:
         if: runner.os == 'Linux'
         run: >-
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DANGARIA_ENABLE_DIAGNOSTICS=ON
+          -DBUILD_SHARED_LIBS=${{ matrix.shared }}
           -DPython3_EXECUTABLE="$PWD/build/config-test-env/bin/python"
       - name: Configure macOS
         if: runner.os == 'macOS'
         run: >-
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DANGARIA_ENABLE_DIAGNOSTICS=ON
+          -DBUILD_SHARED_LIBS=${{ matrix.shared }}
           -DCMAKE_PREFIX_PATH="$(brew --prefix)" -DPython3_EXECUTABLE="$PWD/build/config-test-env/bin/python"
       - name: Build
         run: cmake --build build --parallel 3
+      - name: Confirm the selected library artifact
+        env:
+          ANGARIA_SHARED: ${{ matrix.shared }}
+        run: |
+          library=$(cat build/angaria-library-Release.path)
+          test -f "$library"
+          case "$ANGARIA_SHARED:$RUNNER_OS:$library" in
+            OFF:*:*.a|ON:Linux:*.so|ON:macOS:*.dylib) ;;
+            *) printf 'Unexpected library for %s on %s: %s\n' "$ANGARIA_SHARED" "$RUNNER_OS" "$library"; exit 1 ;;
+          esac
       - name: Run native tests and walkthroughs
         run: ctest --test-dir build --output-on-failure
       - name: Retain tests and focused codec performance
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: codec-tests-${{ runner.os }}-${{ matrix.architecture }}
+          name: codec-tests-${{ runner.os }}-${{ matrix.architecture }}${{ matrix.shared == 'ON' && '-shared' || '' }}
           path: build/Testing/Temporary/LastTest.log
           if-no-files-found: warn
           retention-days: 14

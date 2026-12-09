@@ -1,6 +1,6 @@
 # Completion guard archive
 
-The permanent maintainer archive is **`2026-11-30-step-5-7-completion`**. It contains **220 payloads / 78,450,172 bytes**, excluding its four index files. Every copied payload was checked against its original size/SHA256 and reread from the NAS before finalization. The original acquisition controllers and the strengthened post-collection verifier both reconstructed all 18 collector process runs from the retained XML/stdout/build evidence on the archive. No timings were rerun during that check.
+The permanent maintainer archive is **`2026-11-30-step-5-7-completion`**. It contains **220 payloads / 78,450,172 bytes**, excluding its four index files. Every copied payload was checked against its original size/SHA256 and reread from the archive before finalization. The original acquisition controllers and the strengthened post-collection verifier both reconstructed all 18 collector process runs from the retained XML/stdout/build evidence on the archive. No timings were rerun during that check.
 
 - `cohorts/mac`: three original baseline/candidate pairs (six measured runs).
 - `cohorts/mac-confirmation`: three separate confirmation pairs (six measured runs).

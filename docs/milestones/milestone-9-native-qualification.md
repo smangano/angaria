@@ -20,4 +20,4 @@ Step **9.7**, framework **0.9.7**, qualifies the structured Fields, payload labe
 
 ## Measure the supported paths
 
-The final qualification pairs the fixed Binary and mixed-length byte workloads with same-host **0.8.7** controls. It also measures flat and compound Binary codec costs, pool operations, and compound text representations on Mac Studio and Neo. The [benchmark report](../../benchmarks/results/milestone-9-final-qualification/REPORT.md) gives the workload, verified message population, latency and throughput units, and the [retained evidence](../../benchmarks/results/milestone-9-final-qualification/ARCHIVE.md).
+The final qualification pairs the fixed Binary and mixed-length byte workloads with same-host **0.8.7** controls. It also measures flat and compound Binary codec costs, pool operations, and compound text representations on macOS ARM64 and Linux ARM64. The [benchmark report](../../benchmarks/results/milestone-9-final-qualification/REPORT.md) gives the workload, verified message population, latency and throughput units, and the [retained evidence](../../benchmarks/results/milestone-9-final-qualification/ARCHIVE.md).

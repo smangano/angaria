@@ -1,6 +1,6 @@
 # Raw evidence and restoration
 
-Archive ID: **`2026-11-29-step-5-6-local`**. The private NAS location is configured locally and is not recorded here. The checked-in [catalog](archive-catalog.json) maps every omitted payload to its archive-relative path, byte count and SHA-256. It also binds each immutable phase's `MANIFEST.json` and `SHA256SUMS` hashes. Reports, figures, compact measurements and source/build provenance remain in Git; raw attempts, binaries and source snapshots are archive-only.
+Archive ID: **`2026-11-29-step-5-6-local`**. The archive location is configured locally and is not recorded here. The checked-in [catalog](archive-catalog.json) maps every omitted payload to its archive-relative path, byte count and SHA-256. It also binds each immutable phase's `MANIFEST.json` and `SHA256SUMS` hashes. Reports, figures, compact measurements and source/build provenance remain in Git; raw attempts, binaries and source snapshots are archive-only.
 
 ## Retained populations
 
@@ -8,13 +8,13 @@ Archive ID: **`2026-11-29-step-5-6-local`**. The private NAS location is configu
 | --- | --- | --- |
 | `initial` | 192 timed attempts plus five functional preflight profiles | `3e3ff4d` |
 | `final` | 192 routing-revision attempts plus 40 focused confirmation attempts | `5c63acd` |
-| `optimized-probe` | 20 Mac one-input None/nanomsg pilot attempts | `f733e66` |
+| `optimized-probe` | 20 macOS ARM64 one-input None/nanomsg pilot attempts | `f733e66` |
 | `consumer-fast-path` | 192 final broad attempts, three alternating source rotations per host | `f733e66` |
 | `consumer-fast-path-confirmation` | 20 Linux one-input None/nanomsg confirmation attempts, plus final local validation logs | `f733e66` |
 
 The total is **656 timed attempts plus five functional preflight profiles**. All trials completed and passed strict raw reconstruction. The compact [confirmation summary](confirmation-metrics.json) covers all 80 focused confirmation/pilot attempts and retains their original cohort/archive hashes. It does not pool them into the broad tables.
 
-The five immutable phases retain **1,504 payloads / 241,737,555 bytes**, all independently reread from the NAS and checked against their size/SHA-256 before publication. Phase index hashes are in the catalog. The last phase also retains final local build/test logs and the confirmation-analysis source.
+The five immutable phases retain **1,504 payloads / 241,737,555 bytes**, all independently reread from the archive and checked against their size/SHA-256 before publication. Phase index hashes are in the catalog. The last phase also retains final local build/test logs and the confirmation-analysis source.
 
 The directory named `final` is the historical name of the routing-revision campaign. It is not the final measured runtime. All staging controls use runtime parent `9e3832a` with benchmark-only overlay `329c6d5`. Original source snapshots and patches preserve that local overlay without requiring its Git object to remain available remotely. Full original manifests, raw attempts, build evidence and library/executable hashes stay with each cohort.
 

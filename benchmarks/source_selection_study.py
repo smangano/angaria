@@ -593,7 +593,7 @@ def reconstruct(output):
             "Source/executable provenance changed")
     require(manifest["dependency"] == ipc.pinned_dependency(), "Dependency pin differs from the qualified adapter")
     for name, digest in manifest["build"]["sha256"].items():
-        if name not in ("angaria.a", "nanomsg.a", "executable"):
+        if name not in ipc.BINARY_BUILD_INPUTS:
             require(name == Path(name).name and sha256(output / "provenance" / name) == digest, "Build provenance hash differs")
     require(manifest["format"] == "angaria-source-selection-v1" and manifest["complete"] is True and
             not manifest["failures"], "Incomplete/failed Source study is not qualified")

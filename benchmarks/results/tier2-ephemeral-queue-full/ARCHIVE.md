@@ -1,6 +1,6 @@
 # Hosted timing and correctness evidence
 
-Archive ID **2026-12-08-tier2-ephemeral-queue-full-2b9f378** preserves **195 files** from [GitHub Actions run 48203054685](https://github.com/smangano/angaria/actions/runs/48203054685) including original raw samples, sender and receiver transcripts, collected stdout and stderr, build records, and strict suite logs. The durable NAS copy was SHA-256 verified before replay. The SHA-256 of the archive checksum ledger is `b1074b47e681e36e1d21cf26abe023cba5a97ffd9191c58e138b0da48121b59d`.
+Archive ID **2026-12-08-tier2-ephemeral-queue-full-2b9f378** preserves **195 files** from [GitHub Actions run 48203054685](https://github.com/smangano/angaria/actions/runs/48203054685) including original raw samples, sender and receiver transcripts, collected stdout and stderr, build records, and strict suite logs. The durable archived copy was SHA-256 verified before replay. The SHA-256 of the archive checksum ledger is `b1074b47e681e36e1d21cf26abe023cba5a97ffd9191c58e138b0da48121b59d`.
 
 The three timing jobs each completed and replayed 36 attempts for **108 verified attempts**. The frozen source commits and binary checksums are in the [manifests](provenance). [Strict suite status](provenance/strict-correctness.txt) and the GitHub job and artifact records are also retained.
 

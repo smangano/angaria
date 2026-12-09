@@ -1,6 +1,6 @@
 # Step 5.5 macOS regression guards
 
-MacStudio arm64, macOS 27.2, AppleClang 21.0.0.21000401. The Release builds used `-Wall -Wextra -Werror` with diagnostics enabled, Boost 1.92.0 and GoogleTest 1.18.0. The baseline is the Step 5.4 PR head (`0de3f00`, identical tree to staging merge `4d42c0d`). The candidate is the Step 5.5 implementation. Candidate CTest passed **981/981**, including the seeded primer, exact draw and rejection fixtures, and process interruption.
+ARM64, macOS 27.2, AppleClang 21.0.0.21000401. The Release builds used `-Wall -Wextra -Werror` with diagnostics enabled, Boost 1.92.0 and GoogleTest 1.18.0. The baseline is the Step 5.4 PR head (`0de3f00`, identical tree to staging merge `4d42c0d`). The candidate is the Step 5.5 implementation. Candidate CTest passed **981/981**, including the seeded primer, exact draw and rejection fixtures, and process interruption.
 
 The same-process guards exercise all input counts (1/2/4/8), both acknowledgment modes and producer layouts, with warm and post-reopen runs. They require zero hot allocations, Session-gate acquisitions, topology rebuilds and native file work. Five serial observations per cell alternate baseline-first and candidate-first order. The measured interval includes publish, receive and any required acknowledgment. Reopening and catch-up are timed separately.
 

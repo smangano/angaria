@@ -13,7 +13,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FixedLocator, PercentFormatter
 
 
-HOSTS = {"mac": "Mac Studio · macOS ARM64", "neo": "Neo · Linux ARM64"}
+HOSTS = {"mac": "macOS ARM64", "neo": "Linux ARM64"}
 MODES = {"rr-none": ("None", "#15735E"), "rr-required": ("Required", "#176DB2")}
 CASES = {
     "distinct-1": "1 input",

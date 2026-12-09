@@ -14,7 +14,7 @@ BASELINE = dict(marker="o", facecolors="white", edgecolors=GREEN, linewidths=1.4
 CANDIDATE = dict(marker="o", facecolors=GREEN, edgecolors=GREEN, linewidths=1.1)
 CASES = {"depth1": "1 slot, unpaced", "depth64": "64 slots, short unpaced",
          "depth64-long": "64 slots, long unpaced", "hosted": "Hosted macOS, short",
-         "paced100k": "Mac Studio, short", "paced100k-long": "Mac Studio, long"}
+         "paced100k": "macOS ARM64, short", "paced100k-long": "macOS ARM64, long"}
 
 
 def render(source, results):
@@ -22,7 +22,7 @@ def render(source, results):
     cases = {row["case"]: row["metrics"] for row in data["mac"]}
     cases["hosted"] = data["hosted_paced"]["metrics"]
     figure, axes = plt.subplots(1, 3, figsize=(13.8, 4.3))
-    figure.text(0.035, 0.95, "QueueFull return on Mac Studio", va="top", fontsize=19, fontweight="bold")
+    figure.text(0.035, 0.95, "QueueFull return on macOS ARM64", va="top", fontsize=19, fontweight="bold")
     figure.text(0.035, 0.855, "Matched medians for 64-byte ephemeral messages",
                 va="top", fontsize=10, color="#475569")
     unpaced = ("depth1", "depth64", "depth64-long")

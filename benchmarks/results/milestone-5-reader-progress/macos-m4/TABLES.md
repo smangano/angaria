@@ -4,7 +4,7 @@ This host cohort measured implementation `7e3b8baf60dd2520e19bdda3e039037cefde94
 
 ## macos-m4/before
 
-Local native Mac ARM64; matched previous optimized head versus reader/progress operations
+Local native macOS ARM64; matched previous optimized head versus reader/progress operations
 
 Planned attempts: **108**; complete-population metrics: **True**.
 

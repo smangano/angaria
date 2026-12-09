@@ -1,0 +1,260 @@
+{
+  "archive_id": "2026-12-08-historical-benchmark-figures-ffa7549",
+  "archive_index_sha256": "eec293a52b90a0e70ecd9c1ce0f80222f99651d5e2050b093454e049d1d265d3",
+  "checksums_sha256": "d4e340b6da25658ff69a1521e779035350b8c347a921cd1ed33e4875f1351f03",
+  "files": [
+    {
+      "archive_path": "benchmark-overhead/saturation-mac.png",
+      "bytes": 136924,
+      "path": "benchmarks/results/benchmark-overhead/saturation-mac.png",
+      "sha256": "bbba38188f3fec613312fed6ab70a6decf214370348835bcf5bb236bbcde6008"
+    },
+    {
+      "archive_path": "benchmark-overhead/saturation-neo.png",
+      "bytes": 136613,
+      "path": "benchmarks/results/benchmark-overhead/saturation-neo.png",
+      "sha256": "b467691621219e8bcd6067a0b0f098edbe8c20ae30790f66ea6292b5dbd59cee"
+    },
+    {
+      "archive_path": "benchmark-overhead/scheduled-neo.png",
+      "bytes": 184726,
+      "path": "benchmarks/results/benchmark-overhead/scheduled-neo.png",
+      "sha256": "f5c842dfdfb059fdc6c08d431e3e399aace84a2a43f4081f72c27e1927322f0e"
+    },
+    {
+      "archive_path": "milestone-10-release-qualification/transport.png",
+      "bytes": 199938,
+      "path": "benchmarks/results/milestone-10-release-qualification/transport.png",
+      "sha256": "423b0ad71dbb5440e1c22e0604e53dfd9f6624bbff0987680203719783f8491a"
+    },
+    {
+      "archive_path": "milestone-5-allowed-loss/catch-up-tuning.png",
+      "bytes": 175274,
+      "path": "benchmarks/results/milestone-5-allowed-loss/catch-up-tuning.png",
+      "sha256": "0716d7236790f76fc095c2218fd4071e8820312e8a4d4fcbad27d17a92904b9f"
+    },
+    {
+      "archive_path": "milestone-5-allowed-loss/neo-latency-throughput.png",
+      "bytes": 163436,
+      "path": "benchmarks/results/milestone-5-allowed-loss/neo-latency-throughput.png",
+      "sha256": "2b57105240e3a341fb3fe4bf50571ad2aac0ad53f07e76e8b548d542abcf7ef8"
+    },
+    {
+      "archive_path": "milestone-5-integration/mac-credit-boundaries.png",
+      "bytes": 147646,
+      "path": "benchmarks/results/milestone-5-integration/mac-credit-boundaries.png",
+      "sha256": "545136083748cac9e265926a390567262fb3c970d8c9da6dc77e306e82192986"
+    },
+    {
+      "archive_path": "milestone-5-integration/strict-tail.png",
+      "bytes": 127889,
+      "path": "benchmarks/results/milestone-5-integration/strict-tail.png",
+      "sha256": "8bb6d148c7d352a10fd70f2755b76fb7a02803091d6faa2486a0550b1b7bbc77"
+    },
+    {
+      "archive_path": "milestone-5-matched-inputs/neo-latency-throughput.png",
+      "bytes": 202634,
+      "path": "benchmarks/results/milestone-5-matched-inputs/neo-latency-throughput.png",
+      "sha256": "dfdc1a34599f578e7b8efa37a2e57c9c342dccdfc3192379e5af82a11e2391c4"
+    },
+    {
+      "archive_path": "milestone-6-final-qualification/fanout-comparison.png",
+      "bytes": 227372,
+      "path": "benchmarks/results/milestone-6-final-qualification/fanout-comparison.png",
+      "sha256": "669239c1230487d4815e1c565fa4e62e92c41a459b59bb1579f2275c0b935e65"
+    },
+    {
+      "archive_path": "milestone-6-integration/paired-performance.png",
+      "bytes": 123542,
+      "path": "benchmarks/results/milestone-6-integration/paired-performance.png",
+      "sha256": "cd4fb750212ba15c21e961f10ab7a4617a514f55d6250ccb7ed00371d7b9f3c1"
+    },
+    {
+      "archive_path": "milestone-6-partial-publishing/partial-publishing.png",
+      "bytes": 137517,
+      "path": "benchmarks/results/milestone-6-partial-publishing/partial-publishing.png",
+      "sha256": "aa2cdf8b2bba29cc19663e3d4312ad5d1bc4246fe3fbc3a674fb942b087c1e5e"
+    },
+    {
+      "archive_path": "milestone-6-public-publishing/fanout-256b.png",
+      "bytes": 225613,
+      "path": "benchmarks/results/milestone-6-public-publishing/fanout-256b.png",
+      "sha256": "810e7f4738a38c2fa0254ab8d1d3e7d60fa51bc7fda0abd5c8f5940ac1867eb2"
+    },
+    {
+      "archive_path": "milestone-6-publishing-recovery/recovery-comparison.png",
+      "bytes": 76650,
+      "path": "benchmarks/results/milestone-6-publishing-recovery/recovery-comparison.png",
+      "sha256": "5ac94337ccb08ca953d66101c3591930c0692b6aa416cac2070ceb21e8aa185a"
+    },
+    {
+      "archive_path": "milestone-6-publishing-retry/retry-comparison.png",
+      "bytes": 54986,
+      "path": "benchmarks/results/milestone-6-publishing-retry/retry-comparison.png",
+      "sha256": "944f364494bd10ca88722f24f97e3796d43be0afeeafaf0f6445ab111d6b8144"
+    },
+    {
+      "archive_path": "milestone-7-backlog-sweep/backlog-credit-sweep.png",
+      "bytes": 210310,
+      "path": "benchmarks/results/milestone-7-backlog-sweep/backlog-credit-sweep.png",
+      "sha256": "a0ca93bca9f43a1153268a0a5ad18f834bc92929fe5bbf8c3c91944efba49a79"
+    },
+    {
+      "archive_path": "milestone-7-backlog-sweep/backlog-rate-sweep.png",
+      "bytes": 224362,
+      "path": "benchmarks/results/milestone-7-backlog-sweep/backlog-rate-sweep.png",
+      "sha256": "f56b073577c976cf27ed69c5a5c0dddd80352850da1e36868cc152a5c471f42c"
+    },
+    {
+      "archive_path": "milestone-7-bounded-bytes/mixed-direct.png",
+      "bytes": 79765,
+      "path": "benchmarks/results/milestone-7-bounded-bytes/mixed-direct.png",
+      "sha256": "aad9ef36f9753ddd49cf7340729678475c168f2c5babe23469789d783f76add1"
+    },
+    {
+      "archive_path": "milestone-7-credit-waits/credit-wait-performance.png",
+      "bytes": 201199,
+      "path": "benchmarks/results/milestone-7-credit-waits/credit-wait-performance.png",
+      "sha256": "e5fea545d3485b7506622c787cc4d81897e3e29a617cc029c0d92b7a596d7263"
+    },
+    {
+      "archive_path": "milestone-7-endpoint-waits/endpoint-wait-performance.png",
+      "bytes": 167104,
+      "path": "benchmarks/results/milestone-7-endpoint-waits/endpoint-wait-performance.png",
+      "sha256": "5dad52f8db885d24ce373fb616e6c538693c26e65c1ead8d8da3008e891a502e"
+    },
+    {
+      "archive_path": "milestone-7-integration/mac-confirmation.png",
+      "bytes": 161163,
+      "path": "benchmarks/results/milestone-7-integration/mac-confirmation.png",
+      "sha256": "eec2e32e5c98a737cbe3464dffa858a271c7d107f1d4e09c311a3ed15a189f7e"
+    },
+    {
+      "archive_path": "milestone-7-integration/mac-qualification.png",
+      "bytes": 160735,
+      "path": "benchmarks/results/milestone-7-integration/mac-qualification.png",
+      "sha256": "63caa2c148f264759ab7ed63f5587a986d85183bca37bd552e5e6d02b22f3124"
+    },
+    {
+      "archive_path": "milestone-7-native-qualification/native-wait-endpoints.png",
+      "bytes": 125615,
+      "path": "benchmarks/results/milestone-7-native-qualification/native-wait-endpoints.png",
+      "sha256": "7fbfc2889c80bbfd0d1d1f914aa44911b091ad49e21a624eb6004fa0af7528cc"
+    },
+    {
+      "archive_path": "milestone-7-native-qualification/native-wait-transport.png",
+      "bytes": 162650,
+      "path": "benchmarks/results/milestone-7-native-qualification/native-wait-transport.png",
+      "sha256": "f03605ff5cdb157fe3f8ce67339ed6ecc21f40af2ee945e65f53763abbd465e3"
+    },
+    {
+      "archive_path": "milestone-8-disk-limited-recording/disk-limited-memory.png",
+      "bytes": 166798,
+      "path": "benchmarks/results/milestone-8-disk-limited-recording/disk-limited-memory.png",
+      "sha256": "156b2bd10b38e111e4d540996ba581533d363cdda35e2758c8e0239fcd088fc4"
+    },
+    {
+      "archive_path": "milestone-8-disk-limited-recording/disk-limited-transport.png",
+      "bytes": 149628,
+      "path": "benchmarks/results/milestone-8-disk-limited-recording/disk-limited-transport.png",
+      "sha256": "7f1861f61a5d88261f227968fe3d41df8013dffc42b29dc526503980aebed397"
+    },
+    {
+      "archive_path": "milestone-8-ephemeral-queue/transport-comparison.png",
+      "bytes": 119870,
+      "path": "benchmarks/results/milestone-8-ephemeral-queue/transport-comparison.png",
+      "sha256": "7f3f1f660f773a42ce9f436550eb1554a7fe5b7d8052565747a9e05d7ec7f544"
+    },
+    {
+      "archive_path": "milestone-8-final-qualification/composed-qualification.png",
+      "bytes": 129865,
+      "path": "benchmarks/results/milestone-8-final-qualification/composed-qualification.png",
+      "sha256": "16228dc4a701d5c27105d2f2fbde4e64f3b43416c20228c7fdbb74bc89a61b34"
+    },
+    {
+      "archive_path": "milestone-8-final-qualification/ordinary-qualification.png",
+      "bytes": 122645,
+      "path": "benchmarks/results/milestone-8-final-qualification/ordinary-qualification.png",
+      "sha256": "5f33ca18e05940983e9d5544a8bf05df65248a4cf6bffe20c1942ff7be869c48"
+    },
+    {
+      "archive_path": "milestone-8-integration/integration-comparison.png",
+      "bytes": 115920,
+      "path": "benchmarks/results/milestone-8-integration/integration-comparison.png",
+      "sha256": "cbc145dbcc295c66037f3c7ff5c59c5177e7b93e30a22fec5cab818fb3f4e690"
+    },
+    {
+      "archive_path": "milestone-8-producer-isolation/order-path-pressure.png",
+      "bytes": 212529,
+      "path": "benchmarks/results/milestone-8-producer-isolation/order-path-pressure.png",
+      "sha256": "a7aadc745545632832966ec99515712ea6cc204751cf4d6c31be49a1d9e1080b"
+    },
+    {
+      "archive_path": "milestone-8-recorded-retention/retention-comparison.png",
+      "bytes": 205731,
+      "path": "benchmarks/results/milestone-8-recorded-retention/retention-comparison.png",
+      "sha256": "b60983762a40bc6999267d0eacc04edc6edebca65e215f2483757e0dc32d598c"
+    },
+    {
+      "archive_path": "milestone-8-recorded-segmentation/segmentation-comparison.png",
+      "bytes": 146722,
+      "path": "benchmarks/results/milestone-8-recorded-segmentation/segmentation-comparison.png",
+      "sha256": "d217b9c0837b06ccb5b68c9245678374e75c30912e848f61ac5ab457e8a3d1a7"
+    },
+    {
+      "archive_path": "milestone-9-integration/integration-comparison.svg",
+      "bytes": 13802,
+      "path": "benchmarks/results/milestone-9-integration/integration-comparison.svg",
+      "sha256": "de952780108535c01b0fbcdd425b2dcb554777f396bfd13c0b36a91bcf592a8f"
+    },
+    {
+      "archive_path": "native-width-progress/mac-inline.png",
+      "bytes": 76156,
+      "path": "benchmarks/results/native-width-progress/mac-inline.png",
+      "sha256": "e8414547db2152156afa437fafd2a8edc74724e7e9485e84cec6dd0e54e7bf67"
+    },
+    {
+      "archive_path": "native-width-progress/mac-none.png",
+      "bytes": 100843,
+      "path": "benchmarks/results/native-width-progress/mac-none.png",
+      "sha256": "219027298b82303814906eeb232274dbbee538010b390843af8507eed003fca1"
+    },
+    {
+      "archive_path": "shared-log-receive/paired-results.png",
+      "bytes": 182889,
+      "path": "benchmarks/results/shared-log-receive/paired-results.png",
+      "sha256": "01ef13431aa3ecb6bb0540572fd3a7276ce59c716282237c9490d1203618465a"
+    },
+    {
+      "archive_path": "shared-log-receive/shared-scaling.png",
+      "bytes": 259213,
+      "path": "benchmarks/results/shared-log-receive/shared-scaling.png",
+      "sha256": "b7157e70fd3c9588d62309c87bd326baa063d772713e738755189889cb480028"
+    },
+    {
+      "archive_path": "source-empty-cut/consumer-cpu-tail.png",
+      "bytes": 183964,
+      "path": "benchmarks/results/source-empty-cut/consumer-cpu-tail.png",
+      "sha256": "57affb658fe3dcef23a4a465df8ba27ccdc7e11594601b03499b814ef3c35514"
+    },
+    {
+      "archive_path": "source-empty-cut/throughput-latency.png",
+      "bytes": 193381,
+      "path": "benchmarks/results/source-empty-cut/throughput-latency.png",
+      "sha256": "db90b355b1d37a5a845f02a70360df02a4753f5c437665b88ea3d8da89327a2a"
+    },
+    {
+      "archive_path": "tier2-ephemeral-queue-full/local-followup/neo-results.png",
+      "bytes": 57486,
+      "path": "benchmarks/results/tier2-ephemeral-queue-full/local-followup/neo-results.png",
+      "sha256": "657ac0a1374b090919915a1fcf4d3c36eca250edbabdb6c2f02d4259e70443c5"
+    },
+    {
+      "archive_path": "tier2-ephemeral-queue-full/local-followup/results.png",
+      "bytes": 89323,
+      "path": "benchmarks/results/tier2-ephemeral-queue-full/local-followup/results.png",
+      "sha256": "b69931bf670fa53a6e4b22253d0325cffd0b005193d830360edacb75b2a96783"
+    }
+  ],
+  "format": "angaria-historical-figures-archive-v1"
+}

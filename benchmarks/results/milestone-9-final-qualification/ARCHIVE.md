@@ -1,6 +1,6 @@
 # Restore the Step 9.7 qualification evidence
 
-The archive contains the measured candidate and both baseline source snapshots, compiler settings, strict tests, host activity samples, and original timing and verification artifacts from Mac Studio and Neo. [Checksum catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
+The archive contains the measured candidate and both baseline source snapshots, compiler settings, strict tests, host activity samples, and original timing and verification artifacts from macOS ARM64 and Linux ARM64. [Checksum catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
 
 Archive `2026-12-06-m9-7-final-qualification-137dba6` holds **2,090** payloads totaling **623,838,664 bytes**, along with both checksum indexes.
 

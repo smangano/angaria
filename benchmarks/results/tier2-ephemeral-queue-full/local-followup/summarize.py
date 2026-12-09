@@ -41,7 +41,8 @@ if __name__ == "__main__":
     parser.add_argument("archive", type=Path)
     parser.add_argument("hosted_summary", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--platform", choices=("mac", "neo"), default="mac")
+    parser.add_argument("--platform", choices=("mac", "linux-arm64"), default="mac")
     options = parser.parse_args()
-    options.output.write_text(json.dumps(summary(options.archive, options.hosted_summary, options.platform),
+    platform = "neo" if options.platform == "linux-arm64" else options.platform
+    options.output.write_text(json.dumps(summary(options.archive, options.hosted_summary, platform),
                                         indent=2, sort_keys=True) + "\n")

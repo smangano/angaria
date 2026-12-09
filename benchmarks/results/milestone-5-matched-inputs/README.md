@@ -8,7 +8,7 @@ The [glossary](../../../docs/glossary.md) defines Queue, Source, transport credi
 
 ## Plan recorded before timing
 
-Run the same fixed workload on local Mac ARM64 and Linux ARM64 (`neo`) before final hosted CI validation:
+Run the same fixed workload on local macOS ARM64 and Linux ARM64 (Linux ARM64) before final hosted CI validation:
 
 | Setting | Value |
 | --- | --- |
@@ -22,7 +22,7 @@ Run the same fixed workload on local Mac ARM64 and Linux ARM64 (`neo`) before fi
 | Capacity settings | 64-message Angaria credit window per Queue; nanomsg send/receive buffer requests explicitly 131,072 bytes, applied per IPC pipe |
 | Ordering | Alternate input-count case order by rotation; six cyclic profile rotations per input count give each profile every position twice |
 | Expected population | 36 timed attempts per host, 72 total; retain any additional preflight, failed or interrupted attempts separately |
-| Placement | Linux producer CPU 2, consumer CPU 3; local Mac ordinary scheduler |
+| Placement | Linux producer CPU 2, consumer CPU 3; local macOS ARM64 ordinary scheduler |
 
 Every nanomsg sending socket must report writable on its sole connection before READY. The retained READY transcripts identify topology, logical input count, socket/connection count and configured buffer bytes. The collector checks them alongside commands and independent process identities. Warmup and measured send counts are fixed across both topology sizes; opening endpoints, connection establishment, warmup and writing raw sidecars are outside the measured interval.
 
@@ -38,7 +38,7 @@ The longer fixed-total runs should reduce short-burst startup sensitivity. A sec
 
 Validate complete accepted/delivered populations, per-input FIFO order, payload bytes/hash, identities, clock/barrier bounds, acknowledgment mode and topology. First exercise small cases and one long resource preflight on each host, keeping those attempts outside headline timing. Freeze the harness/source and executable before the balanced timed population. Changes after an attempted collection create a separately retained population; never overwrite an attempt.
 
-Keep Session mappings and active working files on each host's local temporary storage. Transfer raw samples, archives, binaries, source/build evidence and all failed attempts to the maintainer NAS after timing. Reports, plots, compact summaries, provenance, catalog and restoration instructions remain in Git. Strict reconstruction and figure regeneration require the original raw inputs. Review the primer for relevance; this benchmark-only follow-up changes no public API, so its runnable lessons remain unchanged.
+Keep Session mappings and active working files on each host's local temporary storage. Transfer raw samples, archives, binaries, source/build evidence and all failed attempts to the maintainer archive after timing. Reports, plots, compact summaries, provenance, catalog and restoration instructions remain in Git. Strict reconstruction and figure regeneration require the original raw inputs. Review the primer for relevance; this benchmark-only follow-up changes no public API, so its runnable lessons remain unchanged.
 
 ## Collect a new comparison
 

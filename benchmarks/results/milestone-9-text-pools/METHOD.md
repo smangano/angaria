@@ -1,13 +1,13 @@
 # Step 9.4 benchmark method
 
-Use the exact merge of Step 9.3, `b21e0eb9e8dcf879b7ee917f848f49ce2969c0a7`, as the 0.9.3 baseline. Build each revision on the same host with Release optimizations and performance diagnostics disabled. Run strict diagnostics-enabled CTest for the candidate on the same hosts before timing. Capture thermal and background activity before and after each timed group. Use CPU 2 for focused tests and CPUs 2 and 3 for IPC on Neo. Use the native scheduler on Mac Studio.
+Use the exact merge of Step 9.3, `b21e0eb9e8dcf879b7ee917f848f49ce2969c0a7`, as the 0.9.3 baseline. Build each revision on the same host with Release optimizations and performance diagnostics disabled. Run strict diagnostics-enabled CTest for the candidate on the same hosts before timing. Capture thermal and background activity before and after each timed group. Use CPU 2 for focused tests and CPUs 2 and 3 for IPC on Linux ARM64. Use the native scheduler on macOS ARM64.
 
 ## Focused operations
 
 - Measure typed `encode_into`, owning `decode`, and raw `validate` for two preinterned values. The fixture uses one 15-byte symbol and one 73-byte UTF-8 string, with a 12-byte encoded payload containing two little-endian ordinals. Each codec measurement uses 200,000 iterations, preceded by 20,000 warm-up calls. The nine attempts rotate codec order and create independent Sessions.
 - Measure first-time and duplicate interning separately, with 20,000 calls per operation in each attempt. First-time interning includes synchronized publication and native writes. Duplicate interning uses an already committed set of values. The driver checks the encoded bytes, decoded text, and final occupancy.
 - Compare unchanged flat 64-byte Word and Logical fixtures across both revisions. Also time the existing 112-byte Words and Compound fixtures within the candidate as a same-width workload comparison. Each codec lane has nine attempts and alternates operation order. The existing flat fixtures should stay near their baseline. Pool operations have no baseline on 0.9.3.
-- Isolate the Neo Logical validation loop using the same driver on CPU 2. Link each experimental payload translation unit in front of the unchanged Release library. Compare six alternating pairs with one million operations per attempt. The first variant traverses a span with stable bounds. The second also skips fields whose representation accepts every bit pattern.
+- Isolate the Linux ARM64 Logical validation loop using the same driver on CPU 2. Link each experimental payload translation unit in front of the unchanged Release library. Compare six alternating pairs with one million operations per attempt. The first variant traverses a span with stable bounds. The second also skips fields whose representation accepts every bit pattern.
 
 ## Matched IPC
 

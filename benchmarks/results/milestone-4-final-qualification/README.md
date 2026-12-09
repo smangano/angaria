@@ -1,6 +1,6 @@
 # Milestone 4 final public-runtime qualification
 
-Step **4.40**, framework **0.4.42**, qualifies the current public runtime before milestone integration. On the measured Linux host, all six same-round Angaria throughput comparisons improved at every payload. The complete current workloads finish correctly, including ordinary successful sends without an unconditional acceptance lookup. This supports closing the original performance hold, with the latency, CPU, finite-storage and Mac limits below. Integration into `main` remains a separate reviewed PR.
+Step **4.40**, framework **0.4.42**, qualifies the current public runtime before milestone integration. On the measured Linux host, all six same-round Angaria throughput comparisons improved at every payload. The complete current workloads finish correctly, including ordinary successful sends without an unconditional acceptance lookup. This supports closing the original performance hold, with the latency, CPU, finite-storage and macOS ARM64 limits below. Integration into `main` remains a separate reviewed PR.
 
 This step changes benchmark coverage and verification, not the transport implementation. The measurements qualify the already-merged ownership optimization; an ordinary-send versus status-lookup difference is a workload difference, not a new code speedup.
 
@@ -9,7 +9,7 @@ This step changes benchmark coverage and verification, not the transport impleme
 - **Candidate:** [`ba8d97d48af8333139a94b8874efa99447913b6f`](https://github.com/smangano/angaria/commit/ba8d97d48af8333139a94b8874efa99447913b6f), framework 0.4.42. Subsequent report-only commits retain these exact measured implementation and collector inputs.
 - **BASE:** [`ee200f06d2f757bfeb6cd7cddbe1b03eb328714b`](https://github.com/smangano/angaria/commit/ee200f06d2f757bfeb6cd7cddbe1b03eb328714b), public admission 0.4.39, before the ownership optimization. The historical workload is identical for matched controls.
 - **Primary Linux host:** GitHub-hosted x86_64, AMD EPYC 9V45, Microsoft virtualization, four vCPUs, GCC 13.3.0. Both revisions build before timing in the same job with matching strict Release settings, diagnostics/Cachegrind off and the same nanomsg pin. These absolute rates are not comparable to previous jobs on other processors.
-- **Mac regression host:** local Apple M4, native ARM64 candidate, BASE and nanomsg binaries, AppleClang 21. The collector's Python runs under Rosetta; that does not change the independently recorded native benchmark architecture. This is a different host, not a Linux/Mac architectural experiment.
+- **macOS ARM64 regression host:** local Apple M4, native ARM64 candidate, BASE and nanomsg binaries, AppleClang 21. The collector's Python runs under Rosetta; that does not change the independently recorded native benchmark architecture. This is a different host, not a Linux/Mac architectural experiment.
 - **Dependency:** classic libnanomsg 1.3.0, commit `73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a`; source archive SHA-256 `acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f`.
 
 | Retained population | Linux x86_64 | Local M4 | Native ARM64 correctness jobs |
@@ -17,7 +17,7 @@ This step changes benchmark coverage and verification, not the transport impleme
 | Matched BASE/HEAD, historical status workload, three payloads | 108 | 108 | — |
 | Current full historical status workload | 207 | 207 | Linux 12; macOS 12 |
 | Current full ordinary-send workload | 207 | 207 | Linux 12; macOS 12 |
-| Separately planned, unchanged-source Mac paired confirmation | — | 108 | — |
+| Separately planned, unchanged-source macOS ARM64 paired confirmation | — | 108 | — |
 | Total | **522** | **630** | **48** |
 
 **All 1,200 attempts completed; none failed, timed out or were discarded.** Every accepted message was delivered, selected processing-ACK counts match, and none remained pending. Collectors independently reconstruct per-message identity, payload, timing and completion from binary samples/control records before plotting. A separate [integrity audit](focused/angaria-closeout-integrity-audit.json) verifies all 1,200 raw archive hashes, source pins and population counts. All 292 ordinary Angaria attempts have zero measured/total status lookups and uncertain outcomes in both roles, checked against raw metadata. Uncertain-outcome correctness is covered by focused tests; successful timing runs do not stress that rare path.
@@ -83,13 +83,13 @@ K=8→64 buys about 7.5%/2.5% more throughput but roughly 5.9×/5.1× delivery p
 
 See [offered load](linux-x86_64/send-full/offered-load.png), [credit/consumer pressure](linux-x86_64/send-full/backpressure.png), [long stream](linux-x86_64/send-full/long-stream.png), [history](linux-x86_64/send-full/history-sensitivity.png) and [CPU/faults](linux-x86_64/send-full/cpu-faults.png). The [historical-status figures](linux-x86_64/status-full/figures.json) and both matrices' manifests, reports and tables remain separate.
 
-## Mac regression coverage and unchanged-source confirmation
+## macOS ARM64 regression coverage and unchanged-source confirmation
 
-Main-cohort matched throughput changes are −1.85%/−3.03% at 64 B, −2.68%/+4.56% at 256 B and −0.42%/−3.74% at 1 KiB for unacknowledged/acknowledged. Ranges overlap. These are mixed modest changes, not a Mac optimization claim. The retained 64-byte BASE outlier means a ratio of revision medians would misleadingly report +5.36% unacknowledged instead of the primary paired −1.85%.
+Main-cohort matched throughput changes are −1.85%/−3.03% at 64 B, −2.68%/+4.56% at 256 B and −0.42%/−3.74% at 1 KiB for unacknowledged/acknowledged. Ranges overlap. These are mixed modest changes, not a macOS ARM64 optimization claim. The retained 64-byte BASE outlier means a ratio of revision medians would misleadingly report +5.36% unacknowledged instead of the primary paired −1.85%.
 
 The initial 256-byte unacknowledged p99 worsens in five of six pairs: BASE `[6,15,6,5,6,4]` µs versus HEAD `[7,7,20,6,73,26]`; revision medians are **6→13.5 µs**, paired change **+126.7%**. The later full candidate status matrix has p99 5–6 µs. All these runs remain retained.
 
-After identifying this adverse result, we recorded a [supplemental plan](macos-m4-confirmation/confirmation-plan.json) before running 108 additional paired attempts with **unchanged source and binaries**. It does not reproduce that specific tail increase: BASE `[25,4,6,24,5,5]` versus HEAD `[4,4,5,20,7,5]` µs; revision medians **5.5→5 µs**, paired change **−8.33%**, three lower/one higher/two equal. Its 256-byte throughput paired change is −1.97%; the nanomsg control shifts +10.24%. This supports temporal variability as a hypothesis, not a proven cause, a code fix, or proof that all Mac tails are unchanged. Neither cohort is pooled or replaced.
+After identifying this adverse result, we recorded a [supplemental plan](macos-m4-confirmation/confirmation-plan.json) before running 108 additional paired attempts with **unchanged source and binaries**. It does not reproduce that specific tail increase: BASE `[25,4,6,24,5,5]` versus HEAD `[4,4,5,20,7,5]` µs; revision medians **5.5→5 µs**, paired change **−8.33%**, three lower/one higher/two equal. Its 256-byte throughput paired change is −1.97%; the nanomsg control shifts +10.24%. This supports temporal variability as a hypothesis, not a proven cause, a code fix, or proof that all macOS ARM64 tails are unchanged. Neither cohort is pooled or replaced.
 
 | Ordinary-send payload | Unacknowledged / acknowledged / nanomsg, k messages/s | Delivery p99, µs |
 | --- | ---: | ---: |
@@ -97,9 +97,9 @@ After identifying this adverse result, we recorded a [supplemental plan](macos-m
 | 256 B | 735.5 / 603.0 / 610.6 | 24.5 / 17.5 / 16 |
 | 1,024 B | 320.8 / 294.1 / 382.2 | 32 / 38 / 496.5 |
 
-Mac 1-KiB nanomsg throughput remains higher, while Angaria delivery p99 is lower. Far tails are mixed: long-stream ordinary p99.9 medians are 116/139/79 µs, with an acknowledged 5.578-ms maximum outlier retained. Paced runs retain ~10-ms interruptions and schedule-relative latency worse than nanomsg despite lower receipt-relative p99. A slow-consumer unacknowledged attempt falls to 14.7k/s with a 33-ms maximum. None is discarded or assigned a definite kernel/cache cause from counters alone.
+macOS ARM64 1-KiB nanomsg throughput remains higher, while Angaria delivery p99 is lower. Far tails are mixed: long-stream ordinary p99.9 medians are 116/139/79 µs, with an acknowledged 5.578-ms maximum outlier retained. Paced runs retain ~10-ms interruptions and schedule-relative latency worse than nanomsg despite lower receipt-relative p99. A slow-consumer unacknowledged attempt falls to 14.7k/s with a 33-ms maximum. None is discarded or assigned a definite kernel/cache cause from counters alone.
 
-The Linux-primary acceptance policy allows these documented Mac tradeoffs; it does not promise uniformly unchanged Mac distributions. Review [main paired figures](macos-m4/paired/figures.json), [ordinary full figures](macos-m4/send-full/figures.json), [historical full figures](macos-m4/status-full/figures.json) and [separate confirmation figures](macos-m4-confirmation/paired/figures.json).
+The Linux-primary acceptance policy allows these documented macOS ARM64 tradeoffs; it does not promise uniformly unchanged macOS ARM64 distributions. Review [main paired figures](macos-m4/paired/figures.json), [ordinary full figures](macos-m4/send-full/figures.json), [historical full figures](macos-m4/status-full/figures.json) and [separate confirmation figures](macos-m4-confirmation/paired/figures.json).
 
 ## Correctness, source scope and remaining work
 
@@ -113,7 +113,7 @@ Remaining feature work has explicit owners: input selection/shared-stream scans 
 
 ## Durable raw archive and reproduction
 
-The maintainer archive is **`2026-11-28-ba8d97d48af8`**. Its [catalog](archive-catalog.json) records every omitted file's original/archive-relative path, size and SHA-256, plus the archive index/checksum hashes. All files are copied and independently reread on the NAS before this compact report is published. Raw archives, full process/test logs and the measured source-tree snapshot stay outside Git; compact plots, per-attempt reports, manifests, provenance and checksum references remain here. The source snapshot is a Git archive of the tree, not a Git history bundle. There is no Git history rewrite.
+The maintainer archive is **`2026-11-28-ba8d97d48af8`**. Its [catalog](archive-catalog.json) records every omitted file's original/archive-relative path, size and SHA-256, plus the archive index/checksum hashes. All files are copied and independently reread on the archive before this compact report is published. Raw archives, full process/test logs and the measured source-tree snapshot stay outside Git; compact plots, per-attempt reports, manifests, provenance and checksum references remain here. The source snapshot is a Git archive of the tree, not a Git history bundle. There is no Git history rewrite.
 
 Follow the [restoration guide](../README.md#restore-archived-evidence), selecting this study's catalog and matching archive root. To restore only the Linux ordinary cohort, use collection prefix `milestone-4-final-qualification/linux-x86_64/send-full` and optional catalog argument `benchmarks/results/milestone-4-final-qualification/archive-catalog.json`. The guide restores only omitted payloads and refuses mismatching existing files.
 
@@ -128,4 +128,4 @@ python3 -B benchmarks/end_to_end_report.py benchmarks/results/milestone-4-final-
 python3 -B benchmarks/run_end_to_end.py render benchmarks/results/milestone-4-final-qualification/linux-x86_64/send-full
 ```
 
-Use the corresponding Mac paths for its separately retained populations. Original raw evidence is required; summary-only verification is not substituted. Exact commands, source/compiler/dependency hashes, plans and workload capacities remain in each manifest and provenance directory.
+Use the corresponding macOS ARM64 paths for its separately retained populations. Original raw evidence is required; summary-only verification is not substituted. Exact commands, source/compiler/dependency hashes, plans and workload capacities remain in each manifest and provenance directory.
