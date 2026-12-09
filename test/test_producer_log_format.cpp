@@ -837,6 +837,37 @@ TEST(ProducerLogFormat, RejectsDuplicateQueuesAndPublicationsWithNoAcceptance)
   expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
 }
 
+TEST(ProducerLogFormat, DuplicateQueuesAreRejectedOnBothSidesOfTheSmallFanoutCutoff)
+{
+  const auto header = partial_header();
+  for (const std::size_t count : {4, 5})
+  {
+    SCOPED_TRACE(count);
+    std::array<recorded::DestinationRecord, 5> destinations;
+    for (std::size_t index = 0; index < count; ++index)
+    {
+      destinations[index] = accepted_destination();
+      destinations[index]._queue = QueueId{static_cast<std::uint16_t>(65535 - index)};
+    }
+    auto publication = fixture_publication(header, std::span(destinations).first(count), {});
+    publication._publishingSet = PublishingQueueSetId{9};
+    std::array<std::byte, 512> output{};
+    const auto reference = require_value(recorded::encode_publication_record(
+        publication, header, fixture_offset, output));
+    auto record = std::span(output).first(reference._end - reference._offset);
+    EXPECT_EQ(require_value(recorded::decode_publication_record(record, header, reference)).destination_count(),
+              count);
+
+    // The last row duplicates the first while all other wire fields stay valid.
+    constexpr std::size_t firstRow = 128;
+    constexpr std::size_t rowBytes = 32;
+    put_integer(record, firstRow + (count - 1) * rowBytes, 65535, 2);
+    expect_error(recorded::decode_publication_record(record, header, reference), ErrorCode::IoError);
+    destinations[count - 1]._queue = destinations[0]._queue;
+    expect_error(recorded::plan_publication_record(publication, header, fixture_offset), ErrorCode::InvalidArgument);
+  }
+}
+
 TEST(ProducerLogFormat, PublicationCountAndByteBoundsRejectWithoutOverflow)
 {
   const auto header = fixture_header();
