@@ -49,7 +49,7 @@ Prepared append cost for 64-byte payloads and 1,024 prior records uses the media
 | macOS ARM64 | 61 ns | 177 ns | 190 ns | 230 ns |
 | Linux ARM64 | 365 ns | 506 ns | 583 ns | 765 ns |
 
-Settled ID lookup stays at **33–35 ns** on macOS ARM64 and **73–84 ns** on Linux ARM64 across these destination counts. The two-destination case takes the codec's existing multi-row validation path, which initializes its uniqueness bitmap. The benchmark also includes constructing and checking each route and writing its encoded bytes. [Warmed and reopen costs](publishing-costs.png)
+Settled ID lookup stays at **33–35 ns** on macOS ARM64 and **73–84 ns** on Linux ARM64 across these destination counts. The two-destination case takes the codec's existing multi-row validation path, which initializes its uniqueness bitmap. The benchmark also includes constructing and checking each route and writing its encoded bytes. [Archived figure · Warmed and reopen costs](../HISTORICAL-FIGURES.md#milestone-6-private-publishing)
 
 ## Evidence
 

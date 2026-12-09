@@ -9,7 +9,7 @@ Set `ANGARIA_BENCHMARK_ARCHIVE` to the directory for this archive ID and verify 
 (cd "$ANGARIA_BENCHMARK_ARCHIVE" && shasum -a 256 -c SHA256SUMS)
 ```
 
-The [figure catalog](historical-figure-archive-catalog.json) maps each original figure path to a file in the archive.
+The [figure catalog](historical-figure-archive-catalog.json) maps each original figure path to a file in the archive. Archive **2026-12-08-historical-benchmark-figures-supplement-ffa7549** contains four additional originals listed in the [supplemental catalog](historical-figure-supplement-catalog.json).
 For byte-for-byte historical replay, follow the study's archive instructions from the recorded repository revision.
 
 ## benchmark overhead
@@ -26,7 +26,7 @@ The catalog lists 2 original figure files for this study.
 
 ## milestone 5 integration
 
-The catalog lists 2 original figure files for this study.
+The catalogs list five original figures for this study.
 
 ## milestone 5 matched inputs
 
@@ -127,3 +127,7 @@ The catalog lists 2 original figure files for this study.
 ## tier2 ephemeral queue full
 
 The catalog lists 2 original figure files for this study.
+
+## milestone 6 private publishing
+
+The supplemental catalog lists one original figure for this study.
