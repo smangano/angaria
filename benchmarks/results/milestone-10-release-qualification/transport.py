@@ -15,6 +15,7 @@ import traceback
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import bounded_byte_study as bounded
 import loss_study as loss
+import run_ipc_comparison as ipc
 import matched_input_study as matched
 
 FORMAT = "angaria-release-qualification-transport-v1"
@@ -200,7 +201,7 @@ def reconstruct(output):
         require(sha256(output / "runner-source" / name) == digest, "Runner input checksum changed")
     for revision, build in manifest["builds"].items():
         for name, digest in build["sha256"].items():
-            if name not in ("angaria.a", "nanomsg.a", "executable"):
+            if name not in ipc.BINARY_BUILD_INPUTS:
                 require(name == Path(name).name and sha256(output / revision / "provenance" / name) == digest,
                         "Build provenance checksum changed")
     expected = {f"raw/attempt-{request['attempt']:04d}.tar.gz" for request in requests}

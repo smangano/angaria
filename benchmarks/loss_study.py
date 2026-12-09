@@ -418,7 +418,7 @@ def reconstruct(output):
     stored = [load_json(line) for line in (output / "reports.jsonl").read_text().splitlines()]
     require(len(stored) == len(attempts) == len(manifest["raw_sha256"]), "Missing/extra attempt population")
     for name, digest in manifest["build"]["sha256"].items():
-        if name not in ("angaria.a", "nanomsg.a", "executable"):
+        if name not in ipc.BINARY_BUILD_INPUTS:
             require(name == Path(name).name and sha256(output / "provenance" / name) == digest, "Build evidence changed")
     reports = []
     for request, expected in zip(attempts, stored):

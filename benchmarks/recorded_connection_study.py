@@ -94,7 +94,8 @@ def build_snapshot(binary, output):
               "Ordinary timings require diagnostics OFF")
     ipc.check(values.get("ANGARIA_ENABLE_CACHEGRIND", "OFF").upper() in ("OFF", "FALSE", "NO", "0"),
               "Ordinary timings require Cachegrind OFF")
-    files = {"CMakeCache.txt": cache, "angaria.a": binary.parent / "libangaria.a", "executable": binary}
+    library = ipc.angaria_library(binary.parent)
+    files = {"CMakeCache.txt": cache, "angaria" + library.suffix: library, "executable": binary}
     nanomsg = Path(values.get("nanomsg_BINARY_DIR", "")) / "libnanomsg.a"
     ipc.check(nanomsg.is_file(), "CMake must identify the actual statically linked nanomsg archive")
     files["nanomsg.a"] = nanomsg
@@ -106,7 +107,7 @@ def build_snapshot(binary, output):
     provenance = output / "provenance"
     provenance.mkdir()
     for name, path in files.items():
-        if name not in ("angaria.a", "nanomsg.a", "executable"):
+        if name not in ipc.BINARY_BUILD_INPUTS:
             shutil.copyfile(path, provenance / name)
     return files, dict(sha256={name: ipc.sha256(path) for name, path in files.items()},
                        compiler=command_metadata([values["CMAKE_CXX_COMPILER"], "--version"]),

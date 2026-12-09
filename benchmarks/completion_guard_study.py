@@ -78,7 +78,8 @@ def build_snapshot(binary, commit, destination):
     snapshot["runtime_trees"] = {name: common.git(source, "rev-parse", commit + ":" + name).decode().strip() for name in ("src", "include")}
     snapshot["version"] = (source / "VERSION").read_text().strip()
     destination.mkdir()
-    files = {"executable": binary, "libangaria.a": binary.parent / "libangaria.a", "CMakeCache.txt": binary.parent / "CMakeCache.txt"}
+    library = common.angaria_library(binary.parent)
+    files = {"executable": binary, library.name: library, "CMakeCache.txt": binary.parent / "CMakeCache.txt"}
     for name in ("flags.make", "link.txt"):
         files[name] = binary.parent / "CMakeFiles/angaria_public_runtime_performance.dir" / name
     if sys.platform.startswith("linux"):

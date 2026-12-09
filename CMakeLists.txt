@@ -13,6 +13,8 @@ message(STATUS "Angaria version ${PROJECT_VERSION}")
 find_package(Boost 1.70 CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
+option(BUILD_SHARED_LIBS "Build Angaria and its CMake dependencies as shared libraries" OFF)
+
 # Research instrumentation is compiled out of ordinary builds.
 option(ANGARIA_ENABLE_DIAGNOSTICS "Enable private transport performance instrumentation" OFF)
 option(ANGARIA_ENABLE_CACHEGRIND "Enable benchmark-only Cachegrind region requests" OFF)
@@ -43,7 +45,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|AppleClang|Clang)$")
   target_compile_options(re2 PRIVATE -Wno-error)
 endif()
 
-add_library(angaria STATIC
+add_library(angaria
   src/performance_diagnostics.cpp
   src/capture.cpp
   src/inspection.cpp
@@ -104,6 +106,8 @@ target_include_directories(angaria PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_include_directories(angaria PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_include_directories(angaria SYSTEM PRIVATE "${cpptoml_SOURCE_DIR}/include")
 target_compile_features(angaria PUBLIC cxx_std_20)
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/angaria-library-$<CONFIG>.path"
+  CONTENT "$<TARGET_FILE:angaria>\n")
 target_link_libraries(angaria PUBLIC Boost::headers Threads::Threads PRIVATE re2::re2)
 target_include_directories(angaria SYSTEM PRIVATE "${angaria_re2_SOURCE_DIR}")
 if(ANGARIA_ENABLE_DIAGNOSTICS)
@@ -345,9 +349,9 @@ if(BUILD_TESTING)
   add_executable(angaria_public_runtime_performance test/test_public_runtime_performance.cpp)
   target_include_directories(angaria_public_runtime_performance PRIVATE src)
   target_link_libraries(angaria_public_runtime_performance PRIVATE angaria GTest::gtest_main)
-  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    # Intercept this static library's direct libc PID calls in the isolated
-    # guard executable; ordinary benchmarks keep their unmodified linkage.
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT BUILD_SHARED_LIBS)
+    # The executable can intercept libc PID calls from the static library
+    # because both are linked together. Shared builds run the other guards.
     target_compile_definitions(angaria_public_runtime_performance PRIVATE ANGARIA_TEST_WRAP_GETPID=1)
     target_link_options(angaria_public_runtime_performance PRIVATE "LINKER:--wrap=getpid")
   endif()
