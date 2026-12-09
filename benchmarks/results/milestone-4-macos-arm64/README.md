@@ -24,6 +24,6 @@ Apple clang version 21.0.0 (clang-2100.4.1.1)
 Target: arm64-apple-darwin27.0.0
 ```
 
-The executable hash in the manifest identifies that ARM64 binary; timings occur inside it with a monotonic clock. Python coordinates launches and summarizes results outside the timed operations. This dataset does not qualify an Intel macOS ARM64 or supply comparative Intel results. No CPU affinity, frequency, power, load isolation, or cold-cache control was applied. Results came from the managed Codex execution environment.
+The executable hash in the manifest identifies that ARM64 binary; timings occur inside it with a monotonic clock. Python coordinates launches and summarizes results outside the timed operations. This dataset measures macOS ARM64 only. No CPU affinity, frequency, power, load isolation, or cold-cache control was applied. Results came from the managed Codex execution environment.
 
 To reproduce, build the measured commit with the recorded Release flags, then use the manifest's runner arguments with a new output directory. Step 4.12 later factors shared setup into a benchmark helper header; this historical dataset remains tied to its original snapshot. To recalculate each throughput, compute `messages * 1e9 / phase_ns` per report and take the median across the three matching repetitions. Serial uses `cycle_phase_ns`; phased uses separate publish/drain times. Latency summaries take the median of the matching run quantiles. Never treat profile mode as a public API measurement or combine independent modes' samples.

@@ -6,6 +6,7 @@ Angaria's development versions track individual milestone changes. The Milestone
 
 | Version | Changes |
 | --- | --- |
+| 0.10.14 | Aligned the [primer](docs/primer.md), API reference, and [native support matrix](docs/milestones/milestone-10-native-qualification.md#platforms-and-compatibility). Documented when to reuse a Session or create a fresh one. |
 | 0.10.13 | Reorganized the [README](README.md) around setup and first use. Added this changelog and documented how to [replay archived release evidence](benchmarks/results/milestone-10-release-qualification/ARCHIVE.md#restore-and-replay). |
 | 0.10.12 | Added optional [shared library builds](README.md#library-linkage) and qualified static and shared linkage in native CI. Documented benchmark systems by their [platform specifications](docs/performance-environments.md). |
 | 0.10.11 | Reduced work on direct ephemeral sends that return `QueueFull`. [Qualification](benchmarks/results/tier2-ephemeral-queue-full/REPORT.md) |

@@ -74,4 +74,4 @@ Reports retain the existing independent wire/hash and monotonic-clock checks, ra
 
 Lead interpretation with ordinary scheduled and logical-start delivery latency, verified publications/s, complete/incomplete counts and full run ranges. Short fresh cohorts are not sustained capacity or production tail guarantees. Primary incomplete rates include the full stop interval and zero work; prefix rates remain separate diagnostics.
 
-Apply the `study-stalls` PR label to request qualification on Linux x86_64, Linux ARM64 and macOS ARM64, plus the full Linux study. `stall-study-linux-x86_64` retains all measured attempts for fourteen days. Ordinary CI and request-only Intel macOS ARM64 qualification keep their existing scope.
+Apply the `study-stalls` PR label to request qualification on Linux x86_64, Linux ARM64 and macOS ARM64, plus the full Linux study. `stall-study-linux-x86_64` retains all measured attempts for fourteen days. Ordinary CI and request-only macOS x86-64 qualification keep their existing scope.

@@ -1,6 +1,6 @@
 # Inspect a native Session
 
-Run `angaria_inspect --session DIRECTORY` on the host that can attach to the Session's native format. The report uses one tab-delimited line per entity with named fields. A Task identity names a configured participant. Its *incarnation* identifies one attachment of that Task.
+Run `angaria_inspect --session DIRECTORY` on the Session's host with a compatible build. [Native formats and platform compatibility](milestones/milestone-10-native-qualification.md#reusing-a-session) The report uses one tab-delimited line per entity with named fields. A Task identity names a configured participant. Its *incarnation* identifies one attachment of that Task.
 
 The tool reads a coherent Registry snapshot of configured Tasks, Queues, Source Queue Sets, Publishing Queue Sets, Fields, and schema versions. It samples live Task ownership separately. Each sample can become stale as soon as a process exits or is replaced. A live claim shows who holds an identity. Use application monitoring to determine whether the owner is responding. For a detached Task, the PID, thread ID, and incarnation identify its last attachment when available.
 

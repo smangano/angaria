@@ -4,14 +4,26 @@ Step **10.5**, framework **0.10.5**, checks the release policies under concurren
 
 ## Platforms and compatibility
 
-| Native platform | Spin | EventFd | Functional qualification |
+| Native platform | Spin | EventFd | Hosted functional qualification |
 | --- | --- | --- | --- |
-| Linux x86-64 | Supported | Supported | Automatic hosted Linux CI |
-| Linux ARM64 | Supported | Supported | Automatic hosted native CI and local Linux ARM64 |
-| macOS ARM64 | Supported | `UnsupportedPolicy` | Automatic hosted native CI and local macOS ARM64 |
-| macOS x86-64 | Supported | `UnsupportedPolicy` | [Request-only hosted qualification](../native-storage.md#request-macos-x86_64-qualification) |
+| Linux x86-64 | Supported | Supported | Automatic, static and shared |
+| Linux ARM64 | Supported | Supported | Automatic, static and shared |
+| macOS ARM64 | Supported | `UnsupportedPolicy` | Automatic, static and shared |
+| macOS x86-64 | Supported | `UnsupportedPolicy` | [Manual, static](../native-storage.md#request-macos-x86_64-qualification) |
 
-Native delivery and restart operate on one coherent host with matching native profiles. A native Session uses format **5.13**, connection format **5.3**, producer log format **3.3**, Source progress format **3.0**, and synchronization revision **2**. Use a fresh Session for an older native format. TOML versions **1–7** use the same current native format. Portable message-record encoding **1** is a separate export format. Process termination tests exercise recovery on a running host. They establish no power-loss durability or network-filesystem guarantees. [Native layout](../mapped-format.md) · [Configuration](../configuration.md) · [Portable records](../message-record.md)
+The wait columns describe availability for recorded Sources. Ephemeral Sources use Spin on every platform. A passing hosted job qualifies the tested build for its operating system and processor architecture. The [benchmark report](../../benchmarks/results/milestone-10-release-qualification/REPORT.md) lists the measured workloads and systems separately.
+
+### Reusing a Session
+
+Use matching programs, tools, and libraries on the same host. Before attachment, Angaria checks the stored native format, synchronization revision, required capabilities, and the live application binary interface (ABI) profile, which identifies the operating system and processor architecture. Native Session format **5.13** uses connection format **5.3**, producer log format **3.3**, Source progress format **3.0**, and synchronization revision **2**. [Native layout](../mapped-format.md) · [Rejection tests](../../test/test_mapped_superblock.cpp)
+
+- **Process replacement with the same configuration.** Attach to the existing compatible Session to recover recorded work. Recorded history remains available subject to retention. Delivery resumes according to the Source's acknowledgment and delivery policies.
+- **Older native format or another platform profile.** Create a fresh Session on the target. Angaria rejects an incompatible directory before recovery or mutation. If you need the previous recording, preserve the directory and use the matching build and native profile for inspection or export. [Controller compatibility tests](../../test/test_session_controller.cpp) · [Operator inspection](../operator-inspection.md)
+- **Changes to a sealed catalog.** Create a fresh Session if you need to change schemas or topology after messaging has started. Before starting endpoints, validate configuration and register and activate the complete catalog. [Configuration limits](../configuration.md#messaging-admission-and-policy-binding)
+
+The framework version, configuration version, and storage formats serve different purposes. Supported TOML schema versions **1–7** create the current native format. Portable message-record encoding **1** is for completed exports. The inspection tool still uses the matching Session catalog to interpret captured payloads. [TOML configuration](../configuration.md) · [Portable records](../message-record.md)
+
+The recovery tests exercise process termination on a running host with a coherent local filesystem. They establish no power-loss durability or network-filesystem guarantees.
 
 ## Messaging policies
 

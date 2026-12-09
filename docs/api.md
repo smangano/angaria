@@ -1,8 +1,8 @@
 # Public C++ API contract
 
-Framework **0.9.7** supports fixed Binary and bounded byte payloads, including FIX TagValue and SBE labels. Sources offer cancelable receive with Spin or Linux `eventfd`. Reliable direct writers can wait for transport credit. An eligible disk-limited producer can reclaim consumed history. The native Session format is **5.13**, producer log format is **3.3**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats. [Payload profiles](bounded-byte-payloads.md) · [Labeled payloads](labeled-payloads.md) · [Endpoint waits](endpoint-waits.md) · [Recorded retention](#recorded-retention)
+The public API supports recorded and ephemeral Queues, fixed Binary and bounded byte messages, cancelable receive, and reliable direct send waits. Eligible disk-limited recorded producers can reclaim consumed history. For supported platform and policy combinations and the current native file versions, see the [native qualification guide](milestones/milestone-10-native-qualification.md). [Payload profiles](bounded-byte-payloads.md) · [Labeled payloads](labeled-payloads.md) · [Endpoint waits](endpoint-waits.md) · [Recorded retention](#recorded-retention)
 
-The [programmer primer](primer.md) contains thirty runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
+The [programmer primer](primer.md) uses these public headers with explicit Result checks. The [public interface review](public-interface.md) tracks proposed APIs in the compile-only `angaria::proposed` namespace.
 
 ## Headers
 
@@ -32,7 +32,7 @@ For acknowledged delivery, DeliveryToken contains the exact consumer claim, Sour
 
 ## Session creation and Registry attribution
 
-`Session::create(options, creator)` creates a new exclusive directory and returns CreatedSession with its Session and creator Task. The creator is a Process Task, consumes Task ID 1 and supplies initial Registry attribution. `Session::attach(directory)` validates the current native format and supported ABI before access. The supported profiles are Linux x86_64/ARM64 and macOS ARM64; macOS x86_64 is request-only qualification.
+`Session::create(options, creator)` creates a new exclusive directory and returns CreatedSession with its Session and creator Task. The creator is a Process Task, consumes Task ID 1 and supplies initial Registry attribution. `Session::attach(directory)` validates the current native format and supported ABI before access. See [Reusing a Session](milestones/milestone-10-native-qualification.md#reusing-a-session) for the conditions on attachment.
 
 SessionOptions `_maxLogBytes` bounds administrative definitions/journal bytes. `_producerLogBytes` and `_producerLogPublications` bound each producing Task's accepted-message reservation separately, defaulting to 64 MiB and 65,536. Bounds bind at creation. Returning Queue credit or acknowledging processing does not reclaim immutable log space.
 
