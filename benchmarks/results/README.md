@@ -10,6 +10,8 @@ The [native-width progress qualification](native-width-progress/REPORT.md) compa
 
 The [paired payload-work study](benchmark-overhead/REPORT.md) compares benchmark generation and verification costs on Intel Linux, Neo and Mac Studio. Its [archive](benchmark-overhead/ARCHIVE.md) includes the same-binary controls, fixed-rate measurements and per-role Linux profiles.
 
+The [ephemeral QueueFull study](tier2-ephemeral-queue-full/REPORT.md) compares the direct error return under backpressure on hosted runners, Mac Studio, and Neo.
+
 The first archive is **`2026-11-28-332118be2291`**, captured from repository commit **`332118be2291264b4b64dcc53212e35c4d3998fa`**. It preserves all 26 original result collections, including failed attempts, scheduling outliers and unfavorable measurements. Later studies can keep their own archive catalog beside their report; the study index names its archive ID and catalog path. Moving the evidence does not change any published findings or original measurement manifests.
 
 ## Archive layout
