@@ -64,7 +64,7 @@ namespace
       longSymbol += grin;
     }
     const auto symbol = require_value(pools.intern_symbol(longSymbol));
-    EXPECT_EQ(symbol._value, 1);
+    EXPECT_EQ(symbol._value, 1u);
     EXPECT_EQ(require_value(pools.resolve_symbol(symbol)), longSymbol);
     expect_error(pools.resolve_symbol(symbol, 63), ErrorCode::InvalidArgument);
     expect_error(pools.resolve_symbol(symbol, 64, 255), ErrorCode::CapacityExceeded);
@@ -80,8 +80,8 @@ namespace
     // Exhausted pools still return the existing reference for duplicate text.
     const auto string = require_value(pools.intern_string(text));
     const auto empty = require_value(pools.intern_string(""));
-    EXPECT_EQ(string._value, 1);
-    EXPECT_EQ(empty._value, 2);
+    EXPECT_EQ(string._value, 1u);
+    EXPECT_EQ(empty._value, 2u);
     EXPECT_EQ(require_value(pools.resolve_string(string)), text);
     EXPECT_EQ(require_value(pools.resolve_string(empty)), "");
     EXPECT_EQ(require_value(pools.intern_string(text)), string);
@@ -187,8 +187,8 @@ namespace
     expect_error(pools.resolve_string({created._session.identity(), 1}), ErrorCode::NotFound);
     const auto symbol = require_value(pools.intern_symbol("valid"));
     const auto string = require_value(pools.intern_string("valid"));
-    EXPECT_EQ(symbol._value, 1);
-    EXPECT_EQ(string._value, 1);
+    EXPECT_EQ(symbol._value, 1u);
+    EXPECT_EQ(string._value, 1u);
     EXPECT_EQ(require_value(pools.resolve_symbol(symbol)), "valid");
     EXPECT_EQ(require_value(pools.resolve_string(string)), "valid");
   }

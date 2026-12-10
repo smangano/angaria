@@ -3,6 +3,7 @@
 // An independent Session can observe the storage while the Task stays attached.
 #include "public_multi_source_fixture.h"
 #include "public_runtime_fixture.h"
+#include "queue_pressure_sampling.h"
 #include "result_assertions.h"
 
 #include <gtest/gtest.h>
@@ -10,6 +11,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <latch>
+#include <thread>
 #include <optional>
 #include <utility>
 #include <variant>
@@ -99,6 +102,83 @@ namespace
     EXPECT_EQ(observed._queues[0]._lastSequence, 1u);
     EXPECT_FALSE(observed._queues[0]._hasExpiredHistory);
     EXPECT_EQ(require_value(producer.next_publication_id())._producer, id._producer);
+  }
+
+  TEST(QueuePressureSampling, ExhaustsRetriesOnChangingCreditAndStopsOnRetirement)
+  {
+    std::uint64_t reads{};
+    const auto changing = [&] { return ++reads; };
+    const auto busy = detail::sample_credit(changing, [] { return true; });
+    EXPECT_EQ(busy._state, detail::CreditSampleState::Busy);
+    EXPECT_EQ(reads, 8u);
+
+    reads = 0;
+    const auto retired = detail::sample_credit(changing, [] { return false; });
+    EXPECT_EQ(retired._state, detail::CreditSampleState::Retired);
+    EXPECT_EQ(reads, 1u);
+
+    const std::array snapshots{1u, 2u, 3u, 3u};
+    reads = 0;
+    const auto stable = detail::sample_credit([&] { return snapshots.at(reads++); }, [] { return true; });
+    EXPECT_EQ(stable._state, detail::CreditSampleState::Stable);
+    EXPECT_EQ(stable._returned, 3u);
+    EXPECT_EQ(reads, 4u);
+  }
+
+  TEST(PublicProducerCapacity, PressureSamplesKeepCoherentCreditWhileConsumerAdvances)
+  {
+    constexpr std::uint64_t count = 128;
+    PublicRuntimeFixture fixture({._mode = AcknowledgmentMode::None, ._ringCapacity = count});
+    auto& session = fixture.created()._session;
+    auto& producer = fixture.created()._creator;
+    const auto queue = fixture.queues().front();
+    auto writer = require_value(producer.open_writer(queue));
+    auto consumer = require_value(session.attach_task(fixture.consumer_ids().front()));
+    auto input = require_value(consumer.open_source_set(fixture.sources().front()));
+    auto observer = require_value(Session::attach(fixture.directory()));
+    const auto payload = fixture.payload(11);
+    for (std::uint64_t i = 0; i < count; ++i)
+    {
+      const auto sent = require_value(writer.send(require_value(producer.next_publication_id()), fixture.message(payload)));
+      ASSERT_EQ(sent._status, AcceptanceStatus::Accepted);
+    }
+
+    // The observer takes an independent attachment while the peer returns
+    // transport slots. A stable cut must conserve the original credits.
+    std::latch sampleStarted{1};
+    bool consumerValid = true;
+    std::jthread receiver([&]
+    {
+      sampleStarted.wait();
+      for (std::uint64_t sequence = 1; sequence <= count; ++sequence)
+      {
+        const auto event = input.receive();
+        const auto* message = std::get_if<MessageView>(&event);
+        consumerValid = consumerValid && message && message->_header._queueSequence == sequence;
+        std::this_thread::yield();
+      }
+    });
+    sampleStarted.count_down();
+    for (unsigned i = 0; i != 32; ++i)
+    {
+      const auto sample = observer.queue_pressure(queue);
+      if (const auto* error = std::get_if<Error>(&sample))
+      {
+        EXPECT_EQ(error->_code, ErrorCode::OperationBusy);
+      }
+      else
+      {
+        const auto& status = std::get<QueuePressureStatus>(sample);
+        EXPECT_EQ(status._acceptedSequence, count);
+        EXPECT_LE(status._returnedSequence, count);
+        EXPECT_EQ(status._unreturned, count - status._returnedSequence);
+        EXPECT_EQ(status._availableCredits, status._returnedSequence);
+        EXPECT_FALSE(status._ephemeralGeneration);
+      }
+    }
+    receiver.join();
+    EXPECT_TRUE(consumerValid);
+    EXPECT_EQ(require_value(observer.queue_pressure(queue))._availableCredits, count);
   }
 
   TEST(PublicProducerCapacity, RecordLimitRemainsAfterReceiptAcknowledgmentAndProducerReplacement)

@@ -47,9 +47,12 @@ namespace
   {
     output << "Usage: angaria_inspect <session-directory> <capture-file> [limits]\n"
            << "       angaria_inspect --session <session-directory>\n"
-           << "       angaria_inspect --producer-status <session-directory> <task-name>\n"
-           << "       angaria_inspect --queue-pressure <session-directory> <queue-name>\n"
-           << "       angaria_inspect --replay <session-directory> <queue-name> <first-sequence> [last-sequence]\n"
+           << "       angaria_inspect --producer-status <session-directory> <task-name> [scan limits]\n"
+           << "       angaria_inspect --queue-pressure <session-directory> <queue-name> [scan limits]\n"
+           << "       angaria_inspect --replay <session-directory> <queue-name> <first-sequence> [last-sequence] [scan limits]\n"
+           << "  --max-scan-bytes N    Producer reservation or retained bytes (default 1073741824)\n"
+           << "  --max-records N       Reserved or retained records (default 1048576)\n"
+           << "Replay also accepts --max-record-bytes and --max-text-bytes.\n"
            << "  --max-record-bytes N   Header plus payload per record (default 1048576)\n"
            << "  --max-capture-bytes N  Total capture bytes (default 67108864)\n"
            << "  --max-text-bytes N     Rendered bytes per record (default 4194304)\n"
@@ -237,9 +240,30 @@ namespace
   void write_tasks(std::ostream& output, const RegistrySnapshot& snapshot, const SessionOptions& options,
                    const std::vector<TaskRuntimeInfo>& ownership)
   {
+    std::set<TaskId> recorded;
+    std::set<TaskId> ephemeral;
+    for (const auto& entry : snapshot._queues)
+    {
+      const auto& queue = entry._descriptor;
+      auto& producers = queue._delivery.value_or(options._defaults._delivery) == DeliveryPolicy::Ephemeral
+          ? ephemeral : recorded;
+      producers.insert(queue._producer);
+    }
     for (const auto& entry : snapshot._tasks)
     {
       const auto& task = entry._descriptor;
+      const bool records = recorded.contains(entry._id);
+      const bool sendsEphemeral = ephemeral.contains(entry._id);
+      const bool hasRecordedLog = records && !sendsEphemeral;
+      std::string_view profile = "id_only";
+      if (sendsEphemeral)
+      {
+        profile = records ? "unsupported_mixed" : "none";
+      }
+      else if (records)
+      {
+        profile = task._producerLogDiskLimited ? "disk_limited" : "bounded";
+      }
       output << "TASK\tid=" << static_cast<std::uint64_t>(entry._id) << "\tname=";
       write_diagnostic_text(output, task._name);
       output << "\tkind=" << (task._kind == TaskKind::Process ? "process" : "thread") << "\tparent_task_id=";
@@ -251,15 +275,15 @@ namespace
       {
         output << "n/a";
       }
-      output << "\tproducer_log=" << (task._producerLogDiskLimited ? "disk_limited" : "bounded")
-             << "\tproducer_log_bytes=";
-      write_optional(output, task._producerLogDiskLimited ? std::nullopt :
-          std::optional{task._producerLogBytes.value_or(options._producerLogBytes)});
+      output << "\tproducer_log=" << profile << "\tproducer_log_bytes=";
+      const bool bounded = hasRecordedLog && !task._producerLogDiskLimited;
+      write_optional(output, bounded ? std::optional{task._producerLogBytes.value_or(options._producerLogBytes)} :
+          std::nullopt);
       output << "\tproducer_log_publications=";
-      write_optional(output, task._producerLogDiskLimited ? std::nullopt :
-          std::optional{task._producerLogPublications.value_or(options._producerLogPublications)});
+      write_optional(output, bounded ?
+          std::optional{task._producerLogPublications.value_or(options._producerLogPublications)} : std::nullopt);
       output << "\tproducer_log_segment_bytes=";
-      write_optional(output, task._producerLogSegmentBytes);
+      write_optional(output, hasRecordedLog ? task._producerLogSegmentBytes : std::nullopt);
       output << '\n';
     }
 
@@ -416,12 +440,60 @@ namespace
     flush_output("Cannot flush Session report output");
   }
 
-  void inspect_producer(const std::filesystem::path& directory, std::string_view taskName)
+  struct OperatorLimits
+  {
+    ResourceScanLimits _scan;
+    ArchiveLimits _archive;
+  };
+
+  OperatorLimits parse_operator_limits(int argc, char** argv, int firstOption, bool replay = false)
+  {
+    OperatorLimits result;
+    std::set<std::string_view> seen;
+    for (int index = firstOption; index < argc; index += 2)
+    {
+      const std::string_view option{argv[index]};
+      if (!seen.insert(option).second || index + 1 == argc)
+      {
+        fail(ErrorCode::InvalidArgument, "cli." + std::string{option}, "A limit needs one value and may be supplied only once");
+      }
+      const auto value = unsigned_value(argv[index + 1], option);
+      if (value == 0)
+      {
+        fail(ErrorCode::InvalidArgument, "cli." + std::string{option}, "A limit must be positive");
+      }
+      if (option == "--max-scan-bytes")
+      {
+        result._scan._maxBytes = value;
+        result._archive._maxArchiveBytes = value;
+      }
+      else if (option == "--max-records")
+      {
+        result._scan._maxRecords = value;
+        result._archive._maxRecords = value;
+      }
+      else if (replay && option == "--max-record-bytes")
+      {
+        result._archive._maxRecordBytes = value;
+      }
+      else if (replay && option == "--max-text-bytes")
+      {
+        result._archive._maxTextBytes = value;
+      }
+      else
+      {
+        fail(ErrorCode::InvalidArgument, "cli." + std::string{option}, "Unknown operator scan limit");
+      }
+    }
+    return result;
+  }
+
+  void inspect_producer(const std::filesystem::path& directory, std::string_view taskName, ResourceScanLimits limits)
   {
     using angaria::detail::value_or_throw;
     auto session = value_or_throw<ToolFailure>(Session::attach(directory));
     const auto producer = value_or_throw<ToolFailure>(session.registry().find_task(taskName));
-    const auto status = value_or_throw<ToolFailure>(session.recorded_producer_status(producer));
+    const auto status = value_or_throw<ToolFailure>(session.recorded_producer_status(producer, limits));
     const auto& capacity = status._capacity;
     std::cout << "PRODUCER_STATUS\ttask_id=" << static_cast<std::uint64_t>(producer)
               << "\tused_bytes=" << capacity._usedBytes << "\tused_records=" << capacity._usedRecords
@@ -457,17 +529,28 @@ namespace
     flush_output("Cannot flush producer status output");
   }
 
-  void inspect_pressure(const std::filesystem::path& directory, std::string_view queueName)
+  void inspect_pressure(const std::filesystem::path& directory, std::string_view queueName, ResourceScanLimits limits)
   {
     using angaria::detail::value_or_throw;
     auto session = value_or_throw<ToolFailure>(Session::attach(directory));
     const auto queue = value_or_throw<ToolFailure>(session.registry().find_queue(queueName));
-    const auto status = value_or_throw<ToolFailure>(session.queue_pressure(queue));
+    const auto status = value_or_throw<ToolFailure>(session.queue_pressure(queue, limits));
     std::cout << "QUEUE_PRESSURE\tqueue_id=" << static_cast<std::uint64_t>(status._queue)
               << "\tdelivery=" << delivery_name(status._delivery) << "\tring_capacity=" << status._ringCapacity
               << "\taccepted_sequence=" << status._acceptedSequence << "\treturned_sequence=" << status._returnedSequence
               << "\tunreturned=" << status._unreturned << "\tavailable_credits=";
     write_optional(std::cout, status._availableCredits);
+    std::cout << "\tgeneration=";
+    if (status._ephemeralGeneration)
+    {
+      const auto& generation = *status._ephemeralGeneration;
+      std::cout << std::hex << std::setfill('0') << std::setw(16) << generation._high
+                << std::setw(16) << generation._low << std::dec << std::setfill(' ');
+    }
+    else
+    {
+      std::cout << "n/a";
+    }
     std::cout << '\n';
     flush_output("Cannot flush Queue pressure output");
   }
@@ -475,19 +558,21 @@ namespace
   void inspect_replay(int argc, char** argv)
   {
     using angaria::detail::value_or_throw;
-    if (argc < 5 || argc > 6)
+    if (argc < 5)
     {
       fail(ErrorCode::InvalidArgument, "cli.replay", "--replay requires a Session, Queue name, first sequence and optional last sequence");
     }
     const auto first = unsigned_value(argv[4], "first-sequence");
-    const auto last = argc == 6 ? std::optional{unsigned_value(argv[5], "last-sequence")} : std::nullopt;
+    const bool hasLast = argc > 5 && !std::string_view{argv[5]}.starts_with("--");
+    const auto last = hasLast ? std::optional{unsigned_value(argv[5], "last-sequence")} : std::nullopt;
+    const auto limits = parse_operator_limits(argc, argv, hasLast ? 6 : 5, true);
     if (first == 0 || (last && *last < first))
     {
       fail(ErrorCode::InvalidArgument, "cli.replay", "Use a positive first sequence and a last sequence at or after it");
     }
     auto session = value_or_throw<ToolFailure>(Session::attach(argv[2]));
     const auto queue = value_or_throw<ToolFailure>(session.registry().find_queue(argv[3]));
-    const auto archive = value_or_throw<ToolFailure>(LogArchive::capture_queue_producer(session, queue));
+    const auto archive = value_or_throw<ToolFailure>(LogArchive::capture_queue_producer(session, queue, limits._archive));
     (void)value_or_throw<ToolFailure>(archive.inspect_queue(std::cout, queue, first, last));
     flush_output("Cannot flush replay output");
   }
@@ -557,19 +642,19 @@ int main(int argc, char** argv)
     }
     else if (argc > 1 && std::string_view{argv[1]} == "--producer-status")
     {
-      if (argc != 4)
+      if (argc < 4)
       {
         fail(ErrorCode::InvalidArgument, "cli.producer_status", "--producer-status requires a Session directory and Task name");
       }
-      inspect_producer(argv[2], argv[3]);
+      inspect_producer(argv[2], argv[3], parse_operator_limits(argc, argv, 4)._scan);
     }
     else if (argc > 1 && std::string_view{argv[1]} == "--queue-pressure")
     {
-      if (argc != 4)
+      if (argc < 4)
       {
         fail(ErrorCode::InvalidArgument, "cli.queue_pressure", "--queue-pressure requires a Session directory and Queue name");
       }
-      inspect_pressure(argv[2], argv[3]);
+      inspect_pressure(argv[2], argv[3], parse_operator_limits(argc, argv, 4)._scan);
     }
     else if (argc > 1 && std::string_view{argv[1]} == "--replay")
     {

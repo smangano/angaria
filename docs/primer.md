@@ -1600,7 +1600,7 @@ python3 -B examples/primer/run_trading_release.py \
 
 The runner fills the telemetry slot and verifies that a second telemetry send returns `QueueFull`. The recorded orders continue while Audit leaves telemetry waiting. Strategy's log has room for one more record when the capacity alert appears. Audit takes the live sample and checks its bytes before releasing the slot.
 
-The runner finishes the accepted work, requests stop during Audit’s empty receive, and waits for each role to close. It reads back the recorded Audit orders after shutdown. The telemetry Queue has no retained history. [Operator walkthrough and measurements](trading-walkthrough.md)
+The runner finishes the accepted work and verifies that Audit closes cleanly after cancellation and after an idle receive times out. It reads back the recorded Audit orders after shutdown. The telemetry Queue has no retained history. [Operator walkthrough and measurements](trading-walkthrough.md)
 
 ## Understand bounds and ordinary failures
 

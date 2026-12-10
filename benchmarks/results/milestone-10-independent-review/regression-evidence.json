@@ -1,0 +1,26 @@
+{
+  "archive_id": "2026-12-09-pr133-regression-isolation-f8e64a5",
+  "sha256sums_sha256": "d74461e8ee359709715468789650e03f8f815704f72943cbd17f7a938236a5bc",
+  "files": [
+    {
+      "archive_path": "linux-arm64-link-layout.tar.gz",
+      "bytes": 114063623,
+      "sha256": "206eb188a21edfd08980a5666acee11cb51860cc8ad4a144fe86644515de7742"
+    },
+    {
+      "archive_path": "linux-arm64-pressure-sampling.tar.gz",
+      "bytes": 103220594,
+      "sha256": "699377282a612dabd1d24c568222d26e78ab927c824cf2f59d4b122dc2a577c9"
+    },
+    {
+      "archive_path": "linux-arm64.tar.gz",
+      "bytes": 204217404,
+      "sha256": "5def56c6e4e0b01a3b47bd9a3c70da15829a985757d3a8734da8bfab8ca03de5"
+    },
+    {
+      "archive_path": "macos-arm64.tar.gz",
+      "bytes": 66934278,
+      "sha256": "47a029a2fbda591c5a46ac8967ade67ab8dd699cacc422fddcfac3133e184cab"
+    }
+  ]
+}

@@ -327,25 +327,25 @@ namespace
     result._consumer = value(registry.find_task("Consumer"));
     result._schema = value(registry.find_message("ComparisonPayload", 1));
     check_payload_schema(registry, result._schema, options._payloadBytes);
-    result._catalog = value(registry.snapshot());
+    result._catalog = std::make_shared<const RegistrySnapshot>(value(registry.snapshot()));
     result._producerPaths = {options._directory / "recorded-producer.ang", options._directory / "recorded-owner.ang"};
     result._connectionPath = options._directory / "recorded-queue.ang";
     result._acknowledged = ipc::is_acknowledged(options._profile);
     result._log._header._session = session.identity();
     result._log._header._producer = value(registry.find_task("Producer"));
-    result._log._header._catalogRevision = result._catalog._revision;
+    result._log._header._catalogRevision = result._catalog->_revision;
     result._log._header._fileBytes = log_reservation(options);
     result._log._header._publicationCapacity = options._qualification ?
         std::max<std::uint64_t>(1024, ipc::checked_add(options._history, options._messages)) : 1024;
     result._log._header._liveAbiProfile = value(detail::mapped::qualify_native_profile())._liveAbiProfile;
     result._log._queues = {result._queue};
     result._capacity = options._ringSlots;
-    const auto queue = std::find_if(result._catalog._queues.begin(), result._catalog._queues.end(),
+    const auto queue = std::find_if(result._catalog->_queues.begin(), result._catalog->_queues.end(),
         [&](const auto& entry)
         {
           return entry._id == result._queue;
         });
-    require(queue != result._catalog._queues.end(), "Recorded Queue is absent from its sealed catalog");
+    require(queue != result._catalog->_queues.end(), "Recorded Queue is absent from its sealed catalog");
     result._topologyRevision = queue->_registration._revision;
     auto state = std::make_shared<detail::SessionState>();
     state->_directory = options._directory;

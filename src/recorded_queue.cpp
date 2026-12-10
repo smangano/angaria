@@ -1,4 +1,5 @@
 #include "recorded_queue.h"
+#include "queue_pressure_sampling.h"
 
 #include "angaria/detail/byte_operations.h"
 #include "angaria/detail/checked_arithmetic.h"
@@ -104,6 +105,13 @@ namespace angaria::detail::recorded
       MessageView _messageTemplate;
     };
 
+    const RegistrySnapshot& bound_catalog(const RecordedQueueOptions& options)
+    {
+      require(options._catalog != nullptr, ErrorCode::ConfigurationMismatch,
+              "Recorded endpoints require a sealed catalog");
+      return *options._catalog;
+    }
+
     std::shared_ptr<const std::vector<PayloadBinding>> checked_options(const RecordedQueueOptions& options)
     {
       const auto& header = options._log._header;
@@ -127,16 +135,16 @@ namespace angaria::detail::recorded
                   options._topologyRevision != 0 &&
                   options._topologyRevision <= header._catalogRevision,
               ErrorCode::InvalidArgument, "Invalid recorded Queue bounds or catalog references");
-      require(options._catalog._revision == header._catalogRevision &&
-                  options._catalog._currentRevision == header._catalogRevision,
+      require(bound_catalog(options)._revision == header._catalogRevision &&
+                  bound_catalog(options)._currentRevision == header._catalogRevision,
               ErrorCode::ConfigurationMismatch, "Recorded endpoints require the exact sealed catalog revision");
       for (const auto task : {header._producer, options._consumer})
       {
-        const auto& definition = selected_snapshot(options._catalog._tasks, task);
+        const auto& definition = selected_snapshot(bound_catalog(options)._tasks, task);
         if (definition._descriptor._kind == TaskKind::Thread)
         {
           require(definition._descriptor._process && *definition._descriptor._process != task &&
-                      selected_snapshot(options._catalog._tasks, *definition._descriptor._process)._descriptor._kind == TaskKind::Process,
+                      selected_snapshot(bound_catalog(options)._tasks, *definition._descriptor._process)._descriptor._kind == TaskKind::Process,
                   ErrorCode::ConfigurationMismatch, "Thread Task requires a registered Process parent");
         }
         else
@@ -145,8 +153,8 @@ namespace angaria::detail::recorded
                   ErrorCode::ConfigurationMismatch, "Invalid Process Task definition");
         }
       }
-      const auto& queue = selected_snapshot(options._catalog._queues, options._queue);
-      const auto& source = selected_snapshot(options._catalog._sources, options._source);
+      const auto& queue = selected_snapshot(bound_catalog(options)._queues, options._queue);
+      const auto& source = selected_snapshot(bound_catalog(options)._sources, options._source);
       require(queue._state == EntityState::Active && source._state == EntityState::Active &&
                   queue._descriptor._producer == header._producer && queue._descriptor._sourceSet == options._source &&
                   queue._registration._revision == options._topologyRevision &&
@@ -158,13 +166,13 @@ namespace angaria::detail::recorded
               ErrorCode::ConfigurationMismatch, "Queue/Source differs from the sealed active topology");
       for (const auto outgoing : options._log._queues)
       {
-        const auto& definition = selected_snapshot(options._catalog._queues, outgoing);
+        const auto& definition = selected_snapshot(bound_catalog(options)._queues, outgoing);
         require(definition._descriptor._producer == header._producer,
                 ErrorCode::ConfigurationMismatch, "Producer log includes another Task's outgoing Queue");
       }
       for (const auto& binding : options._log.publishing_sets())
       {
-        const auto& definition = selected_snapshot(options._catalog._publishing, binding._id);
+        const auto& definition = selected_snapshot(bound_catalog(options)._publishing, binding._id);
         require(definition._state == EntityState::Active && definition._descriptor._owner == header._producer &&
                     definition._topologyRevision == binding._topologyRevision &&
                     definition._descriptor._destinations == binding._destinations &&
@@ -185,7 +193,7 @@ namespace angaria::detail::recorded
       if (options._log._payloadBindings)
       {
         require(!options._log._payloadBindings->empty() &&
-                    options._log._payloadBindings->size() == options._catalog._messages.size(),
+                    options._log._payloadBindings->size() == bound_catalog(options)._messages.size(),
                 ErrorCode::ConfigurationMismatch, "Public recorded binding requires all sealed exact schemas");
         return options._log._payloadBindings;
       }
@@ -196,7 +204,7 @@ namespace angaria::detail::recorded
       }
       else
       {
-        require(bindings.size() == options._catalog._messages.size(), ErrorCode::ConfigurationMismatch,
+        require(bindings.size() == bound_catalog(options)._messages.size(), ErrorCode::ConfigurationMismatch,
                 "Public recorded binding must cache all registered exact schemas");
       }
       std::sort(bindings.begin(), bindings.end(), [](const auto& left, const auto& right)
@@ -211,7 +219,7 @@ namespace angaria::detail::recorded
                     fits_host_size(binding._reference) &&
                     (schemas->empty() || schema_key(schemas->back()._schema) < schema_key(binding._schema)),
                 ErrorCode::InvalidArgument, "Invalid or duplicate exact schema binding");
-        auto schema = value(PayloadBinding::from_snapshot(options._catalog, binding._schema, binding._reference,
+        auto schema = value(PayloadBinding::from_snapshot(bound_catalog(options), binding._schema, binding._reference,
             header._fileBytes));
         require(schema._profile == PayloadProfile::FixedBinary, ErrorCode::ConfigurationMismatch,
                 "Bounded-byte Queues require sealed producer payload bindings");
@@ -301,7 +309,7 @@ namespace angaria::detail::recorded
       }
       write_unsigned_le<std::uint64_t>(bytes, 184, schemas.size());
       write_unsigned_le<std::uint64_t>(bytes, 192, fingerprint);
-      const auto& source = selected_snapshot(options._catalog._sources, options._source);
+      const auto& source = selected_snapshot(bound_catalog(options)._sources, options._source);
       const auto selection = source._descriptor._selection.value_or(SelectionPolicy::Strict);
       write_unsigned_le<std::uint16_t>(bytes, 200, *wire::encode(selection, wire::selection_policies));
       write_unsigned_le<std::uint64_t>(bytes, 208, options._priority);
@@ -631,7 +639,7 @@ namespace angaria::detail::recorded
         source._progressPath = progress_path(source._inputs.front());
       }
       const auto& first = source._inputs.front();
-      const auto& declared = selected_snapshot(first._catalog._sources, first._source);
+      const auto& declared = selected_snapshot(bound_catalog(first)._sources, first._source);
       auto members = declared._members;
       std::sort(members.begin(), members.end());
       require(members.size() == source._inputs.size() &&
@@ -644,7 +652,7 @@ namespace angaria::detail::recorded
                     input._source == first._source && input._consumer == first._consumer &&
                     input._acknowledged == first._acknowledged && input._wait == first._wait &&
                     input._log._header._session == first._log._header._session &&
-                    input._catalog._revision == first._catalog._revision &&
+                    bound_catalog(input)._revision == bound_catalog(first)._revision &&
                     (input._progressPath.empty() || input._progressPath == source._progressPath),
                 ErrorCode::ConfigurationMismatch, "Source input bindings differ from their common owner");
         input._progressPath = source._progressPath;
@@ -664,8 +672,8 @@ namespace angaria::detail::recorded
       result._liveAbiProfile = first._log._header._liveAbiProfile;
       result._selection = source._selection;
       result._acknowledged = first._acknowledged;
-      result._effectiveSeed = selected_snapshot(first._catalog._sources, first._source)._descriptor._randomSeed.value_or(0);
-      result._topologyRevision = first._catalog._revision;
+      result._effectiveSeed = selected_snapshot(bound_catalog(first)._sources, first._source)._descriptor._randomSeed.value_or(0);
+      result._topologyRevision = bound_catalog(first)._revision;
       result._bindings.reserve(source._inputs.size());
       for (const auto& input : source._inputs)
       {
@@ -707,28 +715,26 @@ namespace angaria::detail::recorded
       const auto mapping = value(file.map_read_only(0, connection_prefix_bytes));
       const auto credit = value(mapped::AtomicReadWord::bind(value(mapping.bytes()), credit_offset));
 
-      // A stable monotonic credit word on either side of the acquired commit
-      // boundary puts the accepted and returned sequences at the same cut.
-      for (unsigned attempt = 0; attempt != 4; ++attempt)
+      const auto sample = sample_credit([&] { return credit.load_acquire(); }, [&]
       {
-        const auto returned = credit.load_acquire();
         (void)value(reader.capture());
-        if (returned != credit.load_acquire())
-        {
-          continue;
-        }
-        const auto accepted = value(reader.queue_sequence(options._queue));
-        require(returned <= accepted, ErrorCode::IoError, "Returned Queue credit exceeds the accepted sequence");
-        const auto unreturned = accepted - returned;
-        QueuePressureStatus status{options._queue, options._delivery, options._capacity, accepted, returned, unreturned, {}};
-        if (options._delivery == DeliveryPolicy::RecoverFromLog)
-        {
-          require(unreturned <= options._capacity, ErrorCode::IoError, "Reliable Queue exceeds its credit capacity");
-          status._availableCredits = options._capacity - unreturned;
-        }
-        return status;
+        return true;
+      });
+      if (sample._state == CreditSampleState::Busy)
+      {
+        codec_fail(ErrorCode::OperationBusy, "queue.pressure", "Queue credit changed while sampling the producer cut");
       }
-      codec_fail(ErrorCode::OperationBusy, "queue.pressure", "Queue credit changed while sampling the producer cut");
+      const auto returned = sample._returned;
+      const auto accepted = value(reader.queue_sequence(options._queue));
+      require(returned <= accepted, ErrorCode::IoError, "Returned Queue credit exceeds the accepted sequence");
+      const auto unreturned = accepted - returned;
+      QueuePressureStatus status{options._queue, options._delivery, options._capacity, accepted, returned, unreturned, {}};
+      if (options._delivery == DeliveryPolicy::RecoverFromLog)
+      {
+        require(unreturned <= options._capacity, ErrorCode::IoError, "Reliable Queue exceeds its credit capacity");
+        status._availableCredits = options._capacity - unreturned;
+      }
+      return status;
     });
   }
 
@@ -747,7 +753,7 @@ namespace angaria::detail::recorded
   {
     return protect<std::monostate>([&]
     {
-      const auto& declared = selected_snapshot(options._catalog._sources, options._source);
+      const auto& declared = selected_snapshot(bound_catalog(options)._sources, options._source);
       value(create_recorded_source({{options}, declared._descriptor._selection.value_or(SelectionPolicy::Strict),
                                     progress_path(options)}));
       return std::monostate{};
@@ -2729,7 +2735,7 @@ namespace angaria::detail::recorded
               "Loss notifications require the complete RecordedSource receive result");
       require(!options._acknowledged, ErrorCode::UnsupportedPolicy, "Binding requires acknowledged reception");
       auto state = std::make_unique<State>();
-      const auto& declared = selected_snapshot(options._catalog._sources, options._source);
+      const auto& declared = selected_snapshot(bound_catalog(options)._sources, options._source);
       state->_source = value(RecordedSource::open({{options}, declared._descriptor._selection.value_or(SelectionPolicy::Strict),
                                                  progress_path(options)}, observer, nullptr, actor));
       return RecordedConsumer(std::move(state));
@@ -2774,7 +2780,7 @@ namespace angaria::detail::recorded
               "Loss notifications require the complete RecordedSource receive result");
       require(options._acknowledged, ErrorCode::UnsupportedPolicy, "Binding has no acknowledged progress");
       auto state = std::make_unique<State>();
-      const auto& declared = selected_snapshot(options._catalog._sources, options._source);
+      const auto& declared = selected_snapshot(bound_catalog(options)._sources, options._source);
       state->_source = value(RecordedSource::open({{options}, declared._descriptor._selection.value_or(SelectionPolicy::Strict),
                                                  progress_path(options)}, observer, progressObserver, actor));
       return RecordedAcknowledgedConsumer(std::move(state));

@@ -1,0 +1,348 @@
+{
+  "Linux_ARM64_linkage": [
+    {
+      "medians": {
+        "shared": {
+          "delivered": 16384,
+          "delivery_p99_ns": 83000,
+          "messages_per_second": 798683.0698932019
+        },
+        "static": {
+          "delivered": 16384,
+          "delivery_p99_ns": 54880,
+          "messages_per_second": 820593.0387425694
+        }
+      },
+      "offer_rate": 0,
+      "payload_bytes": 64,
+      "profile": "strict-none"
+    },
+    {
+      "medians": {
+        "shared": {
+          "delivered": 16384,
+          "delivery_p99_ns": 5320,
+          "messages_per_second": 99996.90317207828
+        },
+        "static": {
+          "delivered": 16384,
+          "delivery_p99_ns": 5160,
+          "messages_per_second": 99997.12288551463
+        }
+      },
+      "offer_rate": 100000,
+      "payload_bytes": 64,
+      "profile": "strict-none"
+    },
+    {
+      "medians": {
+        "shared": {
+          "delivered": 16384,
+          "delivery_p99_ns": 188720,
+          "messages_per_second": 453838.6986795798
+        },
+        "static": {
+          "delivered": 16384,
+          "delivery_p99_ns": 177760,
+          "messages_per_second": 473220.03241141303
+        }
+      },
+      "offer_rate": 0,
+      "payload_bytes": 64,
+      "profile": "strict-required"
+    },
+    {
+      "medians": {
+        "shared": {
+          "delivered": 16384,
+          "delivery_p99_ns": 9200,
+          "messages_per_second": 99995.38839627245
+        },
+        "static": {
+          "delivered": 16384,
+          "delivery_p99_ns": 9200,
+          "messages_per_second": 99995.75396447552
+        }
+      },
+      "offer_rate": 100000,
+      "payload_bytes": 64,
+      "profile": "strict-required"
+    },
+    {
+      "medians": {
+        "shared": {
+          "delivered": 16384,
+          "delivery_p99_ns": 39960,
+          "messages_per_second": 224175.29720124858
+        },
+        "static": {
+          "delivered": 16384,
+          "delivery_p99_ns": 34040,
+          "messages_per_second": 225099.15786893363
+        }
+      },
+      "offer_rate": 0,
+      "payload_bytes": 1024,
+      "profile": "strict-none"
+    },
+    {
+      "medians": {
+        "shared": {
+          "delivered": 16384,
+          "delivery_p99_ns": 20480,
+          "messages_per_second": 99993.57158026456
+        },
+        "static": {
+          "delivered": 16384,
+          "delivery_p99_ns": 17600,
+          "messages_per_second": 99993.55022071087
+        }
+      },
+      "offer_rate": 100000,
+      "payload_bytes": 1024,
+      "profile": "strict-none"
+    },
+    {
+      "medians": {
+        "shared": {
+          "delivered": 16384,
+          "delivery_p99_ns": 376160,
+          "messages_per_second": 193641.52339904412
+        },
+        "static": {
+          "delivered": 16384,
+          "delivery_p99_ns": 371280,
+          "messages_per_second": 197073.83840946015
+        }
+      },
+      "offer_rate": 0,
+      "payload_bytes": 1024,
+      "profile": "strict-required"
+    },
+    {
+      "medians": {
+        "shared": {
+          "delivered": 16384,
+          "delivery_p99_ns": 47480,
+          "messages_per_second": 99992.61468121181
+        },
+        "static": {
+          "delivered": 16384,
+          "delivery_p99_ns": 47160,
+          "messages_per_second": 99992.90821781316
+        }
+      },
+      "offer_rate": 100000,
+      "payload_bytes": 1024,
+      "profile": "strict-required"
+    }
+  ],
+  "Linux_ARM64_pinned": [
+    {
+      "medians": {
+        "baseline": {
+          "cold_ns": 273980.0,
+          "peak_rss_bytes": 17932288.0,
+          "warm_ns": 107520.0
+        },
+        "candidate": {
+          "cold_ns": 273900.0,
+          "peak_rss_bytes": 17932288.0,
+          "warm_ns": 113820.0
+        }
+      },
+      "operation": "pressure",
+      "payload_sha256": null,
+      "size": 4
+    },
+    {
+      "medians": {
+        "baseline": {
+          "cold_ns": 2977601.0,
+          "peak_rss_bytes": 17932288.0,
+          "warm_ns": 286560.0
+        },
+        "candidate": {
+          "cold_ns": 2600781.0,
+          "peak_rss_bytes": 17932288.0,
+          "warm_ns": 282600.5
+        }
+      },
+      "operation": "pressure",
+      "payload_sha256": null,
+      "size": 64
+    },
+    {
+      "medians": {
+        "baseline": {
+          "cold_ns": 200183444.0,
+          "peak_rss_bytes": 91578368.0,
+          "warm_ns": 4110641.5
+        },
+        "candidate": {
+          "cold_ns": 156249745.5,
+          "peak_rss_bytes": 17932288.0,
+          "warm_ns": 3795321.5
+        }
+      },
+      "operation": "pressure",
+      "payload_sha256": null,
+      "size": 512
+    },
+    {
+      "medians": {
+        "baseline": {
+          "output_bytes": 297784.0,
+          "records": 1000.0,
+          "render_ns": 3742182.0
+        },
+        "candidate": {
+          "output_bytes": 297784.0,
+          "records": 1000.0,
+          "render_ns": 2965521.0
+        }
+      },
+      "operation": "render",
+      "payload_sha256": "d1c7fc7cf9045eff09508766f7ee99ef23a98e7f487a05d2059fcde5c97a117f",
+      "size": 1
+    },
+    {
+      "medians": {
+        "baseline": {
+          "output_bytes": 297785.0,
+          "records": 1000.0,
+          "render_ns": 10985464.5
+        },
+        "candidate": {
+          "output_bytes": 297785.0,
+          "records": 1000.0,
+          "render_ns": 4009402.0
+        }
+      },
+      "operation": "render",
+      "payload_sha256": "961936650ebca69a55066adcfc97e8b466c180584a1ad6f8be035e588c02914f",
+      "size": 64
+    },
+    {
+      "medians": {
+        "baseline": {
+          "output_bytes": 297786.0,
+          "records": 1000.0,
+          "render_ns": 53068623.0
+        },
+        "candidate": {
+          "output_bytes": 297786.0,
+          "records": 1000.0,
+          "render_ns": 3814581.5
+        }
+      },
+      "operation": "render",
+      "payload_sha256": "4f39ade242ac4982fea9a1de0bbe0be0602070cdddf65722baa4997006832e2c",
+      "size": 512
+    }
+  ],
+  "macOS_ARM64": [
+    {
+      "medians": {
+        "baseline": {
+          "cold_ns": 147521.0,
+          "peak_rss_bytes": 3670016.0,
+          "warm_ns": 77979.0
+        },
+        "candidate": {
+          "cold_ns": 141917.0,
+          "peak_rss_bytes": 3637248.0,
+          "warm_ns": 78750.0
+        }
+      },
+      "operation": "pressure",
+      "payload_sha256": null,
+      "size": 4
+    },
+    {
+      "medians": {
+        "baseline": {
+          "cold_ns": 856229.0,
+          "peak_rss_bytes": 6078464.0,
+          "warm_ns": 131958.5
+        },
+        "candidate": {
+          "cold_ns": 724979.5,
+          "peak_rss_bytes": 4440064.0,
+          "warm_ns": 128417.0
+        }
+      },
+      "operation": "pressure",
+      "payload_sha256": null,
+      "size": 64
+    },
+    {
+      "medians": {
+        "baseline": {
+          "cold_ns": 65273125.0,
+          "peak_rss_bytes": 100925440.0,
+          "warm_ns": 1204562.5
+        },
+        "candidate": {
+          "cold_ns": 58924166.5,
+          "peak_rss_bytes": 14467072.0,
+          "warm_ns": 1076833.5
+        }
+      },
+      "operation": "pressure",
+      "payload_sha256": null,
+      "size": 512
+    },
+    {
+      "medians": {
+        "baseline": {
+          "output_bytes": 297784.0,
+          "records": 1000.0,
+          "render_ns": 1279395.5
+        },
+        "candidate": {
+          "output_bytes": 297784.0,
+          "records": 1000.0,
+          "render_ns": 1050229.0
+        }
+      },
+      "operation": "render",
+      "payload_sha256": "07ece6e701aac6026498c7728b54890a5072e3fe9e83fe3dfc8589513f405592",
+      "size": 1
+    },
+    {
+      "medians": {
+        "baseline": {
+          "output_bytes": 297785.0,
+          "records": 1000.0,
+          "render_ns": 3206333.5
+        },
+        "candidate": {
+          "output_bytes": 297785.0,
+          "records": 1000.0,
+          "render_ns": 1065291.5
+        }
+      },
+      "operation": "render",
+      "payload_sha256": "412d3a9455b20fc39c04d07e83f3d8e5d9bcdd58e427b0b3d85ef07e8530295b",
+      "size": 64
+    },
+    {
+      "medians": {
+        "baseline": {
+          "output_bytes": 297786.0,
+          "records": 1000.0,
+          "render_ns": 17784271.0
+        },
+        "candidate": {
+          "output_bytes": 297786.0,
+          "records": 1000.0,
+          "render_ns": 1177479.0
+        }
+      },
+      "operation": "render",
+      "payload_sha256": "516045828df4fa8f89c3839174b91d36d0697fe7f011793a564a4ad1205ba7a2",
+      "size": 512
+    }
+  ]
+}

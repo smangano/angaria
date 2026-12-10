@@ -558,6 +558,14 @@ namespace angaria
     bool _attached{};
   };
 
+  struct EphemeralQueueGeneration
+  {
+    std::uint64_t _high{};
+    std::uint64_t _low{};
+
+    bool operator==(const EphemeralQueueGeneration&) const = default;
+  };
+
   // An instantaneous transport sample from one Queue. The returned watermark
   // describes consumed recorded credit or released ephemeral slots. Processing
   // acknowledgment and producer storage limits are independent of this sample.
@@ -572,6 +580,14 @@ namespace angaria
     // can exceed the configured freshness window.
     std::uint64_t _unreturned{};
     std::optional<std::uint64_t> _availableCredits{};
+    // Present only for ephemeral Queues. Compare before using counter deltas.
+    std::optional<EphemeralQueueGeneration> _ephemeralGeneration{};
+  };
+
+  enum class FileAttachmentPolicy
+  {
+    Compatible,
+    ExactWireLayout
   };
 
   struct SessionMetadata

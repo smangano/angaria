@@ -30,13 +30,13 @@ namespace
   protected:
     void use_bounded_schema(std::uint64_t maximum)
     {
-      auto& descriptor = _options._catalog._messages.front()._descriptor;
+      auto& descriptor = test_support::edit_recorded_catalog(_options)._messages.front()._descriptor;
       descriptor._fields.clear();
       descriptor._payloadProfile = PayloadProfile::BoundedBytes;
       descriptor._maxPayloadBytes = maximum;
       _options._log._header._requiredFeatures |= recorded::bounded_bytes_log_feature;
       _options._log._payloadBindings = std::make_shared<const std::vector<detail::PayloadBinding>>(
-          std::vector{require_value(detail::PayloadBinding::from_snapshot(_options._catalog, _options._schema,
+          std::vector{require_value(detail::PayloadBinding::from_snapshot(*_options._catalog, _options._schema,
               _options._schemaReference, _options._log._header._fileBytes))});
     }
 
@@ -143,7 +143,7 @@ TEST_F(RecordedQueueFormatTest, OfflineHeaderAndEmptyControlsMatchIndependentExp
 TEST_F(RecordedQueueFormatTest, OfflineReliableEventFdBindingDeclaresBothUnregisteredWords)
 {
   _options._wait = WaitPolicy::EventFd;
-  _options._catalog._sources.front()._descriptor._wait = WaitPolicy::EventFd;
+  test_support::edit_recorded_catalog(_options)._sources.front()._descriptor._wait = WaitPolicy::EventFd;
   create();
   auto file = require_value(mapped::NativeFile::open_existing(_options._connectionPath, mapped::FileAccess::ReadOnly));
   std::array<std::byte, 8> expected{}, actual{};
@@ -163,8 +163,8 @@ TEST_F(RecordedQueueFormatTest, LossyEventFdDeclaresReadinessWithoutCreditWake)
 {
   _options._wait = WaitPolicy::EventFd;
   _options._delivery = DeliveryPolicy::AllowLoss;
-  _options._catalog._sources.front()._descriptor._wait = WaitPolicy::EventFd;
-  _options._catalog._queues.front()._descriptor._delivery = DeliveryPolicy::AllowLoss;
+  test_support::edit_recorded_catalog(_options)._sources.front()._descriptor._wait = WaitPolicy::EventFd;
+  test_support::edit_recorded_catalog(_options)._queues.front()._descriptor._delivery = DeliveryPolicy::AllowLoss;
   create();
   auto file = require_value(mapped::NativeFile::open_existing(_options._connectionPath, mapped::FileAccess::ReadOnly));
   std::array<std::byte, 8> expected{}, actual{};

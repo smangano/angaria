@@ -35,6 +35,10 @@ The storage mapping and allocation settings bind when a session is created. `Ses
 
 `Session::attach_from_file(path)` locates the existing Session through the resolved directory, reads its recorded effective configuration, and validates compatibility. The Session name, application version, administrative log byte limit, both producer-log limits, storage/segment settings, capacity limits and effective policy defaults (including acknowledgment mode) must match or return `ConfigurationMismatch`. If a declaration supplies a schema type and version already registered in the Session, its payload profile and maximum must match too. The actual canonical directory can differ from the recorded creation location after relocation. Attachment checks declarations and references without applying registrations, changing topology, or claiming Tasks. Normal Session validation and interrupted recovery may still write to the underlying file. Configuration changes take effect through a new Session or explicit supported Registry APIs.
 
+For services that rely on their TOML declaration for the meaning of message bytes, pass `FileAttachmentPolicy::ExactWireLayout` to `Session::attach_from_file`. Each declared schema must already exist at its exact type and version, with the same ordered Field IDs, including repetitions. Explicit Field declarations must match the registered name, representation, logical metadata and constraints. Omitted declarations can still refer to registered Fields. The default `Compatible` policy keeps the existing compatibility checks.
+
+A recorded Queue's effective ring capacity must fit the producing Task's effective record reservation during preflight. A bounded Task inherits the Session limit until it specifies a Task override.
+
 ## Capacity limits
 
 The following TOML `limits` keys are required nonnegative integers. A zero limit reserves no entries or bytes for that facility. The C++ defaults apply to `CapacityLimits{}` and `SessionOptions::_limits`; TOML files still specify every key explicitly.

@@ -1,0 +1,28 @@
+{
+  "archive_id": "2026-12-09-pr133-matched-f8e64a5",
+  "base": "2a6306e1e0b6bd485bc52de332ab061bda05634f",
+  "head": "f8e64a552f5f5f563dbfcd6150e6e4ed0f040fee",
+  "sha256sums_sha256": "3d4d80839c9f7a062417eaa46a15f6713af5aa88a0084db567068afb9873d18b",
+  "files": [
+    {
+      "archive_path": "benchmark-tools.tar.gz",
+      "bytes": 29619,
+      "sha256": "73f426379e3db3697dbe015f74177ca3f1ebc0d267b667ef7bd8ca8ecaa3bc03"
+    },
+    {
+      "archive_path": "linux-arm64.tar.gz",
+      "bytes": 264932380,
+      "sha256": "67b3ca45e7f3c70e1262f2a50934946134c3704ac1715f71f0d070bcc58b3146"
+    },
+    {
+      "archive_path": "macos-arm64-queuefull-repeat.tar.gz",
+      "bytes": 22962041,
+      "sha256": "5f68cdf6b5cebb363e96cae54b577464aa2c8a05ed6668f7f01cc14e0fb0e580"
+    },
+    {
+      "archive_path": "macos-arm64.tar.gz",
+      "bytes": 220744890,
+      "sha256": "5576e9a11ada2ee9c2da9a6e88404400a16d3c07f2c1bb3590f90888ac556cb7"
+    }
+  ]
+}

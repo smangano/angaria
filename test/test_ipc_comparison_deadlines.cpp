@@ -1,7 +1,5 @@
-// Private benchmark helper contracts, not public Angaria usage examples.
-// These tests exercise the exception-type boundary used by the adapter's
-// measured-phase handlers. They do not inject failures into a running Worker
-// or claim to test its complete report/coordinator lifecycle.
+// Private benchmark helpers for retry cadence and the exception-type
+// boundary used by the adapter's measured-phase handlers.
 #include "ipc_comparison_support.h"
 
 #include <gtest/gtest.h>
@@ -19,6 +17,27 @@ namespace
 {
   namespace ipc = angaria::benchmarks::ipc;
   using angaria::benchmarks::BenchmarkFailure;
+
+  TEST(IpcComparisonRetry, YieldAfterNRearmsAfterEachYield)
+  {
+    ipc::YieldAfterN yield{3};
+    for (int cycle = 0; cycle != 2; ++cycle)
+    {
+      EXPECT_FALSE(yield());
+      EXPECT_FALSE(yield());
+      EXPECT_TRUE(yield());
+    }
+  }
+
+  TEST(IpcComparisonRetry, ZeroAndOneYieldOnEveryCall)
+  {
+    for (const std::size_t interval : {0u, 1u})
+    {
+      ipc::YieldAfterN yield{interval};
+      EXPECT_TRUE(yield());
+      EXPECT_TRUE(yield());
+    }
+  }
 
   ipc::Options parse_options(std::initializer_list<const char*> extra, const char* profile = "nanomsg")
   {

@@ -214,7 +214,8 @@ namespace angaria
     static OperationResult validate_configuration(const std::filesystem::path& configuration,
                                                    std::string_view creator = {});
     static Result<Session> attach(const std::filesystem::path& directory);
-    static Result<Session> attach_from_file(const std::filesystem::path& configuration);
+    static Result<Session> attach_from_file(
+        const std::filesystem::path& configuration, FileAttachmentPolicy policy = FileAttachmentPolicy::Compatible);
 
     SessionId identity() const;
     Result<SessionMetadata> metadata() const;

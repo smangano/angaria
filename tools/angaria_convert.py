@@ -109,7 +109,7 @@ def native_directory(document, source):
         # Match std::filesystem::absolute(file).parent_path() in the common
         # loader. Preserve '..' so symlink components retain OS path semantics.
         source_base = (Path.cwd() / source).parent
-        session["directory"] = str(source_base / directory)
+        session["directory"] = os.path.join(source_base, directory)
 
 
 def convert(source_format, source, output, validator, creator):

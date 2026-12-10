@@ -30,9 +30,9 @@ namespace angaria::detail
   Result<std::unique_ptr<EphemeralBroker>> open_ephemeral_broker(
       const std::filesystem::path& path, int sharedMemoryFd);
 
-  // A successful empty result means the endpoint was missing or refused the
-  // connection. The caller authenticates the Queue identity and geometry in
-  // the received mapping before interpreting any shared state.
+  // A successful empty result means the endpoint was missing, refused the
+  // connection, or closed before sending a descriptor. The caller authenticates
+  // the Queue identity and geometry before interpreting any shared state.
   Result<std::unique_ptr<mapped::CoordinationDescriptor>> import_ephemeral_descriptor(
       const std::filesystem::path& path);
 }

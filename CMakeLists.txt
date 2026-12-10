@@ -176,6 +176,9 @@ if(ANGARIA_BUILD_BENCHMARKS)
 
   add_executable(angaria_operator_replay_cost benchmarks/operator_replay_cost.cpp)
   target_link_libraries(angaria_operator_replay_cost PRIVATE angaria)
+
+  add_executable(angaria_operator_scaling benchmarks/operator_scaling.cpp)
+  target_link_libraries(angaria_operator_scaling PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)
@@ -241,8 +244,14 @@ target_link_libraries(angaria_inspect PRIVATE angaria)
 
 add_executable(angaria_config tools/config.cpp)
 target_link_libraries(angaria_config PRIVATE angaria)
-configure_file(tools/angaria_convert.py angaria_convert.py COPYONLY)
-configure_file(tools/config_source.py config_source.py COPYONLY)
+add_custom_target(angaria_config_scripts
+  COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:angaria_config>"
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/angaria_convert.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/config_source.py"
+    "$<TARGET_FILE_DIR:angaria_config>"
+  VERBATIM)
+add_dependencies(angaria_config angaria_config_scripts)
 
 # Compile the future runtime API example as a declaration contract.
 add_library(angaria_api_contract OBJECT examples/trading_api.cpp)
@@ -282,7 +291,7 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME configuration_tools
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/configuration_tools.py"
-            "$<TARGET_FILE:angaria_config>" "${CMAKE_CURRENT_BINARY_DIR}/angaria_convert.py"
+            "$<TARGET_FILE:angaria_config>" "$<TARGET_FILE_DIR:angaria_config>/angaria_convert.py"
             --registry "$<TARGET_FILE:angaria_primer_08_registry>" ${angaria_yaml_test_argument})
   set_tests_properties(configuration_tools PROPERTIES TIMEOUT 60)
 

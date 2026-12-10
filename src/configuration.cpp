@@ -738,10 +738,12 @@ namespace angaria::detail
     class PlanParser
     {
     public:
-      PlanParser(Table root, SessionOptions options, const Registry* existing, bool allowLoss)
+      PlanParser(Table root, SessionOptions options, const Registry* existing, bool allowLoss,
+                 FileAttachmentPolicy attachmentPolicy)
           : _root(std::move(root)),
             _version(unsigned_value(_root, "config_version", "", 1, latest_configuration_version)),
-            _existing(existing), _allowLoss(allowLoss)
+            _existing(existing), _allowLoss(allowLoss),
+            _exactWireLayout(existing && attachmentPolicy == FileAttachmentPolicy::ExactWireLayout)
       {
         _plan._options = std::move(options);
         if (_plan._options._defaults._delivery == DeliveryPolicy::AllowLoss && !_allowLoss)
@@ -1381,6 +1383,21 @@ namespace angaria::detail
             descriptor = runtime_value(mapped::canonicalize_field_descriptor(descriptor));
             runtime_validate_field_policy(descriptor, ErrorCode::InvalidConfiguration);
           });
+          if (_exactWireLayout)
+          {
+            const auto registered = _existing->describe_field(descriptor._id);
+            const auto* field = std::get_if<FieldDescriptor>(&registered);
+            if (const auto* error = std::get_if<Error>(&registered); error && error->_code != ErrorCode::NotFound)
+            {
+              runtime_fail(error->_code, error->_path, error->_message);
+            }
+            if (!field || field->_name != descriptor._name || field->_base != descriptor._base ||
+                field->_size != descriptor._size || field->_logical != descriptor._logical ||
+                field->_constraints != descriptor._constraints)
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, path, "Supplied Field differs from the registered definition");
+            }
+          }
           if (!_fields.emplace(descriptor._name, FieldReference{_plan._fields.size(), depth}).second)
           {
             invalid(path + ".name", "Duplicate Field name '" + descriptor._name + "'");
@@ -1467,8 +1484,18 @@ namespace angaria::detail
           {
             return schema_key(entry._descriptor._schema);
           });
-          if (existing != registered.end() && existing->_descriptor._schema == descriptor._schema)
+          const bool registeredSchema = existing != registered.end() && existing->_descriptor._schema == descriptor._schema;
+          if (_exactWireLayout && !registeredSchema)
           {
+            runtime_fail(ErrorCode::ConfigurationMismatch, path, "Supplied exact schema is not registered");
+          }
+          if (registeredSchema)
+          {
+            if (_exactWireLayout && descriptor._fields != existing->_descriptor._fields)
+            {
+              runtime_fail(ErrorCode::ConfigurationMismatch, path + ".fields",
+                           "Supplied Field order differs from the registered schema");
+            }
             if (descriptor._payloadProfile != existing->_descriptor._payloadProfile)
             {
               runtime_fail(ErrorCode::ConfigurationMismatch, path + ".payload_profile",
@@ -1619,8 +1646,9 @@ namespace angaria::detail
                 runtime_fail(ErrorCode::InvalidConfiguration, "queue.producer",
                              "A segmented producer budget requires recorded Queues");
               }
-              if (policy._delivery != DeliveryPolicy::Ephemeral && owner._producerLogPublications &&
-                  policy._capacity > *owner._producerLogPublications)
+              const auto limits = runtime_value(mapped::task_producer_log_limits(
+                  owner, _plan._options, ErrorCode::InvalidConfiguration));
+              if (policy._delivery != DeliveryPolicy::Ephemeral && policy._capacity > limits._publications)
               {
                 runtime_fail(ErrorCode::InvalidConfiguration, "queue.ring_capacity",
                              "Queue credit exceeds the producer Task's record reservation");
@@ -1742,6 +1770,7 @@ namespace angaria::detail
       std::uint64_t _version;
       const Registry* _existing{};
       bool _allowLoss{};
+      bool _exactWireLayout{};
       ConfigurationPlan _plan;
       std::map<std::string, TaskReference> _tasks;
       std::map<std::string, FieldReference> _fields;
@@ -1769,13 +1798,13 @@ namespace angaria::detail
 
   Result<ConfigurationPlan> load_configuration(const std::filesystem::path& file,
                                                 std::string_view creator, const Registry* existing,
-                                                bool allowLoss)
+                                                bool allowLoss, FileAttachmentPolicy policy)
   {
     try
     {
       auto root = parse_file(file);
       auto options = parse_options(root, file);
-      return PlanParser{std::move(root), std::move(options), existing, allowLoss}.parse(creator);
+      return PlanParser{std::move(root), std::move(options), existing, allowLoss, policy}.parse(creator);
     }
     catch (...)
     {

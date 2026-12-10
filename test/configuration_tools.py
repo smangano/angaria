@@ -96,7 +96,8 @@ def run(arguments, *, succeeds=True, diagnostic=None):
 
 
 def convert(validator, converter, format_name, source, output, **expectation):
-    return run([sys.executable, "-B", converter, "--validator", validator, format_name, source, output], **expectation)
+    override = ["--validator", validator] if validator else []
+    return run([sys.executable, "-B", converter, *override, format_name, source, output], **expectation)
 
 
 def check_validation_and_equivalence(validator, converter, registry, yaml, sources, outputs):
@@ -154,6 +155,34 @@ def check_validation_and_equivalence(validator, converter, registry, yaml, sourc
         before = session_files()
         run([validator, "validate", output])
         require(session_files() == before, "Validation changed files in an existing Session")
+
+
+def check_directory_equivalence(validator, converter, yaml, sources, outputs):
+    # The default validator discovery must work even with a custom runtime
+    # output directory. Start from a successful native configuration.
+    source = sources / "directory-control.json"
+    output = outputs / "directory-control.toml"
+    source.write_text(json.dumps(configuration()), encoding="utf-8")
+    convert(None, converter, "json", source, output)
+    original = output.read_text(encoding="utf-8")
+    for index, directory in enumerate((".", "child/", "parent/.", "parent/..")):
+        native = outputs / f"invalid-directory-{index}.toml"
+        native.write_text("\n".join(
+            f"directory = {json.dumps(directory)}" if line.startswith("directory =") else line
+            for line in original.splitlines()
+        ) + "\n", encoding="utf-8")
+        run([validator, "validate", native], succeeds=False, diagnostic="session.directory")
+        document = configuration()
+        document["session"]["directory"] = directory
+        sources_text = {"json": json.dumps(document), "xml": xml_text(document)}
+        if yaml is not None:
+            sources_text["yaml"] = yaml.safe_dump(document)
+        for kind, content in sources_text.items():
+            path = sources / f"invalid-directory-{index}.{kind}"
+            target = outputs / f"invalid-directory-{index}-{kind}.toml"
+            path.write_text(content, encoding="utf-8")
+            convert(validator, converter, kind, path, target, succeeds=False, diagnostic="session.directory")
+            require(not target.exists(), f"{kind} published an invalid directory")
 
 
 def check_rejections(validator, converter, yaml, sources, outputs):
@@ -266,6 +295,7 @@ def main():
         converter = arguments.converter.resolve()
         registry = arguments.registry.resolve() if arguments.registry else None
         check_validation_and_equivalence(validator, converter, registry, yaml, sources, outputs)
+        check_directory_equivalence(validator, converter, yaml, sources, outputs)
         check_rejections(validator, converter, yaml, sources, outputs)
         check_existing_outputs(validator, converter, sources, outputs)
         check_source_alias(validator, converter, sources, outputs)

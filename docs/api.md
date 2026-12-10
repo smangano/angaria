@@ -40,7 +40,7 @@ SessionOptions `_maxLogBytes` bounds administrative definitions/journal bytes. `
 
 ## File-based Sessions
 
-`Session::create_from_file(configuration, creatorName)` parses TOML through cpptoml, validates the complete effective setup and publishes no partial Session on failure. `Session::attach_from_file(configuration)` validates immutable effective settings and supplied definitions without registering or changing them. Relative Session paths resolve from the configuration file's parent. See [the complete configuration schema](configuration.md), including acknowledgment overrides and producer-log reservations.
+`Session::create_from_file(configuration, creatorName)` parses TOML through cpptoml, validates the complete effective setup and publishes no partial Session on failure. `Session::attach_from_file(configuration)` validates immutable effective settings and supplied definitions without registering or changing them. Relative Session paths resolve from the configuration file's parent. Pass `FileAttachmentPolicy::ExactWireLayout` for an application that needs to check the exact ordered layout of every supplied schema. See [the complete configuration schema](configuration.md), including acknowledgment overrides and producer-log reservations.
 
 ## Capacity defaults and named setters
 

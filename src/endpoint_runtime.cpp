@@ -212,7 +212,7 @@ namespace angaria::detail
     {
       if (!record)
       {
-        return {publication, PublicationStatus::Rejected, task._recordedResources->_catalog._revision, {}, 0,
+        return {publication, PublicationStatus::Rejected, task._recordedResources->_catalog->_revision, {}, 0,
                 ErrorCode::None};
       }
       const auto count = static_cast<std::uint32_t>(record->destination_count());
@@ -592,7 +592,7 @@ namespace angaria
       }
       std::lock_guard lock(_state->_producerMutex);
       const auto resources = detail::runtime_task_resources(_state, {}, {}, publisher);
-      const auto& catalog = resources->_catalog._publishing;
+      const auto& catalog = resources->_catalog->_publishing;
       const auto set = std::find_if(catalog.begin(), catalog.end(), [publisher](const auto& entry)
       {
         return entry._id == publisher;

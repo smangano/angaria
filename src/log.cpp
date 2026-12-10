@@ -348,7 +348,7 @@ namespace angaria
     return protect<RegistrySnapshot>([&]
     {
       require(bool(_state), ErrorCode::InvalidState, "Log archive is empty or moved-from");
-      return _state->_resources->_catalog;
+      return *_state->_resources->_catalog;
     });
   }
 
@@ -368,7 +368,7 @@ namespace angaria
     return protect<LogCursor>([&]
     {
       require(bool(_state), ErrorCode::InvalidState, "Log archive is empty or moved-from");
-      const auto& catalog = _state->_resources->_catalog;
+      const auto& catalog = *_state->_resources->_catalog;
       const auto& ephemeral = _state->_resources->_ephemeralQueues;
       require((!filter._queue || !ephemeral.contains(*filter._queue)) &&
           (!filter._producer || std::ranges::none_of(ephemeral, [&](const auto& entry)
@@ -541,7 +541,7 @@ namespace angaria
       inspectionLimits._maxRecordBytes = archive._limits._maxRecordBytes;
       inspectionLimits._maxTextBytes = archive._limits._maxTextBytes;
       auto inspector = runtime_value(MessageInspector::from_snapshot(
-          archive._session, archive._resources->_catalog, inspectionLimits, archive._resources->_textPools));
+          archive._session, *archive._resources->_catalog, inspectionLimits, archive._resources->_textPools));
       while (auto record = runtime_value(cursor.read_next()))
       {
         const auto& header = record->_message._header;
@@ -580,7 +580,7 @@ namespace angaria
     {
       auto cursor = runtime_value(publications());
       std::ostringstream summary;
-      summary << "registry_revision=" << _state->_resources->_catalog._revision
+      summary << "registry_revision=" << _state->_resources->_catalog->_revision
               << " producer_cuts=" << _state->_streams.size() << " publications=" << publication_count() << '\n';
       return inspect_cursor(output, *_state, cursor, summary.str());
     });
@@ -597,7 +597,7 @@ namespace angaria
               << std::setw(16) << _state->_session._low << std::dec
               << " queue=" << static_cast<std::uint16_t>(queue)
               << " first_sequence=" << firstSequence << " last_sequence=" << cursor._state->_replay->_lastSequence
-              << " registry_revision=" << _state->_resources->_catalog._revision << '\n';
+              << " registry_revision=" << _state->_resources->_catalog->_revision << '\n';
       return inspect_cursor(output, *_state, cursor, summary.str());
     });
   }

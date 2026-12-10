@@ -31,11 +31,11 @@ session=/tmp/angaria-release-walkthrough/trading-session
 ./build/angaria_inspect --queue-pressure "$session" TelemetryFeed
 ```
 
-A telemetry pressure sample requires a live Queue mapping. Use its sequence counters within that mapping. Producer status and recorded Queue pressure validate a committed cut and their cost can grow with retained history. Use these commands for targeted diagnosis and set capacity alerts ahead of expected bursts. The file and record budgets include native publication framing, and publishing retries can consume additional records. [Configuration limits](configuration.md#tasks) · [Runtime measurement guide](public-runtime-performance.md)
+A telemetry pressure sample requires a live Queue mapping. Compare the reported generation ID before using changes in its sequence counters. Producer status and recorded Queue pressure validate a committed cut and their cost can grow with retained history. Use these commands for targeted diagnosis and set capacity alerts ahead of expected bursts. The file and record budgets include native publication framing, and publishing retries can consume additional records. [Configuration limits](configuration.md#tasks) · [Runtime measurement guide](public-runtime-performance.md)
 
 ## Stop and recover
 
-The coordinator completes processing for the accepted recorded work before sending shutdown commands. Audit starts an empty recorded receive. The shutdown command requests stop and joins the receive before closing the Source. Each process exits normally after closing its endpoints. A real application should first stop creating new work, then finish the Required tokens it can process and close any Source with unfinished work so replacement can recover it. Pass a stop token to a receive that may be waiting when shutdown starts. [Cancelable receive](endpoint-waits.md#receive-progress-and-borrows)
+The coordinator completes processing for the accepted recorded work before sending shutdown commands. Audit starts an empty recorded receive. The shutdown command requests stop and joins the receive before closing the Source. The coordinator confirms that the receive is active before sending the cancellation. It also restarts Audit and lets an idle receive time out before shutdown. Both paths close the endpoints and exit normally. A real application should first stop creating new work, then finish the Required tokens it can process and close any Source with unfinished work so replacement can recover it. Pass a stop token to a receive that may be waiting when shutdown starts. [Cancelable receive](endpoint-waits.md#receive-progress-and-borrows)
 
 After shutdown, replay Audit’s accepted order sequences using the retained Session catalog.
 

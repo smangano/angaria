@@ -35,7 +35,7 @@ namespace angaria::detail::recorded
     ProducerLogOptions _log;
     // Supplied by the checked, sealed catalog owner. No endpoint consults
     // Session or reconstructs this snapshot during normal communication.
-    RegistrySnapshot _catalog;
+    std::shared_ptr<const RegistrySnapshot> _catalog;
     QueueId _queue{};
     SourceQueueSetId _source{};
     TaskId _consumer{};
