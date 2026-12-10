@@ -273,8 +273,8 @@ namespace
     require(options._receiveStallUs <= 100000 &&
                 (options._receiveStallUs == 0 || (!options._sendWait.empty() && options._ringSlots == 1 &&
                   options._messages * options._receiveStallUs < options._budgetMs * 1000)), "Invalid credit release schedule");
-    require(!options._queueFullYieldAfter || is_ephemeral(options),
-            "QueueFull yield intervals apply to the ephemeral producer");
+    require(!options._queueFullYieldAfter || (!is_nanomsg(options) && options._sendWait != "native"),
+            "QueueFull yield intervals require a nonblocking Angaria producer");
     require(!is_ephemeral(options) || (options._inputs == 1 && options._layout == "distinct" &&
                 options._sendWait.empty() && (options._receiveWait.empty() || options._receiveWait == "spin")),
             "The ephemeral comparison uses one distinct Queue with immediate sends and Spin receive");
@@ -931,7 +931,8 @@ namespace
   }
 
   void retry_owning_send(QueueWriter& writer, Task& task, PublicationId publication, MessageView message,
-                        QueueId queue, std::uint64_t sequence, std::uint64_t deadline, Row& sample)
+                        QueueId queue, std::uint64_t sequence, std::uint64_t deadline, Row& sample,
+                        ipc::YieldAfterN& yieldOnFull)
   {
     sample[11] = ipc::monotonic_ns();
     for (;;)
@@ -960,7 +961,7 @@ namespace
                   destination._reason == ErrorCode::QueueFull && !destination._queueSequence,
               "Owning send did not report Queue credit exhaustion");
       ++sample[8];
-      std::this_thread::yield();
+      yieldOnFull();
     }
   }
 
@@ -1079,7 +1080,8 @@ namespace
         }
         else if (options._sendWait == "owning-retry")
         {
-          retry_owning_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline, sample);
+          retry_owning_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline,
+                            sample, yieldOnFull);
         }
         else
         {
@@ -1115,7 +1117,7 @@ namespace
                  report._destinations.front()._reason == ErrorCode::QueueFull);
             require(full, "Public Source comparison send was not accepted or credit-rejected");
             ++sample[8];
-            std::this_thread::yield();
+            yieldOnFull();
           }
         }
       }

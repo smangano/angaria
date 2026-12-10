@@ -25,4 +25,4 @@ The initial recorded None cohort produced a +16.7% paired throughput change at N
 
 These comparisons support N = 4 as a candidate for the tested one-credit recorded None retry loop. For ephemeral one-credit delivery, the winning producer and consumer settings depend on the host and on each other. The timed runtime results provide no basis for a general yield-cadence change.
 
-[Four graphs and full paired tables](REPORT.md) · [Raw evidence and replay](ARCHIVE.md)
+[Four graphs and full paired tables](REPORT.md) · [Raw evidence and replay](ARCHIVE.md) · [Comparison worker qualification](WORKER-VALIDATION.md)

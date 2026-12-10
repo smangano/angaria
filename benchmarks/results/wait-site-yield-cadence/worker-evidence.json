@@ -1,0 +1,17 @@
+{
+  "archive_id": "2026-12-09-pr133-yield-worker",
+  "sha256sums_sha256": "8831bf0289be591bd3c800757dc3f1075d4073b838f1067f1ef76531ac835d0e",
+  "worker_source_sha256": "88de2c8710ca5c77d6540d25a80442d7d3dd377e61452fada63810f016c05b4a",
+  "files": [
+    {
+      "archive_path": "linux-arm64.tar.gz",
+      "bytes": 118150066,
+      "sha256": "5c88a7524ec26f32c08a0e342f58c3c6c37cc871119e523099470a253d24fff0"
+    },
+    {
+      "archive_path": "macos-arm64.tar.gz",
+      "bytes": 82552127,
+      "sha256": "231c8548101561a6aad8f38551b591a97146ae68f3a572868cf780cde20ed658"
+    }
+  ]
+}

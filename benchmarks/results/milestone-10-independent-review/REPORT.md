@@ -6,6 +6,8 @@ The benchmark follow-up compares the exact Milestone 10 base and remediated runt
 
 Reciprocal builds reproduced the one-credit macOS loss by changing only the QueueFull diagnostic strings. On Linux, exact-base relinks reproduced the scale of the saturated p99 increase. The report also includes the reciprocal catalog and pressure-sampling controls. [Regression isolation report and figures](REGRESSION-ISOLATION.md)
 
+The yield-cadence follow-up found repeatable gains from yielding on every fourth known `QueueFull` rejection in one-credit recorded None. The opt-in worker setting covers ephemeral sends and recorded buffered and owning retries. [Wait-site results and figures](../wait-site-yield-cadence/FINDINGS.md) [Comparison worker qualification](../wait-site-yield-cadence/WORKER-VALIDATION.md)
+
 ## Findings and checks
 
 | Finding | Change and qualification |
