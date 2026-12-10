@@ -493,7 +493,7 @@ TEST_F(RecordedQueueTest, MismatchedFrozenContextRejectsBeforeAnyOwnershipOrData
       ++options._generation;
       break;
     case 1:
-      options._catalog._queues.front()._descriptor._producer = options._consumer;
+      test_support::edit_recorded_catalog(options)._queues.front()._descriptor._producer = options._consumer;
       break;
     case 2:
       --options._log._header._catalogRevision;
@@ -502,7 +502,7 @@ TEST_F(RecordedQueueTest, MismatchedFrozenContextRejectsBeforeAnyOwnershipOrData
       ++options._schemaReference;
       break;
     case 4:
-      options._catalog._sources.front()._state = EntityState::Draft;
+      test_support::edit_recorded_catalog(options)._sources.front()._state = EntityState::Draft;
       break;
     default:
       options._log._queues.push_back(QueueId{5});
@@ -831,7 +831,7 @@ namespace
       std::uint64_t capacity = 16, std::uint64_t publications = 512)
   {
     auto base = support::recorded_queue_options(directory, capacity, publications);
-    auto& catalog = base._catalog;
+    auto& catalog = test_support::edit_recorded_catalog(base);
     catalog._sources.front()._descriptor._selection = selection;
     catalog._sources.front()._descriptor._acknowledgment = acknowledged ? AcknowledgmentMode::Required : AcknowledgmentMode::None;
     catalog._sources.front()._members.clear();
@@ -934,7 +934,7 @@ namespace
   {
     const std::array<std::uint8_t, 2> priorities{1, 1};
     auto shared = shared_source_options(directory, SelectionPolicy::RoundRobin, acknowledged, priorities, 2);
-    auto catalog = shared._inputs.front()._catalog;
+    auto catalog = *shared._inputs.front()._catalog;
     auto secondSource = catalog._sources.front();
     catalog._sources.front()._members = {publishing_queues[0]};
     secondSource._id = SourceQueueSetId{3};
@@ -966,7 +966,7 @@ namespace
     second._progressPath = directory / "second.progress";
     for (auto& input : shared._inputs)
     {
-      input._catalog = catalog;
+      input._catalog = std::make_shared<const RegistrySnapshot>(catalog);
       support::enable_producer_publishing(input._log, publishing_set, publishing_queues, publishing_revision);
     }
     return {recorded::RecordedSourceOptions{{shared._inputs.front()}, shared._selection, shared._progressPath},
@@ -1228,7 +1228,7 @@ TEST(RecordedMultiInputSource, SingletonRetainsItsFiniteCutWhileSkippingAnotherS
 
       // Two singleton Sources share a producer log. Records for the other
       // Source consume routing work but are never this Source's deliveries.
-      auto catalog = bindings._inputs.front()._catalog;
+      auto catalog = *bindings._inputs.front()._catalog;
       catalog._sources.front()._members = {QueueId{4}};
       auto otherDefinition = catalog._sources.front();
       otherDefinition._id = SourceQueueSetId{3};
@@ -1238,11 +1238,11 @@ TEST(RecordedMultiInputSource, SingletonRetainsItsFiniteCutWhileSkippingAnotherS
       catalog._queues.back()._descriptor._sourceSet = otherDefinition._id;
       auto options = bindings;
       options._inputs.resize(1);
-      options._inputs.front()._catalog = catalog;
+      options._inputs.front()._catalog = std::make_shared<const RegistrySnapshot>(catalog);
       auto other = bindings;
       other._inputs = {bindings._inputs.back()};
       other._progressPath = directory.path() / "other.progress";
-      other._inputs.front()._catalog = catalog;
+      other._inputs.front()._catalog = std::make_shared<const RegistrySnapshot>(catalog);
       other._inputs.front()._source = otherDefinition._id;
       other._inputs.front()._progressPath = other._progressPath;
       const auto& target = options._inputs.front();

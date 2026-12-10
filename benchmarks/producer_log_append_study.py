@@ -25,6 +25,8 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 
+from run_ipc_comparison import angaria_library
+
 ATTEMPTS, SAMPLES, CYCLES = 10, 5, 64
 HISTORIES = (0, 128, 1024)
 PAYLOADS = (64, 256, 1024)
@@ -220,7 +222,7 @@ def collect(options):
     for name, path in recorded_build_inputs.items():
         shutil.copyfile(path, provenance / name)
     build_hashes = {name: sha256(path) for name, path in recorded_build_inputs.items()}
-    library = build / "libangaria.a"
+    library = angaria_library(build)
     binary_hash = sha256(binary)
     collector_hash = sha256(Path(__file__))
     library_hash = sha256(library) if library.is_file() else None

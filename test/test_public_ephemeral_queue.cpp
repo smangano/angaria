@@ -1,7 +1,9 @@
 // Configure, send and receive through the public API. The process worker uses
 // test pipes only to report when an independently attached peer can be killed.
+#include "allocation_capture.h"
 #include "angaria/log.h"
 #include "angaria/runtime.h"
+#include "ephemeral_broker.h"
 #include "native_process.h"
 #include "producer_log_fixture.h"
 #include "result_assertions.h"
@@ -13,12 +15,19 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
+#include <latch>
+#include <thread>
 #include <optional>
 #include <span>
 #include <stop_token>
 #include <string>
 #include <variant>
+
+#include <poll.h>
+#include <sys/socket.h>
+#include <sys/un.h>
 
 namespace
 {
@@ -146,6 +155,187 @@ namespace
     }
   }
 
+  TEST(PublicEphemeralQueue, OperatorPressureObservesOnlyReleasedLiveSlots)
+  {
+    EphemeralTopology topology{2};
+    auto& session = topology._created._session;
+    auto observer = require_value(Session::attach(topology.directory()));
+    auto producer = require_value(session.attach_task("Producer"));
+    auto consumer = require_value(session.attach_task("Consumer"));
+    auto writer = require_value(producer.open_ephemeral_writer(topology._queue));
+    auto source = require_value(consumer.open_ephemeral_source(topology._source));
+    const std::array bytes{std::byte{42}};
+    for (const auto sequence : {1u, 2u})
+    {
+      const auto publication = require_value(writer.next_publication_id());
+      EXPECT_EQ(require_value(writer.send(publication, topology.frame(bytes))), sequence);
+    }
+    // The observer imports only a control view. The first borrowed slot
+    // remains unavailable until the consumer advances to the next receive.
+    ASSERT_TRUE(std::holds_alternative<MessageView>(source.receive()));
+    const auto full = require_value(observer.queue_pressure(topology._queue));
+    EXPECT_EQ(full._delivery, DeliveryPolicy::Ephemeral);
+    EXPECT_EQ(full._acceptedSequence, 2u);
+    EXPECT_EQ(full._returnedSequence, 0u);
+    EXPECT_EQ(full._unreturned, 2u);
+    EXPECT_EQ(full._availableCredits, 0u);
+    const auto nextPublication = require_value(writer.next_publication_id());
+    expect_error(writer.send(nextPublication, topology.frame(bytes)), ErrorCode::QueueFull);
+
+    ASSERT_TRUE(std::holds_alternative<MessageView>(source.receive()));
+    const auto released = require_value(observer.queue_pressure(topology._queue));
+    EXPECT_EQ(released._acceptedSequence, 2u);
+    EXPECT_EQ(released._returnedSequence, 1u);
+    EXPECT_EQ(released._unreturned, 1u);
+    EXPECT_EQ(released._availableCredits, 1u);
+    ASSERT_TRUE(full._ephemeralGeneration.has_value());
+    EXPECT_EQ(released._ephemeralGeneration, full._ephemeralGeneration);
+    EXPECT_EQ(require_value(writer.send(nextPublication, topology.frame(bytes))), 3u);
+
+    require_value(writer.close());
+    // The surviving reader's broker still has a descriptor, but that
+    // descriptor represents a retired generation rather than a live Queue.
+    expect_error(observer.queue_pressure(topology._queue), ErrorCode::NotActive);
+    require_value(source.close());
+    expect_error(observer.queue_pressure(topology._queue), ErrorCode::NotActive);
+
+    // Reopen within the same Task claims. The counters restart and the
+    // generation changes even though neither Task was reattached.
+    writer = require_value(producer.open_ephemeral_writer(topology._queue));
+    source = require_value(consumer.open_ephemeral_source(topology._source));
+    const auto reopened = require_value(observer.queue_pressure(topology._queue));
+    ASSERT_TRUE(reopened._ephemeralGeneration.has_value());
+    EXPECT_NE(reopened._ephemeralGeneration, full._ephemeralGeneration);
+    EXPECT_EQ(reopened._acceptedSequence, 0u);
+  }
+
+  TEST(EphemeralBroker, DisconnectBeforeTransferIsDistinctFromMalformedReply)
+  {
+    // A private fake broker models a listener that closes an already
+    // connected client during retirement, and one that sends an invalid reply.
+    test_support::ProducerLogDirectory directory;
+    for (const bool malformed : {false, true})
+    {
+      const auto path = directory.path() / (malformed ? "bad" : "closed");
+      sockaddr_un address{};
+      address.sun_family = AF_UNIX;
+      ASSERT_LT(path.native().size(), sizeof(address.sun_path));
+      std::memcpy(address.sun_path, path.c_str(), path.native().size() + 1);
+      const auto length = static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + path.native().size() + 1);
+#if defined(__APPLE__)
+      address.sun_len = static_cast<decltype(address.sun_len)>(length);
+#endif
+      const auto listener = require_value(detail::mapped::open_fork_managed_descriptor([](void*) noexcept
+      {
+        return ::socket(AF_UNIX, SOCK_STREAM, 0);
+      }, nullptr, path));
+      ASSERT_EQ(::bind(listener->_fd, reinterpret_cast<const sockaddr*>(&address), length), 0);
+      ASSERT_EQ(::listen(listener->_fd, 1), 0);
+      std::jthread server([&]
+      {
+        pollfd listening{listener->_fd, POLLIN, 0};
+        ASSERT_EQ(::poll(&listening, 1, 1000), 1);
+        const auto client = ::accept(listener->_fd, nullptr, nullptr);
+        ASSERT_GE(client, 0);
+        if (malformed)
+        {
+          const char marker = '?';
+          EXPECT_EQ(::write(client, &marker, 1), 1);
+        }
+        ::close(client);
+      });
+      const auto imported = detail::import_ephemeral_descriptor(path);
+      if (malformed)
+      {
+        expect_error(imported, ErrorCode::IoError);
+      }
+      else
+      {
+        const auto* error = std::get_if<Error>(&imported);
+        ASSERT_EQ(error, nullptr) << (error ? error->_message : "");
+        EXPECT_EQ(std::get<std::unique_ptr<detail::mapped::CoordinationDescriptor>>(imported), nullptr);
+      }
+    }
+  }
+
+  TEST(PublicEphemeralQueue, PressureSamplesTrackSlotReturnsAndConcurrentRetirement)
+  {
+    constexpr std::uint64_t count = 64;
+    EphemeralTopology topology{count};
+    auto& session = topology._created._session;
+    auto producer = require_value(session.attach_task("Producer"));
+    auto consumer = require_value(session.attach_task("Consumer"));
+    auto writer = require_value(producer.open_ephemeral_writer(topology._queue));
+    auto source = require_value(consumer.open_ephemeral_source(topology._source));
+    auto observer = require_value(Session::attach(topology.directory()));
+    const std::array bytes{std::byte{42}};
+    for (std::uint64_t sequence = 1; sequence <= count; ++sequence)
+    {
+      EXPECT_EQ(require_value(writer.send(require_value(writer.next_publication_id()), topology.frame(bytes))), sequence);
+    }
+    const auto initial = require_value(observer.queue_pressure(topology._queue));
+    ASSERT_TRUE(initial._ephemeralGeneration);
+    EXPECT_EQ(initial._returnedSequence, 0u);
+
+    std::latch sampling{1};
+    bool consumerValid = true;
+    std::jthread receiver([&]
+    {
+      sampling.wait();
+      for (std::uint64_t sequence = 1; sequence <= count; ++sequence)
+      {
+        const auto event = source.receive();
+        const auto* message = std::get_if<MessageView>(&event);
+        consumerValid = consumerValid && message && message->_header._queueSequence == sequence;
+        std::this_thread::yield();
+      }
+      consumerValid = consumerValid && std::holds_alternative<std::monostate>(source.close());
+    });
+    sampling.count_down();
+    for (unsigned i = 0; i != 32; ++i)
+    {
+      const auto result = observer.queue_pressure(topology._queue);
+      if (const auto* error = std::get_if<Error>(&result))
+      {
+        EXPECT_TRUE(error->_code == ErrorCode::OperationBusy || error->_code == ErrorCode::NotActive)
+            << error->_path << ": " << error->_message;
+      }
+      else
+      {
+        const auto& sample = std::get<QueuePressureStatus>(result);
+        EXPECT_EQ(sample._ephemeralGeneration, initial._ephemeralGeneration);
+        EXPECT_EQ(sample._acceptedSequence, count);
+        EXPECT_LE(sample._returnedSequence, count);
+        EXPECT_EQ(sample._unreturned, count - sample._returnedSequence);
+        EXPECT_EQ(sample._availableCredits, sample._returnedSequence);
+      }
+    }
+    receiver.join();
+    EXPECT_TRUE(consumerValid);
+    expect_error(observer.queue_pressure(topology._queue), ErrorCode::NotActive);
+  }
+
+  TEST(PublicEphemeralQueue, RepeatedFullResultsAllocateNoDiagnosticStorage)
+  {
+    EphemeralTopology topology{1};
+    auto producer = require_value(topology._created._session.attach_task("Producer"));
+    auto writer = require_value(producer.open_ephemeral_writer(topology._queue));
+    const std::array bytes{std::byte{42}};
+    const auto frame = topology.frame(bytes);
+    ASSERT_EQ(require_value(writer.send(require_value(writer.next_publication_id()), frame)), 1u);
+    const auto pending = require_value(writer.next_publication_id());
+    std::size_t full{};
+    test_support::AllocationCapture allocations;
+    for (std::size_t retry = 0; retry != 1000; ++retry)
+    {
+      const auto sent = writer.send(pending, frame);
+      const auto* error = std::get_if<Error>(&sent);
+      full += error && error->_code == ErrorCode::QueueFull;
+    }
+    EXPECT_EQ(allocations.stop(), 0u);
+    EXPECT_EQ(full, 1000u);
+  }
+
   TEST(PublicEphemeralQueue, FullAndBorrowedSlotsPreserveFifoAndTheLiveOutcome)
   {
     EphemeralTopology topology;
@@ -169,7 +359,12 @@ namespace
     expect_error(writer.publication_status(first), ErrorCode::HistoryUnavailable);
 
     const auto third = require_value(writer.next_publication_id());
-    expect_error(writer.send(third, topology.frame(thirdBytes)), ErrorCode::QueueFull);
+    const auto rejected = writer.send(third, topology.frame(thirdBytes));
+    const auto* full = std::get_if<Error>(&rejected);
+    ASSERT_NE(full, nullptr);
+    EXPECT_EQ(full->_code, ErrorCode::QueueFull);
+    EXPECT_EQ(full->_path, "queue.credit");
+    EXPECT_EQ(full->_message, "Queue is full");
     expect_error(writer.publication_status(third), ErrorCode::NotFound);
     const auto received = source.receive();
     const auto* borrowed = std::get_if<MessageView>(&received);
@@ -204,6 +399,8 @@ namespace
     LogFilter queueFilter;
     queueFilter._queue = topology._queue;
     expect_error(archive.publications(queueFilter), ErrorCode::HistoryUnavailable);
+    expect_error(archive.replay_queue(topology._queue, 1), ErrorCode::HistoryUnavailable);
+    expect_error(LogArchive::capture_queue_producer(session, topology._queue), ErrorCode::HistoryUnavailable);
     require_value(source.close());
     require_value(writer.close());
     EXPECT_TRUE(std::ranges::equal(saved._payload, firstBytes));

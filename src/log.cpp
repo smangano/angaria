@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <iomanip>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -45,6 +46,7 @@ namespace angaria::detail
     recorded::ProducerLogReader _reader;
     recorded::ProducerReplayCursor _cut;
     std::vector<ArchiveRetryOutcome> _retryOutcomes;
+    bool _queueSequenceIsOrdinal{};
   };
 
   struct LogArchiveState
@@ -60,11 +62,20 @@ namespace angaria::detail
     std::mutex _readerMutex;
   };
 
+  struct QueueReplaySelection
+  {
+    std::size_t _stream;
+    recorded::ProducerReplayCursor _start;
+    std::uint64_t _firstSequence;
+    std::uint64_t _lastSequence;
+  };
+
   struct LogCursorState
   {
     std::shared_ptr<LogArchiveState> _archive;
     std::vector<recorded::ProducerReplayCursor> _positions;
     LogFilter _filter;
+    std::optional<QueueReplaySelection> _replay;
     std::size_t _stream{};
     bool _failed{};
     std::mutex _mutex;
@@ -115,27 +126,50 @@ namespace angaria
       return *selected;
     }
 
-    bool selected_record(const recorded::PublicationRecordView& record, const LogFilter& filter)
+    TaskId recorded_producer(const RecordedSessionResources& resources, QueueId queue)
     {
-      if (filter._schema && record._header._schema != *filter._schema)
+      require(queue != QueueId::Invalid, ErrorCode::InvalidArgument, "Queue identity is zero");
+      require(!resources._ephemeralQueues.contains(queue), ErrorCode::HistoryUnavailable,
+              "Ephemeral Queue payload history is unavailable");
+      const auto recorded = resources._queues.find(queue);
+      require(recorded != resources._queues.end(), ErrorCode::NotFound, "Queue is absent from the captured catalog");
+      return recorded->second._log._header._producer;
+    }
+
+    auto captured_stream(const LogArchiveState& archive, TaskId producer)
+    {
+      const auto stream = std::ranges::lower_bound(archive._streams, producer, {}, &ArchiveStream::_producer);
+      require(stream != archive._streams.end() && stream->_producer == producer,
+              ErrorCode::NotFound, "Producer is outside the captured cuts");
+      return stream;
+    }
+
+    std::shared_ptr<LogCursorState> make_cursor(const std::shared_ptr<LogArchiveState>& archive, LogFilter filter)
+    {
+      auto cursor = std::make_shared<LogCursorState>();
+      cursor->_archive = archive;
+      cursor->_filter = filter;
+      cursor->_positions.reserve(archive->_streams.size());
+      for (const auto& stream : archive->_streams)
       {
-        return false;
+        cursor->_positions.push_back(stream._cut);
       }
-      if (!filter._queue)
-      {
-        return record._originalOffset == 0;
-      }
+      return cursor;
+    }
+
+    std::uint64_t accepted_sequence(const recorded::PublicationRecordView& record, QueueId queue)
+    {
       // Check the physical acceptance rows so a retry appears at its own
       // position in this Queue, even when its original is much older.
       for (std::size_t index = 0; index != record.destination_count(); ++index)
       {
         const auto destination = runtime_value(record.destination_at(index));
-        if (destination._queue == *filter._queue && destination._status == DestinationStatus::Accepted)
+        if (destination._queue == queue && destination._status == DestinationStatus::Accepted)
         {
-          return true;
+          return destination._queueSequence;
         }
       }
-      return false;
+      return 0;
     }
 
     std::size_t collect_retry_outcomes(ArchiveStream& stream)
@@ -213,9 +247,20 @@ namespace angaria
 
   Result<LogArchive> LogArchive::capture_live(Session& session, ArchiveLimits limits)
   {
+    return capture(session, limits, std::nullopt);
+  }
+
+  Result<LogArchive> LogArchive::capture_queue_producer(Session& session, QueueId queue, ArchiveLimits limits)
+  {
+    return capture(session, limits, queue);
+  }
+
+  Result<LogArchive> LogArchive::capture(Session& session, ArchiveLimits limits, std::optional<QueueId> queue)
+  {
     return protect<LogArchive>([&]
     {
       require(bool(session._state), ErrorCode::InvalidState, "Session is empty or moved-from");
+      require(!queue || *queue != QueueId::Invalid, ErrorCode::InvalidArgument, "Queue identity is zero");
       require(limits._maxRecordBytes >= recorded::minimum_publication_bytes && limits._maxRecords != 0 &&
                   limits._maxArchiveBytes >= recorded::producer_header_bytes,
               ErrorCode::InvalidArgument, "Archive limits must permit a complete Publication and producer header");
@@ -228,10 +273,14 @@ namespace angaria
         // resources or change the application’s Registry/admission boundary.
         state->_resources = runtime_recorded_resources(access, TaskClaim{});
       }
+      const auto selected = queue ? recorded_producer(*state->_resources, *queue) : TaskId::Invalid;
       std::uint64_t capacities{}, fileBytes{};
       for (const auto& [task, producer] : state->_resources->_producers)
       {
-        (void)task;
+        if (queue && task != selected)
+        {
+          continue;
+        }
         const auto& header = producer._options._header;
         if (!recorded::disk_limited_log(header))
         {
@@ -241,9 +290,13 @@ namespace angaria
       }
       // Preflight bounded-profile reservations first. A disk-limited reader
       // uses bounded mappings, so the archive charges it for its actual cut.
-      state->_streams.reserve(state->_resources->_producers.size());
+      state->_streams.reserve(queue ? 1 : state->_resources->_producers.size());
       for (const auto& [task, producer] : state->_resources->_producers)
       {
+        if (queue && task != selected)
+        {
+          continue;
+        }
         std::optional<recorded::ProducerScanBounds> bounds;
         if (recorded::disk_limited_log(producer._options._header))
         {
@@ -256,7 +309,8 @@ namespace angaria
           fileBytes = bounded_sum(fileBytes, cut.retained_bytes(), limits._maxArchiveBytes);
           capacities = bounded_sum(capacities, cut.record_count(), limits._maxRecords);
         }
-        detail::ArchiveStream stream{task, std::move(reader), cut, {}};
+        const bool sequenceIsOrdinal = producer._options._queues.size() == 1 && producer._options.publishing_sets().empty();
+        detail::ArchiveStream stream{task, std::move(reader), cut, {}, sequenceIsOrdinal};
         const auto publications = (producer._options._header._requiredFeatures & recorded::publishing_retry_log_feature) != 0
             ? collect_retry_outcomes(stream) : cut.record_count();
         state->_publications = bounded_sum(state->_publications, publications, limits._maxRecords);
@@ -294,7 +348,7 @@ namespace angaria
     return protect<RegistrySnapshot>([&]
     {
       require(bool(_state), ErrorCode::InvalidState, "Log archive is empty or moved-from");
-      return _state->_resources->_catalog;
+      return *_state->_resources->_catalog;
     });
   }
 
@@ -314,31 +368,60 @@ namespace angaria
     return protect<LogCursor>([&]
     {
       require(bool(_state), ErrorCode::InvalidState, "Log archive is empty or moved-from");
-      const auto& catalog = _state->_resources->_catalog;
+      const auto& catalog = *_state->_resources->_catalog;
       const auto& ephemeral = _state->_resources->_ephemeralQueues;
       require((!filter._queue || !ephemeral.contains(*filter._queue)) &&
           (!filter._producer || std::ranges::none_of(ephemeral, [&](const auto& entry)
           {
             return entry.second._producer == *filter._producer;
           })), ErrorCode::HistoryUnavailable, "Ephemeral Queue payload history is unavailable");
-      require(!filter._producer || _state->_resources->_producers.contains(*filter._producer),
-              ErrorCode::NotFound, "Producer filter is absent from the captured catalog");
+      if (filter._producer)
+      {
+        (void)captured_stream(*_state, *filter._producer);
+      }
       require(!filter._schema || std::any_of(catalog._messages.begin(), catalog._messages.end(), [&](const auto& entry)
               {
                 return entry._descriptor._schema == *filter._schema;
               }), ErrorCode::NotFound, "Schema filter is absent from the captured catalog");
-      require(!filter._queue || std::any_of(catalog._queues.begin(), catalog._queues.end(), [&](const auto& entry)
-              {
-                return entry._id == *filter._queue;
-              }), ErrorCode::NotFound, "Queue filter is absent from the captured catalog");
-      auto cursor = std::make_shared<detail::LogCursorState>();
-      cursor->_archive = _state;
-      cursor->_filter = filter;
-      cursor->_positions.reserve(_state->_streams.size());
-      for (const auto& stream : _state->_streams)
+      if (filter._queue)
       {
-        cursor->_positions.push_back(stream._cut);
+        const auto queue = _state->_resources->_queues.find(*filter._queue);
+        require(queue != _state->_resources->_queues.end(), ErrorCode::NotFound, "Queue filter is absent from the captured catalog");
+        (void)captured_stream(*_state, queue->second._log._header._producer);
       }
+      return LogCursor{make_cursor(_state, filter)};
+    });
+  }
+
+  Result<LogCursor> LogArchive::replay_queue(QueueId queue, std::uint64_t firstSequence,
+                                            std::optional<std::uint64_t> lastSequence) const
+  {
+    return protect<LogCursor>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Log archive is empty or moved-from");
+      require(firstSequence != 0 && (!lastSequence || *lastSequence >= firstSequence),
+              ErrorCode::InvalidArgument, "Replay requires a one-based, ordered Queue sequence interval");
+      const auto producer = recorded_producer(*_state->_resources, queue);
+      const auto stream = captured_stream(*_state, producer);
+      const auto index = static_cast<std::size_t>(stream - _state->_streams.cbegin());
+      std::lock_guard lock(_state->_readerMutex);
+      const auto lastAccepted = runtime_value(stream->_reader.queue_sequence(queue));
+      // Only a single direct Queue supports prefix reclamation. In this
+      // profile the producer record ordinal equals its Queue sequence.
+      require(firstSequence >= stream->_cut.first_ordinal(), ErrorCode::HistoryUnavailable,
+              "Requested Queue history has expired");
+      require(lastSequence ? *lastSequence <= lastAccepted : firstSequence - 1 <= lastAccepted,
+              ErrorCode::NotFound, "Requested Queue interval extends beyond the frozen cut");
+      auto start = stream->_cut;
+      if (stream->_queueSequenceIsOrdinal)
+      {
+        runtime_value(stream->_reader.seek_ordinal(start, firstSequence));
+      }
+      auto cursor = make_cursor(_state, LogFilter{producer, std::nullopt, queue});
+      const auto end = lastSequence.value_or(lastAccepted);
+      cursor->_replay.emplace(QueueReplaySelection{index, start, firstSequence, end});
+      cursor->_positions[index] = start;
+      cursor->_stream = firstSequence <= end ? index : _state->_streams.size();
       return LogCursor{std::move(cursor)};
     });
   }
@@ -372,14 +455,38 @@ namespace angaria
           auto record = runtime_value(stream._reader.next(_state->_positions[_state->_stream]));
           if (!record)
           {
+            require(!_state->_replay, ErrorCode::IoError, "Queue replay ended before reaching its validated upper bound");
             ++_state->_stream;
             continue;
           }
-          if (selected_record(*record, _state->_filter))
+          const auto& filter = _state->_filter;
+          if (filter._schema && record->_header._schema != *filter._schema)
           {
-            const auto original = record->_originalOffset != 0 ? runtime_value(stream._reader.original(*record)) : *record;
-            return copy_record(archive, stream, original);
+            continue;
           }
+          if (filter._queue)
+          {
+            const auto sequence = accepted_sequence(*record, *filter._queue);
+            if (sequence == 0 || (_state->_replay && sequence < _state->_replay->_firstSequence))
+            {
+              continue;
+            }
+            if (_state->_replay)
+            {
+              require(sequence <= _state->_replay->_lastSequence, ErrorCode::IoError,
+                      "Queue replay passed its validated upper bound");
+              if (sequence == _state->_replay->_lastSequence)
+              {
+                _state->_stream = archive._streams.size();
+              }
+            }
+          }
+          else if (record->_originalOffset != 0)
+          {
+            continue;
+          }
+          const auto original = record->_originalOffset != 0 ? runtime_value(stream._reader.original(*record)) : *record;
+          return copy_record(archive, stream, original);
         }
         return std::nullopt;
       }
@@ -398,6 +505,12 @@ namespace angaria
       require(bool(_state), ErrorCode::InvalidState, "Log cursor is empty or moved-from");
       std::lock_guard lock(_state->_mutex);
       require(!_state->_failed, ErrorCode::InvalidState, "Failed immutable input cannot be repaired by rewinding");
+      if (const auto& replay = _state->_replay)
+      {
+        _state->_positions[replay->_stream] = replay->_start;
+        _state->_stream = replay->_firstSequence <= replay->_lastSequence ? replay->_stream : _state->_positions.size();
+        return std::monostate{};
+      }
       for (std::size_t index = 0; index != _state->_positions.size(); ++index)
       {
         _state->_positions[index] = _state->_archive->_streams[index]._cut;
@@ -407,31 +520,28 @@ namespace angaria
     });
   }
 
-  OperationResult LogArchive::inspect(std::ostream& output) const
+  namespace
   {
-    return protect<std::monostate>([&]
+    std::monostate inspect_cursor(std::ostream& output, const LogArchiveState& archive,
+                                  LogCursor& cursor, std::string_view summary)
     {
-      auto cursor = runtime_value(publications());
       require(output.good(), ErrorCode::IoError, "Log inspection output is not writable");
       std::uint64_t renderedBytes{};
       const auto write_unit = [&](std::string_view text)
       {
         const auto next = checked_add(renderedBytes, static_cast<std::uint64_t>(text.size()));
-        require(next && *next <= _state->_limits._maxTextBytes, ErrorCode::CapacityExceeded,
+        require(next && *next <= archive._limits._maxTextBytes, ErrorCode::CapacityExceeded,
                 "Log inspection exceeds the aggregate rendered-text limit");
         output << text;
         require(output.good(), ErrorCode::IoError, "Writing log inspection failed");
         renderedBytes = *next;
       };
-      std::ostringstream summary;
-      summary << "registry_revision=" << _state->_resources->_catalog._revision
-              << " producer_cuts=" << _state->_streams.size() << " publications=" << publication_count() << '\n';
-      write_unit(summary.str());
+      write_unit(summary);
       InspectionLimits inspectionLimits;
-      inspectionLimits._maxRecordBytes = _state->_limits._maxRecordBytes;
-      inspectionLimits._maxTextBytes = _state->_limits._maxTextBytes;
+      inspectionLimits._maxRecordBytes = archive._limits._maxRecordBytes;
+      inspectionLimits._maxTextBytes = archive._limits._maxTextBytes;
       auto inspector = runtime_value(MessageInspector::from_snapshot(
-          _state->_session, _state->_resources->_catalog, inspectionLimits, _state->_resources->_textPools));
+          archive._session, *archive._resources->_catalog, inspectionLimits, archive._resources->_textPools));
       while (auto record = runtime_value(cursor.read_next()))
       {
         const auto& header = record->_message._header;
@@ -461,6 +571,34 @@ namespace angaria
       }
       require(output.good(), ErrorCode::IoError, "Writing log inspection failed");
       return std::monostate{};
+    }
+  } // namespace
+
+  OperationResult LogArchive::inspect(std::ostream& output) const
+  {
+    return protect<std::monostate>([&]
+    {
+      auto cursor = runtime_value(publications());
+      std::ostringstream summary;
+      summary << "registry_revision=" << _state->_resources->_catalog->_revision
+              << " producer_cuts=" << _state->_streams.size() << " publications=" << publication_count() << '\n';
+      return inspect_cursor(output, *_state, cursor, summary.str());
+    });
+  }
+
+  OperationResult LogArchive::inspect_queue(std::ostream& output, QueueId queue, std::uint64_t firstSequence,
+                                            std::optional<std::uint64_t> lastSequence) const
+  {
+    return protect<std::monostate>([&]
+    {
+      auto cursor = runtime_value(replay_queue(queue, firstSequence, lastSequence));
+      std::ostringstream summary;
+      summary << "session=" << std::hex << std::setfill('0') << std::setw(16) << _state->_session._high
+              << std::setw(16) << _state->_session._low << std::dec
+              << " queue=" << static_cast<std::uint16_t>(queue)
+              << " first_sequence=" << firstSequence << " last_sequence=" << cursor._state->_replay->_lastSequence
+              << " registry_revision=" << _state->_resources->_catalog->_revision << '\n';
+      return inspect_cursor(output, *_state, cursor, summary.str());
     });
   }
 

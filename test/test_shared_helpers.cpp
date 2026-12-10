@@ -55,6 +55,21 @@ namespace
     EXPECT_EQ(helpers::read_unsigned_le<std::uint16_t>(std::span<const std::uint8_t>{prototype}, 1), 0x1234u);
   }
 
+  TEST(SharedHelpersTest, NativeWidthProgressFieldsPreserveUnalignedLittleEndianBytes)
+  {
+    // Progress-image fields use both widths. Keep a sentinel on either side
+    // of the unaligned writes and construct the expected wire bytes directly.
+    alignas(std::uint64_t) std::array<std::byte, 12> bytes;
+    bytes.fill(std::byte{0xa5});
+    helpers::write_native_unsigned_le(bytes, 1, std::uint64_t{0x8877665544332211});
+    helpers::write_native_unsigned_le(bytes, 9, std::uint16_t{0xabcd});
+    const std::array expected{
+        std::byte{0xa5}, std::byte{0x11}, std::byte{0x22}, std::byte{0x33},
+        std::byte{0x44}, std::byte{0x55}, std::byte{0x66}, std::byte{0x77},
+        std::byte{0x88}, std::byte{0xcd}, std::byte{0xab}, std::byte{0xa5}};
+    EXPECT_EQ(bytes, expected);
+  }
+
   TEST(SharedHelpersTest, SignedBitsCoverEveryInt8ValueAndWiderBoundaries)
   {
     for (unsigned bits = 0; bits < 256; ++bits)

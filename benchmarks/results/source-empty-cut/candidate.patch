@@ -1,0 +1,123 @@
+diff --git a/src/performance_diagnostics.h b/src/performance_diagnostics.h
+index 913e91b..187530e 100644
+--- a/src/performance_diagnostics.h
++++ b/src/performance_diagnostics.h
+@@ -94,6 +94,7 @@ namespace angaria::detail::diagnostics
+     ProgressReceiptComparisons,
+     ProducerRouteProbes,
+     ConsumerCreditRefreshes,
++    SourceInputPolls,
+     Count
+   };
+ 
+@@ -115,7 +116,7 @@ namespace angaria::detail::diagnostics
+       "recovery_checks", "recovery_replays", "native_gate_holds", "native_gate_hold_ns",
+       "native_gate_blocking_attempts", "native_gate_nonblocking_attempts",
+       "producer_tail_acquisitions", "producer_record_decodes", "progress_receipt_decodes",
+-      "progress_receipt_comparisons", "producer_route_probes", "consumer_credit_refreshes"};
++      "progress_receipt_comparisons", "producer_route_probes", "consumer_credit_refreshes", "source_input_polls"};
+ 
+ #if defined(ANGARIA_ENABLE_DIAGNOSTICS) && ANGARIA_ENABLE_DIAGNOSTICS
+   inline constexpr bool instrumentation_enabled = true;
+diff --git a/src/recorded_queue.cpp b/src/recorded_queue.cpp
+index 7f84eea..7ab36ce 100644
+--- a/src/recorded_queue.cpp
++++ b/src/recorded_queue.cpp
+@@ -1664,6 +1664,10 @@ namespace angaria::detail::recorded
+         return;
+       }
+       value(_progress.recover());
++      for (auto& input : _inputs)
++      {
++        input._empty = false;
++      }
+       repair_all();
+       const auto source = value(_progress.snapshot())._source;
+       if (_pinned)
+@@ -1733,6 +1737,7 @@ namespace angaria::detail::recorded
+       const auto index = static_cast<std::size_t>(image._inputIndex);
+       repair_input(index, image._input);
+       _needsSettle = false;
++      _inputs[index]._empty = false;
+       _inputs[index]._cursor = _pinStart;
+       _inputs[index]._candidate.reset();
+       _pinned.reset();
+@@ -1830,8 +1835,11 @@ namespace angaria::detail::recorded
+       _unresolvedInputs = 0;
+       for (auto& input : _inputs)
+       {
+-        input._known = input._candidate.has_value();
+-        input._empty = false;
++        // A successful empty poll proved this cursor reached the cut. Retain
++        // that proof only at the same acquired tail and without a fresh hint.
++        input._empty = input._empty && !input._loss && !input._hint &&
++            input._cursor.committed_end() == _readers[input._reader]._cut;
++        input._known = input._candidate.has_value() || input._empty;
+         _unresolvedInputs += !input._known;
+       }
+       _decisionActive = true;
+@@ -1842,6 +1850,7 @@ namespace angaria::detail::recorded
+     // cursor. Both passes share the Source's 32-record probe allowance.
+     bool scan_input(Input& input)
+     {
++      ANGARIA_DIAGNOSTIC_COUNT(SourceInputPolls, 1);
+       auto& reader = _readers[input._reader];
+       if (input._loss)
+       {
+diff --git a/test/test_public_runtime_performance.cpp b/test/test_public_runtime_performance.cpp
+index 6d08792..cc7da64 100644
+--- a/test/test_public_runtime_performance.cpp
++++ b/test/test_public_runtime_performance.cpp
+@@ -342,6 +342,52 @@ namespace
+     }
+   }
+ 
++  TEST(PublicRuntimePerformance, IdleHigherPriorityInputsReuseOnlyAnUnchangedCut)
++  {
++    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
++    {
++      support::MultiSourceConfiguration configuration;
++      configuration._selection = SelectionPolicy::Strict;
++      configuration._acknowledgment = mode;
++      configuration._priorities = {3, 2, 1};
++      support::PublicMultiSourceFixture fixture(configuration);
++      auto source = fixture.open_source();
++      ASSERT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
++
++      // The hot input may run only after both higher-priority producers have
++      // been found empty. Once either advances, its message preempts the hot input.
++      const auto receive = [&](std::size_t input, std::uint64_t sequence)
++      {
++        const auto received = source.receive();
++        const auto message = support::public_message(received);
++        EXPECT_EQ(message._header._queue, fixture.queues()[input]);
++        EXPECT_EQ(message._header._queueSequence, sequence);
++        if (const auto* delivery = std::get_if<Delivery>(&received))
++        {
++          require_value(source.acknowledge(delivery->_token));
++        }
++      };
++      for (std::uint64_t sequence = 1; sequence <= 8; ++sequence)
++      {
++        fixture.send_value(2, static_cast<std::int64_t>(sequence));
++        diagnostics::Sample work;
++        {
++          diagnostics::Capture capture(work, diagnostics::Collection::Counts);
++          receive(2, sequence);
++        }
++        if (diagnostics::instrumentation_enabled)
++        {
++          EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerTailAcquisitions)], 3u);
++          EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::SourceInputPolls)], 1u);
++        }
++      }
++      fixture.send_value(2, 9);
++      fixture.send_value(1, 10);
++      receive(1, 1);
++      receive(2, 9);
++    }
++  }
++
+   void check_multi_input_hot_work(bool reopen)
+   {
+     for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin, SelectionPolicy::Fair,

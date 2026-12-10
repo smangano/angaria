@@ -2,7 +2,7 @@
 
 Framework **0.5.8** adds a public multi-process lesson and supported-profile qualification. Its focused diagnostic guards pass, while measured cycle costs are mixed. Higher None/history medians remain unresolved. This step makes no new IPC latency, throughput or speedup claim.
 
-The baseline is `d7a84cb93363eae3a5e09216c0bf54e04393d606` (**0.5.7**). The measured candidate is `8182fbee6e26d050167abbfa2e44e365e738f1b7` (**0.5.8**). Three pairs ran on the same Mac, using pair orders baseline-first, candidate-first, baseline-first. A separately declared three-pair confirmation followed with the same order. All **12 measured process runs** passed. Six same-baseline collector preflight runs and one standalone baseline preflight are retained separately and excluded from revision comparisons.
+The baseline is `d7a84cb93363eae3a5e09216c0bf54e04393d606` (**0.5.7**). The measured candidate is `8182fbee6e26d050167abbfa2e44e365e738f1b7` (**0.5.8**). Three pairs ran on the same macOS ARM64, using pair orders baseline-first, candidate-first, baseline-first. A separately declared three-pair confirmation followed with the same order. All **12 measured process runs** passed. Six same-baseline collector preflight runs and one standalone baseline preflight are retained separately and excluded from revision comparisons.
 
 ## What the checks establish
 
@@ -16,7 +16,7 @@ Linux PID interception belongs to that platform's executable. **No new local Lin
 
 Expected behavior is unchanged bounded hot work. The `src` and `include` tree identities match the baseline and previously measured 0.5.7 runtime. The performance-test source and its fixtures are unchanged, and compile definitions/optimization flags match. Of 44 runtime object files, 43 are byte-identical. `runtime_session.cpp.o`, which incorporates the generated framework version during Session creation, differs. This object/layout difference has not been isolated as a timing cause; source equality does not establish equal executable timing.
 
-## Observed Mac cycle costs
+## Observed macOS ARM64 cycle costs
 
 Tables show microseconds per completed single-input diagnostic cycle. Each value is the median across **three process-run median block means**. Brackets contain the minimum and maximum of those three reported observations, not within-run block extrema or per-message latency quantiles. Both collections remain separate, with no wall-clock pass threshold.
 

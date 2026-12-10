@@ -1,6 +1,6 @@
 # Configured allowed-loss qualification
 
-Step **5.6**, framework **0.5.7**, adds `DeliveryPolicy::AllowLoss` while preserving recorded replay and the default recover-from-log policy. Read the [results](REPORT.md) and [raw-evidence restoration instructions](ARCHIVE.md) together. These are local measurements before hosted correctness validation, following the Mac/`neo` workflow.
+Step **5.6**, framework **0.5.7**, adds `DeliveryPolicy::AllowLoss` while preserving recorded replay and the default recover-from-log policy. Read the [results](REPORT.md) and [raw-evidence restoration instructions](ARCHIVE.md) together. These are local measurements before hosted correctness validation, following the Mac/Linux ARM64 workflow.
 
 The nanomsg control in this historical study uses **one PUSH/PULL socket pair and one IPC connection**, including the cases labeled two inputs. Those cases carry two input tags through that stream and double total traffic. Angaria uses two actual Queues. The [fixed-total follow-up](../milestone-5-matched-inputs/README.md) instead gives nanomsg a separate sending socket/connection per input and keeps total measured/warmup traffic fixed. Keep the original numbers and raw evidence; use the follow-up to assess independent-input scaling.
 
@@ -16,7 +16,7 @@ Classic nanomsg **1.3.0** supplies a PIPELINE IPC control with a 131,072-byte so
 
 ## Collection and reconstruction
 
-Both hosts use strict Release builds with diagnostics off for timing. Linux ARM64 uses GCC 11.4 on `neo`, with the producer on CPU 2 and consumer on CPU 3. Local Mac ARM64 uses AppleClang and ordinary scheduling. Final broad comparisons alternate the staging and candidate source blocks for each of three rotations; profile order rotates within each block. The rotations do not fully balance all profile positions. Focused confirmation runs are reported separately.
+Both hosts use strict Release builds with diagnostics off for timing. Linux ARM64 uses GCC 11.4 on Linux ARM64, with the producer on CPU 2 and consumer on CPU 3. Local macOS ARM64 uses AppleClang and ordinary scheduling. Final broad comparisons alternate the staging and candidate source blocks for each of three rotations; profile order rotates within each block. The rotations do not fully balance all profile positions. Focused confirmation runs are reported separately.
 
 The collector checks independent process identities, affinity, actual clocks, payload bytes and hashes, per-Queue FIFO order, acknowledgment completion, exact loss ranges and complete accepted-message coverage. It retains original stdout, control transcripts and binary sidecars. Reconstructing a cohort verifies its manifest and every raw archive, then recomputes and compares every report.
 

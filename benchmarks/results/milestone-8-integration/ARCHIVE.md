@@ -1,8 +1,8 @@
 # Restore the Milestone 8 integration evidence
 
-The integration archive holds the fresh **0.8.7** runs from Mac Studio and Neo. The measured source is `506fe3f92ae038325bfb50965675838c4a4e0e49` and the matched **0.8.6** staging control is `91b0faeb72273b68cb71e946b501fd08a9ea61bb`. The archive preserves the two hosts’ strict tests and isolated disk-full results, raw direct IPC attempts, composed pressure checks, host load samples, stdout and stderr, and source and build provenance. [Archive catalog](archive-catalog.json) · [Integration report](REPORT.md)
+The integration archive holds the fresh **0.8.7** runs from macOS ARM64 and Linux ARM64. The measured source is `506fe3f92ae038325bfb50965675838c4a4e0e49` and the matched **0.8.6** staging control is `91b0faeb72273b68cb71e946b501fd08a9ea61bb`. The archive preserves the two hosts’ strict tests and isolated disk-full results, raw direct IPC attempts, composed pressure checks, host load samples, stdout and stderr, and source and build provenance. [Archive catalog](archive-catalog.json) · [Integration report](REPORT.md)
 
-The primary archive is `2026-12-06-m8-integration-506fe3f`. It contains 264 verified payloads totaling 244,055,131 bytes, including the Mac Studio confirmation. The companion archive `2026-12-06-m8-integration-neo-pressure-506fe3f` contains 42 verified payloads totaling 16,109,452 bytes and restores under `raw/neo-pressure-confirmation/`. Both readbacks verified the index files and every original payload. [Neo pressure archive catalog](neo-pressure-archive-catalog.json)
+The primary archive is `2026-12-06-m8-integration-506fe3f`. It contains 264 verified payloads totaling 244,055,131 bytes, including the macOS ARM64 confirmation. The companion archive `2026-12-06-m8-integration-neo-pressure-506fe3f` contains 42 verified payloads totaling 16,109,452 bytes and restores under `raw/neo-pressure-confirmation/`. Both readbacks verified the index files and every original payload. [Linux ARM64 pressure archive catalog](neo-pressure-archive-catalog.json)
 
 ## Verify and restore
 
@@ -25,7 +25,7 @@ Repeat the verification and restore commands with the companion archive director
 
 ## Step 8.6 evidence
 
-The full native qualification and Neo latency follow-up retain their own source pins and original archive catalogs. Use the Step 8.6 archive guide to restore, verify, and replay those collections. [Step 8.6 archive guide](../milestone-8-final-qualification/ARCHIVE.md) · [Step 8.6 performance and recovery report](../milestone-8-final-qualification/REPORT.md)
+The full native qualification and Linux ARM64 latency follow-up retain their own source pins and original archive catalogs. Use the Step 8.6 archive guide to restore, verify, and replay those collections. [Step 8.6 archive guide](../milestone-8-final-qualification/ARCHIVE.md) · [Step 8.6 performance and recovery report](../milestone-8-final-qualification/REPORT.md)
 
 ## Seal fresh evidence
 

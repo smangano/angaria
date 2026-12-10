@@ -30,7 +30,7 @@ Count comparisons use the identical-shape [retained 0.4.17 enabled cases](../mil
 
 ## Linux evidence
 
-[Linux CI run 45928936647](https://github.com/smangano/angaria/actions/runs/45928936647) produced the unchanged downloaded artifact. Its synthetic merge is `6eff86876f40307ad12228a0474fa74e5abaf12b`; all 128 inputs match the measured after source. The eighteen-case CI suite uses eight-message windows and completes **54/54** workloads, including all six three-idle-poller cases at 8/8. Timed first H=128 send agrees with local counted work: two scans/638 visits, zero independent index scans, 23 maps, 7 reads and 68 stats. Hardware, compiler, scheduling and window length differ from the Mac, so absolute timings are not a controlled platform comparison or fairness guarantee.
+[Linux CI run 45928936647](https://github.com/smangano/angaria/actions/runs/45928936647) produced the unchanged downloaded artifact. Its synthetic merge is `6eff86876f40307ad12228a0474fa74e5abaf12b`; all 128 inputs match the measured after source. The eighteen-case CI suite uses eight-message windows and completes **54/54** workloads, including all six three-idle-poller cases at 8/8. Timed first H=128 send agrees with local counted work: two scans/638 visits, zero independent index scans, 23 maps, 7 reads and 68 stats. Hardware, compiler, scheduling and window length differ from the macOS ARM64, so absolute timings are not a controlled platform comparison or fairness guarantee.
 
 The separate [syscalls.txt](linux-x86_64-after/syscalls.txt) covers startup, setup, H=32 preload, eight serial messages, controls and teardown. Whole-program counts corroborate the reduction:
 

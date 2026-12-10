@@ -207,16 +207,33 @@ namespace angaria
     static Result<CreatedSession> create(const SessionOptions& options, const TaskDescriptor& creator);
     static Result<CreatedSession> create_from_file(const std::filesystem::path& configuration,
                                                    std::string_view creator);
+    // Validate a standalone TOML plan and its bootstrap byte budget without
+    // creating or attaching a Session. By default use the first declared Process
+    // Task as creator. Availability and permissions of the destination are only
+    // checked when creating the Session.
+    static OperationResult validate_configuration(const std::filesystem::path& configuration,
+                                                   std::string_view creator = {});
     static Result<Session> attach(const std::filesystem::path& directory);
-    static Result<Session> attach_from_file(const std::filesystem::path& configuration);
+    static Result<Session> attach_from_file(
+        const std::filesystem::path& configuration, FileAttachmentPolicy policy = FileAttachmentPolicy::Compatible);
 
     SessionId identity() const;
     Result<SessionMetadata> metadata() const;
     Result<SessionOptions> options() const;
     Result<TextPools> text_pools() const;
+    // Sample credit without claiming a Task or opening an endpoint. The
+    // catalog must already be sealed. ResourceScanLimits bound recorded-log
+    // scanning. Ephemeral Queues require an active shared-memory generation.
+    // A rapidly advancing consumer can yield OperationBusy. Credit describes
+    // the sampled instant and is not a permit for a later send.
+    Result<QueuePressureStatus> queue_pressure(QueueId queue, ResourceScanLimits limits = {}) const;
     Registry registry() const;
     Result<Task> attach_task(TaskId task);
     Result<Task> attach_task(std::string_view task);
+    // Observe committed recorded usage and retained ranges in a sealed
+    // Session without acquiring the producer claim. A concurrent append can
+    // reserve more storage, so allocated bytes are omitted by this observer.
+    Result<RecordedProducerStatus> recorded_producer_status(TaskId producer, ResourceScanLimits limits = {}) const;
 
   private:
     friend class LogArchive;

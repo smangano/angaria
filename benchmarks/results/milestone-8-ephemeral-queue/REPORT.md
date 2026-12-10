@@ -10,15 +10,15 @@ Both hosts measured commit `7849a857061355879da85de4e554871408555e93` using the 
 
 The expected benefit was lower delivery cost and higher throughput from avoiding the recorded append. The unpaced workload drives each transport as fast as it can complete. The paced workload schedules 100,000 offers/s so delivery latency can be compared at a common rate. An attempt warms up with 2,048 messages and verifies the identities, payload hashes, FIFO order, and completion of all 16,384 measured messages. Each host ran four rounds with rotated profile order, verifying **589,824** measured completions.
 
-The configured 64 slots use 8,448 bytes of shared storage for 64-byte messages and 69,888 bytes for 1,024-byte messages, including control and slot headers. After rounding to host pages, those mappings are 16 KiB and 80 KiB on Mac Studio and 12 KiB and 72 KiB on Neo.
+The configured 64 slots use 8,448 bytes of shared storage for 64-byte messages and 69,888 bytes for 1,024-byte messages, including control and slot headers. After rounding to host pages, those mappings are 16 KiB and 80 KiB on macOS ARM64 and 12 KiB and 72 KiB on Linux ARM64.
 
 Throughput counts verified completions per second. Offer-to-delivery p99 starts when the producer offers a message. Scheduled-to-delivery p99 additionally includes any producer delay before the offer. The tables use the median of four per-attempt measurements for each metric. The chart shows each range.
 
-![Matched throughput and delivery latency for Mac Studio and Neo](transport-comparison.png)
+[Archived figure · Matched throughput and delivery latency for macOS ARM64 and Linux ARM64](../HISTORICAL-FIGURES.md#milestone-8-ephemeral-queue)
 
-## Mac Studio
+## macOS ARM64
 
-The three preflight samples reported 83–86% aggregate idle CPU. Four background Codex helpers used about one core each. The host reported no thermal warning. All **1,251** strict tests passed. The four public ephemeral tests also passed after the Neo GCC 11 test-fixture adjustment.
+The three preflight samples reported 83–86% aggregate idle CPU. Four background Codex helpers used about one core each. The host reported no thermal warning. All **1,251** strict tests passed. The four public ephemeral tests also passed after the Linux ARM64 GCC 11 test-fixture adjustment.
 
 | Workload | Profile | Completed throughput (k messages/s) | Offer-to-delivery p99 (µs) | Scheduled-to-delivery p99 (µs) |
 | --- | --- | ---: | ---: | ---: |
@@ -36,9 +36,7 @@ In the unpaced 64-byte case, ephemeral throughput rose **148.3%** by paired medi
 
 Some paced p50 measurements fell within the same clock tick. The first collector stopped while dividing by a zero baseline p50 after retaining every raw attempt. The archive includes its original manifest and the replacement summary reconstructed by strict replay. The zero-valued absolute measurements remain in the summary, and the undefined paired p50 percentage is omitted. The [stderr supplement](ARCHIVE.md#restore-recovered-collector-stderr) preserves the original traceback and the two initial wide-payload setup tracebacks.
 
-## Neo
-
-Neo ran producer and consumer on distinct CPUs (2 and 3). All **1,266** strict tests passed on GCC 11 after initializing all fields of the test's archive filter. That fixture adjustment is `a32338d`. Timed builds on both hosts use the same original runtime revision.
+## Linux ARM64 ran producer and consumer on distinct CPUs (2 and 3). All **1,266** strict tests passed on GCC 11 after initializing all fields of the test's archive filter. That fixture adjustment is `a32338d`. Timed builds on both hosts use the same original runtime revision.
 
 | Workload | Profile | Completed throughput (k messages/s) | Offer-to-delivery p99 (µs) | Scheduled-to-delivery p99 (µs) |
 | --- | --- | ---: | ---: | ---: |
@@ -60,13 +58,13 @@ A separate four-round run scheduled 100,000 1,024-byte offers/s on each host. Al
 
 | Host | Profile | Completed throughput (k messages/s) | Offer-to-delivery p99 (µs) | Scheduled-to-delivery p99 (µs) |
 | --- | --- | ---: | ---: | ---: |
-| Mac Studio | Angaria Ephemeral None | 100.0 | 3.5 | 5.5 |
-| Mac Studio | Angaria Recorded None | 100.0 | 31.5 | 138.5 |
-| Mac Studio | nanomsg | 100.0 | 21.0 | 21.0 |
-| Neo | Angaria Ephemeral None | 100.0 | 4.0 | 4.1 |
-| Neo | Angaria Recorded None | 100.0 | 19.0 | 49.2 |
-| Neo | nanomsg | 100.0 | 27.3 | 27.4 |
+| macOS ARM64 | Angaria Ephemeral None | 100.0 | 3.5 | 5.5 |
+| macOS ARM64 | Angaria Recorded None | 100.0 | 31.5 | 138.5 |
+| macOS ARM64 | nanomsg | 100.0 | 21.0 | 21.0 |
+| Linux ARM64 | Angaria Ephemeral None | 100.0 | 4.0 | 4.1 |
+| Linux ARM64 | Angaria Recorded None | 100.0 | 19.0 | 49.2 |
+| Linux ARM64 | nanomsg | 100.0 | 27.3 | 27.4 |
 
-The producer sidecars give a lower bound on how many later sends had already returned by the time each frame was delivered. The calculation counts send-return timestamps strictly before delivery. The clock cannot establish order within one tick. The median per-attempt p99 of that count for unpaced 1,024-byte traffic was **62** for Ephemeral None on both hosts, versus **25.5** for Recorded None on Mac Studio and **7** on Neo. At the matched rate it was **0** for Ephemeral None, versus **3** on Mac Studio and **2** on Neo for Recorded None. The unpaced tail increase coincides with the ephemeral ring operating near its 64-slot capacity. The paced results show lower latency for the same payload size at equal offered rates. [Backlog bounds and per-attempt counts](wide-backlog.json)
+The producer sidecars give a lower bound on how many later sends had already returned by the time each frame was delivered. The calculation counts send-return timestamps strictly before delivery. The clock cannot establish order within one tick. The median per-attempt p99 of that count for unpaced 1,024-byte traffic was **62** for Ephemeral None on both hosts, versus **25.5** for Recorded None on macOS ARM64 and **7** on Linux ARM64. At the matched rate it was **0** for Ephemeral None, versus **3** on macOS ARM64 and **2** on Linux ARM64 for Recorded None. The unpaced tail increase coincides with the ephemeral ring operating near its 64-slot capacity. The paced results show lower latency for the same payload size at equal offered rates. [Backlog bounds and per-attempt counts](wide-backlog.json)
 
-Each host replayed **9 smoke**, **36 primary**, and **12 wide-payload follow-up** attempts from the original sidecars. [Mac Studio primary](mac-comparison-summary.json) · [Neo primary](neo-comparison-summary.json) · [Mac Studio follow-up](mac-wide-paced-summary.json) · [Neo follow-up](neo-wide-paced-summary.json) · [Build provenance](provenance.json) · [Archive and restoration](ARCHIVE.md)
+Each host replayed **9 smoke**, **36 primary**, and **12 wide-payload follow-up** attempts from the original sidecars. [macOS ARM64 primary](mac-comparison-summary.json) · [Linux ARM64 primary](neo-comparison-summary.json) · [macOS ARM64 follow-up](mac-wide-paced-summary.json) · [Linux ARM64 follow-up](neo-wide-paced-summary.json) · [Build provenance](provenance.json) · [Archive and restoration](ARCHIVE.md)

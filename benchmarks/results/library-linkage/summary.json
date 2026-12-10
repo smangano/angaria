@@ -1,0 +1,142 @@
+{
+  "linux-arm64": {
+    "shared": {
+      "none-history-0": {
+        "median_cycle_ns": 3506.72,
+        "run_medians_ns": [
+          2453.75,
+          3506.72,
+          3992.66
+        ]
+      },
+      "none-history-128": {
+        "median_cycle_ns": 2263.75,
+        "run_medians_ns": [
+          2263.75,
+          2236.25,
+          2263.75
+        ]
+      },
+      "required-history-0": {
+        "median_cycle_ns": 3117.66,
+        "run_medians_ns": [
+          3114.22,
+          3117.66,
+          3250.63
+        ]
+      },
+      "required-history-128": {
+        "median_cycle_ns": 3155.78,
+        "run_medians_ns": [
+          3149.22,
+          3155.78,
+          3270.94
+        ]
+      }
+    },
+    "static": {
+      "none-history-0": {
+        "median_cycle_ns": 2039.06,
+        "run_medians_ns": [
+          2039.06,
+          2037.04,
+          2041.25
+        ]
+      },
+      "none-history-128": {
+        "median_cycle_ns": 2041.56,
+        "run_medians_ns": [
+          2041.56,
+          2030.16,
+          2099.84
+        ]
+      },
+      "required-history-0": {
+        "median_cycle_ns": 3018.6,
+        "run_medians_ns": [
+          3018.6,
+          3009.07,
+          3054.38
+        ]
+      },
+      "required-history-128": {
+        "median_cycle_ns": 3079.84,
+        "run_medians_ns": [
+          3079.84,
+          3212.19,
+          3057.03
+        ]
+      }
+    }
+  },
+  "macos-arm64": {
+    "shared": {
+      "none-history-0": {
+        "median_cycle_ns": 751.953,
+        "run_medians_ns": [
+          795.734,
+          682.129,
+          751.953
+        ]
+      },
+      "none-history-128": {
+        "median_cycle_ns": 720.539,
+        "run_medians_ns": [
+          720.539,
+          727.375,
+          696.941
+        ]
+      },
+      "required-history-0": {
+        "median_cycle_ns": 980.469,
+        "run_medians_ns": [
+          1084.47,
+          970.539,
+          980.469
+        ]
+      },
+      "required-history-128": {
+        "median_cycle_ns": 973.305,
+        "run_medians_ns": [
+          973.305,
+          936.359,
+          983.398
+        ]
+      }
+    },
+    "static": {
+      "none-history-0": {
+        "median_cycle_ns": 718.75,
+        "run_medians_ns": [
+          722.168,
+          718.75,
+          697.59
+        ]
+      },
+      "none-history-128": {
+        "median_cycle_ns": 692.547,
+        "run_medians_ns": [
+          692.547,
+          716.148,
+          682.453
+        ]
+      },
+      "required-history-0": {
+        "median_cycle_ns": 983.238,
+        "run_medians_ns": [
+          983.238,
+          1003.91,
+          979.332
+        ]
+      },
+      "required-history-128": {
+        "median_cycle_ns": 980.793,
+        "run_medians_ns": [
+          980.793,
+          992.512,
+          919.594
+        ]
+      }
+    }
+  }
+}

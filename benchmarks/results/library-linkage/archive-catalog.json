@@ -1,0 +1,344 @@
+{
+  "archive_id": "2026-12-08-library-linkage-ffa7549",
+  "archive_index_sha256": "e02d282c60f4b83ab4ba8e352dba7e9d3e67fbd9a86cffc6147d9e0623326a69",
+  "checksums_sha256": "3d811861a7150c624c8621845928426ea0749df0b4ea716d43a2e5632b835bfa",
+  "files": [
+    {
+      "archive_path": "linux-arm64/build-shared/CMakeCache.txt",
+      "bytes": 20871,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/build-shared/CMakeCache.txt",
+      "sha256": "6e9194d39e207f5ab53142d3f85d7655ae428699e004c41d64a294b4b01a4ca3"
+    },
+    {
+      "archive_path": "linux-arm64/build-static/CMakeCache.txt",
+      "bytes": 20872,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/build-static/CMakeCache.txt",
+      "sha256": "fe3a8ba98b6f86f49243d86698f9e6b3c841df0b7af3ccfc398fc8508084338a"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/final-focused-shared.1Bpl1D/results.log",
+      "bytes": 43616,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/final-focused-shared.1Bpl1D/results.log",
+      "sha256": "a122a2e20f7afffcf164a7475ffe41d7877133a53820527202bc4bd00ec42f64"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/final-focused-shared.MfNbj2/results.log",
+      "bytes": 43642,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/final-focused-shared.MfNbj2/results.log",
+      "sha256": "afc0fb60cfd33d3d18d5170f0ddff45958c0fcfbfb63e3a2e10aa13151f54bf9"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/final-focused-shared.b6SWJn/results.log",
+      "bytes": 43637,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/final-focused-shared.b6SWJn/results.log",
+      "sha256": "04ea17a3439869375b22cc3b249007c370897663837eeb5fe25e4c17ef7275cc"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/final-focused-static.EkTOq9/results.log",
+      "bytes": 43988,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/final-focused-static.EkTOq9/results.log",
+      "sha256": "0f3092822d8876ffe849f1aaa17654dce973ee6d971253cfba11b6b12fd5a81c"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/final-focused-static.I98jPQ/results.log",
+      "bytes": 43970,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/final-focused-static.I98jPQ/results.log",
+      "sha256": "efb5b4eda6ecbb04052e90366e231a94c7da82dceb1377462cb7a0d52e7ab9a4"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/final-focused-static.nqjGwR/results.log",
+      "bytes": 43982,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/final-focused-static.nqjGwR/results.log",
+      "sha256": "96553f60e36bdea3cbed4b76d788f66b0a393cd49b051836bb3ca81d16f270f2"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/focused-shared.DLONJV/results.log",
+      "bytes": 43994,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/focused-shared.DLONJV/results.log",
+      "sha256": "c7105abe6943cd786fc99fff9e9c740460fb160ac4ed9e553815779631dfb732"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/focused-shared.sMTPCv/results.log",
+      "bytes": 43971,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/focused-shared.sMTPCv/results.log",
+      "sha256": "ec594396cfe24500cd9e36fe59d1afd9db6a4657940c96d14f1b9b462aaa81fd"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/focused-shared.y84fyD/results.log",
+      "bytes": 43996,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/focused-shared.y84fyD/results.log",
+      "sha256": "f6f303e3c51c955933337e72cd7ef3e145a1d498fdad74b004c5d455c7590392"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/focused-static.FVYwfv/results.log",
+      "bytes": 43978,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/focused-static.FVYwfv/results.log",
+      "sha256": "6cce1a44890713ead3f6f0f229263e3e9386c1db0ddf57130278bc434caec7b8"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/focused-static.d30ISV/results.log",
+      "bytes": 43982,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/focused-static.d30ISV/results.log",
+      "sha256": "59ea77602ebe81c598f5da202153969fd06bc1086dd6d3fe8f5b2f2c362a5883"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/focused-static.nsDBww/results.log",
+      "bytes": 43977,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/focused-static.nsDBww/results.log",
+      "sha256": "7f64e6585b3eaa4012af01dccff32b8f8e4213f9746cbd3a5d853ffa3d9fc7c8"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/before-tests.log",
+      "bytes": 2124,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/before-tests.log",
+      "sha256": "bbc405d9b33abda7d9458f1c3b53bfe78cf8473e35ed9fa88bc1b37dc26d576a"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/build-shared.log",
+      "bytes": 79474,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/build-shared.log",
+      "sha256": "9ce3eff96618a1505b63cd442743260b830476e40fa40e5db7f771e63d1e8ae4"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/build-static.log",
+      "bytes": 79472,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/build-static.log",
+      "sha256": "79f79111fa1388a1dd6569e586c15c9cd76d5bcf084d4bdfa0e42245da12e80c"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/configure-shared.log",
+      "bytes": 884,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/configure-shared.log",
+      "sha256": "941cd7c86b76e344c4f62c0ac6f929f9db2c8120e5f9b1b30d2927146a79b172"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/configure-static.log",
+      "bytes": 884,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/configure-static.log",
+      "sha256": "1cad543b168d7ca63f1cb028998e76cc4b8620674be5b1adb8a042ca6bcfbfef"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/final-shared-build.log",
+      "bytes": 12287,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/final-shared-build.log",
+      "sha256": "d62cc9f876c956b30299086dc81cd0f405bd16a0c109597c5e9b090cbbc93d9f"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/final-shared-configure.log",
+      "bytes": 151,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/final-shared-configure.log",
+      "sha256": "fed0b47c4ccc150c1b9dda9b0866a182366974a392fa8a6714a41afce105c95d"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/final-shared-serial-suite.log",
+      "bytes": 435912,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/final-shared-serial-suite.log",
+      "sha256": "98e200d2906538537748f429152386bbb448f489b12f59f86ba650a285a9ad56"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/final-shared-suite.log",
+      "bytes": 437046,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/final-shared-suite.log",
+      "sha256": "3c191bca2e924819e01c0a729d6cf93e89f4af9a8e5e2cfb6f421755387a7908"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/linkage-shared.log",
+      "bytes": 819,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/linkage-shared.log",
+      "sha256": "d78f95b422aaec8f0c1df66872a623f4fadd486d2ff0f27292bd778b7a5d806b"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/linkage-static.log",
+      "bytes": 458,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/linkage-static.log",
+      "sha256": "1b83803d1f8c8044ded6d1b846797f1ce4defecafaea34fc7fec1b2876c9ad2a"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/preflight.log",
+      "bytes": 2123,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/preflight.log",
+      "sha256": "c83a77b9c78871ef432d1e374604dd6276cc078926e0a41f4816e337405fbc1f"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/serial-eventfd-shared.log",
+      "bytes": 4690,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/serial-eventfd-shared.log",
+      "sha256": "f2b8ba8fc0241ca3a239a36549bf70b0944713e9057cd439e5d28f5634b8a5d2"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/serial-eventfd-static.log",
+      "bytes": 4690,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/serial-eventfd-static.log",
+      "sha256": "4314fe43bd6371b195d16ec64b3c8d8cc2b0433fcfeb7e2b730081cb78438897"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/suite-shared.log",
+      "bytes": 435912,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/suite-shared.log",
+      "sha256": "4f40a7573418cd0bb6454caf67e990e71a57f864d67c0c17ff51183a68125065"
+    },
+    {
+      "archive_path": "linux-arm64/evidence/logs/suite-static.log",
+      "bytes": 435912,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/evidence/logs/suite-static.log",
+      "sha256": "d8d574ba1e400dae7df89120c756b9a94b18389f307f95c39edcc8f1d8e873e7"
+    },
+    {
+      "archive_path": "linux-arm64/linux-evidence.sha256",
+      "bytes": 90,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/linux-evidence.sha256",
+      "sha256": "fd0ab67edc094188be577d0da6566ea96fd7796616cc5ec2f295ba6d77bc7d13"
+    },
+    {
+      "archive_path": "linux-arm64/linux-final-evidence.sha256",
+      "bytes": 87,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/linux-final-evidence.sha256",
+      "sha256": "9ce5fd3ed8580857c7f55433bcbfb4410bfda7e8c469039696955403523613b2"
+    },
+    {
+      "archive_path": "linux-arm64/linux-final-linkage.log",
+      "bytes": 449484,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/linux-final-linkage.log",
+      "sha256": "dfecc1bf402feacd1d258820924ee667bc9db2b822dd396359b09d6f3da38f09"
+    },
+    {
+      "archive_path": "linux-arm64/linux-run.log",
+      "bytes": 1302019,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/linux-run.log",
+      "sha256": "7c96e26afaf4bd6c34e3166f1450cb8062eb32b4f8b10f8a39231984f87c5d05"
+    },
+    {
+      "archive_path": "linux-arm64/linux-serial-retry.log",
+      "bytes": 708127,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/linux-serial-retry.log",
+      "sha256": "f98382871fdcba453784a080591847c45b8a8ba8493c77142015037a8b690e90"
+    },
+    {
+      "archive_path": "linux-arm64/run.sh",
+      "bytes": 2517,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/run.sh",
+      "sha256": "a0fa65cc80ced960a4d19db408bbc9be4c4ef3de3972c163660af4165de9910c"
+    },
+    {
+      "archive_path": "linux-arm64/source/CMakeLists.txt",
+      "bytes": 43290,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/source/CMakeLists.txt",
+      "sha256": "2121b7fa4cc33e99abdf867782ddaa65642cbdefb9f7432e4e08dae4ea475b2e"
+    },
+    {
+      "archive_path": "linux-arm64/source/VERSION",
+      "bytes": 8,
+      "path": "benchmarks/results/library-linkage/raw/linux-arm64/source/VERSION",
+      "sha256": "02eb82ba052ab9a1030da2fbba39d5faa49d1762e3fcbc17627ed9052a1ee36c"
+    },
+    {
+      "archive_path": "macos-arm64/CMakeCache-shared.txt",
+      "bytes": 22259,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/CMakeCache-shared.txt",
+      "sha256": "3293bdecdebff4ced21a836823c116b4701f2d03322f3ca16539668833070fbf"
+    },
+    {
+      "archive_path": "macos-arm64/CMakeCache-static.txt",
+      "bytes": 22260,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/CMakeCache-static.txt",
+      "sha256": "12732ef358edc4f35d1192d7e0a1b3962afa88c689ef796586f2e8794a79e16f"
+    },
+    {
+      "archive_path": "macos-arm64/focused-shared.Pkm2wl/results.log",
+      "bytes": 43656,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/focused-shared.Pkm2wl/results.log",
+      "sha256": "648bc078bb496f215e43ad00e1448fae7c217f1e820f047b9fe896d14e9280d1"
+    },
+    {
+      "archive_path": "macos-arm64/focused-shared.d9JjJ7/results.log",
+      "bytes": 43665,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/focused-shared.d9JjJ7/results.log",
+      "sha256": "4bb4c74df81e64b6fce4d2dd7d03a7c801daf11617ff9f34232432e71836c2a2"
+    },
+    {
+      "archive_path": "macos-arm64/focused-shared.lRKl9W/results.log",
+      "bytes": 43660,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/focused-shared.lRKl9W/results.log",
+      "sha256": "5da0dc94286e85cb32ce410b3b2599627a14008b1d1d3e2769b2021a2df318ef"
+    },
+    {
+      "archive_path": "macos-arm64/focused-static.60lw08/results.log",
+      "bytes": 43675,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/focused-static.60lw08/results.log",
+      "sha256": "412a9db4de94b962511438c41444d06f10b9912fa76253e4453d06dd4d483ddb"
+    },
+    {
+      "archive_path": "macos-arm64/focused-static.GN22uB/results.log",
+      "bytes": 43664,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/focused-static.GN22uB/results.log",
+      "sha256": "31a458b2d67ee115b65495fabdcb9f94fa3cf4d47d737314b62c3384019ac419"
+    },
+    {
+      "archive_path": "macos-arm64/focused-static.Irqc3H/results.log",
+      "bytes": 43653,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/focused-static.Irqc3H/results.log",
+      "sha256": "ed1b57b54241974a55876bc8b27161e3e1337092bafeb7455a0e978b304612d4"
+    },
+    {
+      "archive_path": "macos-arm64/logs/before-tests.log",
+      "bytes": 1037,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/before-tests.log",
+      "sha256": "4da8188654004846cb5fb72fb94967aa5cd26e92b97b27c29bed49d8af9cc47d"
+    },
+    {
+      "archive_path": "macos-arm64/logs/build-shared.log",
+      "bytes": 72261,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/build-shared.log",
+      "sha256": "2cca3dd63114a52a20267c15230de369be76adfddc6c4bae3b8f4a0f53c027d9"
+    },
+    {
+      "archive_path": "macos-arm64/logs/build-static.log",
+      "bytes": 72253,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/build-static.log",
+      "sha256": "5018fa9cc6d1893f7e03e6ef9a81a22a98e26ce8424e598d30e59826e39d6c75"
+    },
+    {
+      "archive_path": "macos-arm64/logs/configure-shared.log",
+      "bytes": 916,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/configure-shared.log",
+      "sha256": "7d662faabc84b5b89006e122af21fb5b3a3737b9b06c435ab52bce2abf2e44f3"
+    },
+    {
+      "archive_path": "macos-arm64/logs/configure-static.log",
+      "bytes": 916,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/configure-static.log",
+      "sha256": "5962847260eed05d5f6ab576601def0111e07e751d2120c0932f89f84c47282c"
+    },
+    {
+      "archive_path": "macos-arm64/logs/linkage-shared.log",
+      "bytes": 516,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/linkage-shared.log",
+      "sha256": "21a0a549912764507f1ac0b5b54cc60b698b0c1cf4a64296d0bc937a9c055c08"
+    },
+    {
+      "archive_path": "macos-arm64/logs/linkage-static.log",
+      "bytes": 399,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/linkage-static.log",
+      "sha256": "415a3997299590e257121a2c20156234594c5de8720d98fa240138a82466730c"
+    },
+    {
+      "archive_path": "macos-arm64/logs/preflight.log",
+      "bytes": 1132,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/preflight.log",
+      "sha256": "e94e84a5aae0617b4d81c597935db4e63190232b94802572015cc87d52f7d86b"
+    },
+    {
+      "archive_path": "macos-arm64/logs/suite-shared.log",
+      "bytes": 431364,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/suite-shared.log",
+      "sha256": "43179fda90e0b3adaf4894a6522145475894d30e90ad04a3a5f9fc8a12533730"
+    },
+    {
+      "archive_path": "macos-arm64/logs/suite-static.log",
+      "bytes": 431364,
+      "path": "benchmarks/results/library-linkage/raw/macos-arm64/logs/suite-static.log",
+      "sha256": "fd8bb9685bff049a4c13c032842fb29dcd3187f82ab0a95ded7edaf8d5c75d87"
+    }
+  ],
+  "format": "angaria-library-linkage-qualification-archive-v1"
+}

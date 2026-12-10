@@ -22,6 +22,7 @@ import tempfile
 
 sys.dont_write_bytecode = True
 import loss_study as loss
+import run_ipc_comparison as ipc
 
 ROOT = Path(__file__).resolve().parents[1]
 TOTAL_MESSAGES, TOTAL_WARMUP = 1048576, 8192
@@ -403,7 +404,7 @@ def reconstruct(output):
     stored = [load_json(line) for line in (output / "reports.jsonl").read_text().splitlines()]
     require(len(stored) == len(attempts) == len(manifest["raw_sha256"]), "Missing/extra matched attempt population")
     for name, digest in manifest["build"]["sha256"].items():
-        if name not in ("angaria.a", "nanomsg.a", "executable"):
+        if name not in ipc.BINARY_BUILD_INPUTS:
             require(name == Path(name).name and sha256(output / "provenance" / name) == digest, "Build evidence changed")
     reports = []
     for request, expected in zip(attempts, stored):

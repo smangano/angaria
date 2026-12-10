@@ -1,6 +1,7 @@
 #pragma once
 
 #include "producer_log_format.h"
+#include "native_file.h"
 
 #include <chrono>
 #include <cstddef>
@@ -264,6 +265,9 @@ namespace angaria::detail::recorded
                                           std::optional<ProducerScanBounds> bounds = {});
     // Validate only newly acquired committed ranges and freeze an explicit cut.
     Result<ProducerReplayCursor> capture();
+    // Reposition inside this frozen cut using the validated record index. Its
+    // immediate successor denotes exhaustion without including a newer record.
+    OperationResult seek_ordinal(ProducerReplayCursor& cursor, std::uint64_t ordinal) const;
     Result<std::optional<PublicationRecordView>> next(ProducerReplayCursor& cursor) const;
     Result<PublicationRecordView> original(const PublicationRecordView& retry) const;
     // Explicit live extension of this cursor. After its current cut is
@@ -277,6 +281,10 @@ namespace angaria::detail::recorded
     // rescans a prefix. A supplied integer cannot establish new commitment.
     Result<std::optional<PublicationRecordView>> poll_next(ProducerReplayCursor& cursor,
                                                             std::uint64_t committedCut);
+    // A cached direct record for a different Queue advances one cursor step
+    // without constructing a view. A skipped record and an empty cut are distinct.
+    Result<std::optional<PublicationRecordView>> poll_queue(ProducerReplayCursor& cursor,
+                                                             std::uint64_t committedCut, QueueId queue, bool& skipped);
     // Uses the same cursor/cut validation and bounded indexing as poll_next.
     // A newly committed record is fully validated before returning its route.
     // Cached routing relies on accepted bytes remaining immutable in the held
@@ -293,17 +301,22 @@ namespace angaria::detail::recorded
                                                std::uint64_t maxPayloadBytes) const;
     Result<std::uint64_t> committed_end() const;
 
+    Result<mapped::FileIdentity> file_identity() const;
+
     // Cached accepted progress for one Queue in this producer's shared log.
     // Capture/poll validation advances it; this query does not scan storage.
     Result<std::uint64_t> queue_sequence(QueueId queue) const;
+    // Summarize the currently validated cut without acquiring a later tail.
+    Result<RecordedProducerStatus> resource_status() const;
 
   private:
     struct State;
     explicit ProducerLogReader(std::unique_ptr<State> state) noexcept;
     void check_cursor(const ProducerReplayCursor& cursor) const;
-    template <bool Decode>
+    template <bool Decode, bool Filter = false>
     Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> poll_at(
-        ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId queue = QueueId::Invalid);
+        ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId queue = QueueId::Invalid,
+        bool* skipped = nullptr);
     std::unique_ptr<State> _state;
   };
 } // namespace angaria::detail::recorded

@@ -31,7 +31,7 @@ namespace angaria::test_support
     second._queue = QueueId{5};
     second._source = SourceQueueSetId{3};
     second._consumer = TaskId{7};
-    auto& catalog = second._catalog;
+    auto& catalog = edit_recorded_catalog(second);
     catalog._tasks[0]._id = TaskId{4};
     catalog._tasks[0]._descriptor._name = "SecondProducer";
     catalog._tasks[1]._id = TaskId{7};
@@ -53,9 +53,10 @@ namespace angaria::test_support
 
     // Both endpoints see the same catalog, with unrelated Tasks/Queues present;
     // isolation is not obtained by inventing a second Session or namespace.
-    first._catalog._tasks.insert(first._catalog._tasks.end(), catalog._tasks.begin(), catalog._tasks.end());
-    first._catalog._sources.insert(first._catalog._sources.end(), catalog._sources.begin(), catalog._sources.end());
-    first._catalog._queues.insert(first._catalog._queues.end(), catalog._queues.begin(), catalog._queues.end());
+    auto& firstCatalog = edit_recorded_catalog(first);
+    firstCatalog._tasks.insert(firstCatalog._tasks.end(), catalog._tasks.begin(), catalog._tasks.end());
+    firstCatalog._sources.insert(firstCatalog._sources.end(), catalog._sources.begin(), catalog._sources.end());
+    firstCatalog._queues.insert(firstCatalog._queues.end(), catalog._queues.begin(), catalog._queues.end());
     second._catalog = first._catalog;
     return connection == 0 ? first : second;
   }

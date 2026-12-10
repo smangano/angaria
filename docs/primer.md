@@ -2,15 +2,13 @@
 
 Angaria helps a small group of C++ programs describe how they communicate. A shared **Registry** records participants, message schemas and connections. Queues carry messages between those participants.
 
-Framework **0.9.9** integrates Milestone 9. The 37 lessons below use public headers and real public calls, with explicit configuration and error handling. [Milestone 9 completion review](milestones/milestone-9-completion.md) · [Interface review](public-interface.md)
-
-Lessons 1–13 introduce Sessions, Tasks, schemas, connections, encoding and capture files. Lesson 14 sends to an offline consumer and looks up acceptance after producer replacement. Lesson 15 receives, releases, acknowledges, saves a copy and reopens a Source. Lesson 16 selects recorded, unacknowledged delivery and demonstrates replay after reopening. Lesson 17 connects Feed, Strategy and Audit as independent processes, then adds three independent feeds to one Source with retained backlog and replacement. Lesson 18 replays accepted messages from a frozen log view and exports an ordinary capture. Lesson 19 compares selection policies. Lesson 20 skips stale deliveries through exact gap results while keeping accepted recordings. Lesson 21 publishes one message to two independent consumers and shows what happens when one Queue fills. Lesson 22 puts these calls together in five cooperating processes.
+The 41 lessons use public Angaria calls with explicit configuration and error handling. Lessons 1–13 introduce Sessions, schemas, encoding, and capture files. Lessons 14–23 add direct messaging, multiple inputs, Publishing, replay, and bounded bytes. Lessons 24–37 cover waits, Queue and log limits, ephemeral delivery, and message formats. Lessons 38–41 use the operator tools and run the five-process application. [Public API](api.md) · [Changelog](../CHANGELOG.md)
 
 **Register the complete catalog before starting messaging.** Register all Tasks, Fields, exact message schemas, Queues and Sources, then activate the connections. The first endpoint opening or publication-ID issuance seals that setup. Established recorded send, receive, status lookup and acknowledgment use the producer-owned log and connection resources without acquiring the Session's administrative gate. Multiple recorded outgoing Queues of one Task share its producer log. A message's schema identity selects its exact registered decoder.
 
 Acknowledgment remains the default for recorded Sources. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Recorded Queues retain accepted messages for replay in either acknowledgment mode. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay. Ephemeral Queues carry live messages without a processing acknowledgment or replay history. [Lesson 27](#27-send-live-telemetry-through-an-ephemeral-queue) demonstrates the shared-memory profile.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. This runtime uses native Session format **5.13** and synchronization revision **2**. Use matching programs and libraries and create fresh development Sessions for these examples. Selecting an unavailable policy returns `UnsupportedPolicy`.
+These lessons use Angaria **1.0.0**. A native Session is the directory and files Angaria uses on a running host. Build the examples and tools from the same release and give each setup a fresh directory. To reuse an existing Session, first check its [native format and platform compatibility](milestones/milestone-10-native-qualification.md#reusing-a-session).
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 
@@ -40,9 +38,7 @@ For example, a feed and an order generator can each have their own queue in a ri
 
 ## Build the examples
 
-Use Linux or macOS with a C++20 compiler, CMake 3.20 or later, and Boost 1.70 or later. The normal test build also needs GoogleTest and Python 3.9 or later. CMake fetches pinned releases of cpptoml for TOML loading and RE2 for Field patterns. The build instructions give an Ubuntu package command and offline dependency overrides. [Build and test](../README.md#build-and-test)
-
-Lessons 1–13 are included in milestone-3 integration release `0.3.7` on `main`; lessons 14–17 join the milestone-4 staging branch at `0.4.8`–`0.4.12`. The [milestone review plan](milestones/milestone-3.md) records the six reviewed steps that added encoding, capture, and inspection to the earlier Registry lessons. Use the guide and examples from the same checkout so commands match the API you build.
+Use a qualified Linux or macOS platform. Spin waits for a message by repeatedly checking for work. Linux also offers EventFd notifications for the supported recorded profiles. Use the guide and example sources from the same checkout. [Platform matrix](milestones/milestone-10-native-qualification.md#platforms-and-compatibility) · [Build requirements](../README.md#build-and-test)
 
 Run these commands from the repository root:
 
@@ -59,7 +55,9 @@ cmake -S . -B build-primer -DBUILD_TESTING=OFF
 cmake --build build-primer --parallel
 ```
 
-The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. The targets are named `angaria_primer_01_session` through `angaria_primer_37_serialize_payloads`, matching their source filenames. Lesson 17 also compiles its role source files in `examples/primer/native_pipeline/`. The generic inspection tool is `angaria_inspect`.
+The commands below assume the first build directory, `build`. Substitute `build-primer` if you used the second. To link the examples dynamically, configure a separate build directory with `-DBUILD_SHARED_LIBS=ON` and use that directory in the commands below. [Library linkage](../README.md#library-linkage)
+
+The numbered example executables match their source filenames. Lessons 38–41 reuse earlier executables and add the `angaria_inspect` and `angaria_config` tools and Python scripts. Use Python 3 for the walkthrough commands even if you built with tests disabled.
 
 Examples 1–5, 9, and 11–15 need a directory that **does not exist yet**. Create a temporary parent directory once, then give each program a different child path:
 
@@ -546,9 +544,7 @@ The 11 bytes are one Boolean byte, two flag bytes, one enum byte, six ASCII byte
 
 Field definitions remain immutable. Changing an enum mapping, width, or logical meaning requires a new Field ID and name, followed by a new message-schema version referencing it. A new message version alone cannot edit a Field used by earlier schemas. The existing base codes 0 through 25 retain their meanings; signed int8 adds code 26.
 
-Current Sessions use native format **5.8** and synchronization revision **2**, including the registered logical Fields described here. Connection format is **5.3**, and Source progress uses **3.0**. Recreate Sessions from older formats. Framework version, TOML configuration version and mapped-format version have separate purposes.
-
-This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope; Queue delivery follows its roadmap milestones.
+This example constructs and validates payloads in application memory. Lesson 11 adds a portable message envelope. Later lessons send typed payloads over Queues.
 
 ## 11. Wrap a payload in a message record
 
@@ -1345,6 +1341,8 @@ The archive replayed three frames after the writer closed.
 
 `producer_log_bytes` is the total budget for the control file and all segment files. Segment headers and unused space skipped when an append advances to the next segment count toward that budget. A single encoded record must fit inside one segment. `send()` can return `LogFull` while the Queue still has credit. Receiving or acknowledging a frame leaves its accepted bytes available for replay. [Task storage settings](configuration.md#tasks) · [Capacity API](api.md#producer-log-capacity)
 
+For a real application, compare several segment sizes on the disk that will hold your Session. A larger segment means fewer file allocations during a stream. Each allocation can still delay a send, and a delay can affect the messages that follow it. [Try the segment-size benchmark](public-runtime-performance.md#tune-producer-segment-size)
+
 ## 29. Keep the Queue small as the recording grows
 
 The [TOML setup](../examples/primer/disk-limited-recording.toml) sets `producer_log_disk_limited = true` and `producer_log_segment_bytes = 8192` on `Recorder`. Disk-limited recording grows in segments as the filesystem can allocate them. The recording Task uses a reliable direct Queue and its Source uses `acknowledgment = "none"`.
@@ -1535,6 +1533,75 @@ The same label includes `<` and `&` in every format. XML escapes those character
 
 For a recorded Binary message, check the result of `archive.catalog()` and pass the snapshot and the record's exact schema to `TextPayloadCodec::from_snapshot`. Decode the Binary message into owning values first, then serialize those values to the chosen text format. If the Binary schema uses pooled Fields, use the matching Session pools for Binary decoding. Lesson 32 shows how to open the archive and read back its records. [Recorded archive walkthrough](#32-carry-fix-tagvalue-and-sbe-bytes) · [Pool lifetime](#35-share-text-with-symbols-and-utf-8-strings)
 
+## 38. Inspect a Session as an operator
+
+Use the mixed Queue Session from [lesson 31](#31-choose-a-queue-for-orders-and-telemetry). After the example has finished, open the Session directory with the inspection tool.
+
+```sh
+./build/angaria_inspect --session "$primer_workspace/31-queue-profiles/queue-profiles-session"
+```
+
+Find the `QUEUE` line for `Orders` and look for `replay=recorded`. The `Telemetry` line says `replay=none` because the ephemeral payloads live only in the running Queue. The `ring_capacity` fields show configured limits. To check which Tasks currently have an owner, read the `OWNERSHIP` lines and match each `task_id` to its `TASK` line. This finished example has no live owners. If you inspect a running application, a process may exit or restart after the tool checks it.
+
+The tool opens no writers or Sources. It can recover interrupted Session administration while attaching, so run it with normal Session access. [Operator inspection contract](operator-inspection.md)
+
+## 39. Replay a specific Queue sequence
+
+Run the [receive example](#15-receive-release-copy-and-close) into a fresh Session, then choose the second record from its Queue. A **Queue sequence** counts acceptances into that Queue. The record also keeps its **publication identity**, which names the original producer, producer incarnation, and publication.
+
+```sh
+./build/angaria_primer_15_receive "$primer_workspace/39-range"
+./build/angaria_inspect --producer-status "$primer_workspace/39-range" Feed
+./build/angaria_inspect --queue-pressure "$primer_workspace/39-range" FeedToStrategy
+./build/angaria_inspect --replay "$primer_workspace/39-range" FeedToStrategy 2 2
+```
+
+Producer status reports three retained records. Queue pressure reports that all three credits have returned. Replay prints the middle record with `PriceTicks` equal to `12346`. The last two arguments are the first and last Queue sequences to include. Omit the last one to read through the captured cut. Ephemeral Queues and expired history return `HistoryUnavailable`. [Operator commands](operator-inspection.md)
+
+## 40. Convert and validate a configuration
+
+A converter reads a supported source format and writes TOML for the same loader used when an application creates a Session. This example gives the Session a name, a directory, and one Process Task named `Setup`.
+
+```sh
+mkdir "$primer_workspace/40-config"
+cat > "$primer_workspace/40-config/source.json" <<'JSON'
+{
+  "config_version": 1,
+  "session": {
+    "name": "Converted Session",
+    "directory": "sample-session",
+    "max_log_bytes": 4194304
+  },
+  "limits": {
+    "tasks": 1, "queues": 0, "source_sets": 0, "publishing_sets": 0,
+    "memberships_per_set": 0, "fields": 0, "message_schemas": 0,
+    "symbols": 0, "string_pool_bytes": 0
+  },
+  "tasks": [{"name": "Setup"}]
+}
+JSON
+python3 ./build/angaria_convert.py json \
+  "$primer_workspace/40-config/source.json" "$primer_workspace/40-config/settings.toml"
+./build/angaria_config validate "$primer_workspace/40-config/settings.toml"
+```
+
+The validator prints `Configuration is valid for Session creation.` The converted TOML points to `sample-session` next to `source.json`. Run your application with the TOML when you are ready to create the Session. Use the same converter with `yaml` or `xml` for those source formats. [Format examples and limits](configuration-tools.md)
+
+## 41. Watch, stop, and replay the five-process application
+
+Return to the five trading roles from [lesson 22](#22-run-a-five-process-trading-simulation). The release walkthrough also has a one-slot **ephemeral** Queue for Audit telemetry. The telemetry belongs to a separate Task in the MarketData process. The recorded order path keeps its own Queue credit and producer budget.
+
+```sh
+./build/angaria_config validate examples/primer/trading-release.toml
+python3 -B examples/primer/run_trading_release.py \
+  ./build/angaria_primer_22_trading ./build/angaria_inspect \
+  examples/primer/trading-release.toml --workspace "$primer_workspace/41-trading"
+```
+
+The runner fills the telemetry slot and verifies that a second telemetry send returns `QueueFull`. The recorded orders continue while Audit leaves telemetry waiting. Strategy's log has room for one more record when the capacity alert appears. Audit takes the live sample and checks its bytes before releasing the slot.
+
+The runner finishes the accepted work and verifies that Audit closes cleanly after cancellation and after an idle receive times out. It reads back the recorded Audit orders after shutdown. The telemetry Queue has no retained history. [Operator walkthrough and measurements](trading-walkthrough.md)
+
 ## Understand bounds and ordinary failures
 
 Angaria targets small, bounded systems. Capacities reserve room for Tasks, queues, both kinds of Queue Sets, memberships, Fields, and schema versions. Named setters make adjustments readable:
@@ -1582,7 +1649,7 @@ After an uncertain acknowledgment or release, stop reading the earlier borrowed 
 
 `LogFull` stops a fresh producer-log append. It does not by itself prevent reserved acknowledgment, release or claim replacement; those operations have their own I/O and counter limits. Consumer replacement does not free accepted message bytes. Processing progress is consumer-owned and does not append a Session transaction for each acknowledgment.
 
-The [qualification guide](native-qualification.md) shows how tests combine ring wrap, producer/consumer death, repeated recovery, full logs, final counter values, and an actual OS refusal to grow the file. Its private crash hooks and boundary edits are test techniques. Continue using the public setup and error handling shown by the runnable lessons.
+The [native qualification guide](milestones/milestone-10-native-qualification.md) shows which Queue profiles work on each platform. It links tests for blocked peers, process replacement, exhausted space and reclaimed history. These tests use private crash checkpoints to control when a process stops. The runnable lessons show how applications recover using public calls.
 
 ## Reading performance measurements
 
@@ -1594,17 +1661,9 @@ Queue capacity affects both throughput and queued latency. A slow consumer can f
 
 Established messaging does not acquire the Session administrative gate. A receive timeout still does not prove that no message will arrive later; a producer can accept a publication after that poll. Continue the application's receive loop as needed. A passing test or a finite benchmark does not establish a maximum latency or endless log capacity.
 
-## How this guide will grow
+## Further reading
 
-The current learning sequence covers TOML setup, independent-process Registry use, current and historical definitions, scalar and logical payloads, recorded messaging with both acknowledgment modes, header-preserving copies, and replay and export with exact-schema inspection. Lessons 21 and 22 apply those ideas to Publishing and recovery. Lessons 26 through 31 teach separate producer budgets, ephemeral Queues, segmented recording, and retained history. Lessons 32 through 37 cover labeled bytes, scalar and compound Fields, shared text, Field constraints, and serialization. Planned YAML, JSON, and XML converters will produce TOML for the common loader.
-
-The [roadmap](../ROADMAP.md) is the authority for upcoming features:
-
-| Milestone | What the primer will add when implemented |
-| --- | --- |
-| 10 | Inspect live and recorded Queues, replay retained history, convert configuration formats, and follow the qualified 1.0.0 walkthrough. |
-
-The primer and its runnable sources are maintained together throughout the milestones. Examples compile against the public API, and automated walkthroughs check their observable behavior. Each feature change should update the relevant explanation and example; future chapters become runnable only after their operations exist. The [test reading guide](../test/README.md) offers more detailed scenarios, while the API and storage contracts explain guarantees beyond this introduction.
+The [native qualification guide](milestones/milestone-10-native-qualification.md) documents the supported platform and Queue combinations, Session compatibility, and the checks behind those limits. The [test reading guide](../test/README.md) explains scenarios beyond the runnable lessons. Use the [roadmap](../ROADMAP.md) and [changelog](../CHANGELOG.md) to follow development.
 
 The historical v0 queue demo and its delivery/file-format code are unavailable in the current checkout. This guide uses the current public Angaria API.
 

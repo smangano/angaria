@@ -4,7 +4,7 @@ Measured implementation `8d482759192d169f4c9c1cd288d6512207d943cf`; paired basel
 
 ## macos-m4-smoke/multi
 
-Local native Mac ARM64; Source worker preflight correctness, not tail-performance evidence
+Local native macOS ARM64; Source worker preflight correctness, not tail-performance evidence
 
 Complete attempts: **20**.
 

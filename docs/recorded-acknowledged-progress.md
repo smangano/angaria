@@ -38,7 +38,7 @@ This replaces repeated receipt decoding and semantic checks on normal resolution
 
 The comparison uses `std::memcmp` with the complete fixed receipt length. [GCC 13's equality algorithm](https://gcc.gnu.org/onlinedocs/gcc-13.3.0/libstdc%2B%2B/api/a00413_source.html#l01213) selects its memory-comparison specialization for integer/pointer element types; `std::byte` is an enum. An explicit byte comparison avoids relying on a later compiler optimization of the generic loop. The generated instructions and end-to-end benefit still depend on the compiler and measured workload.
 
-The [receipt-cache qualification](../benchmarks/results/milestone-5-receipt-cache/REPORT.md) records the actual result: Linux Required throughput improves by less than 1% at each of the three matched payload sizes. None throughput and Mac regressions remain visible. Removing receipt decodes is a deterministic work reduction, not evidence that the remaining end-to-end cost has been removed. The public API and primer examples retain their existing behavior.
+The [receipt-cache qualification](../benchmarks/results/milestone-5-receipt-cache/REPORT.md) records the actual result: Linux Required throughput improves by less than 1% at each of the three matched payload sizes. None throughput and macOS ARM64 regressions remain visible. Removing receipt decodes is a deterministic work reduction, not evidence that the remaining end-to-end cost has been removed. The public API and primer examples retain their existing behavior.
 
 ## Source progress file 3.0
 

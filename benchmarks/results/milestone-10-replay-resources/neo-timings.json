@@ -1,0 +1,23 @@
+{
+  "median_paired_targeted_change_pct": -80.14131434769303,
+  "operations": {
+    "full-archive-replay": {
+      "p50_ns": 5546161.0,
+      "p95_ns": 5569361
+    },
+    "producer-status": {
+      "p50_ns": 1099580.5,
+      "p95_ns": 1149121
+    },
+    "queue-pressure": {
+      "p50_ns": 1144440.0,
+      "p95_ns": 1170000
+    },
+    "targeted-replay": {
+      "p50_ns": 1102200.0,
+      "p95_ns": 1149320
+    }
+  },
+  "pairs": 60,
+  "samples_sha256": "03ca81ffcf2135570c934a03a329387e2c6f9f5cd414dac4c0a56fa08e6f8245"
+}

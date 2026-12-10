@@ -42,16 +42,16 @@ namespace angaria::test_support
       auto base = recorded_queue_options(directory, capacity);
       if (profile == PayloadProfile::BoundedBytes)
       {
-        auto& descriptor = base._catalog._messages.front()._descriptor;
+        auto& descriptor = edit_recorded_catalog(base)._messages.front()._descriptor;
         descriptor._fields.clear();
         descriptor._payloadProfile = profile;
         descriptor._maxPayloadBytes = 7;
         base._log._header._requiredFeatures |= recorded::bounded_bytes_log_feature;
         base._log._payloadBindings = std::make_shared<const std::vector<detail::PayloadBinding>>(
-            std::vector{require_value(detail::PayloadBinding::from_snapshot(base._catalog, base._schema,
+            std::vector{require_value(detail::PayloadBinding::from_snapshot(*base._catalog, base._schema,
                 base._schemaReference, base._log._header._fileBytes))});
       }
-      auto catalog = base._catalog;
+      auto catalog = *base._catalog;
       catalog._tasks.resize(1);
       catalog._sources.clear();
       catalog._queues.clear();
@@ -70,7 +70,7 @@ namespace angaria::test_support
 
         const auto suffix = std::to_string(static_cast<unsigned>(consumer));
         catalog._tasks.push_back({consumer, TaskDescriptor{"Consumer" + suffix}, registered});
-        auto sourceDefinition = base._catalog._sources.front();
+        auto sourceDefinition = base._catalog->_sources.front();
         sourceDefinition._id = source;
         sourceDefinition._descriptor._name = "Source" + suffix;
         sourceDefinition._descriptor._owner = consumer;
@@ -79,7 +79,7 @@ namespace angaria::test_support
             acknowledged ? AcknowledgmentMode::Required : AcknowledgmentMode::None;
         sourceDefinition._members = {id};
         catalog._sources.push_back(std::move(sourceDefinition));
-        auto queueDefinition = base._catalog._queues.front();
+        auto queueDefinition = base._catalog->_queues.front();
         queueDefinition._id = id;
         queueDefinition._descriptor._name = "Queue" + suffix;
         queueDefinition._descriptor._producer = writer;
@@ -124,9 +124,9 @@ namespace angaria::test_support
       for (auto& route : _queues)
       {
         route._log = publishingLog;
-        route._catalog = catalog;
+        route._catalog = std::make_shared<const RegistrySnapshot>(catalog);
       }
-      _independent._catalog = std::move(catalog);
+      _independent._catalog = std::make_shared<const RegistrySnapshot>(std::move(catalog));
     }
 
     const detail::recorded::RecordedQueueOptions& queue(std::size_t index) const
@@ -174,7 +174,7 @@ namespace angaria::test_support
     {
       namespace recorded = detail::recorded;
       const auto& input = queue(index);
-      const auto selection = input._catalog._sources[index]._descriptor._selection.value();
+      const auto selection = input._catalog->_sources[index]._descriptor._selection.value();
       return require_value(recorded::RecordedSource::open({{input}, selection, input._progressPath}));
     }
 

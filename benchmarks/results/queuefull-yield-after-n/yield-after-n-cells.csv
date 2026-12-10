@@ -1,0 +1,267 @@
+platform,workload,lane,metric,unit,median,minimum,maximum,paired_change_vs_n1,change_unit,pairs
+macOS ARM64,"One credit, saturation",N = 1,throughput,Completed throughput (Mmsg/s),2.2139047,2.0135185,2.2895472,0,percent,14
+macOS ARM64,"One credit, saturation",N = 1,delivery_p50_ns,Delivery p50 (µs),1,1,1,0,Delivery p50 (µs),14
+macOS ARM64,"One credit, saturation",N = 1,delivery_p99_ns,Delivery p99 (µs),1,1,1,0,Delivery p99 (µs),14
+macOS ARM64,"One credit, saturation",N = 1,producer_cpu_ns,Producer CPU (ns per delivery),451.69067,436.70654,495.11719,0,percent,14
+macOS ARM64,"One credit, saturation",N = 1,retries,QueueFull retries per delivery,1.506897,1.3967896,1.7203369,0,QueueFull retries per delivery,14
+macOS ARM64,"One credit, saturation",N = 1,inferred_yields,"Yields per delivery, inferred",1.506897,1.3967896,1.7203369,0,"Yields per delivery, inferred",14
+macOS ARM64,"One credit, saturation",N = 2,throughput,Completed throughput (Mmsg/s),2.4503103,2.4051674,2.4708189,10.846322,percent,14
+macOS ARM64,"One credit, saturation",N = 2,delivery_p50_ns,Delivery p50 (µs),0,0,1,-1,Delivery p50 (µs),14
+macOS ARM64,"One credit, saturation",N = 2,delivery_p99_ns,Delivery p99 (µs),1,1,1,0,Delivery p99 (µs),14
+macOS ARM64,"One credit, saturation",N = 2,producer_cpu_ns,Producer CPU (ns per delivery),408.14209,404.78516,415.83252,-9.7845615,percent,14
+macOS ARM64,"One credit, saturation",N = 2,retries,QueueFull retries per delivery,2.0140381,2.0020142,2.0327759,0.51260376,QueueFull retries per delivery,14
+macOS ARM64,"One credit, saturation",N = 2,inferred_yields,"Yields per delivery, inferred",1.007019,1.0009766,1.0164185,-0.49746704,"Yields per delivery, inferred",14
+macOS ARM64,"One credit, saturation",N = 3,throughput,Completed throughput (Mmsg/s),2.3608195,2.3027407,2.4641299,7.4416369,percent,14
+macOS ARM64,"One credit, saturation",N = 3,delivery_p50_ns,Delivery p50 (µs),1,0,1,0,Delivery p50 (µs),14
+macOS ARM64,"One credit, saturation",N = 3,delivery_p99_ns,Delivery p99 (µs),1,1,1,0,Delivery p99 (µs),14
+macOS ARM64,"One credit, saturation",N = 3,producer_cpu_ns,Producer CPU (ns per delivery),423.55347,405.82275,434.021,-6.9262184,percent,14
+macOS ARM64,"One credit, saturation",N = 3,retries,QueueFull retries per delivery,2.7749634,2.4592896,2.9301758,1.2070312,QueueFull retries per delivery,14
+macOS ARM64,"One credit, saturation",N = 3,inferred_yields,"Yields per delivery, inferred",0.92498779,0.81976318,0.97668457,-0.59616089,"Yields per delivery, inferred",14
+macOS ARM64,"One credit, saturation",N = 4,throughput,Completed throughput (Mmsg/s),2.5516277,2.485814,2.5985726,15.104505,percent,14
+macOS ARM64,"One credit, saturation",N = 4,delivery_p50_ns,Delivery p50 (µs),0,0,0,-1,Delivery p50 (µs),14
+macOS ARM64,"One credit, saturation",N = 4,delivery_p99_ns,Delivery p99 (µs),1,1,1,0,Delivery p99 (µs),14
+macOS ARM64,"One credit, saturation",N = 4,producer_cpu_ns,Producer CPU (ns per delivery),391.93726,384.82666,402.03857,-13.113679,percent,14
+macOS ARM64,"One credit, saturation",N = 4,retries,QueueFull retries per delivery,2.6582642,2.4741821,2.8081055,1.1142578,QueueFull retries per delivery,14
+macOS ARM64,"One credit, saturation",N = 4,inferred_yields,"Yields per delivery, inferred",0.6645813,0.61859131,0.70202637,-0.84500122,"Yields per delivery, inferred",14
+macOS ARM64,"One credit, saturation",N = 1 repeat,throughput,Completed throughput (Mmsg/s),2.1509915,1.7583172,2.2937141,-2.7873837,percent,14
+macOS ARM64,"One credit, saturation",N = 1 repeat,delivery_p50_ns,Delivery p50 (µs),1,1,1,0,Delivery p50 (µs),14
+macOS ARM64,"One credit, saturation",N = 1 repeat,delivery_p99_ns,Delivery p99 (µs),1,1,2,0,Delivery p99 (µs),14
+macOS ARM64,"One credit, saturation",N = 1 repeat,producer_cpu_ns,Producer CPU (ns per delivery),464.72168,435.97412,566.65039,2.9400345,percent,14
+macOS ARM64,"One credit, saturation",N = 1 repeat,retries,QueueFull retries per delivery,1.6075439,1.404541,1.8198853,0.10559082,QueueFull retries per delivery,14
+macOS ARM64,"One credit, saturation",N = 1 repeat,inferred_yields,"Yields per delivery, inferred",1.6075439,1.404541,1.8198853,0.10559082,"Yields per delivery, inferred",14
+macOS ARM64,"One credit, saturation",PR direct yield,throughput,Completed throughput (Mmsg/s),2.2644026,2.1484395,2.5101884,2.8942075,percent,14
+macOS ARM64,"One credit, saturation",PR direct yield,delivery_p50_ns,Delivery p50 (µs),1,0,1,0,Delivery p50 (µs),14
+macOS ARM64,"One credit, saturation",PR direct yield,delivery_p99_ns,Delivery p99 (µs),1,1,1,0,Delivery p99 (µs),14
+macOS ARM64,"One credit, saturation",PR direct yield,producer_cpu_ns,Producer CPU (ns per delivery),441.58936,398.31543,465.4541,-2.8116239,percent,14
+macOS ARM64,"One credit, saturation",PR direct yield,retries,QueueFull retries per delivery,1.457489,1.2310791,1.605835,-0.076293945,QueueFull retries per delivery,14
+macOS ARM64,"One credit, saturation",PR direct yield,inferred_yields,"Yields per delivery, inferred",1.457489,1.2310791,1.605835,-0.076293945,"Yields per delivery, inferred",14
+macOS ARM64,"One credit, saturation",Milestone 10 base,throughput,Completed throughput (Mmsg/s),2.3690383,2.3402371,2.6047695,8.0853103,percent,14
+macOS ARM64,"One credit, saturation",Milestone 10 base,delivery_p50_ns,Delivery p50 (µs),1,0,1,0,Delivery p50 (µs),14
+macOS ARM64,"One credit, saturation",Milestone 10 base,delivery_p99_ns,Delivery p99 (µs),1,1,1,0,Delivery p99 (µs),14
+macOS ARM64,"One credit, saturation",Milestone 10 base,producer_cpu_ns,Producer CPU (ns per delivery),422.14966,383.91113,427.30713,-7.4795348,percent,14
+macOS ARM64,"One credit, saturation",Milestone 10 base,retries,QueueFull retries per delivery,1.2314148,1.0967407,1.2773438,-0.29382324,QueueFull retries per delivery,14
+macOS ARM64,"One credit, saturation",Milestone 10 base,inferred_yields,"Yields per delivery, inferred",1.2314148,1.0967407,1.2773438,-0.29382324,"Yields per delivery, inferred",14
+macOS ARM64,"64 credits, saturation",N = 1,throughput,Completed throughput (Mmsg/s),4.5447989,4.4533841,4.7256995,0,percent,7
+macOS ARM64,"64 credits, saturation",N = 1,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, saturation",N = 1,delivery_p99_ns,Delivery p99 (µs),2,1,12,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, saturation",N = 1,producer_cpu_ns,Producer CPU (ns per delivery),219.9707,211.60889,224.60938,0,percent,7
+macOS ARM64,"64 credits, saturation",N = 1,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, saturation",N = 1,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, saturation",N = 2,throughput,Completed throughput (Mmsg/s),4.5359911,4.3343915,4.7325246,-0.19379845,percent,7
+macOS ARM64,"64 credits, saturation",N = 2,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, saturation",N = 2,delivery_p99_ns,Delivery p99 (µs),1,1,2,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, saturation",N = 2,producer_cpu_ns,Producer CPU (ns per delivery),220.45898,211.36475,230.71289,0.22197558,percent,7
+macOS ARM64,"64 credits, saturation",N = 2,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, saturation",N = 2,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, saturation",N = 3,throughput,Completed throughput (Mmsg/s),4.4545949,4.4281081,4.6479433,-1.9225562,percent,7
+macOS ARM64,"64 credits, saturation",N = 3,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, saturation",N = 3,delivery_p99_ns,Delivery p99 (µs),1,1,5,-1,Delivery p99 (µs),7
+macOS ARM64,"64 credits, saturation",N = 3,producer_cpu_ns,Producer CPU (ns per delivery),224.4873,215.08789,225.89111,1.904499,percent,7
+macOS ARM64,"64 credits, saturation",N = 3,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, saturation",N = 3,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, saturation",N = 4,throughput,Completed throughput (Mmsg/s),4.5957924,4.396029,4.6704675,0.93278464,percent,7
+macOS ARM64,"64 credits, saturation",N = 4,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, saturation",N = 4,delivery_p99_ns,Delivery p99 (µs),1,1,3,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, saturation",N = 4,producer_cpu_ns,Producer CPU (ns per delivery),217.59033,214.11133,227.47803,-0.95108696,percent,7
+macOS ARM64,"64 credits, saturation",N = 4,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, saturation",N = 4,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, saturation",N = 1 repeat,throughput,Completed throughput (Mmsg/s),4.5625174,4.4245207,4.8004688,1.008121,percent,7
+macOS ARM64,"64 credits, saturation",N = 1 repeat,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, saturation",N = 1 repeat,delivery_p99_ns,Delivery p99 (µs),1,1,3,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, saturation",N = 1 repeat,producer_cpu_ns,Producer CPU (ns per delivery),219.17725,208.37402,225.95215,-1.0257832,percent,7
+macOS ARM64,"64 credits, saturation",N = 1 repeat,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, saturation",N = 1 repeat,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, saturation",PR direct yield,throughput,Completed throughput (Mmsg/s),4.6985948,4.1721416,4.8878282,3.8715228,percent,7
+macOS ARM64,"64 credits, saturation",PR direct yield,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, saturation",PR direct yield,delivery_p99_ns,Delivery p99 (µs),2,1,12,-1,Delivery p99 (µs),7
+macOS ARM64,"64 credits, saturation",PR direct yield,producer_cpu_ns,Producer CPU (ns per delivery),212.76855,204.65088,239.68506,-3.7813966,percent,7
+macOS ARM64,"64 credits, saturation",PR direct yield,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, saturation",PR direct yield,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, saturation",Milestone 10 base,throughput,Completed throughput (Mmsg/s),4.6009548,4.4936917,4.7448595,0.95801634,percent,7
+macOS ARM64,"64 credits, saturation",Milestone 10 base,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, saturation",Milestone 10 base,delivery_p99_ns,Delivery p99 (µs),1,1,10,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, saturation",Milestone 10 base,producer_cpu_ns,Producer CPU (ns per delivery),217.28516,210.81543,222.53418,-0.92127303,percent,7
+macOS ARM64,"64 credits, saturation",Milestone 10 base,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, saturation",Milestone 10 base,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1,throughput,Completed throughput (Mmsg/s),0.1,0.09999939,0.1,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1,delivery_p99_ns,Delivery p99 (µs),0,0,5,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1,producer_cpu_ns,Producer CPU (ns per delivery),9999.939,9999.7559,10000,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,5,0,Scheduled delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 2,throughput,Completed throughput (Mmsg/s),0.1,0.1,0.1,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 2,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 2,delivery_p99_ns,Delivery p99 (µs),0,0,0,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 2,producer_cpu_ns,Producer CPU (ns per delivery),9999.939,9999.939,10000.061,0.00061035156,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 2,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 2,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 2,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,0,0,Scheduled delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 3,throughput,Completed throughput (Mmsg/s),0.1,0.1,0.1,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 3,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 3,delivery_p99_ns,Delivery p99 (µs),0,0,0,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 3,producer_cpu_ns,Producer CPU (ns per delivery),10000,9999.939,10000,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 3,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 3,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 3,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,0,0,Scheduled delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 4,throughput,Completed throughput (Mmsg/s),0.1,0.09999939,0.1,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 4,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 4,delivery_p99_ns,Delivery p99 (µs),0,0,1,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 4,producer_cpu_ns,Producer CPU (ns per delivery),9999.939,9999.8779,10000,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 4,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 4,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 4,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,1,0,Scheduled delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,throughput,Completed throughput (Mmsg/s),0.1,0.09999939,0.1,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,delivery_p99_ns,Delivery p99 (µs),0,0,0,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,producer_cpu_ns,Producer CPU (ns per delivery),10000,9999.939,10000.061,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,0,0,Scheduled delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",PR direct yield,throughput,Completed throughput (Mmsg/s),0.1,0.1,0.1,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",PR direct yield,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",PR direct yield,delivery_p99_ns,Delivery p99 (µs),0,0,0,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",PR direct yield,producer_cpu_ns,Producer CPU (ns per delivery),9999.939,9999.939,10000.061,0.00061035156,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",PR direct yield,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, 100,000 offers/s",PR direct yield,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, 100,000 offers/s",PR direct yield,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,0,0,Scheduled delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,throughput,Completed throughput (Mmsg/s),0.1,0.1,0.1,0,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,delivery_p50_ns,Delivery p50 (µs),0,0,0,0,Delivery p50 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,delivery_p99_ns,Delivery p99 (µs),0,0,0,0,Delivery p99 (µs),7
+macOS ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,producer_cpu_ns,Producer CPU (ns per delivery),9999.939,9998.4741,10000,-0.00061035156,percent,7
+macOS ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+macOS ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+macOS ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,scheduled_p99_ns,Scheduled delivery p99 (µs),0,0,0,0,Scheduled delivery p99 (µs),7
+Linux ARM64,"One credit, saturation",N = 1,throughput,Completed throughput (Mmsg/s),0.83429371,0.8095148,0.84227999,0,percent,14
+Linux ARM64,"One credit, saturation",N = 1,delivery_p50_ns,Delivery p50 (µs),1.4,1.36,1.44,0,Delivery p50 (µs),14
+Linux ARM64,"One credit, saturation",N = 1,delivery_p99_ns,Delivery p99 (µs),2.16,2.12,2.2,0,Delivery p99 (µs),14
+Linux ARM64,"One credit, saturation",N = 1,producer_cpu_ns,Producer CPU (ns per delivery),1198.1812,1186.7065,1234.8633,0,percent,14
+Linux ARM64,"One credit, saturation",N = 1,retries,QueueFull retries per delivery,1.1367798,1.1088257,1.1812134,0,QueueFull retries per delivery,14
+Linux ARM64,"One credit, saturation",N = 1,inferred_yields,"Yields per delivery, inferred",1.1367798,1.1088257,1.1812134,0,"Yields per delivery, inferred",14
+Linux ARM64,"One credit, saturation",N = 2,throughput,Completed throughput (Mmsg/s),0.81478944,0.79651664,0.82034504,-2.2359978,percent,14
+Linux ARM64,"One credit, saturation",N = 2,delivery_p50_ns,Delivery p50 (µs),1.52,1.52,1.52,0.12,Delivery p50 (µs),14
+Linux ARM64,"One credit, saturation",N = 2,delivery_p99_ns,Delivery p99 (µs),2.14,2.12,2.32,0,Delivery p99 (µs),14
+Linux ARM64,"One credit, saturation",N = 2,producer_cpu_ns,Producer CPU (ns per delivery),1226.9592,1218.1396,1254.8828,2.2766593,percent,14
+Linux ARM64,"One credit, saturation",N = 2,retries,QueueFull retries per delivery,1.9006958,1.8763428,1.9316406,0.7623291,QueueFull retries per delivery,14
+Linux ARM64,"One credit, saturation",N = 2,inferred_yields,"Yields per delivery, inferred",0.9503479,0.93817139,0.96582031,-0.18502808,"Yields per delivery, inferred",14
+Linux ARM64,"One credit, saturation",N = 3,throughput,Completed throughput (Mmsg/s),0.82781728,0.82212001,0.83361813,-1.0262562,percent,14
+Linux ARM64,"One credit, saturation",N = 3,delivery_p50_ns,Delivery p50 (µs),1.52,1.48,1.52,0.12,Delivery p50 (µs),14
+Linux ARM64,"One credit, saturation",N = 3,delivery_p99_ns,Delivery p99 (µs),2.2,2.2,2.24,0.04,Delivery p99 (µs),14
+Linux ARM64,"One credit, saturation",N = 3,producer_cpu_ns,Producer CPU (ns per delivery),1207.55,1199.0356,1215.8813,1.0350915,percent,14
+Linux ARM64,"One credit, saturation",N = 3,retries,QueueFull retries per delivery,2.3027344,2.2660522,2.3314209,1.1757812,QueueFull retries per delivery,14
+Linux ARM64,"One credit, saturation",N = 3,inferred_yields,"Yields per delivery, inferred",0.76760864,0.75537109,0.77716064,-0.3633728,"Yields per delivery, inferred",14
+Linux ARM64,"One credit, saturation",N = 4,throughput,Completed throughput (Mmsg/s),0.83260244,0.82695506,0.836555,-0.27707575,percent,14
+Linux ARM64,"One credit, saturation",N = 4,delivery_p50_ns,Delivery p50 (µs),1.52,1.48,1.52,0.12,Delivery p50 (µs),14
+Linux ARM64,"One credit, saturation",N = 4,delivery_p99_ns,Delivery p99 (µs),2.12,2.08,2.12,-0.04,Delivery p99 (µs),14
+Linux ARM64,"One credit, saturation",N = 4,producer_cpu_ns,Producer CPU (ns per delivery),1200.531,1194.9463,1208.8623,0.28165565,percent,14
+Linux ARM64,"One credit, saturation",N = 4,retries,QueueFull retries per delivery,2.598053,2.5770264,2.6576538,1.4641724,QueueFull retries per delivery,14
+Linux ARM64,"One credit, saturation",N = 4,inferred_yields,"Yields per delivery, inferred",0.64950562,0.64422607,0.66436768,-0.48190308,"Yields per delivery, inferred",14
+Linux ARM64,"One credit, saturation",N = 1 repeat,throughput,Completed throughput (Mmsg/s),0.83265677,0.7900532,0.83947483,-0.28068188,percent,14
+Linux ARM64,"One credit, saturation",N = 1 repeat,delivery_p50_ns,Delivery p50 (µs),1.4,1.4,1.48,0,Delivery p50 (µs),14
+Linux ARM64,"One credit, saturation",N = 1 repeat,delivery_p99_ns,Delivery p99 (µs),2.16,2.12,2.36,0,Delivery p99 (µs),14
+Linux ARM64,"One credit, saturation",N = 1 repeat,producer_cpu_ns,Producer CPU (ns per delivery),1200.3784,1190.6738,1265.2588,0.28926161,percent,14
+Linux ARM64,"One credit, saturation",N = 1 repeat,retries,QueueFull retries per delivery,1.1396484,1.116333,1.2423706,0.0073852539,QueueFull retries per delivery,14
+Linux ARM64,"One credit, saturation",N = 1 repeat,inferred_yields,"Yields per delivery, inferred",1.1396484,1.116333,1.2423706,0.0073852539,"Yields per delivery, inferred",14
+Linux ARM64,"One credit, saturation",PR direct yield,throughput,Completed throughput (Mmsg/s),0.82936806,0.82600279,0.83743759,-0.60958787,percent,14
+Linux ARM64,"One credit, saturation",PR direct yield,delivery_p50_ns,Delivery p50 (µs),1.44,1.4,1.44,0.04,Delivery p50 (µs),14
+Linux ARM64,"One credit, saturation",PR direct yield,delivery_p99_ns,Delivery p99 (µs),2.16,2.12,2.16,0,Delivery p99 (µs),14
+Linux ARM64,"One credit, saturation",PR direct yield,producer_cpu_ns,Producer CPU (ns per delivery),1205.3223,1193.7256,1210.144,0.59510569,percent,14
+Linux ARM64,"One credit, saturation",PR direct yield,retries,QueueFull retries per delivery,1.1680908,1.1271362,1.1818848,0.030548096,QueueFull retries per delivery,14
+Linux ARM64,"One credit, saturation",PR direct yield,inferred_yields,"Yields per delivery, inferred",1.1680908,1.1271362,1.1818848,0.030548096,"Yields per delivery, inferred",14
+Linux ARM64,"One credit, saturation",Milestone 10 base,throughput,Completed throughput (Mmsg/s),0.79460215,0.79043741,0.80143209,-4.8013101,percent,14
+Linux ARM64,"One credit, saturation",Milestone 10 base,delivery_p50_ns,Delivery p50 (µs),1.48,1.48,1.48,0.08,Delivery p50 (µs),14
+Linux ARM64,"One credit, saturation",Milestone 10 base,delivery_p99_ns,Delivery p99 (µs),2.24,2.2,2.24,0.08,Delivery p99 (µs),14
+Linux ARM64,"One credit, saturation",Milestone 10 base,producer_cpu_ns,Producer CPU (ns per delivery),1257.9041,1247.2534,1264.7095,5.0443956,percent,14
+Linux ARM64,"One credit, saturation",Milestone 10 base,retries,QueueFull retries per delivery,1.0825195,1.074707,1.0980225,-0.053985596,QueueFull retries per delivery,14
+Linux ARM64,"One credit, saturation",Milestone 10 base,inferred_yields,"Yields per delivery, inferred",1.0825195,1.074707,1.0980225,-0.053985596,"Yields per delivery, inferred",14
+Linux ARM64,"64 credits, saturation",N = 1,throughput,Completed throughput (Mmsg/s),1.565252,1.5473999,1.5675703,0,percent,7
+Linux ARM64,"64 credits, saturation",N = 1,delivery_p50_ns,Delivery p50 (µs),0.96,0.96,1,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, saturation",N = 1,delivery_p99_ns,Delivery p99 (µs),2.96,2.48,6.68,0,Delivery p99 (µs),7
+Linux ARM64,"64 credits, saturation",N = 1,producer_cpu_ns,Producer CPU (ns per delivery),638.5498,637.39014,645.87402,0,percent,7
+Linux ARM64,"64 credits, saturation",N = 1,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, saturation",N = 1,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, saturation",N = 2,throughput,Completed throughput (Mmsg/s),1.5646423,1.5598753,1.5684286,0.054757152,percent,7
+Linux ARM64,"64 credits, saturation",N = 2,delivery_p50_ns,Delivery p50 (µs),1,0.96,1,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, saturation",N = 2,delivery_p99_ns,Delivery p99 (µs),3.2,2.72,5.4,0.28,Delivery p99 (µs),7
+Linux ARM64,"64 credits, saturation",N = 2,producer_cpu_ns,Producer CPU (ns per delivery),638.67188,637.146,640.50293,-0.03830317,percent,7
+Linux ARM64,"64 credits, saturation",N = 2,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, saturation",N = 2,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, saturation",N = 3,throughput,Completed throughput (Mmsg/s),1.5636926,1.561213,1.5691797,-0.10535996,percent,7
+Linux ARM64,"64 credits, saturation",N = 3,delivery_p50_ns,Delivery p50 (µs),1,0.96,1,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, saturation",N = 3,delivery_p99_ns,Delivery p99 (µs),3.64,2.56,4.32,0.64,Delivery p99 (µs),7
+Linux ARM64,"64 credits, saturation",N = 3,producer_cpu_ns,Producer CPU (ns per delivery),638.85498,636.96289,640.19775,0.11470082,percent,7
+Linux ARM64,"64 credits, saturation",N = 3,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, saturation",N = 3,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, saturation",N = 4,throughput,Completed throughput (Mmsg/s),1.5632866,1.555728,1.5681104,0.006498071,percent,7
+Linux ARM64,"64 credits, saturation",N = 4,delivery_p50_ns,Delivery p50 (µs),0.96,0.92,1,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, saturation",N = 4,delivery_p99_ns,Delivery p99 (µs),3.12,2.68,3.84,0.2,Delivery p99 (µs),7
+Linux ARM64,"64 credits, saturation",N = 4,producer_cpu_ns,Producer CPU (ns per delivery),639.4043,637.26807,642.45605,0,percent,7
+Linux ARM64,"64 credits, saturation",N = 4,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, saturation",N = 4,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, saturation",N = 1 repeat,throughput,Completed throughput (Mmsg/s),1.5599408,1.4851552,1.5673363,-0.24601629,percent,7
+Linux ARM64,"64 credits, saturation",N = 1 repeat,delivery_p50_ns,Delivery p50 (µs),0.96,0.92,1,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, saturation",N = 1 repeat,delivery_p99_ns,Delivery p99 (µs),2.92,2.48,4.4,-0.04,Delivery p99 (µs),7
+Linux ARM64,"64 credits, saturation",N = 1 repeat,producer_cpu_ns,Producer CPU (ns per delivery),640.625,637.75635,672.97363,0.22918258,percent,7
+Linux ARM64,"64 credits, saturation",N = 1 repeat,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, saturation",N = 1 repeat,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, saturation",PR direct yield,throughput,Completed throughput (Mmsg/s),1.5620465,1.5590144,1.5694563,-0.23576722,percent,7
+Linux ARM64,"64 credits, saturation",PR direct yield,delivery_p50_ns,Delivery p50 (µs),1,1,1.04,0.04,Delivery p50 (µs),7
+Linux ARM64,"64 credits, saturation",PR direct yield,delivery_p99_ns,Delivery p99 (µs),3.4,3.16,5.32,0.68,Delivery p99 (µs),7
+Linux ARM64,"64 credits, saturation",PR direct yield,producer_cpu_ns,Producer CPU (ns per delivery),639.77051,636.59668,641.11328,0.23873186,percent,7
+Linux ARM64,"64 credits, saturation",PR direct yield,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, saturation",PR direct yield,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, saturation",Milestone 10 base,throughput,Completed throughput (Mmsg/s),1.5664432,1.560202,1.5735139,0.076104054,percent,7
+Linux ARM64,"64 credits, saturation",Milestone 10 base,delivery_p50_ns,Delivery p50 (µs),1,0.96,1,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, saturation",Milestone 10 base,delivery_p99_ns,Delivery p99 (µs),3.16,2.76,5.44,0.64,Delivery p99 (µs),7
+Linux ARM64,"64 credits, saturation",Milestone 10 base,producer_cpu_ns,Producer CPU (ns per delivery),637.75635,635.31494,640.44189,-0.12425922,percent,7
+Linux ARM64,"64 credits, saturation",Milestone 10 base,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, saturation",Milestone 10 base,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1,throughput,Completed throughput (Mmsg/s),0.099998187,0.099998041,0.099998236,0,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1,delivery_p50_ns,Delivery p50 (µs),0.96,0.96,0.96,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1,delivery_p99_ns,Delivery p99 (µs),1.44,1.44,1.48,0,Delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1,producer_cpu_ns,Producer CPU (ns per delivery),9997.6196,9997.4976,9997.9248,0,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1,scheduled_p99_ns,Scheduled delivery p99 (µs),1.526,1.49,1.563,0,Scheduled delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 2,throughput,Completed throughput (Mmsg/s),0.099998187,0.099998065,0.099998284,0,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 2,delivery_p50_ns,Delivery p50 (µs),0.96,0.96,0.96,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 2,delivery_p99_ns,Delivery p99 (µs),1.44,1.44,1.48,0,Delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 2,producer_cpu_ns,Producer CPU (ns per delivery),9997.4976,9997.3755,9997.6807,-0.0018314795,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 2,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 2,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 2,scheduled_p99_ns,Scheduled delivery p99 (µs),1.527,1.488,1.564,-0.001,Scheduled delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 3,throughput,Completed throughput (Mmsg/s),0.099998114,0.099996649,0.099998212,-0.00012206801,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 3,delivery_p50_ns,Delivery p50 (µs),0.96,0.96,0.96,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 3,delivery_p99_ns,Delivery p99 (µs),1.44,1.44,1.48,0,Delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 3,producer_cpu_ns,Producer CPU (ns per delivery),9997.4976,9997.2534,9997.9248,0,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 3,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 3,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 3,scheduled_p99_ns,Scheduled delivery p99 (µs),1.525,1.486,1.529,-0.001,Scheduled delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 4,throughput,Completed throughput (Mmsg/s),0.099998114,0.099996869,0.099998211,2.3803285e-05,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 4,delivery_p50_ns,Delivery p50 (µs),0.96,0.96,1,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 4,delivery_p99_ns,Delivery p99 (µs),1.44,1.44,1.48,0,Delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 4,producer_cpu_ns,Producer CPU (ns per delivery),9997.5586,9997.3755,9997.8638,-0.00061047825,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 4,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 4,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 4,scheduled_p99_ns,Scheduled delivery p99 (µs),1.528,1.525,1.564,0.002,Scheduled delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,throughput,Completed throughput (Mmsg/s),0.099998138,0.099997918,0.099998261,-2.4413614e-05,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,delivery_p50_ns,Delivery p50 (µs),0.96,0.96,0.96,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,delivery_p99_ns,Delivery p99 (µs),1.44,1.44,1.48,0,Delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,producer_cpu_ns,Producer CPU (ns per delivery),9997.4365,9997.1924,9997.9248,-0.0024419726,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, 100,000 offers/s",N = 1 repeat,scheduled_p99_ns,Scheduled delivery p99 (µs),1.527,1.49,1.529,-0.001,Scheduled delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",PR direct yield,throughput,Completed throughput (Mmsg/s),0.099998236,0.099998065,0.099998358,2.4413632e-05,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",PR direct yield,delivery_p50_ns,Delivery p50 (µs),0.96,0.96,1,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",PR direct yield,delivery_p99_ns,Delivery p99 (µs),1.48,1.44,1.48,0,Delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",PR direct yield,producer_cpu_ns,Producer CPU (ns per delivery),9997.5586,9995.2393,9997.8638,-0.0018314907,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",PR direct yield,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, 100,000 offers/s",PR direct yield,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, 100,000 offers/s",PR direct yield,scheduled_p99_ns,Scheduled delivery p99 (µs),1.527,1.489,1.564,0,Scheduled delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,throughput,Completed throughput (Mmsg/s),0.09999809,0.099998016,0.099998187,-7.2630448e-05,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,delivery_p50_ns,Delivery p50 (µs),0.96,0.96,0.96,0,Delivery p50 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,delivery_p99_ns,Delivery p99 (µs),1.44,1.44,1.48,0,Delivery p99 (µs),7
+Linux ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,producer_cpu_ns,Producer CPU (ns per delivery),9997.4976,9995.1782,9997.8638,-0.0018314571,percent,7
+Linux ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,retries,QueueFull retries per delivery,0,0,0,0,QueueFull retries per delivery,7
+Linux ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,inferred_yields,"Yields per delivery, inferred",0,0,0,0,"Yields per delivery, inferred",7
+Linux ARM64,"64 credits, 100,000 offers/s",Milestone 10 base,scheduled_p99_ns,Scheduled delivery p99 (µs),1.525,1.489,1.529,0,Scheduled delivery p99 (µs),7

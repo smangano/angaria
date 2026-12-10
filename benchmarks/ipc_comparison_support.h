@@ -84,6 +84,32 @@ namespace angaria::benchmarks::ipc
   inline constexpr std::uint64_t nanoseconds_per_millisecond = 1'000'000;
   inline constexpr std::size_t envelope_bytes = 32;
 
+  // Keep one instance per retry loop. Intervals of zero or one yield on every call.
+  class YieldAfterN
+  {
+  public:
+    explicit YieldAfterN(std::size_t interval) noexcept
+        : _interval(std::max(std::size_t{1}, interval)), _remaining(_interval)
+    {
+    }
+
+    // Returns whether this call yielded.
+    bool operator()() noexcept
+    {
+      if (--_remaining != 0)
+      {
+        return false;
+      }
+      _remaining = _interval;
+      std::this_thread::yield();
+      return true;
+    }
+
+  private:
+    std::size_t _interval;
+    std::size_t _remaining;
+  };
+
   enum class Profile
   {
     Nanomsg,

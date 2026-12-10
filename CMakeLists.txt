@@ -13,6 +13,8 @@ message(STATUS "Angaria version ${PROJECT_VERSION}")
 find_package(Boost 1.70 CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
+option(BUILD_SHARED_LIBS "Build Angaria and its CMake dependencies as shared libraries" OFF)
+
 # Research instrumentation is compiled out of ordinary builds.
 option(ANGARIA_ENABLE_DIAGNOSTICS "Enable private transport performance instrumentation" OFF)
 option(ANGARIA_ENABLE_CACHEGRIND "Enable benchmark-only Cachegrind region requests" OFF)
@@ -43,7 +45,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|AppleClang|Clang)$")
   target_compile_options(re2 PRIVATE -Wno-error)
 endif()
 
-add_library(angaria STATIC
+add_library(angaria
   src/performance_diagnostics.cpp
   src/capture.cpp
   src/inspection.cpp
@@ -104,6 +106,8 @@ target_include_directories(angaria PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_include_directories(angaria PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_include_directories(angaria SYSTEM PRIVATE "${cpptoml_SOURCE_DIR}/include")
 target_compile_features(angaria PUBLIC cxx_std_20)
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/angaria-library-$<CONFIG>.path"
+  CONTENT "$<TARGET_FILE:angaria>\n")
 target_link_libraries(angaria PUBLIC Boost::headers Threads::Threads PRIVATE re2::re2)
 target_include_directories(angaria SYSTEM PRIVATE "${angaria_re2_SOURCE_DIR}")
 if(ANGARIA_ENABLE_DIAGNOSTICS)
@@ -166,6 +170,15 @@ if(ANGARIA_BUILD_BENCHMARKS)
   add_executable(angaria_serialization_cost benchmarks/serialization_cost.cpp)
   target_include_directories(angaria_serialization_cost PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
   target_link_libraries(angaria_serialization_cost PRIVATE angaria)
+
+  add_executable(angaria_operator_task_status_cost benchmarks/operator_task_status_cost.cpp)
+  target_link_libraries(angaria_operator_task_status_cost PRIVATE angaria)
+
+  add_executable(angaria_operator_replay_cost benchmarks/operator_replay_cost.cpp)
+  target_link_libraries(angaria_operator_replay_cost PRIVATE angaria)
+
+  add_executable(angaria_operator_scaling benchmarks/operator_scaling.cpp)
+  target_link_libraries(angaria_operator_scaling PRIVATE angaria)
 endif()
 
 if(ANGARIA_BUILD_IPC_COMPARISON)
@@ -229,6 +242,17 @@ endif()
 add_executable(angaria_inspect tools/inspect.cpp)
 target_link_libraries(angaria_inspect PRIVATE angaria)
 
+add_executable(angaria_config tools/config.cpp)
+target_link_libraries(angaria_config PRIVATE angaria)
+add_custom_target(angaria_config_scripts
+  COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:angaria_config>"
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/angaria_convert.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/config_source.py"
+    "$<TARGET_FILE_DIR:angaria_config>"
+  VERBATIM)
+add_dependencies(angaria_config angaria_config_scripts)
+
 # Compile the future runtime API example as a declaration contract.
 add_library(angaria_api_contract OBJECT examples/trading_api.cpp)
 target_link_libraries(angaria_api_contract PRIVATE angaria)
@@ -256,6 +280,20 @@ include(CTest)
 if(BUILD_TESTING)
   find_package(GTest REQUIRED)
   find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+
+  execute_process(COMMAND "${Python3_EXECUTABLE}" -B -c "import yaml"
+                  RESULT_VARIABLE angaria_yaml_import OUTPUT_QUIET ERROR_QUIET)
+  set(angaria_yaml_test_argument)
+  if(angaria_yaml_import EQUAL 0)
+    set(angaria_yaml_test_argument --yaml)
+  else()
+    message(STATUS "PyYAML is absent from the test Python. Configuration tests cover TOML, JSON, and XML.")
+  endif()
+  add_test(NAME configuration_tools
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/configuration_tools.py"
+            "$<TARGET_FILE:angaria_config>" "$<TARGET_FILE_DIR:angaria_config>/angaria_convert.py"
+            --registry "$<TARGET_FILE:angaria_primer_08_registry>" ${angaria_yaml_test_argument})
+  set_tests_properties(configuration_tools PROPERTIES TIMEOUT 60)
 
   add_test(NAME loss_study_schema
     COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test/test_loss_study.py")
@@ -320,9 +358,9 @@ if(BUILD_TESTING)
   add_executable(angaria_public_runtime_performance test/test_public_runtime_performance.cpp)
   target_include_directories(angaria_public_runtime_performance PRIVATE src)
   target_link_libraries(angaria_public_runtime_performance PRIVATE angaria GTest::gtest_main)
-  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    # Intercept this static library's direct libc PID calls in the isolated
-    # guard executable; ordinary benchmarks keep their unmodified linkage.
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT BUILD_SHARED_LIBS)
+    # The executable can intercept libc PID calls from the static library
+    # because both are linked together. Shared builds run the other guards.
     target_compile_definitions(angaria_public_runtime_performance PRIVATE ANGARIA_TEST_WRAP_GETPID=1)
     target_link_options(angaria_public_runtime_performance PRIVATE "LINKER:--wrap=getpid")
   endif()
@@ -649,6 +687,9 @@ if(BUILD_TESTING)
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/registry_walkthrough.py"
             "$<TARGET_FILE:angaria_primer_08_registry>"
             "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/configuration.toml"
+            --inspector "$<TARGET_FILE:angaria_inspect>"
+            --queue-profiles "$<TARGET_FILE:angaria_primer_31_choose_queue_profiles>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/queue-profiles.toml"
   )
   set_tests_properties(registry_walkthrough PROPERTIES TIMEOUT 45)
   add_test(
@@ -711,6 +752,14 @@ if(BUILD_TESTING)
             --acceptance partial --quotes allow_loss --selection fair
   )
   set_tests_properties(trading_all_destinations trading_partial_retry PROPERTIES TIMEOUT 60)
+
+  add_test(
+    NAME trading_release_walkthrough
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/run_trading_release.py"
+            "$<TARGET_FILE:angaria_primer_22_trading>" "$<TARGET_FILE:angaria_inspect>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/examples/primer/trading-release.toml"
+  )
+  set_tests_properties(trading_release_walkthrough PROPERTIES TIMEOUT 60)
   add_test(
     NAME protocol_model
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/protocol_model.py"

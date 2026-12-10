@@ -45,10 +45,10 @@ namespace angaria::test_support
     progress._source = options._source;
     progress._liveAbiProfile = options._log._header._liveAbiProfile;
     progress._acknowledged = options._acknowledged;
-    progress._topologyRevision = options._catalog._revision;
-    const auto source = std::find_if(options._catalog._sources.begin(), options._catalog._sources.end(),
+    progress._topologyRevision = options._catalog->_revision;
+    const auto source = std::find_if(options._catalog->_sources.begin(), options._catalog->_sources.end(),
         [&](const auto& item) { return item._id == options._source; });
-    if (source != options._catalog._sources.end())
+    if (source != options._catalog->_sources.end())
     {
       progress._selection = source->_descriptor._selection.value_or(SelectionPolicy::Strict);
       progress._effectiveSeed = source->_descriptor._randomSeed.value_or(0);

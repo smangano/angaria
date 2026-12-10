@@ -511,6 +511,35 @@ namespace angaria
     bool _hasExpiredHistory{};
   };
 
+  // Limit an operator's read-only scan. The bounds cover the file and index
+  // reservations of a bounded log, or the retained bytes (including the
+  // control header) and committed physical records of a disk-limited log.
+  struct ResourceScanLimits
+  {
+    std::uint64_t _maxBytes{1073741824};
+    std::uint64_t _maxRecords{1048576};
+  };
+
+  struct RecordedQueueRetainedRange
+  {
+    QueueId _queue{};
+    // Inclusive accepted sequence bounds. An empty range uses zero for both.
+    std::uint64_t _firstSequence{};
+    std::uint64_t _lastSequence{};
+    bool _hasExpiredHistory{};
+  };
+
+  // The producer's usage and all ranges come from the same validated tail.
+  // Publication bounds describe originals. Queue bounds include accepted
+  // retries, and the capacity record count includes physical retry records.
+  struct RecordedProducerStatus
+  {
+    ProducerCapacity _capacity;
+    std::optional<PublicationId> _firstPublication;
+    std::optional<PublicationId> _lastPublication;
+    std::vector<RecordedQueueRetainedRange> _queues;
+  };
+
   struct RecordedReclamation
   {
     RecordedRetainedRange _retained;
@@ -527,6 +556,38 @@ namespace angaria
     std::uint64_t _restartCount{};
     std::optional<UtcTimestamp> _lastAttachedAt{};
     bool _attached{};
+  };
+
+  struct EphemeralQueueGeneration
+  {
+    std::uint64_t _high{};
+    std::uint64_t _low{};
+
+    bool operator==(const EphemeralQueueGeneration&) const = default;
+  };
+
+  // An instantaneous transport sample from one Queue. The returned watermark
+  // describes consumed recorded credit or released ephemeral slots. Processing
+  // acknowledgment and producer storage limits are independent of this sample.
+  struct QueuePressureStatus
+  {
+    QueueId _queue{};
+    DeliveryPolicy _delivery{DeliveryPolicy::RecoverFromLog};
+    std::uint64_t _ringCapacity{};
+    std::uint64_t _acceptedSequence{};
+    std::uint64_t _returnedSequence{};
+    // Accepted minus returned. For AllowLoss this is lag across the log and
+    // can exceed the configured freshness window.
+    std::uint64_t _unreturned{};
+    std::optional<std::uint64_t> _availableCredits{};
+    // Present only for ephemeral Queues. Compare before using counter deltas.
+    std::optional<EphemeralQueueGeneration> _ephemeralGeneration{};
+  };
+
+  enum class FileAttachmentPolicy
+  {
+    Compatible,
+    ExactWireLayout
   };
 
   struct SessionMetadata

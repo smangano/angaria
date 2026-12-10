@@ -1,8 +1,8 @@
 # Public C++ API contract
 
-Framework **0.9.7** supports fixed Binary and bounded byte payloads, including FIX TagValue and SBE labels. Sources offer cancelable receive with Spin or Linux `eventfd`. Reliable direct writers can wait for transport credit. An eligible disk-limited producer can reclaim consumed history. The native Session format is **5.13**, producer log format is **3.3**, connection format is **5.3**, Source progress format is **3.0**, and synchronization revision is **2**. Recreate Sessions from earlier native formats. [Payload profiles](bounded-byte-payloads.md) · [Labeled payloads](labeled-payloads.md) · [Endpoint waits](endpoint-waits.md) · [Recorded retention](#recorded-retention)
+The public API supports recorded and ephemeral Queues, fixed Binary and bounded byte messages, cancelable receive, and reliable direct send waits. Eligible disk-limited recorded producers can reclaim consumed history. For supported platform and policy combinations and the current native file versions, see the [native qualification guide](milestones/milestone-10-native-qualification.md). [Payload profiles](bounded-byte-payloads.md) · [Labeled payloads](labeled-payloads.md) · [Endpoint waits](endpoint-waits.md) · [Recorded retention](#recorded-retention)
 
-The [programmer primer](primer.md) contains thirty runnable lessons using these public headers and explicit Result checks. The [complete public interface review](public-interface.md) also contains proposed full-roadmap APIs. Its isolated `angaria::proposed` declarations are compile-only. The earlier v0 API and Session-gated messaging engine are retired.
+The [programmer primer](primer.md) uses these public headers with explicit Result checks. The [public interface review](public-interface.md) tracks proposed APIs in the compile-only `angaria::proposed` namespace.
 
 ## Headers
 
@@ -32,7 +32,7 @@ For acknowledged delivery, DeliveryToken contains the exact consumer claim, Sour
 
 ## Session creation and Registry attribution
 
-`Session::create(options, creator)` creates a new exclusive directory and returns CreatedSession with its Session and creator Task. The creator is a Process Task, consumes Task ID 1 and supplies initial Registry attribution. `Session::attach(directory)` validates the current native format and supported ABI before access. The supported profiles are Linux x86_64/ARM64 and macOS ARM64; macOS x86_64 is request-only qualification.
+`Session::create(options, creator)` creates a new exclusive directory and returns CreatedSession with its Session and creator Task. The creator is a Process Task, consumes Task ID 1 and supplies initial Registry attribution. `Session::attach(directory)` validates the current native format and supported ABI before access. See [Reusing a Session](milestones/milestone-10-native-qualification.md#reusing-a-session) for the conditions on attachment.
 
 SessionOptions `_maxLogBytes` bounds administrative definitions/journal bytes. `_producerLogBytes` and `_producerLogPublications` bound each producing Task's accepted-message reservation separately, defaulting to 64 MiB and 65,536. Bounds bind at creation. Returning Queue credit or acknowledging processing does not reclaim immutable log space.
 
@@ -40,7 +40,7 @@ SessionOptions `_maxLogBytes` bounds administrative definitions/journal bytes. `
 
 ## File-based Sessions
 
-`Session::create_from_file(configuration, creatorName)` parses TOML through cpptoml, validates the complete effective setup and publishes no partial Session on failure. `Session::attach_from_file(configuration)` validates immutable effective settings and supplied definitions without registering or changing them. Relative Session paths resolve from the configuration file's parent. See [the complete configuration schema](configuration.md), including acknowledgment overrides and producer-log reservations.
+`Session::create_from_file(configuration, creatorName)` parses TOML through cpptoml, validates the complete effective setup and publishes no partial Session on failure. `Session::attach_from_file(configuration)` validates immutable effective settings and supplied definitions without registering or changing them. Relative Session paths resolve from the configuration file's parent. Pass `FileAttachmentPolicy::ExactWireLayout` for an application that needs to check the exact ordered layout of every supplied schema. See [the complete configuration schema](configuration.md), including acknowledgment overrides and producer-log reservations.
 
 ## Capacity defaults and named setters
 
@@ -89,6 +89,8 @@ The first successful endpoint opening or publication-ID issuance seals an author
 ## Current and historical Registry snapshots
 
 `Registry::snapshot(revision)` returns an owning coherent definition snapshot: Tasks, Fields, exact schemas, topology states and membership. Omission selects current Registry revision; zero is InvalidArgument and a future revision is NotFound. Historical cuts preserve definitions and topology at that Registry revision. They do not reconstruct earlier Task liveness, message-log tails or consumer receive order.
+
+Use `Registry::task_status(id)` for one current ownership observation or `Registry::task_statuses()` for all registered Tasks in Task ID order. The batch validates the Task catalog once under the Registry gate. It samples the native claims during that call, so a process can exit before its result is used. Both queries return the last attachment details for a detached Task when available. Thread ownership also depends on the live parent Process incarnation. The [operator command](operator-inspection.md) reports this ownership observation separately from its topology snapshot.
 
 Snapshots retain no Task claim and remain usable after native handles close. Session attachment and snapshot acquisition may validate/recover administrative state. General foreign-ABI or physically read-only Session attachment is not supplied by these APIs.
 
@@ -166,6 +168,10 @@ Open an Active Publishing set with the producer Task's `open_publishing_set` usi
 Accepted DestinationOutcome values include optional `_queueSequence`. `QueueWriter::acknowledged_sequence()` returns a committed processing lower bound for that same Queue; it may lag after interruption. Comparing that watermark with an accepted destination's Queue sequence lets a producer observe certified progress. Compare neither another Queue nor PublicationId's producer sequence. Unacknowledged mode returns UnsupportedPolicy for this query. It is separate from send acceptance and transport credit, and a caller must not turn a lagging watermark into a rejection claim.
 
 ## Frozen accepted logs and replay
+
+For a targeted cut, call `LogArchive::capture_queue_producer(session, queue, limits)`. This captures only the selected Queue's producer. It preserves the matching schema catalog and the producer's full native destination outcomes. On the archive, call `replay_queue(queue, firstSequence, lastSequence)` for an inclusive Queue sequence range or omit the last sequence to read through the cut. Requests into an expired prefix and ephemeral Queues return `HistoryUnavailable`. A range beyond the cut returns `NotFound`. With an omitted end, the immediate successor to the cut yields an empty cursor. `inspect_queue` renders the selected records using the same bounded inspection as `inspect`.
+
+`Session::recorded_producer_status(task, limits)` reports committed physical record and byte usage, retained original publication IDs, and accepted sequence bounds for that producer's Queues. `Session::queue_pressure(queue, limits)` reports sampled accepted and returned transport sequences. The difference reports lag for an allowed-loss Queue. A reliable recorded or live ephemeral Queue also reports available credits. An ephemeral sample applies to a live mapping and is unavailable after the mapping ends. Each call has its own observation boundary and takes no Task or endpoint claim. [Operator contract](operator-inspection.md)
 
 `LogArchive::capture_live(session, limits)` captures the retained accepted records of an already admitted Session. Each producer has its own retained start and committed-tail cut. A capture keeps each eligible producer's reclamation guard until the archive and its last cursor are destroyed. Administrative Session attachment and capture setup require the supported native profile. Each producer is captured independently of other producers and of consumer execution order.
 

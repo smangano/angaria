@@ -237,7 +237,7 @@ Step 3.6's [message exchange walkthrough](process-exchange.md) extends public qu
 
 Step 4.9's [combined qualification](native-qualification.md) adds independent producer/consumer replacement, repeated recovery, ring wrap, full-log progress, and real operating-system growth refusal. Step 4.10's [native pipeline](native-pipeline.md) carries application messages through native Queues using the public API. The [performance measurements](native-performance.md) report costs for specified workloads; they do not enlarge the supported policy or recovery boundary. The [milestone completion audit](milestones/milestone-4-completion.md) distinguishes these guarantees from later roadmap work.
 
-The native adapter recognizes these little-endian 64-bit profiles, each requiring an always-lock-free eight-byte atomic implementation. Queue operations still use the shared mutation gate and journal; this atomic-word requirement is not a lock-free or wait-free guarantee for an application operation.
+The native adapter recognizes these little-endian 64-bit profiles, each requiring an always-lock-free eight-byte atomic implementation. This atomic requirement applies to individual shared words. The public runtime documents the coordination requirements of each operation. [Public runtime](public-runtime-admission.md)
 
 | OS and CPU | ABI profile | Hosted qualification job |
 | --- | --- | --- |
@@ -248,7 +248,7 @@ The native adapter recognizes these little-endian 64-bit profiles, each requirin
 
 Linux x86_64 runs automatically through [ci.yml](../.github/workflows/ci.yml). Linux ARM64 and macOS ARM64 run automatically through [native-profiles.yml](../.github/workflows/native-profiles.yml). macOS x86_64 runs only when requested through [macos-x86_64.yml](../.github/workflows/macos-x86_64.yml). These use [GitHub-hosted standard runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). Every requested or automatic job runs the full test suite, including the public walkthroughs, on its actual architecture. Qualification evidence is the passing run for the relevant commit/profile, rather than recognition of an ABI code alone. Live attachment continues to require the recorded profile to match the process's native adapter.
 
-These runs exercise process termination on the runners' coherent local filesystems. They do not establish power-loss durability, network-filesystem support, arbitrary fork safety, foreign-profile live attachment, or later scheduling behavior. The implemented profile supports two-plane storage, strict single-Queue selection, spin waiting, recovery-from-log and allowed-loss delivery, direct all-destination acceptance, and native scalar/basic-logical Field definitions. Allowed loss advances reserved terminal progress without appending records, reclaiming payload/history, changing the last actual acknowledgment time, or revoking an issued pin.
+These runs exercise process termination on the runners' coherent local filesystems. They do not establish power-loss durability, network-filesystem support, arbitrary fork safety, foreign-profile live attachment, or later scheduling behavior. See the [current policy and platform matrix](milestones/milestone-10-native-qualification.md) for the admitted runtime combinations and [Session compatibility](milestones/milestone-10-native-qualification.md#reusing-a-session) for attachment and recovery.
 
 ### Request macOS x86_64 qualification
 
@@ -260,7 +260,7 @@ With GitHub CLI:
 gh workflow run macos-x86_64.yml --repo smangano/angaria --ref main
 ```
 
-Replace `main` with the branch to qualify. Use the normal Actions run page or `gh run watch --repo smangano/angaria` to follow it. Request this run when Intel Mac qualification is needed; ordinary PRs run the other three profiles automatically.
+Replace `main` with the branch to qualify. Use the normal Actions run page or `gh run watch --repo smangano/angaria` to follow it. Request this run to qualify a build on macOS x86-64. Ordinary PRs qualify the other three platforms automatically.
 
 ## Failures and validation scope
 

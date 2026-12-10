@@ -1,0 +1,32 @@
+{
+  "archive_id": "2026-12-08-historical-benchmark-figures-supplement-ffa7549",
+  "archive_index_sha256": "d96f170e066860897fcfc3713210a79f6d36fdb056b2f6a26629f9983def03eb",
+  "checksums_sha256": "704be14f010453b87aef86a143a4bf8a2b3d51ad9f151a48ef3cf6b2ce60c983",
+  "files": [
+    {
+      "archive_path": "milestone-5-integration/loss-population.png",
+      "bytes": 142558,
+      "path": "benchmarks/results/milestone-5-integration/loss-population.png",
+      "sha256": "1ce02250ff1536952ed0d6b9d1ce9971f8777c8d58a0e448dcc5b6503f34b420"
+    },
+    {
+      "archive_path": "milestone-5-integration/matched-inputs.png",
+      "bytes": 179088,
+      "path": "benchmarks/results/milestone-5-integration/matched-inputs.png",
+      "sha256": "78e1c38f612c671f70f197824610dd5b0a7b1ea0d221f35f1208888c5749052c"
+    },
+    {
+      "archive_path": "milestone-5-integration/one-input.png",
+      "bytes": 136513,
+      "path": "benchmarks/results/milestone-5-integration/one-input.png",
+      "sha256": "8061757b9de3ad3efacc252e57ac0e1be8f86c109fb64784607f305c01d0c0ff"
+    },
+    {
+      "archive_path": "milestone-6-private-publishing/publishing-costs.png",
+      "bytes": 191581,
+      "path": "benchmarks/results/milestone-6-private-publishing/publishing-costs.png",
+      "sha256": "1bfa436d29e7f59013bba72da121206092ebeb0329087264d86904dda14f32f9"
+    }
+  ],
+  "format": "angaria-historical-figures-archive-v1"
+}

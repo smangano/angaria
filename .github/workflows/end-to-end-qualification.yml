@@ -4,13 +4,22 @@ on:
   pull_request:
     types: [labeled]
   workflow_dispatch:
+    inputs:
+      release_qualification:
+        description: Run the release transport, resource, and disk-exhaustion qualification on Linux x86-64
+        type: boolean
+        default: false
+      benchmark_overhead:
+        description: Compare the legacy and precomputed benchmark workers on Linux x86-64
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   qualification:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'qualify-end-to-end' || github.event.label.name == 'compare-nanomsg'
+    if: (github.event_name == 'workflow_dispatch' && !inputs.release_qualification && !inputs.benchmark_overhead) || github.event.label.name == 'qualify-end-to-end' || github.event.label.name == 'compare-nanomsg'
     name: Linux x86_64 end-to-end qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -63,7 +72,7 @@ jobs:
           retention-days: 14
 
   native-smoke:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'qualify-end-to-end' || github.event.label.name == 'compare-nanomsg'
+    if: (github.event_name == 'workflow_dispatch' && !inputs.release_qualification && !inputs.benchmark_overhead) || github.event.label.name == 'qualify-end-to-end' || github.event.label.name == 'compare-nanomsg'
     name: ${{ matrix.profile }} end-to-end correctness
     timeout-minutes: 25
     strategy:
@@ -116,4 +125,102 @@ jobs:
           name: end-to-end-qualification-${{ matrix.artifact }}
           path: build/e2e-results/
           if-no-files-found: warn
+          retention-days: 14
+
+  release-x86:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_qualification && !inputs.benchmark_overhead
+    name: Linux x86-64 release qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          test "$(uname -m)" = x86_64
+          sudo apt-get update
+          sudo apt-get install --yes libboost-dev libgtest-dev python3
+      - name: Build strict Release qualification targets
+        run: |
+          out="$PWD/build/release-evidence"
+          mkdir -p "$out"
+          uname -a > "$out/host.log"
+          c++ --version > "$out/compiler.log"
+          printf '%s\n' "$GITHUB_SHA" > "$out/source-commit.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" > "$out/run-id.txt"
+          bash benchmarks/run_with_log.sh "$out/configure.log" cmake -S . -B build/release-study \
+            -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror' -DBUILD_TESTING=ON \
+            -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_BUILD_IPC_COMPARISON=ON
+          cp build/release-study/CMakeCache.txt "$out/"
+          bash benchmarks/run_with_log.sh "$out/build.log" cmake --build build/release-study --parallel 3 \
+            --target angaria_loss_comparison angaria_m8_composed_qualification angaria_tests
+      - name: Exercise real exhaustion on a private 12 MiB tmpfs
+        run: |
+          out="$PWD/build/release-evidence"
+          scratch=$(mktemp -d)
+          trap 'rmdir "$scratch"' EXIT
+          bash benchmarks/run_with_log.sh "$out/isolated-volume.log" \
+            sudo unshare --mount --propagation private bash -euo pipefail -c '
+              mount -t tmpfs -o "size=12m,mode=0700,uid=$2,gid=$3" tmpfs "$1"
+              df -h "$1"
+              runuser -u "$4" -- env TMPDIR="$1" ANGARIA_ISOLATED_DISK_TEST=1 "$5" \
+                --gtest_filter=DiskLimitedProducerLog.CapacityLimitedVolumePreservesPublicReceiveReplayAndRetry
+            ' angaria-volume "$scratch" "$(id -u)" "$(id -g)" "$(id -un)" "$PWD/build/release-study/angaria_tests"
+      - name: Measure the matched and composed workloads
+        if: success() || failure()
+        run: |
+          test -x build/release-study/angaria_loss_comparison
+          bash benchmarks/results/milestone-10-release-qualification/run-measurements.sh \
+            "$PWD/build/release-study" "$PWD/build/release-evidence/measurements" 'GitHub Linux x86-64' "$GITHUB_SHA"
+      - name: Retain every attempt and verification result
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-qualification-linux-x86-64
+          path: build/release-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  benchmark-overhead-x86:
+    if: github.event_name == 'workflow_dispatch' && inputs.benchmark_overhead
+    name: Linux x86-64 benchmark overhead
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          test "$(uname -m)" = x86_64
+          sudo apt-get update
+          sudo apt-get install --yes libboost-dev libgtest-dev python3
+      - name: Build and smoke-test the comparison worker
+        run: |
+          out="$PWD/build/benchmark-overhead-evidence"
+          mkdir -p "$out"
+          printf '%s\n' "$GITHUB_SHA" > "$out/source-commit.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" > "$out/run-id.txt"
+          c++ --version > "$out/compiler.log"
+          bash benchmarks/run_with_log.sh "$out/configure.log" cmake -S . -B build/benchmark-overhead-study \
+            -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS=-Wall -Wextra -Werror' -DBUILD_TESTING=ON \
+            -DANGARIA_ENABLE_DIAGNOSTICS=OFF -DANGARIA_BUILD_IPC_COMPARISON=ON
+          bash benchmarks/run_with_log.sh "$out/build.log" cmake --build build/benchmark-overhead-study --parallel 3 \
+            --target angaria_loss_comparison
+          cp build/benchmark-overhead-study/angaria_loss_comparison "$out/"
+          bash benchmarks/run_with_log.sh "$out/legacy-smoke.log" ctest --test-dir build/benchmark-overhead-study \
+            --no-tests=error --output-on-failure -R '^(matched_input_study_schema|matched_input_smoke)$'
+      - name: Collect paired timings
+        run: |
+          bash benchmarks/results/benchmark-overhead/run-timing.sh \
+            "$PWD/build/benchmark-overhead-study/angaria_loss_comparison" \
+            "$PWD/build/benchmark-overhead-evidence/timings" 'GitHub Linux x86-64' confirm 2 3
+      - name: Retain every attempt
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: benchmark-overhead-linux-x86-64
+          path: build/benchmark-overhead-evidence/
+          if-no-files-found: error
           retention-days: 14

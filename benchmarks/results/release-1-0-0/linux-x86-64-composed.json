@@ -1,0 +1,674 @@
+{
+  "composed": {
+    "control": {
+      "active_completed_per_second": {
+        "attempt_values": [
+          25005.435408479483,
+          25005.824110400714,
+          25005.812279334277,
+          25005.82262197561,
+          25005.821820516012,
+          24125.33128450214
+        ],
+        "max": 25005.824110400714,
+        "median": 25005.817049925143,
+        "min": 24125.33128450214
+      },
+      "completed_messages": {
+        "attempt_values": [
+          16384,
+          16384,
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      },
+      "completed_per_second": {
+        "attempt_values": [
+          24186.724917622236,
+          24199.539345875786,
+          24168.319078125904,
+          24184.72122383735,
+          24186.082022851624,
+          23315.284622005856
+        ],
+        "max": 24199.539345875786,
+        "median": 24185.401623344485,
+        "min": 23315.284622005856
+      },
+      "coordinator_peak_rss_bytes": {
+        "attempt_values": [
+          24498176,
+          24498176,
+          24498176,
+          24498176,
+          24498176,
+          24498176
+        ],
+        "max": 24498176,
+        "median": 24498176.0,
+        "min": 24498176
+      },
+      "delivery_p99_ns": {
+        "attempt_values": [
+          118961,
+          118140,
+          124229,
+          120374,
+          121626,
+          123248
+        ],
+        "max": 124229,
+        "median": 121000.0,
+        "min": 118140
+      },
+      "max_catchup_ns": {
+        "attempt_values": [
+          53660,
+          53540,
+          58838,
+          54290,
+          74741,
+          53579
+        ],
+        "max": 74741,
+        "median": 53975.0,
+        "min": 53540
+      },
+      "max_maintenance_ns": {
+        "attempt_values": [
+          5582973,
+          5431709,
+          5652075,
+          5488824,
+          5601590,
+          5984368
+        ],
+        "max": 5984368,
+        "median": 5592281.5,
+        "min": 5431709
+      },
+      "max_reclaim_ns": {
+        "attempt_values": [
+          3296785,
+          3271268,
+          3485895,
+          3379097,
+          3317997,
+          3742305
+        ],
+        "max": 3742305,
+        "median": 3348547.0,
+        "min": 3271268
+      },
+      "max_reopen_ns": {
+        "attempt_values": [
+          460332,
+          469245,
+          454323,
+          473592,
+          441784,
+          471239
+        ],
+        "max": 473592,
+        "median": 464788.5,
+        "min": 441784
+      },
+      "order_consumer_peak_rss_bytes": {
+        "attempt_values": [
+          6459392,
+          6455296,
+          6504448,
+          6541312,
+          6463488,
+          6557696
+        ],
+        "max": 6557696,
+        "median": 6483968.0,
+        "min": 6455296
+      },
+      "order_deliveries_during_telemetry_flood": {
+        "attempt_values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0,
+        "median": 0.0,
+        "min": 0
+      },
+      "order_deliveries_while_telemetry_absent": {
+        "attempt_values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0,
+        "median": 0.0,
+        "min": 0
+      },
+      "order_producer_peak_rss_bytes": {
+        "attempt_values": [
+          7184384,
+          7147520,
+          7012352,
+          7073792,
+          6955008,
+          7090176
+        ],
+        "max": 7184384,
+        "median": 7081984.0,
+        "min": 6955008
+      },
+      "order_queue_full_retries": {
+        "attempt_values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0,
+        "median": 0.0,
+        "min": 0
+      },
+      "peak_allocated_order_bytes": {
+        "attempt_values": [
+          1478656,
+          1478656,
+          1478656,
+          1478656,
+          1478656,
+          1478656
+        ],
+        "max": 1478656,
+        "median": 1478656.0,
+        "min": 1478656
+      },
+      "remaining_allocated_order_bytes": {
+        "attempt_values": [
+          69632,
+          69632,
+          69632,
+          69632,
+          69632,
+          69632
+        ],
+        "max": 69632,
+        "median": 69632.0,
+        "min": 69632
+      },
+      "remaining_filesystem_allocated_order_bytes": {
+        "attempt_values": [
+          69632,
+          69632,
+          69632,
+          69632,
+          69632,
+          69632
+        ],
+        "max": 69632,
+        "median": 69632.0,
+        "min": 69632
+      },
+      "retained_archive_records": {
+        "attempt_values": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ],
+        "max": 32,
+        "median": 32.0,
+        "min": 32
+      },
+      "scheduled_delivery_p99_ns": {
+        "attempt_values": [
+          125035,
+          130703,
+          132221,
+          128579,
+          125417,
+          60265713
+        ],
+        "max": 60265713,
+        "median": 129641.0,
+        "min": 125035
+      },
+      "telemetry_mapping_bytes_per_generation": {
+        "attempt_values": [
+          73728,
+          73728,
+          73728,
+          73728,
+          73728,
+          73728
+        ],
+        "max": 73728,
+        "median": 73728.0,
+        "min": 73728
+      },
+      "telemetry_producer_peak_rss_bytes": {
+        "attempt_values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0,
+        "median": 0.0,
+        "min": 0
+      },
+      "telemetry_queue_full_rejections": {
+        "attempt_values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0,
+        "median": 0.0,
+        "min": 0
+      },
+      "telemetry_queue_resets": {
+        "attempt_values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0,
+        "median": 0.0,
+        "min": 0
+      },
+      "telemetry_replacement_ns": {
+        "attempt_values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0,
+        "median": 0.0,
+        "min": 0
+      }
+    },
+    "pressure": {
+      "active_completed_per_second": {
+        "attempt_values": [
+          25005.77808379874,
+          25005.805066205714,
+          25005.823003623056,
+          25005.75575752299,
+          25005.770260056546,
+          25005.800333785006
+        ],
+        "max": 25005.823003623056,
+        "median": 25005.789208791874,
+        "min": 25005.75575752299
+      },
+      "completed_messages": {
+        "attempt_values": [
+          16384,
+          16384,
+          16384,
+          16384,
+          16384,
+          16384
+        ],
+        "max": 16384,
+        "median": 16384.0,
+        "min": 16384
+      },
+      "completed_per_second": {
+        "attempt_values": [
+          23994.014442378644,
+          23960.466797509962,
+          23973.38500081639,
+          23948.550048309593,
+          23763.030453905893,
+          23992.547139318187
+        ],
+        "max": 23994.014442378644,
+        "median": 23966.925899163176,
+        "min": 23763.030453905893
+      },
+      "coordinator_peak_rss_bytes": {
+        "attempt_values": [
+          24498176,
+          24498176,
+          24498176,
+          24498176,
+          24498176,
+          24498176
+        ],
+        "max": 24498176,
+        "median": 24498176.0,
+        "min": 24498176
+      },
+      "delivery_p99_ns": {
+        "attempt_values": [
+          138000,
+          142175,
+          147684,
+          148125,
+          142496,
+          151039
+        ],
+        "max": 151039,
+        "median": 145090.0,
+        "min": 138000
+      },
+      "max_catchup_ns": {
+        "attempt_values": [
+          53208,
+          54170,
+          53740,
+          53229,
+          59568,
+          53449
+        ],
+        "max": 59568,
+        "median": 53594.5,
+        "min": 53208
+      },
+      "max_maintenance_ns": {
+        "attempt_values": [
+          7022566,
+          7641563,
+          7335991,
+          7235772,
+          12678016,
+          7117206
+        ],
+        "max": 12678016,
+        "median": 7285881.5,
+        "min": 7022566
+      },
+      "max_reclaim_ns": {
+        "attempt_values": [
+          3751088,
+          4430144,
+          4109770,
+          4014479,
+          9085502,
+          3779741
+        ],
+        "max": 9085502,
+        "median": 4062124.5,
+        "min": 3751088
+      },
+      "max_reopen_ns": {
+        "attempt_values": [
+          501273,
+          490316,
+          442405,
+          446732,
+          551888,
+          490787
+        ],
+        "max": 551888,
+        "median": 490551.5,
+        "min": 442405
+      },
+      "order_consumer_peak_rss_bytes": {
+        "attempt_values": [
+          6504448,
+          6471680,
+          6541312,
+          6557696,
+          6496256,
+          6508544
+        ],
+        "max": 6557696,
+        "median": 6506496.0,
+        "min": 6471680
+      },
+      "order_deliveries_during_telemetry_flood": {
+        "attempt_values": [
+          15985,
+          15985,
+          15985,
+          15983,
+          15972,
+          15984
+        ],
+        "max": 15985,
+        "median": 15984.5,
+        "min": 15972
+      },
+      "order_deliveries_while_telemetry_absent": {
+        "attempt_values": [
+          252,
+          252,
+          252,
+          252,
+          252,
+          252
+        ],
+        "max": 252,
+        "median": 252.0,
+        "min": 252
+      },
+      "order_producer_peak_rss_bytes": {
+        "attempt_values": [
+          7151616,
+          7098368,
+          6815744,
+          6914048,
+          7069696,
+          7061504
+        ],
+        "max": 7151616,
+        "median": 7065600.0,
+        "min": 6815744
+      },
+      "order_queue_full_retries": {
+        "attempt_values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "max": 0,
+        "median": 0.0,
+        "min": 0
+      },
+      "peak_allocated_order_bytes": {
+        "attempt_values": [
+          1478656,
+          1478656,
+          1478656,
+          1478656,
+          1478656,
+          1478656
+        ],
+        "max": 1478656,
+        "median": 1478656.0,
+        "min": 1478656
+      },
+      "remaining_allocated_order_bytes": {
+        "attempt_values": [
+          69632,
+          69632,
+          69632,
+          69632,
+          69632,
+          69632
+        ],
+        "max": 69632,
+        "median": 69632.0,
+        "min": 69632
+      },
+      "remaining_filesystem_allocated_order_bytes": {
+        "attempt_values": [
+          69632,
+          69632,
+          69632,
+          69632,
+          69632,
+          69632
+        ],
+        "max": 69632,
+        "median": 69632.0,
+        "min": 69632
+      },
+      "retained_archive_records": {
+        "attempt_values": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ],
+        "max": 32,
+        "median": 32.0,
+        "min": 32
+      },
+      "scheduled_delivery_p99_ns": {
+        "attempt_values": [
+          155803,
+          155199,
+          157244,
+          157548,
+          156055,
+          167465
+        ],
+        "max": 167465,
+        "median": 156649.5,
+        "min": 155199
+      },
+      "telemetry_mapping_bytes_per_generation": {
+        "attempt_values": [
+          73728,
+          73728,
+          73728,
+          73728,
+          73728,
+          73728
+        ],
+        "max": 73728,
+        "median": 73728.0,
+        "min": 73728
+      },
+      "telemetry_producer_peak_rss_bytes": {
+        "attempt_values": [
+          6668288,
+          6582272,
+          6553600,
+          6623232,
+          6545408,
+          6598656
+        ],
+        "max": 6668288,
+        "median": 6590464.0,
+        "min": 6545408
+      },
+      "telemetry_queue_full_rejections": {
+        "attempt_values": [
+          8561408,
+          8370432,
+          7950336,
+          7894016,
+          8057344,
+          9282816
+        ],
+        "max": 9282816,
+        "median": 8213888.0,
+        "min": 7894016
+      },
+      "telemetry_queue_resets": {
+        "attempt_values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "max": 1,
+        "median": 1.0,
+        "min": 1
+      },
+      "telemetry_replacement_ns": {
+        "attempt_values": [
+          15955362,
+          15997786,
+          15931117,
+          16051655,
+          16544495,
+          16034199
+        ],
+        "max": 16544495,
+        "median": 16015992.5,
+        "min": 15931117
+      }
+    }
+  },
+  "composed_paired_change_percent": {
+    "completed_per_second": {
+      "attempt_values": [
+        -0.7967613469783363,
+        -0.987921897804922,
+        -0.8065686185264931,
+        -0.9765304852676127,
+        -1.749152957250466,
+        2.9048005559113133
+      ],
+      "max": 2.9048005559113133,
+      "median": -0.8915495518970529,
+      "min": -1.749152957250466
+    },
+    "delivery_p99_ns": {
+      "attempt_values": [
+        16.00440480493608,
+        20.344506517690885,
+        18.880454644245702,
+        23.0539817568578,
+        17.159160048016055,
+        22.548844605997665
+      ],
+      "max": 23.0539817568578,
+      "median": 19.612480580968295,
+      "min": 16.00440480493608
+    },
+    "scheduled_delivery_p99_ns": {
+      "attempt_values": [
+        24.607509897228773,
+        18.74172742783258,
+        18.92513292139675,
+        22.53011767084827,
+        24.42890517234506,
+        -99.72212226212275
+      ],
+      "max": 24.607509897228773,
+      "median": 20.72762529612251,
+      "min": -99.72212226212275
+    }
+  },
+  "verified_attempts": 12
+}

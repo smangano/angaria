@@ -114,7 +114,7 @@ namespace angaria::detail
     }
     if (const auto& cached = access._session->_recordedResources; cached && sealed != 0)
     {
-      if (cached->_catalog._revision != sealed)
+      if (cached->_catalog->_revision != sealed)
       {
         runtime_fail(ErrorCode::IoError, "registry.seal", "Cached catalog differs from its committed seal");
       }
@@ -126,7 +126,9 @@ namespace angaria::detail
     const auto schemas = runtime_schemas(access, fields, tasks);
     const auto topology = runtime_topology(access);
     auto resources = std::make_shared<RecordedSessionResources>();
-    auto& catalog = resources->_catalog;
+    const auto newCatalog = std::make_shared<RegistrySnapshot>();
+    auto& catalog = *newCatalog;
+    resources->_catalog = newCatalog;
     catalog._revision = access._snapshot._revision;
     catalog._currentRevision = access._snapshot._revision;
     for (const auto& task : tasks)
@@ -352,7 +354,7 @@ namespace angaria::detail
       options._queue = queue._id;
       options._source = source->_id;
       options._consumer = source->_descriptor._owner;
-      options._catalog = catalog;
+      options._catalog = resources->_catalog;
       options._capacity = capacity;
       options._priority = queue._descriptor._priority;
       options._delivery = *queue._descriptor._delivery;
@@ -466,3 +468,53 @@ namespace angaria::detail
     return resources;
   }
 } // namespace angaria::detail
+
+namespace angaria
+{
+  Result<RecordedProducerStatus> Session::recorded_producer_status(TaskId producer, ResourceScanLimits limits) const
+  {
+    try
+    {
+      using namespace detail;
+      if (producer == TaskId::Invalid || limits._maxBytes < recorded::producer_header_bytes || limits._maxRecords == 0)
+      {
+        runtime_fail(ErrorCode::InvalidArgument, "producer.status",
+                     "A producer ID and scan limits permitting a complete control header and a record are required");
+      }
+      std::shared_ptr<const RecordedSessionResources> resources;
+      {
+        RuntimeAccess access(_state);
+        resources = runtime_recorded_resources(access, TaskClaim{});
+      }
+      const auto found = resources->_producers.find(producer);
+      if (found == resources->_producers.end() || found->second._options._queues.empty())
+      {
+        if (std::ranges::none_of(resources->_catalog->_tasks, [producer](const auto& task)
+            {
+              return task._id == producer;
+            }))
+        {
+          runtime_fail(ErrorCode::NotFound, "producer.status", "Task is absent from the sealed catalog");
+        }
+        if (std::ranges::any_of(resources->_ephemeralQueues, [producer](const auto& queue)
+            {
+              return queue.second._producer == producer;
+            }))
+        {
+          runtime_fail(ErrorCode::HistoryUnavailable, "producer.status", "Ephemeral Queue payload history is unavailable");
+        }
+        runtime_fail(ErrorCode::NotActive, "producer.status", "Task has no outgoing recorded Queue");
+      }
+      const auto& binding = found->second;
+      // Administrative coordination ends before the log scan. The reader
+      // keeps only a read-only mapping and the shared retention guard.
+      auto reader = runtime_value(recorded::ProducerLogReader::open(binding._paths._log, binding._options, true,
+          recorded::ProducerScanBounds{limits._maxBytes, limits._maxRecords}));
+      return reader.resource_status();
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+} // namespace angaria

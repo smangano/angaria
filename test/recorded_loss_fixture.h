@@ -17,7 +17,7 @@ namespace angaria::test_support
     auto source = recovery_source_options(directory,
         markerOnly ? SelectionPolicy::Strict : SelectionPolicy::RoundRobin, sharedProducer,
         {0x0102030405060708, 0x1112131415161718}, acknowledged);
-    auto catalog = source._inputs.front()._catalog;
+    auto catalog = *source._inputs.front()._catalog;
     catalog._queues[0]._descriptor._delivery = DeliveryPolicy::AllowLoss;
     if (markerOnly)
     {
@@ -27,7 +27,7 @@ namespace angaria::test_support
     }
     for (std::size_t input = 0; input < source._inputs.size(); ++input)
     {
-      source._inputs[input]._catalog = catalog;
+      source._inputs[input]._catalog = std::make_shared<const RegistrySnapshot>(catalog);
       source._inputs[input]._delivery = input == 0 ? DeliveryPolicy::AllowLoss : DeliveryPolicy::RecoverFromLog;
       source._inputs[input]._priority = catalog._queues[input]._descriptor._priority;
     }

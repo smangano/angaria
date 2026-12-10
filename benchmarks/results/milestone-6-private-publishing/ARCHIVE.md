@@ -2,7 +2,7 @@
 
 Archive ID **`2026-11-30-step-6-2-7ae3e91`**. The permanent copy is in the maintainer's Angaria benchmark archive. The [catalog](archive-catalog.json) records the path, byte count and SHA-256 of every preserved payload and binds the archive index and checksum file.
 
-The primary evidence contains **1,458 payloads** totaling **15,566,702 bytes**. A separate pass reread the NAS copy and matched the size and SHA-256 of every payload.
+The primary evidence contains **1,458 payloads** totaling **15,566,702 bytes**. A separate pass reread the archived copy and matched the size and SHA-256 of every payload.
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to the local directory for that archive ID. Follow the [common restoration procedure](../README.md#restore-archived-evidence), passing `milestone-6-private-publishing` and `benchmarks/results/milestone-6-private-publishing/archive-catalog.json`. The source tree restores under `benchmarks/results/milestone-6-private-publishing/raw/`. `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux rechecks the archive from its root.
 
@@ -20,7 +20,7 @@ The original commands, preflights, build inputs and correctness logs are retaine
 
 ## Reopen diagnosis
 
-Archive **`2026-11-30-step-6-2-reopen-diagnosis-7ae3e91`** holds the separate Neo ablations, timed phase instrumentation and allocation traces. Restore it separately using the [diagnostic catalog](diagnostic-archive-catalog.json) and the same common restoration procedure. It restores under `raw/reopen-diagnosis/` beside the original cohorts. Pass both verified main `summary.json` files and an output PNG to `raw/reopen-diagnosis/tools/plot_m62_publishing.py` to regenerate the final figure with Matplotlib.
+Archive **`2026-11-30-step-6-2-reopen-diagnosis-7ae3e91`** holds the separate Linux ARM64 ablations, timed phase instrumentation and allocation traces. Restore it separately using the [diagnostic catalog](diagnostic-archive-catalog.json) and the same common restoration procedure. It restores under `raw/reopen-diagnosis/` beside the original cohorts. Pass both verified main `summary.json` files and an output PNG to `raw/reopen-diagnosis/tools/plot_m62_publishing.py` to regenerate the final figure with Matplotlib.
 
 This second archive contains **1,070 payloads** totaling **6,156,758 bytes**. A separate size and SHA-256 reread passed for every payload. The instrumented source changes, object substitution proof, original failed tracer attempts and same-binary allocator environments are preserved beside the raw results. Reconstruct the six timed cohorts and the default/controlled allocation routes as follows.
 

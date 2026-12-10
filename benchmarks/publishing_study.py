@@ -790,7 +790,7 @@ def verify_build(entry, output):
             entry["executable_sha256_after"] == entry["build"]["sha256"]["executable"],
             "Source or executable provenance changed")
     for name, digest in entry["build"]["sha256"].items():
-        if name not in ("angaria.a", "nanomsg.a", "executable"):
+        if name not in ipc.BINARY_BUILD_INPUTS:
             require(name == Path(name).name and sha256(output / "provenance" / name) == digest, "Build evidence changed")
 
 

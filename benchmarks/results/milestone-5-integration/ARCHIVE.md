@@ -2,7 +2,7 @@
 
 Archive ID **`2026-11-30-milestone-5-integration-d5a0325`**. The archive holds the original measured cohorts, build and test logs, and any interrupted or failed attempts. The private archive path is configured locally. Use the [archive catalog](archive-catalog.json) to check each archived file's SHA-256 and byte count.
 
-The sealed snapshot lists **9,859 payloads** totaling **10,458,982,252 bytes**. A separate pass rereads the NAS copy and verifies each payload against the source size and digest.
+The sealed snapshot lists **9,859 payloads** totaling **10,458,982,252 bytes**. A separate pass rereads the archived copy and verifies each payload against the source size and digest.
 
 From the archive root, `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux rechecks the payload digests. The catalog also binds the archive index and `SHA256SUMS` itself.
 
@@ -13,7 +13,7 @@ Run each strict validator against the restored cohort directory. The verified pl
 | Cohort | Strict verification | Regenerate derived results |
 | --- | --- | --- |
 | Ordinary one-input | `python3 -B benchmarks/run_end_to_end.py verify "$cohort"` | Run the same command with `render` for tables and figures. |
-| Fixed-total one/two inputs | `python3 -B benchmarks/matched_input_study.py verify "$cohort"` | Run with `summarize` for a regenerated summary. The [matched-input plotter](../../plot_matched_inputs.py) accepts verified `mac` and `neo` cohorts of the same revision. |
+| Fixed-total one/two inputs | `python3 -B benchmarks/matched_input_study.py verify "$cohort"` | Run with `summarize` for a regenerated summary. The [matched-input plotter](../../plot_matched_inputs.py) accepts verified `mac` and Linux ARM64 cohorts of the same revision. |
 | Skewed Source selection | `python3 -B benchmarks/source_selection_study.py verify "$cohort"` | Run with `render` for summary plots. |
 | Configured allowed loss | `python3 -B benchmarks/loss_study.py verify "$cohort"` | Run with `summarize` for a regenerated summary. |
 | Completion cost guards | `python3 -B benchmarks/completion_guard_study.py verify "$cohort"` | The verifier checks original commands, executable identity, XML and cycle observations. |
@@ -30,14 +30,14 @@ python3 -B "$evidence/tools/plot_integration.py" \
   /path/to/new/summary/comparison-complete.json /path/to/new/figures --verified
 ```
 
-For the paired Mac ordinary confirmation, use the archived `tools/ordinary_confirmation.py` with `--head-root` pointing to an exact `0.5.9` checkout, followed by `verify "$evidence/mac/ordinary-confirmation"`. The separate high-credit tail analysis reads the verified original sidecars in that directory.
+For the paired macOS ARM64 ordinary confirmation, use the archived `tools/ordinary_confirmation.py` with `--head-root` pointing to an exact `0.5.9` checkout, followed by `verify "$evidence/mac/ordinary-confirmation"`. The separate high-credit tail analysis reads the verified original sidecars in that directory.
 
 ```sh
 python3 -B "$evidence/tools/ordinary_credit_tail.py" "$evidence/mac/ordinary-confirmation"
 python3 -B "$evidence/tools/ordinary_credit_phase.py" "$evidence/mac/ordinary-confirmation"
 ```
 
-Reconstruct the analogous Neo boundary analysis with the canonical, serial one-input cohorts. The repository argument supplies both measured commit objects.
+Reconstruct the analogous Linux ARM64 boundary analysis with the canonical, serial one-input cohorts. The repository argument supplies both measured commit objects.
 
 ```sh
 python3 -B "$evidence/tools/ordinary_canonical_phase.py" --repo . \
@@ -54,4 +54,4 @@ python3 -B "$evidence/mac-prefault/prefault_phase.py" "$evidence/mac-prefault/pa
 
 Use `tools/plot_credit_boundaries.py` with the sequence-aligned JSON from the ordinary and eager-init analyses, then the output PNG filename, to rebuild the receipt-boundary figure.
 
-For the Mac's targeted selector and loss confirmations, run `source_selection_study.py verify` on each `mac-weighted/skew-*/` cohort and `loss_study.py verify` on each `mac/loss-confirmation/pair-*/` cohort. The original drivers and exit logs are retained beside them. The optional loss duplicate check in `neo/NEO-LOSS-DUPLICATES.json` records the equality of original uncompressed trials and their compressed members. The archive preserves both copies and the interrupted stock fixed-total files.
+For the macOS ARM64's targeted selector and loss confirmations, run `source_selection_study.py verify` on each `mac-weighted/skew-*/` cohort and `loss_study.py verify` on each `mac/loss-confirmation/pair-*/` cohort. The original drivers and exit logs are retained beside them. The optional loss duplicate check in `neo/NEO-LOSS-DUPLICATES.json` records the equality of original uncompressed trials and their compressed members. The archive preserves both copies and the interrupted stock fixed-total files.

@@ -35,7 +35,7 @@ namespace angaria::detail::recorded
     ProducerLogOptions _log;
     // Supplied by the checked, sealed catalog owner. No endpoint consults
     // Session or reconstructs this snapshot during normal communication.
-    RegistrySnapshot _catalog;
+    std::shared_ptr<const RegistrySnapshot> _catalog;
     QueueId _queue{};
     SourceQueueSetId _source{};
     TaskId _consumer{};
@@ -49,6 +49,8 @@ namespace angaria::detail::recorded
     // single-schema shorthand above.
     std::vector<RecordedSchemaBinding> _schemaBindings;
   };
+
+  Result<QueuePressureStatus> queue_pressure(const RecordedQueueOptions& options, ResourceScanLimits limits);
 
   class RecordedQueueObserver;
   class SourceNotification;

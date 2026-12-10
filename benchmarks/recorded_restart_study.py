@@ -20,6 +20,7 @@ import xml.etree.ElementTree as ET
 
 from producer_log_append_study import (cache_entries, describe, digest, git, load_json,
                                       require, sha256, source_snapshot, write_json)
+from run_ipc_comparison import angaria_library
 
 HISTORIES, SAMPLES, CYCLES = (0, 128, 4096), 5, 64
 COSTS = ("baseline_id_send_lookup_receive_ns", "producer_open_ns", "consumer_open_ns",
@@ -140,7 +141,7 @@ def collect(options):
     require(entries.get("CMAKE_BUILD_TYPE", {}).get("value") == "Release", "requires Release")
     require(all(entries.get(k, {}).get("value", "").upper() in ("OFF", "FALSE", "NO", "0") for k in
                 ("ANGARIA_ENABLE_DIAGNOSTICS", "ANGARIA_ENABLE_CACHEGRIND")), "requires diagnostics/Cachegrind explicitly OFF")
-    inputs = [binary, build / "libangaria.a", *scripts, build / "CMakeCache.txt"]
+    inputs = [binary, angaria_library(build), *scripts, build / "CMakeCache.txt"]
     inputs += [p for p in (build / "build.ninja", build / "CMakeFiles/rules.ninja",
                *(build / "CMakeFiles" / (target + ".dir") / name for target in
                  ("angaria", "angaria_recorded_queue_performance") for name in ("flags.make", "link.txt"))) if p.is_file()]

@@ -1,6 +1,6 @@
 # Raw evidence and restoration
 
-Archive ID: **`2026-11-29-step-5-6-matched-inputs`**. The private NAS location is configured locally. The [catalog](archive-catalog.json) maps retained payloads to their archive-relative paths, byte counts and SHA-256 hashes, and binds the immutable archive index/checksum files. Reports, plots, compact measurements and provenance stay in Git. Raw sidecars, compressed attempts, complete source/build evidence, binaries and original preflight diagnostics remain on the NAS.
+Archive ID: **`2026-11-29-step-5-6-matched-inputs`**. The archive location is configured locally. The [catalog](archive-catalog.json) maps retained payloads to their archive-relative paths, byte counts and SHA-256 hashes, and binds the immutable archive index/checksum files. Reports, plots, compact measurements and provenance stay in Git. Raw sidecars, compressed attempts, complete source/build evidence, binaries and original preflight diagnostics remain on the archive.
 
 The completed archive retains **664 payloads / 3,571,241,711 bytes**, with every copied payload reread and checked against its original size/SHA-256. The main snapshot has 644 payloads; its separate 20-file publication-preparation supplement preserves later workflow diagnostics and final rendering logs without rewriting the main indexes. Both hosts' manifests and all 72 compressed raw-attempt hashes match the checked-in derived provenance and catalog.
 

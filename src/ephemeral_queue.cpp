@@ -6,7 +6,9 @@
 #include "ephemeral_geometry.h"
 #include "message_retention.h"
 #include "native_atomic.h"
+#include "native_identity.h"
 #include "public_runtime.h"
+#include "queue_pressure_sampling.h"
 
 #include <algorithm>
 #include <array>
@@ -41,11 +43,13 @@ namespace angaria::detail
 
     using Clock = std::chrono::steady_clock;
 
-    constexpr std::uint64_t region_magic = 0x31514853474e4141; // Shared Queue ABI v1.
+    constexpr std::uint64_t region_magic = 0x32514853474e4141; // Shared Queue ABI v2.
     constexpr std::size_t released_offset = 64;
     constexpr std::size_t published_offset = 128;
     constexpr std::size_t writer_claim_offset = 192;
     constexpr std::size_t source_claim_offset = 200;
+    constexpr std::size_t generation_high_offset = 208;
+    constexpr std::size_t generation_low_offset = 216;
     constexpr std::uint64_t retired = std::uint64_t{1} << 63;
     constexpr std::uint64_t sequence_limit = retired - 1;
 
@@ -178,11 +182,10 @@ namespace angaria::detail
       return descriptor;
     }
 
-    std::unique_ptr<Region> map_region(std::unique_ptr<mapped::CoordinationDescriptor> descriptor,
-                                       std::size_t bytes)
+    void validate_region_descriptor(int descriptor, std::size_t bytes)
     {
       struct stat info{};
-      if (::fstat(descriptor->_fd, &info) != 0)
+      if (::fstat(descriptor, &info) != 0)
       {
         native_failure(errno, "Could not inspect the shared Queue");
       }
@@ -191,12 +194,18 @@ namespace angaria::detail
         runtime_fail(ErrorCode::IoError, "ephemeral.region", "Shared Queue size or owner differs from the sealed topology");
       }
 #if defined(__linux__)
-      const auto seals = ::fcntl(descriptor->_fd, F_GET_SEALS);
+      const auto seals = ::fcntl(descriptor, F_GET_SEALS);
       if (seals < 0 || (seals & (F_SEAL_GROW | F_SEAL_SHRINK)) != (F_SEAL_GROW | F_SEAL_SHRINK))
       {
         runtime_fail(ErrorCode::IoError, "ephemeral.region", "Shared Queue has no fixed-size memory reservation");
       }
 #endif
+    }
+
+    std::unique_ptr<Region> map_region(std::unique_ptr<mapped::CoordinationDescriptor> descriptor,
+                                       std::size_t bytes)
+    {
+      validate_region_descriptor(descriptor->_fd, bytes);
       auto region = std::make_unique<Region>();
       region->_descriptor = std::move(descriptor);
       auto* address = ::mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_SHARED, region->_descriptor->_fd, 0);
@@ -227,31 +236,38 @@ namespace angaria::detail
       {
         write_unsigned_le<std::uint64_t>(region->_bytes, index * sizeof(std::uint64_t), words[index]);
       }
+      const auto generation = new_native_identity();
+      write_unsigned_le<std::uint64_t>(region->_bytes, generation_high_offset, generation._high);
+      write_unsigned_le<std::uint64_t>(region->_bytes, generation_low_offset, generation._low);
       return region;
     }
 
-    void check_identity(const Region& region, const EphemeralQueueResources& options, SessionId session)
+    void check_identity(std::span<const std::byte> header, const EphemeralQueueResources& options, SessionId session)
     {
       const auto words = identity_words(options, session);
       for (std::size_t index = 0; index < words.size(); ++index)
       {
-        if (read_unsigned_le<std::uint64_t>(region._bytes, index * sizeof(std::uint64_t)) != words[index])
+        if (read_unsigned_le<std::uint64_t>(header, index * sizeof(std::uint64_t)) != words[index])
         {
           runtime_fail(ErrorCode::IoError, "ephemeral.region", "Shared Queue identity differs from the sealed topology");
         }
       }
     }
 
-    std::filesystem::path broker_base(SessionId session, QueueId queue)
+    std::filesystem::path broker_base(SessionId session, QueueId queue, bool createDirectory)
     {
       const auto directory = std::filesystem::path{"/tmp"} / ("angaria-eq-" + std::to_string(::geteuid()));
-      if (::mkdir(directory.c_str(), 0700) != 0 && errno != EEXIST)
+      if (createDirectory && ::mkdir(directory.c_str(), 0700) != 0 && errno != EEXIST)
       {
         native_failure(errno, "Could not create the private Queue rendezvous directory");
       }
       struct stat info{};
       if (::lstat(directory.c_str(), &info) != 0)
       {
+        if (!createDirectory && errno == ENOENT)
+        {
+          return {};
+        }
         native_failure(errno, "Could not inspect the Queue rendezvous directory");
       }
       if (!S_ISDIR(info.st_mode) || info.st_uid != ::geteuid() || (info.st_mode & 0777) != 0700)
@@ -280,7 +296,7 @@ namespace angaria::detail
       if (descriptor)
       {
         auto region = map_region(std::move(descriptor), bytes);
-        check_identity(*region, options, session);
+        check_identity(region->_bytes, options, session);
         const auto peer = runtime_value(runtime_task_status(access, other == Role::Writer ? options._producer : options._consumer));
         const auto peerIncarnation = region->incarnation(other).load_acquire();
         if (peerIncarnation == 0 || peerIncarnation != peer._incarnation)
@@ -295,6 +311,81 @@ namespace angaria::detail
         region->retire();
       }
       return create_region(options, session, bytes);
+    }
+  }
+
+  Result<QueuePressureStatus> ephemeral_queue_pressure(const EphemeralQueueResources& options, SessionId session)
+  {
+    try
+    {
+      const auto base = broker_base(session, options._queue, false);
+      if (!base.empty())
+      {
+        for (const auto role : {Role::Writer, Role::Source})
+        {
+          auto descriptor = runtime_value(import_ephemeral_descriptor(broker_path(base, role)));
+          if (!descriptor)
+          {
+            continue;
+          }
+
+          // Attach only the control prefix through the existing same-user
+          // broker. The observer never owns a role or maps live payload slots.
+          validate_region_descriptor(descriptor->_fd, mapping_bytes(options));
+          auto* address = ::mmap(nullptr, ephemeral_header_bytes, PROT_READ, MAP_SHARED, descriptor->_fd, 0);
+          if (address == MAP_FAILED)
+          {
+            native_failure(errno, "Could not map the shared Queue control prefix");
+          }
+          const auto unmap = [](void* pointer) { ::munmap(pointer, ephemeral_header_bytes); };
+          const std::unique_ptr<void, decltype(unmap)> mapping(address, unmap);
+          const std::span<const std::byte> header{static_cast<const std::byte*>(address), ephemeral_header_bytes};
+          const auto ownerOffset = role == Role::Writer ? writer_claim_offset : source_claim_offset;
+          if (runtime_value(mapped::AtomicReadWord::bind(header, ownerOffset)).load_acquire() == 0)
+          {
+            // The broker can accept a connection before its opening endpoint
+            // publishes the role's incarnation.
+            continue;
+          }
+          check_identity(header, options, session);
+          const auto released = runtime_value(mapped::AtomicReadWord::bind(header, released_offset));
+          const auto published = runtime_value(mapped::AtomicReadWord::bind(header, published_offset));
+          std::uint64_t accepted{};
+          const auto sample = sample_credit([&] { return released.load_acquire(); }, [&]
+          {
+            accepted = published.load_acquire();
+            return (accepted & retired) == 0;
+          });
+          if (sample._state == CreditSampleState::Retired)
+          {
+            continue;
+          }
+          if (sample._state == CreditSampleState::Busy)
+          {
+            runtime_fail(ErrorCode::OperationBusy, "queue.pressure", "Ephemeral slot release changed while sampling");
+          }
+          const auto returned = sample._returned;
+          if (returned > accepted || accepted - returned > options._capacity)
+          {
+            runtime_fail(ErrorCode::IoError, "queue.pressure", "Ephemeral Queue pressure exceeds its bounds");
+          }
+          const auto unreturned = accepted - returned;
+          const EphemeralQueueGeneration generation{
+              read_unsigned_le<std::uint64_t>(header, generation_high_offset),
+              read_unsigned_le<std::uint64_t>(header, generation_low_offset)};
+          if (generation == EphemeralQueueGeneration{})
+          {
+            runtime_fail(ErrorCode::IoError, "queue.pressure", "Ephemeral Queue generation identity is missing");
+          }
+          return QueuePressureStatus{options._queue, DeliveryPolicy::Ephemeral, options._capacity, accepted,
+                                     returned, unreturned, options._capacity - unreturned, generation};
+        }
+      }
+      runtime_fail(ErrorCode::NotActive, "queue.pressure", "No live ephemeral Queue generation is available");
+    }
+    catch (...)
+    {
+      return runtime_caught_error();
     }
   }
 
@@ -365,7 +456,7 @@ namespace angaria::detail
 
       RuntimeAccess access(task->_session);
       runtime_check_task(access, task);
-      const auto base = broker_base(task->_claim._session, options._queue);
+      const auto base = broker_base(task->_claim._session, options._queue, true);
       state->_region = load_or_create_region(access, options, role, base, task->_claim._session);
       state->_broker = runtime_value(open_ephemeral_broker(broker_path(base, role), state->_region->_descriptor->_fd));
       state->_region->incarnation(role).store_release(task->_claim._incarnation);
@@ -550,7 +641,7 @@ namespace angaria
 
   Result<std::uint64_t> EphemeralQueueWriter::send(PublicationId publication, MessageView message)
   {
-    return protect<Result<std::uint64_t>>([&]
+    return protect<Result<std::uint64_t>>([&]() -> Result<std::uint64_t>
     {
       const auto lock = lock_endpoint(_state);
       auto& region = active_region(*_state);
@@ -591,7 +682,9 @@ namespace angaria
       }
       if (tail - credit == _state->_options._capacity)
       {
-        runtime_fail(ErrorCode::QueueFull, "ephemeral.credit", "The shared Queue has no free slot");
+        // Backpressure is expected. Keep both diagnostics within the small
+        // string storage of the supported standard libraries.
+        return Error{ErrorCode::QueueFull, "Queue is full", "queue.credit"};
       }
       if (tail == sequence_limit)
       {

@@ -1,4 +1,4 @@
-# Queue backlog and delivery p99 on Neo
+# Queue backlog and delivery p99 on Linux ARM64
 
 Round 1 isolates the tail increase seen in Step 7.6 with continuous 64-byte None Spin traffic. Across four matched pairs at 64 credits, Step 7.6 completed **2.9% more messages/s** than Step 7.5. Delivery p99 rose in every pair. Time before the successful receive rose from **13.20 to 19.44 µs** across run medians, while the interval inside receive moved from **2.52 to 2.40 µs**. The p99 lower bound on messages already accepted ahead of the receive increased from **8.5 to 13.5**. These traces place the increase in time before receive and show a deeper backlog.
 
@@ -18,15 +18,15 @@ On Step 7.6 at that rate, moving to 8 credits reduced actual-offer delivery p99 
 
 At 64 credits, increasing the Step 7.6 scheduled rate from **725,000 to 800,000 messages/s** left verified throughput near **680,000 messages/s**. Actual-offer delivery p99 was **13.22 and 11.62 µs**, while scheduled-to-delivery p99 was **2.70 and 7.24 ms**. The scheduled clock exposes the delay when the producer falls behind.
 
-![Offered rate, verified throughput, delivery and receive-component p99, and accepted backlog on Neo](backlog-rate-sweep.png)
+[Archived figure · Offered rate, verified throughput, delivery and receive-component p99, and accepted backlog on Linux ARM64](../HISTORICAL-FIGURES.md#milestone-7-backlog-sweep)
 
-![Verified throughput, delivery p99, and accepted backlog as Queue credit varies on Neo](backlog-credit-sweep.png)
+[Archived figure · Verified throughput, delivery p99, and accepted backlog as Queue credit varies on Linux ARM64](../HISTORICAL-FIGURES.md#milestone-7-backlog-sweep)
 
 The plotted points are medians of per-run metrics and whiskers show full run ranges. Both revisions use the Angaria None green, with an open circle for Step 7.5 and a square for Step 7.6. These results cover the measured single-Queue Spin lane.
 
 ## Method
 
-Neo ran strict, uninstrumented Release builds pinned to CPUs 2 and 3 for the producer and consumer. Both builds used the same comparison adapter. The baseline is merged Step 7.5 (`e62f120`) and the candidate is merged Step 7.6 (`a332519`). Each release used Spin, a single reliable Queue, RoundRobin, None acknowledgment, fixed Binary payloads of 64 bytes, an owning `send_wait` and finite receive slices. The experiment changes the benchmark pacing and leaves the runtime source as it was at each pin.
+Linux ARM64 ran strict, uninstrumented Release builds pinned to CPUs 2 and 3 for the producer and consumer. Both builds used the same comparison adapter. The baseline is merged Step 7.5 (`e62f120`) and the candidate is merged Step 7.6 (`a332519`). Each release used Spin, a single reliable Queue, RoundRobin, None acknowledgment, fixed Binary payloads of 64 bytes, an owning `send_wait` and finite receive slices. The experiment changes the benchmark pacing and leaves the runtime source as it was at each pin.
 
 The rate sweep holds credit at 64 and schedules rates from 200,000 to 800,000 messages/s. The credit sweep varies the limit from 8 to 256, once at 625,000 scheduled messages/s and once with continuous sends. The pilot found similar completion rates near 621,000 messages/s on both builds at the selected fixed scheduled rate. Four rotations reverse and vary the order, pairing each workload across the two revisions. Each main attempt has 4,096 drained warmup messages and 32,768 verified measured messages.
 

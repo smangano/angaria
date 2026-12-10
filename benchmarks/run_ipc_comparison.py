@@ -48,6 +48,16 @@ DEPENDENCY_FIELDS = ("nanomsg_version", "nanomsg_commit", "nanomsg_archive_sha25
     "nanomsg_" + kind + "_abi_" + part for kind in ("runtime", "header") for part in ("current", "revision", "age"))
 
 
+BINARY_BUILD_INPUTS = {"angaria.a", "angaria.so", "angaria.dylib", "nanomsg.a", "executable"}
+
+
+def angaria_library(build):
+    target_file = build / "angaria-library-Release.path"
+    if target_file.is_file():
+        return Path(target_file.read_text().strip())
+    return build / "libangaria.a"  # Static outputs from builds before the target file was recorded.
+
+
 def pinned_dependency():
     """Read the selected source pin from its owning build definition."""
     source = (ROOT / "CMakeLists.txt").read_text()

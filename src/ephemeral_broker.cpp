@@ -275,7 +275,7 @@ namespace angaria::detail
       return mapped::stat_identity(info);
     }
 
-    int receive_descriptor(int socket) noexcept
+    int receive_descriptor(int socket, bool& disconnected) noexcept
     {
       char marker{};
       iovec bytes{&marker, sizeof(marker)};
@@ -292,6 +292,13 @@ namespace angaria::detail
 #endif
       if (read < 0)
       {
+        disconnected = errno == ECONNRESET;
+        return -1;
+      }
+      if (read == 0)
+      {
+        disconnected = true;
+        errno = ECONNRESET;
         return -1;
       }
 
@@ -605,15 +612,27 @@ namespace angaria::detail
     {
       return mapped::storage_error(ErrorCode::OperationBusy, path, "Ephemeral descriptor transfer timed out");
     }
-    return mapped::open_fork_managed_descriptor([](void* context) noexcept
+    struct Transfer
     {
-      const auto socketFd = *static_cast<const int*>(context);
+      int _socket;
+      bool _disconnected{};
+    } transfer{fd};
+    auto descriptor = mapped::open_fork_managed_descriptor([](void* context) noexcept
+    {
+      auto& state = *static_cast<Transfer*>(context);
       int received;
       do
       {
-        received = receive_descriptor(socketFd);
+        received = receive_descriptor(state._socket, state._disconnected);
       } while (received == -1 && errno == EINTR);
       return received;
-    }, &fd, path);
+    }, &transfer, path);
+    if (transfer._disconnected)
+    {
+      // Retirement can close an already connected client before the worker
+      // passes a descriptor. Discovery can still try the other broker.
+      return Descriptor{};
+    }
+    return descriptor;
   }
 }

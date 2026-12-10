@@ -342,6 +342,52 @@ namespace
     }
   }
 
+  TEST(PublicRuntimePerformance, IdleHigherPriorityInputsReuseOnlyAnUnchangedCut)
+  {
+    for (const auto mode : {AcknowledgmentMode::Required, AcknowledgmentMode::None})
+    {
+      support::MultiSourceConfiguration configuration;
+      configuration._selection = SelectionPolicy::Strict;
+      configuration._acknowledgment = mode;
+      configuration._priorities = {3, 2, 1};
+      support::PublicMultiSourceFixture fixture(configuration);
+      auto source = fixture.open_source();
+      ASSERT_TRUE(std::holds_alternative<ReceiveTimeout>(source.receive()));
+
+      // The hot input may run only after both higher-priority producers have
+      // been found empty. Once either advances, its message preempts the hot input.
+      const auto receive = [&](std::size_t input, std::uint64_t sequence)
+      {
+        const auto received = source.receive();
+        const auto message = support::public_message(received);
+        EXPECT_EQ(message._header._queue, fixture.queues()[input]);
+        EXPECT_EQ(message._header._queueSequence, sequence);
+        if (const auto* delivery = std::get_if<Delivery>(&received))
+        {
+          require_value(source.acknowledge(delivery->_token));
+        }
+      };
+      for (std::uint64_t sequence = 1; sequence <= 8; ++sequence)
+      {
+        fixture.send_value(2, static_cast<std::int64_t>(sequence));
+        diagnostics::Sample work;
+        {
+          diagnostics::Capture capture(work, diagnostics::Collection::Counts);
+          receive(2, sequence);
+        }
+        if (diagnostics::instrumentation_enabled)
+        {
+          EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::ProducerTailAcquisitions)], 3u);
+          EXPECT_EQ(work._counters[static_cast<std::size_t>(diagnostics::Counter::SourceInputPolls)], 1u);
+        }
+      }
+      fixture.send_value(2, 9);
+      fixture.send_value(1, 10);
+      receive(1, 1);
+      receive(2, 9);
+    }
+  }
+
   void check_multi_input_hot_work(bool reopen)
   {
     for (const auto policy : {SelectionPolicy::Strict, SelectionPolicy::RoundRobin, SelectionPolicy::Fair,

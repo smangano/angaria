@@ -4,7 +4,7 @@ Measured implementation `8d482759192d169f4c9c1cd288d6512207d943cf`; paired basel
 
 ## macos-m4/paired
 
-Local native Mac ARM64; matched 0.4.43 versus multi-input runtime
+Local native macOS ARM64; matched 0.4.43 versus multi-input runtime
 
 Complete attempts: **108**.
 
@@ -56,7 +56,7 @@ A throughput decrease or latency increase is a regression direction. Mixed-sign 
 
 ## macos-m4/multi
 
-Local native Mac ARM64; Source input scaling, distinct and shared producers
+Local native macOS ARM64; Source input scaling, distinct and shared producers
 
 Complete attempts: **120**.
 

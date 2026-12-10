@@ -12,7 +12,7 @@ Verify the stored payloads in place with `shasum -a 256 -c SHA256SUMS` on macOS 
 ```sh
 results="$PWD/benchmarks/results/milestone-7-native-qualification"
 raw="$results/raw"
-for host in mac neo; do
+for host in mac Linux ARM64; do
   for cohort in tuning/tuning-smoke tuning/native-smoke tuning/tuning-comparison \
       owner/tuning-comparison benchmarks/qualification; do
     python3 -B "$raw/runner-source/credit_wait_study.py" \
@@ -28,4 +28,4 @@ PYTHONPATH="$raw/runner-source" python3 -B "$results/plot_native_waits.py" \
   --output-dir /tmp/angaria-step-7-6-plots
 ```
 
-The bundled Git commits preserve the benchmarked source. Manifests retain the exact matched adapter, tool and executable hashes. Raw replay checks the producer and consumer rows, publication identities, sequences, payload hashes, applicable acknowledgments and benchmark process transcripts. [Independent Neo replay result](provenance.json)
+The bundled Git commits preserve the benchmarked source. Manifests retain the exact matched adapter, tool and executable hashes. Raw replay checks the producer and consumer rows, publication identities, sequences, payload hashes, applicable acknowledgments and benchmark process transcripts. [Independent Linux ARM64 replay result](provenance.json)

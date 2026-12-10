@@ -32,7 +32,7 @@ namespace
   {
     auto first = support::recorded_queue_options(directory, 4);
     first._log._queues.push_back(QueueId{5});
-    auto& catalog = first._catalog;
+    auto& catalog = test_support::edit_recorded_catalog(first);
     const auto registered = catalog._tasks.front()._registration;
     TaskDescriptor consumer;
     consumer._name = "SecondConsumer";
@@ -105,7 +105,7 @@ TEST(RecordedAdmission, OutgoingQueuesShareOneClaimAndAllExactSchemaCodecs)
   auto bytes = support::recorded_queue_payload(codec, 17);
   const auto firstId = require_value(first.next_publication_id());
   require_recorded_send(first.try_send(firstId, support::recorded_queue_message(options._first, bytes)));
-  auto smallCodec = require_value(BinaryPayloadCodec::from_snapshot(options._first._catalog, {MessageType{1}, 2}, 64));
+  auto smallCodec = require_value(BinaryPayloadCodec::from_snapshot(*options._first._catalog, {MessageType{1}, 2}, 64));
   const auto smallBytes = require_value(smallCodec.encode({std::uint32_t{23}}));
   auto small = support::recorded_queue_message(options._first, smallBytes);
   small._header._schema = {MessageType{1}, 2};
@@ -240,7 +240,7 @@ TEST(RecordedAdmission, ATaskCanSendToItsOwnSource)
   support::ProducerLogDirectory directory;
   auto options = support::recorded_queue_options(directory.path());
   options._consumer = options._log._header._producer;
-  options._catalog._sources.front()._descriptor._owner = options._consumer;
+  test_support::edit_recorded_catalog(options)._sources.front()._descriptor._owner = options._consumer;
   require_value(recorded::create_recorded_queue(options));
   auto producer = require_value(recorded::RecordedProducer::open(options));
   auto consumer = require_value(recorded::RecordedConsumer::open(options));

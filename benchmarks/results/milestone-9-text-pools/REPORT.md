@@ -2,19 +2,19 @@
 
 Framework **0.9.4** adds Symbol and UTF-8 string Fields to fixed Binary schemas. Applications intern text explicitly. Payloads carry Session-local ordinals and decode to owning values. Pool entries remain available after a Task restart or producer-log reclamation. TOML version 6 adds per-Field limits. Set the pool capacities when creating the Session. The native Session format is **5.12**. [Text pool contract](../../../docs/text-pools.md) · [Primer lesson 35](../../../docs/primer.md#35-share-text-with-symbols-and-utf-8-strings)
 
-The final measured revision is `057ff2353b7af9c850bf1fb1ffd9a728ea61528b`. The initial revision, `77c1c795d22b0e963fb321d91e10f0152459f0a4`, scoped the first Mac codec check. The intervening writer follow-up, `bbd4c61563efdec02f6fe1f0a825186bc450b2ce`, qualified the first performance adjustment on both hosts. The validator follow-up, `1badcdc96035f4831c87fad730546119421b6133`, isolates pooled validation. All cohorts use the Step 9.3 merge `b21e0eb9e8dcf879b7ee917f848f49ce2969c0a7` as a same-host 0.9.3 baseline. [Method](METHOD.md)
+The final measured revision is `057ff2353b7af9c850bf1fb1ffd9a728ea61528b`. The initial revision, `77c1c795d22b0e963fb321d91e10f0152459f0a4`, scoped the first macOS ARM64 codec check. The intervening writer follow-up, `bbd4c61563efdec02f6fe1f0a825186bc450b2ce`, qualified the first performance adjustment on both hosts. The validator follow-up, `1badcdc96035f4831c87fad730546119421b6133`, isolates pooled validation. All cohorts use the Step 9.3 merge `b21e0eb9e8dcf879b7ee917f848f49ce2969c0a7` as a same-host 0.9.3 baseline. [Method](METHOD.md)
 
 ## Strict qualification
 
-Mac Studio (Apple M3 Ultra, macOS ARM64, Apple Clang 21) passed **1,314** tests. Neo (Neoverse N1, Linux ARM64, GCC 11.4) passed **1,329** tests. Both skipped the opt-in isolated disk-exhaustion test. New coverage includes canonical UTF-8 and capacity errors, simultaneous independent interns, process death before pool commitment, exact Session identity, replay, retention, and inspection. Primer lesson 35 ran in both suites.
+macOS ARM64 (Apple M3 Ultra, macOS ARM64, Apple Clang 21) passed **1,314** tests. Linux ARM64 (Neoverse N1, Linux ARM64, GCC 11.4) passed **1,329** tests. Both skipped the opt-in isolated disk-exhaustion test. New coverage includes canonical UTF-8 and capacity errors, simultaneous independent interns, process death before pool commitment, exact Session identity, replay, retention, and inspection. Primer lesson 35 ran in both suites.
 
-On the first Neo run, an existing EventFd test did not observe a notification within its first writer generation. All of that test's send and generation assertions passed. The test passed eight consecutive targeted reruns and passed in the final full suite. The original failure and all reruns are retained. [Archive catalogs](ARCHIVE.md)
+On the first Linux ARM64 run, an existing EventFd test did not observe a notification within its first writer generation. All of that test's send and generation assertions passed. The test passed eight consecutive targeted reruns and passed in the final full suite. The original failure and all reruns are retained. [Archive catalogs](ARCHIVE.md)
 
 ## Pooled Field costs
 
-The focused fixture encodes a 15-byte symbol and a 73-byte string into 12 Binary bytes. Each table entry shows nanoseconds per operation from nine attempts. Encode and decode use committed text. A fresh intern includes acquiring the file lock, writing the entry and publishing its reference. A duplicate intern looks up the committed text without appending. The 0.9.3 baseline has no pooled equivalent. [Mac Studio results](mac-pool.json) · [Neo results](neo-pool.json)
+The focused fixture encodes a 15-byte symbol and a 73-byte string into 12 Binary bytes. Each table entry shows nanoseconds per operation from nine attempts. Encode and decode use committed text. A fresh intern includes acquiring the file lock, writing the entry and publishing its reference. A duplicate intern looks up the committed text without appending. The 0.9.3 baseline has no pooled equivalent. [macOS ARM64 results](mac-pool.json) · [Linux ARM64 results](neo-pool.json)
 
-| Operation | Mac Studio median (ns/op) | Mac Studio range (ns/op) | Neo median (ns/op) | Neo range (ns/op) |
+| Operation | macOS ARM64 median (ns/op) | macOS ARM64 range (ns/op) | Linux ARM64 median (ns/op) | Linux ARM64 range (ns/op) |
 | --- | ---: | ---: | ---: | ---: |
 | Encode into caller buffer | 91.7 | 87.7–93.3 | 320.6 | 320.0–322.0 |
 | Decode to owning text | 104.5 | 99.3–105.1 | 245.5 | 241.0–260.5 |
@@ -26,35 +26,35 @@ The focused fixture encodes a 15-byte symbol and a 73-byte string into 12 Binary
 
 ## Matched flat codec controls
 
-The unchanged 64-byte fixtures use the same values and exact bytes on both revisions. Changes are medians of paired ratios. Lower cost is better. [Mac Studio results](mac-codec.json) · [Neo results](neo-codec.json)
+The unchanged 64-byte fixtures use the same values and exact bytes on both revisions. Changes are medians of paired ratios. Lower cost is better. [macOS ARM64 results](mac-codec.json) · [Linux ARM64 results](neo-codec.json)
 
 | Host | 64-byte fixture | 0.9.3 encode (ns/op) | 0.9.4 encode (ns/op) | Paired encode change | Paired decode change | Paired validation change |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Mac Studio | Words | 32.0 | 32.4 | +2.2% | +1.1% | 0.0% |
-| Mac Studio | Logical | 59.4 | 60.9 | +2.1% | +1.7% | -17.5% |
-| Neo | Words | 142.0 | 140.5 | -1.3% | +4.8% | -2.1% |
-| Neo | Logical | 202.3 | 203.5 | +0.8% | 0.0% | -0.9% |
+| macOS ARM64 | Words | 32.0 | 32.4 | +2.2% | +1.1% | 0.0% |
+| macOS ARM64 | Logical | 59.4 | 60.9 | +2.1% | +1.7% | -17.5% |
+| Linux ARM64 | Words | 142.0 | 140.5 | -1.3% | +4.8% | -2.1% |
+| Linux ARM64 | Logical | 202.3 | 203.5 | +0.8% | 0.0% | -0.9% |
 
-On Mac Studio, the first paired encode costs rose 18.9% for Words and 9.2% for Logical, roughly 6 ns per call. The pooled branches expanded the generated Field writer's stack from 160 to 304 bytes. Moving fallible pool lookup out of the common writer restored the 160-byte frame. Both final encode changes were below 3%. [Initial Mac Studio results](mac-initial-codec.json) · [Writer follow-up](mac-writer-codec.json)
+On macOS ARM64, the first paired encode costs rose 18.9% for Words and 9.2% for Logical, roughly 6 ns per call. The pooled branches expanded the generated Field writer's stack from 160 to 304 bytes. Moving fallible pool lookup out of the common writer restored the 160-byte frame. Both final encode changes were below 3%. [Initial macOS ARM64 results](mac-initial-codec.json) · [Writer follow-up](mac-writer-codec.json)
 
-On Neo, Logical validation initially rose from 78.5 to 108.6 ns. Outlining the pooled validation restored the common validator's 128-byte stack frame, but GCC 11.4 still called it per Field. The isolated loop experiment first took stable bounds from a span, reducing 105.9 to 98.6 ns across six pairs. Skipping calls for Fields whose wire representation accepts every bit pattern reduced 106.6 to 77.2 ns in a second six-pair experiment. The final matched cohort measured **76.6 to 76.0 ns** for Logical validation, a paired change of **−0.9%**. The remaining repeatable cost was Neo Words decode, which rose from **161.4 to 169.3 ns** by cohort median and **4.8%** by paired median. The IPC workload uses prebuilt frames. [Writer follow-up](neo-writer-codec.json) · [Validator follow-up](neo-validator-codec.json) · [Final Neo codec results](neo-codec.json)
+On Linux ARM64, Logical validation initially rose from 78.5 to 108.6 ns. Outlining the pooled validation restored the common validator's 128-byte stack frame, but GCC 11.4 still called it per Field. The isolated loop experiment first took stable bounds from a span, reducing 105.9 to 98.6 ns across six pairs. Skipping calls for Fields whose wire representation accepts every bit pattern reduced 106.6 to 77.2 ns in a second six-pair experiment. The final matched cohort measured **76.6 to 76.0 ns** for Logical validation, a paired change of **−0.9%**. The remaining repeatable cost was Linux ARM64 Words decode, which rose from **161.4 to 169.3 ns** by cohort median and **4.8%** by paired median. The IPC workload uses prebuilt frames. [Writer follow-up](neo-writer-codec.json) · [Validator follow-up](neo-validator-codec.json) · [Final Linux ARM64 codec results](neo-codec.json)
 
 ## Matched IPC
 
-Each cell is the median of six runs. Throughput counts verified completed messages. Delivery p99 measures from actual offer to receive return. The nanomsg columns repeat the same version and workload as a host control. [Mac Studio results](mac-ipc.json) · [Neo results](neo-ipc.json)
+Each cell is the median of six runs. Throughput counts verified completed messages. Delivery p99 measures from actual offer to receive return. The nanomsg columns repeat the same version and workload as a host control. [macOS ARM64 results](mac-ipc.json) · [Linux ARM64 results](neo-ipc.json)
 
 | Host | Profile | 0.9.3 throughput (k messages/s) | 0.9.4 throughput (k messages/s) | 0.9.3 delivery p99 (µs) | 0.9.4 delivery p99 (µs) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Mac Studio | Angaria None | 1,378.26 | 1,365.55 | 36.50 | 38.00 |
-| Mac Studio | Angaria Required | 1,020.27 | 1,023.46 | 97.00 | 93.50 |
-| Mac Studio | nanomsg | 887.15 | 1,053.56 | 33.50 | 19.00 |
-| Neo | Angaria None | 721.20 | 733.28 | 102.68 | 91.54 |
-| Neo | Angaria Required | 398.93 | 408.16 | 204.04 | 202.00 |
-| Neo | nanomsg | 551.03 | 531.31 | 14.50 | 18.18 |
+| macOS ARM64 | Angaria None | 1,378.26 | 1,365.55 | 36.50 | 38.00 |
+| macOS ARM64 | Angaria Required | 1,020.27 | 1,023.46 | 97.00 | 93.50 |
+| macOS ARM64 | nanomsg | 887.15 | 1,053.56 | 33.50 | 19.00 |
+| Linux ARM64 | Angaria None | 721.20 | 733.28 | 102.68 | 91.54 |
+| Linux ARM64 | Angaria Required | 398.93 | 408.16 | 204.04 | 202.00 |
+| Linux ARM64 | nanomsg | 551.03 | 531.31 | 14.50 | 18.18 |
 
-On Neo, paired completed throughput changed +1.2% for Angaria None and +2.2% for Angaria Required. Paired delivery p99 changed −8.8% for None and −0.9% for Required, with pair ranges crossing zero. Earlier cohorts measured None p99 changes of +7.7% and −11.5%. [Writer follow-up](neo-writer-ipc.json) · [Validator follow-up](neo-validator-ipc.json)
+On Linux ARM64, paired completed throughput changed +1.2% for Angaria None and +2.2% for Angaria Required. Paired delivery p99 changed −8.8% for None and −0.9% for Required, with pair ranges crossing zero. Earlier cohorts measured None p99 changes of +7.7% and −11.5%. [Writer follow-up](neo-writer-ipc.json) · [Validator follow-up](neo-validator-ipc.json)
 
-On Mac Studio, paired throughput changed −1.6% for Angaria None and +0.1% for Required. Paired p99 changed +4.1% and −1.5% respectively. All four pair ranges crossed zero. The final Mac pre-IPC sample had 86.3% idle CPU and no thermal warning. Neo's pre-timing interval samples reported 100% aggregate idle at the displayed precision. [Archive and replay](ARCHIVE.md)
+On macOS ARM64, paired throughput changed −1.6% for Angaria None and +0.1% for Required. Paired p99 changed +4.1% and −1.5% respectively. All four pair ranges crossed zero. The final macOS ARM64 pre-IPC sample had 86.3% idle CPU and no thermal warning. Linux ARM64's pre-timing interval samples reported 100% aggregate idle at the displayed precision. [Archive and replay](ARCHIVE.md)
 
 ## Replay the measurements
 
@@ -74,7 +74,7 @@ replay_cohort() {
   local pin
   pin=$(cat "$raw/reproduction/candidate.commit")
   test "$(git -C "$source_tree" rev-parse HEAD)" = "$pin"
-  for host in mac neo; do
+  for host in mac Linux ARM64; do
     evidence="$raw/$host"
     python3 -B "$verifier/codec-study.py" verify "$evidence/codec/timing" --commit "$pin" --output "$replay/$host${suffix}-codec.json"
     python3 -B "$verifier/pool-study.py" verify "$evidence/pool/timing" --commit "$pin" --output "$replay/$host${suffix}-pool.json"

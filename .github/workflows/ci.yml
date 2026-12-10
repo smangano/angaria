@@ -18,9 +18,15 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes libboost-dev libgtest-dev python3 strace
+          sudo apt-get install --yes libboost-dev libgtest-dev python3 python3-venv strace
+      - name: Install the configuration test dependency
+        run: |
+          python3 -m venv build/config-test-env
+          build/config-test-env/bin/python -m pip --disable-pip-version-check install -r tools/configuration-requirements.txt
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DANGARIA_ENABLE_DIAGNOSTICS=ON
+        run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DANGARIA_ENABLE_DIAGNOSTICS=ON
+          -DPython3_EXECUTABLE="$PWD/build/config-test-env/bin/python"
       - name: Build
         run: cmake --build build --parallel 3
       - name: Test including endpoint restart walkthrough
@@ -60,6 +66,16 @@ jobs:
         run: >-
           ctest --test-dir build-comparison-smoke --output-on-failure
           -R '^(matched_input_study_schema|matched_input_smoke)$'
+      - name: Check paired payload work and scheduled-offer verification
+        run: |
+          study=benchmarks/results/benchmark-overhead
+          out=build-comparison-smoke/payload-work-smoke
+          bash benchmarks/run_with_log.sh "$out.log" python3 -B "$study/overhead.py" collect \
+            "$PWD/build-comparison-smoke/angaria_loss_comparison" "$out" --host-label 'CI smoke' \
+            --source-commit "$GITHUB_SHA" --cases mixed-64-to-1024 --profiles recover-required nanomsg \
+            --credits 8 --intervals-ns 12000 --messages 256 --warmup 32 --rounds 1
+          python3 -B "$study/overhead.py" verify "$out"
+          python3 -B "$study/check-verifier.py" "$out"
       - name: Retain comparison smoke diagnostics
         if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -67,6 +83,7 @@ jobs:
           name: matched-input-smoke-linux-x86_64
           path: |
             build-comparison-smoke/Testing/Temporary/LastTest.log
+            build-comparison-smoke/payload-work-smoke*
             /tmp/angaria-matched-input-smoke-*/
           if-no-files-found: warn
           retention-days: 14

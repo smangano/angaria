@@ -99,6 +99,56 @@ namespace
     expect_work(work, 1, 1);
   }
 
+  TEST_F(ProducerRouteTest, CachedForeignDirectRecordsAdvanceOneStepWithoutDecoding)
+  {
+    auto producer = writer();
+    auto replay = reader();
+    auto indexing = require_value(replay.capture());
+    auto cached = indexing;
+    auto filtered = indexing;
+    const auto foreign = append(producer, QueueId{5});
+    const auto selected = append(producer, QueueId{4});
+    const auto cut = require_value(replay.committed_end());
+
+    // The first reader cursor still validates a new foreign record in full.
+    bool skipped{};
+    diagnostics::Sample freshWork;
+    {
+      diagnostics::Capture capture(freshWork, diagnostics::Collection::Counts);
+      const auto record = require_value(replay.poll_queue(indexing, cut, QueueId{4}, skipped));
+      ASSERT_TRUE(record);
+      EXPECT_EQ(record->_reference, foreign._reference);
+      EXPECT_FALSE(skipped);
+    }
+    expect_work(freshWork, 0, 1);
+    ASSERT_TRUE(require_value(replay.poll_next(indexing, cut)));
+
+    // An independent cursor through the same cut would otherwise decode both.
+    diagnostics::Sample baselineWork;
+    {
+      diagnostics::Capture capture(baselineWork, diagnostics::Collection::Counts);
+      ASSERT_TRUE(require_value(replay.poll_next(cached, cut)));
+      ASSERT_TRUE(require_value(replay.poll_next(cached, cut)));
+    }
+    expect_work(baselineWork, 0, 2);
+
+    diagnostics::Sample filteredWork;
+    {
+      diagnostics::Capture capture(filteredWork, diagnostics::Collection::Counts);
+      EXPECT_FALSE(require_value(replay.poll_queue(filtered, cut, QueueId{4}, skipped)));
+      EXPECT_TRUE(skipped);
+      EXPECT_EQ(filtered.committed_end(), foreign._reference._end);
+      const auto record = require_value(replay.poll_queue(filtered, cut, QueueId{4}, skipped));
+      ASSERT_TRUE(record);
+      EXPECT_FALSE(skipped);
+      EXPECT_EQ(record->_reference, selected._reference);
+      EXPECT_FALSE(require_value(replay.poll_queue(filtered, cut, QueueId{4}, skipped)));
+      EXPECT_FALSE(skipped);
+    }
+    expect_work(filteredWork, 2, 1);
+    EXPECT_EQ(filtered.committed_end(), cut);
+  }
+
   TEST_F(ProducerRouteTest, PrivatePublishingProjectsEitherQueueWithoutDecodingCachedRecordsAgain)
   {
     auto options = _options;

@@ -30,6 +30,17 @@ namespace
   using namespace angaria;
   namespace fs = std::filesystem;
 
+  template <typename Buffer>
+  concept CanDecodeBorrowedRecord = requires (Buffer&& bytes)
+  {
+    MessageRecordCodec::decode_view(std::forward<Buffer>(bytes), 1024);
+  };
+
+  static_assert(!CanDecodeBorrowedRecord<std::vector<std::byte>>);
+  static_assert(!CanDecodeBorrowedRecord<std::array<std::byte, 80>>);
+  static_assert(CanDecodeBorrowedRecord<const std::vector<std::byte>&>);
+  static_assert(CanDecodeBorrowedRecord<std::span<const std::byte>>);
+
   constexpr SessionId sample_session{0x0807060504030201, 0x8877665544332211};
   constexpr SchemaId sample_schema{static_cast<MessageType>(0xabcd), 0x89abcdef};
 

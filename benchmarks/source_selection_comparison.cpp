@@ -71,6 +71,7 @@ namespace
     std::uint64_t _burstGapUs{};
     std::uint64_t _burstMessages{8};
     std::uint64_t _offerRate{};
+    std::optional<std::size_t> _queueFullYieldAfter;
     std::string _receiveWait;
     std::uint64_t _receiveSliceUs{};
     std::string _sendWait;
@@ -193,6 +194,13 @@ namespace
         options._offerRate = parse_count(argument, name);
         require(options._offerRate > 0, "Specify a positive offer rate");
       }
+      else if (name == "--queue-full-yield-after")
+      {
+        const auto interval = parse_count(argument, name);
+        require(interval > 0 && interval <= std::numeric_limits<std::size_t>::max(),
+                "Specify a positive QueueFull yield interval that fits size_t");
+        options._queueFullYieldAfter = static_cast<std::size_t>(interval);
+      }
       else if (name == "--send-wait")
       {
         options._sendWait = argument;
@@ -265,6 +273,8 @@ namespace
     require(options._receiveStallUs <= 100000 &&
                 (options._receiveStallUs == 0 || (!options._sendWait.empty() && options._ringSlots == 1 &&
                   options._messages * options._receiveStallUs < options._budgetMs * 1000)), "Invalid credit release schedule");
+    require(!options._queueFullYieldAfter || (!is_nanomsg(options) && options._sendWait != "native"),
+            "QueueFull yield intervals require a nonblocking Angaria producer");
     require(!is_ephemeral(options) || (options._inputs == 1 && options._layout == "distinct" &&
                 options._sendWait.empty() && (options._receiveWait.empty() || options._receiveWait == "spin")),
             "The ephemeral comparison uses one distinct Queue with immediate sends and Spin receive");
@@ -326,6 +336,10 @@ namespace
     if (options._offerRate)
     {
       line += ",\"offer_rate\":" + std::to_string(options._offerRate);
+    }
+    if (options._queueFullYieldAfter)
+    {
+      line += ",\"queue_full_yield_after\":" + std::to_string(*options._queueFullYieldAfter);
     }
     if (options._segmentBytes)
     {
@@ -917,7 +931,8 @@ namespace
   }
 
   void retry_owning_send(QueueWriter& writer, Task& task, PublicationId publication, MessageView message,
-                        QueueId queue, std::uint64_t sequence, std::uint64_t deadline, Row& sample)
+                        QueueId queue, std::uint64_t sequence, std::uint64_t deadline, Row& sample,
+                        ipc::YieldAfterN& yieldOnFull)
   {
     sample[11] = ipc::monotonic_ns();
     for (;;)
@@ -946,7 +961,7 @@ namespace
                   destination._reason == ErrorCode::QueueFull && !destination._queueSequence,
               "Owning send did not report Queue credit exhaustion");
       ++sample[8];
-      std::this_thread::yield();
+      yieldOnFull();
     }
   }
 
@@ -998,6 +1013,7 @@ namespace
     std::vector<std::byte> payload(options._payloadBytes);
     event(options, "READY", identity, claim);
     require(ipc::read_command()._cmd == "PRELOAD", "Expected PRELOAD before live warmup");
+    ipc::YieldAfterN yieldOnFull{options._queueFullYieldAfter.value_or(1)};
     const auto send = [&](std::uint64_t input, std::uint64_t slot, std::uint64_t sequence, std::uint64_t deadline)
     {
       Row sample{};
@@ -1055,7 +1071,7 @@ namespace
               throw BenchmarkFailure{error};
             }
             ++sample[8];
-            std::this_thread::yield();
+            yieldOnFull();
           }
         }
         else if (options._sendWait == "native")
@@ -1064,7 +1080,8 @@ namespace
         }
         else if (options._sendWait == "owning-retry")
         {
-          retry_owning_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline, sample);
+          retry_owning_send(writers[slot], *task, publication, message, queues[slot], sequence, deadline,
+                            sample, yieldOnFull);
         }
         else
         {
@@ -1100,7 +1117,7 @@ namespace
                  report._destinations.front()._reason == ErrorCode::QueueFull);
             require(full, "Public Source comparison send was not accepted or credit-rejected");
             ++sample[8];
-            std::this_thread::yield();
+            yieldOnFull();
           }
         }
       }

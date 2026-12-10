@@ -1,0 +1,22 @@
+{
+  "attempt_evidence_sha256": "5e5e654bf335953b9f747cd789703f86170ad98c0147687f06f0f072337f451c",
+  "median_paired_change_pct": 10.942643032229903,
+  "median_paired_delta_ns": 100217679.0,
+  "pairs": 20,
+  "scenarios": {
+    "baseline": {
+      "max_ns": 917035992,
+      "min_ns": 915578475,
+      "p50_ns": 915884313.5,
+      "p95_ns": 916441916
+    },
+    "release": {
+      "max_ns": 1018090071,
+      "min_ns": 1015736674,
+      "p50_ns": 1016062952.0,
+      "p95_ns": 1016676149
+    }
+  },
+  "verified_attempts": 42,
+  "warmup_pairs": 1
+}

@@ -4,6 +4,7 @@
 #include "angaria/text_pools.h"
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -37,11 +38,14 @@ namespace angaria
     Result<std::string> inspect(const MessageRecordView& record) const;
 
   private:
+    struct CodecCache;
+    std::shared_ptr<const BinaryPayloadCodec> binary_codec(const MessageDescriptor& schema) const;
     MessageInspector(SessionId session, RegistrySnapshot catalog, InspectionLimits limits,
                      std::optional<TextPools> pools);
     SessionId _session{};
     RegistrySnapshot _catalog;
     InspectionLimits _limits;
     std::optional<TextPools> _textPools;
+    std::shared_ptr<CodecCache> _codecCache;
   };
 } // namespace angaria

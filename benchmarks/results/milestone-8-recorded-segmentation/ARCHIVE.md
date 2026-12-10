@@ -1,6 +1,6 @@
 # Restore the Step 8.3 benchmark evidence
 
-The maintainer archive **`2026-12-05-m8-3-recorded-segmentation-e143985`** contains the original Mac Studio and Neo attempts, raw timing and storage sidecars, stdout and stderr, native build and test logs, host load samples, and the source snapshot. Independent NAS readback verified **179 payloads** totaling **150,905,203 bytes**, plus the archive index and checksum file. [Archive catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
+The maintainer archive **`2026-12-05-m8-3-recorded-segmentation-e143985`** contains the original macOS ARM64 and Linux ARM64 attempts, raw timing and storage sidecars, stdout and stderr, native build and test logs, host load samples, and the source snapshot. Independent archive readback verified **179 payloads** totaling **150,905,203 bytes**, plus the archive index and checksum file. [Archive catalog](archive-catalog.json) · [Benchmark report](REPORT.md)
 
 Set `ANGARIA_BENCHMARK_ARCHIVE` to the matching archive directory. Use collection `milestone-8-recorded-segmentation` and catalog `benchmarks/results/milestone-8-recorded-segmentation/archive-catalog.json` with the [common restoration procedure](../README.md#restore-archived-evidence).
 
@@ -15,7 +15,7 @@ replay="$raw/reproduction/replay"
 capture="$PWD/benchmarks/run_with_log.sh"
 mkdir -p "$PWD/build"
 logs="$(mktemp -d "$PWD/build/segment-replay-logs.XXXXXX")"
-for host in mac neo; do
+for host in mac Linux ARM64; do
   for cohort in smoke comparison; do
     bash "$capture" "$logs/$host-$cohort.verify.log" \
       python3 -B "$replay/producer_log_segment_study.py" verify "$raw/$host/$cohort" || exit

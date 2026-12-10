@@ -23,9 +23,9 @@ The experimental/current verified-rate ratios are **13.0× at H=0** and **18.8×
 
 Rates use common T0 through last verification. They are **bounded-cohort observations, not sustained capacity**. Scheduled latency retains the original release time for every burst message. This exposes early stalls that per-message logical-start medians can hide. Each cell has only 160 delivery observations/profile; production p99/p99.9 estimates are unavailable.
 
-The local Apple M4 study independently improves the 64-byte/H=128 verified rate **600 → 1,095/s**, and logical-start latency **1.53 → 0.52 ms**. The result is less dramatic than Linux. Worker startup jitter has a roughly **5 ms** median on this Mac, imposing a substantial floor on short-cohort scheduled latency and rates, including nanomsg. The separately retained first-send-to-last-verification rate exposes that effect; it must not replace the common-T0 result silently. No cross-host samples are pooled.
+The local Apple M4 study independently improves the 64-byte/H=128 verified rate **600 → 1,095/s**, and logical-start latency **1.53 → 0.52 ms**. The result is less dramatic than Linux. Worker startup jitter has a roughly **5 ms** median on this macOS ARM64, imposing a substantial floor on short-cohort scheduled latency and rates, including nanomsg. The separately retained first-send-to-last-verification rate exposes that effect; it must not replace the common-T0 result silently. No cross-host samples are pooled.
 
-![Mac ordinary latency and throughput](latency-throughput-macos-arm64.png)
+![macOS ARM64 ordinary latency and throughput](latency-throughput-macos-arm64.png)
 
 ## What causes the stalls
 
@@ -60,8 +60,8 @@ Linux uses GitHub-hosted Ubuntu 24.04, Intel Xeon 6973P-C, GCC/G++ 13.3.0 and Re
 
 [Hosted qualification and measurements](https://github.com/smangano/angaria/actions/runs/46077661240) pass on Linux x86_64, Linux ARM64 and macOS ARM64. The ordinary source CI passes its expanded 832-test suites. [Validation records](validation.json) preserve relevant log evidence. The public primer's seventeen runnable lessons were reviewed; the private prototype is not presented as a public unacknowledged API.
 
-- [Mac study](macos-arm64/study.json), [Linux study](linux-x86_64/study.json): complete/incomplete attempt accounting and executable identities.
-- [Mac raw study archive](../README.md#restore-archived-evidence), [Linux raw study archive](../README.md#restore-archived-evidence): all manifests, source hashes, commands, process/control output, message rows and diagnostic CSVs.
+- [macOS ARM64 study](macos-arm64/study.json), [Linux study](linux-x86_64/study.json): complete/incomplete attempt accounting and executable identities.
+- [macOS ARM64 raw study archive](../README.md#restore-archived-evidence), [Linux raw study archive](../README.md#restore-archived-evidence): all manifests, source hashes, commands, process/control output, message rows and diagnostic CSVs.
 - Each host directory also retains five scoped compressed report files, manifests, and outcome/summary CSVs. No Sessions or IPC socket files are retained.
 - [Derived measurements](comparison.csv), [diagnostic totals](diagnostic-findings.json), and [reconstruction/plot script](generate_figures.py). Retained CSV/SVG text has normalized whitespace; raw archives preserve original files.
 

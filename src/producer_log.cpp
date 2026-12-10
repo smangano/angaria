@@ -294,6 +294,31 @@ namespace angaria::detail::recorded
       return {payload, index};
     }
 
+    ProducerCapacity capacity_snapshot(const LogData& data, std::uint64_t committedEnd, bool includeAllocations)
+    {
+      const auto usedBytes = committedEnd - data._retainedBase;
+      const auto usedRecords = static_cast<std::uint64_t>(indexed_count(data));
+      if (disk_limited_log(data._header))
+      {
+        ProducerCapacity result{};
+        result._usedBytes = usedBytes;
+        result._usedRecords = usedRecords - data._retiredRecords;
+        result._diskLimited = true;
+        if (includeAllocations)
+        {
+          const auto [payload, index] = data._queues.size() == 1
+              ? removed_extents(data) : std::pair<std::uint64_t, std::uint64_t>{};
+          result._allocatedBytes = data._segments->allocated_bytes(committedEnd, usedRecords, payload, index);
+        }
+        result._filesystemAvailableBytes = data._segments->filesystem_available_bytes();
+        return result;
+      }
+      const auto reservedBytes = data._header._fileBytes - producer_header_bytes;
+      const auto reservedRecords = data._header._publicationCapacity;
+      return ProducerCapacity{usedBytes, reservedBytes, reservedBytes - usedBytes,
+          usedRecords, reservedRecords, reservedRecords - usedRecords, false, {}, {}};
+    }
+
     template <typename Key, typename Projection>
     std::optional<IndexEntry> find_disk_entry(const LogData& data, const Key& key, Projection project)
     {
@@ -1583,25 +1608,7 @@ namespace angaria::detail::recorded
       _state->check();
       const auto& data = _state->_data;
       require(!data._queues.empty(), ErrorCode::NotActive, "Task has no outgoing recorded Queue");
-      const auto committedEnd = _state->committed_end();
-      const auto usedBytes = committedEnd - data._retainedBase;
-      const auto usedRecords = static_cast<std::uint64_t>(indexed_count(data));
-      if (disk_limited_log(data._header))
-      {
-        ProducerCapacity result{};
-        result._usedBytes = usedBytes;
-        result._usedRecords = usedRecords - data._retiredRecords;
-        result._diskLimited = true;
-        const auto [payload, index] = _state->_retentionPath.empty()
-            ? std::pair<std::uint64_t, std::uint64_t>{} : removed_extents(data);
-        result._allocatedBytes = data._segments->allocated_bytes(committedEnd, usedRecords, payload, index);
-        result._filesystemAvailableBytes = data._segments->filesystem_available_bytes();
-        return result;
-      }
-      const auto reservedBytes = data._header._fileBytes - producer_header_bytes;
-      const auto reservedRecords = data._header._publicationCapacity;
-      return ProducerCapacity{usedBytes, reservedBytes, reservedBytes - usedBytes,
-          usedRecords, reservedRecords, reservedRecords - usedRecords, false, {}, {}};
+      return capacity_snapshot(data, _state->committed_end(), true);
     });
   }
 
@@ -1725,6 +1732,11 @@ namespace angaria::detail::recorded
   {
     return protect<ProducerLogReader>([&]
     {
+      // A bounded profile reserves its in-memory index at open, regardless
+      // of how much data has been written. Apply caller limits first.
+      require(!bounds || disk_limited_log(options._header) ||
+                  (options._header._fileBytes <= bounds->_bytes && options._header._publicationCapacity <= bounds->_records),
+              ErrorCode::CapacityExceeded, "Producer reservations exceed the read-only scan limits");
       auto state = std::make_unique<State>();
       state->_process = value(mapped::bind_process_token(logPath));
       state->_threadBound = threadBound;
@@ -1770,6 +1782,18 @@ namespace angaria::detail::recorded
                 cursor._base <= cursor._index && cursor._index <= cursor._limit && cursor._limit <= indexed_count(data) &&
                 cursor._end == (cursor._limit == 0 ? producer_header_bytes : indexed_entry(data, cursor._limit - 1)._reference._end),
             ErrorCode::InvalidArgument, "Replay cursor does not describe this validated producer-log cut");
+  }
+
+  OperationResult ProducerLogReader::seek_ordinal(ProducerReplayCursor& cursor, std::uint64_t ordinal) const
+  {
+    return protect<std::monostate>([&]
+    {
+      check_cursor(cursor);
+      require(ordinal != 0 && ordinal - 1 >= cursor._base && ordinal - 1 <= cursor._limit,
+              ErrorCode::InvalidArgument, "Replay ordinal is outside this validated producer-log cut");
+      cursor._index = static_cast<std::size_t>(ordinal - 1);
+      return std::monostate{};
+    });
   }
 
   Result<std::optional<PublicationRecordView>> ProducerLogReader::next(ProducerReplayCursor& cursor) const
@@ -1834,9 +1858,9 @@ namespace angaria::detail::recorded
     });
   }
 
-  template <bool Decode>
+  template <bool Decode, bool Filter>
   Result<std::optional<std::conditional_t<Decode, PublicationRecordView, ProducerRoute>>> ProducerLogReader::poll_at(
-      ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId requestedQueue)
+      ProducerReplayCursor& cursor, std::uint64_t committedCut, QueueId requestedQueue, bool* skipped)
   {
     using Record = std::conditional_t<Decode, PublicationRecordView, ProducerRoute>;
     return protect<std::optional<Record>>([&]() -> std::optional<Record>
@@ -1871,6 +1895,25 @@ namespace angaria::detail::recorded
       const auto& reference = entry._reference;
       require(reference._end <= committedCut, ErrorCode::IoError,
               "Acquired Source cut splits an accepted record");
+      if constexpr (Filter)
+      {
+        if (!fresh && entry._queueSequence != 0)
+        {
+          ANGARIA_DIAGNOSTIC_COUNT(ProducerRouteProbes, 1);
+          const auto word = record_bytes(data, reference._offset + publication_fixed_bytes, sizeof(std::uint16_t));
+          if (QueueId{read_unsigned_le<std::uint16_t>(word, 0)} != requestedQueue)
+          {
+            if (extend)
+            {
+              ++cursor._limit;
+              cursor._end = reference._end;
+            }
+            ++cursor._index;
+            *skipped = true;
+            return std::nullopt;
+          }
+        }
+      }
       auto record = [&]() -> Record
       {
         if constexpr (Decode)
@@ -1911,6 +1954,13 @@ namespace angaria::detail::recorded
                                                                             std::uint64_t committedCut)
   {
     return poll_at<true>(cursor, committedCut);
+  }
+
+  Result<std::optional<PublicationRecordView>> ProducerLogReader::poll_queue(ProducerReplayCursor& cursor,
+      std::uint64_t committedCut, QueueId queue, bool& skipped)
+  {
+    skipped = false;
+    return poll_at<true, true>(cursor, committedCut, queue, &skipped);
   }
 
   Result<std::optional<ProducerRoute>> ProducerLogReader::poll_route(ProducerReplayCursor& cursor,
@@ -1959,6 +2009,16 @@ namespace angaria::detail::recorded
     });
   }
 
+  Result<mapped::FileIdentity> ProducerLogReader::file_identity() const
+  {
+    return protect<mapped::FileIdentity>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log reader is empty or moved-from");
+      _state->check();
+      return _state->_data._identity;
+    });
+  }
+
   Result<std::uint64_t> ProducerLogReader::queue_sequence(QueueId queue) const
   {
     return protect<std::uint64_t>([&]
@@ -1966,6 +2026,33 @@ namespace angaria::detail::recorded
       require(bool(_state), ErrorCode::InvalidState, "Producer log reader is empty or moved-from");
       _state->check();
       return queue_progress(_state->_data, queue, ErrorCode::InvalidArgument)._sequence;
+    });
+  }
+
+  Result<RecordedProducerStatus> ProducerLogReader::resource_status() const
+  {
+    return protect<RecordedProducerStatus>([&]
+    {
+      require(bool(_state), ErrorCode::InvalidState, "Producer log reader is empty or moved-from");
+      _state->check();
+      const auto& data = _state->_data;
+      RecordedProducerStatus status;
+      status._capacity = capacity_snapshot(data, data._end, false);
+      if (const auto* last = last_original(data))
+      {
+        status._firstPublication = data._retiredRecords != 0
+            ? data._firstRetained : indexed_entry(data, 0)._publication;
+        status._lastPublication = last->_publication;
+      }
+      status._queues.reserve(data._queues.size());
+      for (const auto& queue : data._queues)
+      {
+        // Reclamation is only admitted on a disk-limited direct Queue,
+        // where the physical ordinal equals the accepted Queue sequence.
+        const auto first = queue._sequence == 0 ? 0 : data._retiredRecords + 1;
+        status._queues.push_back({queue._queue, first, queue._sequence, data._retiredRecords != 0});
+      }
+      return status;
     });
   }
 

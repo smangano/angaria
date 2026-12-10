@@ -9,7 +9,7 @@ From the repository root, use the archived runner to reconstruct the cases from 
 ```sh
 raw="$PWD/benchmarks/results/milestone-7-credit-waits/raw"
 runner="$raw/runner-source/credit_wait_study.py"
-for host in mac neo; do
+for host in mac Linux ARM64; do
   python3 -B "$runner" verify "$raw/$host/benchmarks/smoke" || exit
   python3 -B "$runner" verify "$raw/$host/benchmarks/qualification" || exit
 done

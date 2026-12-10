@@ -10,9 +10,9 @@ Each paired cohort has **36 attempts**: six rounds × three profiles × BASE/HEA
 
 The headline change is the **median of six same-round HEAD/BASE throughput ratios**. Tables also show medians per revision. A ratio of revision medians is a different statistic and must not replace the paired result. Quantiles are calculated per run; message samples and different cohorts are never pooled. Acknowledged completion includes the consumer's explicit acknowledgment. Nanomsg has no replay log or application acknowledgment.
 
-Initial qualification runs comprise **108 paired attempts** and **621 separate full-HEAD attempts** across hosted Linux x86_64, hosted Mac ARM64, and the local Apple M4. The full matrices use the initial non-inlined token implementation and establish its broader workload qualification, not final-inline before/after improvements across all payloads. Final confirmation repeats **108 paired attempts** for the inline implementation. Both phases remain separate below; unfavorable initial measurements are not replaced by confirmation.
+Initial qualification runs comprise **108 paired attempts** and **621 separate full-HEAD attempts** across hosted Linux x86_64, hosted macOS ARM64, and the local Apple M4. The full matrices use the initial non-inlined token implementation and establish its broader workload qualification, not final-inline before/after improvements across all payloads. Final confirmation repeats **108 paired attempts** for the inline implementation. Both phases remain separate below; unfavorable initial measurements are not replaced by confirmation.
 
-[Initial hosted workflow](https://github.com/smangano/angaria/actions/runs/46141428969) built both revisions in each host job and reconstructed raw evidence before plotting. The [final confirmation workflow](https://github.com/smangano/angaria/actions/runs/46143279203) runs paired measurements and the Linux PID guard without repeating the unchanged full workload plan. Every folder here retains its manifest, source/build hashes, compiler/host information, reports, recomputed summary and PNG/SVG plots. Raw sample/control archives are preserved in the external archive before workflow artifacts expire after 14 days; restore them before reconstruction. The local launcher's Python reports an x86_64 process under translation; both timed Mac binaries are independently verified as native ARM64 in the manifests.
+[Initial hosted workflow](https://github.com/smangano/angaria/actions/runs/46141428969) built both revisions in each host job and reconstructed raw evidence before plotting. The [final confirmation workflow](https://github.com/smangano/angaria/actions/runs/46143279203) runs paired measurements and the Linux PID guard without repeating the unchanged full workload plan. Every folder here retains its manifest, source/build hashes, compiler/host information, reports, recomputed summary and PNG/SVG plots. Raw sample/control archives are preserved in the external archive before workflow artifacts expire after 14 days; restore them before reconstruction. The local launcher's Python reports an x86_64 process under translation; both timed macOS ARM64 binaries are independently verified as native ARM64 in the manifests.
 
 ## Final inline confirmation
 
@@ -30,7 +30,7 @@ Full run ranges and every paired difference/ratio are in [summary.json](linux-x8
 
 This final cohort ran on a four-vCPU **AMD EPYC 9V74 / Microsoft hypervisor** host, whereas the initial Linux cohort ran on a four-vCPU **Intel Xeon 6975P-C / KVM** host. Both use GCC 13.3.0, but kernels and CPU mitigation settings also differ. These are separate paired experiments, each with its own baseline on the same host. The final Angaria throughput ranges are disjoint from their baseline in both modes; nanomsg's paired throughput is essentially unchanged. Inclusive CPU per publication falls about 51% unacknowledged and 68% acknowledged. This supports the ownership optimization on this host, but the much larger gain than the initial Linux cohort cannot be attributed to inlining alone. Absolute rates or differences between these two jobs do not isolate a code effect.
 
-### Hosted Mac ARM64
+### Hosted macOS ARM64
 
 ![Paired latency and throughput](macos-hosted-confirmation/latency-throughput.png)
 
@@ -42,7 +42,7 @@ This final cohort ran on a four-vCPU **AMD EPYC 9V74 / Microsoft hypervisor** ho
 
 Full run ranges and every paired difference/ratio are in [summary.json](macos-hosted-confirmation/summary.json) and [comparison.csv](macos-hosted-confirmation/comparison.csv).
 
-The hosted M1 VM remains variable. Its modest paired Angaria changes are smaller than nanomsg's control shift, and the unacknowledged revision medians actually fall despite the positive median paired ratio. This cohort does not establish a clear Mac improvement. It also does not repeat the initial cohort's large paired regression; both observations remain visible.
+The hosted M1 VM remains variable. Its modest paired Angaria changes are smaller than nanomsg's control shift, and the unacknowledged revision medians actually fall despite the positive median paired ratio. This cohort does not establish a clear macOS ARM64 improvement. It also does not repeat the initial cohort's large paired regression; both observations remain visible.
 
 ### Local Apple M4
 
@@ -58,7 +58,7 @@ Full run ranges and every paired difference/ratio are in [summary.json](macos-m4
 
 The local M4 suggests a modest unacknowledged improvement; acknowledged throughput is effectively flat. Observed ranges overlap, so six finite pairs do not establish a precise general speedup. Delivery p99 improves for unacknowledged messages and is unchanged for acknowledged messages in these revision medians.
 
-## Initial implementation, including the Mac regression
+## Initial implementation, including the macOS ARM64 regression
 
 These observations concern the initial non-inlined probe at `9618efb`; they remain part of the evidence.
 
@@ -72,7 +72,7 @@ Linux has disjoint observed throughput ranges and improves in all six pairs per 
 
 The local M4 ranges overlap widely and show no clear initial throughput gain. One nanomsg BASE run reaches 1.267M/s and is retained. The [M4 paired result](macos-m4-paired/summary.json) differs from ratios of revision medians, which are −1.34% unacknowledged and −1.53% acknowledged; those ratios are not the headline paired result.
 
-The hosted M1 unacknowledged regression is explicit: four of six pairs are slower, paired CPU rises 35.70%, and paired p99 rises 61.67%. Throughput ranges are 119–888k/s BASE and 325–871k/s HEAD. CPU rises in all four losing pairs, but polling/retry counts vary and do not fully explain the loss. Producer major/minor-fault counts remain unchanged, so different fault counts cannot explain this result. The unacknowledged ratio of revision medians is only −2.53%, which masks the unfavorable paired statistic. Acknowledged ratio-of-medians +44.58% likewise does not replace its paired +2.08%. See [hosted Mac initial pairs](macos-hosted-paired/summary.json).
+The hosted M1 unacknowledged regression is explicit: four of six pairs are slower, paired CPU rises 35.70%, and paired p99 rises 61.67%. Throughput ranges are 119–888k/s BASE and 325–871k/s HEAD. CPU rises in all four losing pairs, but polling/retry counts vary and do not fully explain the loss. Producer major/minor-fault counts remain unchanged, so different fault counts cannot explain this result. The unacknowledged ratio of revision medians is only −2.53%, which masks the unfavorable paired statistic. Acknowledged ratio-of-medians +44.58% likewise does not replace its paired +2.08%. See [hosted macOS ARM64 initial pairs](macos-hosted-paired/summary.json).
 
 That VM also shows strong scheduling variation across profiles: BASE unacknowledged round 1 achieves only 119k/s at about 0.50 effective CPU cores; a nanomsg HEAD run has delivery p50/p99 of 418/2,599 µs. VM interference is plausible, but the smaller nanomsg throughput shift does not prove it explains Angaria's negative result. The initial data cannot exclude a Darwin-specific regression. The inline refinement removes the helper call as a small focused cost reduction; comparisons between different hosted jobs cannot establish that this call caused the entire earlier regression.
 
@@ -82,7 +82,7 @@ The full matrices cover payloads 64/256/1,024 bytes, history 0/8,192/65,536, off
 
 - [Linux full matrix](linux-x86_64-head-full/qualification-summary.json): core64 U/ACK/nanomsg medians 908/792/876k/s; 256 B 726/641/717k/s; 1 KiB 371/370/406k/s. Nanomsg still leads 1 KiB throughput, and acknowledged throughput remains lower at all core payloads. The longer stream gives 901/812/871k/s with median delivery p99.9 of 28.511/29.129/49.082 µs. Slow-consumer polling still costs about twice nanomsg's CPU. Increasing acknowledged credit improves throughput but raises queuing latency.
 - [Local M4 full matrix](macos-m4-head-full/qualification-summary.json): substantial variation remains, including a 9.265 ms acknowledged scheduled-p99 run at 100k/s. This separate population is workload coverage, not a paired improvement claim.
-- [Hosted Mac full matrix](macos-hosted-head-full/qualification-summary.json): the 100k/s scheduled-p99 medians reach roughly 107/86/80 ms for U/ACK/nanomsg. Measured suffix rates above the offered rate reflect catch-up after late starts; they are not successful scheduling at the requested rate.
+- [Hosted macOS ARM64 full matrix](macos-hosted-head-full/qualification-summary.json): the 100k/s scheduled-p99 medians reach roughly 107/86/80 ms for U/ACK/nanomsg. Measured suffix rates above the offered rate reflect catch-up after late starts; they are not successful scheduling at the requested rate.
 
 Short finite streams, nonexclusive hosts, limited repetitions, page faults and buffering differences bound interpretation. Excellent p99 does not establish an absence of stalls or good p99.9/maxima. Both Angaria modes retain immutable accepted messages; the acknowledged mode records processing progress. These tests do not establish endless-stream capacity, multi-input selection or fan-out scaling.
 

@@ -212,7 +212,7 @@ namespace angaria::detail
     {
       if (!record)
       {
-        return {publication, PublicationStatus::Rejected, task._recordedResources->_catalog._revision, {}, 0,
+        return {publication, PublicationStatus::Rejected, task._recordedResources->_catalog->_revision, {}, 0,
                 ErrorCode::None};
       }
       const auto count = static_cast<std::uint32_t>(record->destination_count());
@@ -230,6 +230,41 @@ namespace angaria::detail
 
 namespace angaria
 {
+  Result<QueuePressureStatus> Session::queue_pressure(QueueId queue, ResourceScanLimits limits) const
+  {
+    try
+    {
+      if (!_state)
+      {
+        detail::runtime_fail(ErrorCode::InvalidState, "queue.pressure", "The Session is empty or moved from");
+      }
+      if (queue == QueueId::Invalid)
+      {
+        detail::runtime_fail(ErrorCode::InvalidArgument, "queue.pressure", "Queue identity must be nonzero");
+      }
+      std::shared_ptr<const detail::RecordedSessionResources> resources;
+      {
+        detail::RuntimeAccess access(_state);
+        resources = detail::runtime_recorded_resources(access, TaskClaim{});
+      }
+      const auto ephemeral = resources->_ephemeralQueues.find(queue);
+      if (ephemeral != resources->_ephemeralQueues.end())
+      {
+        return detail::ephemeral_queue_pressure(ephemeral->second, identity());
+      }
+      const auto recordedQueue = resources->_queues.find(queue);
+      if (recordedQueue == resources->_queues.end())
+      {
+        detail::runtime_fail(ErrorCode::NotFound, "queue.pressure", "Queue is absent from the sealed catalog");
+      }
+      return detail::recorded::queue_pressure(recordedQueue->second, limits);
+    }
+    catch (...)
+    {
+      return detail::runtime_caught_error();
+    }
+  }
+
   QueueWriter::QueueWriter(std::shared_ptr<detail::QueueWriterState> state) : _state(std::move(state))
   {
   }
@@ -557,7 +592,7 @@ namespace angaria
       }
       std::lock_guard lock(_state->_producerMutex);
       const auto resources = detail::runtime_task_resources(_state, {}, {}, publisher);
-      const auto& catalog = resources->_catalog._publishing;
+      const auto& catalog = resources->_catalog->_publishing;
       const auto set = std::find_if(catalog.begin(), catalog.end(), [publisher](const auto& entry)
       {
         return entry._id == publisher;

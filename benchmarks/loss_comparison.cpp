@@ -14,6 +14,7 @@
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -35,12 +36,14 @@ namespace
   namespace ipc = angaria::benchmarks::ipc;
   constexpr std::uint64_t packet_magic = 0x414e47414c4f5331ULL;
   constexpr std::size_t packet_header_bytes = 40;
+  constexpr std::size_t body_pattern_period = 256;
   constexpr std::size_t row_words = 12;
   // Kind0 delivered: input, first=last sequence, logical start, receive end,
   // ACK end, publication sequence/incarnation, payload hash, ordinal, empty.
   // Kind1 gap: input, first, last, 0, receive end, 0,0,0,0,ordinal,empty.
   // Kind2 accepted: input, first=last sequence, logical start, send end, 0,
   // publication sequence/incarnation, payload hash, backpressure count,0.
+  // Precomputed work uses a checked body hash. Legacy work hashes the whole packet.
   using Row = std::array<std::uint64_t, row_words>;
 
   struct Options
@@ -61,6 +64,9 @@ namespace
     std::uint64_t _ringSlots{64};
     std::uint64_t _consumerDelayMs{};
     std::uint64_t _budgetMs{60000};
+    std::uint64_t _intervalNs{};
+    bool _precomputedPayload{};
+    bool _spinStart{};
   };
 
   bool nanomsg_profile(const Options& options)
@@ -138,6 +144,20 @@ namespace
       {
         options._budgetMs = parse_count(argument, name);
       }
+      else if (name == "--interval-ns")
+      {
+        options._intervalNs = parse_count(argument, name);
+      }
+      else if (name == "--payload-work")
+      {
+        require(argument == "legacy" || argument == "precomputed", "Invalid payload work mode");
+        options._precomputedPayload = argument == "precomputed";
+      }
+      else if (name == "--start-wait")
+      {
+        require(argument == "sleep" || argument == "spin", "Invalid benchmark start wait");
+        options._spinStart = argument == "spin";
+      }
       else
       {
         require(false, "Unknown loss comparison option");
@@ -164,6 +184,10 @@ namespace
     require(options._boundedFormat == PayloadFormat::OpaqueBytes ||
         (!options._payloadSchedule.empty() && !nanomsg_profile(options)),
         "A labeled bounded format requires an Angaria bounded-byte case");
+    const auto budgetNs = options._budgetMs * ipc::nanoseconds_per_millisecond;
+    require(options._intervalNs == 0 || (options._intervalNs <= budgetNs &&
+        options._messages * options._inputs - 1 <= (budgetNs - 1) / options._intervalNs),
+        "Measured offer schedule exceeds the benchmark deadline");
     return options;
   }
 
@@ -312,18 +336,58 @@ namespace
     int _fd{-1};
   };
 
-  void fill_packet(std::span<std::byte> bytes, std::size_t input, std::uint64_t sequence, std::uint64_t start)
+  void fill_packet_header(std::span<std::byte> bytes, std::size_t input, std::uint64_t sequence, std::uint64_t start)
   {
     detail::write_unsigned_le(bytes, 0, packet_magic);
     detail::write_unsigned_le<std::uint64_t>(bytes, 8, input);
     detail::write_unsigned_le(bytes, 16, sequence);
     detail::write_unsigned_le(bytes, 24, start);
     detail::write_unsigned_le<std::uint64_t>(bytes, 32, bytes.size());
-    for (std::size_t index = packet_header_bytes; index < bytes.size(); ++index)
-    {
-      bytes[index] = static_cast<std::byte>((input * 17 + sequence * 31 + index) & 255);
-    }
   }
+
+  template<bool Mixed>
+  class PrecomputedPacketBody
+  {
+  public:
+    explicit PrecomputedPacketBody(std::size_t payloadBytes) :
+      _pattern(payloadBytes - packet_header_bytes + body_pattern_period - 1)
+    {
+      // All packet bodies are windows over one repeated ascending byte pattern.
+      // Prepare the windows and their hashes before the actors report READY.
+      for (std::size_t index = 0; index < _pattern.size(); ++index)
+      {
+        _pattern[index] = static_cast<std::byte>(index % body_pattern_period);
+      }
+      for (std::size_t length = 0; length < _digests.size(); ++length)
+      {
+        const auto bodyBytes = (Mixed ? bounded_payload_lengths[length] : payloadBytes) - packet_header_bytes;
+        for (std::size_t offset = 0; offset < body_pattern_period; ++offset)
+        {
+          _digests[length][offset] = ipc::payload_hash(std::span<const std::byte>{_pattern}.subspan(offset, bodyBytes));
+        }
+      }
+    }
+
+    std::span<const std::byte> body(std::size_t input, std::uint64_t sequence, std::size_t bodyBytes) const
+    {
+      return std::span<const std::byte>{_pattern}.subspan(body_offset(input, sequence), bodyBytes);
+    }
+
+    std::uint64_t digest(std::size_t input, std::uint64_t sequence) const
+    {
+      const auto length = Mixed ? (sequence - 1) % bounded_payload_lengths.size() : 0;
+      return _digests[length][body_offset(input, sequence)];
+    }
+
+  private:
+    static std::size_t body_offset(std::size_t input, std::uint64_t sequence)
+    {
+      return (input * 17 + sequence * 31 + packet_header_bytes) % body_pattern_period;
+    }
+
+    std::vector<std::byte> _pattern;
+    std::array<std::array<std::uint64_t, body_pattern_period>, Mixed ? bounded_payload_lengths.size() : 1> _digests;
+  };
 
   void setup(const Options& options)
   {
@@ -457,17 +521,32 @@ namespace
 
   template<bool Bounded, bool Mixed>
   void produce_stage(const Options& options, Endpoints& endpoints, Rows& rows,
-      std::uint64_t first, std::uint64_t last, std::uint64_t deadline)
+      const PrecomputedPacketBody<Mixed>* prepared, std::uint64_t first, std::uint64_t last,
+      std::uint64_t deadline, std::uint64_t t0 = 0)
   {
     std::vector<std::byte> storage(static_cast<std::size_t>(options._payloadBytes));
     std::array<DestinationOutcome, 1> destinations;
+    const auto interval = t0 == 0 ? 0 : options._intervalNs;
     for (std::uint64_t sequence = first; sequence <= last; ++sequence)
     {
       const auto bytes = std::span<std::byte>{storage}.first(Mixed ? bounded_payload_length(sequence) : storage.size());
       for (std::size_t input = 0; input < options._inputs; ++input)
       {
-        const auto start = ipc::monotonic_ns();
-        fill_packet(bytes, input, sequence, start);
+        const auto start = interval == 0 ? ipc::monotonic_ns() :
+            ipc::spin_until(t0 + ((sequence - first) * options._inputs + input) * interval, deadline);
+        fill_packet_header(bytes, input, sequence, start);
+        if (prepared)
+        {
+          const auto body = prepared->body(input, sequence, bytes.size() - packet_header_bytes);
+          std::memcpy(bytes.data() + packet_header_bytes, body.data(), body.size());
+        }
+        else
+        {
+          for (std::size_t index = packet_header_bytes; index < bytes.size(); ++index)
+          {
+            bytes[index] = static_cast<std::byte>((input * 17 + sequence * 31 + index) & 255);
+          }
+        }
         std::uint64_t publication = sequence;
         std::uint64_t incarnation = 1;
         std::uint64_t pressure{};
@@ -518,14 +597,15 @@ namespace
         }
         const auto accepted = ipc::monotonic_ns();
         rows.append({2, input, sequence, sequence, start, accepted, 0, publication, incarnation,
-            ipc::payload_hash(bytes), pressure, 0});
+            prepared ? prepared->digest(input, sequence) : ipc::payload_hash(bytes), pressure, 0});
       }
     }
   }
 
   template<bool Bounded, bool Mixed>
   void consume_stage(const Options& options, Endpoints& endpoints, Rows& rows,
-      std::vector<std::uint64_t>& covered, std::uint64_t last, std::uint64_t deadline)
+      const PrecomputedPacketBody<Mixed>* prepared, std::vector<std::uint64_t>& covered,
+      std::uint64_t last, std::uint64_t deadline)
   {
     std::vector<std::byte> received(static_cast<std::size_t>(options._payloadBytes));
     std::uint64_t empty{};
@@ -632,11 +712,21 @@ namespace
           "Missing, duplicate or reordered delivery");
       require(anchors[input] == 0 || sequence == anchors[input], "Protected resume anchor was not delivered");
       anchors[input] = 0;
-      for (std::size_t index = packet_header_bytes; index < bytes.size(); ++index)
+      std::uint64_t hash;
+      if (prepared)
       {
-        require(bytes[index] == static_cast<std::byte>((input * 17 + sequence * 31 + index) & 255), "Payload changed");
+        const auto body = prepared->body(input, sequence, bytes.size() - packet_header_bytes);
+        require(std::memcmp(bytes.data() + packet_header_bytes, body.data(), body.size()) == 0, "Payload changed");
+        hash = prepared->digest(input, sequence);
       }
-      const auto hash = ipc::payload_hash(bytes);
+      else
+      {
+        for (std::size_t index = packet_header_bytes; index < bytes.size(); ++index)
+        {
+          require(bytes[index] == static_cast<std::byte>((input * 17 + sequence * 31 + index) & 255), "Payload changed");
+        }
+        hash = ipc::payload_hash(bytes);
+      }
       std::uint64_t ack{};
       if (delivery)
       {
@@ -659,6 +749,12 @@ namespace
     const bool producer = options._role == "producer";
     Endpoints endpoints{options, producer};
     Rows rows{options};
+    std::optional<PrecomputedPacketBody<Mixed>> prepared;
+    if (options._precomputedPayload)
+    {
+      prepared.emplace(static_cast<std::size_t>(options._payloadBytes));
+    }
+    const auto* body = prepared ? &*prepared : nullptr;
     std::vector<std::uint64_t> covered(static_cast<std::size_t>(options._inputs));
     std::string topology = "\"logical_inputs\":" + std::to_string(options._inputs);
     if (nanomsg_profile(options))
@@ -669,6 +765,15 @@ namespace
           ",\"nanomsg_pull_sockets\":1,\"nanomsg_connections\":" + std::to_string(connections) +
           ",\"nanomsg_buffer_bytes\":131072";
     }
+    if (options._precomputedPayload || options._intervalNs != 0)
+    {
+      topology += ",\"payload_work\":" + ipc::json_string(options._precomputedPayload ? "precomputed" : "legacy") +
+          ",\"interval_ns\":" + std::to_string(options._intervalNs);
+    }
+    if (options._spinStart)
+    {
+      topology += ",\"start_wait\":\"spin\"";
+    }
     event(options, "READY", topology);
     expect_command("WARMUP");
     auto deadline = ipc::deadline_ns(ipc::monotonic_ns(), options._budgetMs);
@@ -676,28 +781,35 @@ namespace
     {
       if (producer)
       {
-        produce_stage<Bounded, Mixed>(options, endpoints, rows, 1, options._warmup, deadline);
+        produce_stage<Bounded, Mixed>(options, endpoints, rows, body, 1, options._warmup, deadline);
       }
       else
       {
-        consume_stage<Bounded, Mixed>(options, endpoints, rows, covered, options._warmup, deadline);
+        consume_stage<Bounded, Mixed>(options, endpoints, rows, body, covered, options._warmup, deadline);
       }
     }
     event(options, "WARM");
     const auto t0 = start_command();
     deadline = ipc::deadline_ns(t0, options._budgetMs);
     const auto scheduled = t0 + (producer ? 0 : options._consumerDelayMs * ipc::nanoseconds_per_millisecond);
-    (void)ipc::wait_until(scheduled, deadline);
+    if (options._spinStart)
+    {
+      (void)ipc::spin_until(scheduled, deadline);
+    }
+    else
+    {
+      (void)ipc::wait_until(scheduled, deadline);
+    }
     const auto activeStart = ipc::monotonic_ns();
     const auto cpuStart = ipc::process_cpu_ns();
     const auto final = options._warmup + options._messages;
     if (producer)
     {
-      produce_stage<Bounded, Mixed>(options, endpoints, rows, options._warmup + 1, final, deadline);
+      produce_stage<Bounded, Mixed>(options, endpoints, rows, body, options._warmup + 1, final, deadline, t0);
     }
     else
     {
-      consume_stage<Bounded, Mixed>(options, endpoints, rows, covered, final, deadline);
+      consume_stage<Bounded, Mixed>(options, endpoints, rows, body, covered, final, deadline);
     }
     const auto end = ipc::monotonic_ns();
     const auto cpu = ipc::process_cpu_ns() - cpuStart;

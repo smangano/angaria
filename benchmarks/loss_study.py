@@ -8,6 +8,7 @@ nanomsg does not provide recording, processing acknowledgments or loss markers.
 """
 import argparse
 from datetime import datetime, timezone
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -82,8 +83,8 @@ def frozen_source(commit):
     return result
 
 
-def execute(binary, request, case, output, timeout, lead_ms, cpu_pair=None, retain_log_header=False):
-    workers = source.Workers(output, timeout)
+def execute(binary, request, case, output, timeout, lead_ms, cpu_pair=None, retain_log_header=False, *, worker_factory=None):
+    workers = (worker_factory or source.Workers)(output, timeout)
     try:
         with tempfile.TemporaryDirectory(prefix="aloss-", dir="/tmp") as temporary:
             session = Path(temporary) / "s"
@@ -150,18 +151,30 @@ def raw_rows(path):
     return [ROW.unpack_from(data, 16 + index * ROW.size) for index in range(count)]
 
 
-def expected_payload_hash(case, input_id, sequence, start):
-    # Independently construct the little-endian payload rather than
-    # accepting matching producer/consumer hash claims as byte validation.
-    count = case["payload_bytes"]
-    if case.get("payload_schedule") == "mixed":
-        count = MIXED_PAYLOAD_LENGTHS[(sequence - 1) % len(MIXED_PAYLOAD_LENGTHS)]
-    packet = struct.pack("<5Q", PACKET_MAGIC, input_id, sequence, start, count)
-    packet += bytes((input_id * 17 + sequence * 31 + index) & 255 for index in range(40, count))
+def packet_digest(packet):
     result = 14695981039346656037
     for byte in packet:
         result = ((result ^ byte) * 1099511628211) & ((1 << 64) - 1)
     return result
+
+
+@lru_cache(maxsize=1024)
+def expected_body_digest(count, phase):
+    return packet_digest(bytes((phase + index) & 255 for index in range(40, count)))
+
+
+def expected_payload_hash(case, input_id, sequence, start):
+    # Independently construct the expected bytes rather than accepting
+    # matching producer/consumer digest claims as validation.
+    count = case["payload_bytes"]
+    if case.get("payload_schedule") == "mixed":
+        count = MIXED_PAYLOAD_LENGTHS[(sequence - 1) % len(MIXED_PAYLOAD_LENGTHS)]
+    phase = (input_id * 17 + sequence * 31) & 255
+    if case.get("payload_work") == "precomputed":
+        return expected_body_digest(count, phase)
+    packet = struct.pack("<5Q", PACKET_MAGIC, input_id, sequence, start, count)
+    packet += bytes((phase + index) & 255 for index in range(40, count))
+    return packet_digest(packet)
 
 
 def loss_quantiles(values):
@@ -405,7 +418,7 @@ def reconstruct(output):
     stored = [load_json(line) for line in (output / "reports.jsonl").read_text().splitlines()]
     require(len(stored) == len(attempts) == len(manifest["raw_sha256"]), "Missing/extra attempt population")
     for name, digest in manifest["build"]["sha256"].items():
-        if name not in ("angaria.a", "nanomsg.a", "executable"):
+        if name not in ipc.BINARY_BUILD_INPUTS:
             require(name == Path(name).name and sha256(output / "provenance" / name) == digest, "Build evidence changed")
     reports = []
     for request, expected in zip(attempts, stored):

@@ -2,6 +2,7 @@
 
 #include "angaria/detail/checked_arithmetic.h"
 #include "angaria/detail/error_support.h"
+#include "angaria/detail/identity_helpers.h"
 #include "angaria/detail/field_representation.h"
 #include "angaria/detail/text_escaping.h"
 #include "angaria/detail/wire_codes.h"
@@ -24,6 +25,7 @@
 #include <limits>
 #include <locale>
 #include <map>
+#include <mutex>
 #include <new>
 #include <set>
 #include <sstream>
@@ -780,9 +782,17 @@ namespace angaria
     }
   } // namespace
 
+  struct MessageInspector::CodecCache
+  {
+    std::mutex _mutex;
+    std::map<std::uint64_t, std::shared_ptr<const BinaryPayloadCodec>> _codecs;
+    std::uint64_t _bytes{};
+  };
+
   MessageInspector::MessageInspector(SessionId session, RegistrySnapshot catalog, InspectionLimits limits,
                                      std::optional<TextPools> pools)
-      : _session(session), _catalog(std::move(catalog)), _limits(limits), _textPools(std::move(pools))
+      : _session(session), _catalog(std::move(catalog)), _limits(limits), _textPools(std::move(pools)),
+        _codecCache(std::make_shared<CodecCache>())
   {
   }
 
@@ -798,7 +808,7 @@ namespace angaria
 
   MessageInspector::MessageInspector(MessageInspector&& other) noexcept
       : _session(std::exchange(other._session, {})), _catalog(std::move(other._catalog)), _limits(other._limits),
-        _textPools(std::move(other._textPools))
+        _textPools(std::move(other._textPools)), _codecCache(std::move(other._codecCache))
   {
     other._catalog = {};
   }
@@ -811,6 +821,7 @@ namespace angaria
       _catalog = std::move(other._catalog);
       _limits = other._limits;
       _textPools = std::move(other._textPools);
+      _codecCache = std::move(other._codecCache);
       other._catalog = {};
     }
     return *this;
@@ -901,6 +912,47 @@ namespace angaria
     }
   }
 
+  std::shared_ptr<const BinaryPayloadCodec> MessageInspector::binary_codec(const MessageDescriptor& schema) const
+  {
+    std::lock_guard lock(_codecCache->_mutex);
+    const auto key = detail::schema_key(schema._schema);
+    if (const auto found = _codecCache->_codecs.find(key); found != _codecCache->_codecs.end())
+    {
+      return found->second;
+    }
+    std::map<FieldId, std::uint64_t> widths;
+    for (const auto& field : _catalog._fields)
+    {
+      widths.emplace(field._descriptor._id, borrowed_field_bytes(field._descriptor));
+    }
+    std::uint64_t expanded{};
+    for (const auto id : schema._fields)
+    {
+      expanded = add_bytes(expanded, widths.at(id));
+      if (expanded > _limits._maxCatalogBytes)
+      {
+        fail(ErrorCode::CapacityExceeded, "inspection.layout", "Expanded Field layout exceeds the catalog byte budget");
+      }
+    }
+    auto codec = std::make_shared<BinaryPayloadCodec>(detail::value_or_throw<InspectionFailure>(
+        BinaryPayloadCodec::from_snapshot(_catalog, schema._schema,
+            _limits._maxRecordBytes - MessageRecordCodec::header_bytes, _textPools)));
+    const auto cacheBytes = add_bytes(expanded, sizeof(BinaryPayloadCodec));
+    if (cacheBytes <= _limits._maxCatalogBytes)
+    {
+      // Keep the additional compiled layouts within the catalog budget. A
+      // reader already using an older layout retains it outside the lock.
+      if (cacheBytes > _limits._maxCatalogBytes - _codecCache->_bytes)
+      {
+        _codecCache->_codecs.clear();
+        _codecCache->_bytes = 0;
+      }
+      _codecCache->_codecs.emplace(key, codec);
+      _codecCache->_bytes += cacheBytes;
+    }
+    return codec;
+  }
+
   Result<std::string> MessageInspector::inspect(const MessageRecordView& record) const
   {
     try
@@ -949,25 +1001,10 @@ namespace angaria
         }
         return render_message(record, *selected, {}, {}, _limits._maxTextBytes);
       }
-      std::map<FieldId, std::uint64_t> widths;
-      for (const auto& field : _catalog._fields)
-      {
-        widths.emplace(field._descriptor._id, borrowed_field_bytes(field._descriptor));
-      }
-      std::uint64_t expanded{};
-      for (const auto id : selected->_fields)
-      {
-        expanded = add_bytes(expanded, widths.at(id));
-        if (expanded > _limits._maxCatalogBytes)
-        {
-          fail(ErrorCode::CapacityExceeded, "inspection.layout", "Expanded Field layout exceeds the catalog byte budget");
-        }
-      }
-      const auto codec = detail::value_or_throw<InspectionFailure>(BinaryPayloadCodec::from_snapshot(
-          _catalog, selected->_schema, _limits._maxRecordBytes - MessageRecordCodec::header_bytes, _textPools));
+      const auto codec = binary_codec(*selected);
       const auto values = detail::value_or_throw<InspectionFailure>(MessageRecordCodec::decode_binary(
-          record, codec, _session, _limits._maxTextBytes));
-      return render_message(record, *selected, codec.fields(), values, _limits._maxTextBytes, codec._compoundLayout.get());
+          record, *codec, _session, _limits._maxTextBytes));
+      return render_message(record, *selected, codec->fields(), values, _limits._maxTextBytes, codec->_compoundLayout.get());
     }
     catch (...)
     {

@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <memory>
 #include <span>
 #include <stdexcept>
 #include <utility>
@@ -18,6 +19,15 @@
 
 namespace angaria::test_support
 {
+  // A deliberate fixture edit must leave any other binding's catalog intact.
+  inline RegistrySnapshot& edit_recorded_catalog(detail::recorded::RecordedQueueOptions& options)
+  {
+    auto snapshot = options._catalog ? std::make_shared<RegistrySnapshot>(*options._catalog) :
+        std::make_shared<RegistrySnapshot>();
+    options._catalog = snapshot;
+    return *snapshot;
+  }
+
   // Qualification reads a live control word with native atomic access; it does
   // not decode shared mutable bytes through the ordinary wire helpers.
   inline std::uint64_t recorded_queue_credit(const detail::recorded::RecordedQueueOptions& options)
@@ -48,7 +58,7 @@ namespace angaria::test_support
     options._generation = 1;
     options._capacity = capacity;
 
-    auto& catalog = options._catalog;
+    auto& catalog = edit_recorded_catalog(options);
     catalog._revision = 9;
     catalog._currentRevision = 9;
     const RegistrationMetadata registered{TaskId{3}, UtcTimestamp{}, 1};
@@ -91,7 +101,7 @@ namespace angaria::test_support
 
   inline BinaryPayloadCodec recorded_queue_codec(const detail::recorded::RecordedQueueOptions& options)
   {
-    return require_value(BinaryPayloadCodec::from_snapshot(options._catalog, options._schema, 8));
+    return require_value(BinaryPayloadCodec::from_snapshot(*options._catalog, options._schema, 8));
   }
 
   inline std::array<std::byte, 8> recorded_queue_payload(const BinaryPayloadCodec& codec, std::uint64_t value)
