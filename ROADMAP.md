@@ -282,7 +282,7 @@ Step **10.5**, framework **0.10.5**, records the [native policy and platform mat
 - Qualify supported policy combinations under concurrency, process termination, and resource exhaustion on x86-64 and ARM64.
 - Publish latency, throughput, CPU, memory, and storage measurements with the tested platform and configuration.
 
-Completion requires a reproducible application walkthrough, documented guarantees and configuration limits, and a release with the supported policy/platform matrix and performance results.
+Framework **1.0.0** completes Milestone 10 and the original roadmap. The [completion review](docs/milestones/milestone-10-completion.md) links the runnable walkthrough, documented limits, supported native profiles, and performance qualification.
 
 ## Earlier prototype
 

@@ -8,7 +8,7 @@ The 41 lessons use public Angaria calls with explicit configuration and error ha
 
 Acknowledgment remains the default for recorded Sources. It returns `Delivery`, which contains a borrowed `MessageView` and a processing token. An explicitly unacknowledged Source returns `MessageView` directly. Recorded Queues retain accepted messages for replay in either acknowledgment mode. A replay cut is a fixed boundary: publications accepted afterward do not appear in that replay. Ephemeral Queues carry live messages without a processing acknowledgment or replay history. [Lesson 27](#27-send-live-telemetry-through-an-ephemeral-queue) demonstrates the shared-memory profile.
 
-Angaria is incomplete and may change incompatibly before **1.0.0**. A native Session is the directory and files Angaria uses on a running host. For the examples, use matching programs and libraries and give setup a fresh directory. To reuse an existing Session, check its [native format and platform compatibility](milestones/milestone-10-native-qualification.md#reusing-a-session).
+These lessons use Angaria **1.0.0**. A native Session is the directory and files Angaria uses on a running host. Build the examples and tools from the same release and give each setup a fresh directory. To reuse an existing Session, first check its [native format and platform compatibility](milestones/milestone-10-native-qualification.md#reusing-a-session).
 
 The [public runtime performance guide](public-runtime-performance.md) compares both modes with nanomsg using live warmup, latency, completed throughput and retained timing evidence. Those results qualify the measured workload, rather than establishing a capacity or latency guarantee for every application.
 

@@ -1,12 +1,25 @@
 # Changelog
 
-Angaria's development versions track individual milestone changes. The Milestone 10 entries describe changes staged on `milestone-10`. The integration entries below identify versions merged into `main`. See [VERSION](VERSION) for this checkout and the [roadmap](ROADMAP.md#versioning) for the versioning policy.
+See [VERSION](VERSION) for this checkout and the [roadmap](ROADMAP.md#versioning) for the versioning policy. The milestone entries preserve the sequence of development changes.
+
+## 1.0.0 — First stable release
+
+Angaria 1.0.0 completes Milestone 10 and the original roadmap. The C++20 library supports recorded and ephemeral messaging on one host, selectable processing acknowledgment, fan-in and fan-out, bounded waits, and replay of retained history. It builds as a static or shared library. [Build and first use](README.md) · [Supported platforms and policies](docs/milestones/milestone-10-native-qualification.md)
+
+- Declare Tasks, schema, and topology in TOML. The configuration tools validate TOML and convert JSON, XML, or YAML into the same loader. [Configuration tools](docs/configuration-tools.md)
+- Inspect native Sessions, live ownership, Queue pressure, and retained ranges. Replay a selected Queue sequence range or export retained messages. [Operator guide](docs/operator-inspection.md)
+- Carry typed Binary Fields or exact-length application bytes labeled OpaqueBytes, FIX TagValue, or SBE. Typed values can be serialized as JSON, XML, CSV, or text. [Payload profiles](docs/bounded-byte-payloads.md) · [Serialization](docs/serialization.md)
+- Work through 41 runnable primer lessons, ending with a five-process application that demonstrates load isolation, cooperative shutdown, and targeted replay. [Primer](docs/primer.md) · [Trading walkthrough](docs/trading-walkthrough.md)
+- Use the documented native-format checks when reusing a Session. A framework version change does not automatically change the TOML schema, mapped formats, or synchronization revision. [Session compatibility](docs/milestones/milestone-10-native-qualification.md#reusing-a-session)
+
+[Milestone 10 completion review and qualification](docs/milestones/milestone-10-completion.md)
 
 ## Milestone 10 development
 
 | Version | Changes |
 | --- | --- |
 | 0.10.15 | Resolved the independent Milestone 10 review findings. Configuration preflight checks inherited budgets, operator tools report effective recording and accept scan limits, and ephemeral pressure exposes its live generation. Added exact wire-layout attachment and hardened borrowed-record decoding and release qualification. [Remediation and benchmark evidence](benchmarks/results/milestone-10-independent-review/REPORT.md) |
+| 0.10.15 | Fixed findings from the independent review, including inherited budget admission, observation during live pressure and replacement, configuration conversion, and replay. Added the opt-in QueueFull retry-cadence benchmark. [Review fixes and measured tradeoffs](benchmarks/results/milestone-10-independent-review/REPORT.md) |
 | 0.10.14 | Aligned the [primer](docs/primer.md), API reference, and [native support matrix](docs/milestones/milestone-10-native-qualification.md#platforms-and-compatibility). Documented when to reuse a Session or create a fresh one. |
 | 0.10.13 | Reorganized the [README](README.md) around setup and first use. Added this changelog and documented how to [replay archived release evidence](benchmarks/results/milestone-10-release-qualification/ARCHIVE.md#restore-and-replay). |
 | 0.10.12 | Added optional [shared library builds](README.md#library-linkage) and qualified static and shared linkage in native CI. Documented benchmark systems by their [platform specifications](docs/performance-environments.md). |
