@@ -8,6 +8,8 @@ Use separate table columns for throughput and latency, with the metric and units
 
 Use the same series colors across benchmark figures. Use burnt orange (`#B3550A`) for nanomsg, blue (`#176DB2`) for Angaria Required, and green (`#15735E`) for Angaria None. Use markers or line styles to distinguish revisions of the same series.
 
+The [1.0.0 release qualification](release-1-0-0/REPORT.md) records transport comparisons with nanomsg, the matched staging controls, and the composed application under pressure.
+
 The [native-width progress qualification](native-width-progress/REPORT.md) compares Required delivery on Linux x86-64, follows up the macOS ARM64 None-mode tail, and links the original Linux ARM64 study.
 
 The [paired payload-work study](benchmark-overhead/REPORT.md) compares benchmark generation and verification costs on Intel Linux, Linux ARM64 and macOS ARM64. Its [archive](benchmark-overhead/ARCHIVE.md) includes the same-binary controls, fixed-rate measurements and per-role Linux profiles.

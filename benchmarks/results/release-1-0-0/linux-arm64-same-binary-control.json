@@ -1,0 +1,132 @@
+{
+  "cases": {
+    "mixed-64-to-1024": {
+      "matched_change_pct": {
+        "recover-none_vs_nanomsg": {
+          "completed_messages_per_second": {
+            "maximum": 30.002374284924716,
+            "median": -7.687798880662267,
+            "minimum": -12.969404989314814
+          },
+          "delivery_p99_ns": {
+            "maximum": 1121.8978102189783,
+            "median": 50.8668903803132,
+            "minimum": -67.74595267745953
+          },
+          "total_cpu_ns_per_message": {
+            "maximum": 14.185053067336062,
+            "median": 8.145859623166963,
+            "minimum": -22.58779256862504
+          }
+        }
+      },
+      "medians": {
+        "baseline/recover-none": {
+          "completed_messages_per_second": 334624.50245437596,
+          "consumer_cpu_ns_per_message": 2948.486328125,
+          "delivery_p99_ns": 245881,
+          "delivery_p99_ns_by_payload_bytes": {
+            "1024": 244121,
+            "129": 245641,
+            "511": 245881,
+            "64": 246400
+          },
+          "native_committed_bytes_including_warmup": 5431296,
+          "producer_cpu_ns_per_message": 2968.6279296875,
+          "required_completion_p99_ns": null,
+          "total_cpu_ns_per_message": 5913.4521484375,
+          "verified_messages": 8192
+        },
+        "candidate/nanomsg": {
+          "completed_messages_per_second": 355246.3801902962,
+          "consumer_cpu_ns_per_message": 2811.6455078125,
+          "delivery_p99_ns": 143040,
+          "delivery_p99_ns_by_payload_bytes": {
+            "1024": 142000,
+            "129": 143640,
+            "511": 142640,
+            "64": 140920
+          },
+          "native_committed_bytes_including_warmup": null,
+          "producer_cpu_ns_per_message": 2810.546875,
+          "required_completion_p99_ns": null,
+          "total_cpu_ns_per_message": 5622.1923828125,
+          "verified_messages": 8192
+        },
+        "candidate/recover-none": {
+          "completed_messages_per_second": 330222.275628939,
+          "consumer_cpu_ns_per_message": 2993.0419921875,
+          "delivery_p99_ns": 193280,
+          "delivery_p99_ns_by_payload_bytes": {
+            "1024": 192800,
+            "129": 192680,
+            "511": 193920,
+            "64": 193160
+          },
+          "native_committed_bytes_including_warmup": 5431296,
+          "producer_cpu_ns_per_message": 3002.8076171875,
+          "required_completion_p99_ns": null,
+          "total_cpu_ns_per_message": 5995.849609375,
+          "verified_messages": 8192
+        }
+      },
+      "revision_change_pct": {
+        "recover-none": {
+          "completed_messages_per_second": {
+            "maximum": 16.672767324776004,
+            "median": 2.7903532397135056,
+            "minimum": -17.043057957459517
+          },
+          "delivery_p99_ns": {
+            "maximum": 233.8490099009901,
+            "median": -0.3382949932341006,
+            "minimum": -89.3234434704428
+          },
+          "total_cpu_ns_per_message": {
+            "maximum": 20.43569690239351,
+            "median": -2.1902029188943684,
+            "minimum": -14.129274022872451
+          }
+        }
+      },
+      "sample_counts": {
+        "baseline/recover-none": 9,
+        "candidate/nanomsg": 9,
+        "candidate/recover-none": 9
+      },
+      "workload": {
+        "budget_ms": 60000,
+        "consumer_delay_ms": 0,
+        "inputs": 1,
+        "messages": 8192,
+        "nanomsg_topology": "separate",
+        "payload_bytes": 1024,
+        "payload_schedule": "mixed",
+        "ring_slots": 64,
+        "warmup": 512
+      }
+    }
+  },
+  "cpu_pair": [
+    120,
+    121
+  ],
+  "format": "angaria-release-qualification-transport-v1",
+  "host": "Linux ARM64 same-binary control",
+  "nanomsg": {
+    "nanomsg_archive_sha256": "acf65c0ef312f431aa3c4cb114326781c999ec0c977067f3a1f0c81b5ec8710f",
+    "nanomsg_commit": "73e89d2ca28d11cbd39bb15e8d2e1edeb7eec68a",
+    "nanomsg_version": "1.3.0"
+  },
+  "sources": {
+    "baseline": {
+      "commit": "a0e7a4e92e296b7642387e1a1df99964e3006b7b",
+      "version": "1.0.0"
+    },
+    "candidate": {
+      "commit": "a0e7a4e92e296b7642387e1a1df99964e3006b7b",
+      "version": "1.0.0"
+    }
+  },
+  "verified_attempts": 27
+}

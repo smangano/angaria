@@ -16,6 +16,7 @@ from matplotlib.ticker import MaxNLocator
 # The raw summaries retain their original cohort identifiers.
 ARCHIVED_HOSTS = ("Mac Studio", "Neo", "GitHub Linux x86-64")
 HOSTS = ("macOS ARM64", "Linux ARM64", "Hosted Linux x86-64")
+RELEASE_HOSTS = ("macOS ARM64 dedicated", "Linux ARM64", "GitHub Linux x86-64")
 CASES = (("fixed-64", "Fixed 64-byte payloads"),
          ("mixed-64-to-1024", "Mixed payloads · 64, 129, 511 and 1,024 bytes"))
 # Keep the established Milestone 8 and 9 profile palette.
@@ -40,7 +41,7 @@ def read_summary(path):
 
 def render(inputs, output):
     summaries = [read_summary(path) for path in inputs]
-    if tuple(item["host"] for item in summaries) not in (ARCHIVED_HOSTS, HOSTS):
+    if tuple(item["host"] for item in summaries) not in (ARCHIVED_HOSTS, HOSTS, RELEASE_HOSTS):
         raise ValueError("Supply the macOS ARM64, Linux ARM64, and hosted Linux x86-64 summaries in that order")
     if len({item["sources"]["candidate"]["commit"] for item in summaries}) != 1:
         raise ValueError("Plot inputs must describe the same candidate commit")
@@ -100,6 +101,8 @@ def render(inputs, output):
         "Software": "Angaria transport qualification"}
     fig.savefig(output, dpi=160, metadata=metadata, facecolor="white")
     plt.close(fig)
+    if kind == ".svg":
+        output.write_text("\n".join(line.rstrip() for line in output.read_text().splitlines()) + "\n")
 
 
 def main():

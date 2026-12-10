@@ -13,6 +13,8 @@ The primer keeps the beginner sequence and uses its compiled examples as the ref
 
 ## Qualification
 
+The 1.0.0 release measurements compare the release build with nanomsg on the dedicated macOS ARM64 and Linux ARM64 hosts and hosted Linux x86-64. The dedicated runs also compare against the merged Milestone 10 build. The report includes the fixed and mixed transport results, the Linux mixed-payload None follow-up, and the composed workload under pressure. [1.0.0 measurements, graphs, and archive](../../benchmarks/results/release-1-0-0/REPORT.md)
+
 The native qualification covers concurrent traffic, blocked peers, process replacement, resource exhaustion, and retention. The platform matrix lists the supported wait backends and the builds exercised in hosted CI. The performance report records latency, completed throughput, CPU, memory, and recording growth for the measured workloads. [Native qualification](milestone-10-native-qualification.md) · [Measurements and graphs](../../benchmarks/results/milestone-10-release-qualification/REPORT.md)
 
 The independent review includes same-host comparisons with its Milestone 10 base and with nanomsg, including FIX and JSON payloads. Its follow-ups isolate the one-credit macOS QueueFull throughput cost of shorter diagnostic strings and document Linux 64-byte None timing variation. The one-credit yield-cadence follow-up is a benchmark option for application retry loops. [Review and tradeoffs](../../benchmarks/results/milestone-10-independent-review/REPORT.md) · [Yield-cadence results](../../benchmarks/results/wait-site-yield-cadence/FINDINGS.md)
